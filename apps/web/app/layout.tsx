@@ -15,8 +15,15 @@ const geistMono = localFont({
 
 const SHARED_SITE_FAVICON = "/research-favicon.png?v=20260622a1";
 
+async function requestHost() {
+  const requestHeaders = await headers();
+  return (
+    requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host") ?? ""
+  );
+}
+
 export async function generateMetadata(): Promise<Metadata> {
-  const host = (await headers()).get("host") || "";
+  const host = await requestHost();
   const isResearchHost =
     host === "research.tamph.com" ||
     host.startsWith("research.") ||
@@ -30,7 +37,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const title = isResearchHost
     ? "Tam's Research Hub"
     : isLearnHost
-      ? "TamphSystem Learn"
+      ? "Learning Hub"
       : "Tamph LMS & Research Portal";
 
   return {
@@ -44,19 +51,21 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const isLearnHost = (await requestHost()).startsWith("learn.");
+
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-50 transition-colors duration-200`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased ${isLearnHost ? "learn-theme" : "bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-50 transition-colors duration-200"}`}
       >
         <ThemeProvider
           attribute="class"
-          defaultTheme="light"
+          defaultTheme={isLearnHost ? "dark" : "light"}
           enableSystem={false}
           disableTransitionOnChange
         >

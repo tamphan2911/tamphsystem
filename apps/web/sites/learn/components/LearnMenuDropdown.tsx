@@ -64,7 +64,7 @@ export function LearnMenuDropdown({
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
-        className="flex cursor-pointer items-center gap-1.5 hover:text-white aria-expanded:text-white"
+        className="learn-action flex items-center gap-1.5 hover:text-learn-accent aria-expanded:text-learn-accent"
         onClick={(event) =>
           setOpen((current) =>
             event.detail > 0 &&
@@ -84,7 +84,7 @@ export function LearnMenuDropdown({
         className={`absolute left-1/2 top-full z-50 -translate-x-1/2 pt-[15px] ${wide ? "w-[520px]" : "w-[320px]"}`}
       >
         <ul
-          className={`grid gap-1.5 rounded-2xl border border-[#494152] bg-[linear-gradient(135deg,rgba(21,17,30,0.98),rgba(25,20,35,0.96))] p-2 shadow-2xl shadow-black/50 backdrop-blur-xl ${wide ? "grid-cols-2" : ""}`}
+          className={`learn-menu-panel grid gap-1.5 rounded-2xl border border-learn-border bg-learn-panel p-2 shadow-[var(--learn-shadow)] ${wide ? "grid-cols-2" : ""}`}
         >
           {children}
         </ul>

@@ -44,7 +44,7 @@ export default async function CheckEmailPage({
             : "flex min-h-screen items-center justify-center bg-slate-50 p-4 text-slate-950 dark:bg-slate-950 dark:text-white"
       }
     >
-      {isResearch || isLearn ? <AuthDarkTheme /> : <AuthLightTheme />}
+      {!isLearn && (isResearch ? <AuthDarkTheme /> : <AuthLightTheme />)}
       <div
         className={
           isLearn
@@ -86,7 +86,7 @@ export default async function CheckEmailPage({
             {isResearch
               ? "Check your email for Research Hub"
               : isLearn
-                ? "Check your email for Tamph Learn"
+                ? "Check your email for Learning Hub"
                 : "Check your email"}
           </h1>
           <p
@@ -102,7 +102,7 @@ export default async function CheckEmailPage({
             <span
               className={
                 isLearn
-                  ? "break-words text-white"
+                  ? "break-words text-learn-text"
                   : isResearch
                     ? "font-normal text-[#E4E4E4]"
                     : "font-semibold text-slate-800 dark:text-slate-200"
@@ -111,7 +111,11 @@ export default async function CheckEmailPage({
               {email || "your registered email"}
             </span>
             . Open that email and verify the account before logging in
-            {isResearch ? " to Research Hub" : isLearn ? " to Tamph Learn" : ""}
+            {isResearch
+              ? " to Research Hub"
+              : isLearn
+                ? " to Learning Hub"
+                : ""}
             .
           </p>
         </div>

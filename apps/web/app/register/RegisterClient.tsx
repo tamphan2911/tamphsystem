@@ -11,6 +11,7 @@ import {
   UserPlus,
 } from "lucide-react";
 import { TurnstileField } from "@/sites/shared/components/TurnstileField";
+import { LearnTurnstileField } from "@/sites/learn/components/LearnTurnstileField";
 import {
   AuthDarkTheme,
   AuthLightTheme,
@@ -47,7 +48,7 @@ function siteCopy(site: RegisterSite) {
   if (site === "learn") {
     return {
       title: "Create an account",
-      subtitle: "Use one account for Tamph Learn and Research Hub.",
+      subtitle: "Use one account for Learning Hub and Research Hub.",
     };
   }
   return {
@@ -136,7 +137,7 @@ export function RegisterClient({
               : "flex min-h-screen items-center justify-center bg-slate-50 p-4 text-slate-950 transition-colors duration-200 dark:bg-slate-950 dark:text-white"
         }
       >
-        {isResearch || isLearn ? <AuthDarkTheme /> : <AuthLightTheme />}
+        {!isLearn && (isResearch ? <AuthDarkTheme /> : <AuthLightTheme />)}
         <AuthTransitionCard
           mode="register"
           className={
@@ -268,17 +269,24 @@ export function RegisterClient({
               required
             />
 
-            <TurnstileField
-              siteKey={siteKey}
-              resetKey={turnstileResetKey}
-              theme={isResearch || isLearn ? "dark" : "light"}
-            />
+            {isLearn ? (
+              <LearnTurnstileField
+                siteKey={siteKey}
+                resetKey={turnstileResetKey}
+              />
+            ) : (
+              <TurnstileField
+                siteKey={siteKey}
+                resetKey={turnstileResetKey}
+                theme={isResearch ? "dark" : "light"}
+              />
+            )}
 
             {error && (
               <div
                 className={
                   isLearn
-                    ? "flex items-start gap-3 rounded-lg border border-rose-400/45 bg-rose-500/10 px-4 py-3 text-sm text-rose-100"
+                    ? "learn-error flex items-start gap-3 rounded-lg border px-4 py-3 text-sm"
                     : isResearch
                       ? `${researchAuthErrorClass} research-auth-feedback`
                       : "flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900/70 dark:bg-rose-950/40 dark:text-rose-200"

@@ -24,7 +24,7 @@ function siteFromHost(host: string | null) {
 
 function siteLabel(site: string) {
   if (site === "research") return "Research Hub";
-  if (site === "learn") return "Tamph Learn";
+  if (site === "learn") return "Learning Hub";
   if (site === "admin") return "Tamph Admin";
   return "TamphSystem";
 }

@@ -83,23 +83,23 @@ export default async function SessionPage({
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 p-4 sm:p-8">
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div className="rounded-xl border border-learn-border bg-learn-panel p-5 shadow-sm">
         <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wide text-blue-600">
+            <p className="text-xs font-bold uppercase tracking-wide text-learn-accent">
               Session {currentIndex + 1} of {orderedSessions.length}
             </p>
             <h1 className="mt-2 text-2xl font-extrabold tracking-tight">
               {session.title}
             </h1>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-learn-muted">
               {[session.type.replaceAll("_", " ").toLowerCase(), session.year]
                 .filter(Boolean)
                 .join(" / ")}
             </p>
           </div>
           <form action={completeAction}>
-            <button className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700">
+            <button className="learn-action learn-primary inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold">
               <CheckCircle2 className="h-4 w-4" />
               {completion
                 ? "Completed"
@@ -110,14 +110,14 @@ export default async function SessionPage({
       </div>
 
       {session.type === "LESSON_TEXT" && (
-        <div className="relative min-h-[60vh] whitespace-pre-wrap rounded-xl border border-slate-200 bg-white p-6 text-slate-700 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+        <div className="relative min-h-[60vh] whitespace-pre-wrap rounded-xl border border-learn-border bg-learn-panel p-6 text-learn-text shadow-sm">
           {session.content || "No content provided."}
           <GsapScrollToTop />
         </div>
       )}
 
       {session.type === "LESSON_VIDEO" && session.videoUrl && (
-        <div className="aspect-video w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-100 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="aspect-video w-full overflow-hidden rounded-xl border border-learn-border bg-learn-raised shadow-sm">
           <iframe
             src={session.videoUrl}
             className="h-full w-full"
@@ -128,9 +128,9 @@ export default async function SessionPage({
       )}
 
       {session.type === "LESSON_VIDEO" && !session.videoUrl && (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center shadow-sm dark:border-slate-700 dark:bg-slate-900">
+        <div className="rounded-xl border border-dashed border-learn-border bg-learn-panel p-8 text-center shadow-sm">
           <h2 className="font-bold">Video is not ready yet</h2>
-          <p className="mt-2 text-sm text-slate-500">
+          <p className="mt-2 text-sm text-learn-muted">
             Add a video URL from admin to make this lesson available.
           </p>
         </div>
@@ -138,9 +138,9 @@ export default async function SessionPage({
 
       {session.type === "EXERCISE_CODING" && (
         <div className="space-y-6">
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className="rounded-xl border border-learn-border bg-learn-panel p-5 shadow-sm">
             <h2 className="font-bold">Instructions</h2>
-            <div className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600 dark:text-slate-300">
+            <div className="mt-2 whitespace-pre-wrap text-sm leading-6 text-learn-muted">
               {session.content ||
                 "Write your code in the editor below to solve the exercise."}
             </div>
@@ -154,15 +154,15 @@ export default async function SessionPage({
       )}
 
       {session.type === "EXERCISE_ESSAY" && (
-        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="rounded-xl border border-learn-border bg-learn-panel p-6 shadow-sm">
           <h2 className="font-bold">Essay prompt</h2>
-          <div className="mt-3 whitespace-pre-wrap text-sm leading-6 text-slate-600 dark:text-slate-300">
+          <div className="mt-3 whitespace-pre-wrap text-sm leading-6 text-learn-muted">
             {session.content || "No essay prompt provided."}
           </div>
           <textarea
             rows={10}
             placeholder="Draft your response here..."
-            className="mt-5 w-full rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm outline-none focus:ring-2 focus:ring-blue-500 dark:border-slate-800 dark:bg-slate-950"
+            className="learn-input mt-5 w-full rounded-lg p-3 text-[16px]"
           />
         </div>
       )}
@@ -176,26 +176,26 @@ export default async function SessionPage({
       )}
 
       {session.type === "EXERCISE_QUIZ" && quizQuestions.length === 0 && (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center shadow-sm dark:border-slate-700 dark:bg-slate-900">
+        <div className="rounded-xl border border-dashed border-learn-border bg-learn-panel p-8 text-center shadow-sm">
           <h2 className="font-bold">Quiz is not ready yet</h2>
-          <p className="mt-2 text-sm text-slate-500">
+          <p className="mt-2 text-sm text-learn-muted">
             Add questions from the admin course manager to make this quiz
             available.
           </p>
         </div>
       )}
 
-      <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div className="flex items-center justify-between rounded-xl border border-learn-border bg-learn-panel p-5 shadow-sm">
         <Link
           href={`/courses/${courseId}`}
-          className="text-sm font-semibold text-slate-500 hover:text-slate-950 dark:hover:text-white"
+          className="text-sm font-semibold text-learn-muted hover:text-learn-text"
         >
           Back to course
         </Link>
         {nextSession ? (
           <Link
             href={`/courses/${courseId}/sessions/${nextSession.id}`}
-            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+            className="learn-action learn-primary inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold"
           >
             Next session
             <ArrowRight className="h-4 w-4" />

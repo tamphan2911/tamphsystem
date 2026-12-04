@@ -20,7 +20,7 @@ function getSessionIcon(type: string, isComplete: boolean) {
 
   switch (type) {
     case "LESSON_VIDEO":
-      return <PlayCircle className="h-5 w-5 text-blue-500" />;
+      return <PlayCircle className="h-5 w-5 text-learn-accent" />;
     case "EXERCISE_CODING":
       return <Code className="h-5 w-5 text-emerald-500" />;
     case "EXERCISE_QUIZ":
@@ -28,7 +28,7 @@ function getSessionIcon(type: string, isComplete: boolean) {
     case "EXERCISE_ESSAY":
       return <FileEdit className="h-5 w-5 text-orange-500" />;
     default:
-      return <FileText className="h-5 w-5 text-slate-500" />;
+      return <FileText className="h-5 w-5 text-learn-muted" />;
   }
 }
 
@@ -76,19 +76,22 @@ export default async function CourseDetailPage({
 
   return (
     <div className="space-y-8">
-      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <section className="rounded-xl border border-learn-border bg-learn-panel p-6 shadow-sm">
         <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
           <div>
-            <Link href="/courses" className="text-sm font-semibold text-blue-600">
+            <Link
+              href="/courses"
+              className="text-sm font-semibold text-learn-accent"
+            >
               Back to catalog
             </Link>
             <h1 className="mt-4 text-3xl font-extrabold tracking-tight">
               {course.title}
             </h1>
-            <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-500 dark:text-slate-400">
+            <p className="mt-3 max-w-3xl text-sm leading-6 text-learn-muted">
               {course.description || "No course description yet."}
             </p>
-            <div className="mt-5 flex flex-wrap items-center gap-4 text-sm text-slate-500">
+            <div className="mt-5 flex flex-wrap items-center gap-4 text-sm text-learn-muted">
               <span className="inline-flex items-center gap-2">
                 <UserCircle className="h-4 w-4" />
                 {course.author.name || course.author.email}
@@ -98,16 +101,16 @@ export default async function CourseDetailPage({
             </div>
           </div>
 
-          <aside className="rounded-lg bg-slate-50 p-4 dark:bg-slate-950">
-            <p className="text-xs font-bold uppercase text-slate-400">
+          <aside className="rounded-lg bg-learn-raised p-4">
+            <p className="text-xs font-bold uppercase text-learn-muted">
               Your progress
             </p>
-            <p className="mt-2 text-3xl font-black text-blue-600">
+            <p className="mt-2 text-3xl font-black text-learn-accent">
               {Math.round(enrollment?.progressPercentage ?? 0)}%
             </p>
-            <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-learn-raised">
               <div
-                className="h-full bg-blue-600"
+                className="h-full bg-learn-accent"
                 style={{
                   width: `${Math.round(enrollment?.progressPercentage ?? 0)}%`,
                 }}
@@ -121,7 +124,7 @@ export default async function CourseDetailPage({
                       ? `/courses/${course.id}/sessions/${firstSession.id}`
                       : "#"
                   }
-                  className="block rounded-lg bg-blue-600 px-4 py-2 text-center text-sm font-semibold text-white hover:bg-blue-700"
+                  className="learn-action learn-primary block rounded-lg px-4 py-2 text-center text-sm font-semibold"
                 >
                   Start / Continue
                 </Link>
@@ -132,7 +135,7 @@ export default async function CourseDetailPage({
                     name="callbackUrl"
                     value={`/courses/${course.id}`}
                   />
-                  <button className="w-full rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">
+                  <button className="learn-action learn-primary w-full rounded-lg px-4 py-2 text-sm font-semibold">
                     Enroll in course
                   </button>
                 </form>
@@ -148,20 +151,20 @@ export default async function CourseDetailPage({
           (module: Module & { sessions: Session[] }, moduleIndex: number) => (
             <div
               key={module.id}
-              className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
+              className="overflow-hidden rounded-xl border border-learn-border bg-learn-panel shadow-sm"
             >
-              <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-5 py-4 dark:border-slate-800 dark:bg-slate-800/40">
+              <div className="flex items-center justify-between border-b border-learn-border bg-learn-raised px-5 py-4">
                 <div>
-                  <p className="text-xs font-bold uppercase text-slate-400">
+                  <p className="text-xs font-bold uppercase text-learn-muted">
                     Module {moduleIndex + 1}
                   </p>
                   <h3 className="font-bold">{module.title}</h3>
                 </div>
-                <span className="text-sm text-slate-500">
+                <span className="text-sm text-learn-muted">
                   {module.sessions.length} sessions
                 </span>
               </div>
-              <div className="divide-y divide-slate-100 dark:divide-slate-800">
+              <div className="divide-y divide-learn-border">
                 {module.sessions.map((item: Session, sessionIndex: number) => {
                   const isComplete = completedSessionIds.has(item.id);
 
@@ -175,18 +178,21 @@ export default async function CourseDetailPage({
                       }
                       className={`flex items-center gap-4 px-5 py-4 transition ${
                         enrollment
-                          ? "hover:bg-slate-50 dark:hover:bg-slate-800/40"
+                          ? "learn-action hover:bg-learn-hover"
                           : "cursor-not-allowed opacity-60"
                       }`}
                     >
-                      <span className="w-10 font-mono text-sm text-slate-400">
+                      <span className="w-10 font-mono text-sm text-learn-muted">
                         {moduleIndex + 1}.{sessionIndex + 1}
                       </span>
                       {getSessionIcon(item.type, isComplete)}
                       <div className="min-w-0 flex-1">
                         <p className="font-medium">{item.title}</p>
-                        <p className="text-xs text-slate-500">
-                          {[item.type.replaceAll("_", " ").toLowerCase(), item.year]
+                        <p className="text-xs text-learn-muted">
+                          {[
+                            item.type.replaceAll("_", " ").toLowerCase(),
+                            item.year,
+                          ]
                             .filter(Boolean)
                             .join(" / ")}
                         </p>

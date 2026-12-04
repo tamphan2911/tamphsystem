@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import {
   BookOpen,
   Bot,
@@ -20,6 +21,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { LearnMenuDropdown } from "./LearnMenuDropdown";
+import { LearnThemeToggle } from "./LearnThemeToggle";
 
 const menus: {
   label: string;
@@ -90,37 +92,39 @@ const menus: {
   },
 ];
 
-export function LearnHeader({ signedIn = false }: { signedIn?: boolean }) {
+export function LearnHeader({ accountMenu }: { accountMenu?: ReactNode }) {
   return (
     <header className="sticky top-0 z-50 px-4 pt-[9px] sm:px-6 lg:px-10">
       <nav
-        aria-label="Learn"
-        className="mx-auto flex h-[58px] w-full max-w-[1360px] items-center justify-between gap-2 rounded-2xl border border-[#3a3345] bg-[#111019]/90 px-3 text-[15px] leading-5 shadow-2xl shadow-black/30 backdrop-blur-xl sm:gap-3 sm:px-4"
+        aria-label="Learning Hub"
+        className="mx-auto flex h-[58px] w-full max-w-[1360px] items-center justify-between gap-2 rounded-2xl border border-learn-border bg-learn-panel/95 px-3 text-[15px] leading-5 shadow-[var(--learn-shadow)] backdrop-blur-xl sm:gap-3 sm:px-4"
       >
-        <Link href="/" className="flex items-center gap-2.5">
-          <span className="flex h-7 w-7 flex-none items-center justify-center rounded-lg border border-[#51495d] bg-[#1f1a2a] text-[#ff8a3d]">
+        <Link
+          href="/"
+          className="learn-action flex min-w-0 items-center gap-2 hover:text-learn-accent"
+        >
+          <span className="flex size-7 flex-none items-center justify-center rounded-lg border border-learn-border bg-learn-raised text-learn-accent">
             <Workflow aria-hidden="true" className="h-4 w-4" />
           </span>
-          <span className="font-semibold">Tamph Learn</span>
+          <span className="text-[13px] font-semibold sm:text-[15px]">
+            Learning Hub
+          </span>
         </Link>
 
-        <div className="hidden items-center gap-6 text-[#c7c0cf] lg:flex">
+        <div className="hidden items-center gap-6 text-learn-muted lg:flex">
           {menus.map(({ label, wide, items }) => (
             <LearnMenuDropdown key={label} label={label} wide={wide}>
               {items.map(({ title, icon: Icon, description, href }) => (
                 <li key={title}>
                   <Link
                     href={href ?? "/courses"}
-                    className="group/item flex min-h-[44px] items-center gap-3 rounded-lg border border-transparent px-3 py-2 text-left transition duration-200 hover:border-[#5a4050] hover:bg-[linear-gradient(180deg,rgba(255,255,255,0.08),rgba(255,70,76,0.16))] hover:text-white focus-visible:text-white"
+                    className="learn-action learn-menu-item flex min-h-[44px] items-center gap-3 rounded-lg border border-transparent px-3 py-2 text-left hover:border-learn-border hover:text-learn-text"
                   >
-                    <Icon
-                      aria-hidden="true"
-                      className="h-4 w-4 flex-none text-[#d8d2df] group-hover/item:text-white"
-                    />
+                    <Icon aria-hidden="true" className="h-4 w-4 flex-none" />
                     <span>
                       <span className="block">{title}</span>
                       {description && (
-                        <span className="mt-0.5 block text-[12px] leading-4 text-[#aaa4b5]">
+                        <span className="mt-0.5 block text-[12px] leading-4 text-learn-muted">
                           {description}
                         </span>
                       )}
@@ -130,10 +134,16 @@ export function LearnHeader({ signedIn = false }: { signedIn?: boolean }) {
               ))}
             </LearnMenuDropdown>
           ))}
-          <Link href="/courses" className="hover:text-white">
+          <Link
+            href="/courses"
+            className="learn-action hover:text-learn-accent"
+          >
             Courses
           </Link>
-          <Link href="/profile" className="hover:text-white">
+          <Link
+            href="/profile"
+            className="learn-action hover:text-learn-accent"
+          >
             Profile
           </Link>
         </div>
@@ -142,25 +152,29 @@ export function LearnHeader({ signedIn = false }: { signedIn?: boolean }) {
           <Link
             href="/courses"
             aria-label="Course catalog"
-            className="inline-flex h-8 items-center gap-2 rounded-lg border border-[#575063] bg-[#312c3b] px-2 font-medium text-white hover:bg-[#40394d] sm:px-3"
+            className="learn-action inline-flex h-8 items-center gap-2 rounded-lg border border-learn-border bg-learn-raised px-2 font-medium hover:bg-learn-hover hover:text-learn-accent sm:px-3"
           >
             <Star aria-hidden="true" className="h-4 w-4" />
             <span className="hidden sm:inline">Catalog</span>
           </Link>
-          {!signedIn && (
-            <Link
-              href="/login"
-              className="hidden font-medium text-[#d7d1df] hover:text-white sm:block"
-            >
-              Sign in
-            </Link>
+          <LearnThemeToggle />
+          {accountMenu ?? (
+            <>
+              <Link
+                href="/login"
+                className="learn-action hidden font-medium text-learn-muted hover:text-learn-accent sm:block"
+              >
+                Sign in
+              </Link>
+              <Link
+                href="/login"
+                className="learn-action learn-primary inline-flex h-8 items-center whitespace-nowrap rounded-lg px-2.5 text-[13px] font-semibold sm:px-4 sm:text-[15px]"
+              >
+                <span className="sm:hidden">Sign in</span>
+                <span className="hidden sm:inline">Get Started</span>
+              </Link>
+            </>
           )}
-          <Link
-            href={signedIn ? "/profile" : "/login"}
-            className="inline-flex h-8 items-center whitespace-nowrap rounded-lg bg-linear-to-r from-[#ff8a3d] to-[#ff3f2e] px-2.5 text-[13px] font-semibold text-white shadow-lg shadow-[#ff8a3d]/20 hover:-translate-y-0.5 sm:px-4 sm:text-[15px]"
-          >
-            Get Started
-          </Link>
         </div>
       </nav>
     </header>

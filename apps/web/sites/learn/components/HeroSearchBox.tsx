@@ -1,21 +1,31 @@
 import { Search } from "lucide-react";
 
-export function HeroSearchBox() {
+export function HeroSearchBox({
+  query,
+  compact = false,
+}: {
+  query?: string;
+  compact?: boolean;
+}) {
   return (
     <form action="/courses" role="search" className="relative w-full">
       <input
         name="q"
         type="search"
+        defaultValue={query}
         aria-label="Search courses by title or topic"
         placeholder="Search courses or topics"
-        className="block h-16 w-full rounded-lg border border-[#5a4050] bg-[#4a2d3f]/85 pl-4 pr-16 text-[16px] text-white shadow-2xl shadow-black/25 outline-none transition duration-200 placeholder:text-[#b5a9b4] focus:border-[#d39278] focus:ring-4 focus:ring-[#ff8a3d]/15 sm:h-[72px] sm:pl-6 sm:text-[20px]"
+        className={`learn-input block w-full rounded-lg pl-4 pr-16 text-[16px] ${compact ? "h-12" : "h-16 shadow-[var(--learn-shadow)] sm:h-[72px] sm:pl-6 sm:text-[20px]"}`}
       />
       <button
         type="submit"
         aria-label="Search courses"
-        className="absolute inset-y-0 right-0 flex w-14 cursor-pointer items-center justify-center rounded-r-lg text-[#c9bec8] transition hover:text-white focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#d39278] sm:w-16"
+        className={`learn-action absolute inset-y-1 right-1 flex items-center justify-center rounded-md text-learn-muted hover:bg-learn-hover hover:text-learn-accent ${compact ? "w-10" : "w-12 sm:w-14"}`}
       >
-        <Search aria-hidden="true" className="h-6 w-6 sm:h-7 sm:w-7" />
+        <Search
+          aria-hidden="true"
+          className={compact ? "size-5" : "size-6 sm:size-7"}
+        />
       </button>
     </form>
   );

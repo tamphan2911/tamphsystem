@@ -76,14 +76,12 @@ export function QuizExercise({
   };
 
   return (
-    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 shadow-sm">
+    <div className="bg-learn-panel border border-learn-border rounded-2xl p-8 shadow-sm">
       {/* Header */}
-      <div className="flex items-center justify-between mb-8 pb-6 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex items-center justify-between mb-8 pb-6 border-b border-learn-border">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
-            {title}
-          </h2>
-          <p className="text-slate-500 dark:text-slate-400 mt-1">
+          <h2 className="text-2xl font-bold text-learn-text">{title}</h2>
+          <p className="text-learn-muted mt-1">
             {questions.length} questions to test your knowledge.
           </p>
         </div>
@@ -106,8 +104,8 @@ export function QuizExercise({
       <div className="space-y-10">
         {questions.map((q, idx) => (
           <div key={q.id}>
-            <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">
-              <span className="text-slate-400 mr-2">{idx + 1}.</span> {q.text}
+            <h3 className="text-lg font-semibold text-learn-text mb-4">
+              <span className="text-learn-muted mr-2">{idx + 1}.</span> {q.text}
             </h3>
 
             <div className="space-y-3">
@@ -117,17 +115,16 @@ export function QuizExercise({
 
                 // Determine styling based on state
                 let cardClass =
-                  "border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/10 cursor-pointer";
+                  "learn-action border-learn-border hover:border-learn-accent hover:bg-learn-hover cursor-pointer";
                 let icon: ReactNode = null;
 
                 if (isSelected) {
                   cardClass =
-                    "border-blue-500 bg-blue-50 dark:bg-blue-900/20 ring-1 ring-blue-500 cursor-pointer";
+                    "learn-action border-learn-accent bg-learn-hover cursor-pointer";
                 }
 
                 if (isSubmitted) {
-                  cardClass =
-                    "border-slate-200 dark:border-slate-800 opacity-50 cursor-default"; // Default disabled
+                  cardClass = "border-learn-border opacity-50 cursor-default"; // Default disabled
 
                   if (isSelected && !isCorrect) {
                     cardClass =
@@ -152,16 +149,16 @@ export function QuizExercise({
                       <div
                         className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${
                           isSelected && !isSubmitted
-                            ? "border-blue-500"
+                            ? "border-learn-accent"
                             : isSubmitted && isCorrect
                               ? "border-emerald-500"
                               : isSubmitted && isSelected && !isCorrect
                                 ? "border-red-500"
-                                : "border-slate-300 dark:border-slate-600"
+                                : "border-learn-border"
                         }`}
                       >
                         {isSelected && !isSubmitted && (
-                          <div className="w-2.5 h-2.5 rounded-full bg-blue-500" />
+                          <div className="w-2.5 h-2.5 rounded-full bg-learn-accent" />
                         )}
                         {isSubmitted && isCorrect && (
                           <div className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
@@ -171,7 +168,7 @@ export function QuizExercise({
                         )}
                       </div>
                       <span
-                        className={`text-slate-700 dark:text-slate-300 ${isSubmitted && (isCorrect || (isSelected && !isCorrect)) ? "font-medium" : ""}`}
+                        className={`text-learn-text ${isSubmitted && (isCorrect || (isSelected && !isCorrect)) ? "font-medium" : ""}`}
                       >
                         {opt.text}
                       </span>
@@ -186,21 +183,21 @@ export function QuizExercise({
       </div>
 
       {/* Footer Actions */}
-      <div className="mt-10 pt-6 border-t border-slate-200 dark:border-slate-800 flex justify-end">
+      <div className="mt-10 pt-6 border-t border-learn-border flex justify-end">
         {!isSubmitted ? (
           <button
             onClick={handleSubmit}
             disabled={
               Object.keys(answers).length !== questions.length || isPending
             }
-            className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium px-8 py-3 rounded-full transition-colors shadow-md"
+            className="learn-action learn-primary disabled:opacity-50 disabled:cursor-not-allowed font-medium px-8 py-3 rounded-full transition-colors shadow-md"
           >
             {isPending ? "Saving..." : "Submit Answers"}
           </button>
         ) : (
           <button
             onClick={handleRetry}
-            className="bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-medium px-8 py-3 rounded-full transition-colors"
+            className="learn-action bg-learn-raised hover:bg-learn-hover text-learn-text font-medium px-8 py-3 rounded-full transition-colors"
           >
             Retry Quiz
           </button>

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, BookOpen, Clock, Search } from "lucide-react";
+import { ArrowRight, BookOpen, Search } from "lucide-react";
+import { HeroSearchBox } from "@/sites/learn/components/HeroSearchBox";
 import { auth } from "../../../../auth";
 import { prisma } from "@repo/db";
 import { enrollInCourse } from "../actions";
@@ -14,7 +15,7 @@ export default async function CoursesListingPage({
   const session = await auth();
   const userId = (session?.user as { id?: string } | undefined)?.id;
   const { q } = await searchParams;
-  const query = q?.trim() ?? "";
+  const query = typeof q === "string" ? q.trim() : "";
 
   const courses = await prisma.course.findMany({
     where: {
@@ -45,31 +46,21 @@ export default async function CoursesListingPage({
   });
 
   return (
-    <div className="space-y-8">
-      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div className="grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-center">
-          <div>
-            <h1 className="text-3xl font-extrabold tracking-tight">
-              {query ? `Search results for "${query}"` : "Course Catalog"}
-            </h1>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-400">
-              Browse published courses, inspect the curriculum, enroll, and
-              continue through lessons, videos, coding exercises, and quizzes.
-            </p>
-          </div>
-          <form action="/courses" className="relative">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              name="q"
-              defaultValue={query}
-              placeholder="Search catalog"
-              className="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-sm outline-none focus:ring-2 focus:ring-blue-500 dark:border-slate-800 dark:bg-slate-950"
-            />
-          </form>
+    <div className="mx-auto max-w-6xl space-y-6 py-6 sm:py-10">
+      <header className="border-b border-learn-border pb-6">
+        <h1 className="text-[28px] font-light leading-tight sm:text-[36px]">
+          {query ? "Search results" : "Course catalog"}
+        </h1>
+        <div className="mt-4 max-w-2xl">
+          <HeroSearchBox key={query} query={query} compact />
         </div>
-      </div>
+        <p className="mt-4 break-words text-sm text-learn-muted">
+          {courses.length} {courses.length === 1 ? "course" : "courses"}
+          {query ? ` for "${query}"` : ""}
+        </p>
+      </header>
 
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {courses.map((course) => {
           const totalSessions = course.modules.reduce(
             (acc, mod) => acc + mod.sessions.length,
@@ -81,15 +72,20 @@ export default async function CoursesListingPage({
           return (
             <article
               key={course.id}
-              className="flex flex-col rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-blue-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-700"
+              className="flex min-w-0 flex-col rounded-lg border border-learn-border bg-learn-panel"
             >
-              <div className="border-b border-slate-100 p-5 dark:border-slate-800">
+              <div className="border-b border-learn-border p-5">
                 <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <h2 className="text-lg font-bold leading-6">
-                      {course.title}
+                  <div className="min-w-0">
+                    <h2 className="break-words text-lg font-semibold leading-6">
+                      <Link
+                        href={`/courses/${course.id}`}
+                        className="learn-action hover:text-learn-accent hover:underline"
+                      >
+                        {course.title}
+                      </Link>
                     </h2>
-                    <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-500 dark:text-slate-400">
+                    <p className="mt-2 line-clamp-2 text-sm leading-6 text-learn-muted">
                       {course.description || "No description yet."}
                     </p>
                   </div>
@@ -103,25 +99,29 @@ export default async function CoursesListingPage({
 
               <div className="flex flex-1 flex-col p-5">
                 <div className="grid grid-cols-2 gap-3 text-sm">
-                  <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-950">
-                    <p className="text-xs uppercase text-slate-400">Modules</p>
+                  <div className="rounded-lg bg-learn-raised p-3">
+                    <p className="text-xs uppercase text-learn-muted">
+                      Modules
+                    </p>
                     <p className="mt-1 font-bold">{course.modules.length}</p>
                   </div>
-                  <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-950">
-                    <p className="text-xs uppercase text-slate-400">Sessions</p>
+                  <div className="rounded-lg bg-learn-raised p-3">
+                    <p className="text-xs uppercase text-learn-muted">
+                      Sessions
+                    </p>
                     <p className="mt-1 font-bold">{totalSessions}</p>
                   </div>
                 </div>
 
                 {enrollment && (
                   <div className="mt-4">
-                    <div className="flex justify-between text-xs font-semibold text-slate-500">
+                    <div className="flex justify-between text-xs font-semibold text-learn-muted">
                       <span>Progress</span>
                       <span>{Math.round(enrollment.progressPercentage)}%</span>
                     </div>
-                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-learn-raised">
                       <div
-                        className="h-full bg-blue-600"
+                        className="h-full bg-learn-accent"
                         style={{
                           width: `${Math.round(enrollment.progressPercentage)}%`,
                         }}
@@ -130,15 +130,17 @@ export default async function CoursesListingPage({
                   </div>
                 )}
 
-                <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4 dark:border-slate-800">
-                  <div className="flex items-center gap-2 text-sm text-slate-500">
-                    <BookOpen className="h-4 w-4" />
-                    {course.author.name || course.author.email}
+                <div className="mt-auto flex items-center justify-between gap-3 pt-5">
+                  <div className="flex min-w-0 items-center gap-2 text-sm text-learn-muted">
+                    <BookOpen aria-hidden="true" className="size-4 shrink-0" />
+                    <span className="truncate">
+                      {course.author.name || course.author.email}
+                    </span>
                   </div>
                   {enrollment ? (
                     <Link
                       href={`/courses/${course.id}`}
-                      className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600"
+                      className="inline-flex items-center gap-1 text-sm font-semibold text-learn-accent"
                     >
                       Continue <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
@@ -149,7 +151,7 @@ export default async function CoursesListingPage({
                         name="callbackUrl"
                         value={`/courses/${course.id}`}
                       />
-                      <button className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700">
+                      <button className="learn-action learn-primary inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-semibold">
                         Enroll
                       </button>
                     </form>
@@ -161,20 +163,23 @@ export default async function CoursesListingPage({
         })}
 
         {courses.length === 0 && (
-          <div className="col-span-full rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center dark:border-slate-700 dark:bg-slate-900">
-            <Clock className="mx-auto h-8 w-8 text-slate-400" />
+          <div className="col-span-full rounded-lg border border-dashed border-learn-border bg-learn-panel px-5 py-12 text-center">
+            <Search
+              aria-hidden="true"
+              className="mx-auto size-7 text-learn-muted"
+            />
             <h2 className="mt-3 font-bold">
               {query ? "No matching courses" : "No published courses"}
             </h2>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-learn-muted">
               {query
                 ? "Try a different keyword or browse the full catalog."
-                : "Publish a course from admin to show it here."}
+                : "Check back for new courses."}
             </p>
             {query && (
               <Link
                 href="/courses"
-                className="mt-4 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+                className="learn-action learn-primary mt-4 inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold"
               >
                 View all courses
               </Link>

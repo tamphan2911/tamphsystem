@@ -2,21 +2,33 @@
 
 import { useState, useEffect } from "react";
 import Editor from "@monaco-editor/react";
+import { useTheme } from "next-themes";
 import { Play, Loader2 } from "lucide-react";
+
+type PythonRuntime = {
+  runPython: (code: string) => unknown;
+  runPythonAsync: (code: string) => Promise<unknown>;
+};
+
+declare global {
+  interface Window {
+    loadPyodide?: () => Promise<PythonRuntime>;
+  }
+}
 
 export function CodingExercise({
   initialCode = "",
   language = "python",
-  expectedOutput = "",
 }: {
   initialCode?: string;
   language?: string;
   expectedOutput?: string;
 }) {
+  const { resolvedTheme } = useTheme();
   const [code, setCode] = useState(initialCode);
   const [output, setOutput] = useState("");
   const [isRunning, setIsRunning] = useState(false);
-  const [pyodide, setPyodide] = useState<any>(null);
+  const [pyodide, setPyodide] = useState<PythonRuntime | null>(null);
   const [isLoadingPyodide, setIsLoadingPyodide] = useState(false);
 
   // Initialize Pyodide on mount if language is python
@@ -34,7 +46,8 @@ export function CodingExercise({
 
         script.onload = async () => {
           try {
-            // @ts-ignore
+            if (!window.loadPyodide)
+              throw new Error("Python runtime unavailable.");
             const py = await window.loadPyodide();
             setPyodide(py);
           } catch (e) {
@@ -93,9 +106,11 @@ export function CodingExercise({
             bridge.value || "Code executed successfully with no output.\n",
           );
         }
-      } catch (err: any) {
+      } catch (err) {
         // Grab error trace
-        setOutput(`Error:\n${err.message}\n`);
+        setOutput(
+          `Error:\n${err instanceof Error ? err.message : String(err)}\n`,
+        );
       } finally {
         setIsRunning(false);
       }
@@ -109,18 +124,18 @@ export function CodingExercise({
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-16rem)] min-h-[500px] border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
+    <div className="flex flex-col h-[calc(100vh-16rem)] min-h-[500px] border border-learn-border rounded-xl overflow-hidden shadow-sm">
       {/* Hidden input bridge for stdout */}
       <input type="hidden" id="python-stdout-bridge" />
 
       {/* Editor Toolbar */}
-      <div className="flex items-center justify-between bg-slate-50 dark:bg-slate-900 px-4 py-2 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex items-center justify-between bg-learn-raised px-4 py-2 border-b border-learn-border">
         <div className="flex items-center gap-3">
-          <span className="text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+          <span className="text-sm font-semibold text-learn-text uppercase tracking-wider">
             {language}
           </span>
           {isLoadingPyodide && (
-            <span className="flex items-center gap-1 text-xs text-slate-500">
+            <span className="flex items-center gap-1 text-xs text-learn-muted">
               <Loader2 className="w-3 h-3 animate-spin" /> Loading runtime...
             </span>
           )}
@@ -128,7 +143,7 @@ export function CodingExercise({
         <button
           onClick={handleRunCode}
           disabled={isRunning || isLoadingPyodide}
-          className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white px-4 py-1.5 rounded-md text-sm font-medium transition-colors shadow-sm"
+          className="learn-action learn-primary flex items-center gap-2 disabled:opacity-50 px-4 py-1.5 rounded-md text-sm font-medium transition-colors shadow-sm"
         >
           {isRunning ? (
             <Loader2 className="w-4 h-4 animate-spin" />
@@ -140,11 +155,11 @@ export function CodingExercise({
       </div>
 
       {/* Editor Area */}
-      <div className="flex-1 relative bg-[#1e1e1e]">
+      <div className="relative flex-1 bg-learn-bg">
         <Editor
           height="100%"
           language={language}
-          theme="vs-dark"
+          theme={resolvedTheme === "light" ? "vs" : "vs-dark"}
           value={code}
           onChange={(value) => setCode(value || "")}
           options={{
@@ -158,15 +173,15 @@ export function CodingExercise({
       </div>
 
       {/* Output Console */}
-      <div className="h-48 bg-slate-950 border-t border-slate-800 flex flex-col">
-        <div className="bg-slate-900 px-4 py-1.5 border-b border-slate-800">
-          <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+      <div className="h-48 bg-learn-bg border-t border-learn-border flex flex-col">
+        <div className="border-b border-learn-border bg-learn-panel px-4 py-1.5">
+          <span className="text-xs font-semibold text-learn-muted uppercase tracking-wider">
             Console Output
           </span>
         </div>
-        <div className="flex-1 p-4 overflow-y-auto font-mono text-sm text-slate-300 whitespace-pre-wrap">
+        <div className="flex-1 p-4 overflow-y-auto font-mono text-sm text-learn-muted whitespace-pre-wrap">
           {output || (
-            <span className="text-slate-600 italic">
+            <span className="text-learn-muted italic">
               Run your code to see output here...
             </span>
           )}

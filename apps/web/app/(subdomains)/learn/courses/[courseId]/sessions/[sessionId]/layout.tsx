@@ -14,9 +14,7 @@ import { prisma } from "@repo/db";
 export const dynamic = "force-dynamic";
 
 function getSessionIcon(type: string, isActive: boolean) {
-  const color = isActive
-    ? "text-blue-600 dark:text-blue-400"
-    : "text-slate-400 dark:text-slate-500";
+  const color = isActive ? "text-learn-accent" : "text-learn-muted";
 
   switch (type) {
     case "LESSON_VIDEO":
@@ -68,16 +66,16 @@ export default async function LearningInterfaceLayout({
   );
 
   return (
-    <div className="flex flex-1 flex-col bg-white dark:bg-slate-950 md:flex-row">
-      <aside className="w-full flex-shrink-0 border-r border-slate-200 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-900/30 md:sticky md:top-20 md:h-[calc(100vh-5rem)] md:w-80 md:overflow-y-auto">
-        <div className="border-b border-slate-200 p-6 dark:border-slate-800">
+    <div className="flex flex-1 flex-col bg-learn-panel md:flex-row">
+      <aside className="w-full flex-shrink-0 border-r border-learn-border bg-learn-raised md:sticky md:top-20 md:h-[calc(100vh-5rem)] md:w-80 md:overflow-y-auto">
+        <div className="border-b border-learn-border p-6">
           <Link
             href={`/courses/${course.id}`}
-            className="text-xs font-semibold uppercase tracking-wider text-slate-500 transition-colors hover:text-blue-600"
+            className="text-xs font-semibold uppercase tracking-wider text-learn-muted transition-colors hover:text-learn-accent"
           >
             Back to course
           </Link>
-          <h2 className="mt-2 text-lg font-bold leading-tight text-slate-900 dark:text-white">
+          <h2 className="mt-2 text-lg font-bold leading-tight text-learn-text">
             {course.title}
           </h2>
         </div>
@@ -86,7 +84,7 @@ export default async function LearningInterfaceLayout({
           {course.modules.map((module, moduleIndex) => (
             <div key={module.id} className="mb-4">
               <div className="px-6 py-2">
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                <h3 className="text-sm font-bold text-learn-text">
                   Section {moduleIndex + 1}: {module.title}
                 </h3>
               </div>
@@ -102,8 +100,8 @@ export default async function LearningInterfaceLayout({
                         href={`/courses/${course.id}/sessions/${item.id}`}
                         className={`flex items-start gap-3 px-6 py-2.5 transition-colors ${
                           isActive
-                            ? "border-r-2 border-blue-600 bg-blue-50 dark:border-blue-400 dark:bg-blue-900/20"
-                            : "hover:bg-slate-100 dark:hover:bg-slate-800/50"
+                            ? "border-r-2 border-learn-accent bg-learn-hover"
+                            : "learn-action hover:bg-learn-hover"
                         }`}
                       >
                         <div className="mt-0.5 flex-shrink-0">
@@ -115,9 +113,7 @@ export default async function LearningInterfaceLayout({
                         </div>
                         <span
                           className={`text-sm font-medium leading-snug ${
-                            isActive
-                              ? "text-blue-700 dark:text-blue-300"
-                              : "text-slate-600 dark:text-slate-400"
+                            isActive ? "text-learn-accent" : "text-learn-muted"
                           }`}
                         >
                           {sessionIndex + 1}. {item.title}

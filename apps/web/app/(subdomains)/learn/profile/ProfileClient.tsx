@@ -3,15 +3,25 @@
 import { useState } from "react";
 import { updateProfile, applyForLecturer } from "./actions";
 
-export default function ProfilePage({ user }: { user: any }) {
+type Profile = {
+  name: string | null;
+  email: string | null;
+  affiliation: string | null;
+  roles: string[];
+};
+
+export default function ProfilePage({ user }: { user: Profile }) {
   const [isUpdating, setIsUpdating] = useState(false);
-  const [message, setMessage] = useState<{ type: "success" | "error", text: string } | null>(null);
+  const [message, setMessage] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
 
   const handleUpdate = async (formData: FormData) => {
     setIsUpdating(true);
     setMessage(null);
     const result = await updateProfile(formData);
-    
+
     if (result.error) {
       setMessage({ type: "error", text: result.error });
     } else {
@@ -26,41 +36,50 @@ export default function ProfilePage({ user }: { user: any }) {
     if (result.error) {
       setMessage({ type: "error", text: result.error });
     } else {
-      setMessage({ type: "success", text: result.message || "Applied successfully." });
+      setMessage({
+        type: "success",
+        text: result.message || "Applied successfully.",
+      });
     }
   };
 
   return (
     <div className="max-w-3xl mx-auto px-6 py-12 w-full">
-      <h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-8">Your Profile</h1>
+      <h1 className="text-3xl font-bold text-learn-text mb-8">Your Profile</h1>
 
       {message && (
-        <div className={`mb-6 p-4 rounded-lg text-sm border ${
-          message.type === "success" 
-            ? "bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800" 
-            : "bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 border-red-200 dark:border-red-800"
-        }`}>
+        <div
+          className={`mb-6 p-4 rounded-lg text-sm border ${
+            message.type === "success"
+              ? "bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800"
+              : "bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 border-red-200 dark:border-red-800"
+          }`}
+        >
           {message.text}
         </div>
       )}
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
-        
+      <div className="bg-learn-panel border border-learn-border rounded-2xl shadow-sm overflow-hidden">
         {/* Profile Header */}
-        <div className="px-8 py-6 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-full bg-blue-600 flex items-center justify-center text-white text-2xl font-bold">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-learn-border bg-learn-raised px-5 py-6 sm:px-8">
+          <div className="flex min-w-0 items-center gap-4">
+            <div className="size-12 shrink-0 rounded-full bg-learn-hover flex items-center justify-center text-learn-accent text-2xl font-bold">
               {user.name?.charAt(0) || user.email?.charAt(0) || "U"}
             </div>
             <div>
-              <h2 className="text-xl font-bold text-slate-900 dark:text-white">{user.name || "Anonymous User"}</h2>
-              <p className="text-slate-500 dark:text-slate-400">{user.email}</p>
-              <p className="text-sm text-slate-500 dark:text-slate-400">{user.affiliation}</p>
+              <h2 className="text-xl font-bold text-learn-text">
+                {user.name || "Anonymous User"}
+              </h2>
+              <p className="break-all text-learn-muted">{user.email}</p>
+              <p className="text-sm text-learn-muted">{user.affiliation}</p>
             </div>
           </div>
           <div className="flex gap-2">
             {user.roles?.map((role: string) => (
-              <span key={role} className="px-3 py-1 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-full">
+              <span
+                key={role}
+                className="px-3 py-1 bg-learn-raised text-learn-text text-xs font-bold rounded-full"
+              >
                 {role}
               </span>
             ))}
@@ -69,43 +88,59 @@ export default function ProfilePage({ user }: { user: any }) {
 
         {/* Update Form */}
         <div className="p-8">
-          <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">Account Details</h3>
+          <h3 className="text-lg font-semibold text-learn-text mb-4">
+            Account Details
+          </h3>
           <form action={handleUpdate} className="space-y-6 max-w-md">
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+              <label
+                htmlFor="learn-profile-name"
+                className="block text-sm font-medium text-learn-text mb-2"
+              >
                 Display Name
               </label>
               <input
+                id="learn-profile-name"
                 type="text"
                 name="name"
                 defaultValue={user.name || ""}
-                className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-4 py-2.5 text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
+                className="learn-input w-full rounded-lg px-4 py-2.5 text-[16px]"
                 required
               />
             </div>
-            
+
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+              <label
+                htmlFor="learn-profile-email"
+                className="block text-sm font-medium text-learn-text mb-2"
+              >
                 Email Address
               </label>
               <input
+                id="learn-profile-email"
                 type="email"
                 defaultValue={user.email || ""}
                 disabled
-                className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-800 rounded-lg px-4 py-2.5 text-slate-500 dark:text-slate-400 cursor-not-allowed"
+                className="w-full bg-learn-raised border border-learn-border rounded-lg px-4 py-2.5 text-learn-muted cursor-not-allowed"
               />
-              <p className="text-xs text-slate-500 mt-1">Email cannot be changed.</p>
+              <p className="text-xs text-learn-muted mt-1">
+                Email cannot be changed.
+              </p>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+              <label
+                htmlFor="learn-profile-affiliation"
+                className="block text-sm font-medium text-learn-text mb-2"
+              >
                 Affiliation
               </label>
               <input
+                id="learn-profile-affiliation"
                 type="text"
                 name="affiliation"
                 defaultValue={user.affiliation || ""}
-                className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-4 py-2.5 text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
+                className="learn-input w-full rounded-lg px-4 py-2.5 text-[16px]"
                 required
               />
             </div>
@@ -113,7 +148,7 @@ export default function ProfilePage({ user }: { user: any }) {
             <button
               type="submit"
               disabled={isUpdating}
-              className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-medium px-6 py-2.5 rounded-lg transition-colors shadow-sm"
+              className="learn-action learn-primary disabled:opacity-50 font-medium px-6 py-2.5 rounded-lg transition-colors shadow-sm"
             >
               {isUpdating ? "Saving..." : "Save Changes"}
             </button>
@@ -121,20 +156,26 @@ export default function ProfilePage({ user }: { user: any }) {
         </div>
 
         {/* Lecturer Application */}
-        {user.roles?.includes("STUDENT") && !user.roles?.includes("LECTURER") && !user.roles?.includes("ADMIN") && (
-          <div className="p-8 bg-slate-50 dark:bg-slate-800/20 border-t border-slate-200 dark:border-slate-800">
-            <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-2">Become an Instructor</h3>
-            <p className="text-slate-600 dark:text-slate-400 mb-4 text-sm max-w-xl">
-              Want to share your knowledge? Apply to become a Lecturer on TamphSystem to start creating courses, uploading videos, and managing your own students.
-            </p>
-            <button
-              onClick={handleApply}
-              className="bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-slate-900 font-medium px-6 py-2.5 rounded-lg transition-colors shadow-sm"
-            >
-              Apply for Lecturer Status
-            </button>
-          </div>
-        )}
+        {user.roles?.includes("STUDENT") &&
+          !user.roles?.includes("LECTURER") &&
+          !user.roles?.includes("ADMIN") && (
+            <div className="p-8 bg-learn-raised border-t border-learn-border">
+              <h3 className="text-lg font-semibold text-learn-text mb-2">
+                Become an Instructor
+              </h3>
+              <p className="text-learn-muted mb-4 text-sm max-w-xl">
+                Want to share your knowledge? Apply to become a Lecturer on
+                TamphSystem to start creating courses, uploading videos, and
+                managing your own students.
+              </p>
+              <button
+                onClick={handleApply}
+                className="learn-action border border-learn-border bg-learn-raised hover:bg-learn-hover text-learn-text font-medium px-6 py-2.5 rounded-lg transition-colors shadow-sm"
+              >
+                Apply for Lecturer Status
+              </button>
+            </div>
+          )}
       </div>
     </div>
   );
