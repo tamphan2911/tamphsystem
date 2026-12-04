@@ -3,6 +3,11 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "LittleLog — Cam's Baby Care",
   description: "Cam's securely synced feeding, diaper, sleep, and care log.",
+  icons: {
+    icon: { url: "/cam-app/house_cam.jpg?v=20261204a", type: "image/jpeg" },
+    shortcut: "/cam-app/house_cam.jpg?v=20261204a",
+    apple: "/cam-app/house_cam.jpg?v=20261204a",
+  },
 };
 
 export default function CamBabyCarePage() {
