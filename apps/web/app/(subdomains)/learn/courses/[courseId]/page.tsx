@@ -1,55 +1,69 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
   CheckCircle2,
   CheckSquare,
+  ChevronDown,
   Code,
   FileEdit,
   FileText,
+  Layers,
+  LockKeyhole,
   PlayCircle,
-  UserCircle,
+  UserRound,
 } from "lucide-react";
+import { CourseArtwork } from "@/sites/learn/components/CourseArtwork";
+import { CourseProgress } from "@/sites/learn/components/CourseProgress";
 import { auth } from "../../../../../auth";
-import { prisma, type Module, type Session } from "@repo/db";
+import { prisma, type SessionType } from "@repo/db";
 import { enrollInCourse } from "../../actions";
 
 export const dynamic = "force-dynamic";
 
-function getSessionIcon(type: string, isComplete: boolean) {
-  if (isComplete) return <CheckCircle2 className="h-5 w-5 text-emerald-500" />;
+const sessionTypes = {
+  LESSON_TEXT: { label: "Reading", icon: FileText },
+  LESSON_VIDEO: { label: "Video", icon: PlayCircle },
+  EXERCISE_CODING: { label: "Coding exercise", icon: Code },
+  EXERCISE_QUIZ: { label: "Quiz", icon: CheckSquare },
+  EXERCISE_ESSAY: { label: "Writing exercise", icon: FileEdit },
+} satisfies Record<SessionType, { label: string; icon: typeof BookOpen }>;
 
-  switch (type) {
-    case "LESSON_VIDEO":
-      return <PlayCircle className="h-5 w-5 text-learn-accent" />;
-    case "EXERCISE_CODING":
-      return <Code className="h-5 w-5 text-emerald-500" />;
-    case "EXERCISE_QUIZ":
-      return <CheckSquare className="h-5 w-5 text-purple-500" />;
-    case "EXERCISE_ESSAY":
-      return <FileEdit className="h-5 w-5 text-orange-500" />;
-    default:
-      return <FileText className="h-5 w-5 text-learn-muted" />;
-  }
-}
+const enrollButtonClass =
+  "learn-action learn-primary flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-4 py-2 text-center text-[14px] font-semibold";
 
 export default async function CourseDetailPage({
   params,
 }: {
   params: Promise<{ courseId: string }>;
 }) {
-  const { courseId } = await params;
-  const session = await auth();
+  const [{ courseId }, session] = await Promise.all([params, auth()]);
   const userId = (session?.user as { id?: string } | undefined)?.id;
 
   const [course, completions] = await Promise.all([
-    prisma.course.findUnique({
-      where: { id: courseId },
-      include: {
-        author: true,
-        enrollments: userId ? { where: { userId } } : false,
+    prisma.course.findFirst({
+      where: { id: courseId, isPublished: true },
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        thumbnail: true,
+        author: { select: { name: true } },
+        enrollments: userId
+          ? { where: { userId }, select: { progressPercentage: true } }
+          : false,
         modules: {
           orderBy: { order: "asc" },
-          include: { sessions: { orderBy: { order: "asc" } } },
+          select: {
+            id: true,
+            title: true,
+            sessions: {
+              orderBy: { order: "asc" },
+              select: { id: true, title: true, type: true, year: true },
+            },
+          },
         },
       },
     }),
@@ -63,148 +77,223 @@ export default async function CourseDetailPage({
 
   if (!course) notFound();
 
-  const firstSession = course.modules[0]?.sessions[0];
   const enrollment = course.enrollments?.[0];
-  const totalSessions = course.modules.reduce(
-    (sum, module) => sum + module.sessions.length,
-    0,
-  );
-  const completedSessionIds = new Set(
-    completions.map((completion) => completion.sessionId),
-  );
-  const enrollAction = enrollInCourse.bind(null, course.id);
+  const completed = new Set(completions.map(({ sessionId }) => sessionId));
+  const sessions = course.modules.flatMap((module) => module.sessions);
+  const nextSession =
+    sessions.find((item) => !completed.has(item.id)) ?? sessions[0];
+  const openModule =
+    enrollment && nextSession
+      ? course.modules.find((module) =>
+          module.sessions.some((item) => item.id === nextSession.id),
+        )
+      : course.modules[0];
+  const courseHref = `/courses/${course.id}`;
 
   return (
-    <div className="space-y-8">
-      <section className="rounded-xl border border-learn-border bg-learn-panel p-6 shadow-sm">
-        <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
-          <div>
-            <Link
-              href="/courses"
-              className="text-sm font-semibold text-learn-accent"
-            >
-              Back to catalog
-            </Link>
-            <h1 className="mt-4 text-3xl font-extrabold tracking-tight">
-              {course.title}
-            </h1>
-            <p className="mt-3 max-w-3xl text-sm leading-6 text-learn-muted">
-              {course.description || "No course description yet."}
+    <div className="mx-auto max-w-[72rem] pb-14 pt-6 sm:pt-10">
+      <Link
+        href="/courses"
+        className="learn-action inline-flex items-center gap-2 rounded-sm text-[14px] font-medium text-learn-muted hover:text-learn-accent"
+      >
+        <ArrowLeft aria-hidden="true" className="size-4" /> All courses
+      </Link>
+
+      <div className="mt-6 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-x-12">
+        <header className="min-w-0">
+          <h1 className="break-words text-[34px] font-light leading-tight sm:text-[48px]">
+            {course.title}
+          </h1>
+          {course.description && (
+            <p className="mt-4 max-w-3xl whitespace-pre-line break-words text-[16px] leading-7 text-learn-muted">
+              {course.description}
             </p>
-            <div className="mt-5 flex flex-wrap items-center gap-4 text-sm text-learn-muted">
+          )}
+          <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[14px] text-learn-muted">
+            {course.author.name && (
               <span className="inline-flex items-center gap-2">
-                <UserCircle className="h-4 w-4" />
-                {course.author.name || course.author.email}
+                <UserRound
+                  aria-hidden="true"
+                  className="size-4 shrink-0 text-learn-accent"
+                />
+                {course.author.name}
               </span>
-              <span>{course.modules.length} modules</span>
-              <span>{totalSessions} sessions</span>
-            </div>
+            )}
+            <span className="inline-flex items-center gap-2">
+              <Layers aria-hidden="true" className="size-4 text-learn-accent" />
+              {course.modules.length}{" "}
+              {course.modules.length === 1 ? "module" : "modules"}
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <BookOpen
+                aria-hidden="true"
+                className="size-4 text-learn-accent"
+              />
+              {sessions.length} {sessions.length === 1 ? "session" : "sessions"}
+            </span>
+          </div>
+        </header>
+
+        <aside className="rounded-lg border border-learn-border bg-learn-panel lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2">
+          <CourseArtwork
+            thumbnail={course.thumbnail}
+            className="aspect-[16/7] rounded-t-lg border-b border-learn-border"
+          />
+          <div className="space-y-4 p-5">
+            {enrollment ? (
+              <>
+                <CourseProgress value={enrollment.progressPercentage} />
+                {nextSession ? (
+                  <Link
+                    href={`${courseHref}/sessions/${nextSession.id}`}
+                    className={enrollButtonClass}
+                  >
+                    {completed.size >= sessions.length
+                      ? "Review course"
+                      : completed.size
+                        ? "Continue course"
+                        : "Start course"}
+                    <ArrowRight aria-hidden="true" className="size-4" />
+                  </Link>
+                ) : (
+                  <p className="text-[14px] text-learn-muted">
+                    No sessions are available yet.
+                  </p>
+                )}
+              </>
+            ) : userId ? (
+              <form action={enrollInCourse.bind(null, course.id)}>
+                <button type="submit" className={enrollButtonClass}>
+                  Enroll in course
+                </button>
+              </form>
+            ) : (
+              <>
+                <Link
+                  href={`/login?callbackUrl=${encodeURIComponent(courseHref)}`}
+                  className={enrollButtonClass}
+                >
+                  Sign in to enroll{" "}
+                  <ArrowRight aria-hidden="true" className="size-4" />
+                </Link>
+                <p className="text-center text-[13px] leading-5 text-learn-muted">
+                  You can preview the curriculum below.
+                </p>
+              </>
+            )}
+          </div>
+        </aside>
+
+        <section
+          aria-labelledby="curriculum"
+          className="min-w-0 space-y-3 lg:row-start-2"
+        >
+          <div className="flex flex-wrap items-baseline justify-between gap-2 border-t border-learn-border pb-2 pt-5">
+            <h2 id="curriculum" className="text-[24px] font-semibold">
+              Curriculum
+            </h2>
+            {!enrollment && sessions.length > 0 && (
+              <p className="inline-flex items-center gap-1.5 text-[13px] text-learn-muted">
+                <LockKeyhole aria-hidden="true" className="size-3.5" /> Enroll
+                to open sessions
+              </p>
+            )}
           </div>
 
-          <aside className="rounded-lg bg-learn-raised p-4">
-            <p className="text-xs font-bold uppercase text-learn-muted">
-              Your progress
+          {course.modules.length === 0 && (
+            <p className="rounded-lg border border-dashed border-learn-border px-4 py-6 text-[14px] text-learn-muted">
+              This course does not have any modules yet.
             </p>
-            <p className="mt-2 text-3xl font-black text-learn-accent">
-              {Math.round(enrollment?.progressPercentage ?? 0)}%
-            </p>
-            <div className="mt-3 h-2 overflow-hidden rounded-full bg-learn-raised">
-              <div
-                className="h-full bg-learn-accent"
-                style={{
-                  width: `${Math.round(enrollment?.progressPercentage ?? 0)}%`,
-                }}
-              />
-            </div>
-            <div className="mt-5">
-              {enrollment ? (
-                <Link
-                  href={
-                    firstSession
-                      ? `/courses/${course.id}/sessions/${firstSession.id}`
-                      : "#"
-                  }
-                  className="learn-action learn-primary block rounded-lg px-4 py-2 text-center text-sm font-semibold"
-                >
-                  Start / Continue
-                </Link>
-              ) : (
-                <form action={enrollAction}>
-                  <input
-                    type="hidden"
-                    name="callbackUrl"
-                    value={`/courses/${course.id}`}
-                  />
-                  <button className="learn-action learn-primary w-full rounded-lg px-4 py-2 text-sm font-semibold">
-                    Enroll in course
-                  </button>
-                </form>
-              )}
-            </div>
-          </aside>
-        </div>
-      </section>
+          )}
 
-      <section className="space-y-4">
-        <h2 className="text-xl font-bold">Curriculum</h2>
-        {course.modules.map(
-          (module: Module & { sessions: Session[] }, moduleIndex: number) => (
-            <div
+          {course.modules.map((module, index) => (
+            <details
               key={module.id}
-              className="overflow-hidden rounded-xl border border-learn-border bg-learn-panel shadow-sm"
+              open={openModule?.id === module.id}
+              className="group rounded-lg border border-learn-border bg-learn-panel"
             >
-              <div className="flex items-center justify-between border-b border-learn-border bg-learn-raised px-5 py-4">
-                <div>
-                  <p className="text-xs font-bold uppercase text-learn-muted">
-                    Module {moduleIndex + 1}
-                  </p>
-                  <h3 className="font-bold">{module.title}</h3>
-                </div>
-                <span className="text-sm text-learn-muted">
-                  {module.sessions.length} sessions
+              <summary className="learn-action grid min-h-15 list-none grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg px-4 py-3 [&::-webkit-details-marker]:hidden hover:bg-learn-hover">
+                <span className="grid size-8 place-items-center rounded-md border border-learn-border bg-learn-raised text-[13px] font-semibold text-learn-accent">
+                  {index + 1}
                 </span>
-              </div>
-              <div className="divide-y divide-learn-border">
-                {module.sessions.map((item: Session, sessionIndex: number) => {
-                  const isComplete = completedSessionIds.has(item.id);
-
-                  return (
-                    <Link
-                      key={item.id}
-                      href={
-                        enrollment
-                          ? `/courses/${course.id}/sessions/${item.id}`
-                          : "#"
-                      }
-                      className={`flex items-center gap-4 px-5 py-4 transition ${
-                        enrollment
-                          ? "learn-action hover:bg-learn-hover"
-                          : "cursor-not-allowed opacity-60"
-                      }`}
-                    >
-                      <span className="w-10 font-mono text-sm text-learn-muted">
-                        {moduleIndex + 1}.{sessionIndex + 1}
-                      </span>
-                      {getSessionIcon(item.type, isComplete)}
-                      <div className="min-w-0 flex-1">
-                        <p className="font-medium">{item.title}</p>
-                        <p className="text-xs text-learn-muted">
-                          {[
-                            item.type.replaceAll("_", " ").toLowerCase(),
-                            item.year,
-                          ]
-                            .filter(Boolean)
-                            .join(" / ")}
-                        </p>
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-          ),
-        )}
-      </section>
+                <span className="min-w-0">
+                  <span className="block break-words text-[15px] font-semibold">
+                    {module.title}
+                  </span>
+                  <span className="mt-0.5 block text-[12px] text-learn-muted">
+                    {module.sessions.length}{" "}
+                    {module.sessions.length === 1 ? "session" : "sessions"}
+                  </span>
+                </span>
+                <ChevronDown
+                  aria-hidden="true"
+                  className="size-4 text-learn-muted transition-transform group-open:rotate-180 motion-reduce:transition-none"
+                />
+              </summary>
+              {module.sessions.length ? (
+                <ul className="divide-y divide-learn-border border-t border-learn-border">
+                  {module.sessions.map((item) => {
+                    const { label, icon: Icon } = sessionTypes[item.type];
+                    const isComplete = completed.has(item.id);
+                    const content = (
+                      <>
+                        <Icon
+                          aria-hidden="true"
+                          className="size-4 shrink-0 text-learn-accent"
+                        />
+                        <span className="min-w-0 flex-1">
+                          <span className="block break-words text-[14px] font-medium">
+                            {item.title}
+                          </span>
+                          <span className="mt-0.5 block text-[12px] text-learn-muted">
+                            {item.year ? `${label} · ${item.year}` : label}
+                          </span>
+                        </span>
+                        {isComplete ? (
+                          <CheckCircle2
+                            aria-label="Completed"
+                            className="size-4 shrink-0 text-emerald-700 dark:text-emerald-400"
+                          />
+                        ) : enrollment ? (
+                          <ArrowRight
+                            aria-hidden="true"
+                            className="size-4 shrink-0 text-learn-muted"
+                          />
+                        ) : (
+                          <LockKeyhole
+                            aria-hidden="true"
+                            className="size-3.5 shrink-0 text-learn-muted"
+                          />
+                        )}
+                      </>
+                    );
+                    return (
+                      <li key={item.id}>
+                        {enrollment ? (
+                          <Link
+                            href={`${courseHref}/sessions/${item.id}`}
+                            className="learn-action flex items-center gap-3 rounded-md px-4 py-3 hover:bg-learn-hover"
+                          >
+                            {content}
+                          </Link>
+                        ) : (
+                          <div className="flex items-center gap-3 px-4 py-3">
+                            {content}
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <p className="border-t border-learn-border px-4 py-3 text-[13px] text-learn-muted">
+                  No sessions yet.
+                </p>
+              )}
+            </details>
+          ))}
+        </section>
+      </div>
     </div>
   );
 }

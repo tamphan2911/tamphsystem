@@ -6,10 +6,14 @@ import { ChevronDown } from "lucide-react";
 export function LearnMenuDropdown({
   label,
   wide = false,
+  placement = "center",
+  trigger,
   children,
 }: {
   label: string;
   wide?: boolean;
+  placement?: "center" | "mobile" | "account";
+  trigger?: ReactNode;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -42,12 +46,20 @@ export function LearnMenuDropdown({
   return (
     <div
       ref={menuRef}
-      className="relative py-[18px]"
+      className={
+        placement === "mobile"
+          ? "lg:hidden"
+          : placement === "account"
+            ? "relative py-3"
+            : "relative py-[18px]"
+      }
       onPointerEnter={(event) => {
-        if (event.pointerType === "mouse") setOpen(true);
+        if (placement !== "mobile" && event.pointerType === "mouse")
+          setOpen(true);
       }}
       onPointerLeave={(event) => {
         if (
+          placement !== "mobile" &&
           event.pointerType === "mouse" &&
           (!event.currentTarget.contains(document.activeElement) ||
             document.activeElement === triggerRef.current)
@@ -62,11 +74,17 @@ export function LearnMenuDropdown({
       <button
         ref={triggerRef}
         type="button"
+        aria-label={trigger ? label : undefined}
         aria-expanded={open}
         aria-controls={panelId}
-        className="learn-action flex items-center gap-1.5 hover:text-learn-accent aria-expanded:text-learn-accent"
+        className={
+          trigger
+            ? "learn-action flex size-8 items-center justify-center rounded-lg border border-learn-border bg-learn-raised text-learn-muted hover:bg-learn-hover hover:text-learn-accent aria-expanded:text-learn-accent"
+            : "learn-action flex items-center gap-1.5 hover:text-learn-accent aria-expanded:text-learn-accent"
+        }
         onClick={(event) =>
           setOpen((current) =>
+            placement !== "mobile" &&
             event.detail > 0 &&
             event.nativeEvent instanceof PointerEvent &&
             event.nativeEvent.pointerType === "mouse"
@@ -75,16 +93,28 @@ export function LearnMenuDropdown({
           )
         }
       >
-        {label} <ChevronDown aria-hidden="true" className="h-3.5 w-3.5" />
+        {trigger ?? (
+          <>
+            {label} <ChevronDown aria-hidden="true" className="size-3.5" />
+          </>
+        )}
       </button>
 
       <div
         id={panelId}
         hidden={!open}
-        className={`absolute left-1/2 top-full z-50 -translate-x-1/2 pt-[15px] ${wide ? "w-[520px]" : "w-[320px]"}`}
+        onClick={(event) => {
+          if (
+            event.target instanceof Element &&
+            event.target.closest("a[href]")
+          ) {
+            setOpen(false);
+          }
+        }}
+        className={`absolute top-full z-50 pt-[15px] ${placement === "mobile" ? "inset-x-0" : placement === "account" ? "right-0 w-64" : `left-1/2 -translate-x-1/2 ${wide ? "w-[520px]" : "w-[320px]"}`}`}
       >
         <ul
-          className={`learn-menu-panel grid gap-1.5 rounded-2xl border border-learn-border bg-learn-panel p-2 shadow-[var(--learn-shadow)] ${wide ? "grid-cols-2" : ""}`}
+          className={`learn-menu-panel learn-glass-panel grid gap-1.5 rounded-2xl border border-learn-border p-2 ${wide ? "grid-cols-2" : ""} ${placement === "mobile" ? "max-h-[min(65svh,27rem)] overflow-y-auto overscroll-contain" : ""}`}
         >
           {children}
         </ul>

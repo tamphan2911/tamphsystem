@@ -106,7 +106,8 @@ export default auth((req) => {
     const isPublicLearnRoute =
       url.pathname === "/" ||
       url.pathname === "/courses" ||
-      /^\/courses\/[^/]+$/.test(url.pathname);
+      /^\/courses\/[^/]+$/.test(url.pathname) ||
+      /^\/coming-soon\/[a-z0-9-]+$/.test(url.pathname);
 
     if (!isLoggedIn && !isPublicLearnRoute) {
       return NextResponse.redirect(

@@ -3,12 +3,15 @@ import { Search } from "lucide-react";
 export function HeroSearchBox({
   query,
   compact = false,
+  view,
 }: {
   query?: string;
   compact?: boolean;
+  view?: "mine";
 }) {
   return (
     <form action="/courses" role="search" className="relative w-full">
+      {view && <input type="hidden" name="view" value={view} />}
       <input
         name="q"
         type="search"

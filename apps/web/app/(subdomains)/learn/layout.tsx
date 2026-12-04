@@ -8,7 +8,7 @@ import {
   UserCircle,
 } from "lucide-react";
 import { LearnHeader } from "@/sites/learn/components/LearnHeader";
-import { ProfileMenu } from "@/sites/shared/components/ProfileMenu";
+import { LearnProfileMenu } from "@/sites/learn/components/LearnProfileMenu";
 import { auth } from "../../../auth";
 import { prisma } from "@repo/db";
 import { Role } from "@repo/db";
@@ -38,8 +38,9 @@ export default async function LearnLayout({
     []) as Role[];
   const sitePathname = (await headers()).get("x-site-pathname") ?? "";
   const isHomepage = sitePathname === "/";
-  const isPublicCourseRoute =
-    sitePathname === "/courses" || /^\/courses\/[^/]+$/.test(sitePathname);
+  const isPublicContentRoute =
+    sitePathname === "/courses" ||
+    /^\/(?:courses|coming-soon)\/[^/]+$/.test(sitePathname);
 
   if (userId) {
     const user = await prisma.user.findUnique({
@@ -50,7 +51,7 @@ export default async function LearnLayout({
       !user?.activeSites.includes("learn") &&
       sitePathname !== "/activate" &&
       !isHomepage &&
-      !isPublicCourseRoute
+      !isPublicContentRoute
     ) {
       redirect("/activate");
     }
@@ -61,13 +62,10 @@ export default async function LearnLayout({
       <LearnHeader
         accountMenu={
           session?.user ? (
-            <ProfileMenu
+            <LearnProfileMenu
               email={session.user.email}
               name={session.user.name}
-              profileHref="/profile"
-              adminHref="https://admin.tamph.com"
               showAdminConsole={roles.includes(Role.ADMIN)}
-              variant="learn"
             />
           ) : undefined
         }
@@ -76,7 +74,7 @@ export default async function LearnLayout({
         children
       ) : (
         <div className="mx-auto flex w-full max-w-[1360px] flex-1 gap-6 px-4 py-6 sm:px-6 lg:px-10">
-          {!isPublicCourseRoute && (
+          {!isPublicContentRoute && (
             <aside className="hidden w-52 flex-none lg:block">
               <nav aria-label="Workspace" className="sticky top-24 space-y-1.5">
                 {navItems.map(({ href, label, icon: Icon }) => (

@@ -121,6 +121,61 @@
   background: var(--learn-menu-hover);
 }
 
+.learn-theme .learn-header-nav {
+  isolation: isolate;
+}
+
+html:has(body.learn-theme) {
+  scroll-padding-top: 82px;
+}
+
+.learn-theme .learn-header-nav::before,
+.learn-theme .learn-glass-panel {
+  background-color: var(--learn-panel);
+  box-shadow: var(--learn-shadow);
+}
+
+.learn-theme .learn-header-nav::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  content: "";
+  pointer-events: none;
+}
+
+@supports (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  .learn-theme .learn-header-nav::before,
+  .learn-theme .learn-glass-panel {
+    background-color: color-mix(in srgb, var(--learn-panel) 94%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
+    backdrop-filter: blur(16px) saturate(1.2);
+  }
+
+  .learn-theme
+    .learn-sticky-header[data-scrolled="true"]
+    .learn-header-nav::before,
+  .learn-theme .learn-sticky-header[data-scrolled="true"] .learn-glass-panel {
+    background-color: color-mix(in srgb, var(--learn-panel) 80%, transparent);
+  }
+}
+
+.learn-theme .learn-blueprint {
+  background-image:
+    linear-gradient(to right, var(--learn-border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--learn-border) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse, black 20%, transparent 72%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .learn-theme .learn-header-nav::before {
+    transition: background-color 180ms ease;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .learn-theme .learn-menu-panel {
     animation: learn-menu-in 160ms ease-out;
