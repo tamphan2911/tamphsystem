@@ -72,6 +72,9 @@ export function mergeCamSettings(incoming: unknown, stored: unknown) {
     ...next,
     ...camTimeRules(selected),
     reminderAgeMonths: camReminderAgeMonths(selected),
+    vitaminDEnabled: selected.vitaminDEnabled !== false,
+    gasReliefEnabled: selected.gasReliefEnabled === true,
+    probioticEnabled: selected.probioticEnabled === true,
     ...(previousIsNewer ? { timeRulesUpdatedAt: previous.timeRulesUpdatedAt } : {}),
   };
 }

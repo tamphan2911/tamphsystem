@@ -13,7 +13,7 @@
       const phoneUserAgent = /iPhone|iPod|Android.*Mobile|Windows Phone|BlackBerry|BB10|Opera Mini|IEMobile/i.test(navigator.userAgent) && !/iPad|Tablet/i.test(navigator.userAgent);
       document.documentElement.classList.add(phoneUserAgent ? "phone-device" : "non-phone-device");
     </script>
-    <link rel="stylesheet" href="./styles.css?v=20261127a" />
+    <link rel="stylesheet" href="./styles.css?v=20261204a" />
   </head>
   <body>
     <main class="phone-only-screen" role="status" aria-labelledby="phone-only-title">
@@ -94,6 +94,8 @@
                     <div class="vitamin-d-reminder" id="vitamin-d-reminder" role="status" aria-live="polite" hidden><span class="vitamin-d-reminder-icon" aria-hidden="true"></span><span class="vitamin-d-reminder-copy"><span id="vitamin-d-reminder-text"></span><small id="vitamin-d-reminder-time" hidden></small></span></div>
                   </div>
                   <div class="afternoon-care-reminder" id="afternoon-care-reminder" role="status" aria-live="polite" hidden><span class="afternoon-care-reminder-icon" aria-hidden="true"></span><span id="afternoon-care-reminder-text"></span><time id="afternoon-care-reminder-time" hidden></time></div>
+                  <div class="feed-dose-reminder gas-relief" id="gasRelief-reminder" role="status" aria-live="polite" hidden><span class="feed-dose-reminder-icon" aria-hidden="true"></span><span id="gasRelief-reminder-text"></span><time id="gasRelief-reminder-time" hidden></time></div>
+                  <div class="feed-dose-reminder probiotic" id="probiotic-reminder" role="status" aria-live="polite" hidden><span class="feed-dose-reminder-icon" aria-hidden="true"></span><span id="probiotic-reminder-text"></span><time id="probiotic-reminder-time" hidden></time></div>
                 </div>
 
                 <div class="section-row"><h3>Quick log</h3></div>
@@ -260,6 +262,6 @@
       </section>
     </main>
 
-    <script src="./app.js?v=20261127a"></script>
+    <script src="./app.js?v=20261204a"></script>
   </body>
 </html>

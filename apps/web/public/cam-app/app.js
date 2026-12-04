@@ -18,6 +18,12 @@
   const WEEK_MS = 7 * 86400000;
   const DEFAULT_TIME_RULES = { careDayStart: "20:00", daytimeStart: "06:00", nighttimeStart: "20:00", dailyReportTime: "20:00", weeklyReportTime: "20:00", timeZone: "Asia/Ho_Chi_Minh" };
   const DEFAULT_REMINDER_AGE_MONTHS = 6;
+  const DEFAULT_SUPPLEMENT_SETTINGS = { vitaminDEnabled: true, gasReliefEnabled: false, probioticEnabled: false };
+  const FEED_SUPPLEMENTS = [
+    { key: "vitaminD", setting: "vitaminDEnabled", label: "Vitamin D", dailyLimit: 1 },
+    { key: "gasRelief", setting: "gasReliefEnabled", label: "Gas relief", dailyLimit: 2 },
+    { key: "probiotic", setting: "probioticEnabled", label: "Probiotic", dailyLimit: 2 }
+  ];
   const normalizeReminderAgeMonths = (value) => Number.isInteger(Number(value)) && Number(value) >= 1 && Number(value) <= 24 ? Number(value) : DEFAULT_REMINDER_AGE_MONTHS;
   const OTHER_ACTIVITIES = {
     bath: { type: "bath", title: "Bath", defaultDuration: 10 },
@@ -199,7 +205,7 @@
         feed: null,
         other: null
       },
-      settings: { dailyReport: true, weeklyReport: true, ...DEFAULT_TIME_RULES, reminderAgeMonths: DEFAULT_REMINDER_AGE_MONTHS },
+      settings: { dailyReport: true, weeklyReport: true, ...DEFAULT_TIME_RULES, ...DEFAULT_SUPPLEMENT_SETTINGS, reminderAgeMonths: DEFAULT_REMINDER_AGE_MONTHS },
       statsPeriod: "today",
       pumpPeriod: "today",
       pumpChartDays: 7,
@@ -218,7 +224,7 @@
       if (saved && Array.isArray(saved.events)) {
         saved.activeSessions ||= { sleep: null, feed: null, other: null };
         saved.activeSessions.other ??= null;
-        saved.settings = { dailyReport: true, weeklyReport: true, ...DEFAULT_TIME_RULES, reminderAgeMonths: DEFAULT_REMINDER_AGE_MONTHS, ...(saved.settings || {}) };
+        saved.settings = { dailyReport: true, weeklyReport: true, ...DEFAULT_TIME_RULES, ...DEFAULT_SUPPLEMENT_SETTINGS, reminderAgeMonths: DEFAULT_REMINDER_AGE_MONTHS, ...(saved.settings || {}) };
         saved.statsPeriod ||= "today";
         saved.pumpPeriod ||= "today";
         saved.pumpChartDays = Number(saved.pumpChartDays) === 30 ? 30 : 7;
@@ -307,6 +313,7 @@
         dailyReport: true, weeklyReport: true, ...remoteSettings,
         ...normalizedTimeRules(newerRules),
         reminderAgeMonths: normalizeReminderAgeMonths(newerRules.reminderAgeMonths),
+        ...Object.fromEntries(Object.entries(DEFAULT_SUPPLEMENT_SETTINGS).map(([key, fallback]) => [key, typeof newerRules[key] === "boolean" ? newerRules[key] : fallback])),
         ...(localTime > remoteTime ? { timeRulesUpdatedAt: localSettings.timeRulesUpdatedAt } : {})
       };
     }
@@ -654,11 +661,14 @@
     detail.textContent = detailText;
     copy.append(heading);
     if (detailText) copy.append(detail);
-    if (event.type === "feed" && event.data?.vitaminD && !event.timelineContinues) {
-      const vitaminD = document.createElement("small");
-      vitaminD.className = "timeline-note timeline-vitamin-d";
-      vitaminD.textContent = "Vitamin D included";
-      copy.append(vitaminD);
+    if (event.type === "feed" && !event.timelineContinues) {
+      FEED_SUPPLEMENTS.filter((item) => event.data?.[item.key]).forEach((item) => {
+        const supplement = document.createElement("small");
+        supplement.className = `timeline-note timeline-supplement-${item.key}`;
+        const dose = supplementFeedsForDay(item, event.timestamp).findIndex((feed) => feed.id === event.id) + 1;
+        supplement.textContent = item.dailyLimit === 1 ? `${item.label} included` : `${item.label} · dose ${dose || 1}/${item.dailyLimit}`;
+        copy.append(supplement);
+      });
     }
     if (event.type === "afternoonCare" && !event.timelineContinues) {
       const checked = afternoonCareLabels(event.data?.checks);
@@ -756,6 +766,56 @@
     return current >= BABY.bornAt && current < cutoff;
   }
 
+  function supplementEnabled(item) {
+    return state.settings?.[item.setting] ?? DEFAULT_SUPPLEMENT_SETTINGS[item.setting];
+  }
+
+  function supplementFeedsForDay(item, at, excludeId = null) {
+    const window = currentCareWindow(at);
+    return state.events.filter((event) => event.type === "feed" && event.id !== excludeId && event.data?.[item.key] === true
+      && new Date(event.timestamp) >= window.start && new Date(event.timestamp) < window.end)
+      .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+  }
+
+  function feedSupplementChoices(at = now(), editing = null) {
+    const choices = FEED_SUPPLEMENTS.flatMap((item) => {
+      const selected = editing?.data?.[item.key] === true;
+      const otherDoses = supplementFeedsForDay(item, at, editing?.id);
+      if (!selected && (!supplementEnabled(item) || otherDoses.length >= item.dailyLimit)) return [];
+      const ordinal = selected
+        ? 1 + otherDoses.filter((event) => new Date(event.timestamp) <= new Date(editing.timestamp)).length
+        : otherDoses.length + 1;
+      const label = item.dailyLimit === 1 ? item.label : `${item.label} ${Math.min(ordinal, item.dailyLimit)}/${item.dailyLimit}`;
+      return [`<button class="choice-button feed-supplement-button ${selected ? "selected" : ""}" data-supplement-toggle="${item.key}" type="button" aria-pressed="${selected}">${escapeHtml(label)}</button>`];
+    });
+    return choices.length ? `<span class="choice-label">Supplements</span><div class="feed-supplement-grid" style="--supplement-count:${choices.length}">${choices.join("")}</div>` : "";
+  }
+
+  function bindFeedSupplementChoices() {
+    $$("#sheet-content [data-supplement-toggle]").forEach((button) => button.addEventListener("click", () => {
+      const selected = button.getAttribute("aria-pressed") !== "true";
+      $$(`#sheet-content [data-supplement-toggle="${button.dataset.supplementToggle}"]`).forEach((match) => {
+        match.setAttribute("aria-pressed", String(selected));
+        match.classList.toggle("selected", selected);
+      });
+    }));
+  }
+
+  function selectedFeedSupplements(root) {
+    return Object.fromEntries(FEED_SUPPLEMENTS.map((item) => [item.key,
+      $(`[data-supplement-toggle="${item.key}"]`, root)?.getAttribute("aria-pressed") === "true"]));
+  }
+
+  function unavailableFeedSupplements(selected, at, editing = null) {
+    const sameCareDay = editing && currentCareWindow(editing.timestamp).start.getTime() === currentCareWindow(at).start.getTime();
+    return FEED_SUPPLEMENTS.filter((item) => selected[item.key] && !(sameCareDay && editing.data?.[item.key])
+      && (!supplementEnabled(item) || supplementFeedsForDay(item, at, editing?.id).length >= item.dailyLimit));
+  }
+
+  function supplementLimitMessage(items) {
+    return `${items.map((item) => item.label).join(" and ")} unavailable for this care day`;
+  }
+
   function afternoonCareLabels(checks, short = false) {
     const selected = Array.isArray(checks) ? checks : [];
     return AFTERNOON_CARE_ITEMS.filter((item) => selected.includes(item.key)).map((item) => short ? item.short : item.label);
@@ -765,7 +825,7 @@
     const reminder = $("#vitamin-d-reminder");
     const feedCard = $(".last-feed-card");
     const current = now();
-    if (!careRemindersActive(current)) {
+    if (!supplementEnabled(FEED_SUPPLEMENTS[0]) || !careRemindersActive(current)) {
       reminder.hidden = true;
       feedCard.classList.remove("has-reminder");
       return;
@@ -794,6 +854,24 @@
     $("#afternoon-care-reminder-time").hidden = !care;
     $("#afternoon-care-reminder-time").textContent = care ? formatTime(care.timestamp) : "";
     reminder.title = `${message}${care ? ` · ${formatTime(care.timestamp)}` : ""}`;
+  }
+
+  function renderFeedDoseReminders() {
+    const current = now();
+    FEED_SUPPLEMENTS.slice(1).forEach((item) => {
+      const reminder = $(`#${item.key}-reminder`);
+      if (!supplementEnabled(item)) { reminder.hidden = true; return; }
+      const feeds = supplementFeedsForDay(item, current);
+      const complete = feeds.length >= item.dailyLimit;
+      reminder.hidden = false;
+      reminder.dataset.state = complete ? "given" : "due";
+      $(`#${item.key}-reminder-text`).textContent = `${item.label} ${feeds.length}/${item.dailyLimit}${complete ? " done" : " due"}`;
+      const times = feeds.map((event) => formatTime(event.timestamp)).join(", ");
+      const time = $(`#${item.key}-reminder-time`);
+      time.hidden = !feeds.length;
+      time.textContent = times;
+      reminder.title = `${item.label} ${feeds.length}/${item.dailyLimit}${times ? ` · ${times}` : ""}`;
+    });
   }
 
   function statsForCareWindow(window, at) {
@@ -1457,7 +1535,7 @@
     $$('[data-user-avatar]').forEach((image) => {
       image.src = currentUser?.avatarUrl || "./house_cam.jpg";
     });
-    $("#profile-preferences").innerHTML = preferenceEntries().map(([key, label, value]) => `<button class="setting-row preference-row" data-edit-time-rule="${key}" type="button"><span class="preference-label"><strong>${label}</strong>${preferenceEditIcon()}</span><span class="preference-value">${escapeHtml(value)}</span></button>`).join("");
+    $("#profile-preferences").innerHTML = preferenceEntries().map(([key, label, value]) => `<button class="setting-row preference-row" data-edit-time-rule="${key}" type="button"><span class="preference-label"><strong>${label}</strong>${preferenceEditIcon()}</span><span class="preference-value">${escapeHtml(value)}</span></button>`).join("") + supplementPreferenceRows();
   }
 
   function preferenceEditIcon() {
@@ -1475,6 +1553,24 @@
       ["dailyReportTime", "Daily report", formatClock(rules.dailyReportTime)],
       ["weeklyReportTime", "Weekly report", `Age week · ${formatClock(rules.weeklyReportTime)}`]
     ];
+  }
+
+  function supplementPreferenceRows() {
+    return FEED_SUPPLEMENTS.map((item) => `<label class="supplement-setting-row"><span>${item.label}</span><input data-supplement-setting="${item.setting}" type="checkbox" ${supplementEnabled(item) ? "checked" : ""} /></label>`).join("");
+  }
+
+  function updateSupplementPreference(input) {
+    const item = FEED_SUPPLEMENTS.find((entry) => entry.setting === input.dataset.supplementSetting);
+    if (!item) return;
+    if (!requireParentMutation()) { input.checked = supplementEnabled(item); return; }
+    state.settings[item.setting] = input.checked;
+    state.settings.timeRulesUpdatedAt = new Date(Math.max(Date.now(), (Date.parse(state.settings.timeRulesUpdatedAt || "") || 0) + 1)).toISOString();
+    saveState();
+    renderAll();
+    $$("#sheet-content [data-supplement-setting]").forEach((control) => {
+      if (control.dataset.supplementSetting === item.setting) control.checked = input.checked;
+    });
+    showToast(`${item.label} ${input.checked ? "enabled" : "disabled"}`);
   }
 
   function vaccineDueStatus(dueAt) {
@@ -1646,6 +1742,7 @@
     renderLastFeed();
     renderVitaminDReminder();
     renderAfternoonCareReminder();
+    renderFeedDoseReminders();
     renderStats();
     renderPump();
     renderReports();
@@ -1948,8 +2045,7 @@
         <div class="choice-grid three" data-choice-group="side"><button class="choice-button selected" data-value="Left" type="button">Left</button><button class="choice-button" data-value="Right" type="button">Right</button><button class="choice-button" data-value="Both" type="button">Both</button></div>
         <span class="choice-label">Feed duration</span>
         <div class="wheel-picker"><button id="breast-duration-minus" type="button" aria-label="Reduce breastfeeding duration">−</button><span class="wheel-value"><small>shorter</small><strong id="breast-duration-value">15 min</strong><em>longer</em></span><button id="breast-duration-plus" type="button" aria-label="Increase breastfeeding duration">+</button></div>
-        <span class="choice-label">Supplement</span>
-        <div class="choice-grid single"><button class="choice-button" data-vitamin-d-toggle type="button" aria-pressed="false">Vitamin D included</button></div>
+        ${feedSupplementChoices()}
         <span class="choice-label">Optional note</span><input class="sheet-input" id="breast-note" maxlength="80" placeholder="Latch, comfort, or anything useful" />
         <div class="sheet-actions two"><button class="sheet-primary" id="quick-breast" type="button">Log 15 min feed</button><button class="sheet-secondary" id="start-breast" type="button">Start timer</button></div>
       </div>
@@ -1960,8 +2056,7 @@
         <div class="amount-control"><button id="amount-minus" type="button" aria-label="Reduce amount">−</button><span class="amount-display"><strong id="bottle-amount">90 ml</strong><small>Adjust by 10 ml</small></span><button id="amount-plus" type="button" aria-label="Increase amount">+</button></div>
         <span class="choice-label">Feed duration</span>
         <div class="wheel-picker"><button id="bottle-duration-minus" type="button" aria-label="Reduce bottle feed duration">−</button><span class="wheel-value"><small>shorter</small><strong id="bottle-duration-value">15 min</strong><em>longer</em></span><button id="bottle-duration-plus" type="button" aria-label="Increase bottle feed duration">+</button></div>
-        <span class="choice-label">Supplement</span>
-        <div class="choice-grid single"><button class="choice-button" data-vitamin-d-toggle type="button" aria-pressed="false">Vitamin D included</button></div>
+        ${feedSupplementChoices()}
         <span class="choice-label">Optional note</span><input class="sheet-input" id="bottle-note" maxlength="80" placeholder="How did the feed go?" />
         <div class="sheet-actions two"><button class="sheet-primary" id="log-bottle" type="button">Log 15 min feed</button><button class="sheet-secondary" id="start-bottle" type="button">Start timer</button></div>
       </div>
@@ -1979,25 +2074,23 @@
         $$(".choice-button", group).forEach((item) => item.classList.toggle("selected", item === button));
       }));
     });
-    $$('[data-vitamin-d-toggle]').forEach((button) => button.addEventListener("click", () => {
-      const selected = button.getAttribute("aria-pressed") !== "true";
-      button.setAttribute("aria-pressed", String(selected));
-      button.classList.toggle("selected", selected);
-    }));
+    bindFeedSupplementChoices();
     $("#amount-minus")?.addEventListener("click", () => { amount = Math.max(10, amount - 10); $("#bottle-amount").textContent = `${amount} ml`; });
     $("#amount-plus")?.addEventListener("click", () => { amount = Math.min(360, amount + 10); $("#bottle-amount").textContent = `${amount} ml`; });
     bindWheel("breast-duration", 15, 5, 90, 5, (value) => { breastDuration = value; $("#quick-breast").textContent = `Log ${value} min feed`; });
     bindWheel("bottle-duration", 15, 5, 90, 5, (value) => { bottleDuration = value; $("#log-bottle").textContent = `Log ${value} min feed`; });
     $("#quick-breast")?.addEventListener("click", () => {
       const side = $('[data-choice-group="side"] .selected').dataset.value;
-      const vitaminD = $('[data-feed-panel="breast"] [data-vitamin-d-toggle]').getAttribute("aria-pressed") === "true";
+      const supplements = selectedFeedSupplements($('[data-feed-panel="breast"]'));
       const note = $("#breast-note").value.trim();
       openLogTimeSheet("feed", (endedAt) => {
+        const unavailable = unavailableFeedSupplements(supplements, endedAt);
+        if (unavailable.length) { showToast(supplementLimitMessage(unavailable), false); return; }
         const startedAt = new Date(endedAt.getTime() - breastDuration * 60000);
         addActivityWithWakeCheck(makeEvent("feed", "Breastfeed", `${side} · ${breastDuration} min${note ? ` · ${note}` : ""}`, endedAt, {
           mode: "breast",
           side,
-          vitaminD,
+          ...supplements,
           durationMin: breastDuration,
           note,
           startAt: startedAt.toISOString(),
@@ -2008,10 +2101,12 @@
     $("#start-breast")?.addEventListener("click", () => {
       if (!requireParentMutation()) return;
       const side = $('[data-choice-group="side"] .selected').dataset.value;
-      const vitaminD = $('[data-feed-panel="breast"] [data-vitamin-d-toggle]').getAttribute("aria-pressed") === "true";
+      const supplements = selectedFeedSupplements($('[data-feed-panel="breast"]'));
       if (state.activeSessions.feed) { closeSheet(); showToast("A feed timer is already running", false); return; }
+      const unavailable = unavailableFeedSupplements(supplements, now());
+      if (unavailable.length) { showToast(supplementLimitMessage(unavailable), false); return; }
       const sleepWasRunning = Boolean(state.activeSessions.sleep);
-      state.activeSessions.feed = { mode: "breast", side, vitaminD, startedAt: now().toISOString() };
+      state.activeSessions.feed = { mode: "breast", side, ...supplements, startedAt: now().toISOString() };
       saveState();
       renderSession();
       closeSheet();
@@ -2020,15 +2115,17 @@
     });
     $("#log-bottle")?.addEventListener("click", () => {
       const milk = $('[data-choice-group="milk"] .selected').dataset.value;
-      const vitaminD = $('[data-feed-panel="bottle"] [data-vitamin-d-toggle]').getAttribute("aria-pressed") === "true";
+      const supplements = selectedFeedSupplements($('[data-feed-panel="bottle"]'));
       const note = $("#bottle-note").value.trim();
       openLogTimeSheet("feed", (endedAt) => {
+        const unavailable = unavailableFeedSupplements(supplements, endedAt);
+        if (unavailable.length) { showToast(supplementLimitMessage(unavailable), false); return; }
         const startedAt = new Date(endedAt.getTime() - bottleDuration * 60000);
         addActivityWithWakeCheck(makeEvent("feed", "Bottle feed", `${milk} · ${amount} ml · ${bottleDuration} min${note ? ` · ${note}` : ""}`, endedAt, {
           mode: "bottle",
           milk,
           amount,
-          vitaminD,
+          ...supplements,
           durationMin: bottleDuration,
           note,
           startAt: startedAt.toISOString(),
@@ -2039,10 +2136,12 @@
     $("#start-bottle")?.addEventListener("click", () => {
       if (!requireParentMutation()) return;
       const milk = $('[data-choice-group="milk"] .selected').dataset.value;
-      const vitaminD = $('[data-feed-panel="bottle"] [data-vitamin-d-toggle]').getAttribute("aria-pressed") === "true";
+      const supplements = selectedFeedSupplements($('[data-feed-panel="bottle"]'));
       if (state.activeSessions.feed) { closeSheet(); showToast("A feed timer is already running", false); return; }
+      const unavailable = unavailableFeedSupplements(supplements, now());
+      if (unavailable.length) { showToast(supplementLimitMessage(unavailable), false); return; }
       const sleepWasRunning = Boolean(state.activeSessions.sleep);
-      state.activeSessions.feed = { mode: "bottle", milk, amount, vitaminD, startedAt: now().toISOString() };
+      state.activeSessions.feed = { mode: "bottle", milk, amount, ...supplements, startedAt: now().toISOString() };
       saveState();
       renderSession();
       closeSheet();
@@ -2316,26 +2415,30 @@
     const exactMinutes = Math.max(0, (endedAt.getTime() - new Date(session.startedAt).getTime()) / 60000);
     const durationMin = Math.max(1, Math.round(exactMinutes));
     const durationText = exactMinutes < 1 ? "less than 1 min" : formatDuration(durationMin);
+    const supplements = Object.fromEntries(FEED_SUPPLEMENTS.map((item) => [item.key, Boolean(session[item.key])]));
+    const unavailable = unavailableFeedSupplements(supplements, endedAt);
+    unavailable.forEach((item) => { supplements[item.key] = false; });
+    const message = unavailable.length ? "Feed saved; supplement limit reached" : session.mode === "bottle" ? "Bottle timer stopped" : "Feed timer stopped";
     state.activeSessions.feed = null;
     if (session.mode === "bottle") {
       addActivity(makeEvent("feed", "Bottle feed", `${session.milk} · ${session.amount} ml · ${durationText}`, endedAt, {
         mode: "bottle",
         milk: session.milk,
         amount: session.amount,
-        vitaminD: Boolean(session.vitaminD),
+        ...supplements,
         durationMin,
         startAt: session.startedAt,
         endAt: endedAt.toISOString()
-      }), "Bottle timer stopped");
+      }), message);
     } else {
       addActivity(makeEvent("feed", "Breastfeed", `${session.side} · ${durationText}`, endedAt, {
         mode: "breast",
         side: session.side,
-        vitaminD: Boolean(session.vitaminD),
+        ...supplements,
         durationMin,
         startAt: session.startedAt,
         endAt: endedAt.toISOString()
-      }), "Feed timer stopped");
+      }), message);
     }
   }
 
@@ -2365,20 +2468,18 @@
       <label class="choice-label" for="edit-activity-time">${timed ? "Finish time" : "Recorded time"}</label><input class="sheet-input" id="edit-activity-time" type="datetime-local" value="${toLocalDateTimeValue(event.timestamp)}" />
       ${timed ? `<label class="choice-label" for="edit-activity-duration">Duration (minutes)</label><input class="sheet-input" id="edit-activity-duration" type="number" min="1" max="1440" step="1" value="${durationMin}" />` : ""}
       ${event.type === "afternoonCare" ? afternoonCareChecklist(event.data?.checks || []) : ""}
-      ${event.type === "feed" ? `<span class="choice-label">Supplement</span><div class="choice-grid single"><button class="choice-button ${event.data?.vitaminD ? "selected" : ""}" id="edit-feed-vitamin-d" type="button" aria-pressed="${event.data?.vitaminD ? "true" : "false"}">Vitamin D included</button></div>` : ""}
+      ${event.type === "feed" ? feedSupplementChoices(event.timestamp, event) : ""}
       <label class="choice-label" for="edit-activity-note">Optional note</label><textarea class="sheet-textarea" id="edit-activity-note" maxlength="180" placeholder="Anything useful to remember">${escapeHtml(note)}</textarea>
       <div class="sheet-actions"><button class="sheet-primary" id="save-activity-edit" type="button">Save changes</button></div>
     `);
-    $("#edit-feed-vitamin-d")?.addEventListener("click", (clickEvent) => {
-      const button = clickEvent.currentTarget;
-      const selected = button.getAttribute("aria-pressed") !== "true";
-      button.setAttribute("aria-pressed", String(selected));
-      button.classList.toggle("selected", selected);
-    });
+    bindFeedSupplementChoices();
     $("#save-activity-edit").addEventListener("click", () => {
       if (!requireParentMutation()) return;
       const endedAt = parseDateTimeInput($("#edit-activity-time").value);
       if (Number.isNaN(endedAt.getTime())) { $("#edit-activity-time").focus(); return; }
+      const supplements = event.type === "feed" ? selectedFeedSupplements($("#sheet-content")) : null;
+      const unavailable = supplements ? unavailableFeedSupplements(supplements, endedAt, event) : [];
+      if (unavailable.length) { showToast(supplementLimitMessage(unavailable), false); return; }
       const editedPumpLeft = event.type === "pump" ? Math.max(0, Math.min(500, Number($("#edit-pump-left").value || 0))) : 0;
       const editedPumpRight = event.type === "pump" ? Math.max(0, Math.min(500, Number($("#edit-pump-right").value || 0))) : 0;
       if (event.type === "pump" && !editedPumpLeft && !editedPumpRight) { $("#edit-pump-left").focus(); return; }
@@ -2389,7 +2490,7 @@
         const startedAt = new Date(endedAt.getTime() - updatedDuration * 60000);
         event.data = { ...event.data, durationMin: updatedDuration, note: updatedNote, startAt: startedAt.toISOString(), endAt: endedAt.toISOString() };
       } else event.data = { ...event.data, note: updatedNote };
-      if (event.type === "feed") event.data.vitaminD = $("#edit-feed-vitamin-d").getAttribute("aria-pressed") === "true";
+      if (supplements) Object.assign(event.data, supplements);
       if (event.type === "afternoonCare") event.data.checks = selectedAfternoonCareChecks();
       if (event.type === "pump") {
         event.data.leftMl = editedPumpLeft;
@@ -2706,11 +2807,13 @@
       <header class="sheet-header"><p class="eyebrow">Settings</p><h2 id="sheet-title">Preferences</h2></header>
       <div class="mini-report">
         ${preferenceEntries().map(([key, label, value]) => `<div class="mini-report-row time-setting-row"><span class="time-setting-label"><span>${label}</span><button data-edit-time-rule="${key}" type="button" aria-label="Edit ${label.toLowerCase()}">${preferenceEditIcon()}</button></span><strong>${escapeHtml(value)}</strong></div>`).join("")}
+        ${supplementPreferenceRows()}
       </div>
       <div class="sheet-actions two"><button class="sheet-secondary" id="sign-out-littlelog" type="button">Sign out</button><button class="sheet-primary" data-close-sheet type="button">Done</button></div>
     `);
     $('[data-close-sheet]').addEventListener("click", closeSheet);
     $$('#sheet-content [data-edit-time-rule]').forEach((button) => button.addEventListener("click", () => openTimePreferenceSheet(button.dataset.editTimeRule)));
+    $$('#sheet-content [data-supplement-setting]').forEach((input) => input.addEventListener("change", () => updateSupplementPreference(input)));
     $("#sign-out-littlelog").addEventListener("click", signOutLittleLog);
   }
 
@@ -2763,7 +2866,7 @@
       careDayStart: { title: "Care day", detail: "A care day starts at this time and ends at the same time tomorrow." },
       daytimeStart: { title: "Daytime begins", detail: "Daytime lasts from this time until nighttime begins." },
       nighttimeStart: { title: "Nighttime begins", detail: "Nighttime lasts from this time until daytime begins." },
-      reminderAgeMonths: { title: "Daily care reminders", detail: "Show Vitamin D and afternoon care reminders while Cam is younger than this age." },
+      reminderAgeMonths: { title: "Daily care reminders", detail: "Show enabled Vitamin D and afternoon care reminders while Cam is younger than this age." },
       dailyReportTime: { title: "Daily report", detail: "The daily review becomes available at this local time, after its care day ends." },
       weeklyReportTime: { title: "Weekly report", detail: "The baby-week review becomes available at this local time, after that week ends." }
     };
@@ -2922,6 +3025,9 @@
     $("#profile-preferences").addEventListener("click", (event) => {
       const button = event.target.closest("[data-edit-time-rule]");
       if (button) openTimePreferenceSheet(button.dataset.editTimeRule);
+    });
+    $("#profile-preferences").addEventListener("change", (event) => {
+      if (event.target.matches("[data-supplement-setting]")) updateSupplementPreference(event.target);
     });
     $$('[data-period]').forEach((button) => button.addEventListener("click", () => {
       state.statsPeriod = button.dataset.period;
@@ -3095,6 +3201,7 @@
     renderLastFeed();
     renderVitaminDReminder();
     renderAfternoonCareReminder();
+    renderFeedDoseReminders();
     if (state.activeSessions?.sleep) renderCharts();
   }, 30000);
   setInterval(refreshFromServer, 45000);

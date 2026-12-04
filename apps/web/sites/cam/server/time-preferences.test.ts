@@ -59,6 +59,20 @@ test("daily care reminder age defaults to six months and follows the newest pref
   assert.equal(merged.reminderAgeMonths, 9);
 });
 
+test("supplement switches keep defaults and follow the newest preference while syncing", () => {
+  const defaults = mergeCamSettings({}, {});
+  assert.equal(defaults.vitaminDEnabled, true);
+  assert.equal(defaults.gasReliefEnabled, false);
+  assert.equal(defaults.probioticEnabled, false);
+  const merged = mergeCamSettings(
+    { vitaminDEnabled: true, gasReliefEnabled: false, probioticEnabled: false, timeRulesUpdatedAt: "2026-11-25T05:00:00Z" },
+    { vitaminDEnabled: false, gasReliefEnabled: true, probioticEnabled: true, timeRulesUpdatedAt: "2026-11-25T06:00:00Z" },
+  );
+  assert.equal(merged.vitaminDEnabled, false);
+  assert.equal(merged.gasReliefEnabled, true);
+  assert.equal(merged.probioticEnabled, true);
+});
+
 test("edited report time delays the daily review until after the care day ends", () => {
   const before = camLatestCompletedWindow("20:00", new Date("2026-11-25T07:59:00+07:00"), "08:00");
   const after = camLatestCompletedWindow("20:00", new Date("2026-11-25T08:00:00+07:00"), "08:00");

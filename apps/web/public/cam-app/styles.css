@@ -536,6 +536,18 @@ svg {
 #afternoon-care-reminder-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #afternoon-care-reminder-time { flex: 0 0 auto; margin-left: auto; white-space: nowrap; }
 #afternoon-care-reminder-time[hidden] { display: none; }
+.feed-dose-reminder { display: flex; align-items: center; gap: 6px; min-width: 0; margin: 7px 1px 0; font-size: .65rem; line-height: 1.2; }
+.feed-dose-reminder[hidden], .feed-dose-reminder time[hidden] { display: none; }
+.feed-dose-reminder.gas-relief { --reminder-color: #a3634e; color: var(--reminder-color); }
+.feed-dose-reminder.probiotic { --reminder-color: #5573a3; color: var(--reminder-color); }
+.feed-dose-reminder[data-state="given"] { --reminder-color: #3b8067; color: var(--reminder-color); }
+.feed-dose-reminder-icon { display: grid; flex: 0 0 15px; width: 15px; height: 15px; place-items: center; border-radius: 50%; color: #fff; background: var(--reminder-color); font-size: .65rem; font-weight: 800; }
+.feed-dose-reminder-icon::before { color: #fff; }
+.feed-dose-reminder.gas-relief .feed-dose-reminder-icon::before { content: "○"; }
+.feed-dose-reminder.probiotic .feed-dose-reminder-icon::before { content: "✦"; }
+.feed-dose-reminder[data-state="given"] .feed-dose-reminder-icon::before { content: "✓"; font-size: .55rem; }
+.feed-dose-reminder > span:nth-child(2) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.feed-dose-reminder time { flex: 0 0 auto; margin-left: auto; font-size: .62rem; white-space: nowrap; }
 
 .section-row {
   display: flex;
@@ -646,7 +658,9 @@ svg {
 .timeline-copy small { overflow: hidden; color: var(--muted); font-size: .65rem; text-overflow: ellipsis; white-space: nowrap; }
 .timeline-time { display: inline-block; flex: 0 0 auto; color: #8f8b9c; font-size: .63rem; font-weight: 600; line-height: 1.25; white-space: nowrap; }
 .timeline-copy .timeline-note { margin-top: 4px; overflow: visible; color: #686477; font-size: .62rem; font-style: italic; line-height: 1.35; text-overflow: clip; white-space: normal; }
-.timeline-copy .timeline-vitamin-d { color: #51826b; }
+.timeline-copy .timeline-supplement-vitaminD { color: #51826b; }
+.timeline-copy .timeline-supplement-gasRelief { color: #a3634e; }
+.timeline-copy .timeline-supplement-probiotic { color: #5573a3; }
 .empty-state { padding: 24px 15px; color: var(--muted); text-align: center; font-size: .72rem; }
 
 .safe-bottom-space { height: 22px; }
@@ -1150,8 +1164,10 @@ svg {
 .choice-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 .choice-grid.three { grid-template-columns: repeat(3, 1fr); }
 .choice-grid.single { grid-template-columns: 1fr; }
+.feed-supplement-grid { display: grid; grid-template-columns: repeat(var(--supplement-count), minmax(0, 1fr)); gap: 6px; }
 .choice-button { min-height: 45px; padding: 7px; border: 1px solid #e4e2ea; border-radius: 13px; color: #666376; background: #fff; font-size: .64rem; font-weight: 700; cursor: pointer; }
 .choice-button.selected { border-color: #a79be9; color: var(--plum); background: var(--plum-soft); box-shadow: inset 0 0 0 1px #b5aaf0; }
+.feed-supplement-grid .feed-supplement-button { min-width: 0; min-height: 39px; padding: 5px 4px; font-size: .62rem; font-weight: 600; white-space: nowrap; }
 .amount-control { display: grid; grid-template-columns: 44px 1fr 44px; gap: 8px; align-items: center; margin: 4px 0 10px; }
 .amount-control button { width: 44px; height: 44px; border: 1px solid #e2dfea; border-radius: 14px; color: var(--plum); background: #f7f5ff; font-size: 1.15rem; cursor: pointer; }
 .amount-display { text-align: center; }
@@ -1240,6 +1256,8 @@ svg {
 .preference-row .preference-label strong, .preference-row .preference-value { font-size: .8rem; }
 .preference-row .preference-value { color: var(--muted); font-weight: 400; text-align: right; white-space: nowrap; }
 .preference-row .setting-edit-icon { width: 16px; height: 16px; flex: 0 0 16px; }
+.supplement-setting-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 43px; padding: 7px 3px; border-bottom: 1px solid #efedf3; color: var(--muted); font-size: .8rem; cursor: pointer; }
+.supplement-setting-row input { flex: 0 0 auto; width: 18px; height: 18px; margin: 0 3px 0 0; accent-color: var(--plum); cursor: pointer; }
 .profile-sync-status { margin: 8px 3px 0; color: var(--muted); font-size: .65rem; }
 .growth-section { margin-top: 24px; padding-top: 17px; border-top: 1px solid #e8e4ef; }
 .growth-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
