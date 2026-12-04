@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { MailCheck } from "lucide-react";
 import { headers } from "next/headers";
+import { LearnAuthFrame } from "@/sites/learn/components/LearnAuthFrame";
+import { learnAuthStyles } from "@/sites/learn/lib/authStyles";
 import {
   AuthDarkTheme,
   AuthLightTheme,
@@ -32,43 +34,53 @@ export default async function CheckEmailPage({
     ? `/login?callbackUrl=${encodeURIComponent(callbackUrl)}&email=${encodeURIComponent(email ?? "")}`
     : `/login?email=${encodeURIComponent(email ?? "")}`;
 
-  return (
+  const content = (
     <div
       className={
-        isResearch
-          ? researchAuthPageClass
-          : "flex min-h-screen items-center justify-center bg-slate-50 p-4 text-slate-950 dark:bg-slate-950 dark:text-white"
+        isLearn
+          ? learnAuthStyles.page
+          : isResearch
+            ? researchAuthPageClass
+            : "flex min-h-screen items-center justify-center bg-slate-50 p-4 text-slate-950 dark:bg-slate-950 dark:text-white"
       }
     >
-      {isResearch ? <AuthDarkTheme /> : <AuthLightTheme />}
+      {isResearch || isLearn ? <AuthDarkTheme /> : <AuthLightTheme />}
       <div
         className={
-          isResearch
-            ? `${researchAuthCardClass} max-w-lg text-center`
-            : "w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white text-center shadow-2xl shadow-slate-900/10 dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/30"
+          isLearn
+            ? `${learnAuthStyles.card} max-w-lg text-center`
+            : isResearch
+              ? `${researchAuthCardClass} max-w-lg text-center`
+              : "w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white text-center shadow-2xl shadow-slate-900/10 dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/30"
         }
       >
         <div
           className={
-            isResearch
-              ? researchAuthHeaderClass
-              : "border-b border-slate-100 px-8 py-8 dark:border-slate-800"
+            isLearn
+              ? learnAuthStyles.header
+              : isResearch
+                ? researchAuthHeaderClass
+                : "border-b border-slate-100 px-8 py-8 dark:border-slate-800"
           }
         >
           <div
             className={
-              isResearch
-                ? researchAuthIconClass
-                : "mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100 dark:bg-emerald-950/50 dark:text-emerald-300 dark:ring-emerald-900"
+              isLearn
+                ? learnAuthStyles.icon
+                : isResearch
+                  ? researchAuthIconClass
+                  : "mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100 dark:bg-emerald-950/50 dark:text-emerald-300 dark:ring-emerald-900"
             }
           >
             <MailCheck className="h-7 w-7" />
           </div>
           <h1
             className={
-              isResearch
-                ? researchAuthTitleClass
-                : "mt-5 text-2xl font-bold tracking-tight"
+              isLearn
+                ? `mt-2 ${learnAuthStyles.title}`
+                : isResearch
+                  ? researchAuthTitleClass
+                  : "mt-5 text-2xl font-bold tracking-tight"
             }
           >
             {isResearch
@@ -79,17 +91,21 @@ export default async function CheckEmailPage({
           </h1>
           <p
             className={
-              isResearch
-                ? researchAuthSubtitleClass
-                : "mt-3 text-sm leading-6 text-slate-500 dark:text-slate-400"
+              isLearn
+                ? `mt-3 ${learnAuthStyles.muted}`
+                : isResearch
+                  ? researchAuthSubtitleClass
+                  : "mt-3 text-sm leading-6 text-slate-500 dark:text-slate-400"
             }
           >
             We sent an account verification link to{" "}
             <span
               className={
-                isResearch
-                  ? "font-normal text-[#E4E4E4]"
-                  : "font-semibold text-slate-800 dark:text-slate-200"
+                isLearn
+                  ? "break-words text-white"
+                  : isResearch
+                    ? "font-normal text-[#E4E4E4]"
+                    : "font-semibold text-slate-800 dark:text-slate-200"
               }
             >
               {email || "your registered email"}
@@ -101,28 +117,35 @@ export default async function CheckEmailPage({
         </div>
         <div
           className={
-            isResearch
-              ? `${researchAuthFooterClass} space-y-3`
-              : "space-y-3 px-8 py-6"
+            isLearn
+              ? `${learnAuthStyles.footer} space-y-3`
+              : isResearch
+                ? `${researchAuthFooterClass} space-y-3`
+                : "space-y-3 px-8 py-6"
           }
         >
           <p
             className={
-              isResearch
-                ? "text-sm leading-6 text-[#B0B0B0]"
-                : "text-sm leading-6 text-slate-500 dark:text-slate-400"
+              isLearn
+                ? learnAuthStyles.muted
+                : isResearch
+                  ? "text-sm leading-6 text-[#B0B0B0]"
+                  : "text-sm leading-6 text-slate-500 dark:text-slate-400"
             }
           >
             The link expires in 24 hours. If you do not see the email, check
-            spam or promotions first. The sender can be configured when the site
-            email is ready.
+            spam or promotions first.
+            {!isLearn &&
+              " The sender can be configured when the site email is ready."}
           </p>
           <Link
             href={loginHref}
             className={
-              isResearch
-                ? `${researchAuthPrimaryButtonClass} w-auto px-5`
-                : "inline-flex h-11 cursor-pointer items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-5 text-sm font-bold text-emerald-700 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:bg-emerald-100 hover:shadow-md dark:border-emerald-800/70 dark:bg-emerald-950/40 dark:text-emerald-200 dark:hover:bg-emerald-900/55"
+              isLearn
+                ? learnAuthStyles.primary
+                : isResearch
+                  ? `${researchAuthPrimaryButtonClass} w-auto px-5`
+                  : "inline-flex h-11 cursor-pointer items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-5 text-sm font-bold text-emerald-700 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:bg-emerald-100 hover:shadow-md dark:border-emerald-800/70 dark:bg-emerald-950/40 dark:text-emerald-200 dark:hover:bg-emerald-900/55"
             }
           >
             Go to login
@@ -138,4 +161,6 @@ export default async function CheckEmailPage({
       </div>
     </div>
   );
+
+  return isLearn ? <LearnAuthFrame>{content}</LearnAuthFrame> : content;
 }

@@ -19,7 +19,8 @@ import {
   AuthSwitchLink,
   AuthTransitionCard,
 } from "@/sites/shared/components/AuthTransition";
-import { LearnAuthHeader } from "@/sites/learn/components/LearnAuthHeader";
+import { AuthFormField } from "@/sites/shared/components/AuthFormField";
+import { learnAuthStyles } from "@/sites/learn/lib/authStyles";
 import {
   researchAuthCardClass,
   researchAuthErrorClass,
@@ -27,7 +28,6 @@ import {
   researchAuthFormClass,
   researchAuthHeaderClass,
   researchAuthIconClass,
-  researchAuthLabelClass,
   researchAuthLinkClass,
   researchAuthPageClass,
   researchAuthPrimaryButtonClass,
@@ -42,20 +42,17 @@ function siteCopy(site: RegisterSite) {
     return {
       title: "REGISTER",
       subtitle: "",
-      accent: "emerald",
     };
   }
   if (site === "learn") {
     return {
-      title: "Create Learn account",
-      subtitle: "Register with the shared TamphSystem account database.",
-      accent: "blue",
+      title: "Create an account",
+      subtitle: "Use one account for Tamph Learn and Research Hub.",
     };
   }
   return {
     title: "Create account",
     subtitle: "Register with the shared TamphSystem account database.",
-    accent: "blue",
   };
 }
 
@@ -70,7 +67,8 @@ export function RegisterClient({
   const [isLoading, setIsLoading] = useState(false);
   const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const copy = siteCopy(site);
-  const isResearch = copy.accent === "emerald";
+  const isResearch = site === "research";
+  const isLearn = site === "learn";
   const siteKey =
     process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ||
     process.env.NEXT_PUBLIC_TURNSTILE_SITE ||
@@ -129,36 +127,51 @@ export function RegisterClient({
 
   return (
     <>
-      {!isResearch && <LearnAuthHeader />}
       <div
         className={
-          isResearch
-            ? researchAuthPageClass
-            : "flex min-h-screen items-center justify-center bg-slate-50 p-4 text-slate-950 transition-colors duration-200 dark:bg-slate-950 dark:text-white"
+          isLearn
+            ? learnAuthStyles.page
+            : isResearch
+              ? researchAuthPageClass
+              : "flex min-h-screen items-center justify-center bg-slate-50 p-4 text-slate-950 transition-colors duration-200 dark:bg-slate-950 dark:text-white"
         }
       >
-        {isResearch ? <AuthDarkTheme /> : <AuthLightTheme />}
+        {isResearch || isLearn ? <AuthDarkTheme /> : <AuthLightTheme />}
         <AuthTransitionCard
           mode="register"
           className={
-            isResearch
-              ? `${researchAuthCardClass} max-w-lg`
-              : "w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/10 dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/30"
+            isLearn
+              ? `${learnAuthStyles.card} max-w-lg`
+              : isResearch
+                ? `${researchAuthCardClass} max-w-lg`
+                : "w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/10 dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/30"
           }
         >
           <div
             className={
-              isResearch
-                ? researchAuthHeaderClass
-                : "border-b border-slate-100 px-8 py-7 text-center dark:border-slate-800"
+              isLearn
+                ? learnAuthStyles.header
+                : isResearch
+                  ? researchAuthHeaderClass
+                  : "border-b border-slate-100 px-8 py-7 text-center dark:border-slate-800"
             }
           >
-            {isResearch ? (
+            {isResearch || isLearn ? (
               <h1 className="inline-flex items-center justify-center gap-2">
-                <span className={researchAuthIconClass}>
-                  <UserPlus className="h-6 w-6" />
+                <span
+                  className={
+                    isLearn ? learnAuthStyles.icon : researchAuthIconClass
+                  }
+                >
+                  <UserPlus aria-hidden="true" className="h-6 w-6" />
                 </span>
-                <span className={researchAuthTitleClass}>{copy.title}</span>
+                <span
+                  className={
+                    isLearn ? learnAuthStyles.title : researchAuthTitleClass
+                  }
+                >
+                  {copy.title}
+                </span>
               </h1>
             ) : (
               <>
@@ -173,179 +186,102 @@ export function RegisterClient({
                 </p>
               </>
             )}
+            {isLearn && (
+              <p className={`mt-2 ${learnAuthStyles.muted}`}>{copy.subtitle}</p>
+            )}
           </div>
 
           <form
             action={handleSubmit}
             className={
-              isResearch ? researchAuthFormClass : "space-y-5 px-8 py-7"
+              isLearn
+                ? learnAuthStyles.form
+                : isResearch
+                  ? researchAuthFormClass
+                  : "space-y-5 px-8 py-7"
             }
           >
             {callbackUrl ? (
               <input type="hidden" name="callbackUrl" value={callbackUrl} />
             ) : null}
 
-            <label
-              className={
-                isResearch
-                  ? researchAuthLabelClass
-                  : "block text-sm font-semibold text-slate-700 dark:text-slate-200"
+            <AuthFormField
+              site={site}
+              label="Full name"
+              icon={User}
+              type="text"
+              name="name"
+              autoComplete="name"
+              placeholder="Enter your full legal name"
+              required
+            />
+            <AuthFormField
+              site={site}
+              label="Email address"
+              icon={Mail}
+              type="email"
+              name="email"
+              autoComplete="email"
+              placeholder="Enter your working email"
+              required
+            />
+            <AuthFormField
+              site={site}
+              label="Affiliation"
+              icon={Building2}
+              type="text"
+              name="affiliation"
+              autoComplete="organization"
+              placeholder={
+                isLearn
+                  ? "University or institution"
+                  : "Enter your university or institution"
               }
-            >
-              <span className="sr-only">Full name</span>
-              {isResearch ? (
-                <span className="research-auth-input-shell">
-                  <input
-                    type="text"
-                    name="name"
-                    placeholder="Enter your full legal name"
-                    required
-                  />
-                  <User aria-hidden="true" />
-                </span>
-              ) : (
-                <input
-                  type="text"
-                  name="name"
-                  placeholder="Enter your full legal name"
-                  className="h-12 w-full rounded-lg border border-slate-200 bg-slate-50 px-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-500 dark:focus:bg-slate-900"
-                  required
-                />
-              )}
-            </label>
-
-            <label
-              className={
-                isResearch
-                  ? researchAuthLabelClass
-                  : "block text-sm font-semibold text-slate-700 dark:text-slate-200"
+              required
+            />
+            <AuthFormField
+              site={site}
+              label="Password"
+              icon={LockKeyhole}
+              type="password"
+              name="password"
+              autoComplete="new-password"
+              placeholder={
+                isLearn
+                  ? "Password (6+ characters)"
+                  : "Create a password with 6+ characters"
               }
-            >
-              <span className="sr-only">Email address</span>
-              {isResearch ? (
-                <span className="research-auth-input-shell">
-                  <input
-                    type="email"
-                    name="email"
-                    placeholder="Enter your working email"
-                    required
-                  />
-                  <Mail aria-hidden="true" />
-                </span>
-              ) : (
-                <input
-                  type="email"
-                  name="email"
-                  placeholder="Enter your working email"
-                  className="h-12 w-full rounded-lg border border-slate-200 bg-slate-50 px-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-500 dark:focus:bg-slate-900"
-                  required
-                />
-              )}
-            </label>
-
-            <label
-              className={
-                isResearch
-                  ? researchAuthLabelClass
-                  : "block text-sm font-semibold text-slate-700 dark:text-slate-200"
+              minLength={6}
+              required
+            />
+            <AuthFormField
+              site={site}
+              label="Confirm password"
+              icon={LockKeyhole}
+              type="password"
+              name="confirmPassword"
+              autoComplete="new-password"
+              placeholder={
+                isLearn ? "Confirm password" : "Retype the same password"
               }
-            >
-              <span className="sr-only">Affiliation</span>
-              {isResearch ? (
-                <span className="research-auth-input-shell">
-                  <input
-                    type="text"
-                    name="affiliation"
-                    placeholder="Enter your university or institution"
-                    required
-                  />
-                  <Building2 aria-hidden="true" />
-                </span>
-              ) : (
-                <input
-                  type="text"
-                  name="affiliation"
-                  placeholder="Enter your university or institution"
-                  className="h-12 w-full rounded-lg border border-slate-200 bg-slate-50 px-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-500 dark:focus:bg-slate-900"
-                  required
-                />
-              )}
-            </label>
-
-            <label
-              className={
-                isResearch
-                  ? researchAuthLabelClass
-                  : "block text-sm font-semibold text-slate-700 dark:text-slate-200"
-              }
-            >
-              <span className="sr-only">Password</span>
-              {isResearch ? (
-                <span className="research-auth-input-shell">
-                  <input
-                    type="password"
-                    name="password"
-                    placeholder="Create a password with 6+ characters"
-                    required
-                    minLength={6}
-                  />
-                  <LockKeyhole aria-hidden="true" />
-                </span>
-              ) : (
-                <input
-                  type="password"
-                  name="password"
-                  placeholder="Create a password with 6+ characters"
-                  className="h-12 w-full rounded-lg border border-slate-200 bg-slate-50 px-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-500 dark:focus:bg-slate-900"
-                  required
-                  minLength={6}
-                />
-              )}
-            </label>
-
-            <label
-              className={
-                isResearch
-                  ? researchAuthLabelClass
-                  : "block text-sm font-semibold text-slate-700 dark:text-slate-200"
-              }
-            >
-              <span className="sr-only">Confirm password</span>
-              {isResearch ? (
-                <span className="research-auth-input-shell">
-                  <input
-                    type="password"
-                    name="confirmPassword"
-                    placeholder="Retype the same password"
-                    required
-                    minLength={6}
-                  />
-                  <LockKeyhole aria-hidden="true" />
-                </span>
-              ) : (
-                <input
-                  type="password"
-                  name="confirmPassword"
-                  placeholder="Retype the same password"
-                  className="h-12 w-full rounded-lg border border-slate-200 bg-slate-50 px-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-500 dark:focus:bg-slate-900"
-                  required
-                  minLength={6}
-                />
-              )}
-            </label>
+              minLength={6}
+              required
+            />
 
             <TurnstileField
               siteKey={siteKey}
               resetKey={turnstileResetKey}
-              theme={isResearch ? "dark" : "light"}
+              theme={isResearch || isLearn ? "dark" : "light"}
             />
 
             {error && (
               <div
                 className={
-                  isResearch
-                    ? `${researchAuthErrorClass} research-auth-feedback`
-                    : "flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900/70 dark:bg-rose-950/40 dark:text-rose-200"
+                  isLearn
+                    ? "flex items-start gap-3 rounded-lg border border-rose-400/45 bg-rose-500/10 px-4 py-3 text-sm text-rose-100"
+                    : isResearch
+                      ? `${researchAuthErrorClass} research-auth-feedback`
+                      : "flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900/70 dark:bg-rose-950/40 dark:text-rose-200"
                 }
               >
                 <AlertTriangle className="mt-0.5 h-4 w-4 flex-none" />
@@ -357,9 +293,11 @@ export function RegisterClient({
               type="submit"
               disabled={isLoading}
               className={
-                isResearch
-                  ? researchAuthPrimaryButtonClass
-                  : "inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-blue-600 bg-blue-600 px-4 text-sm font-bold text-white shadow-lg shadow-blue-900/15 transition hover:-translate-y-0.5 hover:bg-blue-500 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/30 dark:border-blue-500 dark:bg-blue-500 dark:hover:bg-blue-400"
+                isLearn
+                  ? learnAuthStyles.primary
+                  : isResearch
+                    ? researchAuthPrimaryButtonClass
+                    : "inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-blue-600 bg-blue-600 px-4 text-sm font-bold text-white shadow-lg shadow-blue-900/15 transition hover:-translate-y-0.5 hover:bg-blue-500 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/30 dark:border-blue-500 dark:bg-blue-500 dark:hover:bg-blue-400"
               }
             >
               {isLoading ? (
@@ -367,15 +305,21 @@ export function RegisterClient({
               ) : (
                 <UserPlus className="h-4 w-4" />
               )}
-              {isLoading ? "Creating account..." : "REGISTER"}
+              {isLoading
+                ? "Creating account..."
+                : isLearn
+                  ? "Register"
+                  : "REGISTER"}
             </button>
           </form>
 
           <div
             className={
-              isResearch
-                ? researchAuthFooterClass
-                : "border-t border-slate-100 px-8 py-5 text-center text-sm text-slate-500 dark:border-slate-800 dark:text-slate-400"
+              isLearn
+                ? learnAuthStyles.footer
+                : isResearch
+                  ? researchAuthFooterClass
+                  : "border-t border-slate-100 px-8 py-5 text-center text-sm text-slate-500 dark:border-slate-800 dark:text-slate-400"
             }
           >
             Already have an account?{" "}
@@ -386,9 +330,11 @@ export function RegisterClient({
                   : "/login"
               }
               className={
-                isResearch
-                  ? researchAuthLinkClass
-                  : "font-semibold text-blue-600 transition hover:text-blue-500 dark:text-blue-300 dark:hover:text-blue-200"
+                isLearn
+                  ? learnAuthStyles.link
+                  : isResearch
+                    ? researchAuthLinkClass
+                    : "font-semibold text-blue-600 transition hover:text-blue-500 dark:text-blue-300 dark:hover:text-blue-200"
               }
             >
               Sign in

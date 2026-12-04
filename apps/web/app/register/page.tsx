@@ -1,4 +1,5 @@
 import { headers } from "next/headers";
+import { LearnAuthFrame } from "@/sites/learn/components/LearnAuthFrame";
 import { RegisterClient } from "./RegisterClient";
 
 function siteFromHost(host: string) {
@@ -16,11 +17,8 @@ export default async function RegisterPage({
   const host =
     requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host") ?? "";
   const { callbackUrl } = await searchParams;
+  const site = siteFromHost(host);
 
-  return (
-    <RegisterClient
-      callbackUrl={callbackUrl ?? ""}
-      site={siteFromHost(host)}
-    />
-  );
+  const form = <RegisterClient callbackUrl={callbackUrl ?? ""} site={site} />;
+  return site === "learn" ? <LearnAuthFrame>{form}</LearnAuthFrame> : form;
 }
