@@ -1,5 +1,60 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+
+test("Vietnamese options keep the same answer IDs, and bilingual grading keeps rubrics private", () => {
+  const poolVi: BankQuestion[] = [
+    {
+      id: "match",
+      kind: "MATCHING",
+      difficulty: "EASY",
+      prompt: "Match.",
+      promptVi: "Ghép cặp.",
+      definition: {
+        pairs: [
+          { left: "Debit", right: "Outflow" },
+          { left: "Credit", right: "Inflow" },
+        ],
+      },
+      definitionVi: {
+        pairs: [
+          { left: "Ghi nợ", right: "Dòng tiền ra" },
+          { left: "Ghi có", right: "Dòng tiền vào" },
+        ],
+      },
+    },
+    {
+      id: "short",
+      kind: "SHORT_ANSWER",
+      difficulty: "EASY",
+      prompt: "Term?",
+      promptVi: "Thuật ngữ nào?",
+      definition: { accepted: ["balance"] },
+      definitionVi: { accepted: ["số dư"] },
+    },
+  ];
+  const result = drawQuestions(
+    poolVi.map(({ kind, difficulty }) => ({
+      kind,
+      difficulty,
+      count: 1,
+      points: 1,
+    })),
+    poolVi,
+    new Set(),
+    (values) => [...values].reverse(),
+  );
+  const safe = publicQuestions(result);
+  assert.deepEqual(
+    safe[0]?.right.map(({ id }) => id),
+    safe[0]?.vi?.right.map(({ id }) => id),
+  );
+  assert.equal(safe[0]?.vi?.right[0]?.text, "Dòng tiền vào");
+  assert(!JSON.stringify(safe).includes("accepted"));
+  assert.equal(
+    scoreAttempt(result, { match: { "0": "1", "1": "0" }, short: "Số dư" }),
+    10,
+  );
+});
 import {
   drawQuestions,
   publicQuestions,

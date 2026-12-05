@@ -164,7 +164,9 @@ model User {
 model Course {
   id          String   @id @default(uuid())
   title       String
+  titleVi     String?
   description String?
+  descriptionVi String?
   thumbnail   String?
   learnIcon   String?  @unique
   isPublished Boolean  @default(false)
@@ -182,6 +184,7 @@ model Course {
 model Module {
   id       String @id @default(uuid())
   title    String
+  titleVi  String?
   order    Int // Defines sequence within the course
   courseId String
   course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
@@ -203,6 +206,7 @@ enum SessionType {
 model Session {
   id       String      @id @default(uuid())
   title    String
+  titleVi  String?
   type     SessionType
   order    Int // Defines sequence within the module
   year     Int?
@@ -211,6 +215,8 @@ model Session {
 
   // Polymorphic Fields based on Type
   content        String? // Rich text for lessons or prompts for essays
+  contentVi      String?
+  estimatedMinutes Int?
   videoUrl       String? // For Video lessons
   resourceUrl    String? // For audio or supplementary documents
   codingLanguage String? // "python" or "r"
@@ -241,6 +247,7 @@ enum LearnDifficulty {
 model LearnTestBank {
   id        String @id @default(uuid())
   title     String
+  titleVi   String?
   sessionId String @unique
   session   Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
   questions LearnBankQuestion[]
@@ -253,7 +260,9 @@ model LearnBankQuestion {
   kind       LearnQuestionKind
   difficulty LearnDifficulty
   prompt     String
+  promptVi   String?
   definition Json
+  definitionVi Json?
 
   @@index([bankId, kind, difficulty])
 }

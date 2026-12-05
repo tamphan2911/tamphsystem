@@ -1,3 +1,5 @@
+import { translator } from "@/sites/learn/lib/language";
+import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 import Link from "next/link";
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { headers } from "next/headers";
@@ -81,6 +83,7 @@ export default async function VerifyEmailPage({
 }: {
   searchParams: Promise<{ token?: string }>;
 }) {
+  const t = translator(await getLearnLanguage());
   const { token } = await searchParams;
   const requestHeaders = await headers();
   const host =
@@ -178,7 +181,7 @@ export default async function VerifyEmailPage({
                   : "inline-flex h-11 cursor-pointer items-center justify-center rounded-xl border border-blue-600 bg-blue-600 px-5 text-sm font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-blue-500 hover:shadow-md dark:border-blue-500 dark:bg-blue-500 dark:hover:bg-blue-400"
             }
           >
-            Go to login
+            {t("Go to login") + " "}
           </Link>
         </div>
       </div>

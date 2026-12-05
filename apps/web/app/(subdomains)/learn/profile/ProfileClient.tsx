@@ -1,5 +1,6 @@
 "use client";
 
+import { useLearnTranslator } from "@/sites/learn/components/LearnLanguageToggle";
 import { useState } from "react";
 import { updateProfile, applyForLecturer } from "./actions";
 
@@ -11,6 +12,7 @@ type Profile = {
 };
 
 export default function ProfilePage({ user }: { user: Profile }) {
+  const t = useLearnTranslator();
   const [isUpdating, setIsUpdating] = useState(false);
   const [message, setMessage] = useState<{
     type: "success" | "error";
@@ -45,7 +47,9 @@ export default function ProfilePage({ user }: { user: Profile }) {
 
   return (
     <div className="max-w-3xl mx-auto px-6 py-12 w-full">
-      <h1 className="text-3xl font-bold text-learn-text mb-8">Your Profile</h1>
+      <h1 className="text-3xl font-bold text-learn-text mb-8">
+        {t("Your Profile")}
+      </h1>
 
       {message && (
         <div
@@ -89,7 +93,7 @@ export default function ProfilePage({ user }: { user: Profile }) {
         {/* Update Form */}
         <div className="p-8">
           <h3 className="text-lg font-semibold text-learn-text mb-4">
-            Account Details
+            {t("Account Details") + " "}
           </h3>
           <form action={handleUpdate} className="space-y-6 max-w-md">
             <div>
@@ -97,7 +101,7 @@ export default function ProfilePage({ user }: { user: Profile }) {
                 htmlFor="learn-profile-name"
                 className="block text-sm font-medium text-learn-text mb-2"
               >
-                Display Name
+                {t("Display Name") + " "}
               </label>
               <input
                 id="learn-profile-name"
@@ -114,7 +118,7 @@ export default function ProfilePage({ user }: { user: Profile }) {
                 htmlFor="learn-profile-email"
                 className="block text-sm font-medium text-learn-text mb-2"
               >
-                Email Address
+                {t("Email Address") + " "}
               </label>
               <input
                 id="learn-profile-email"
@@ -124,7 +128,7 @@ export default function ProfilePage({ user }: { user: Profile }) {
                 className="w-full bg-learn-raised border border-learn-border rounded-lg px-4 py-2.5 text-learn-muted cursor-not-allowed"
               />
               <p className="text-xs text-learn-muted mt-1">
-                Email cannot be changed.
+                {t("Email cannot be changed.") + " "}
               </p>
             </div>
 
@@ -133,7 +137,7 @@ export default function ProfilePage({ user }: { user: Profile }) {
                 htmlFor="learn-profile-affiliation"
                 className="block text-sm font-medium text-learn-text mb-2"
               >
-                Affiliation
+                {t("Affiliation") + " "}
               </label>
               <input
                 id="learn-profile-affiliation"
@@ -150,7 +154,7 @@ export default function ProfilePage({ user }: { user: Profile }) {
               disabled={isUpdating}
               className="learn-action learn-primary disabled:opacity-50 font-medium px-6 py-2.5 rounded-lg transition-colors shadow-sm"
             >
-              {isUpdating ? "Saving..." : "Save Changes"}
+              {isUpdating ? t("Saving...") : t("Save Changes")}
             </button>
           </form>
         </div>
@@ -161,18 +165,18 @@ export default function ProfilePage({ user }: { user: Profile }) {
           !user.roles?.includes("ADMIN") && (
             <div className="p-8 bg-learn-raised border-t border-learn-border">
               <h3 className="text-lg font-semibold text-learn-text mb-2">
-                Become an Instructor
+                {t("Become an Instructor") + " "}
               </h3>
               <p className="text-learn-muted mb-4 text-sm max-w-xl">
-                Want to share your knowledge? Apply to become a Lecturer on
-                TamphSystem to start creating courses, uploading videos, and
-                managing your own students.
+                {t(
+                  "Want to share your knowledge? Apply to become a Lecturer on TamphSystem to start creating courses, uploading videos, and managing your own students.",
+                ) + " "}
               </p>
               <button
                 onClick={handleApply}
                 className="learn-action border border-learn-border bg-learn-raised hover:bg-learn-hover text-learn-text font-medium px-6 py-2.5 rounded-lg transition-colors shadow-sm"
               >
-                Apply for Lecturer Status
+                {t("Apply for Lecturer Status") + " "}
               </button>
             </div>
           )}

@@ -16,6 +16,7 @@ import {
   type Definition,
 } from "@/sites/learn/lib/exerciseRules";
 import { safeResourceUrl } from "@/sites/learn/lib/resources";
+import { maxEstimatedMinutes } from "@/sites/learn/lib/sessionDuration";
 import { revalidatePath } from "next/cache";
 
 const string = (form: FormData, key: string) =>
@@ -144,7 +145,9 @@ export async function manageLearn(
           throw new Error("Select an available course icon.");
         const data = {
           title,
+          titleVi: optional(form, "titleVi"),
           description: optional(form, "description"),
+          descriptionVi: optional(form, "descriptionVi"),
           learnIcon,
           isPublished: form.has("published"),
         };
@@ -165,6 +168,7 @@ export async function manageLearn(
       case "section": {
         const data = {
           title: required(form, "title"),
+          titleVi: optional(form, "titleVi"),
           order: integer(form, "order", 999),
         };
         if (id) await prisma.module.update({ where: { id }, data });
@@ -181,9 +185,14 @@ export async function manageLearn(
           throw new Error("Select a session type.");
         const data = {
           title: required(form, "title"),
+          titleVi: optional(form, "titleVi"),
           order: integer(form, "order", 999),
           type,
           content: optional(form, "content"),
+          contentVi: optional(form, "contentVi"),
+          estimatedMinutes: optional(form, "estimatedMinutes")
+            ? integer(form, "estimatedMinutes", maxEstimatedMinutes)
+            : null,
           videoUrl: resource(form, "videoUrl"),
           resourceUrl: resource(form, "resourceUrl"),
           codingLanguage:
@@ -218,10 +227,11 @@ export async function manageLearn(
       case "bank": {
         await timedSession(parent);
         const title = required(form, "title");
+        const titleVi = optional(form, "titleVi");
         await prisma.learnTestBank.upsert({
           where: { sessionId: parent },
-          update: { title },
-          create: { title, sessionId: parent },
+          update: { title, titleVi },
+          create: { title, titleVi, sessionId: parent },
         });
         break;
       }
@@ -233,11 +243,66 @@ export async function manageLearn(
         const difficulty = string(form, "difficulty") as LearnDifficulty;
         if (!questionKinds.includes(kind) || !difficulties.includes(difficulty))
           throw new Error("Select a question type and difficulty.");
+        const definition = questionDefinition(form, kind);
+        const promptVi = optional(form, "promptVi");
+        const localizedOptions = lines(form, "optionsVi");
+        const localizedAnswers = lines(form, "acceptedVi");
+        const localizedRubric = lines(form, "rubricVi").map((line) =>
+          line
+            .split("|")
+            .map((term) => term.trim())
+            .filter(Boolean),
+        );
+        const localizedPairs = lines(form, "pairsVi").map((line) => {
+          const [left, right, extra] = line
+            .split("|")
+            .map((part) => part.trim());
+          if (!left || !right || extra !== undefined)
+            throw new Error("Use one Vietnamese left | right pair per line.");
+          return { left, right };
+        });
+        if (
+          localizedOptions.length &&
+          localizedOptions.length !== definition.options?.length
+        )
+          throw new Error(
+            "Keep the same number and order of options in both languages.",
+          );
+        if (
+          localizedPairs.length &&
+          localizedPairs.length !== definition.pairs?.length
+        )
+          throw new Error(
+            "Keep the same number and order of matching pairs in both languages.",
+          );
+        if (
+          localizedRubric.length &&
+          (localizedRubric.length !== definition.rubric?.length ||
+            localizedRubric.some(
+              (row) =>
+                !row.length || row.some((term) => !/[\p{L}\p{N}]/u.test(term)),
+            ))
+        )
+          throw new Error(
+            "Keep one valid Vietnamese rubric row for each English row.",
+          );
+        const definitionVi: Definition = {
+          ...(kind === "TRUE_FALSE"
+            ? { options: ["Đúng", "Sai"] }
+            : localizedOptions.length
+              ? { options: localizedOptions }
+              : {}),
+          ...(localizedAnswers.length ? { accepted: localizedAnswers } : {}),
+          ...(localizedRubric.length ? { rubric: localizedRubric } : {}),
+          ...(localizedPairs.length ? { pairs: localizedPairs } : {}),
+        };
         const data = {
           kind,
           difficulty,
           prompt: required(form, "prompt", 8000),
-          definition: json(questionDefinition(form, kind)),
+          promptVi,
+          definition: json(definition),
+          definitionVi: promptVi ? json(definitionVi) : Prisma.DbNull,
         };
         if (id)
           await prisma.learnBankQuestion.update({

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLearnTranslator } from "@/sites/learn/components/LearnLanguageToggle";
 import Link from "next/link";
 import { signOut } from "next-auth/react";
 import { BookOpen, LogOut, Settings, UserCircle } from "lucide-react";
@@ -17,9 +18,10 @@ export function LearnProfileMenu({
   email?: string | null;
   showAdminConsole: boolean;
 }) {
+  const t = useLearnTranslator();
   return (
     <LearnMenuDropdown
-      label="Open profile menu"
+      label={t("Open profile menu")}
       placement="account"
       trigger={<UserCircle aria-hidden="true" className="size-5" />}
     >
@@ -33,20 +35,21 @@ export function LearnProfileMenu({
       </li>
       <li>
         <Link href="/profile" className={itemClass}>
-          <UserCircle aria-hidden="true" className="size-4 shrink-0" /> My
-          profile
+          <UserCircle aria-hidden="true" className="size-4 shrink-0" />{" "}
+          {t("My profile") + " "}
         </Link>
       </li>
       <li>
         <Link href="/courses?view=mine" className={itemClass}>
-          <BookOpen aria-hidden="true" className="size-4 shrink-0" /> My courses
+          <BookOpen aria-hidden="true" className="size-4 shrink-0" />{" "}
+          {t("My courses") + " "}
         </Link>
       </li>
       {showAdminConsole && (
         <li>
           <Link href="/manage" className={itemClass}>
-            <Settings aria-hidden="true" className="size-4 shrink-0" /> Admin
-            console
+            <Settings aria-hidden="true" className="size-4 shrink-0" />{" "}
+            {t("Admin console") + " "}
           </Link>
         </li>
       )}
@@ -58,7 +61,8 @@ export function LearnProfileMenu({
             void signOut({ callbackUrl: `${window.location.origin}/login` })
           }
         >
-          <LogOut aria-hidden="true" className="size-4 shrink-0" /> Sign out
+          <LogOut aria-hidden="true" className="size-4 shrink-0" />{" "}
+          {t("Sign out") + " "}
         </button>
       </li>
     </LearnMenuDropdown>

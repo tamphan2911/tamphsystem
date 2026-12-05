@@ -1,3 +1,5 @@
+import { translator } from "@/sites/learn/lib/language";
+import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 import { AlertTriangle, Mail, RotateCcw } from "lucide-react";
 import { headers } from "next/headers";
 import { LearnAuthFrame } from "@/sites/learn/components/LearnAuthFrame";
@@ -51,6 +53,7 @@ export default async function ForgotPasswordPage({
 }: {
   searchParams: Promise<{ warning?: string; email?: string; sent?: string }>;
 }) {
+  const t = translator(await getLearnLanguage());
   const { warning, email, sent } = await searchParams;
   const requestHeaders = await headers();
   const host =
@@ -111,7 +114,7 @@ export default async function ForgotPasswordPage({
                     : "text-2xl font-bold tracking-tight"
               }
             >
-              Reset password
+              {t("Reset password") + " "}
             </span>
           </h1>
         </div>
@@ -135,12 +138,12 @@ export default async function ForgotPasswordPage({
                   : "block text-sm font-semibold text-slate-700 dark:text-slate-200"
             }
           >
-            <span className="sr-only">Email address</span>
+            <span className="sr-only">{t("Email address")}</span>
             <input
               type="email"
               name="email"
               defaultValue={email ?? ""}
-              placeholder="you@example.com"
+              placeholder={t("you@example.com")}
               className={
                 isLearn
                   ? "learn-input h-12 w-full rounded-lg px-4 text-[16px]"
@@ -173,8 +176,11 @@ export default async function ForgotPasswordPage({
             >
               <Mail className="mt-0.5 h-4 w-4 flex-none" />
               <span>
-                If {email || "that email"} exists, a reset link has been sent.
-                Check spam or promotions if you do not see it.
+                {t("If") + " "}
+                {email || "that email"}{" "}
+                {t(
+                  "exists, a reset link has been sent. Check spam or promotions if you do not see it.",
+                ) + " "}
               </span>
             </div>
           )}
@@ -205,7 +211,7 @@ export default async function ForgotPasswordPage({
             }
           >
             <Mail className="h-4 w-4" />
-            Send reset link
+            {t("Send reset link") + " "}
           </button>
         </form>
 
@@ -218,7 +224,7 @@ export default async function ForgotPasswordPage({
                 : "border-t border-slate-100 px-8 py-5 text-center text-sm text-slate-500 dark:border-slate-800 dark:text-slate-400"
           }
         >
-          Remembered your password?{" "}
+          {t("Remembered your password?")}{" "}
           <AuthSwitchLink
             href="/login"
             className={
@@ -229,7 +235,7 @@ export default async function ForgotPasswordPage({
                   : "font-semibold text-blue-600 transition hover:text-blue-500 dark:text-blue-300 dark:hover:text-blue-200"
             }
           >
-            Sign in
+            {t("Sign in") + " "}
           </AuthSwitchLink>
         </div>
       </AuthTransitionCard>

@@ -1,3 +1,5 @@
+import { translator } from "@/sites/learn/lib/language";
+import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 import { AlertTriangle, LockKeyhole, LogIn, Mail } from "lucide-react";
 import { headers } from "next/headers";
 import { TurnstileField } from "@/sites/shared/components/TurnstileField";
@@ -102,6 +104,7 @@ export default async function LoginPage({
     reset?: string;
   }>;
 }) {
+  const t = translator(await getLearnLanguage());
   const { callbackUrl, warning, email, error } = await searchParams;
   const requestHeaders = await headers();
   const host =
@@ -166,7 +169,7 @@ export default async function LoginPage({
                     isLearn ? learnAuthStyles.title : researchAuthTitleClass
                   }
                 >
-                  {isLearn ? "Sign in" : "SIGN IN"}
+                  {isLearn ? t("Sign in") : t("SIGN IN")}
                 </span>
               </h1>
             ) : (
@@ -175,17 +178,19 @@ export default async function LoginPage({
                   <LogIn className="h-6 w-6" />
                 </div>
                 <h1 className="mt-4 text-2xl font-bold tracking-tight">
-                  Sign in
+                  {t("Sign in") + " "}
                 </h1>
                 <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-                  Use your TamphSystem account across portfolio, learn, admin,
-                  and research.
+                  {t(
+                    "Use your TamphSystem account across portfolio, learn, admin, and research.",
+                  ) + " "}
                 </p>
               </>
             )}
             {isLearn && (
               <p className={`mt-2 ${learnAuthStyles.muted}`}>
-                Use the same account for Learning Hub and Research Hub.
+                {t("Use the same account for Learning Hub and Research Hub.") +
+                  " "}
               </p>
             )}
           </div>
@@ -203,7 +208,7 @@ export default async function LoginPage({
             <input type="hidden" name="callbackUrl" value={redirectTo} />
             <AuthFormField
               site={site}
-              label="Email address"
+              label={t("Email address")}
               icon={Mail}
               type="email"
               name="email"
@@ -211,20 +216,22 @@ export default async function LoginPage({
               defaultValue={email ?? ""}
               placeholder={
                 site === "default"
-                  ? "you@example.com"
-                  : "Enter your account email"
+                  ? t("you@example.com")
+                  : t("Enter your account email")
               }
               required
             />
             <AuthFormField
               site={site}
-              label="Password"
+              label={t("Password")}
               icon={LockKeyhole}
               type="password"
               name="password"
               autoComplete="current-password"
               placeholder={
-                site === "default" ? "Your password" : "Enter your password"
+                site === "default"
+                  ? t("Your password")
+                  : t("Enter your password")
               }
               required
             />
@@ -267,7 +274,7 @@ export default async function LoginPage({
               }
             >
               <LogIn className="h-4 w-4" />
-              {isResearch ? "SIGN IN" : "Sign in"}
+              {isResearch ? t("SIGN IN") : t("Sign in")}
             </button>
           </form>
 
@@ -281,7 +288,7 @@ export default async function LoginPage({
             }
           >
             <p>
-              Need an account?{" "}
+              {t("Need an account?")}{" "}
               <AuthSwitchLink
                 href={`/register?callbackUrl=${encodeURIComponent(redirectTo)}`}
                 className={
@@ -292,11 +299,11 @@ export default async function LoginPage({
                       : "font-semibold text-blue-600 transition hover:text-blue-500 dark:text-blue-300 dark:hover:text-blue-200"
                 }
               >
-                Register here
+                {t("Register here") + " "}
               </AuthSwitchLink>
             </p>
             <p>
-              Forget your password?{" "}
+              {t("Forget your password?")}{" "}
               <AuthSwitchLink
                 href="/forgot-password"
                 className={
@@ -307,7 +314,7 @@ export default async function LoginPage({
                       : "font-semibold text-blue-600 transition hover:text-blue-500 dark:text-blue-300 dark:hover:text-blue-200"
                 }
               >
-                Reset it here
+                {t("Reset it here") + " "}
               </AuthSwitchLink>
               .
             </p>

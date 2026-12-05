@@ -1,3 +1,5 @@
+import { translator } from "@/sites/learn/lib/language";
+import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@repo/db";
@@ -24,6 +26,7 @@ export default async function ManageExercisePage({
   params: Promise<{ sessionId: string }>;
   searchParams: Promise<{ kind?: string; difficulty?: string }>;
 }) {
+  const t = translator(await getLearnLanguage());
   await requireLearnAdmin();
   const [{ sessionId }, filters] = await Promise.all([params, searchParams]);
   const session = await prisma.session.findUnique({
@@ -75,7 +78,7 @@ export default async function ManageExercisePage({
       <h1 className="break-words text-[28px] font-semibold">{session.title}</h1>
       <section className="space-y-4 rounded-lg border border-learn-border bg-learn-panel p-4 sm:p-5">
         <div className="flex flex-wrap justify-between gap-2">
-          <h2 className="text-[19px] font-semibold">Test bank</h2>
+          <h2 className="text-[19px] font-semibold">{t("Test bank")}</h2>
           <p className="text-[14px] text-learn-muted">
             {questions.length} questions
           </p>
@@ -83,9 +86,9 @@ export default async function ManageExercisePage({
         <ManageForm
           operation="bank"
           parent={sessionId}
-          label={bank ? "Rename bank" : "Create test bank"}
+          label={bank ? t("Rename bank") : t("Create test bank")}
         >
-          <AdminField label="Test bank name">
+          <AdminField label={t("Test bank name")}>
             <input
               name="title"
               className={adminInput}
@@ -93,31 +96,40 @@ export default async function ManageExercisePage({
               required
             />
           </AdminField>
+          <AdminField label={t("Vietnamese test bank name")}>
+            <input
+              name="titleVi"
+              maxLength={200}
+              className={adminInput}
+              defaultValue={bank?.titleVi ?? ""}
+              lang="vi"
+            />
+          </AdminField>
         </ManageForm>
         {bank && (
           <>
             <details className="rounded-lg border border-learn-border p-3">
               <summary className="text-[15px] font-semibold">
-                Add question
+                {t("Add question") + " "}
               </summary>
               <div className="mt-3">
                 <ManageForm
                   operation="question"
                   parent={bank.id}
-                  label="Create question"
+                  label={t("Create question")}
                 >
                   <QuestionFields />
                 </ManageForm>
               </div>
             </details>
             <form className="grid items-end gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
-              <AdminField label="Filter by type">
+              <AdminField label={t("Filter by type")}>
                 <select
                   name="kind"
                   className={adminInput}
                   defaultValue={filters.kind ?? ""}
                 >
-                  <option value="">All types</option>
+                  <option value="">{t("All types")}</option>
                   {Object.entries(kindLabels).map(([kind, label]) => (
                     <option key={kind} value={kind}>
                       {label}
@@ -125,20 +137,20 @@ export default async function ManageExercisePage({
                   ))}
                 </select>
               </AdminField>
-              <AdminField label="Filter by difficulty">
+              <AdminField label={t("Filter by difficulty")}>
                 <select
                   name="difficulty"
                   className={adminInput}
                   defaultValue={filters.difficulty ?? ""}
                 >
-                  <option value="">All levels</option>
-                  <option value="EASY">Easy</option>
-                  <option value="MEDIUM">Medium</option>
-                  <option value="HARD">Hard</option>
+                  <option value="">{t("All levels")}</option>
+                  <option value="EASY">{t("Easy")}</option>
+                  <option value="MEDIUM">{t("Medium")}</option>
+                  <option value="HARD">{t("Hard")}</option>
                 </select>
               </AdminField>
               <button className="learn-action min-h-10 rounded-lg border border-learn-border px-4 text-[14px] hover:bg-learn-hover">
-                Filter
+                {t("Filter") + " "}
               </button>
             </form>
             <ul className="divide-y divide-learn-border">
@@ -157,7 +169,7 @@ export default async function ManageExercisePage({
                         operation="question"
                         parent={bank.id}
                         id={question.id}
-                        label="Save question"
+                        label={t("Save question")}
                       >
                         <QuestionFields question={question} />
                       </ManageForm>
@@ -165,7 +177,7 @@ export default async function ManageExercisePage({
                         operation="question-delete"
                         parent={bank.id}
                         id={question.id}
-                        label="Delete question"
+                        label={t("Delete question")}
                         confirm="Delete this question from future draws? Existing attempts keep their question copy."
                       />
                     </div>
@@ -175,27 +187,27 @@ export default async function ManageExercisePage({
             </ul>
             {!matching.length && (
               <p className="text-[14px] text-learn-muted">
-                No matching questions.
+                {t("No matching questions.") + " "}
               </p>
             )}
             <ManageForm
               operation="bank-delete"
               id={bank.id}
-              label="Delete test bank"
+              label={t("Delete test bank")}
               confirm="Delete this test bank and its questions? Existing attempt history stays available."
             />
           </>
         )}
       </section>
       <section className="space-y-4 rounded-lg border border-learn-border bg-learn-panel p-4 sm:p-5">
-        <h2 className="text-[19px] font-semibold">Exercise rules</h2>
+        <h2 className="text-[19px] font-semibold">{t("Exercise rules")}</h2>
         <ManageForm
           operation="blueprint"
           parent={sessionId}
-          label="Save exercise rules"
+          label={t("Save exercise rules")}
         >
           <div className="max-w-48">
-            <AdminField label="Time limit (minutes)">
+            <AdminField label={t("Time limit (minutes)")}>
               <input
                 className={adminInput}
                 name="minutes"
@@ -211,7 +223,7 @@ export default async function ManageExercisePage({
         </ManageForm>
         {exercise && (
           <p className="text-[14px] text-learn-muted">
-            {exercise._count.attempts} recorded attempts
+            {exercise._count.attempts} {t("recorded attempts") + " "}
           </p>
         )}
       </section>

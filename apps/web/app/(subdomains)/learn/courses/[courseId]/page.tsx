@@ -1,3 +1,6 @@
+import { localized, translator } from "@/sites/learn/lib/language";
+import { sessionDuration } from "@/sites/learn/lib/sessionDuration";
+import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -6,6 +9,7 @@ import {
   BookOpen,
   CheckCircle2,
   ChevronDown,
+  Clock3,
   Layers,
   LockKeyhole,
   UserRound,
@@ -19,7 +23,6 @@ import { enrollInCourse } from "../../actions";
 
 export const dynamic = "force-dynamic";
 
-
 const enrollButtonClass =
   "learn-action learn-primary flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-4 py-2 text-center text-[14px] font-semibold";
 
@@ -28,6 +31,8 @@ export default async function CourseDetailPage({
 }: {
   params: Promise<{ courseId: string }>;
 }) {
+  const language = await getLearnLanguage();
+  const t = translator(language);
   const [{ courseId }, session] = await Promise.all([params, auth()]);
   const userId = (session?.user as { id?: string } | undefined)?.id;
 
@@ -37,7 +42,9 @@ export default async function CourseDetailPage({
       select: {
         id: true,
         title: true,
+        titleVi: true,
         description: true,
+        descriptionVi: true,
         learnIcon: true,
         author: { select: { name: true } },
         enrollments: userId
@@ -48,9 +55,19 @@ export default async function CourseDetailPage({
           select: {
             id: true,
             title: true,
+            titleVi: true,
             sessions: {
               orderBy: { order: "asc" },
-              select: { id: true, title: true, type: true, year: true },
+              select: {
+                id: true,
+                title: true,
+                titleVi: true,
+                type: true,
+                year: true,
+                content: true,
+                estimatedMinutes: true,
+                learnExercise: { select: { seconds: true } },
+              },
             },
           },
         },
@@ -78,6 +95,11 @@ export default async function CourseDetailPage({
         )
       : course.modules[0];
   const courseHref = `/courses/${course.id}`;
+  const description = localized(
+    language,
+    course.description,
+    course.descriptionVi,
+  );
 
   return (
     <div className="mx-auto max-w-[72rem] pb-14 pt-6 sm:pt-10">
@@ -85,17 +107,18 @@ export default async function CourseDetailPage({
         href="/courses"
         className="learn-action inline-flex items-center gap-2 rounded-sm text-[14px] font-medium text-learn-muted hover:text-learn-accent"
       >
-        <ArrowLeft aria-hidden="true" className="size-4" /> All courses
+        <ArrowLeft aria-hidden="true" className="size-4" />{" "}
+        {t("All courses") + " "}
       </Link>
 
       <div className="mt-6 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-x-12">
         <header className="min-w-0">
           <h1 className="break-words text-[34px] font-light leading-tight sm:text-[48px]">
-            {course.title}
+            {localized(language, course.title, course.titleVi)}
           </h1>
-          {course.description && (
+          {description && (
             <p className="mt-4 max-w-3xl whitespace-pre-line break-words text-[16px] leading-7 text-learn-muted">
-              {course.description}
+              {description}
             </p>
           )}
           <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[14px] text-learn-muted">
@@ -139,22 +162,22 @@ export default async function CourseDetailPage({
                     className={enrollButtonClass}
                   >
                     {completed.size >= sessions.length
-                      ? "Review course"
+                      ? t("Review course")
                       : completed.size
-                        ? "Continue course"
-                        : "Start course"}
+                        ? t("Continue course")
+                        : t("Start course")}
                     <ArrowRight aria-hidden="true" className="size-4" />
                   </Link>
                 ) : (
                   <p className="text-[14px] text-learn-muted">
-                    No sessions are available yet.
+                    {t("No sessions are available yet.") + " "}
                   </p>
                 )}
               </>
             ) : userId ? (
               <form action={enrollInCourse.bind(null, course.id)}>
                 <button type="submit" className={enrollButtonClass}>
-                  Enroll in course
+                  {t("Enroll in course") + " "}
                 </button>
               </form>
             ) : (
@@ -163,11 +186,11 @@ export default async function CourseDetailPage({
                   href={`/login?callbackUrl=${encodeURIComponent(courseHref)}`}
                   className={enrollButtonClass}
                 >
-                  Sign in to enroll{" "}
+                  {t("Sign in to enroll")}{" "}
                   <ArrowRight aria-hidden="true" className="size-4" />
                 </Link>
                 <p className="text-center text-[13px] leading-5 text-learn-muted">
-                  You can preview the curriculum below.
+                  {t("You can preview the curriculum below.") + " "}
                 </p>
               </>
             )}
@@ -180,19 +203,19 @@ export default async function CourseDetailPage({
         >
           <div className="flex flex-wrap items-baseline justify-between gap-2 border-t border-learn-border pb-2 pt-5">
             <h2 id="curriculum" className="text-[24px] font-semibold">
-              Curriculum
+              {t("Curriculum") + " "}
             </h2>
             {!enrollment && sessions.length > 0 && (
               <p className="inline-flex items-center gap-1.5 text-[13px] text-learn-muted">
-                <LockKeyhole aria-hidden="true" className="size-3.5" /> Enroll
-                to open sessions
+                <LockKeyhole aria-hidden="true" className="size-3.5" />{" "}
+                {t("Enroll to open sessions") + " "}
               </p>
             )}
           </div>
 
           {course.modules.length === 0 && (
             <p className="rounded-lg border border-dashed border-learn-border px-4 py-6 text-[14px] text-learn-muted">
-              This course does not have any modules yet.
+              {t("This course does not have any modules yet.") + " "}
             </p>
           )}
 
@@ -208,7 +231,7 @@ export default async function CourseDetailPage({
                 </span>
                 <span className="min-w-0">
                   <span className="block break-words text-[15px] font-semibold">
-                    {module.title}
+                    {localized(language, module.title, module.titleVi)}
                   </span>
                   <span className="mt-0.5 block text-[12px] text-learn-muted">
                     {module.sessions.length}{" "}
@@ -224,6 +247,7 @@ export default async function CourseDetailPage({
                 <ul className="divide-y divide-learn-border border-t border-learn-border">
                   {module.sessions.map((item) => {
                     const { label, icon: Icon } = sessionTypes[item.type];
+                    const duration = sessionDuration(item, language);
                     const isComplete = completed.has(item.id);
                     const content = (
                       <>
@@ -233,15 +257,26 @@ export default async function CourseDetailPage({
                         />
                         <span className="min-w-0 flex-1">
                           <span className="block break-words text-[14px] font-medium">
-                            {item.title}
+                            {localized(language, item.title, item.titleVi)}
                           </span>
-                          <span className="mt-0.5 block text-[12px] text-learn-muted">
-                            {item.year ? `${label} · ${item.year}` : label}
+                          <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-learn-muted">
+                            <span>
+                              {item.year
+                                ? `${t(label)} · ${item.year}`
+                                : t(label)}
+                            </span>
+                            <time
+                              dateTime={duration.dateTime}
+                              className="inline-flex items-center gap-1"
+                            >
+                              <Clock3 aria-hidden="true" className="size-3" />{" "}
+                              {duration.label}
+                            </time>
                           </span>
                         </span>
                         {isComplete ? (
                           <CheckCircle2
-                            aria-label="Completed"
+                            aria-label={t("Completed")}
                             className="size-4 shrink-0 text-emerald-700 dark:text-emerald-400"
                           />
                         ) : enrollment ? (
@@ -277,7 +312,7 @@ export default async function CourseDetailPage({
                 </ul>
               ) : (
                 <p className="border-t border-learn-border px-4 py-3 text-[13px] text-learn-muted">
-                  No sessions yet.
+                  {t("No sessions yet.") + " "}
                 </p>
               )}
             </details>

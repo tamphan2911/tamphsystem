@@ -4,17 +4,23 @@ import {
   type LearnDifficulty,
   type Prisma,
 } from "@prisma/client";
+import { isDeepStrictEqual } from "node:util";
 import {
   chapters,
   pythonFinance,
 } from "../packages/db/prisma/learning-content/python-finance";
+import vi from "../packages/db/prisma/learning-content/python-finance.vi.json";
+import { modulePlans } from "../packages/db/prisma/learning-content/python-finance-lessons";
+import { appliedChecks } from "../packages/db/prisma/learning-content/python-finance-lessons/checks";
 import {
   courseIcons,
   getCourseIcon,
 } from "../apps/web/sites/learn/lib/courseIcons";
-import type {
-  Definition,
-  Rule,
+import {
+  attachVietnamese,
+  type Definition,
+  type FrozenQuestion,
+  type Rule,
 } from "../apps/web/sites/learn/lib/exerciseRules";
 import { provisionPythonFinanceCurriculum } from "./provision-python-finance-curriculum";
 
@@ -32,7 +38,10 @@ const blueprint: Rule[] = [
   { kind: "ESSAY", difficulty: "HARD", count: 1, points: 2 },
 ];
 
-function chapterQuestions(chapter: (typeof chapters)[number]) {
+function chapterQuestions(
+  chapter: (typeof chapters)[number],
+  translation?: (typeof vi.chapters)[number],
+) {
   const rows: {
     kind: LearnQuestionKind;
     difficulty: LearnDifficulty;
@@ -45,44 +54,281 @@ function chapterQuestions(chapter: (typeof chapters)[number]) {
     prompt: string,
     definition: Definition,
   ) => rows.push({ kind, difficulty, prompt, definition: json(definition) });
-  const pairs = chapter.concepts.map(({ term, meaning }) => ({
+  const concepts = chapter.concepts.map(({ term, meaning }, index) => ({
+    term,
+    meaning: translation?.concepts[index] ?? meaning,
+  }));
+  const pairs = concepts.map(({ term, meaning }) => ({
     left: term,
     right: meaning,
   }));
-  for (const [index, { term, meaning }] of chapter.concepts.entries()) {
-    const options = chapter.concepts.map(({ term }) => term);
-    const next = chapter.concepts[(index + 1) % chapter.concepts.length]!;
+  for (const [index, { term, meaning }] of concepts.entries()) {
+    const options = concepts.map(({ term }) => term);
+    const next = concepts[(index + 1) % concepts.length]!;
     add(
       "SINGLE_CHOICE",
       "EASY",
-      `Which term fits this description? ${meaning}`,
+      translation
+        ? `Thuật ngữ nào phù hợp với mô tả sau? ${meaning}`
+        : `Which term fits this description? ${meaning}`,
       { options, correct: [index] },
     );
     add(
       "TRUE_FALSE",
       "EASY",
-      `In this chapter, "${term}" means: ${index % 2 ? next.meaning : meaning}`,
-      { options: ["True", "False"], correct: [index % 2] },
+      translation
+        ? `Trong chương này, "${term}" có nghĩa là: ${index % 2 ? next.meaning : meaning}`
+        : `In this chapter, "${term}" means: ${index % 2 ? next.meaning : meaning}`,
+      {
+        options: translation ? ["Đúng", "Sai"] : ["True", "False"],
+        correct: [index % 2],
+      },
     );
     add(
       "SHORT_ANSWER",
       "MEDIUM",
-      `Write the Python term or identifier described here: ${meaning}`,
+      translation
+        ? `Viết thuật ngữ hoặc tên định danh Python theo mô tả sau: ${meaning}`
+        : `Write the Python term or identifier described here: ${meaning}`,
       { accepted: [term, `${term}()`] },
     );
     add(
       "MULTIPLE_CHOICE",
       "MEDIUM",
-      `Choose both terms that match these descriptions.\n1. ${meaning}\n2. ${next.meaning}`,
+      translation
+        ? `Chọn hai thuật ngữ phù hợp với hai mô tả sau.\n1. ${meaning}\n2. ${next.meaning}`
+        : `Choose both terms that match these descriptions.\n1. ${meaning}\n2. ${next.meaning}`,
       { options, correct: [index, (index + 1) % options.length] },
     );
-    add("MATCHING", "MEDIUM", "Match each term to its meaning.", {
-      pairs: pairs.filter((_, position) => position !== index),
-    });
+    add(
+      "MATCHING",
+      "MEDIUM",
+      translation
+        ? "Ghép mỗi thuật ngữ với mô tả tương ứng."
+        : "Match each term to its meaning.",
+      {
+        pairs: pairs.filter((_, position) => position !== index),
+      },
+    );
   }
-  for (const { prompt, rubric } of chapter.scenarios)
+  for (const { prompt, rubric } of translation?.scenarios ?? chapter.scenarios)
     add("ESSAY", "HARD", prompt, { rubric });
   return rows;
+}
+
+async function localizePythonFinance(tx: Prisma.TransactionClient) {
+  const key = "python-finance-vi-v1";
+  if (await tx.learnProvisioning.findUnique({ where: { key } })) return;
+  const course = await tx.course.findUnique({
+    where: { id: pythonFinance.id },
+    include: {
+      modules: {
+        include: {
+          sessions: {
+            include: { learnBank: { include: { questions: true } } },
+          },
+        },
+      },
+    },
+  });
+  if (!course) return;
+  await tx.course.update({
+    where: { id: course.id },
+    data: {
+      titleVi: course.titleVi ?? vi.course.title,
+      descriptionVi: course.descriptionVi ?? vi.course.description,
+    },
+  });
+  const overrides: Record<string, number> = {
+    "control-conditional-walkthrough": 15,
+    "control-loop-walkthrough": 12,
+    "files-csv-walkthrough": 24,
+    "tkinter-desktop-capstone": 90,
+    "setup-desktop-setup": 20,
+    "control-ledger-lab": 15,
+    "files-read-and-report": 18,
+  };
+  for (const [index, chapter] of chapters.entries()) {
+    const localized = vi.chapters[index]!;
+    const plan = modulePlans[index]!;
+    const module =
+      course.modules.find(({ title }) => title === chapter.title) ??
+      course.modules.find(({ order }) => order === index + 1);
+    if (!module) continue;
+    if (!module.titleVi)
+      await tx.module.update({
+        where: { id: module.id },
+        data: { titleVi: localized.title },
+      });
+    const update = async (
+      session: (typeof module.sessions)[number] | undefined,
+      titleVi: string,
+      contentVi?: string,
+      estimatedMinutes?: number,
+    ) => {
+      if (!session) return;
+      await tx.session.update({
+        where: { id: session.id },
+        data: {
+          titleVi: session.titleVi ?? titleVi,
+          contentVi: session.contentVi ?? contentVi,
+          estimatedMinutes: session.estimatedMinutes ?? estimatedMinutes,
+        },
+      });
+    };
+    await update(
+      module.sessions.find(
+        (s) => s.title === chapter.title && s.type === "LESSON_TEXT",
+      ),
+      localized.title,
+      localized.lesson,
+    );
+    await update(
+      module.sessions.find(
+        (s) => s.title === chapter.lab.title && s.type === "EXERCISE_CODING",
+      ),
+      localized.lab.title,
+      localized.lab.prompt,
+    );
+    const quiz = module.sessions.find(
+      (s) => s.title === `${chapter.title} exercise` && s.learnBank,
+    );
+    await update(quiz, `Bài kiểm tra: ${localized.title}`);
+    for (const lesson of plan.lessons) {
+      if (typeof lesson === "string") continue;
+      const source = vi.modules[index] as Record<
+        string,
+        { title: string; content: string }
+      >;
+      const row = source[lesson.key]!;
+      const slug = `${plan.key}-${lesson.key}`;
+      await update(
+        module.sessions.find((s) => s.id === `python-finance-${slug}`),
+        row.title,
+        row.content,
+        overrides[slug],
+      );
+    }
+    if (!quiz?.learnBank) continue;
+    const bank = quiz.learnBank;
+    if (!bank.titleVi)
+      await tx.learnTestBank.update({
+        where: { id: bank.id },
+        data: { titleVi: `Ngân hàng câu hỏi: ${localized.title}` },
+      });
+    const translated = chapterQuestions(chapter, localized);
+    for (const [position, source] of chapterQuestions(chapter).entries()) {
+      const match = bank.questions.find(
+        (q) =>
+          !q.promptVi &&
+          q.kind === source.kind &&
+          q.prompt === source.prompt &&
+          isDeepStrictEqual(q.definition, source.definition),
+      );
+      if (match)
+        await tx.learnBankQuestion.update({
+          where: { id: match.id },
+          data: {
+            promptVi: translated[position]!.prompt,
+            definitionVi: translated[position]!.definition,
+          },
+        });
+    }
+    for (const [position, source] of appliedChecks[index]!.entries()) {
+      const question = vi.applied[index]![position]!;
+      await tx.learnBankQuestion.updateMany({
+        where: {
+          id: `python-finance-${plan.key}-applied-${position + 1}`,
+          prompt: source.prompt,
+          promptVi: null,
+        },
+        data: {
+          promptVi: question.prompt,
+          definitionVi: json({
+            ...source.definition,
+            ...("options" in question && { options: question.options }),
+            ...("accepted" in question && { accepted: question.accepted }),
+          }),
+        },
+      });
+    }
+  }
+
+  const active = await tx.learnExerciseAttempt.findMany({
+    where: {
+      submittedAt: null,
+      deadlineAt: { gt: new Date() },
+      exercise: { session: { module: { courseId: course.id } } },
+    },
+    select: { id: true, questions: true },
+  });
+  for (const attempt of active) {
+    const questions = attempt.questions as unknown as FrozenQuestion[];
+    const source = await tx.learnBankQuestion.findMany({
+      where: {
+        id: { in: questions.map((q) => q.id) },
+        promptVi: { not: null },
+      },
+    });
+    const localized = questions.map((q) => {
+      const current = source.find((row) => row.id === q.id);
+      if (
+        !current ||
+        current.prompt !== q.prompt ||
+        !isDeepStrictEqual(current.definition, q.definition)
+      )
+        return q;
+      return attachVietnamese(
+        q,
+        current.promptVi,
+        current.definitionVi as Definition | null,
+      );
+    });
+    if (localized.some((q, index) => q !== questions[index])) {
+      await tx.learnExerciseAttempt.update({
+        where: { id: attempt.id },
+        data: { questions: json(localized) },
+      });
+    }
+  }
+  await tx.learnProvisioning.create({ data: { key } });
+}
+
+async function localizeDemoCourse(tx: Prisma.TransactionClient) {
+  const course = await tx.course.findFirst({
+    where: { title: "Python for Data Science Masterclass" },
+    select: { id: true },
+  });
+  if (!course) return;
+  await tx.course.updateMany({
+    where: { id: course.id, titleVi: null },
+    data: {
+      titleVi: "Python cho khoa học dữ liệu",
+      descriptionVi:
+        "Học Python từ đầu và làm quen với các thư viện khoa học dữ liệu như Pandas và NumPy.",
+    },
+  });
+  await tx.module.updateMany({
+    where: {
+      courseId: course.id,
+      title: "Section 1: Introduction to Python",
+      titleVi: null,
+    },
+    data: { titleVi: "Giới thiệu Python" },
+  });
+  for (const [title, titleVi, contentVi] of [
+    [
+      "Welcome to the Course",
+      "Chào mừng đến với khóa học",
+      "# Chào mừng đến với Python!\n\nKhóa học này hướng dẫn Python từ những kiến thức cơ bản. Đây là một bài đọc mà giảng viên có thể soạn bằng Markdown.",
+    ],
+    ["How Python Works (Video)", "Video: Python hoạt động như thế nào?"],
+    ["Your First Python Program", "Chương trình Python đầu tiên của bạn"],
+  ])
+    await tx.session.updateMany({
+      where: { module: { courseId: course.id }, title, titleVi: null },
+      data: { titleVi, contentVi },
+    });
 }
 
 async function migrateLegacyExercises(tx: Prisma.TransactionClient) {
@@ -265,6 +511,8 @@ async function main() {
         );
 
       await provisionPythonFinanceCurriculum(tx, blueprint);
+      await localizePythonFinance(tx);
+      await localizeDemoCourse(tx);
       await migrateLegacyExercises(tx);
       const courses = await tx.course.findMany({
         orderBy: { createdAt: "asc" },

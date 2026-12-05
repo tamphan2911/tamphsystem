@@ -1,5 +1,6 @@
 "use client";
 
+import { useLearnTranslator } from "@/sites/learn/components/LearnLanguageToggle";
 import { Check, CircleAlert, Copy } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
@@ -18,6 +19,7 @@ const feedback = {
 };
 
 export function ReadingCodeBlock({ children }: { children: ReactNode }) {
+  const t = useLearnTranslator();
   const block = useRef<HTMLPreElement>(null);
   const reset = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [status, setStatus] = useState<keyof typeof feedback>("idle");
@@ -49,15 +51,15 @@ export function ReadingCodeBlock({ children }: { children: ReactNode }) {
       <pre ref={block}>{children}</pre>
       <button
         type="button"
-        aria-label="Copy code"
-        title={label}
+        aria-label={t("Copy code")}
+        title={t(label)}
         onClick={copyCode}
         className={`learn-action m-1.5 grid size-9 place-items-center self-start rounded-md hover:bg-learn-hover ${color}`}
       >
         <Icon aria-hidden="true" className="size-4" />
       </button>
       <span role="status" className="sr-only">
-        {status !== "idle" ? label : ""}
+        {status !== "idle" ? t(label) : ""}
       </span>
     </div>
   );

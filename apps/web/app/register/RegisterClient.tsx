@@ -1,5 +1,6 @@
 "use client";
 
+import { useLearnTranslator } from "@/sites/learn/components/LearnLanguageToggle";
 import { useState } from "react";
 import {
   AlertTriangle,
@@ -64,6 +65,7 @@ export function RegisterClient({
   callbackUrl: string;
   site: RegisterSite;
 }) {
+  const t = useLearnTranslator();
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [turnstileResetKey, setTurnstileResetKey] = useState(0);
@@ -171,7 +173,7 @@ export function RegisterClient({
                     isLearn ? learnAuthStyles.title : researchAuthTitleClass
                   }
                 >
-                  {copy.title}
+                  {t(copy.title)}
                 </span>
               </h1>
             ) : (
@@ -180,15 +182,17 @@ export function RegisterClient({
                   <UserPlus className="h-6 w-6" />
                 </div>
                 <h1 className="mt-4 text-2xl font-bold tracking-tight">
-                  {copy.title}
+                  {t(copy.title)}
                 </h1>
                 <p className="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">
-                  {copy.subtitle}
+                  {t(copy.subtitle)}
                 </p>
               </>
             )}
             {isLearn && (
-              <p className={`mt-2 ${learnAuthStyles.muted}`}>{copy.subtitle}</p>
+              <p className={`mt-2 ${learnAuthStyles.muted}`}>
+                {t(copy.subtitle)}
+              </p>
             )}
           </div>
 
@@ -208,62 +212,62 @@ export function RegisterClient({
 
             <AuthFormField
               site={site}
-              label="Full name"
+              label={t("Full name")}
               icon={User}
               type="text"
               name="name"
               autoComplete="name"
-              placeholder="Enter your full legal name"
+              placeholder={t("Enter your full legal name")}
               required
             />
             <AuthFormField
               site={site}
-              label="Email address"
+              label={t("Email address")}
               icon={Mail}
               type="email"
               name="email"
               autoComplete="email"
-              placeholder="Enter your working email"
+              placeholder={t("Enter your working email")}
               required
             />
             <AuthFormField
               site={site}
-              label="Affiliation"
+              label={t("Affiliation")}
               icon={Building2}
               type="text"
               name="affiliation"
               autoComplete="organization"
               placeholder={
                 isLearn
-                  ? "University or institution"
-                  : "Enter your university or institution"
+                  ? t("University or institution")
+                  : t("Enter your university or institution")
               }
               required
             />
             <AuthFormField
               site={site}
-              label="Password"
+              label={t("Password")}
               icon={LockKeyhole}
               type="password"
               name="password"
               autoComplete="new-password"
               placeholder={
                 isLearn
-                  ? "Password (6+ characters)"
-                  : "Create a password with 6+ characters"
+                  ? t("Password (6+ characters)")
+                  : t("Create a password with 6+ characters")
               }
               minLength={6}
               required
             />
             <AuthFormField
               site={site}
-              label="Confirm password"
+              label={t("Confirm password")}
               icon={LockKeyhole}
               type="password"
               name="confirmPassword"
               autoComplete="new-password"
               placeholder={
-                isLearn ? "Confirm password" : "Retype the same password"
+                isLearn ? t("Confirm password") : t("Retype the same password")
               }
               minLength={6}
               required
@@ -293,7 +297,7 @@ export function RegisterClient({
                 }
               >
                 <AlertTriangle className="mt-0.5 h-4 w-4 flex-none" />
-                <span>{error}</span>
+                <span>{t(error)}</span>
               </div>
             )}
 
@@ -314,10 +318,10 @@ export function RegisterClient({
                 <UserPlus className="h-4 w-4" />
               )}
               {isLoading
-                ? "Creating account..."
+                ? t("Creating account...")
                 : isLearn
-                  ? "Register"
-                  : "REGISTER"}
+                  ? t("Register")
+                  : t("REGISTER")}
             </button>
           </form>
 
@@ -330,7 +334,7 @@ export function RegisterClient({
                   : "border-t border-slate-100 px-8 py-5 text-center text-sm text-slate-500 dark:border-slate-800 dark:text-slate-400"
             }
           >
-            Already have an account?{" "}
+            {t("Already have an account?")}{" "}
             <AuthSwitchLink
               href={
                 callbackUrl
@@ -345,7 +349,7 @@ export function RegisterClient({
                     : "font-semibold text-blue-600 transition hover:text-blue-500 dark:text-blue-300 dark:hover:text-blue-200"
               }
             >
-              Sign in
+              {t("Sign in") + " "}
             </AuthSwitchLink>
           </div>
         </AuthTransitionCard>

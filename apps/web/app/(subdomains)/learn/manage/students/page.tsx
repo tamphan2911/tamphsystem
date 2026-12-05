@@ -1,3 +1,5 @@
+import { translator } from "@/sites/learn/lib/language";
+import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 import Link from "next/link";
 import { prisma } from "@repo/db";
 import { requireLearnAdmin } from "@/sites/learn/lib/adminAccess";
@@ -11,6 +13,7 @@ export default async function ManageStudentsPage({
 }: {
   searchParams: Promise<{ q?: string; page?: string }>;
 }) {
+  const t = translator(await getLearnLanguage());
   await requireLearnAdmin();
   const { q, page: rawPage } = await searchParams;
   const query = typeof q === "string" ? q.trim().slice(0, 120) : "";
@@ -55,15 +58,15 @@ export default async function ManageStudentsPage({
     `/manage/students?${new URLSearchParams({ page: String(page), q: query })}`;
   return (
     <>
-      <h1 className="text-[28px] font-semibold">Students</h1>
+      <h1 className="text-[28px] font-semibold">{t("Students")}</h1>
       <details className="rounded-lg border border-learn-border bg-learn-panel p-4">
         <summary className="text-[16px] font-semibold">
-          Enroll a student
+          {t("Enroll a student") + " "}
         </summary>
         <div className="mt-4">
-          <ManageForm operation="enroll-student" label="Enroll student">
+          <ManageForm operation="enroll-student" label={t("Enroll student")}>
             <div className="grid gap-3 sm:grid-cols-2">
-              <AdminField label="Verified account email">
+              <AdminField label={t("Verified account email")}>
                 <input
                   type="email"
                   name="email"
@@ -71,7 +74,7 @@ export default async function ManageStudentsPage({
                   required
                 />
               </AdminField>
-              <AdminField label="Course">
+              <AdminField label={t("Course")}>
                 <select
                   className={adminInput}
                   name="parent"
@@ -79,7 +82,7 @@ export default async function ManageStudentsPage({
                   defaultValue=""
                 >
                   <option disabled value="">
-                    Choose a course
+                    {t("Choose a course") + " "}
                   </option>
                   {courses.map((course) => (
                     <option key={course.id} value={course.id}>
@@ -94,18 +97,18 @@ export default async function ManageStudentsPage({
       </details>
       <form className="flex items-end gap-2">
         <div className="min-w-0 flex-1">
-          <AdminField label="Find student">
+          <AdminField label={t("Find student")}>
             <input
               type="search"
               name="q"
               defaultValue={query}
               className={adminInput}
-              placeholder="Name or email"
+              placeholder={t("Name or email")}
             />
           </AdminField>
         </div>
         <button className="learn-action min-h-10 rounded-lg border border-learn-border px-4 text-[14px] hover:bg-learn-hover">
-          Search
+          {t("Search") + " "}
         </button>
       </form>
       <ul className="divide-y divide-learn-border rounded-lg border border-learn-border bg-learn-panel">
@@ -134,7 +137,7 @@ export default async function ManageStudentsPage({
                     <ManageForm
                       operation="remove-enrollment"
                       id={enrollment.id}
-                      label="Remove enrollment"
+                      label={t("Remove enrollment")}
                       confirm="Remove this student's access to the course? Attempt history is preserved."
                     />
                   </li>
@@ -145,12 +148,12 @@ export default async function ManageStudentsPage({
         ))}
         {!students.length && (
           <li className="p-4 text-[14px] text-learn-muted">
-            No students found.
+            {t("No students found.") + " "}
           </li>
         )}
       </ul>
       <nav
-        aria-label="Student pages"
+        aria-label={t("Student pages")}
         className="flex items-center gap-4 text-[14px] text-learn-muted"
       >
         {page > 1 && (
@@ -158,16 +161,19 @@ export default async function ManageStudentsPage({
             href={href(page - 1)}
             className="learn-action hover:text-learn-accent"
           >
-            Previous
+            {t("Previous") + " "}
           </Link>
         )}
-        <span>Page {page}</span>
+        <span>
+          {t("Page") + " "}
+          {page}
+        </span>
         {students.length > limit && (
           <Link
             href={href(page + 1)}
             className="learn-action hover:text-learn-accent"
           >
-            Next
+            {t("Next") + " "}
           </Link>
         )}
       </nav>

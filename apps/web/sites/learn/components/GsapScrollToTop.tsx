@@ -1,5 +1,6 @@
 "use client";
 
+import { useLearnTranslator } from "@/sites/learn/components/LearnLanguageToggle";
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollToPlugin } from "gsap/ScrollToPlugin";
@@ -9,6 +10,7 @@ import { useGSAP } from "@gsap/react";
 gsap.registerPlugin(ScrollToPlugin, useGSAP);
 
 export function GsapScrollToTop() {
+  const t = useLearnTranslator();
   const [isVisible, setIsVisible] = useState(false);
   const btnRef = useRef<HTMLButtonElement>(null);
 
@@ -67,7 +69,7 @@ export function GsapScrollToTop() {
       ref={btnRef}
       onClick={scrollToTop}
       className="fixed bottom-10 right-10 p-4 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-full shadow-2xl z-50 hidden hover:scale-110 active:scale-95 transition-transform"
-      aria-label="Scroll to top"
+      aria-label={t("Scroll to top")}
     >
       <ArrowUp className="w-6 h-6" />
     </button>

@@ -1,3 +1,5 @@
+import { localized, translator } from "@/sites/learn/lib/language";
+import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowRight, BookOpen, Layers, Search } from "lucide-react";
@@ -22,6 +24,8 @@ export default async function CoursesListingPage({
 }: {
   searchParams: Promise<{ q?: string; view?: string }>;
 }) {
+  const language = await getLearnLanguage();
+  const t = translator(language);
   const [session, { q, view }] = await Promise.all([auth(), searchParams]);
   const userId = (session?.user as { id?: string } | undefined)?.id;
   const query = typeof q === "string" ? q.trim() : "";
@@ -41,6 +45,13 @@ export default async function CoursesListingPage({
         ? {
             OR: [
               { title: { contains: query, mode: "insensitive" as const } },
+              { titleVi: { contains: query, mode: "insensitive" as const } },
+              {
+                descriptionVi: {
+                  contains: query,
+                  mode: "insensitive" as const,
+                },
+              },
               {
                 description: { contains: query, mode: "insensitive" as const },
               },
@@ -51,7 +62,9 @@ export default async function CoursesListingPage({
     select: {
       id: true,
       title: true,
+      titleVi: true,
       description: true,
+      descriptionVi: true,
       learnIcon: true,
       modules: { select: { _count: { select: { sessions: true } } } },
       enrollments: userId
@@ -66,11 +79,16 @@ export default async function CoursesListingPage({
       <header className="grid items-end gap-5 border-b border-learn-border pb-6 md:grid-cols-[minmax(0,1fr)_minmax(0,25rem)]">
         <div className="min-w-0">
           <h1 className="text-[34px] font-light leading-tight sm:text-[52px]">
-            {mine ? "My courses" : query ? "Search results" : "Courses"}
+            {mine
+              ? t("My courses")
+              : query
+                ? t("Search results")
+                : t("Courses")}
           </h1>
           {query && (
             <p className="mt-2 break-words text-[14px] text-learn-muted">
-              Results for &ldquo;{query}&rdquo;
+              {t("Results for “")}
+              {query}&rdquo;
             </p>
           )}
         </div>
@@ -88,7 +106,7 @@ export default async function CoursesListingPage({
         </p>
         {userId && (
           <nav
-            aria-label="Course views"
+            aria-label={t("Course views")}
             className="flex gap-1 rounded-lg border border-learn-border bg-learn-raised p-1"
           >
             {(["all", "mine"] as const).map((item) => {
@@ -100,7 +118,7 @@ export default async function CoursesListingPage({
                   aria-current={active ? "page" : undefined}
                   className={`learn-action rounded-md px-3 py-1.5 text-[13px] ${active ? "bg-learn-panel font-semibold text-learn-text" : "text-learn-muted hover:text-learn-accent"}`}
                 >
-                  {item === "mine" ? "My courses" : "All courses"}
+                  {item === "mine" ? t("My courses") : t("All courses")}
                 </Link>
               );
             })}
@@ -116,6 +134,12 @@ export default async function CoursesListingPage({
           );
           const enrollment = course.enrollments?.[0];
           const href = `/courses/${course.id}`;
+          const title = localized(language, course.title, course.titleVi);
+          const description = localized(
+            language,
+            course.description,
+            course.descriptionVi,
+          );
 
           return (
             <article
@@ -123,19 +147,40 @@ export default async function CoursesListingPage({
               className="flex min-w-0 flex-col rounded-lg border border-learn-border bg-learn-panel"
             >
               <div className="flex min-w-0 items-center gap-4 rounded-t-lg border-b border-learn-border bg-learn-raised p-4">
-                <CourseArtwork icon={course.learnIcon} title={course.title} className="size-16 shrink-0 rounded-lg" />
+                <CourseArtwork
+                  icon={course.learnIcon}
+                  title={course.title}
+                  className="size-16 shrink-0 rounded-lg"
+                />
                 <div className="min-w-0">
                   <h2 className="break-words text-[18px] font-semibold leading-snug">
-                    <Link href={href} className="learn-action hover:text-learn-accent">{course.title}</Link>
+                    <Link
+                      href={href}
+                      className="learn-action hover:text-learn-accent"
+                    >
+                      {title}
+                    </Link>
                   </h2>
                   <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[13px] text-learn-muted">
-                    <span className="inline-flex items-center gap-1.5"><Layers aria-hidden="true" className="size-3.5" />{course.modules.length} {course.modules.length === 1 ? "module" : "modules"}</span>
-                    <span className="inline-flex items-center gap-1.5"><BookOpen aria-hidden="true" className="size-3.5" />{totalSessions} {totalSessions === 1 ? "session" : "sessions"}</span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <Layers aria-hidden="true" className="size-3.5" />
+                      {course.modules.length}{" "}
+                      {course.modules.length === 1 ? "module" : "modules"}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <BookOpen aria-hidden="true" className="size-3.5" />
+                      {totalSessions}{" "}
+                      {totalSessions === 1 ? "session" : "sessions"}
+                    </span>
                   </div>
                 </div>
               </div>
               <div className="flex flex-1 flex-col gap-4 p-5">
-                {course.description && <p className="line-clamp-3 break-words text-[14px] leading-6 text-learn-muted">{course.description}</p>}
+                {description && (
+                  <p className="line-clamp-3 break-words text-[14px] leading-6 text-learn-muted">
+                    {description}
+                  </p>
+                )}
                 {enrollment && (
                   <CourseProgress value={enrollment.progressPercentage} />
                 )}
@@ -144,7 +189,7 @@ export default async function CoursesListingPage({
                     href={href}
                     className="learn-action inline-flex min-h-9 items-center gap-2 rounded-lg px-2 text-[14px] font-semibold text-learn-accent hover:bg-learn-hover"
                   >
-                    {enrollment ? "Continue" : "View course"}{" "}
+                    {enrollment ? t("Continue") : t("View course")}{" "}
                     <ArrowRight aria-hidden="true" className="size-4" />
                   </Link>
                   {!enrollment && userId && (
@@ -153,7 +198,7 @@ export default async function CoursesListingPage({
                         type="submit"
                         className="learn-action min-h-9 rounded-lg border border-learn-border px-3 text-[14px] font-medium hover:bg-learn-hover"
                       >
-                        Enroll
+                        {t("Enroll") + " "}
                       </button>
                     </form>
                   )}
@@ -172,24 +217,24 @@ export default async function CoursesListingPage({
           />
           <h2 className="mt-3 text-[18px] font-semibold">
             {query
-              ? "No matching courses"
+              ? t("No matching courses")
               : mine
-                ? "No courses yet"
-                : "No published courses"}
+                ? t("No courses yet")
+                : t("No published courses")}
           </h2>
           <p className="mt-2 text-[14px] text-learn-muted">
             {query
-              ? "Try another search term."
+              ? t("Try another search term.")
               : mine
-                ? "Courses you enroll in will appear here."
-                : "Check back for new courses."}
+                ? t("Courses you enroll in will appear here.")
+                : t("Check back for new courses.")}
           </p>
           {(mine || query) && (
             <Link
               href={mine && query ? catalogHref("mine", "") : "/courses"}
               className="learn-action mt-4 inline-flex min-h-9 items-center rounded-md px-3 text-[14px] font-semibold text-learn-accent hover:bg-learn-hover"
             >
-              {mine && query ? "Clear search" : "View all courses"}
+              {mine && query ? t("Clear search") : t("View all courses")}
             </Link>
           )}
         </div>

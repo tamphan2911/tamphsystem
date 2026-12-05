@@ -1,3 +1,5 @@
+import { translator } from "@/sites/learn/lib/language";
+import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 import { AlertTriangle, KeyRound } from "lucide-react";
 import { headers } from "next/headers";
 import { LearnAuthFrame } from "@/sites/learn/components/LearnAuthFrame";
@@ -64,6 +66,7 @@ export default async function ResetPasswordPage({
 }: {
   searchParams: Promise<{ token?: string; warning?: string }>;
 }) {
+  const t = translator(await getLearnLanguage());
   const { token, warning } = await searchParams;
   const requestHeaders = await headers();
   const host =
@@ -127,7 +130,7 @@ export default async function ResetPasswordPage({
                   : "mt-4 text-2xl font-bold tracking-tight"
             }
           >
-            Create new password
+            {t("Create new password") + " "}
           </h1>
           <p
             className={
@@ -140,7 +143,7 @@ export default async function ResetPasswordPage({
           >
             {state.email
               ? `Reset password for ${state.email}.`
-              : "Reset your TamphSystem password."}
+              : t("Reset your TamphSystem password.")}
           </p>
         </div>
 
@@ -180,11 +183,11 @@ export default async function ResetPasswordPage({
                   : "block text-sm font-semibold text-slate-700 dark:text-slate-200"
             }
           >
-            <span className="sr-only">New password</span>
+            <span className="sr-only">{t("New password")}</span>
             <input
               type="password"
               name="password"
-              placeholder="At least 6 characters"
+              placeholder={t("At least 6 characters")}
               className={
                 isLearn
                   ? "learn-input h-12 w-full rounded-lg px-4 text-[16px]"
@@ -207,11 +210,11 @@ export default async function ResetPasswordPage({
                   : "block text-sm font-semibold text-slate-700 dark:text-slate-200"
             }
           >
-            <span className="sr-only">Confirm new password</span>
+            <span className="sr-only">{t("Confirm new password")}</span>
             <input
               type="password"
               name="confirmPassword"
-              placeholder="Retype your new password"
+              placeholder={t("Retype your new password")}
               className={
                 isLearn
                   ? "learn-input h-12 w-full rounded-lg px-4 text-[16px]"
@@ -237,7 +240,7 @@ export default async function ResetPasswordPage({
             }
           >
             <KeyRound className="h-4 w-4" />
-            Update password
+            {t("Update password") + " "}
           </button>
         </form>
 
@@ -250,7 +253,7 @@ export default async function ResetPasswordPage({
                 : "border-t border-slate-100 px-8 py-5 text-center text-sm text-slate-500 dark:border-slate-800 dark:text-slate-400"
           }
         >
-          Need a new link?{" "}
+          {t("Need a new link?")}{" "}
           <AuthSwitchLink
             href="/forgot-password"
             className={
@@ -261,7 +264,7 @@ export default async function ResetPasswordPage({
                   : "font-semibold text-blue-600 transition hover:text-blue-500 dark:text-blue-300 dark:hover:text-blue-200"
             }
           >
-            Request reset
+            {t("Request reset") + " "}
           </AuthSwitchLink>
         </div>
       </AuthTransitionCard>

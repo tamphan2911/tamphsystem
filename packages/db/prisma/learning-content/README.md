@@ -8,3 +8,5 @@ Treat an instructor's syllabus as the outline and source of objectives, not as a
 - Align assessments with what students actually do in the lessons. Include code tracing, error diagnosis, and applied decisions along with vocabulary. Give timed retakes an equivalent blueprint and enough questions per slot.
 - End with a task that combines several modules. Distinguish runnable browser labs from tooling that requires a local environment.
 - Expanding a published course should preserve existing session URLs, exercise attempts, and completion records. Use a versioned, idempotent rollout and validate it on a database containing progress before publishing.
+- Prepare Vietnamese and English titles, body text, and assessment prompts. Keep the same option and pair order across languages, and add equivalent accepted answers and rubric terms. Do not translate runnable code or expected console output.
+- Set an estimated duration when a media or project session needs more than the default. The quiz time limit comes from the exercise configuration.

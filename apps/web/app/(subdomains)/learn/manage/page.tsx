@@ -1,3 +1,5 @@
+import { translator } from "@/sites/learn/lib/language";
+import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 import Link from "next/link";
 import { ArrowRight, Plus } from "lucide-react";
 import { prisma } from "@repo/db";
@@ -9,6 +11,7 @@ import { adminInput } from "@/sites/learn/lib/adminStyles";
 export const dynamic = "force-dynamic";
 
 export default async function ManageCoursesPage() {
+  const t = translator(await getLearnLanguage());
   await requireLearnAdmin();
   const courses = await prisma.course.findMany({
     orderBy: { title: "asc" },
@@ -23,15 +26,15 @@ export default async function ManageCoursesPage() {
   const used = new Set(courses.map((course) => course.learnIcon));
   return (
     <>
-      <h1 className="text-[29px] font-semibold">Courses</h1>
+      <h1 className="text-[29px] font-semibold">{t("Courses")}</h1>
       <details className="rounded-lg border border-learn-border bg-learn-panel p-4 sm:p-5">
         <summary className="inline-flex min-h-9 items-center gap-2 text-[15px] font-semibold">
-          <Plus aria-hidden="true" className="size-4 text-learn-accent" /> Add
-          course
+          <Plus aria-hidden="true" className="size-4 text-learn-accent" />{" "}
+          {t("Add course") + " "}
         </summary>
         <div className="mt-4">
-          <ManageForm operation="course" label="Create course">
-            <AdminField label="Title">
+          <ManageForm operation="course" label={t("Create course")}>
+            <AdminField label={t("Title")}>
               <input
                 name="title"
                 maxLength={200}
@@ -39,10 +42,26 @@ export default async function ManageCoursesPage() {
                 required
               />
             </AdminField>
-            <AdminField label="Description">
+            <AdminField label={t("Description")}>
               <textarea name="description" rows={3} className={adminInput} />
             </AdminField>
-            <AdminField label="Course icon">
+            <AdminField label={t("Vietnamese title")}>
+              <input
+                name="titleVi"
+                maxLength={200}
+                className={adminInput}
+                lang="vi"
+              />
+            </AdminField>
+            <AdminField label={t("Vietnamese description")}>
+              <textarea
+                name="descriptionVi"
+                rows={3}
+                className={adminInput}
+                lang="vi"
+              />
+            </AdminField>
+            <AdminField label={t("Course icon")}>
               <select
                 name="icon"
                 className={adminInput}
@@ -50,7 +69,7 @@ export default async function ManageCoursesPage() {
                 defaultValue=""
               >
                 <option value="" disabled>
-                  Choose a unique icon
+                  {t("Choose a unique icon") + " "}
                 </option>
                 {Object.keys(courseIcons).map((icon) => (
                   <option key={icon} value={icon} disabled={used.has(icon)}>
@@ -65,7 +84,7 @@ export default async function ManageCoursesPage() {
                 className="accent-learn-accent"
                 name="published"
               />{" "}
-              Published
+              {t("Published") + " "}
             </label>
           </ManageForm>
         </div>
@@ -82,9 +101,9 @@ export default async function ManageCoursesPage() {
                   {course.title}
                 </span>
                 <span className="text-[13px] text-learn-muted">
-                  {course.isPublished ? "Published" : "Draft"} ·{" "}
-                  {course._count.modules} sections · {course._count.enrollments}{" "}
-                  enrollments
+                  {course.isPublished ? t("Published") : t("Draft")} ·{" "}
+                  {course._count.modules} {t("sections ·") + " "}
+                  {course._count.enrollments} enrollments
                 </span>
               </span>
               <ArrowRight
@@ -95,7 +114,9 @@ export default async function ManageCoursesPage() {
           </li>
         ))}
         {!courses.length && (
-          <li className="p-4 text-[14px] text-learn-muted">No courses yet.</li>
+          <li className="p-4 text-[14px] text-learn-muted">
+            {t("No courses yet.")}
+          </li>
         )}
       </ul>
     </>

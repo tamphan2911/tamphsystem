@@ -1,3 +1,5 @@
+import { translator } from "@/sites/learn/lib/language";
+import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
 import { headers } from "next/headers";
@@ -23,6 +25,7 @@ export default async function ResetPasswordSuccessPage({
 }: {
   searchParams: Promise<{ email?: string }>;
 }) {
+  const t = translator(await getLearnLanguage());
   const { email } = await searchParams;
   const requestHeaders = await headers();
   const host =
@@ -82,7 +85,7 @@ export default async function ResetPasswordSuccessPage({
                   : "mt-5 text-2xl font-bold tracking-tight"
             }
           >
-            Password changed
+            {t("Password changed") + " "}
           </h1>
           <p
             className={
@@ -93,8 +96,9 @@ export default async function ResetPasswordSuccessPage({
                   : "mt-3 text-sm leading-6 text-slate-500 dark:text-slate-400"
             }
           >
-            Your password has been updated and your email is now verified. You
-            can sign in with the new password.
+            {t(
+              "Your password has been updated and your email is now verified. You can sign in with the new password.",
+            ) + " "}
           </p>
         </div>
         <div
@@ -116,7 +120,7 @@ export default async function ResetPasswordSuccessPage({
                   : "inline-flex h-11 cursor-pointer items-center justify-center rounded-xl border border-blue-600 bg-blue-600 px-5 text-sm font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-blue-500 hover:shadow-md dark:border-blue-500 dark:bg-blue-500 dark:hover:bg-blue-400"
             }
           >
-            Go to login
+            {t("Go to login") + " "}
           </Link>
         </div>
       </div>

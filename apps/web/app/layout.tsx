@@ -3,6 +3,8 @@ import localFont from "next/font/local";
 import { headers } from "next/headers";
 import "./globals.css";
 import { ThemeProvider } from "@/sites/shared/components/ThemeProvider";
+import { LearnLanguageProvider } from "@/sites/learn/components/LearnLanguageToggle";
+import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -57,9 +59,10 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const isLearnHost = (await requestHost()).startsWith("learn.");
+  const language = isLearnHost ? await getLearnLanguage() : "en";
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={language} suppressHydrationWarning>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased ${isLearnHost ? "learn-theme" : "bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-50 transition-colors duration-200"}`}
       >
@@ -69,7 +72,9 @@ export default async function RootLayout({
           enableSystem={false}
           disableTransitionOnChange
         >
-          {children}
+          <LearnLanguageProvider language={language}>
+            {children}
+          </LearnLanguageProvider>
         </ThemeProvider>
       </body>
     </html>

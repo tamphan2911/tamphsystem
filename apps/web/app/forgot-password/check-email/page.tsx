@@ -1,3 +1,5 @@
+import { translator } from "@/sites/learn/lib/language";
+import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 import Link from "next/link";
 import { MailCheck } from "lucide-react";
 import { headers } from "next/headers";
@@ -24,6 +26,7 @@ export default async function PasswordResetCheckEmailPage({
 }: {
   searchParams: Promise<{ email?: string }>;
 }) {
+  const t = translator(await getLearnLanguage());
   const { email } = await searchParams;
   const requestHeaders = await headers();
   const host =
@@ -80,7 +83,7 @@ export default async function PasswordResetCheckEmailPage({
                   : "mt-5 text-2xl font-bold tracking-tight"
             }
           >
-            Check your email
+            {t("Check your email") + " "}
           </h1>
           <p
             className={
@@ -91,7 +94,7 @@ export default async function PasswordResetCheckEmailPage({
                   : "mt-3 text-sm leading-6 text-slate-500 dark:text-slate-400"
             }
           >
-            If{" "}
+            {t("If")}{" "}
             <span
               className={
                 isResearch
@@ -101,8 +104,9 @@ export default async function PasswordResetCheckEmailPage({
             >
               {email || "that email"}
             </span>{" "}
-            is in the system, a password reset link has been sent. Please check
-            your inbox, spam, or promotions folder.
+            {t(
+              "is in the system, a password reset link has been sent. Please check your inbox, spam, or promotions folder.",
+            ) + " "}
           </p>
         </div>
         <div
@@ -124,12 +128,12 @@ export default async function PasswordResetCheckEmailPage({
                   : "inline-flex h-11 cursor-pointer items-center justify-center rounded-xl border border-blue-600 bg-blue-600 px-5 text-sm font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-blue-500 hover:shadow-md dark:border-blue-500 dark:bg-blue-500 dark:hover:bg-blue-400"
             }
           >
-            Back to login
+            {t("Back to login") + " "}
           </Link>
           {isResearch && (
             <p>
               <Link href="/forgot-password" className={researchAuthLinkClass}>
-                Request another reset link
+                {t("Request another reset link") + " "}
               </Link>
             </p>
           )}

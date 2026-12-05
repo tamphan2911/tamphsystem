@@ -1,12 +1,21 @@
+import { translator } from "@/sites/learn/lib/language";
+import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Menu, Star, Workflow } from "lucide-react";
 import { LearnMenuDropdown } from "./LearnMenuDropdown";
 import { LearnStickyHeader } from "./LearnStickyHeader";
 import { LearnThemeToggle } from "./LearnThemeToggle";
+import { LearnLanguageToggle } from "./LearnLanguageToggle";
 import { learnMenus } from "../lib/navigation";
 
-function MenuLinks({ items }: { items: (typeof learnMenus)[number]["items"] }) {
+function MenuLinks({
+  items,
+  t,
+}: {
+  items: (typeof learnMenus)[number]["items"];
+  t: ReturnType<typeof translator>;
+}) {
   return items.map(({ title, slug, icon: Icon, description }) => (
     <li key={slug}>
       <Link
@@ -18,10 +27,10 @@ function MenuLinks({ items }: { items: (typeof learnMenus)[number]["items"] }) {
           className="size-4 shrink-0 text-learn-accent"
         />
         <span>
-          <span className="block">{title}</span>
+          <span className="block">{t(title)}</span>
           {description && (
             <span className="mt-0.5 block text-[12px] leading-4 text-learn-muted">
-              {description}
+              {t(description)}
             </span>
           )}
         </span>
@@ -30,7 +39,13 @@ function MenuLinks({ items }: { items: (typeof learnMenus)[number]["items"] }) {
   ));
 }
 
-export function LearnHeader({ accountMenu }: { accountMenu?: ReactNode }) {
+export async function LearnHeader({
+  accountMenu,
+}: {
+  accountMenu?: ReactNode;
+}) {
+  const language = await getLearnLanguage();
+  const t = translator(language);
   return (
     <LearnStickyHeader>
       <nav
@@ -51,21 +66,21 @@ export function LearnHeader({ accountMenu }: { accountMenu?: ReactNode }) {
 
         <div className="hidden items-center gap-6 text-learn-muted lg:flex">
           {learnMenus.map(({ label, wide, items }) => (
-            <LearnMenuDropdown key={label} label={label} wide={wide}>
-              <MenuLinks items={items} />
+            <LearnMenuDropdown key={label} label={t(label)} wide={wide}>
+              <MenuLinks items={items} t={t} />
             </LearnMenuDropdown>
           ))}
           <Link
             href="/courses"
             className="learn-action hover:text-learn-accent"
           >
-            Courses
+            {t("Courses") + " "}
           </Link>
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
           <LearnMenuDropdown
-            label="Open site menu"
+            label={t("Open site menu")}
             placement="mobile"
             trigger={<Menu aria-hidden="true" className="size-4" />}
           >
@@ -74,14 +89,14 @@ export function LearnHeader({ accountMenu }: { accountMenu?: ReactNode }) {
                 href="/courses"
                 className="learn-action flex min-h-10 items-center rounded-lg px-3 py-2 font-medium hover:bg-learn-hover"
               >
-                Courses
+                {t("Courses") + " "}
               </Link>
             </li>
             {learnMenus.map(({ label, items }) => (
               <li key={label}>
                 <details className="group">
                   <summary className="learn-action block list-none rounded-lg px-3 py-2 font-medium hover:bg-learn-hover">
-                    {label}
+                    {t(label)}
                     <span
                       aria-hidden="true"
                       className="float-right text-learn-muted group-open:rotate-45"
@@ -90,42 +105,46 @@ export function LearnHeader({ accountMenu }: { accountMenu?: ReactNode }) {
                     </span>
                   </summary>
                   <ul className="ml-2 border-l border-learn-border pl-1">
-                    <MenuLinks items={items} />
+                    <MenuLinks items={items} t={t} />
                   </ul>
                 </details>
               </li>
             ))}
             {!accountMenu && (
               <li>
-                <Link href="/login" className="learn-action flex min-h-10 items-center rounded-lg px-3 py-2 font-medium hover:bg-learn-hover">
-                  Sign in
+                <Link
+                  href="/login"
+                  className="learn-action flex min-h-10 items-center rounded-lg px-3 py-2 font-medium hover:bg-learn-hover"
+                >
+                  {t("Sign in") + " "}
                 </Link>
               </li>
             )}
           </LearnMenuDropdown>
           <Link
             href="/courses"
-            aria-label="Course catalog"
+            aria-label={t("Course catalog")}
             className="learn-action hidden h-8 items-center gap-2 rounded-lg border border-learn-border bg-learn-raised px-3 font-medium hover:bg-learn-hover hover:text-learn-accent sm:inline-flex"
           >
             <Star aria-hidden="true" className="h-4 w-4" />
-            Catalog
+            {t("Catalog") + " "}
           </Link>
           <LearnThemeToggle />
+          <LearnLanguageToggle language={language} />
           {accountMenu ?? (
             <>
               <Link
                 href="/login"
                 className="learn-action hidden font-medium text-learn-muted hover:text-learn-accent sm:block"
               >
-                Sign in
+                {t("Sign in") + " "}
               </Link>
               <Link
                 href="/register"
                 className="learn-action learn-primary inline-flex h-8 items-center whitespace-nowrap rounded-lg px-2.5 text-[13px] font-semibold sm:px-4 sm:text-[15px]"
               >
-                <span className="sm:hidden">Register</span>
-                <span className="hidden sm:inline">Get Started</span>
+                <span className="sm:hidden">{t("Register")}</span>
+                <span className="hidden sm:inline">{t("Get Started")}</span>
               </Link>
             </>
           )}

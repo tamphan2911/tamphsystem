@@ -1,5 +1,6 @@
 "use client";
 
+import { useLearnTranslator } from "@/sites/learn/components/LearnLanguageToggle";
 import { useActionState, useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
@@ -29,6 +30,7 @@ export function ManageForm({
   label?: string;
   confirm?: string;
 }) {
+  const t = useLearnTranslator();
   const [result, action, pending] = useActionState(manageLearn, {});
   const router = useRouter();
   useEffect(() => {
@@ -39,7 +41,7 @@ export function ManageForm({
       action={action}
       className="space-y-3"
       onSubmit={(event) => {
-        if (confirm && !window.confirm(confirm)) event.preventDefault();
+        if (confirm && !window.confirm(t(confirm))) event.preventDefault();
       }}
     >
       <input type="hidden" name="operation" value={operation} />
@@ -56,18 +58,18 @@ export function ManageForm({
               : "learn-action learn-primary min-h-9 rounded-lg px-3 py-1 text-[14px] font-semibold disabled:opacity-50"
           }
         >
-          {pending ? "Saving..." : label}
+          {pending ? t("Saving...") : t(label)}
         </button>
         {result.error ? (
           <p
             role="alert"
             className="learn-error rounded-md border px-3 py-1 text-[13px]"
           >
-            {result.error}
+            {t(result.error)}
           </p>
         ) : result.message ? (
           <p role="status" className="text-[13px] text-learn-muted">
-            {result.message}
+            {t(result.message)}
           </p>
         ) : null}
       </div>
@@ -91,13 +93,15 @@ export function AdminField({
 }
 
 export function QuestionFields({ question }: { question?: BankQuestion }) {
+  const t = useLearnTranslator();
   const [kind, setKind] = useState<BankQuestion["kind"]>(
     question?.kind ?? "SINGLE_CHOICE",
   );
   const definition = question?.definition;
+  const vi = question?.definitionVi;
   return (
     <>
-      <AdminField label="Question">
+      <AdminField label={t("Question")}>
         <textarea
           name="prompt"
           className={adminInput}
@@ -107,8 +111,79 @@ export function QuestionFields({ question }: { question?: BankQuestion }) {
           required
         />
       </AdminField>
+      <details className="rounded-lg border border-learn-border p-3">
+        <summary className="text-[14px] font-medium">
+          {t("Vietnamese translation")}
+        </summary>
+        <div className="mt-2 space-y-3">
+          <AdminField label={t("Question in Vietnamese")}>
+            <textarea
+              className={adminInput}
+              name="promptVi"
+              rows={3}
+              maxLength={8000}
+              defaultValue={question?.promptVi ?? ""}
+              lang="vi"
+            />
+          </AdminField>
+          {(kind === "SINGLE_CHOICE" || kind === "MULTIPLE_CHOICE") && (
+            <AdminField label={t("Vietnamese options, in the same order")}>
+              <textarea
+                className={adminInput}
+                name="optionsVi"
+                rows={4}
+                defaultValue={vi?.options?.join("\n")}
+                lang="vi"
+              />
+            </AdminField>
+          )}
+          {kind === "SHORT_ANSWER" && (
+            <AdminField label={t("Vietnamese accepted answers, one per line")}>
+              <textarea
+                className={adminInput}
+                name="acceptedVi"
+                rows={3}
+                defaultValue={vi?.accepted?.join("\n")}
+                lang="vi"
+              />
+            </AdminField>
+          )}
+          {kind === "ESSAY" && (
+            <AdminField
+              label={t(
+                "Vietnamese rubric, same order (separate alternatives with |)",
+              )}
+            >
+              <textarea
+                className={adminInput}
+                name="rubricVi"
+                rows={4}
+                defaultValue={vi?.rubric
+                  ?.map((row) => row.join(" | "))
+                  .join("\n")}
+                lang="vi"
+              />
+            </AdminField>
+          )}
+          {kind === "MATCHING" && (
+            <AdminField
+              label={t("Vietnamese matches, same order (left | right)")}
+            >
+              <textarea
+                className={adminInput}
+                name="pairsVi"
+                rows={4}
+                defaultValue={vi?.pairs
+                  ?.map(({ left, right }) => `${left} | ${right}`)
+                  .join("\n")}
+                lang="vi"
+              />
+            </AdminField>
+          )}
+        </div>
+      </details>
       <div className="grid gap-3 sm:grid-cols-2">
-        <AdminField label="Question type">
+        <AdminField label={t("Question type")}>
           <select
             className={adminInput}
             name="kind"
@@ -124,7 +199,7 @@ export function QuestionFields({ question }: { question?: BankQuestion }) {
             ))}
           </select>
         </AdminField>
-        <AdminField label="Difficulty">
+        <AdminField label={t("Difficulty")}>
           <select
             className={adminInput}
             name="difficulty"
@@ -139,7 +214,7 @@ export function QuestionFields({ question }: { question?: BankQuestion }) {
         </AdminField>
       </div>
       {kind === "SHORT_ANSWER" ? (
-        <AdminField label="Accepted answers, one per line">
+        <AdminField label={t("Accepted answers, one per line")}>
           <textarea
             name="accepted"
             className={adminInput}
@@ -149,7 +224,11 @@ export function QuestionFields({ question }: { question?: BankQuestion }) {
           />
         </AdminField>
       ) : kind === "ESSAY" ? (
-        <AdminField label="Rubric terms, one criterion per line (separate alternatives with |)">
+        <AdminField
+          label={t(
+            "Rubric terms, one criterion per line (separate alternatives with |)",
+          )}
+        >
           <textarea
             name="rubric"
             className={adminInput}
@@ -161,7 +240,7 @@ export function QuestionFields({ question }: { question?: BankQuestion }) {
           />
         </AdminField>
       ) : kind === "MATCHING" ? (
-        <AdminField label="Matches, one left | right pair per line">
+        <AdminField label={t("Matches, one left | right pair per line")}>
           <textarea
             name="pairs"
             className={adminInput}
@@ -175,7 +254,7 @@ export function QuestionFields({ question }: { question?: BankQuestion }) {
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">
           {kind !== "TRUE_FALSE" && (
-            <AdminField label="Options, one per line">
+            <AdminField label={t("Options, one per line")}>
               <textarea
                 name="options"
                 className={adminInput}
@@ -188,8 +267,8 @@ export function QuestionFields({ question }: { question?: BankQuestion }) {
           <AdminField
             label={
               kind === "TRUE_FALSE"
-                ? "Correct value"
-                : "Correct option numbers, starting at 1"
+                ? t("Correct value")
+                : t("Correct option numbers, starting at 1")
             }
           >
             {kind === "TRUE_FALSE" ? (
@@ -198,8 +277,8 @@ export function QuestionFields({ question }: { question?: BankQuestion }) {
                 className={adminInput}
                 defaultValue={String((definition?.correct?.[0] ?? 0) + 1)}
               >
-                <option value="1">True</option>
-                <option value="2">False</option>
+                <option value="1">{t("True")}</option>
+                <option value="2">{t("False")}</option>
               </select>
             ) : (
               <input
@@ -225,6 +304,7 @@ export function BlueprintFields({
   initial: Rule[];
   options: Record<string, number>;
 }) {
+  const t = useLearnTranslator();
   const [rules, setRules] = useState(initial);
   const update = (index: number, rule: Partial<Rule>) =>
     setRules((items) =>
@@ -263,7 +343,7 @@ export function BlueprintFields({
               ))}
             </select>
           </AdminField>
-          <AdminField label="Difficulty">
+          <AdminField label={t("Difficulty")}>
             <select
               className={adminInput}
               value={rule.difficulty}
@@ -280,7 +360,7 @@ export function BlueprintFields({
               ))}
             </select>
           </AdminField>
-          <AdminField label="Count">
+          <AdminField label={t("Count")}>
             <input
               className={adminInput}
               type="number"
@@ -292,7 +372,7 @@ export function BlueprintFields({
               }
             />
           </AdminField>
-          <AdminField label="Points">
+          <AdminField label={t("Points")}>
             <input
               className={adminInput}
               type="number"
@@ -306,8 +386,8 @@ export function BlueprintFields({
           </AdminField>
           <div className="flex gap-1">
             <button
-              aria-label="Move rule up"
-              title="Move rule up"
+              aria-label={t("Move rule up")}
+              title={t("Move rule up")}
               className={adminSecondary}
               type="button"
               disabled={!index}
@@ -316,8 +396,8 @@ export function BlueprintFields({
               <ArrowUp className="size-4" />
             </button>
             <button
-              aria-label="Move rule down"
-              title="Move rule down"
+              aria-label={t("Move rule down")}
+              title={t("Move rule down")}
               className={adminSecondary}
               type="button"
               disabled={index === rules.length - 1}
@@ -326,8 +406,8 @@ export function BlueprintFields({
               <ArrowDown className="size-4" />
             </button>
             <button
-              aria-label="Remove rule"
-              title="Remove rule"
+              aria-label={t("Remove rule")}
+              title={t("Remove rule")}
               className={adminSecondary}
               type="button"
               onClick={() =>
@@ -340,8 +420,8 @@ export function BlueprintFields({
             </button>
           </div>
           <p className="text-[13px] text-learn-muted sm:col-span-full">
-            {options[`${rule.kind}:${rule.difficulty}`] ?? 0} matching questions
-            in bank
+            {options[`${rule.kind}:${rule.difficulty}`] ?? 0}{" "}
+            {t("matching questions in bank") + " "}
           </p>
         </div>
       ))}
@@ -355,7 +435,7 @@ export function BlueprintFields({
           ])
         }
       >
-        <Plus aria-hidden="true" className="size-4" /> Add rule
+        <Plus aria-hidden="true" className="size-4" /> {t("Add rule") + " "}
       </button>
     </div>
   );

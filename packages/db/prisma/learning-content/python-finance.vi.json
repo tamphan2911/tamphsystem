@@ -1,0 +1,780 @@
+{
+  "chapters": [
+    {
+      "lesson": "# Từ câu hỏi tài chính đến chương trình\nBắt đầu với một bài toán cụ thể: Số dư cuối kỳ là bao nhiêu khi tiền gửi có lãi suất cố định hàng năm? Liệt kê các đầu vào đã biết, đặt tên cho phép tính và viết kết quả mong đợi cho một trường hợp nhỏ trước khi mã hóa.\n\n## Thiết lập không gian làm việc\nCài đặt Python 3 và xác nhận cài đặt bằng python --version (hoặc python3 --version). Trong PyCharm, tạo một dự án, chọn trình thông dịch Python của nó và thêm tệp có tên balance.py. Giữ mỗi bài thực hành trong một tệp riêng biệt để có thể chạy và kiểm tra độc lập. Trình chỉnh sửa Learning Hub đã sẵn sàng cho lab trình duyệt.\n\n## Viết, chạy, kiểm tra\nĐặt tên mô tả tiền gốc và tỷ lệ. Sử dụng số thập phân để tính tỷ lệ phần trăm: năm phần trăm là 0,05. Chạy chương trình của bạn và so sánh kết quả của nó với phép tính tay. Khi bạn gặp lỗi, hãy đọc dòng cuối cùng của truy nguyên, sau đó kiểm tra tệp và đánh dấu dòng đó.\n\n## Ví dụ có lời giải\n```python\nprincipal = 1000\nrate = 0.05\nending_balance = principal * (1 + rate)\nprint(ending_balance)\n```\nVí dụ in 1050.0. Thay đổi giá trị gốc thành 200 và dự đoán kết quả mới trước khi chạy.",
+      "lab": {
+        "title": "Tính số dư một năm",
+        "prompt": "Sử dụng tiền gốc và tỷ lệ để in số dư cuối kỳ được làm tròn đến hai chữ số thập phân."
+      },
+      "concepts": [
+        "Chương trình thực thi mã Python.",
+        "Một tập hợp các bước được sắp xếp để giải quyết một vấn đề.",
+        "Báo cáo lỗi cho biết nơi xảy ra ngoại lệ.",
+        "Một đầu vào cụ thể với kết quả mong đợi đã biết."
+      ],
+      "scenarios": [
+        {
+          "prompt": "Giải thích cách bạn biến bài toán tiết kiệm lãi suất cố định thành một chương trình Python đã được thử nghiệm. Bao gồm các đầu vào, tính toán và kiểm tra.",
+          "rubric": [
+            ["tiền gốc", "khoản gửi", "tiền gửi"],
+            ["lãi suất", "tỷ lệ"],
+            ["ca kiểm thử", "kết quả dự kiến", "tính tay", "kết quả mong đợi"]
+          ]
+        },
+        {
+          "prompt": "Mô tả cách bạn chẩn đoán lỗi trong chương trình cân bằng Python bằng cách sử dụng truy nguyên và một ví dụ nhỏ.",
+          "rubric": [
+            ["traceback", "thông báo lỗi", "dấu vết lỗi"],
+            ["số dòng", "dòng"],
+            ["ca kiểm thử", "ví dụ nhỏ", "kết quả dự kiến"]
+          ]
+        }
+      ],
+      "title": "Làm quen với Python"
+    },
+    {
+      "lesson": "# Đại diện cho một giao dịch\nMột int đại diện cho toàn bộ số lượng, một float đại diện cho một xấp xỉ thập phân, một str giữ một mã định danh hoặc văn bản đã nhập và một bool lưu trữ Đúng hoặc Sai. Sử dụng các tên như Payment_count và được phê duyệt.\n\n## Chuyển đổi trước khi tính toán\ninput() trả về một chuỗi, ngay cả khi người dùng nhập chữ số. Chuyển đổi bằng int() hoặc float() nếu thích hợp. Một chuyển đổi như float(\"unknown\") sẽ làm tăng ValueError. Sự không khớp chẳng hạn như việc thêm một chuỗi vào một số sẽ làm tăng TypeError. Sử dụng # để ghi lại lý do tại sao cần chuyển đổi hoặc giả định.\n\n## Toán tử và đầu ra có thể đọc được\nSử dụng +, -, * và / cho số học thông thường, // để chia tầng, % cho số dư và ** cho lũy thừa. Dấu ngoặc đơn làm cho thứ tự dự kiến ​​trở nên rõ ràng. Chuỗi f có thể định dạng số tiền đến hai chữ số thập phân, trong khi giá trị được lưu trữ không thay đổi.\n\n```python\nprice = float(\"32.50\")\nquantity = 4\nprint(f\"Total: {price * quantity:.2f}\")\n```\nĐối với hệ thống tiền tệ chính xác, hãy sử dụng xu nguyên hoặc Số thập phân thay vì tích lũy số float nhị phân.",
+      "lab": {
+        "title": "Tính tổng giao dịch",
+        "prompt": "Chuyển đổi hai đầu vào chuỗi thành loại số phù hợp và in kết quả của chúng thành hai chữ số thập phân."
+      },
+      "concepts": [
+        "Kiểu được trả về bởi input() trước khi chuyển đổi số.",
+        "Kiểu số gần đúng tích hợp sẵn được sử dụng cho phân số thập phân.",
+        "Ngoại lệ xuất hiện khi float() nhận được văn bản không đại diện cho số.",
+        "Một chuỗi ký tự có tiền tố f dùng để nội suy các biểu thức bên trong dấu ngoặc nhọn."
+      ],
+      "scenarios": [
+        {
+          "prompt": "Giải thích cách chấp nhận số lượng và giá dưới dạng văn bản, nhân chúng và hiển thị đơn vị tiền tệ với hai chữ số thập phân.",
+          "rubric": [
+            ["đầu vào", "dây", "str"],
+            ["int", "phao", "chuyển đổi"],
+            ["chuỗi f", "định dạng", "hai chữ số thập phân"]
+          ]
+        },
+        {
+          "prompt": "Tại sao mã định danh tài khoản thường là một chuỗi và tại sao hệ thống kế toán sản xuất có thể sử dụng xu nguyên?",
+          "rubric": [
+            ["số 0 đứng đầu", "định danh"],
+            ["chuỗi", "str"],
+            ["làm tròn", "chính xác", "độ chính xác"]
+          ]
+        }
+      ],
+      "title": "Kiểu dữ liệu, toán tử và nhập liệu"
+    },
+    {
+      "lesson": "# Đưa ra quyết định và lặp lại chúng\nMột điều kiện được đánh giá là Đúng hoặc Sai. Sử dụng if, Elif và các cách khác để phân loại một số tiền. Thụt lề xác định một khối. Các toán tử Boolean và, hoặc, và không kết hợp các điều kiện. pass là một trình giữ chỗ không thực hiện công việc nào. Một biểu thức như \"phí\" nếu số tiền < 0 nếu không thì \"tín dụng\" sẽ chọn một giá trị.\n\n## Lặp lại dữ liệu\nSử dụng for để xử lý các mục đã biết trong danh sách và while để lặp lại khi điều kiện được giữ nguyên. Cập nhật điều kiện trong vòng lặp while để nó có thể kết thúc. break thoát khỏi vòng lặp gần nhất và continue bỏ qua phần còn lại của lần lặp hiện tại. Vòng lặp khác chạy khi vòng lặp kết thúc mà không ngắt. Các vòng lặp lồng nhau có thể xử lý một số tài khoản với một số giao dịch mỗi tài khoản.\n\n## So sánh tiền cẩn thận\nSo sánh toàn bộ xu khi có thể. Nếu so sánh các kết quả thập phân gần đúng, hãy sử dụng math.isclose với dung sai phù hợp với nhiệm vụ.\n\n```python\ntransactions = [120, -25, -15, 40]\ntotal_debits = 0\nfor amount in transactions:\n    if amount < 0:\n        total_debits += -amount\nprint(total_debits)\n```\nKết quả là 40 vì khoản ghi nợ đóng góp vào độ lớn của nó.",
+      "lab": {
+        "title": "Tổng số giao dịch đi",
+        "prompt": "Sử dụng vòng lặp và điều kiện để chỉ tính tổng các khoản ghi nợ dưới dạng giá trị dương."
+      },
+      "concepts": [
+        "Mệnh đề kiểm tra một điều kiện khác sau điều kiện trước đó nếu điều kiện đó sai.",
+        "Câu lệnh thoát khỏi vòng lặp gần nhất.",
+        "Câu lệnh chuyển sang lần lặp tiếp theo của vòng lặp gần nhất.",
+        "Vòng lặp lặp lại miễn là điều kiện của nó vẫn đúng."
+      ],
+      "scenarios": [
+        {
+          "prompt": "Mô tả một vòng lặp tính toán tổng số tiền rút trong khi bỏ qua tiền gửi. Giải thích số tiền âm đóng góp như thế nào.",
+          "rubric": [
+            ["cho", "vòng lặp"],
+            ["tiêu cực", "ít hơn 0"],
+            ["tuyệt đối", "độ lớn", "phủ nhận"]
+          ]
+        },
+        {
+          "prompt": "Giải thích cách tìm giao dịch đầu tiên vượt quá ngưỡng và báo cáo khi không có giao dịch khớp.",
+          "rubric": [
+            ["ngưỡng", "tình trạng"],
+            ["phá vỡ", "trở về"],
+            ["khác", "cờ", "không có trận đấu"]
+          ]
+        }
+      ],
+      "title": "Cấu trúc điều kiện và vòng lặp"
+    },
+    {
+      "lesson": "# Đặt tên cho phép tính\nMột hàm nhóm một thao tác có thể tái sử dụng. Xác định nó bằng def, liệt kê các tham số trong ngoặc đơn và sử dụng return để gửi kết quả lại cho người gọi. Giữ phép tính tách biệt khỏi việc in để có thể kiểm tra hoặc sử dụng lại kết quả tương tự. Bao gồm một chuỗi tài liệu mô tả các giả định và đơn vị.\n\n## Mặc định và phạm vi\nGiá trị tham số mặc định được áp dụng khi người gọi bỏ qua đối số đó. Thích các biến cục bộ và các tham số rõ ràng hơn là thay đổi toàn cầu. Lambda là một hàm biểu thức đơn nhỏ, hữu ích như một khóa sắp xếp. Đệ quy yêu cầu một trường hợp cơ bản và một vấn đề nhỏ hơn ở mỗi lệnh gọi.\n\n## Công cụ tiêu chuẩn hữu ích\ntoán học, thời gian và ngẫu nhiên cung cấp các tiện ích chung. định dạng tròn hoặc làm tròn các giá trị số theo quy tắc số của Python. Tốt nhất là nên trả lại rõ ràng để thoát bên trong một trình trợ giúp. Không sử dụng eval trên đầu vào; phân tích trực tiếp các đầu vào và hoạt động đã biết.\n\n```python\ndef future_value(principal, rate, years=1):\n    \"\"\"Return the balance with annual compounding.\"\"\"\n    return principal * (1 + rate) ** years\n\nprint(f\"{future_value(1000, 0.1, 2):.2f}\")\n```\nKết quả là 1210,00. Kiểm tra những thay đổi nếu năm bị bỏ qua.",
+      "lab": {
+        "title": "Viết hàm lãi kép",
+        "prompt": "Hoàn thành giá trị tương lai, sau đó in kết quả của 500 ở mức 8% trong hai năm, đến hai chữ số thập phân."
+      },
+      "concepts": [
+        "Câu lệnh gửi một giá trị trở lại người gọi hàm.",
+        "Một đầu vào được đặt tên được khai báo trong định nghĩa hàm.",
+        "Chuỗi ký tự ban đầu được sử dụng để ghi lại hàm.",
+        "Một điều kiện kết thúc một phép tính đệ quy mà không có một lệnh gọi đệ quy nào khác."
+      ],
+      "scenarios": [
+        {
+          "prompt": "Mô tả hàm giá trị tương lai có thể sử dụng lại, bao gồm các tham số, công thức và cách bạn kiểm tra hàm đó.",
+          "rubric": [
+            ["hiệu trưởng"],
+            ["tỷ lệ"],
+            ["hợp chất", "số mũ"],
+            ["kiểm tra", "kết quả mong đợi"]
+          ]
+        },
+        {
+          "prompt": "Giải thích tại sao hàm tính toán phải trả về kết quả thay vì in ra như một hành động duy nhất.",
+          "rubric": [
+            ["trở về"],
+            ["tái sử dụng", "soạn"],
+            ["kiểm tra", "khẳng định", "so sánh"]
+          ]
+        }
+      ],
+      "title": "Hàm có thể tái sử dụng"
+    },
+    {
+      "lesson": "# Chuẩn hóa văn bản đã nhập\nChuỗi chứa tên người bán, số nhận dạng và mô tả. Sử dụng lập chỉ mục và cắt để kiểm tra các phần của chuỗi. Chuỗi là bất biến: các phương thức như dải, trên và dưới trả về kết quả mà không thay đổi bản gốc.\n\n## Kiểm tra và định dạng\nSử dụng startedwith và endwith để xác định tiền tố hoặc hậu tố. find trả về một chỉ mục hoặc -1 và đếm số lần xuất hiện. Căn chỉnh các báo cáo với ljust, rjust hoặc center. Định dạng tiền tệ bằng chuỗi f hoặc định dạng.\n\n## Tách và nối\nSử dụng tính năng chia tách để phân tách các dấu phân cách đã biết và nối để tập hợp các chuỗi. Đối với CSV thực có dấu phân cách được trích dẫn, hãy sử dụng mô-đun csv thay vì phân tách.\n\n```python\nraw = \"  payroll | operating  \"\nmerchant, category = [part.strip() for part in raw.split(\"|\")]\nprint(merchant.upper(), category.title())\n```\nVí dụ in Hoạt động PAYROLL.",
+      "lab": {
+        "title": "Làm sạch hồ sơ giao dịch",
+        "prompt": "Tách nhãn trên |, loại bỏ dấu cách, viết hoa trường đầu tiên và nối các trường bằng dấu hai chấm không có dấu cách."
+      },
+      "concepts": [
+        "Phương thức loại bỏ khoảng trắng xung quanh theo mặc định.",
+        "Phương thức tách một chuỗi thành các trường.",
+        "Phương thức kết hợp các chuỗi bằng dấu phân cách.",
+        "Phương thức kiểm tra xem một chuỗi có tiền tố cụ thể hay không."
+      ],
+      "scenarios": [
+        {
+          "prompt": "Mô tả cách chuẩn hóa một dòng có hai trường cách nhau bằng một đường ống và các khoảng trắng thừa.",
+          "rubric": [
+            ["chia đôi"],
+            ["dải", "khoảng trắng"],
+            ["tham gia", "kết hợp", "định dạng"]
+          ]
+        },
+        {
+          "prompt": "Giải thích lý do tại sao bước chuẩn hóa người bán phải giữ lại bản ghi gốc cũng như giá trị đã được làm sạch của nó.",
+          "rubric": [
+            ["nguyên bản", "thô"],
+            ["kiểm toán", "dấu vết", "xác minh"],
+            ["nhất quán", "bình thường hóa", "so sánh"]
+          ]
+        }
+      ],
+      "title": "Chuỗi và nhãn giao dịch"
+    },
+    {
+      "lesson": "# Lưu trữ một chuỗi đã đặt hàng\nDanh sách chứa một chuỗi các giá trị. Chỉ số đầu tiên bằng 0; chỉ số tiêu cực đếm ngược. Một lát cắt nhưflow[:3] chọn ba giá trị đầu tiên. Lặp lại trực tiếp khi bạn chỉ cần giá trị hoặc sử dụng liệt kê khi chỉ mục quan trọng.\n\n## Cập nhật hoặc lấy danh sách\nnối thêm một mục vào cuối, chèn thêm vào một vị trí và xóa sẽ xóa giá trị khớp đầu tiên. đảo ngược và sắp xếp làm thay đổi một danh sách, trong khi đảo ngược và sắp xếp có thể được sử dụng để tạo ra kết quả có thứ tự khác. Giữ nguyên thứ tự thời gian ban đầu khi phân tích tài chính quan trọng.\n\n## Danh sách lồng nhau\nSử dụng danh sách các hàng để chứa nhiều kỳ và tài khoản. Thực hiện từng hàng một vòng lặp lồng nhau và kiểm tra xem mỗi hàng có độ dài dự kiến ​​hay không.\n\n```python\ncash_flows = [100, -25, 80]\ncash_flows.append(45)\nprint(sum(cash_flows[-2:]))\n```\nHai luồng cuối cùng có tổng bằng 125.",
+      "lab": {
+        "title": "Tóm tắt dòng tiền gần đây",
+        "prompt": "Thêm dòng tiền mới nhất vào danh sách, sau đó in tổng của ba mục cuối cùng."
+      },
+      "concepts": [
+        "Phương thức danh sách thêm một mục vào cuối.",
+        "Phương thức danh sách thêm một mục vào một chỉ mục được chỉ định.",
+        "Một biểu thức chọn một phạm vi vị trí từ một chuỗi.",
+        "Hàm tích hợp tạo ra một danh sách được sắp xếp mới."
+      ],
+      "scenarios": [
+        {
+          "prompt": "Giải thích phương pháp dựa trên danh sách để tính tổng luân chuyển của ba dòng tiền gần nhất.",
+          "rubric": [
+            ["nối thêm"],
+            ["lát", "ba cuối cùng"],
+            ["tổng hợp", "tổng cộng"]
+          ]
+        },
+        {
+          "prompt": "Báo cáo cần sắp xếp các giá trị giao dịch trong khi dữ liệu gốc vẫn theo trình tự thời gian. Giải thích các bước.",
+          "rubric": [
+            ["nguyên bản", "theo trình tự thời gian"],
+            ["sắp xếp", "danh sách mới", "sao chép"],
+            ["báo cáo", "trưng bày"]
+          ]
+        }
+      ],
+      "title": "Danh sách và chuỗi dòng tiền"
+    },
+    {
+      "lesson": "# Giữ dữ liệu giữa các lần chạy\nCác tập tin bảo quản các bản ghi bên ngoài một tiến trình. Văn bản hữu ích cho nhật ký và CSV cho dữ liệu dạng bảng. Chỉ định mã hóa như UTF-8 để văn bản đọc chính xác. Sử dụng với open(...) để đóng tệp ngay cả khi quá trình xử lý phát sinh lỗi.\n\n## Chọn chế độ tập tin\nChế độ r đọc một tập tin hiện có, w ghi và thay thế nội dung hiện có và a thêm vào. Giữ các bản xuất thô ở chế độ chỉ đọc và ghi tóm tắt vào một tệp khác.\n\n## Làm việc với CSV\ncsv.DictReader sử dụng hàng tiêu đề làm tên cột và trả về chuỗi. Xác thực các trường bắt buộc và chuyển đổi số tiền trước khi tính tổng. Trong thời gian chạy trình duyệt, hệ thống tệp là tạm thời và thuộc về nhân viên mã hóa.\n\n```python\nimport csv\nfrom io import StringIO\n\nsource = StringIO(\"amount\n120\n-20\n\")\nrecords = csv.DictReader(source)\nprint(sum(int(row[\"amount\"]) for row in records))\n```\nTổng số là 100. Một tệp thông thường được mở bằng open cũng có thể được chuyển tới DictReader.",
+      "lab": {
+        "title": "Đọc và tổng cộng một CSV",
+        "prompt": "Sử dụng csv.DictReader để đọc ba hàng số lượng, chuyển đổi chúng thành số nguyên và in tổng số thực."
+      },
+      "concepts": [
+        "Câu lệnh tự động đóng một tập tin khi khối của nó kết thúc.",
+        "Chế độ open() thêm nội dung vào cuối tệp hiện có.",
+        "Trình trợ giúp csv đọc các hàng bằng cách sử dụng tên tiêu đề làm khóa.",
+        "Mã hóa văn bản thường được chỉ định khi mở tệp dữ liệu quốc tế."
+      ],
+      "scenarios": [
+        {
+          "prompt": "Phác thảo một tập lệnh đọc CSV giao dịch, tổng cộng cột số tiền và giữ nguyên tệp gốc.",
+          "rubric": [
+            ["đọc", "chế độ r"],
+            ["csv", "máy đọc chính tả"],
+            ["chuyển đổi", "số nguyên", "số thập phân"],
+            ["riêng biệt", "tập tin khác"]
+          ]
+        },
+        {
+          "prompt": "Làm cách nào để bảo vệ báo cáo dòng tiền khỏi dữ liệu CSV không đúng định dạng và theo dõi kiểm toán?",
+          "rubric": [
+            ["xác nhận", "các trường bắt buộc"],
+            ["lỗi", "từ chối", "nhật ký"],
+            ["thô", "nguyên bản", "kiểm toán"]
+          ]
+        }
+      ],
+      "title": "Đọc và ghi tệp"
+    },
+    {
+      "lesson": "# Tách giao diện khỏi tính toán\nTkinter là bộ công cụ GUI dành cho máy tính để bàn. Chạy ví dụ về giao diện với Python trên máy tính để bàn trong PyCharm. Sử dụng Learning Hub để kiểm tra phép tính Python thuần túy đằng sau giao diện.\n\n## Tạo và sắp xếp các điều khiển\nTạo một cửa sổ gốc bằng Tk(). Nhãn hiển thị văn bản, Mục nhập chấp nhận đầu vào và Nút có thể gọi một hàm. lưới đặt các điều khiển theo hàng và cột; sử dụng khoảng cách nhất quán và gắn nhãn cho mọi trường. mainloop giữ cho cửa sổ phản ứng nhanh với các sự kiện.\n\n## Xác thực khi người dùng nhấp vào\nLệnh của nút có thể gọi được, vì vậy hãy chuyển tính toán thay vì tính toán(). Trong lệnh gọi lại, hãy đọc văn bản mục nhập, xác thực hoặc chuyển đổi giá trị, gọi một hàm tài chính riêng biệt và cập nhật kết quả hoặc hiển thị một lỗi hữu ích.\n\n```python\nimport tkinter as tk\n\nroot = tk.Tk()\nroot.title(\"Savings calculator\")\namount = tk.Entry(root)\namount.grid(row=0, column=1)\ntk.Label(root, text=\"Principal\").grid(row=0, column=0)\nresult = tk.Label(root, text=\"\")\nresult.grid(row=2, column=0, columnspan=2)\n\ndef calculate():\n    try:\n        result.config(text=f\"{float(amount.get()) * 1.05:.2f}\")\n    except ValueError:\n        result.config(text=\"Enter a numeric principal.\")\n\ntk.Button(root, text=\"Calculate\", command=calculate).grid(row=1, column=1)\nroot.mainloop()\n```",
+      "lab": {
+        "title": "Kiểm tra logic máy tính",
+        "prompt": "Triển khai chức năng mà nút Tkinter sẽ gọi. Trả về số dư được định dạng hoặc thông báo hữu ích cho dữ liệu nhập không hợp lệ. Chạy ba cuộc gọi."
+      },
+      "concepts": [
+        "Tiện ích được sử dụng để thu thập một dòng đầu vào bàn phím.",
+        "Tiện ích được sử dụng để hiển thị văn bản giải thích hoặc kết quả.",
+        "Tùy chọn Nút nhận lệnh gọi có thể chạy khi nhấp chuột.",
+        "Phương thức xử lý các sự kiện GUI cho đến khi cửa sổ đóng lại."
+      ],
+      "scenarios": [
+        {
+          "prompt": "Thiết kế các điều khiển và hoạt động của nút cho máy tính tiết kiệm. Mô tả phản hồi đối với đầu vào không hợp lệ.",
+          "rubric": [
+            ["lối vào"],
+            ["nút", "lệnh"],
+            ["nhãn", "kết quả"],
+            ["lỗi giá trị", "xác nhận", "không hợp lệ"]
+          ]
+        },
+        {
+          "prompt": "Giải thích tại sao việc tính toán tài chính phải tách biệt với mã cửa sổ Tkinter.",
+          "rubric": [
+            ["chức năng", "tính toán"],
+            ["kiểm tra", "không có giao diện"],
+            ["nút", "gọi lại", "tái sử dụng"]
+          ]
+        }
+      ],
+      "title": "Thiết kế giao diện Tkinter"
+    }
+  ],
+  "modules": [
+    {
+      "first-program": {
+        "title": "Chương trình Python đầu tiên của bạn",
+        "content": "## Suy nghĩ về đầu vào, các bước và đầu ra\n\nBạn biết số dư đầu kỳ là 1.200 và số tiền gửi là 150. Câu hỏi rất đơn giản: số dư mới là bao nhiêu? Trước tiên hãy liệt kê các giá trị đã biết, viết phép tính bằng ngôn ngữ hàng ngày và dự đoán 1.350. Sau đó dịch kế hoạch đó thành mã.\n\n\n```python\nopening_balance = 1200\ndeposit = 150\nending_balance = opening_balance + deposit\nprint(ending_balance)\n```\n\n\nPython đánh giá phía bên phải của bài tập trước. Sau đó, một cái tên như `ending_balance` sẽ đề cập đến kết quả. Người biên tập thay đổi chương trình; bảng điều khiển hiển thị những gì chương trình in. Việc thay đổi giá trị trong trình chỉnh sửa sẽ không thay đổi kết quả của bảng điều khiển cũ cho đến khi bạn chạy lại.\n\n## Dự đoán, chạy, giải thích\n\n- Thay đổi số tiền gửi thành 0. Câu trả lời phải bằng số dư đầu kỳ.\n- Thay đổi số tiền gửi thành 200. Dự đoán kết quả trước khi chạy.\n- In số dư đầu kỳ và cuối kỳ trên 2 dòng riêng biệt. Dòng nào cho bạn biết liệu khoản tiền gửi đã được thêm vào chưa?\n\nĐối với những ví dụ đầu tiên này, số nguyên là đủ. Các mô-đun sau này phân biệt tỷ lệ thập phân với số tiền chính xác."
+      },
+      "desktop-setup": {
+        "title": "Thiết lập Python và PyCharm",
+        "content": "## Chọn nơi làm việc\n\nTrình duyệt này là đủ cho các bài thực hành mã hóa của khóa học này. Cần có trình thông dịch trên máy tính để bàn cho các tệp dự án của riêng bạn và cho các cửa sổ Tkinter trong mô-đun cuối cùng. Nếu Python đã được cài đặt, hãy kiểm tra phiên bản và vị trí trước khi cài đặt lại.\n\n1. Cài đặt Python 3 bằng [bản tải xuống chính thức] (https://www.python.org/downloads/).\n2. Trong thiết bị đầu cuối, hãy chạy `python3 --version` trên macOS hoặc Linux hoặc `py -3 --version` trên Windows. Kiểm tra xem nó có báo cáo phiên bản Python 3 không.\n3. Trong PyCharm, tạo một dự án có tên `python_finance`. Chọn trình thông dịch Python 3 cho dự án. Một môi trường ảo dự án mới là ổn.\n4. Trong dự án, tạo `first_balance.py`. Đặt `print(1200 + 150)` trên dòng đầu tiên và chạy tệp. Khung Run sẽ hiển thị `1350`.\n\n## Nếu nó không chạy\n\nNếu lệnh đầu cuối của bạn không được nhận dạng, hãy kiểm tra hướng dẫn cài đặt cho hệ điều hành của bạn. Nếu thiết bị đầu cuối hoạt động nhưng PyCharm thì không, hãy xem trình thông dịch đã chọn của dự án và đảm bảo hành động chạy trỏ đến `first_balance.py`. Tránh đặt tên tập lệnh dự án theo mô-đun thư viện như `math.py` hoặc `random.py`.\n\nSổ ghi chép rất hữu ích cho việc khám phá. Các tập lệnh rất hữu ích để chạy lại cùng một quy trình từ trên xuống dưới. Lưu các tập lệnh thí nghiệm đã hoàn thành của bạn vào một thư mục chuyên dụng để bạn có thể xem lại chúng một cách độc lập."
+      },
+      "debug-first-program": {
+        "title": "Theo dõi và gỡ lỗi một phép tính",
+        "content": "## Bắt đầu từ dòng cuối cùng của truy nguyên\n\nĐọc loại ngoại lệ, sau đó tìm tệp và dòng có liên quan. Chương trình này không thành công trước khi in một số vì tên cuối cùng bị sai chính tả:\n\n\n```python\nopening_balance = 1200\ndeposit = 150\nending_balance = opening_balance + deposit\nprint(ending_balnce)\n```\n\n\nDòng cuối cùng báo cáo `NameError`. So sánh tên trong `print` với tên bạn đã gán. Hãy khắc phục sự cố đó, chạy lại và so sánh kết quả với 1.350.\n\n## Một chương trình có thể chạy mà vẫn báo lỗi\n\nNếu bạn thay thế `+` bằng `-`, Python sẽ in 1.050 mà không gặp lỗi. Đó là một lỗi logic. Khoản tiền gửi bằng 0 không bắt được vì phép cộng và phép trừ tạo ra kết quả giống nhau cho số 0. Sử dụng trường hợp khác không là tốt.\n\n**Tự kiểm tra:** Điều gì xảy ra nếu bạn xóa dấu ngoặc đơn đóng? Đó là lỗi cú pháp chứ không phải lỗi tên hay tính toán sai. Python phải hiểu cấu trúc của chương trình trước khi có thể chạy nó."
+      },
+      "cash-movements": {
+        "title": "Thực hành: Điều chỉnh cân bằng đơn giản",
+        "content": "Một tài khoản mở với 500, nhận 240 và trả 85. Sử dụng các giá trị ban đầu để tính số dư cuối kỳ. Hãy coi việc rút tiền là số tiền dương mà công thức của bạn trừ đi một lần. Chỉ in số dư.\n\n1. Viết phép tính vào một biến có tên mô tả.\n2. In biến đó và so sánh nó với phép tính tay của bạn.\n3. Hãy thử trường hợp ranh giới trong đó số tiền rút là 0. Bạn sẽ thấy 740. Khôi phục số tiền ban đầu cho lần kiểm tra đầu ra.\n\n```text\n655\n```"
+      }
+    },
+    {
+      "type-choices": {
+        "title": "Chọn loại cho số lượng, số lượng và số nhận dạng",
+        "content": "## Chọn theo ý nghĩa\n\n- `int` tính toàn bộ đơn vị, chẳng hạn như cổ phiếu được giao dịch.\n- `float` là giá trị gần đúng phù hợp với nhiều tỷ lệ và ước tính.\n- `str` lưu trữ văn bản, chẳng hạn như mã đánh dấu hoặc mã tài khoản.\n- `bool` thể hiện trạng thái có hoặc không.\n\n\n```python\nshares = 4\nestimated_rate = 0.075\naccount_code = \"0071\"\nis_settled = False\nprint(account_code, type(shares).__name__)\n```\n\n\nBảng điều khiển hiển thị `0071 int`. Chuyển đổi `\"0071\"` thành số nguyên tạo ra 71 và mất thông tin. Giá trị chỉ có chữ số không nhất thiết là số lượng.\n\n## Kể tên các đơn vị\n\nSử dụng các tên như `price_cents` hoặc `rate_decimal` khi có thể xảy ra lỗi đơn vị. Sử dụng nhận xét cho các quyết định không rõ ràng: `# Store the price in cents to avoid floating-point rounding.` Một nhận xét bắt đầu bằng `#` bên ngoài một chuỗi và không thực thi.\n\n**Dùng thử:** `\"True\"` có giống `True` không? Không: một là chuỗi và một là Boolean. Kiểm tra cả hai bằng `type()`."
+      },
+      "operators-and-units": {
+        "title": "Toán tử, thứ tự thực hiện và tỷ lệ phần trăm",
+        "content": "## Chuyển đổi điểm phần trăm trước khi sử dụng tỷ lệ\n\nKhi ai đó nhập 8 có nghĩa là 8 phần trăm, hãy chia cho 100 trước khi tính lãi. Đối với 500 ở mức 8%, tiền lãi là 40 và số dư cuối kỳ là 540.\n\n\n```python\nprincipal = 500\nrate_percent = 8\nrate = rate_percent / 100\nprint(principal * (1 + rate))\nprint(principal * (1 + rate) ** 2)\n```\n\n\nDòng thứ hai gộp lại trong hai chu kỳ và cho kết quả 583,2, tính đến biểu diễn dấu phẩy động. Hàm lũy thừa tác động lên `(1 + rate)` trước khi nhân với tiền gốc. Dấu ngoặc đơn ghi lại ý định này.\n\n## Hai toán tử cho lô và phần thừa\n\nVới 17 cổ phiếu và 5 cổ phiếu mỗi lô, `17 // 5` tặng 3 lô đầy đủ và `17 % 5` tặng 2 cổ phiếu còn lại. Ngược lại `17 / 5` cho 3,4. Bạn cần kết quả nào nếu nhà môi giới chỉ chấp nhận toàn bộ lô?\n\n**Tự kiểm tra:** Dự đoán số dư cuối kỳ khi lãi suất bằng 0. Sau đó quyết định xem lãi suất âm là trường hợp hợp lệ cho mô hình của bạn hay dữ liệu đầu vào không hợp lệ. Quy tắc miền tách biệt với toán tử."
+      },
+      "keyboard-and-output": {
+        "title": "Đọc, chuyển đổi và định dạng đầu vào bàn phím",
+        "content": "## Đọc rồi chuyển đổi\n\n`input()` luôn trả về một chuỗi. Câu trả lời của `3` hoạt động giống như văn bản cho đến khi bạn chuyển đổi nó; `\"3\" + \"2\"` tạo ra `\"32\"`. Bắt đầu với các chuyển đổi rõ ràng phản ánh các đơn vị.\n\n\n```python\nshares = int(input())\nprice = float(input())\namount = shares * price\nprint(f\"Trade total: {amount:.2f}\")\n```\n\n\nTrong phiên mã hóa trình duyệt, hãy đặt `4` và `32.50` trên các dòng riêng biệt trong đầu vào Chương trình. Đầu ra sẽ là `Trade total: 130.00`. Tại thiết bị đầu cuối trên máy tính để bàn, nhập từng giá trị khi chương trình chờ đầu vào.\n\n## Định dạng ở ranh giới\n\nChuỗi f kết hợp các giá trị và nhãn. Trong `{amount:.2f}`, `.2f` kiểm soát độ chính xác hiển thị mà không thay đổi chính `amount`. Sử dụng `print(value, other, sep=\" | \")` để hiển thị nhiều cột đơn giản. Để có số tiền chính xác, hãy tính toán bằng xu nguyên hoặc sử dụng `Decimal`; phao được định dạng chỉ trông chính xác.\n\n**Thử:** Dự đoán kết quả nếu lượt chia sẻ bằng 0. Sau đó dự đoán điều gì sẽ xảy ra nếu lượt chia sẻ đầu vào là `4.5`. Chuyển đổi bằng `int(\"4.5\")` sẽ tăng `ValueError` thay vì làm tròn."
+      },
+      "classify-errors": {
+        "title": "Tìm lỗi cú pháp, chuyển đổi và logic",
+        "content": "Đọc một chương trình bị lỗi theo thứ tự sau: xác nhận đầu vào mẫu, kiểm tra ngoại lệ nếu có và giảm sự cố xuống trường hợp nhỏ nhất mà bạn có thể chạy lại.\n\n- `print(total` là lỗi cú pháp. Chương trình không thể được đọc như được viết.\n- `float(\"unknown\")` tăng `ValueError`. Chuyển đổi loại hợp lệ nhưng giá trị không phải là số hợp lệ.\n- `450 + \"25\"` tăng `TypeError`. Các toán hạng không hỗ trợ phép cộng cùng nhau.\n- `450 * 8` chạy, nhưng sẽ sai nếu 8 nghĩa là 8 phần trăm. Kiểm tra xem mỗi biến có đơn vị gì.\n\n### Xử lý lỗi ngược\n\nThử nghiệm yêu cầu `1050.00`, nhưng bạn thấy `6000.00` có tiền gốc là 1000 và tỷ lệ là 5. Kết quả đầu ra phù hợp với việc nhân với `(1 + 5)`. Sửa lại việc chuyển đổi tỷ giá và kiểm tra lại cả trường hợp tỷ lệ 5% và trường hợp tỷ lệ 0. Số được định dạng chính xác không phải là bằng chứng về các quy tắc được áp dụng chính xác."
+      },
+      "trade-commission": {
+        "title": "Thực hành: tính toán giao dịch có hoa hồng",
+        "content": "Đầu vào trong trình chỉnh sửa là **chuỗi**: 6 lượt chia sẻ ở mức 24,50 và hoa hồng cố định là 1,25. Chuyển đổi số lượng thành số nguyên và các đầu vào khác thành giá trị số. In tổng số tiền giao dịch cộng với phí với hai chữ số thập phân và nhãn chính xác bên dưới.\n\n\n```text\nTotal: 148.25\n```\n\n\nKiểm tra xem hoa hồng bằng 0 có mang lại 147,00 hay không. Đối với bài tập này, tất cả thông tin đầu vào đều hợp lệ và phí cố định; xác thực đầu vào sẽ có trong mô-đun tiếp theo."
+      }
+    },
+    {
+      "boolean-tests": {
+        "title": "Biểu thức Boolean và câu lệnh if đầu tiên",
+        "content": "## Viết một quyết định dưới dạng câu hỏi\n\nMột giao dịch được gắn cờ ở mức 1.000 trở lên. Trước khi viết nhánh, hãy kiểm tra biểu thức Boolean: `amount >= 1000`. Nó sai ở 999, đúng ở 1.000 và đúng ở 1.001. Trường hợp ở giữa là ranh giới; kiểm tra nó một cách rõ ràng.\n\n\n```python\namount = 1000\nneeds_review = amount >= 1000\nprint(needs_review)\nif needs_review:\n    print(\"Review this transaction\")\nprint(\"Review check finished\")\n```\n\n\nDấu hai chấm bắt đầu một khối. Các dòng thụt lề thuộc về nhánh; dòng cuối cùng chạy cho dù điều kiện là đúng hay sai. `if` không có `else` là phù hợp khi không thể làm gì đối với trường hợp sai.\n\nSử dụng `=` để gán giá trị và `==` để so sánh hai giá trị. `!=` có nghĩa là không bằng nhau. `>` loại trừ ngưỡng trong khi `>=` bao gồm ngưỡng đó.\n\n**Dự đoán trước khi chạy:** Với số tiền 999, in bao nhiêu dòng? Hai: `False` và thông báo hoàn thành. Thông báo đánh giá chỉ in cho nhánh thực sự."
+      },
+      "if-else": {
+        "title": "Chọn giữa hai kết quả với if và else",
+        "content": "## Chính xác một kết quả\n\nTài khoản có thể chấp nhận rút tiền nếu số tiền được yêu cầu không vượt quá số tiền khả dụng. Nhánh chấp thuận trừ tiền rút; nhánh còn lại giữ nguyên số dư.\n\n\n```python\navailable = 150\nrequest = 150\nif request <= available:\n    status = \"Approved\"\n    available = available - request\nelse:\n    status = \"Declined\"\nprint(status, available)\n```\n\n\n![Sơ đồ quyết định: yêu cầu kiểm tra dựa trên nguồn vốn sẵn có; phê duyệt và trừ nếu đúng, nếu không thì từ chối và giữ nguyên số dư.](/course-materials/python-finance/withdrawal.svg)\n\nVới yêu cầu 150 thì kết quả là `Approved 0`. Với 151 thì là `Declined 150`. Ví dụ nhỏ này giả định một số tiền rút dương; bài học sau bổ sung thêm điều kiện bảo vệ.\n\nBiểu thức điều kiện ngắn có thể chọn giá trị: `label = \"Debit\" if amount < 0 else \"Credit\"`. Sử dụng câu lệnh đầy đủ khi một nhánh thực hiện một số hành động. Chỉ sử dụng `pass` làm trình giữ chỗ có chủ ý cho khối bạn chưa viết; một pass không bỏ qua các câu lệnh tiếp theo hoặc dừng một vòng lặp.\n\n**Thử:** Đặt yêu cầu thành 100 và theo dõi giá trị cũ và mới của `available`. Điều gì sẽ thay đổi nếu lệnh in cuối cùng được thụt vào bên trong khối `else`?"
+      },
+      "conditional-walkthrough": {
+        "title": "Xem: theo dõi các nhánh có điều kiện",
+        "content": "Video ngắn này từ [Harvard CS50P: Conditionals](https://cs50.harvard.edu/python/shorts/conditionals/) trình bày cách Python chọn một nhánh. Chú thích và bản ghi có sẵn từ trang nguồn.\n\n**Trong khi xem:** Tạm dừng ở một ví dụ và viết ra bài kiểm tra đầu tiên đúng. Sau đó thay đổi đầu vào để nhánh khác thắng. Đối với ví dụ rút tiền có hai kết quả, hãy vẽ một dấu vết cho 149, 150 và 151 với 150 có sẵn.\n\n**Không có video:** Chỉ nhánh thực sự đầu tiên trong chuỗi `if` / `elif` / `else` mới thực thi. Các câu lệnh `if` riêng biệt không có tính độc quyền đó. Viết hai phiên bản và theo dõi điều gì sẽ xảy ra khi cả hai thử nghiệm đều đúng."
+      },
+      "tiered-rules": {
+        "title": "Đặt hàng nhiều nhánh với if, elif và else",
+        "content": "Giả sử phí bằng 0 ở mức 2.000 trở lên, hai đơn vị từ 1.000 đến dưới 2.000 và năm đơn vị dưới 1.000. Trước tiên, hãy kiểm tra ngưỡng cao nhất: mọi số dư đủ điều kiện bằng 0 cũng đáp ứng ngưỡng 1.000.\n\n\n```python\nbalance = 2400\nif balance >= 2000:\n    fee = 0\nelif balance >= 1000:\n    fee = 2\nelse:\n    fee = 5\nprint(fee)\n```\n\n\n## Theo dõi ranh giới\n\n- 999: cả 2 lần test đều sai nên phí là 5.\n- 1.000: thứ nhất sai, thứ hai đúng, nên phí là 2.\n- 1.999: vẫn ở mức trung bình.\n- 2.000: đầu tiên đúng nên phí là 0. Python không bao giờ kiểm tra điều kiện tiếp theo.\n\nHai câu lệnh `if` độc lập sẽ cho phép phép gán thứ hai ghi đè phép gán đầu tiên với giá 2.400. Chuỗi `elif` làm cho các tầng loại trừ lẫn nhau.\n\n**Dùng thử:** Thêm phí một đơn vị trong khoảng từ 1.500 đến 1.999. Chèn nhánh mới vào nơi nó thực sự có thể chạy. Kiểm tra 1.499, 1.500 và 2.000."
+      },
+      "compound-nested-rules": {
+        "title": "Kết hợp các thử nghiệm, quyết định lồng nhau và so sánh tỷ lệ",
+        "content": "## Kiểm thử các yêu cầu độc lập với and, or, và not\n\nChuyển khoản chỉ đủ điều kiện nếu số tiền đó dương, trong số dư và tài khoản không bị đóng băng. Chuỗi `and` yêu cầu mọi điều kiện đều đúng. `or` yêu cầu ít nhất một. Đặt dấu ngoặc đơn xung quanh một ngoại lệ kết hợp để chính sách được rõ ràng.\n\n\n```python\namount, balance, frozen = 75, 100, False\neligible = 0 < amount <= balance and not frozen\nif eligible:\n    if amount > 50:\n        print(\"Eligible; additional review\")\n    else:\n        print(\"Eligible; standard transfer\")\nelse:\n    print(\"Not eligible\")\n```\n\n\nChi nhánh bên trong chỉ được tiếp cận khi chuyển khoản đủ điều kiện. Việc tự kiểm tra số tiền sẽ khiến tài khoản bị đóng băng đưa ra quyết định sai lầm. Sử dụng các nhánh lồng nhau khi các câu hỏi sau chỉ áp dụng sau khi câu hỏi trước đó thành công; sử dụng Boolean có tên khi nó truyền đạt một quy tắc kết hợp duy nhất.\n\n## So sánh số thập phân được tính toán\n\n`0.1 + 0.2 == 0.3` sai với số float nhị phân thông thường. Để so sánh tỷ lệ gần đúng, hãy cố ý chọn dung sai (ví dụ: `math.isclose(a, b, rel_tol=0, abs_tol=1e-9)`). Để có ngưỡng tiền tệ chính xác, hãy so sánh xu nguyên hoặc giá trị thập phân. Đừng âm thầm mở rộng ngưỡng phê duyệt thực sự bằng một mức độ chấp nhận tùy tiện."
+      },
+      "approval-lab": {
+        "title": "Thực hành: kiểm tra quy tắc phê duyệt theo cấp bậc",
+        "content": "Áp dụng các quy tắc này theo thứ tự:\n\n1. Nếu tài khoản bị đóng băng, yêu cầu không tích cực hoặc yêu cầu vượt quá số dư khả dụng, hãy in `decline`.\n2. Nếu không, yêu cầu từ 1.000 bản in trở lên `review`.\n3. Tất cả các yêu cầu đủ điều kiện khác đều in `approve`.\n\nVới các giá trị khởi động, đầu ra là `review`. Hãy thử yêu cầu 999, yêu cầu 1.201 và tài khoản bị đóng băng. Kiểm tra xem yêu cầu cố định 1.000 có bị từ chối thay vì gửi đi xem xét hay không, sau đó khôi phục giá trị ban đầu."
+      },
+      "for-accumulate": {
+        "title": "Sử dụng for và range để lặp lại phép tính",
+        "content": "Sử dụng vòng lặp `for` khi đã biết các mục cần xử lý. Bộ tích lũy số dư là kết quả đang chạy mà bạn chuyển tiếp.\n\n\n```python\nbalance = 100\nfor change in [25, -10, 40]:\n    balance += change\n    print(balance)\n```\n\n\nSố dư là 125, 115 và 155. Nếu bạn khởi tạo `balance = 100` bên trong vòng lặp, mỗi lần lặp sẽ bắt đầu lại và bạn không nhận được tổng số đang chạy. Đặt giá trị bắt đầu trước vòng lặp.\n\nSử dụng `range(1, 4)` để chạy chính xác ba khoảng thời gian được đánh số: 1, 2, 3. Không bao gồm số dừng. Đối với các giá trị thực tế như thay đổi giao dịch ở trên, hãy lặp trực tiếp các giá trị thay vì tính toán các chỉ số mà không có lý do.\n\n**Dự đoán:** Điều gì sẽ xảy ra nếu bạn loại bỏ `print(balance)`? Chỉ 155, số dư cuối cùng. Sự thay đổi thụt lề sẽ di chuyển màn hình ra ngoài khối lặp lại."
+      },
+      "loop-walkthrough": {
+        "title": "Xem: theo vòng lặp for từng bước một",
+        "content": "[Harvard CS50P For Loops short](https://cs50.harvard.edu/python/shorts/for_loops/) giải thích mô hình lặp. Nguồn cũng cung cấp chú thích và bản ghi.\n\nTheo dõi một ví dụ riêng: tổng bắt đầu từ 0 và cộng 10, rồi -3, rồi 2. Ghi lại mục hiện tại và tổng sau mỗi lần lặp. Tổng số phải là 10, 7 và 9. Lặp lại với danh sách trống và kiểm tra xem phần thân có chạy 0 lần hay không."
+      },
+      "while-target": {
+        "title": "Sử dụng while khi điều kiện dừng thay đổi",
+        "content": "## Lặp lại cho đến khi đạt được mục tiêu\n\nTrình tiết kiệm bắt đầu với 150 và đóng góp 70 mỗi tháng cho đến khi đạt 350. Số lần lặp phụ thuộc vào số dư, do đó, điều kiện `while` thể hiện nhiệm vụ.\n\n\n```python\nbalance, target, months = 150, 350, 0\nwhile balance < target:\n    balance += 70\n    months += 1\nprint(months, balance)\n```\n\n\n![Sơ đồ vòng lặp: bắt đầu ở 150, kiểm tra với 350, cộng 70 và một tháng, rồi lặp lại cho đến khi số dư đạt 360.](/course-materials/python-finance/savings-loop.svg)\n\nSố dư cuối kỳ là 360 sau ba tháng. Nếu bạn bắt đầu ở mức 350, cơ thể sẽ không chạy chút nào. Nếu khoản đóng góp bằng 0 hoặc âm và mục tiêu cao hơn số dư, vòng lặp sẽ không bao giờ đạt được mục tiêu đó. Xác thực đóng góp hoặc thêm một giới hạn có ý nghĩa.\n\n**Dấu vết:** Đối với mục tiêu 290, tại sao vòng lặp dừng sau đúng hai tháng? Ở bài kiểm tra tiếp theo, 290 không nhỏ hơn 290."
+      },
+      "loop-control": {
+        "title": "Bỏ qua hàng, dừng sớm và xử lý các trường hợp không khớp",
+        "content": "### Bỏ qua với tiếp tục và dừng bằng break\n\nTìm luồng chi được đăng đầu tiên dưới -100. Bỏ qua các hàng bị thiếu, được biểu thị bằng `None` trong bài tập này.\n\n\n```python\nfor amount in [None, 40, -120, -150]:\n    if amount is None:\n        continue\n    if amount < -100:\n        print(f\"Review {amount}\")\n        break\nelse:\n    print(\"No large outflow found\")\n```\n\n\nĐiều này in `Review -120`. `continue` bỏ qua phần còn lại của một lần lặp; `break` thoát khỏi vòng lặp. `else` của vòng lặp chỉ chạy khi vòng lặp kết thúc mà không bị ngắt, kể cả đối với danh sách trống. `while` có thể sử dụng `else` theo cách tương tự: nó chạy khi thoát khỏi điều kiện sai thông thường, không phải khi nghỉ.\n\nTrong vòng lặp lồng nhau, `break` chỉ thoát khỏi vòng lặp **trong cùng**. Để kiểm tra các hàng hàng tháng được nhóm theo tài khoản, hãy sử dụng một lần lặp bên ngoài cho mỗi tài khoản và một lần lặp bên trong cho mỗi hàng, sau đó quyết định riêng xem có nên dừng quá trình quét bên ngoài hay không.\n\n**Kiểm tra quy tắc của bạn:** Chính xác thì -100 có được tính là lớn không? Mã sử ​​dụng một bài kiểm tra ít hơn nghiêm ngặt; chính xác -100 không khớp."
+      },
+      "ledger-lab": {
+        "title": "Thực hành: báo cáo một loạt thay đổi sổ cái",
+        "content": "Tính tổng giá trị hợp lệ trong `changes` và đếm xem có bao nhiêu giá trị hợp lệ là âm. Giá trị `None` có nghĩa là bị thiếu: bỏ qua giá trị đó bằng `continue`. Số 0 là giá trị hợp lệ và không âm.\n\nKiểm tra một lô bị thiếu toàn bộ và một lô chỉ có tín chỉ. Đối với dữ liệu ban đầu, hãy in tổng và số âm trên các dòng riêng biệt:\n\n```text\n-30\n2\n```"
+      }
+    },
+    {
+      "define-and-call": {
+        "title": "Xác định hàm, truyền đối số và trả về kết quả",
+        "content": "## Tách phép tính khỏi màn hình\n\nGiả sử hai báo cáo sử dụng cùng một phép tính số tiền thu được. Một hàm đặt cho quy tắc đó một tên và làm cho quy tắc đó có thể tái sử dụng với các đầu vào khác nhau.\n\n\n```python\ndef net_proceeds(shares, price, fee):\n    \"\"\"Return proceeds after subtracting a fixed fee.\"\"\"\n    return shares * price - fee\n\nfirst = net_proceeds(3, 20, 2)\nsecond = net_proceeds(5, 20, 0)\nprint(first, second)\n```\n\n\nĐịnh nghĩa không tính toán giao dịch. Lệnh gọi liên kết các tham số với các đối số của lệnh gọi đó, chạy phần nội dung, sau đó trả về một giá trị. Ở đây đầu ra là `58 100`.\n\nNếu bạn thay thế `return` bằng `print`, phép tính sẽ xuất hiện trong bảng điều khiển nhưng người gọi sẽ nhận được `None`. Điều đó gây khó khăn cho việc xây dựng phép tính thứ hai từ kết quả. Hãy để một hàm tính toán; hãy để người gọi quyết định cách hiển thị kết quả.\n\n**Dự đoán:** `net_proceeds(0, 20, 2)` trả về kết quả như đã viết? Nó trả về -2. Việc giao dịch không có cổ phiếu có phải chịu phí hay không là một quyết định chính sách mà bạn nên nêu rõ khi ghi lại chức năng."
+      },
+      "trace-function": {
+        "title": "Theo dõi lệnh gọi hàm và viết hợp đồng của nó",
+        "content": "Một hàm có thể kiểm tra có một hợp đồng nhỏ: đầu vào của nó có ý nghĩa gì, nó trả về cái gì và nó sẽ làm gì khi đầu vào không hợp lệ. Đơn vị trạng thái trong một chuỗi tài liệu và bao gồm các trường hợp ranh giới trong các thử nghiệm.\n\n\n```python\ndef rate_to_decimal(percent):\n    \"\"\"Convert a percentage such as 6.5 to a decimal rate.\"\"\"\n    return percent / 100\n\ndef annual_interest(principal, percent):\n    \"\"\"Return one period of interest in the same units as principal.\"\"\"\n    rate = rate_to_decimal(percent)\n    return principal * rate\n\nprint(annual_interest(800, 5))\n```\n\n\n![Sơ đồ lệnh gọi hàm: daily_interest chuyển 5 đến rate_to_decimal, nhận 0,05 và trả về 40 cho người gọi.](/course-materials/python-finance/function-call.svg)\n\nCuộc gọi bên ngoài bị tạm dừng trong khi cuộc gọi bên trong chạy. Hai chức năng có tên địa phương riêng của họ. Tên bên ngoài `rate` nhận được 0,05 và người gọi nhận được 40,0.\n\n## Kiểm tra hợp đồng\n\nViết ví dụ về lãi suất dương, lãi suất bằng 0 và tiền gốc bằng 0. Nếu cho phép phủ định, hãy ghi lại cách chúng được diễn giải. Đối với các ví dụ thử nghiệm đơn giản, `assert annual_interest(800, 5) == 40` có thể đọc được nhưng hãy sử dụng dung sai hoặc biểu diễn thập phân để so sánh kém chính xác hơn."
+      },
+      "scope-defaults": {
+        "title": "Sử dụng các biến cục bộ, mặc định và đối số từ khóa",
+        "content": "Tên địa phương chỉ có sẵn trong chức năng của họ. Một hàm có thể đọc một hằng số toàn cục, nhưng việc ghi vào trạng thái chung được chia sẻ có thể tạo ra các kết quả sau này tùy thuộc vào hàm nào được chạy trước đó.\n\n\n```python\ndef trade_total(shares, unit_price, fee=0):\n    gross = shares * unit_price\n    return gross + fee\n\nprint(trade_total(4, 10))\nprint(trade_total(shares=4, unit_price=10, fee=2))\n```\n\n\nĐầu ra là 40 và 42. Cuộc gọi đầu tiên sử dụng phí mặc định; cái thứ hai ghi đè lên nó và gắn nhãn cho từng đối số. `gross` không phải là tên bạn có thể đọc trong mã gọi điện. Trả lại nếu người gọi cần.\n\nTừ khóa `global` của Python có thể khởi tạo lại biến cấp mô-đun, nhưng tham số rõ ràng hơn với mức phí có thể khác nhau tùy theo giao dịch. Các giá trị mặc định bất biến như 0 sẽ an toàn ở đây. Danh sách được sử dụng làm mặc định sẽ được chia sẻ giữa các cuộc gọi, vì vậy hãy sử dụng `None` và tạo danh sách mới bên trong nếu bạn cần.\n\n**Hãy thử:** Thêm một khoản phí mặc định vào chức năng thu tiền trước đó. Xác minh rằng việc chuyển `fee=0` khớp rõ ràng với việc bỏ qua đối số."
+      },
+      "function-contract-lab": {
+        "title": "Thực hành: triển khai và kiểm tra hàm tính phí",
+        "content": "Xác định `net_proceeds(shares, price_cents, fee_cents=0)`. Trả về số nguyên xu sau khi trừ đi phí cố định. Giữ các cuộc gọi khởi đầu để họ kiểm tra các trường hợp mặc định và ghi đè. Không in bên trong hàm.\n\nKết quả đầu tiên là 3 nhân 2.500 trừ 125; thứ hai không có phí. Chương trình sẽ in:\n\n```text\n7375\n7500\n```\n\n\nThêm một xác nhận cục bộ cho giao dịch một cổ phiếu. Ví dụ này giả định đầu vào hợp lệ và phí không âm."
+      },
+      "utility-functions": {
+        "title": "Chọn các chức năng thư viện và tích hợp hữu ích",
+        "content": "## Hãy kết hợp công cụ với công việc\n\nSử dụng `abs` cho cường độ, `min` / `max` cho giới hạn và `sum` cho tổng số. `math.sqrt` cần đầu vào thực không âm. `round` trả về một số, trong khi chuỗi f như `f\"{amount:.2f}\"` trả về văn bản. Python có thể làm tròn các mối quan hệ chính xác đến giá trị chẵn gần nhất, vì vậy hãy chọn và ghi lại quy tắc làm tròn `Decimal` riêng nếu miền của bạn yêu cầu.\n\n\n```python\nfrom random import Random\nfrom time import perf_counter\n\nstart = perf_counter()\nrng = Random(17)\nmoves = [rng.choice([-1, 0, 1]) for _ in range(3)]\nprint(moves)\nelapsed = perf_counter() - start\n```\n\n\nMô phỏng hạt giống có thể được lặp lại bằng cách sử dụng một trình tạo mới có cùng hạt giống. Thời gian trôi qua sẽ khác nhau, vì vậy đừng sử dụng nó làm kết quả dự kiến ​​của bài thực hành.\n\n## Hãy rõ ràng về đầu vào và đầu ra\n\nTránh `eval` cho thông tin đầu vào của người học hoặc khách hàng: nó diễn giải văn bản dưới dạng Python có thể thực thi được. Phân tích số một cách rõ ràng bằng `int`, `float` hoặc `Decimal`. Đối với tập lệnh trên máy tính để bàn, hãy quay lại từ `main()` hoặc sử dụng trạng thái `sys.exit` rõ ràng ở ranh giới chương trình. Trong hàm có thể sử dụng lại, hãy trả về một giá trị hoặc đưa ra một ngoại lệ rõ ràng thay vì kết thúc toàn bộ chương trình."
+      },
+      "lambda-and-recursion": {
+        "title": "Đọc lambda và theo dõi hàm đệ quy nhỏ",
+        "content": "### Lambda là một hàm biểu thức nhỏ\n\nKhóa sắp xếp ánh xạ từng hàng tới giá trị được sử dụng để sắp xếp. Ví dụ này sắp xếp theo trường thứ hai, sau đó hiển thị tên theo thứ tự.\n\n\n```python\nprices = [(\"Fund A\", 34), (\"Fund B\", 20)]\nby_price = sorted(prices, key=lambda row: row[1])\nprint(by_price)\n```\n\n\nSử dụng `def` khi hành vi cần nhiều câu lệnh hoặc một chuỗi tài liệu có ý nghĩa.\n\n### Đệ quy cần một trường hợp cơ bản và tiến tới nó\n\n\n```python\ndef equal_payments(payment, periods):\n    \"\"\"Return a total for a small, nonnegative number of periods.\"\"\"\n    if periods == 0:\n        return 0\n    return payment + equal_payments(payment, periods - 1)\n\nprint(equal_payments(80, 3))\n```\n\n\nCác cuộc gọi giảm số khoảng thời gian từ 3 xuống 0; kết quả trả về là 0, 80, 160 và 240. Số âm sẽ không bao giờ chuyển sang trường hợp cơ sở ở đây, vì vậy hãy xác thực nó trước khi gọi. Trong mã thực tế, phép nhân sẽ đơn giản hơn đối với các khoản thanh toán bằng nhau và vòng lặp sẽ tránh được độ sâu đệ quy cho các lịch trình dài.\n\n**Dự đoán:** Điều gì sẽ thay đổi nếu trường hợp cơ sở trả về `payment` thay vì 0? Mỗi kết quả dương tính sẽ bao gồm một khoản thanh toán bổ sung."
+      }
+    },
+    {
+      "string-positions": {
+        "title": "Đọc vị trí chuỗi và lát cắt",
+        "content": "## Mã định danh không phải là số tiền\n\nHãy xem xét tham chiếu giao dịch `\"TX-0071\"`. Vị trí ký tự của số Python bắt đầu từ số 0. Ký tự đầu tiên là `T`; cái cuối cùng là `1` và có thể được truy cập bằng chỉ mục -1.\n\n\n```python\nreference = \"TX-0071\"\nprint(reference[0])\nprint(reference[:2])\nprint(reference[3:])\nprint(reference[-4:])\n```\n\n\nCác đầu ra là `T`, `TX`, `0071` và `0071`. Một lát bao gồm điểm bắt đầu và không bao gồm điểm dừng của nó. Để trống phần đầu hoặc phần dừng có nghĩa là phần đầu hoặc phần cuối. Chỉ sử dụng tùy chọn này cho các trường có chiều rộng cố định khi định dạng đầu vào đảm bảo các vị trí.\n\n## Chuỗi là bất biến\n\nBạn không thể gán ký tự mới bằng `reference[0] = \"A\"`. Xây dựng một chuỗi mới, ví dụ `\"AB\" + reference[2:]`. Nhãn gốc vẫn hữu ích nếu bạn cần kiểm tra xem nhãn đã được làm sạch được tạo ra như thế nào.\n\n**Tự kiểm tra:** Tại sao việc chuyển đổi phần dạng số thành số nguyên lại là mặc định không hợp lệ? Bạn sẽ mất số 0 đứng đầu."
+      },
+      "normalize-and-inspect": {
+        "title": "Làm sạch và kiểm tra nhãn giao dịch",
+        "content": "## Làm sạch trước khi áp dụng quy tắc\n\nMột nhãn có thể chứa khoảng trắng và trường hợp không nhất quán ngay cả khi nó mô tả cùng một danh mục. Giữ giá trị thô và tạo một giá trị chuẩn hóa riêng biệt.\n\n\n```python\nraw_label = \"  Fee: MONTHLY service  \"\nlabel = raw_label.strip().lower()\nprint(label)\nprint(label.startswith(\"fee:\"))\nprint(label.endswith(\"service\"))\n```\n\n\n`strip()` loại bỏ khoảng trắng ở đầu và cuối, không loại bỏ khoảng trắng bên trong. `lower()` và `upper()` trả về chuỗi mới. Sử dụng `startswith` và `endswith` làm tiền tố hoặc hậu tố thay vì trích xuất bằng tay.\n\n`find(\":\")` trả về vị trí của dấu hai chấm đầu tiên hoặc -1 nếu không tồn tại. Dấu hai chấm có thể ở vị trí 0, vì vậy đừng dựa vào `if label.find(\":\"):`. Sử dụng `if \":\" in label:` để kiểm tra sự hiện diện. `count(\":\")` đếm số lần xuất hiện; quyết định xem dấu phân cách thứ hai có hợp lệ cho định dạng của bạn hay không.\n\n**Dùng thử:** So sánh nhãn trống với `\" Fee: ` sau khi vệ sinh. Nhãn thứ hai có phải là danh mục và mô tả hợp lệ hay trình phân tích cú pháp của bạn sẽ từ chối nó?"
+      },
+      "parse-and-format": {
+        "title": "Tách, nối và căn chỉnh báo cáo văn bản thuần túy",
+        "content": "## Phân tích một nhãn được phân cách đơn giản\n\nNhãn được kiểm soát chứa hai trường cách nhau bằng một ống. `split(\"|\", 1)` chỉ phân tách ở dấu phân cách đầu tiên. Kiểm tra số lượng trường trước khi sử dụng chúng và giữ mọi mã định danh dưới dạng văn bản.\n\n\n```python\nrecord = \" fee | monthly account service \"\nfields = [part.strip() for part in record.split(\"|\", 1)]\nif len(fields) == 2 and all(fields):\n    category, description = fields\n    print(\" / \".join([category.upper(), description]))\n```\n\n\nĐầu ra là `FEE / monthly account service`. Không sử dụng mẫu này cho CSV chung có các trường được trích dẫn; mô-đun tệp sử dụng thư viện `csv`.\n\n## Định dạng dành cho người đọc\n\nSử dụng `\"Report\".center(20)` cho tiêu đề, `category.ljust(8)` cho nhãn căn trái và `\"12.50\".rjust(8)` cho số lượng được căn phải. Phương thức định dạng cũng hỗ trợ căn chỉnh: `\"{:<8} {:>8.2f}\".format(\"FEE\", 12.5)`. Phần đệm là một lựa chọn hiển thị; nó không nên được lưu trữ như một phần của danh mục chuẩn hóa.\n\n**Kiểm tra:** Điều gì xảy ra nếu chuỗi không có đường ống? Nó mang lại một trường, vì vậy điều kiện của bạn sẽ từ chối trường đó mà không gây ra lỗi giải nén."
+      },
+      "normalize-export": {
+        "title": "Thực hành: chuẩn hóa một bản ghi nhớ đã xuất",
+        "content": "Làm sạch hai trường được phân cách bằng đường ống. Bình thường hóa chữ đầu tiên thành chữ hoa và chữ thứ hai thành chữ thường. Xóa khoảng trắng xung quanh, kiểm tra xem cả hai trường đều có, sau đó kết hợp chúng với `\" / \".join(...)`. In `INVALID` cho các trường bị thiếu hoặc trống.\n\nĐối với dòng khởi đầu, đầu ra của bạn phải là:\n\n```text\nTRF / online transfer\n```\n\n\nKiểm tra `\"trf|   \"` và `\"trf\"` dưới dạng các hàng không hợp lệ, sau đó khôi phục giá trị ban đầu."
+      }
+    },
+    {
+      "list-edits": {
+        "title": "Lưu trữ, kiểm tra và cập nhật danh sách các dòng tiền",
+        "content": "Danh sách giữ nguyên trật tự và cho phép chỉnh sửa. Sử dụng một số cho mỗi kỳ và ghi lại xem các khoản chi có âm hay không. Lập chỉ mục bắt đầu từ số 0; mục cuối cùng là -1. Kiểm tra xem danh sách có trống không trước khi lập chỉ mục cho nó.\n\n\n```python\nflows = [-500, 120, 130]\nflows[2] = 135\nflows.append(140)\nflows.insert(1, 0)\nprint(flows)\n```\n\n\nĐầu ra là `[-500, 0, 120, 135, 140]`. Phép gán thay thế một giá trị, `append` thêm vào cuối và `insert` thêm trước một vị trí. Nếu số 0 có nghĩa là một khoảng thời gian thực không có dòng tiền, hãy giữ nó. Đừng âm thầm loại bỏ nó và chuyển các giai đoạn sau.\n\n`remove(value)` xóa giá trị bằng đầu tiên và tăng `ValueError` khi không có giá trị đó. Sử dụng `pop(index)` để xóa và trả về giá trị theo vị trí.\n\n**Dự đoán:** Nếu một danh sách có hai giao dịch bằng nhau, `remove` sẽ xóa giao dịch nào? Cái đầu tiên. Danh tính giao dịch thực sự nên sử dụng một tài liệu tham khảo thay vì chỉ một số tiền."
+      },
+      "slicing-and-sorting": {
+        "title": "Cắt và sắp xếp mà không làm mất dòng thời gian ban đầu",
+        "content": "## Tách chế độ xem phân tích khỏi nguồn\n\n\n```python\nflows = [30, -18, 20, -7, 50]\nrecent = flows[-3:]\nranked = sorted(recent)\nprint(recent)\nprint(ranked)\n```\n\n\nCác luồng gần đây là `[20, -7, 50]`; đã sắp xếp chúng là `[-7, 20, 50]`. `sorted` trả về danh sách mới. Ngược lại, `flows.sort()` thay đổi danh sách tương tự và trả về `None`. Tương tự, `reverse()` đảo ngược trật tự hiện tại; nó không sắp xếp các giá trị.\n\n`flows[:3]` mất ba tiết đầu tiên và `flows[::2]` mất mọi tiết còn lại. Một lát cắt tạo ra một bản sao nông, vẫn chia sẻ các danh sách bên trong nếu bạn bắt đầu với một danh sách lồng nhau. Việc gán `working = flows` thậm chí không sao chép danh sách bên ngoài.\n\n**Tự kiểm tra:** Tại sao không sắp xếp dòng thời gian đầu vào trước khi tính toán số dư đang hoạt động? Tổng số cuối cùng có thể giữ nguyên nhưng số dư trung gian sẽ không còn đại diện cho chuỗi ban đầu nữa."
+      },
+      "two-dimensional-lists": {
+        "title": "Tổng hợp dòng tiền theo tài khoản và tháng",
+        "content": "Sử dụng một hàng cho mỗi tài khoản và một cột cho mỗi tháng. Trong danh sách lồng nhau, `rows[1][0]` chọn tài khoản thứ hai và tháng đầu tiên của tài khoản đó.\n\n\n```python\nrows = [[100, -20, 30], [40, 70, -10]]\nfor account, monthly_flows in enumerate(rows, start=1):\n    print(f\"Account {account}: {sum(monthly_flows)}\")\n\nprint(\"Combined first month:\", sum(row[0] for row in rows))\n```\n\n\nTổng số tài khoản là 110 và 100. Tổng cộng của tháng đầu tiên là 140. Tổng một hàng và tổng một cột trả lời các câu hỏi khác nhau. Quyết định cách xử lý các hàng bị thiếu tháng trước khi lập chỉ mục vào một cột chung.\n\n**Tránh danh sách bên trong được chia sẻ:** `[[0] * 3] * 2` lặp lại tham chiếu đến cùng một hàng. Chỉnh sửa một hàng cũng sẽ chỉnh sửa hàng kia. Sử dụng `[[0] * 3 for _ in range(2)]` để tạo các hàng độc lập."
+      },
+      "balance-path": {
+        "title": "Thực hành: xây dựng chuỗi số dư đang chạy",
+        "content": "Áp dụng từng thay đổi đã ký vào số dư đầu kỳ và thêm số dư mới vào danh sách mới. Không sắp xếp hoặc thay đổi danh sách nguồn. In chuỗi số dư và số dư thấp nhất **sau khi thay đổi**, trên các dòng riêng biệt.\n\n\n```text\n[110, 70, 100, 120]\n70\n```\n\n\nBài tập giả định ít nhất một sự thay đổi. Là một tiện ích mở rộng, hãy quyết định nội dung cần in cho danh sách trống để bạn không gọi `min` trên đó."
+      }
+    },
+    {
+      "files-and-formats": {
+        "title": "Chọn định dạng cố định cho dữ liệu giao dịch",
+        "content": "Các biến biến mất khi chương trình kết thúc. Một tập tin vẫn tồn tại sau quá trình chạy và có thể được xem xét hoặc chuyển sang một công cụ khác. Chọn một định dạng phân biệt các giá trị, trường và bản ghi.\n\n- Nhật ký văn bản rất hữu ích cho việc ghi chú tuần tự.\n- CSV rất hữu ích cho một bảng có các cột được đặt tên.\n- JSON rất hữu ích cho các bản ghi hoặc cấu hình lồng nhau.\n\n### Làm việc với đường dẫn và mã hóa\n\nMột đường dẫn như `\"transactions.csv\"` có liên quan đến thư mục làm việc hiện tại của quy trình, có thể khác với thư mục của tập lệnh. Trong dự án máy tính để bàn, hãy kiểm tra `Path.cwd()` khi không tìm thấy tệp. Sử dụng mã hóa văn bản rõ ràng, chẳng hạn như UTF-8, để tên có dấu được giải mã nhất quán.\n\nKhi lặp qua một tệp, Python sẽ đọc từng dòng một. Trình quản lý bối cảnh `with open(...) as handle:` đóng tay cầm khi khối kết thúc, ngay cả khi có ngoại lệ được đưa ra. Trong trình chỉnh sửa trình duyệt, các tệp là tệp hộp cát tạm thời, không phải tệp trên máy tính của học sinh.\n\n**Dự đoán:** Tại sao không lưu xu dưới dạng chuỗi được định dạng như `\"1,205.25\"` trong cột xuất số? Dấu phân cách và định dạng có thể làm phức tạp việc phân tích cú pháp. Thích cách trình bày bằng tài liệu hơn, chẳng hạn như số xu."
+      },
+      "write-and-read": {
+        "title": "Viết, nối và đọc tệp văn bản",
+        "content": "### Sử dụng đúng chế độ\n\n\n```python\nwith open(\"audit.log\", \"w\", encoding=\"utf-8\") as file:\n    file.write(\"opened\\n\")\n\nwith open(\"audit.log\", \"a\", encoding=\"utf-8\") as file:\n    file.write(\"reconciled\\n\")\n\nwith open(\"audit.log\", \"r\", encoding=\"utf-8\") as file:\n    for line in file:\n        print(line.rstrip(\"\\n\"))\n```\n\n\nĐầu ra là hai dòng, `opened` và `reconciled`. Chế độ ghi tạo tập tin hoặc cắt bớt nó; chế độ chắp thêm bảo tồn văn bản hiện có và thêm vào cuối. Chế độ đọc không làm thay đổi tệp và có thể thất bại nếu thiếu đường dẫn. Sử dụng `\"x\"` khi bạn muốn quá trình tạo không thành công thay vì ghi đè lên tệp hiện có.\n\n### Xử lý thất bại mà bạn mong đợi\n\nNếu một tệp là tùy chọn, bạn có thể bắt `FileNotFoundError` một cách cụ thể và chọn một phương án dự phòng rõ ràng. Đừng âm thầm coi mọi lỗi I/O là một tệp trống; lỗi cấp phép hoặc mã hóa không đúng định dạng cần có phản hồi khác.\n\n**Tự kiểm tra:** Vòng lặp đọc sẽ in ra điều gì nếu lần mở thứ hai sử dụng `\"w\"` thay vì `\"a\"`? Chỉ `reconciled`."
+      },
+      "csv-schema": {
+        "title": "Đọc lược đồ CSV và xác thực một hàng",
+        "content": "Không sử dụng `split(\",\")` để phân tích cú pháp CSV chung. Một bản ghi nhớ được trích dẫn có thể chứa dấu phẩy. `csv.DictReader` hiểu trích dẫn và cho phép mã tham chiếu đến các cột được đặt tên.\n\n\n```python\nimport csv\nfrom io import StringIO\n\nsample = 'id,memo,amount_cents\\nTX-01,\"Lunch, client\",1200\\n'\nreader = csv.DictReader(StringIO(sample))\nfor line_number, row in enumerate(reader, start=2):\n    try:\n        amount = int(row[\"amount_cents\"])\n    except (TypeError, ValueError):\n        print(f\"Invalid amount at line {line_number}\")\n        continue\n    print(row[\"id\"], row[\"memo\"], amount)\n```\n\n\nĐiều này in `TX-01 Lunch, client 1200`. Trước khi xử lý một tệp lạ, hãy xác nhận rằng các tiêu đề mà bạn phụ thuộc vào có tồn tại. Tiêu đề bị thiếu là vấn đề về lược đồ; giá trị không hợp lệ trong cột hiện có là vấn đề về hàng. Báo cáo chúng một cách riêng biệt.\n\n**Thử:** Thay đổi giá trị xu thành `unknown` và kiểm tra xem thông báo nào được in. Đối với tệp thực, hãy mở bằng `newline=\"\"` và chuyển trực tiếp phần điều khiển đến trình đọc CSV."
+      },
+      "csv-walkthrough": {
+        "title": "Xem: đọc và ghi các hàng CSV có cấu trúc",
+        "content": "[Harvard CS50P tóm tắt về đọc và ghi CSV](https://cs50.harvard.edu/python/shorts/reading_and_writing_csvs/) trình bày trình đọc và trình ghi của thư viện. Trang nguồn cũng cung cấp chú thích và bản ghi.\n\n**Trước khi xem:** Dự đoán 4 giá trị ở hàng `TX-0071,\"Cleared, checked\",1500,USD`. Dấu ngoặc kép nhóm bản ghi nhớ thành một giá trị. Chọn tên cho mỗi cột.\n\n**Sau khi xem:** Giải thích cách bạn viết báo cáo CSV về các hàng bị từ chối với ID gốc, số dòng và lý do. Giữ báo cáo đó tách biệt với dữ liệu đầu vào để có thể xem xét dữ liệu gốc."
+      },
+      "sample-ledger": {
+        "title": "Tập dữ liệu hỗ trợ: một sổ cái nhỏ có chữ ký",
+        "content": "Tệp CSV có thể tải xuống chứa các giao dịch giả. Các cột của nó là **id**, **memo** và **amount_cents**. Số tiền được ký là số nguyên xu; số tiền âm là dòng tiền ra. Các số 0 đứng đầu trong số nhận dạng là một phần của số nhận dạng. Một bản ghi nhớ được trích dẫn có dấu phẩy.\n\n## Trước khi bạn xử lý nó\n\n1. Mở nó dưới dạng văn bản và xác định hàng tiêu đề.\n2. Kiểm tra riêng các ID bị thiếu và ID trùng lặp.\n3. Đếm các giao dịch, tổng số tín dụng, tổng số nợ và tính toán dòng tiền ròng.\n4. So sánh kết quả đầu ra từ bảng tính với lần chạy Python của bạn. Giữ số nguyên xu trong so sánh và chỉ định dạng để trình bày.\n\n**Kiểm tra số liệu:** Năm giao dịch; khoản tín dụng là 15.500 xu, khoản ghi nợ có tổng trị giá là 5.350 xu, ròng 10.150 xu."
+      },
+      "read-and-report": {
+        "title": "Thực hành: báo cáo các hàng CSV hợp lệ và bị từ chối",
+        "content": "Sử dụng `csv.DictReader` cho CSV khởi đầu. Chuyển đổi từng giá trị `amount_cents` thành số nguyên. Nếu chuyển đổi không thành công, hãy đếm một hàng bị từ chối và tiếp tục. Hãy coi số tiền âm là luồng chi chứ không phải lỗi dữ liệu. In tổng số lượng hợp lệ và số lượng hàng bị từ chối, mỗi số một dòng.\n\n\n```text\n8250\n1\n```\n\n\nBản ghi nhớ trên TX-02 được trích dẫn và có dấu phẩy. Hãy chắc chắn rằng nó không dịch chuyển cột số. Là một tiện ích mở rộng, hãy viết báo cáo riêng vào tệp hộp cát bằng `csv.DictWriter`, sau đó đọc lại."
+      }
+    },
+    {
+      "desktop-and-events": {
+        "title": "Bắt đầu một cửa sổ máy tính để bàn và hiểu các sự kiện",
+        "content": "## Một chương trình máy tính để bàn đang chờ mọi người\n\nChạy `python -m tkinter` bằng trình thông dịch trên máy tính để bàn của bạn hoặc `python3 -m tkinter` nếu đó là lệnh của bạn. Nếu cửa sổ demo mở ra, Tkinter có sẵn. Trình duyệt hỗ trợ các bài thực hành tính toán nhưng không thể mở cửa sổ màn hình Tk. Hãy thử các ví dụ về giao diện trong dự án PyCharm tại địa phương của bạn.\n\n\n```python\nimport tkinter as tk\n\nroot = tk.Tk()\nroot.title(\"Savings calculator\")\ntk.Label(root, text=\"Enter a principal and an annual rate\").grid(row=0, column=0)\nroot.mainloop()\n```\n\n\nRoot là cửa sổ cấp cao nhất. Một tiện ích cần có cha mẹ và trình quản lý hình học để xuất hiện. `mainloop()` xử lý các sự kiện như nhấp chuột và vẽ lại cho đến khi cửa sổ đóng lại. Đặt cấu trúc trước nó và phản hồi đầu vào của người dùng bằng lệnh gọi lại thay vì vòng lặp chặn bàn phím.\n\n**Thử cục bộ:** Thay đổi tiêu đề cửa sổ. Thêm nhãn thứ hai vào hàng 1. Nếu nhãn không xuất hiện, hãy kiểm tra xem vị trí gốc và lưới của nó có chính xác không."
+      },
+      "layout-controls": {
+        "title": "Bố trí nhãn, mục nhập và nút",
+        "content": "## Phác thảo vai trò của widget trước khi viết code\n\nCung cấp cho mỗi đầu vào một nhãn và đơn vị hiển thị. Đặt kết quả bên dưới nút để mọi người có thể tìm thấy kết quả mà không cần phải đoán. Bản phác thảo bên dưới là tham chiếu bố cục chứ không phải cửa sổ trực tiếp.\n\n![Khung dây máy tính tiết kiệm: các trường tiền gốc và phần trăm được gắn nhãn, nút Tính toán và kết quả bên dưới.](/course-materials/python-finance/calculator-layout.svg)\n\n\n```python\nimport tkinter as tk\nfrom tkinter import ttk\n\nroot = tk.Tk()\nroot.title(\"Savings calculator\")\nttk.Label(root, text=\"Principal\").grid(row=0, column=0, padx=8, pady=8, sticky=\"w\")\nprincipal_entry = ttk.Entry(root)\nprincipal_entry.grid(row=0, column=1, padx=8)\nresult = tk.StringVar(value=\"No result yet\")\nttk.Label(root, textvariable=result).grid(row=2, column=0, columnspan=2)\nttk.Button(root, text=\"Calculate\", command=lambda: result.set(principal_entry.get())).grid(row=1, column=1)\nroot.mainloop()\n```\n\n\nGiữ một tài liệu tham khảo cho mục này để bạn có thể đọc nó sau. Nếu bạn gán `principal_entry = ttk.Entry(root).grid(...)` thì biến đó là `None` vì `grid` không trả về tiện ích. Tạo nó đầu tiên và đặt nó thứ hai."
+      },
+      "callback-and-validation": {
+        "title": "Kết nối nút với logic kinh doanh đã được xác thực",
+        "content": "## Truyền hàm rồi xử lý từng sự kiện một\n\nSử dụng `command=on_calculate`, không phải `command=on_calculate()`. Phiên bản có dấu ngoặc đơn gọi hàm trong khi tiện ích đang được xây dựng. Lệnh gọi lại sẽ đọc các trường nhập, gọi một máy tính độc lập và cập nhật kết quả.\n\n\n```python\nfrom decimal import Decimal, InvalidOperation\n\ndef balance_text(principal_text, rate_text):\n    try:\n        principal = Decimal(principal_text.strip())\n        rate = Decimal(rate_text.strip())\n    except InvalidOperation:\n        return \"Enter numeric values.\"\n    if not principal.is_finite() or not rate.is_finite():\n        return \"Enter finite values.\"\n    if principal < 0 or rate < 0:\n        return \"Enter nonnegative values.\"\n    balance = principal * (1 + rate / 100)\n    return f\"Ending balance: {balance:,.2f}\"\n\nprint(balance_text(\"1000\", \"5\"))\nprint(balance_text(\"1000\", \"unknown\"))\n```\n\n\nKết quả đầu tiên là `Ending balance: 1,050.00`; thứ hai là một thông điệp hữu ích. Cả hai cuộc gọi đều không cần cửa sổ. Cuộc gọi lại có thể chỉ cần thực hiện `result.set(balance_text(principal_entry.get(), rate_entry.get()))`.\n\nĐối với bài thực hành, các tỷ số không âm và có một khoảng thời gian. Đó là những hạn chế giảng dạy đã nêu, không phải là quy tắc tài chính phổ quát. Trong máy tính sản xuất, ghi lại các phạm vi, hành vi làm tròn và tràn được chấp nhận riêng biệt."
+      },
+      "savings-projection": {
+        "title": "Thực hành: kiểm tra phép tính không có cửa sổ",
+        "content": "Hoàn thành `project_balance` trước khi nối nó vào giao diện. Các đầu vào đã là số. Trả về `\"Invalid input\"` cho số tiền gốc, lãi suất hoặc kỳ âm. Nếu không thì trả về số dư phức hợp được định dạng thành hai số thập phân. Người dùng nhập tỷ lệ phần trăm, vì vậy 5 có nghĩa là 0,05. Khoảng thời gian bằng 0 sẽ trả lại tiền gốc ban đầu.\n\n\n```text\n1102.50\n250.00\nInvalid input\n```\n\n\nThêm một lệnh gọi nữa để có lãi suất bằng 0 và dự đoán kết quả đầu ra trước. Kiểm tra bảng điều khiển vượt qua không kiểm tra bố cục hoặc hoạt động của bàn phím; những cái đó thuộc về phiên tiếp theo."
+      },
+      "desktop-capstone": {
+        "title": "Dự án cuối khóa: xây dựng và kiểm thử ứng dụng tính tiền tiết kiệm",
+        "content": "## Xây dựng một ứng dụng nhỏ theo từng giai đoạn\n\nThiết kế một máy tính tiết kiệm trên máy tính để bàn chấp nhận tiền gốc, lãi suất hàng năm tính bằng phần trăm và số năm không âm. Hiển thị số dư cuối kỳ. Dự án khóa học này là một dự án đơn giản không có phí, thuế hoặc gửi tiền định kỳ. Nêu rõ những giả định đó bên cạnh báo cáo.\n\n1. Triển khai máy tính dưới dạng hàm thuần túy và kiểm tra nó mà không cần Tkinter. Chọn cách trình bày số thập phân nhất quán cho đơn vị tiền tệ và chỉ định cách bạn làm tròn những gì mọi người nhìn thấy.\n2. Viết một trình phân tích cú pháp nhỏ xác thực các giá trị trống, không phải số và nằm ngoài phạm vi. Từ chối các giá trị không xác định một cách rõ ràng trước khi thực hiện phép tính. Chọn giới hạn hợp lý cho bài tập này.\n3. Thêm ba trường nhập có gắn nhãn và nút Tính toán. Yêu cầu lệnh gọi lại đọc mọi trường, gọi phép tính và đặt kết quả hoặc thông báo lỗi.\n4. Chạy cửa sổ desktop. Thay đổi kích thước nó, di chuyển qua các điều khiển bằng bàn phím và thay thế đầu vào không hợp lệ bằng đầu vào hợp lệ. Kiểm tra xem các lỗi cũ có biến mất không.\n5. Lưu một báo cáo thử nghiệm ngắn với thông tin đầu vào, kết quả mong đợi và kết quả thực tế cho từng trường hợp. Nếu bạn thêm bản xuất, hãy sử dụng lại các kỹ năng CSV từ mô-đun trước và ghi vào tệp mới thay vì ghi đè dữ liệu nguồn.\n\n## Kiểm tra chấp nhận\n\n- 1.000 lãi suất 5% trong 2 năm: 1.102,50.\n- 250 lãi suất 5% trong 0 năm: 250,00.\n- Tiền gốc trống, tỷ lệ không phải số hoặc năm phân số: xác nhận hữu ích; cửa sổ vẫn mở.\n- Phép tính hợp lệ ngay sau phép tính không hợp lệ: lỗi được thay thế bằng kết quả mới.\n- Chức năng tài chính có thể chạy từ bảng điều khiển mà không cần tạo cửa sổ.\n\nGửi dự án thông qua kênh gửi thông thường của người hướng dẫn của bạn. Buổi học này ghi lại tiến độ học tập chứ không phải điểm dự án tự động."
+      }
+    }
+  ],
+  "applied": [
+    [
+      {
+        "prompt": "Chương trình cộng khoản tiền gửi 75 vào số dư 300. Ca kiểm thử nào phát hiện tốt nhất lỗi trừ thay vì cộng?",
+        "options": [
+          "Chỉ kiểm tra khoản tiền gửi bằng 0.",
+          "Mong đợi 375 cho khoản tiền gửi 75.",
+          "Kiểm tra xem chương trình có in bất kỳ số nào không.",
+          "Kiểm tra xem tên tệp có kết thúc bằng .py hay không."
+        ]
+      },
+      {
+        "prompt": "Đoạn mã `opening = 100; ending = opening + 20; print(endng)` gây ra NameError. Thay đổi nhỏ nhất để sửa lỗi là gì?",
+        "options": [
+          "Cài đặt trình soạn thảo khác.",
+          "Xóa bài tập để mở.",
+          "In kết thúc biến hiện có.",
+          "Thay đổi phép cộng thành phép trừ."
+        ]
+      },
+      {
+        "prompt": "Chương trình chạy đúng trong thiết bị đầu cuối, nhưng PyCharm chạy một tệp khác. Bạn nên kiểm tra thiết lập nào trước?",
+        "options": [
+          "Tập lệnh đích của cấu hình chạy.",
+          "Số dòng trống.",
+          "Loại biến số dư.",
+          "Độ phân giải của màn hình."
+        ]
+      },
+      {
+        "prompt": "Chương trình gán `opening = 665` và `withdrawal = 85`. Lệnh `print(opening - withdrawal)` in gì? Chỉ nhập giá trị.",
+        "accepted": ["580"]
+      },
+      {
+        "prompt": "Số dư ban đầu là 850. Cộng 180, trừ 75 rồi trừ thêm khoản phí cố định 16. Chương trình in ra số dư nào? Chỉ nhập giá trị.",
+        "accepted": ["939"]
+      },
+      {
+        "prompt": "Ca kiểm thử có số dư ban đầu 100 và khoản gửi 0. Lỗi trừ khoản gửi không bị phát hiện. Cần thay đổi đặc điểm nào của khoản gửi để phân biệt phép tính đúng và sai?",
+        "accepted": ["khác 0", "khác không", "dương"]
+      }
+    ],
+    [
+      {
+        "prompt": "Hệ thống xuất mã tài khoản như `0008`. Làm sao giữ nguyên mã mà vẫn xử lý số cổ phiếu nguyên?",
+        "options": [
+          "Chuyển đổi cả hai trường thành float.",
+          "Giữ mã dưới dạng str và chuyển đổi số đếm thành int.",
+          "Chuyển đổi mã thành int và số lượt chia sẻ thành bool.",
+          "Xóa các số 0 ở đầu khỏi cả hai trường."
+        ]
+      },
+      {
+        "prompt": "Chương trình nhận số 6 để biểu thị lãi suất năm 6%. Nên nhân tiền gốc với hệ số nào sau một kỳ?",
+        "options": ["6", "1.6", "1.06", "0.06"]
+      },
+      {
+        "prompt": "Vì sao `int(\"2.5\")` báo lỗi thay vì trả về 2?",
+        "options": [
+          "Chuỗi này không phải là số nguyên hợp lệ.",
+          "Tất cả các chuyển đổi văn bản đều bị cấm.",
+          "Con số này quá lớn đối với Python.",
+          "Dấu thập phân được hiểu là một dòng mới."
+        ]
+      },
+      {
+        "prompt": "Tính tổng giá trị giao dịch: mua 7 đơn vị với giá 12.50 mỗi đơn vị và trả thêm phí cố định 1.25. Chỉ nhập số với hai chữ số thập phân.",
+        "accepted": ["88.75", "88,75"]
+      },
+      {
+        "prompt": "Chương trình in `f'{750 * (1 + 4 / 100):.2f}'`. Nhập đúng số mà nó hiển thị.",
+        "accepted": ["780.00", "780,00"]
+      },
+      {
+        "prompt": "Có 53 cổ phiếu, mỗi lô gồm 8 cổ phiếu. Báo cáo in `(53 // 8, 53 % 8)`. Nhập số lô tròn và số cổ phiếu còn lại, cách nhau bằng dấu phẩy.",
+        "accepted": ["6,5", "6, 5", "(6,5)", "(6, 5)"]
+      }
+    ],
+    [
+      {
+        "prompt": "Phí là 5 nếu số dư dưới 1.000, 2 nếu từ 1.000 đến 1.999, và 0 từ 2.000 trở lên. Ngưỡng nào nên kiểm tra trước trong chuỗi if/elif sắp theo thứ tự giảm dần?",
+        "options": [
+          "balance >= 1000",
+          "balance >= 2000",
+          "balance > 1000",
+          "balance > 2000"
+        ]
+      },
+      {
+        "prompt": "Với `amount = 100`, `balance = 150` và `frozen = True`, biểu thức `0 < amount <= balance and not frozen` trả về gì?",
+        "options": [
+          "Đúng, bởi vì số dư bao gồm nó.",
+          "Đúng, vì số tiền là dương.",
+          "Sai, vì tất cả các yêu cầu đều phải được đáp ứng.",
+          "Một ngoại lệ vì chuỗi so sánh không hợp lệ."
+        ]
+      },
+      {
+        "prompt": "Vòng lặp for duyệt các tài khoản để tìm số dư âm. Nhánh else thông báo không tìm thấy. Khi nào nhánh else được thực thi?",
+        "options": [
+          "Chỉ khi vòng lặp kết thúc mà không bị ngắt.",
+          "Bất cứ khi nào một tài khoản không âm.",
+          "Ngay sau mỗi lần tiếp tục.",
+          "Chỉ khi có sự gián đoạn xảy ra."
+        ]
+      },
+      {
+        "prompt": "Số dư bắt đầu là 210. Vòng lặp while cộng 45 mỗi lần cho đến khi số dư đạt 400 trở lên. Vòng lặp chạy bao nhiêu lần?",
+        "accepted": ["5"]
+      },
+      {
+        "prompt": "Cho `total = 0`. Duyệt `[25, None, -30, 50, -5]`: dùng continue nếu giá trị là None, break nếu nhỏ hơn -20, còn lại thì cộng vào total. Giá trị cuối cùng của total là gì?",
+        "accepted": ["25"]
+      },
+      {
+        "prompt": "Số dư bắt đầu là 150. Vòng lặp `for i in range(1, 5)` cộng 10 khi i lẻ, trừ 20 khi i chẵn. Số dư cuối cùng là bao nhiêu?",
+        "accepted": ["130"]
+      }
+    ],
+    [
+      {
+        "prompt": "Hàm calculate in 25 nhưng không có return. Lệnh `result = calculate()` gán giá trị nào cho result?",
+        "options": ["25", "không có", "Chuỗi '25'", "Lỗi Loại tự động"]
+      },
+      {
+        "prompt": "Khai báo hàm nào đặt phí mặc định bằng 0 và vẫn cho phép người gọi truyền một mức phí khác?",
+        "options": [
+          "def total(shares, price, fee):",
+          "def total(shares=0, price, fee):",
+          "def total(shares, price, fee=0):",
+          "def total(fee=0, shares, price):"
+        ]
+      },
+      {
+        "prompt": "Để tính tổng bằng đệ quy với số kỳ không âm giảm dần mỗi lần gọi, điều kiện dừng nào phù hợp?",
+        "options": [
+          "Trả về 0 khi số lượng dấu chấm là 0.",
+          "Trả về cuộc gọi đệ quy mới khi dấu chấm bằng 0.",
+          "Chỉ dừng lại sau khi kinh nguyệt trở nên âm.",
+          "Tiếp tục kiểm tra xem khoản thanh toán có bằng 0 hay không."
+        ]
+      },
+      {
+        "prompt": "Hàm `total(qty, unit, fee=3)` trả về `qty * unit + fee`. Tính `total(2, 20) + total(2, 20, fee=0)`.",
+        "accepted": ["83"]
+      },
+      {
+        "prompt": "Một hàm đổi phần trăm thành tỷ lệ bằng `percent / 100`. Hàm khác trả về `principal * rate`. Tiền gốc 1200 và lãi suất 7.5% cho số tiền lãi là bao nhiêu?",
+        "accepted": ["90", "90.0", "90.00", "90,0", "90,00"]
+      },
+      {
+        "prompt": "Cho `rows = [('A', 16), ('B', 5), ('C', 20)]`. Sau khi chạy `sorted(rows, key=lambda row: row[1])`, nhãn nào xuất hiện đầu tiên? Chỉ nhập một chữ cái.",
+        "accepted": ["B"]
+      }
+    ],
+    [
+      {
+        "prompt": "Biểu thức nào đổi `  ReF: Payment  ` thành `ref: payment` mà vẫn giữ khoảng trắng giữa hai từ?",
+        "options": [
+          "raw.upper()",
+          "raw.strip().lower()",
+          "raw.replace(' ', '')",
+          "raw.center(20)"
+        ]
+      },
+      {
+        "prompt": "Vì sao dùng `if label.find(':'):` để kiểm tra sự có mặt của dấu hai chấm là sai?",
+        "options": [
+          "find luôn đưa ra một ngoại lệ.",
+          "find chỉ hoạt động trên số nguyên.",
+          "Dấu hai chấm ở chỉ mục 0 có vẻ sai và dấu hai chấm bị thiếu trả về -1.",
+          "find trả về một bản sao của chuỗi đầu vào."
+        ]
+      },
+      {
+        "prompt": "Khi tách `TRF|Online | card`, dùng cách nào để giữ nguyên phần mô tả `Online | card`?",
+        "options": [
+          "label.split(\"|\", 1)",
+          "label.split(\"|\")",
+          "label.strip(\"|\")",
+          "label.count(\"|\")"
+        ]
+      },
+      {
+        "prompt": "Lệnh `print(\"TX-0007\"[-4:])` hiển thị gì? Giữ nguyên các số 0 ở đầu.",
+        "accepted": ["0007"]
+      },
+      {
+        "prompt": "Hai trường trong ` fee | PER transfer ` được bỏ khoảng trắng thừa. Đổi danh mục sang chữ hoa và mô tả sang chữ thường. Kết quả của `\" / \".join([category, memo])` là gì?",
+        "accepted": ["FEE / per transfer"]
+      },
+      {
+        "prompt": "Áp dụng `label.strip().lower().startswith(\"fee:\")` cho `  Fee: Monthly  `. Nhập đúng giá trị Boolean của Python.",
+        "accepted": ["True"]
+      }
+    ],
+    [
+      {
+        "prompt": "Bạn cần chọn ba giá trị lớn nhất mà không thay đổi thứ tự ban đầu. Lựa chọn nào giữ nguyên danh sách gốc?",
+        "options": [
+          "flows.reverse()",
+          "sorted(flows, reverse=True)[:3]",
+          "flows.sort(reverse=True)",
+          "flows.pop()"
+        ]
+      },
+      {
+        "prompt": "Chương trình tạo bảng bằng `[[0] * 3] * 2`. Sửa một hàng lại làm thay đổi hàng kia. Cách nào tránh dùng chung tham chiếu?",
+        "options": [
+          "Chỉ sao chép danh sách bên ngoài với [:]",
+          "Gọi sắp xếp() trên mỗi hàng.",
+          "Tạo mỗi hàng với [[0] * 3 cho _ trong phạm vi (2)].",
+          "Thay thế số không bằng số một."
+        ]
+      },
+      {
+        "prompt": "Hai bản ghi có cùng số tiền. Lệnh `amounts.remove(value)` làm gì?",
+        "options": [
+          "Loại bỏ số tiền bằng nhau đầu tiên.",
+          "Loại bỏ mọi số lượng lặp đi lặp lại.",
+          "Loại bỏ một mục ở giá trị chỉ mục số.",
+          "Trả về một bản sao đã được sắp xếp."
+        ]
+      },
+      {
+        "prompt": "Cho `flows = [25, -12, 80, 15, -9]`. Tính `sum(flows[-3:])`.",
+        "accepted": ["86"]
+      },
+      {
+        "prompt": "Cho `rows = [[10, 30, 20], [-5, 40, 60]]`. Giá trị của `rows[1][2]` là gì?",
+        "accepted": ["60"]
+      },
+      {
+        "prompt": "Số dư ban đầu 200 thay đổi lần lượt theo `[10, -90, 60, -15]`. Tính các số dư theo đúng thứ tự. Số dư thấp nhất sau một lần thay đổi là bao nhiêu?",
+        "accepted": ["120"]
+      }
+    ],
+    [
+      {
+        "prompt": "Chế độ mở tệp nào thêm dòng nhật ký mới mà không xóa các dòng cũ?",
+        "options": ["\"r\"", "\"a\"", "\"w\"", "\"x\""]
+      },
+      {
+        "prompt": "Vì sao nên dùng csv.DictReader thay vì split(\",\") để đọc hàng chứa mô tả `Lunch, client`?",
+        "options": [
+          "DictReader mã hóa bản ghi nhớ.",
+          "DictReader chỉ chấp nhận các bản ghi nhớ số nguyên.",
+          "DictReader hiểu dấu phẩy được trích dẫn là một phần của một trường.",
+          "DictReader tự động loại bỏ bản ghi nhớ."
+        ]
+      },
+      {
+        "prompt": "Tệp có cột `amount` nhưng trình đọc cần `amount_cents`. Nên kiểm tra điều gì trước khi xử lý các hàng?",
+        "options": [
+          "Các cột bắt buộc có trong tiêu đề.",
+          "Số hàng là chẵn.",
+          "Tệp chứa dấu phẩy trong mỗi bản ghi nhớ.",
+          "Tên tập tin là chữ hoa."
+        ]
+      },
+      {
+        "prompt": "Tệp nhật ký đang có 4 dòng. Mở ở chế độ ghi, ghi 2 dòng, đóng tệp rồi mở ở chế độ nối để thêm 1 dòng. Bây giờ có bao nhiêu dòng?",
+        "accepted": ["3"]
+      },
+      {
+        "prompt": "Đọc các khoản tính theo xu `[10000, 'unknown', -1750, 500]` dưới dạng văn bản CSV. Bỏ qua hàng không đổi được sang int. Tổng hợp lệ là bao nhiêu xu?",
+        "accepted": ["8750"]
+      },
+      {
+        "prompt": "Khi mở một tệp tùy chọn không tồn tại bằng chế độ đọc, nên bắt chính xác loại ngoại lệ nào?",
+        "accepted": ["FileNotFoundError"]
+      }
+    ],
+    [
+      {
+        "prompt": "Tham số Button nào chạy hàm khi bấm nút, thay vì chạy ngay lúc tạo cửa sổ?",
+        "options": [
+          "command=calculate()",
+          "command=calculate",
+          "command='calculate()'",
+          "command=print(calculate)"
+        ]
+      },
+      {
+        "prompt": "Cấu trúc nào cho phép kiểm tra phép tính tiền tệ trên trình duyệt mà không cần mở cửa sổ Tk?",
+        "options": [
+          "Tính toán trong chính vòng lặp chính.",
+          "Đặt tất cả các phép tính vào một lớp tiện ích mở ra cửa sổ gốc.",
+          "Đặt phép tính vào một hàm riêng và gọi nó từ nút.",
+          "Đọc đầu vào của trình duyệt trực tiếp từ tiện ích Tk Entry."
+        ]
+      },
+      {
+        "prompt": "Trong `principal = ttk.Entry(root).grid(row=0, column=1)`, biến principal nhận giá trị gì?",
+        "options": [
+          "Không có; lưới đặt tiện ích và không trả lại nó.",
+          "Bản thân tiện ích này.",
+          "Văn bản được người dùng gõ.",
+          "Một bộ hàng và cột."
+        ]
+      },
+      {
+        "prompt": "Theo bài dự án, số dư của 800 với lãi kép 10% trong 2 năm là bao nhiêu? Nhập hai chữ số thập phân, không dùng dấu phân cách hàng nghìn.",
+        "accepted": ["968.00", "968,00"]
+      },
+      {
+        "prompt": "Với tiền gốc 340, lãi suất hợp lệ 6%/năm và thời hạn 0 năm, nhập số dư cuối kỳ đã định dạng với hai chữ số thập phân.",
+        "accepted": ["340.00", "340,00"]
+      },
+      {
+        "prompt": "Hàm xử lý nhận chuỗi `abc` và gọi `float('abc')`. Nên bắt loại ngoại lệ nào? Nhập tên trong Python.",
+        "accepted": ["ValueError"]
+      }
+    ]
+  ],
+  "course": {
+    "title": "Nhập môn Python trong tài chính",
+    "description": "Học Python qua từng bài toán tài chính, từ tính số dư đầu tiên đến xây dựng ứng dụng tính tiền tiết kiệm trên máy tính. Khóa học gồm tám chương theo đề cương MIS1052 của UEL, với ví dụ có lời giải, sơ đồ, bài thực hành trên trình duyệt và bài kiểm tra tính giờ."
+  }
+}

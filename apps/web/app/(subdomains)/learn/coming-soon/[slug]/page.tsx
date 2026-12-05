@@ -1,3 +1,5 @@
+import { translator } from "@/sites/learn/lib/language";
+import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Construction } from "lucide-react";
@@ -8,6 +10,7 @@ export default async function LearnComingSoonPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  const t = translator(await getLearnLanguage());
   const { slug } = await params;
   const item = findLearnMenuItem(slug);
   if (!item) notFound();
@@ -29,27 +32,30 @@ export default async function LearnComingSoonPage({
         </div>
       </div>
       <div className="text-[13px] font-medium text-learn-accent">
-        Under construction
+        {t("Under construction") + " "}
       </div>
       <h1 className="mt-3 text-[34px] font-light leading-tight sm:text-[52px]">
-        {item.title}
+        {t(item.title)}
       </h1>
       <p className="mt-4 max-w-sm text-[15px] leading-6 text-learn-muted">
-        This page is in the works. In the meantime, explore the courses already
-        available in Learning Hub.
+        {t(
+          "This page is in the works. In the meantime, explore the courses already available in Learning Hub.",
+        ) + " "}
       </p>
       <div className="mt-7 flex flex-wrap justify-center gap-3">
         <Link
           href="/courses"
           className="learn-action learn-primary inline-flex min-h-10 items-center gap-2 rounded-lg px-4 text-[14px] font-semibold"
         >
-          Browse courses <ArrowRight aria-hidden="true" className="size-4" />
+          {t("Browse courses") + " "}
+          <ArrowRight aria-hidden="true" className="size-4" />
         </Link>
         <Link
           href="/"
           className="learn-action inline-flex min-h-10 items-center gap-2 rounded-lg border border-learn-border px-4 text-[14px] font-medium hover:bg-learn-hover"
         >
-          <ArrowLeft aria-hidden="true" className="size-4" /> Back to home
+          <ArrowLeft aria-hidden="true" className="size-4" />{" "}
+          {t("Back to home") + " "}
         </Link>
       </div>
     </div>

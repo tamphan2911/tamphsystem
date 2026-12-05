@@ -38,6 +38,8 @@ export type BankQuestion = {
   difficulty: LearnDifficulty;
   prompt: string;
   definition: Definition;
+  promptVi?: string | null;
+  definitionVi?: Definition | null;
 };
 export type PublicQuestion = {
   id: string;
@@ -48,11 +50,64 @@ export type PublicQuestion = {
   options: string[];
   left: string[];
   right: { id: string; text: string }[];
+  vi?: Pick<PublicQuestion, "prompt" | "options" | "left" | "right">;
 };
 export type FrozenQuestion = PublicQuestion & {
   definition: Definition;
   matchIds: string[];
 };
+
+function translatedQuestion(
+  prompt: string | null | undefined,
+  vi: Definition | null | undefined,
+  definition: Definition,
+  matchIds: string[],
+): PublicQuestion["vi"] {
+  if (!prompt || !vi) return undefined;
+  const options = definition.options ?? [];
+  const pairs = definition.pairs ?? [];
+  const translatedPairs = vi.pairs?.length === pairs.length ? vi.pairs : pairs;
+  return {
+    prompt,
+    options: vi.options?.length === options.length ? vi.options : options,
+    left: translatedPairs.map(({ left }) => left),
+    right: translatedPairs
+      .map(({ right: text }, index) => ({ id: matchIds[index]!, text }))
+      .sort((a, b) => Number(a.id) - Number(b.id)),
+  };
+}
+
+export function attachVietnamese(
+  question: FrozenQuestion,
+  promptVi?: string | null,
+  definitionVi?: Definition | null,
+): FrozenQuestion {
+  if (!promptVi || !definitionVi || question.vi) return question;
+  const { definition } = question;
+  const rubricVi = definitionVi.rubric;
+  return {
+    ...question,
+    vi: translatedQuestion(
+      promptVi,
+      definitionVi,
+      definition,
+      question.matchIds,
+    ),
+    definition: {
+      ...definition,
+      ...(definitionVi.accepted && {
+        accepted: [...(definition.accepted ?? []), ...definitionVi.accepted],
+      }),
+      ...(definition.rubric &&
+        rubricVi?.length === definition.rubric.length && {
+          rubric: definition.rubric.map((criterion, index) => [
+            ...criterion,
+            ...rubricVi[index]!,
+          ]),
+        }),
+    },
+  };
+}
 export type Answer = string | string[] | Record<string, string>;
 export type Answers = Record<string, Answer>;
 
@@ -79,7 +134,7 @@ export function validRules(value: unknown): value is Rule[] {
 
 export function publicQuestions(questions: FrozenQuestion[]): PublicQuestion[] {
   return questions.map(
-    ({ id, kind, difficulty, prompt, points, options, left, right }) => ({
+    ({ id, kind, difficulty, prompt, points, options, left, right, vi }) => ({
       id,
       kind,
       difficulty,
@@ -88,6 +143,7 @@ export function publicQuestions(questions: FrozenQuestion[]): PublicQuestion[] {
       options,
       left,
       right,
+      ...(vi ? { vi } : {}),
     }),
   );
 }
@@ -118,30 +174,44 @@ export function drawQuestions(
     }
     return poolForRule
       .slice(0, rule.count)
-      .map(({ id, kind, difficulty, prompt, definition }) => {
-        unused.delete(id);
-        const pairs = definition.pairs ?? [];
-        const matchIds: string[] = [];
-        const right = shuffle(
-          pairs.map(({ right: text }, index) => ({ text, index })),
-        ).map(({ text, index }, position) => {
-          const id = String(position);
-          matchIds[index] = id;
-          return { id, text };
-        });
-        return {
+      .map(
+        ({
           id,
           kind,
           difficulty,
           prompt,
           definition,
-          points: rule.points,
-          options: definition.options ?? [],
-          left: pairs.map(({ left }) => left),
-          right,
-          matchIds,
-        };
-      });
+          promptVi,
+          definitionVi,
+        }) => {
+          unused.delete(id);
+          const pairs = definition.pairs ?? [];
+          const matchIds: string[] = [];
+          const right = shuffle(
+            pairs.map(({ right: text }, index) => ({ text, index })),
+          ).map(({ text, index }, position) => {
+            const id = String(position);
+            matchIds[index] = id;
+            return { id, text };
+          });
+          return attachVietnamese(
+            {
+              id,
+              kind,
+              difficulty,
+              prompt,
+              definition,
+              points: rule.points,
+              options: definition.options ?? [],
+              left: pairs.map(({ left }) => left),
+              right,
+              matchIds,
+            },
+            promptVi,
+            definitionVi,
+          );
+        },
+      );
   });
 }
 

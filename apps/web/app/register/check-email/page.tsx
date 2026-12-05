@@ -1,3 +1,5 @@
+import { translator } from "@/sites/learn/lib/language";
+import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 import Link from "next/link";
 import { MailCheck } from "lucide-react";
 import { headers } from "next/headers";
@@ -24,6 +26,7 @@ export default async function CheckEmailPage({
 }: {
   searchParams: Promise<{ email?: string; callbackUrl?: string }>;
 }) {
+  const t = translator(await getLearnLanguage());
   const { email, callbackUrl } = await searchParams;
   const requestHeaders = await headers();
   const host =
@@ -84,10 +87,10 @@ export default async function CheckEmailPage({
             }
           >
             {isResearch
-              ? "Check your email for Research Hub"
+              ? t("Check your email for Research Hub")
               : isLearn
-                ? "Check your email for Learning Hub"
-                : "Check your email"}
+                ? t("Check your email for Learning Hub")
+                : t("Check your email")}
           </h1>
           <p
             className={
@@ -98,7 +101,7 @@ export default async function CheckEmailPage({
                   : "mt-3 text-sm leading-6 text-slate-500 dark:text-slate-400"
             }
           >
-            We sent an account verification link to{" "}
+            {t("We sent an account verification link to")}{" "}
             <span
               className={
                 isLearn
@@ -110,11 +113,12 @@ export default async function CheckEmailPage({
             >
               {email || "your registered email"}
             </span>
-            . Open that email and verify the account before logging in
+            {t(". Open that email and verify the account before logging in") +
+              " "}
             {isResearch
-              ? " to Research Hub"
+              ? t("to Research Hub")
               : isLearn
-                ? " to Learning Hub"
+                ? t("to Learning Hub")
                 : ""}
             .
           </p>
@@ -137,10 +141,11 @@ export default async function CheckEmailPage({
                   : "text-sm leading-6 text-slate-500 dark:text-slate-400"
             }
           >
-            The link expires in 24 hours. If you do not see the email, check
-            spam or promotions first.
+            {t(
+              "The link expires in 24 hours. If you do not see the email, check spam or promotions first.",
+            ) + " "}
             {!isLearn &&
-              " The sender can be configured when the site email is ready."}
+              t("The sender can be configured when the site email is ready.")}
           </p>
           <Link
             href={loginHref}
@@ -152,12 +157,12 @@ export default async function CheckEmailPage({
                   : "inline-flex h-11 cursor-pointer items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-5 text-sm font-bold text-emerald-700 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:bg-emerald-100 hover:shadow-md dark:border-emerald-800/70 dark:bg-emerald-950/40 dark:text-emerald-200 dark:hover:bg-emerald-900/55"
             }
           >
-            Go to login
+            {t("Go to login") + " "}
           </Link>
           {isResearch && (
             <p>
               <Link href="/login" className={researchAuthLinkClass}>
-                Back to sign in
+                {t("Back to sign in") + " "}
               </Link>
             </p>
           )}

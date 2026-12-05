@@ -1,9 +1,12 @@
+import { translator } from "@/sites/learn/lib/language";
+import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 import { redirect } from "next/navigation";
 import { GraduationCap } from "lucide-react";
 import { auth } from "../../../../auth";
 import { activateLearnSite } from "./actions";
 
 export default async function ActivateLearnPage() {
+  const t = translator(await getLearnLanguage());
   const session = await auth();
   if (!session?.user) redirect("/login");
 
@@ -14,15 +17,16 @@ export default async function ActivateLearnPage() {
           <GraduationCap className="h-6 w-6" />
         </div>
         <h1 className="mt-4 text-xl font-semibold">
-          Activate Learning Hub access
+          {t("Activate Learning Hub access") + " "}
         </h1>
         <p className="mt-2 text-sm leading-6 text-learn-muted">
-          Your account is already signed in. Confirm once to activate it for the
-          learning workspace.
+          {t(
+            "Your account is already signed in. Confirm once to activate it for the learning workspace.",
+          ) + " "}
         </p>
         <form action={activateLearnSite} className="mt-6">
           <button className="learn-action learn-primary inline-flex items-center justify-center rounded-lg px-5 py-2.5 text-sm font-semibold">
-            Activate access
+            {t("Activate access") + " "}
           </button>
         </form>
       </div>

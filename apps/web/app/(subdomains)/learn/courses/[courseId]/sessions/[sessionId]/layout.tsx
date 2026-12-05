@@ -1,3 +1,5 @@
+import { localized, translator } from "@/sites/learn/lib/language";
+import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, CheckCircle2, ChevronDown } from "lucide-react";
@@ -12,6 +14,8 @@ export default async function LearningInterfaceLayout({
   params: Promise<{ courseId: string; sessionId: string }>;
   children: React.ReactNode;
 }) {
+  const language = await getLearnLanguage();
+  const t = translator(language);
   const [{ courseId, sessionId }, session] = await Promise.all([
     params,
     auth(),
@@ -27,14 +31,16 @@ export default async function LearningInterfaceLayout({
       where: { id: courseId, isPublished: true },
       select: {
         title: true,
+        titleVi: true,
         modules: {
           orderBy: { order: "asc" },
           select: {
             id: true,
             title: true,
+            titleVi: true,
             sessions: {
               orderBy: { order: "asc" },
-              select: { id: true, title: true, type: true },
+              select: { id: true, title: true, titleVi: true, type: true },
             },
           },
         },
@@ -60,16 +66,17 @@ export default async function LearningInterfaceLayout({
   const done = new Set(completions.map((item) => item.sessionId));
 
   const curriculum = (
-    <nav aria-label="Course curriculum">
+    <nav aria-label={t("Course curriculum")}>
       <div className="border-b border-learn-border p-4">
         <Link
           href={`/courses/${courseId}`}
           className="learn-action inline-flex items-center gap-2 text-[14px] font-medium text-learn-muted hover:text-learn-accent"
         >
-          <ArrowLeft aria-hidden="true" className="size-4" /> Course overview
+          <ArrowLeft aria-hidden="true" className="size-4" />{" "}
+          {t("Course overview") + " "}
         </Link>
         <h2 className="mt-2 break-words text-[16px] font-semibold leading-snug">
-          {course.title}
+          {localized(language, course.title, course.titleVi)}
         </h2>
       </div>
       <div className="divide-y divide-learn-border">
@@ -81,7 +88,7 @@ export default async function LearningInterfaceLayout({
           >
             <summary className="learn-action flex min-h-11 list-none items-center gap-2 px-4 py-2 text-[14px] font-semibold hover:bg-learn-hover [&::-webkit-details-marker]:hidden">
               <span className="min-w-0 flex-1 break-words">
-                {index + 1}. {module.title}
+                {index + 1}. {localized(language, module.title, module.titleVi)}
               </span>
               <ChevronDown
                 aria-hidden="true"
@@ -105,7 +112,9 @@ export default async function LearningInterfaceLayout({
                         aria-hidden="true"
                         className="mt-0.5 size-4 shrink-0"
                       />
-                      <span className="min-w-0 break-words">{item.title}</span>
+                      <span className="min-w-0 break-words">
+                        {localized(language, item.title, item.titleVi)}
+                      </span>
                     </Link>
                   </li>
                 );
@@ -121,7 +130,7 @@ export default async function LearningInterfaceLayout({
     <div className="mx-auto grid max-w-[78rem] items-start gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
       <details className="group/curriculum rounded-lg border border-learn-border bg-learn-panel lg:hidden">
         <summary className="learn-action flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-4 py-2 text-[14px] font-semibold hover:bg-learn-hover [&::-webkit-details-marker]:hidden">
-          Course curriculum
+          {t("Course curriculum") + " "}
           <ChevronDown
             aria-hidden="true"
             className="size-4 text-learn-muted group-open/curriculum:rotate-180"

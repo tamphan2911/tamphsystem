@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  useLearnLanguage,
+  useLearnTranslator,
+} from "@/sites/learn/components/LearnLanguageToggle";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Clock3, RotateCcw } from "lucide-react";
 import type { AttemptCommand, ExerciseState } from "../lib/attemptStore";
@@ -29,6 +33,7 @@ function QuestionField({
   change: (value: Answer) => void;
   disabled: boolean;
 }) {
+  const t = useLearnTranslator();
   if (question.kind === "MATCHING") {
     const matches =
       value && typeof value === "object" && !Array.isArray(value) ? value : {};
@@ -48,7 +53,7 @@ function QuestionField({
                 change({ ...matches, [index]: event.target.value })
               }
             >
-              <option value="">Select a match</option>
+              <option value="">{t("Select a match")}</option>
               {question.right.map(({ id, text }) => (
                 <option value={id} key={id}>
                   {text}
@@ -98,7 +103,7 @@ function QuestionField({
   }
   return question.kind === "ESSAY" ? (
     <textarea
-      aria-label="Essay answer"
+      aria-label={t("Essay answer")}
       rows={5}
       disabled={disabled}
       maxLength={8000}
@@ -108,7 +113,7 @@ function QuestionField({
     />
   ) : (
     <input
-      aria-label="Short answer"
+      aria-label={t("Short answer")}
       disabled={disabled}
       maxLength={600}
       className="learn-input min-h-11 w-full rounded-lg px-3"
@@ -125,6 +130,8 @@ export function TimedExercise({
   sessionId: string;
   initial: ExerciseState;
 }) {
+  const t = useLearnTranslator();
+  const language = useLearnLanguage();
   const [state, setState] = useState(initial);
   const [answers, setAnswers] = useState<Answers>(
     initial.active?.answers ?? {},
@@ -136,12 +143,12 @@ export function TimedExercise({
   const pending = useRef(new Map<string, Answer>());
   const sending = useRef(false);
   const inFlight = useRef<Promise<void> | null>(null);
-  const [dateTimeFormat] = useState(
-    () =>
-      new Intl.DateTimeFormat(undefined, {
-        dateStyle: "medium",
-        timeStyle: "short",
-      }),
+  const dateTimeFormat = new Intl.DateTimeFormat(
+    language === "vi" ? "vi-VN" : "en",
+    {
+      dateStyle: "medium",
+      timeStyle: "short",
+    },
   );
   const [hydrated, setHydrated] = useState(false);
   useEffect(() => setHydrated(true), []);
@@ -310,16 +317,17 @@ export function TimedExercise({
       <section className="rounded-lg border border-learn-border bg-learn-panel p-4 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="text-[19px] font-semibold">Timed exercise</h2>
+            <h2 className="text-[19px] font-semibold">{t("Timed exercise")}</h2>
             <p className="mt-1 text-[14px] text-learn-muted">
-              {state.questionCount} questions. {formatTime(state.seconds)} time
-              limit. Score {PASS_SCORE}/10 or higher to pass.
+              {language === "vi"
+                ? `${state.questionCount} câu hỏi. Thời gian: ${formatTime(state.seconds)}. Đạt từ ${PASS_SCORE}/10 điểm để qua bài.`
+                : `${state.questionCount} questions. ${formatTime(state.seconds)} time limit. Score ${PASS_SCORE}/10 or higher to pass.`}
             </p>
           </div>
           {state.active ? (
             <div
               className="inline-flex items-center gap-2 rounded-lg border border-learn-border bg-learn-raised px-3 py-2 font-mono tabular-nums"
-              aria-label="Time remaining"
+              aria-label={t("Time remaining")}
             >
               <Clock3 aria-hidden="true" className="size-4 text-learn-accent" />
               {remaining === null ? "--:--" : formatTime(remaining)}
@@ -333,19 +341,20 @@ export function TimedExercise({
             >
               {state.history.length ? (
                 <>
-                  <RotateCcw aria-hidden="true" className="size-4" /> Retake
-                  exercise
+                  <RotateCcw aria-hidden="true" className="size-4" />{" "}
+                  {t("Retake exercise") + " "}
                 </>
               ) : (
-                "Start exercise"
+                t("Start exercise")
               )}
             </button>
           )}
         </div>
         {!state.active && (
           <p className="mt-3 text-[14px] text-learn-muted">
-            The timer starts immediately. You can retake the exercise any time.
-            Every result stays in your history.
+            {t(
+              "The timer starts immediately. You can retake the exercise any time. Every result stays in your history.",
+            ) + " "}
           </p>
         )}
         {error && (
@@ -353,7 +362,7 @@ export function TimedExercise({
             role="alert"
             className="learn-error mt-4 rounded-lg border px-3 py-2 text-[14px]"
           >
-            {error}
+            {t(error)}
           </p>
         )}
       </section>
@@ -368,13 +377,20 @@ export function TimedExercise({
                 className="min-w-0 rounded-lg border border-learn-border bg-learn-panel p-4 text-[15px] sm:p-5"
               >
                 <legend className="px-2 text-[13px] text-learn-muted">
-                  Question {index + 1} · {kindLabels[question.kind]}
+                  {t("Question") + " "}
+                  {index + 1} · {t(kindLabels[question.kind])}
                 </legend>
                 <p className="mb-3 whitespace-pre-wrap break-words font-medium">
-                  {question.prompt}
+                  {language === "vi"
+                    ? (question.vi?.prompt ?? question.prompt)
+                    : question.prompt}
                 </p>
                 <QuestionField
-                  question={question}
+                  question={
+                    language === "vi" && question.vi
+                      ? { ...question, ...question.vi }
+                      : question
+                  }
                   disabled={remaining === 0}
                   value={answers[question.id]}
                   change={(answer) => {
@@ -391,7 +407,7 @@ export function TimedExercise({
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p role="status" className="text-[13px] text-learn-muted">
-              {saveStatus}
+              {t(saveStatus)}
             </p>
             <button
               type="button"
@@ -399,17 +415,17 @@ export function TimedExercise({
               className={primary}
               onClick={() => void submit(state.active!.id, false)}
             >
-              Submit exercise
+              {t("Submit exercise") + " "}
             </button>
           </div>
         </>
       )}
 
       <section className="rounded-lg border border-learn-border bg-learn-panel p-4 sm:p-6">
-        <h2 className="text-[18px] font-semibold">Attempt history</h2>
+        <h2 className="text-[18px] font-semibold">{t("Attempt history")}</h2>
         {!state.history.length ? (
           <p className="mt-2 text-[14px] text-learn-muted">
-            No submitted attempts yet.
+            {t("No submitted attempts yet.") + " "}
           </p>
         ) : (
           <ul className="mt-3 divide-y divide-learn-border">
@@ -427,8 +443,10 @@ export function TimedExercise({
                   {entry.score?.toFixed(2)} / 10
                 </span>
                 <span className="text-learn-muted">
-                  {(entry.score ?? 0) >= PASS_SCORE ? "Passed" : "Retry needed"}
-                  {entry.expired ? " · Time expired" : ""}
+                  {(entry.score ?? 0) >= PASS_SCORE
+                    ? t("Passed")
+                    : t("Retry needed")}
+                  {entry.expired ? t("· Time expired") : ""}
                 </span>
               </li>
             ))}
