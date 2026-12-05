@@ -1,0 +1,6 @@
+id,memo,amount_cents
+TX-0001,Opening deposit,10000
+TX-0002,"Lunch, client",-1750
+TX-0003,Reimbursement,5500
+TX-0004,Subscription,-1200
+TX-0005,Stationery,-2400

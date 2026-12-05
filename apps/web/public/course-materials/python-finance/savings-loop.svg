@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 308" role="img" aria-labelledby="title desc">
+  <title id="title">Trace a savings loop</title>
+  <desc id="desc">Test whether the balance is below 350. If yes, add 70 and one month and return to the test. Otherwise stop.</desc>
+  <rect width="640" height="308" rx="12" fill="#f3eff6"/>
+  <g fill="none" stroke="#5a5064" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M320 73v27m0 0-6-8m6 8 6-8M320 174v28H181v21m0 0-6-8m6 8 6-8M320 202h151v21m0 0-6-8m6 8 6-8M59 253H24V140h162m0 0-8-6m8 6-8 6"/>
+  </g>
+  <g font-family="system-ui, sans-serif" fill="#242030" text-anchor="middle">
+    <rect x="205" y="26" width="230" height="47" rx="8" fill="#fff" stroke="#b2a8bc"/>
+    <text x="320" y="56" font-size="21" font-weight="650">Start at 150</text>
+    <rect x="192" y="105" width="256" height="69" rx="8" fill="#fff" stroke="#b2a8bc"/>
+    <text x="320" y="147" font-size="23" font-weight="650">Balance below 350?</text>
+    <text x="170" y="194" font-size="18" fill="#1d6553">Yes</text>
+    <text x="470" y="194" font-size="18" fill="#8b452f">No</text>
+    <rect x="59" y="228" width="244" height="53" rx="8" fill="#dcefe6" stroke="#7d9e91"/>
+    <text x="181" y="261" font-size="20" font-weight="650">Add 70 and one month</text>
+    <rect x="351" y="228" width="240" height="53" rx="8" fill="#f8e9e1" stroke="#b69685"/>
+    <text x="471" y="261" font-size="20" font-weight="650">Stop: 360 in 3 months</text>
+  </g>
+</svg>

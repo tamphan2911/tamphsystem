@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 286" role="img" aria-labelledby="title desc">
+  <title id="title">Withdrawal approval decision</title>
+  <desc id="desc">If request is at most the available balance, approve and subtract. Otherwise decline and keep the original balance.</desc>
+  <rect width="640" height="286" rx="12" fill="#f3eff6"/>
+  <g fill="none" stroke="#585066" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M320 94v47H168v39m0 0-6-8m6 8 6-8M320 141h152v39m0 0-6-8m6 8 6-8"/>
+  </g>
+  <g font-family="system-ui, sans-serif" fill="#242030" text-anchor="middle">
+    <rect x="148" y="30" width="344" height="64" rx="8" fill="#fff" stroke="#b2a8bc"/>
+    <text x="320" y="70" font-size="22" font-weight="650">Request ≤ available balance?</text>
+    <text x="168" y="127" font-size="20" fill="#1d6553">Yes</text>
+    <text x="472" y="127" font-size="20" fill="#8b452f">No</text>
+    <rect x="34" y="187" width="268" height="69" rx="8" fill="#dcefe6" stroke="#7d9e91"/>
+    <rect x="338" y="187" width="268" height="69" rx="8" fill="#f8e9e1" stroke="#b69685"/>
+    <text x="168" y="217" font-size="22" font-weight="650">Approve</text>
+    <text x="168" y="242" font-size="18">Subtract the request</text>
+    <text x="472" y="217" font-size="22" font-weight="650">Decline</text>
+    <text x="472" y="242" font-size="18">Keep the original balance</text>
+  </g>
+</svg>

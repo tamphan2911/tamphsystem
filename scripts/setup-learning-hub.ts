@@ -16,6 +16,7 @@ import type {
   Definition,
   Rule,
 } from "../apps/web/sites/learn/lib/exerciseRules";
+import { provisionPythonFinanceCurriculum } from "./provision-python-finance-curriculum";
 
 const db = new PrismaClient();
 const adminFingerprint =
@@ -263,6 +264,7 @@ async function main() {
           "Learning Hub admin provisioning is waiting for the verified account.",
         );
 
+      await provisionPythonFinanceCurriculum(tx, blueprint);
       await migrateLegacyExercises(tx);
       const courses = await tx.course.findMany({
         orderBy: { createdAt: "asc" },

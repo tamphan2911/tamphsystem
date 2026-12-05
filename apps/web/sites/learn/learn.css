@@ -135,6 +135,21 @@
 .learn-theme .learn-reading ul { list-style: disc; }
 .learn-theme .learn-reading ol { list-style: decimal; }
 .learn-theme .learn-reading a { color: var(--learn-accent); text-decoration: underline; }
+.learn-theme .learn-reading img {
+  display: block;
+  width: 100%;
+  max-width: 40rem;
+  height: auto;
+  margin-inline: auto;
+  border: 1px solid var(--learn-border);
+  border-radius: 8px;
+}
+.learn-theme .learn-reading :not(pre) > code {
+  border-radius: 4px;
+  background: var(--learn-raised);
+  padding: 0.15em 0.35em;
+  font-size: 0.9em;
+}
 .learn-theme .learn-reading pre {
   overflow: auto;
   border: 1px solid var(--learn-border);
