@@ -1,4 +1,5 @@
 import {
+  ArrowLeftRight,
   Banknote,
   BookOpen,
   Braces,
@@ -23,6 +24,7 @@ import {
 export const courseIcons = {
   "python-finance": LineChart,
   "data-science": Braces,
+  microeconomics: ArrowLeftRight,
   accounting: Calculator,
   banking: Landmark,
   markets: ChartColumn,

@@ -24,6 +24,7 @@ import {
 } from "../apps/web/sites/learn/lib/exerciseRules";
 import { provisionPythonFinanceCurriculum } from "./provision-python-finance-curriculum";
 import { provisionLearningCompletion } from "./provision-learning-completion";
+import { provisionMicroeconomics } from "./provision-microeconomics";
 import {
   provisionAppliedDataScience,
   provisionAppliedFinance,
@@ -524,6 +525,7 @@ async function main() {
       await provisionAppliedFinance(tx, blueprint);
       await provisionFinanceRotationCapacity(tx);
       await provisionAppliedDataScience(tx);
+      await provisionMicroeconomics(tx, author?.id);
       const courses = await tx.course.findMany({
         orderBy: { createdAt: "asc" },
         select: { id: true, title: true, learnIcon: true },
