@@ -5,6 +5,7 @@ import { ArrowRight, CheckCircle2, Download, FileText } from "lucide-react";
 import { prisma } from "@repo/db";
 import { auth } from "../../../../../../../auth";
 import { CodingExercise } from "@/sites/learn/components/CodingExercise";
+import { ReadingCodeBlock } from "@/sites/learn/components/ReadingCodeBlock";
 import { TimedExercise } from "@/sites/learn/components/TimedExercise";
 import { accessExercise } from "@/sites/learn/lib/attemptStore";
 import { sessionTypes } from "@/sites/learn/lib/sessionTypes";
@@ -75,7 +76,9 @@ export default async function SessionPage({ params }: {
 
       {session.content && (
         <div className="learn-reading rounded-lg border border-learn-border bg-learn-panel px-4 py-5 sm:px-6">
-          <Markdown skipHtml>{session.content}</Markdown>
+          <Markdown skipHtml components={{ pre: ({ children }) => <ReadingCodeBlock>{children}</ReadingCodeBlock> }}>
+            {session.content}
+          </Markdown>
         </div>
       )}
       {session.type === "LESSON_VIDEO" && (embed ? (

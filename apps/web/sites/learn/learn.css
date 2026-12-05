@@ -159,6 +159,21 @@
   font-size: 14px;
 }
 
+.learn-theme .learn-code-block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  border: 1px solid var(--learn-border);
+  border-radius: 8px;
+  background: var(--learn-raised);
+}
+
+.learn-theme .learn-code-block pre {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
 .learn-theme .learn-header-nav {
   isolation: isolate;
 }
