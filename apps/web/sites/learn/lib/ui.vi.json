@@ -125,6 +125,8 @@
   "Matches expected output": "Phù hợp với sản lượng dự kiến",
   "Output differs from the expected result": "Đầu ra khác với kết quả mong đợi",
   "Execution error": "Lỗi thực thi",
+  "Copying, cutting, and pasting are disabled in the code editor.": "Không thể sao chép, cắt hoặc dán trong trình soạn thảo mã.",
+  "Dropping text into the code editor is disabled.": "Không thể kéo thả văn bản vào trình soạn thảo mã.",
   "Scroll to top": "Cuộn lên trên cùng",
   "Open profile menu": "Mở menu hồ sơ",
   "My profile": "Hồ sơ của tôi",

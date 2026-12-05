@@ -5,13 +5,27 @@ import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 import Editor from "@monaco-editor/react";
 import { useTheme } from "next-themes";
 import { useRouter } from "next/navigation";
-import { ListChecks, Play, Square } from "lucide-react";
+import {
+  Ban,
+  CircleAlert,
+  CircleCheck,
+  CircleX,
+  ListChecks,
+  Play,
+  Square,
+} from "lucide-react";
 import { maxTestOutput } from "../lib/completionRules";
 import { saveProgress } from "../lib/progressClient";
 
-const blockClipboard = (event: SyntheticEvent) => {
-  event.preventDefault();
-  event.stopPropagation();
+const clipboardNotice =
+  "Copying, cutting, and pasting are disabled in the code editor.";
+const dropNotice = "Dropping text into the code editor is disabled.";
+
+type ConsoleResult = { kind: "passed" | "failed" | "error"; text: string };
+const resultIcons = {
+  passed: CircleCheck,
+  failed: CircleX,
+  error: CircleAlert,
 };
 
 export function CodingExercise({
@@ -31,19 +45,31 @@ export function CodingExercise({
   const [code, setCode] = useState(initialCode);
   const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
-  const [result, setResult] = useState("");
+  const [result, setResult] = useState<ConsoleResult | null>(null);
   const [message, setMessage] = useState("");
   const [running, setRunning] = useState(false);
+  const [editorNotice, setEditorNotice] = useState("");
+  const noticeTimer = useRef<number | undefined>(undefined);
   const worker = useRef<Worker | null>(null);
   const execution = useRef<AbortController | null>(null);
+  const ResultIcon = result && resultIcons[result.kind];
 
   useEffect(
     () => () => {
       worker.current?.terminate();
       execution.current?.abort();
+      window.clearTimeout(noticeTimer.current);
     },
     [],
   );
+
+  function blockClipboard(event: SyntheticEvent, notice = clipboardNotice) {
+    event.preventDefault();
+    event.stopPropagation();
+    setEditorNotice(notice);
+    window.clearTimeout(noticeTimer.current);
+    noticeTimer.current = window.setTimeout(() => setEditorNotice(""), 4500);
+  }
 
   async function run(check: boolean) {
     if (execution.current || !code.trim() || (check && !testInputs.length))
@@ -53,7 +79,7 @@ export function CodingExercise({
     setRunning(true);
     setOutput("");
     setMessage(check ? "Running tests..." : "Running code...");
-    setResult("");
+    setResult(null);
     const timer = window.setTimeout(
       () =>
         controller.abort(
@@ -87,7 +113,7 @@ export function CodingExercise({
         });
         setOutput(text);
         setMessage(text ? "" : "The program completed without output.");
-        if (hasError) setResult("Execution error");
+        if (hasError) setResult({ kind: "error", text: "Execution error" });
         outputs.push(hasError || text.length > maxTestOutput ? null : text);
         if (check && hasError) return;
       }
@@ -99,20 +125,24 @@ export function CodingExercise({
         });
         setResult(
           response.passed
-            ? "All tests passed"
-            : "Some tests did not pass. Check your solution and try again.",
+            ? { kind: "passed", text: "All tests passed" }
+            : {
+                kind: "failed",
+                text: "Some tests did not pass. Check your solution and try again.",
+              },
         );
         if (response.completedNow) router.refresh();
       }
     } catch (error) {
       runnerReset();
-      setMessage(
+      const text =
         typeof error === "string"
           ? error
           : error instanceof Error && error.name !== "AbortError"
             ? error.message
-            : "This browser could not start the code runner.",
-      );
+            : "This browser could not start the code runner.";
+      setMessage(text);
+      if (text !== "Execution stopped.") setResult({ kind: "error", text });
     } finally {
       execution.current = null;
       window.clearTimeout(timer);
@@ -164,10 +194,11 @@ export function CodingExercise({
         )}
       </div>
       <div
+        className="relative isolate"
         onCopyCapture={blockClipboard}
         onCutCapture={blockClipboard}
         onPasteCapture={blockClipboard}
-        onDropCapture={blockClipboard}
+        onDropCapture={(event) => blockClipboard(event, dropNotice)}
         onContextMenuCapture={blockClipboard}
         onKeyDownCapture={(event) => {
           if (
@@ -190,11 +221,22 @@ export function CodingExercise({
             dragAndDrop: false,
             minimap: { enabled: false },
             fontSize: 15,
-            padding: { top: 12 },
+            padding: { top: 12, bottom: 60 },
             scrollBeyondLastLine: false,
             wordWrap: "on",
           }}
         />
+        <div
+          role="status"
+          className="pointer-events-none absolute inset-x-3 bottom-3 z-10 flex justify-center"
+        >
+          {editorNotice && (
+            <p className="learn-warning flex max-w-full items-start gap-2 rounded-md border px-3 py-2 text-[14px] font-medium">
+              <Ban className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              <span className="min-w-0 break-words">{t(editorNotice)}</span>
+            </p>
+          )}
+        </div>
       </div>
       {language === "python" && (
         <details className="border-t border-learn-border px-4 py-3">
@@ -211,15 +253,32 @@ export function CodingExercise({
           />
         </details>
       )}
-      <div className="border-t border-learn-border bg-learn-raised px-4 py-3">
+      <div
+        data-result={result?.kind}
+        className="learn-console border-t border-s-[3px] px-4 py-3"
+      >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-[14px] font-semibold">{t("Console output")}</h3>
-          <span role="status" className="text-[13px] text-learn-muted">
-            {result ? t(result) : ""}
+          <span
+            role="status"
+            className="learn-console-result inline-flex min-w-0 items-start gap-1.5 text-[14px] font-medium"
+          >
+            {ResultIcon && (
+              <ResultIcon
+                className="mt-0.5 size-4 shrink-0"
+                aria-hidden="true"
+              />
+            )}
+            {result && (
+              <span className="min-w-0 break-words">{t(result.text)}</span>
+            )}
           </span>
         </div>
-        <pre className="mt-2 max-h-52 overflow-auto whitespace-pre-wrap break-words text-[14px] leading-6 text-learn-muted">
-          {output || t(message || "Run your code to see its output.")}
+        <pre className="mt-2 max-h-52 overflow-auto whitespace-pre-wrap break-words text-[14px] leading-6 text-learn-text">
+          {output ||
+            (result?.text === message
+              ? null
+              : t(message || "Run your code to see its output."))}
         </pre>
         {!testInputs.length && (
           <p className="mt-2 text-[14px] text-learn-muted">

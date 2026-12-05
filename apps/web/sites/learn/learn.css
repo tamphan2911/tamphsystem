@@ -30,6 +30,8 @@
   --learn-warning-bg: #fff1d7;
   --learn-error: #902841;
   --learn-error-bg: #fce7ed;
+  --learn-success: #176243;
+  --learn-success-bg: #e7f5ed;
   --learn-code-comment: #61556c;
   --learn-code-keyword: #7c2c82;
   --learn-code-value: #884311;
@@ -62,6 +64,8 @@
   --learn-warning-bg: #382a17;
   --learn-error: #ffc4d1;
   --learn-error-bg: #3d202b;
+  --learn-success: #a1e4bd;
+  --learn-success-bg: #183127;
   --learn-code-comment: #aea0b8;
   --learn-code-keyword: #ebade4;
   --learn-code-value: #ffc285;
@@ -184,6 +188,28 @@
   border: 0;
   border-radius: 0;
   background: transparent;
+}
+
+.learn-theme .learn-console {
+  --console-color: var(--learn-muted);
+  border-color: var(--learn-border);
+  background: var(--learn-raised);
+}
+
+.learn-theme .learn-console[data-result="passed"] {
+  --console-color: var(--learn-success);
+  border-inline-start-color: var(--learn-success);
+  background: var(--learn-success-bg);
+}
+
+.learn-theme .learn-console:is([data-result="failed"], [data-result="error"]) {
+  --console-color: var(--learn-error);
+  border-inline-start-color: var(--learn-error);
+  background: var(--learn-error-bg);
+}
+
+.learn-theme .learn-console-result {
+  color: var(--console-color);
 }
 
 .learn-theme .learn-code-block .token.comment {
