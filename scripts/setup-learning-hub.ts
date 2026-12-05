@@ -24,6 +24,11 @@ import {
 } from "../apps/web/sites/learn/lib/exerciseRules";
 import { provisionPythonFinanceCurriculum } from "./provision-python-finance-curriculum";
 import { provisionLearningCompletion } from "./provision-learning-completion";
+import {
+  provisionAppliedDataScience,
+  provisionAppliedFinance,
+  provisionFinanceRotationCapacity,
+} from "./provision-applied-learning";
 
 const db = new PrismaClient();
 const adminFingerprint =
@@ -516,6 +521,9 @@ async function main() {
       await localizeDemoCourse(tx);
       await migrateLegacyExercises(tx);
       await provisionLearningCompletion(tx);
+      await provisionAppliedFinance(tx, blueprint);
+      await provisionFinanceRotationCapacity(tx);
+      await provisionAppliedDataScience(tx);
       const courses = await tx.course.findMany({
         orderBy: { createdAt: "asc" },
         select: { id: true, title: true, learnIcon: true },

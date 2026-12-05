@@ -9,37 +9,49 @@ import { HeroSearchBox } from "@/sites/learn/components/HeroSearchBox";
 import { auth } from "../../../../auth";
 import { prisma } from "@repo/db";
 import { enrollInCourse } from "../actions";
+import type { CourseLevel } from "@repo/db";
+import {
+  courseLevelLabels,
+  courseLevels,
+  isCourseLevel,
+} from "@/sites/learn/lib/courseLevels";
 
 export const dynamic = "force-dynamic";
 
-function catalogHref(view: "all" | "mine", query: string) {
+function catalogHref(view: "all" | "mine", query: string, level?: CourseLevel) {
   const params = new URLSearchParams();
   if (view === "mine") params.set("view", "mine");
   if (query) params.set("q", query);
+  if (level) params.set("level", level);
   return params.size ? `/courses?${params}` : "/courses";
 }
 
 export default async function CoursesListingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; view?: string }>;
+  searchParams: Promise<{ q?: string; view?: string; level?: string }>;
 }) {
   const language = await getLearnLanguage();
   const t = translator(language);
-  const [session, { q, view }] = await Promise.all([auth(), searchParams]);
+  const [session, { q, view, level: requestedLevel }] = await Promise.all([
+    auth(),
+    searchParams,
+  ]);
+  const level = isCourseLevel(requestedLevel) ? requestedLevel : undefined;
   const userId = (session?.user as { id?: string } | undefined)?.id;
   const query = typeof q === "string" ? q.trim() : "";
   const mine = view === "mine";
 
   if (mine && !userId) {
     redirect(
-      `/login?callbackUrl=${encodeURIComponent(catalogHref("mine", query))}`,
+      `/login?callbackUrl=${encodeURIComponent(catalogHref("mine", query, level))}`,
     );
   }
 
   const courses = await prisma.course.findMany({
     where: {
       isPublished: true,
+      level,
       ...(mine ? { enrollments: { some: { userId } } } : {}),
       ...(query
         ? {
@@ -66,6 +78,7 @@ export default async function CoursesListingPage({
       description: true,
       descriptionVi: true,
       learnIcon: true,
+      level: true,
       modules: { select: { _count: { select: { sessions: true } } } },
       enrollments: userId
         ? { where: { userId }, select: { progressPercentage: true } }
@@ -93,16 +106,33 @@ export default async function CoursesListingPage({
           )}
         </div>
         <HeroSearchBox
-          key={`${view ?? "all"}:${query}`}
+          key={`${view ?? "all"}:${query}:${level ?? ""}`}
           query={query}
           view={mine ? "mine" : undefined}
+          level={level}
           compact
         />
       </header>
 
       <div className="flex flex-wrap items-center justify-between gap-3 py-5">
+        <nav
+          aria-label={t("Course level")}
+          className="flex flex-wrap gap-1 rounded-lg border border-learn-border bg-learn-raised p-1"
+        >
+          {[undefined, ...courseLevels].map((item) => (
+            <Link
+              key={item ?? "all"}
+              href={catalogHref(mine ? "mine" : "all", query, item)}
+              aria-current={level === item ? "page" : undefined}
+              className={`learn-action rounded-md px-3 py-1.5 text-[13px] ${level === item ? "bg-learn-panel font-semibold text-learn-text" : "text-learn-muted hover:text-learn-accent"}`}
+            >
+              {t(item ? courseLevelLabels[item] : "All levels")}
+            </Link>
+          ))}
+        </nav>
         <p className="text-[13px] text-learn-muted">
-          {courses.length} {courses.length === 1 ? "course" : "courses"}
+          {courses.length}{" "}
+          {t(language === "vi" || courses.length === 1 ? "course" : "courses")}
         </p>
         {userId && (
           <nav
@@ -114,7 +144,7 @@ export default async function CoursesListingPage({
               return (
                 <Link
                   key={item}
-                  href={catalogHref(item, query)}
+                  href={catalogHref(item, query, level)}
                   aria-current={active ? "page" : undefined}
                   className={`learn-action rounded-md px-3 py-1.5 text-[13px] ${active ? "bg-learn-panel font-semibold text-learn-text" : "text-learn-muted hover:text-learn-accent"}`}
                 >
@@ -162,15 +192,18 @@ export default async function CoursesListingPage({
                     </Link>
                   </h2>
                   <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[13px] text-learn-muted">
+                    <span className="font-medium text-learn-accent">
+                      {t(courseLevelLabels[course.level])}
+                    </span>
                     <span className="inline-flex items-center gap-1.5">
                       <Layers aria-hidden="true" className="size-3.5" />
                       {course.modules.length}{" "}
-                      {course.modules.length === 1 ? "module" : "modules"}
+                      {t(course.modules.length === 1 ? "module" : "modules")}
                     </span>
                     <span className="inline-flex items-center gap-1.5">
                       <BookOpen aria-hidden="true" className="size-3.5" />
                       {totalSessions}{" "}
-                      {totalSessions === 1 ? "session" : "sessions"}
+                      {t(totalSessions === 1 ? "session" : "sessions")}
                     </span>
                   </div>
                 </div>

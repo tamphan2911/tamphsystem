@@ -18,6 +18,9 @@ export const kindLabels: Record<LearnQuestionKind, string> = {
   MATCHING: "Matching",
 };
 export const PASS_SCORE = 7;
+export const QUESTION_ROTATION = 10;
+export const BANK_NOT_READY =
+  "The test bank needs more questions for ten non-repeating attempts.";
 
 export type Rule = {
   kind: LearnQuestionKind;
@@ -111,6 +114,42 @@ export function attachVietnamese(
 export type Answer = string | string[] | Record<string, string>;
 export type Answers = Record<string, Answer>;
 
+type QuestionSlot = Pick<Rule, "kind" | "difficulty">;
+export const slotKey = ({ kind, difficulty }: QuestionSlot) =>
+  `${kind}:${difficulty}`;
+
+export function slotCounts<T extends QuestionSlot>(
+  rows: readonly T[],
+  count: (row: T) => number,
+) {
+  const slots: Record<string, number> = {};
+  for (const row of rows) {
+    const key = slotKey(row);
+    slots[key] = (slots[key] ?? 0) + count(row);
+  }
+  return slots;
+}
+
+export function hasRotationCapacity(rules: Rule[], pool: QuestionSlot[]) {
+  const counts = slotCounts(pool, () => 1);
+  return Object.entries(
+    slotCounts(rules, (row) => row.count * QUESTION_ROTATION),
+  ).every(([key, required]) => (counts[key] ?? 0) >= required);
+}
+
+export function isProgressive(rules: Rule[]) {
+  return (
+    rules[0]?.difficulty === "EASY" &&
+    rules.at(-1)?.difficulty === "HARD" &&
+    rules.every(
+      (rule, index) =>
+        index === 0 ||
+        difficulties.indexOf(rules[index - 1]!.difficulty) <=
+          difficulties.indexOf(rule.difficulty),
+    )
+  );
+}
+
 export function validRules(value: unknown): value is Rule[] {
   return (
     Array.isArray(value) &&
@@ -151,7 +190,7 @@ export function publicQuestions(questions: FrozenQuestion[]): PublicQuestion[] {
 export function drawQuestions(
   rules: Rule[],
   pool: BankQuestion[],
-  previous: Set<string>,
+  recent: Set<string>,
   shuffle: <T>(values: T[]) => T[],
 ): FrozenQuestion[] {
   const unused = new Set(pool.map(({ id }) => id));
@@ -160,17 +199,13 @@ export function drawQuestions(
       pool.filter(
         (question) =>
           unused.has(question.id) &&
+          !recent.has(question.id) &&
           question.kind === rule.kind &&
           question.difficulty === rule.difficulty,
       ),
     );
-    poolForRule.sort(
-      (a, b) => Number(previous.has(a.id)) - Number(previous.has(b.id)),
-    );
     if (poolForRule.length < rule.count) {
-      throw new Error(
-        `Not enough ${rule.difficulty.toLowerCase()} ${kindLabels[rule.kind].toLowerCase()} questions in the test bank.`,
-      );
+      throw new Error(BANK_NOT_READY);
     }
     return poolForRule
       .slice(0, rule.count)

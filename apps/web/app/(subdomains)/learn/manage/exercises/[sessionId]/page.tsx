@@ -6,6 +6,7 @@ import { prisma } from "@repo/db";
 import { requireLearnAdmin } from "@/sites/learn/lib/adminAccess";
 import {
   kindLabels,
+  slotCounts,
   validRules,
   type BankQuestion,
 } from "@/sites/learn/lib/exerciseRules";
@@ -61,11 +62,7 @@ export default async function ManageExercisePage({
       (!filters.kind || question.kind === filters.kind) &&
       (!filters.difficulty || question.difficulty === filters.difficulty),
   );
-  const options: Record<string, number> = {};
-  for (const question of questions) {
-    const key = `${question.kind}:${question.difficulty}`;
-    options[key] = (options[key] ?? 0) + 1;
-  }
+  const options = slotCounts(questions, () => 1);
   const rules = validRules(exercise?.blueprint) ? exercise.blueprint : [];
   return (
     <>

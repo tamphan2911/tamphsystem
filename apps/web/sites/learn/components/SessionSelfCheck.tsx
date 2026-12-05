@@ -56,7 +56,9 @@ export function SessionSelfCheck({
       <h2 className="text-[16px] font-semibold">{t("Quick self-check")}</h2>
       {check ? (
         <fieldset className="space-y-2" disabled={pending}>
-          <legend className="mb-2 text-[15px]">{check.prompt}</legend>
+          <legend className="mb-2 whitespace-pre-wrap break-words text-[15px]">
+            {check.prompt}
+          </legend>
           {check.options.map((option, index) => (
             <label
               key={index}

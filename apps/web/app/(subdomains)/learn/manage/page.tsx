@@ -7,6 +7,10 @@ import { courseIcons } from "@/sites/learn/lib/courseIcons";
 import { requireLearnAdmin } from "@/sites/learn/lib/adminAccess";
 import { AdminField, ManageForm } from "@/sites/learn/components/ManageForm";
 import { adminInput } from "@/sites/learn/lib/adminStyles";
+import {
+  courseLevelLabels,
+  courseLevels,
+} from "@/sites/learn/lib/courseLevels";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +24,7 @@ export default async function ManageCoursesPage() {
       title: true,
       isPublished: true,
       learnIcon: true,
+      level: true,
       _count: { select: { modules: true, enrollments: true } },
     },
   });
@@ -60,6 +65,20 @@ export default async function ManageCoursesPage() {
                 className={adminInput}
                 lang="vi"
               />
+            </AdminField>
+            <AdminField label={t("Course level")}>
+              <select
+                name="level"
+                className={adminInput}
+                defaultValue="BASIC"
+                required
+              >
+                {courseLevels.map((level) => (
+                  <option key={level} value={level}>
+                    {t(courseLevelLabels[level])}
+                  </option>
+                ))}
+              </select>
             </AdminField>
             <AdminField label={t("Course icon")}>
               <select
@@ -102,7 +121,8 @@ export default async function ManageCoursesPage() {
                 </span>
                 <span className="text-[13px] text-learn-muted">
                   {course.isPublished ? t("Published") : t("Draft")} ·{" "}
-                  {course._count.modules} {t("sections ·") + " "}
+                  {t(courseLevelLabels[course.level])} · {course._count.modules}{" "}
+                  {t("sections ·") + " "}
                   {course._count.enrollments} enrollments
                 </span>
               </span>

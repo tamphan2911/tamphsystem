@@ -162,6 +162,12 @@ model User {
 // 2. Learning Management System (LMS)
 // ---------------------------------------------
 
+enum CourseLevel {
+  BASIC
+  INTERMEDIATE
+  ADVANCED
+}
+
 model Course {
   id          String   @id @default(uuid())
   title       String
@@ -170,6 +176,7 @@ model Course {
   descriptionVi String?
   thumbnail   String?
   learnIcon   String?  @unique
+  level       CourseLevel @default(BASIC)
   isPublished Boolean  @default(false)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt

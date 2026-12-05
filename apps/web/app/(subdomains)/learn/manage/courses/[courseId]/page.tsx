@@ -6,6 +6,10 @@ import { prisma, type Session } from "@repo/db";
 import { AdminField, ManageForm } from "@/sites/learn/components/ManageForm";
 import { adminInput } from "@/sites/learn/lib/adminStyles";
 import { courseIcons } from "@/sites/learn/lib/courseIcons";
+import {
+  courseLevelLabels,
+  courseLevels,
+} from "@/sites/learn/lib/courseLevels";
 import { sessionTypes } from "@/sites/learn/lib/sessionTypes";
 import { requireLearnAdmin } from "@/sites/learn/lib/adminAccess";
 import { maxEstimatedMinutes } from "@/sites/learn/lib/sessionDuration";
@@ -304,6 +308,20 @@ export default async function ManageCoursePage({
                 defaultValue={course.descriptionVi ?? ""}
                 lang="vi"
               />
+            </AdminField>
+            <AdminField label={t("Course level")}>
+              <select
+                name="level"
+                className={adminInput}
+                defaultValue={course.level}
+                required
+              >
+                {courseLevels.map((level) => (
+                  <option key={level} value={level}>
+                    {t(courseLevelLabels[level])}
+                  </option>
+                ))}
+              </select>
             </AdminField>
             <AdminField label={t("Course icon")}>
               <select

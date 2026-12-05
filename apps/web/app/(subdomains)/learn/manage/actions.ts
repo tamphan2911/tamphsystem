@@ -9,9 +9,15 @@ import {
 } from "@repo/db";
 import { requireLearnAdmin } from "@/sites/learn/lib/adminAccess";
 import { courseIcons } from "@/sites/learn/lib/courseIcons";
+import { isCourseLevel } from "@/sites/learn/lib/courseLevels";
 import {
+  BANK_NOT_READY,
   difficulties,
+  hasRotationCapacity,
+  isProgressive,
+  QUESTION_ROTATION,
   questionKinds,
+  slotKey,
   validRules,
   type Definition,
 } from "@/sites/learn/lib/exerciseRules";
@@ -65,6 +71,57 @@ async function timedSession(id: string) {
   if (session?.type !== "EXERCISE_QUIZ" && session?.type !== "EXERCISE_ESSAY") {
     throw new Error("Choose a timed exercise or essay session.");
   }
+}
+
+async function lockBank(tx: Prisma.TransactionClient, sessionId: string) {
+  const key = `learn-bank:${sessionId}`;
+  await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${key}))`;
+}
+
+async function protectBankSlot(
+  tx: Prisma.TransactionClient,
+  bankId: string,
+  id: string,
+  replacement?: { kind: LearnQuestionKind; difficulty: LearnDifficulty },
+) {
+  const { sessionId } = await tx.learnTestBank.findUniqueOrThrow({
+    where: { id: bankId },
+    select: { sessionId: true },
+  });
+  await lockBank(tx, sessionId);
+  const current = await tx.learnBankQuestion.findUniqueOrThrow({
+    where: { id, bankId },
+    select: { kind: true, difficulty: true },
+  });
+  if (replacement && slotKey(current) === slotKey(replacement)) return;
+  const exercise = await tx.learnExercise.findUnique({
+    where: { sessionId },
+    select: {
+      blueprint: true,
+      session: {
+        select: {
+          module: { select: { course: { select: { isPublished: true } } } },
+        },
+      },
+    },
+  });
+  if (
+    !exercise?.session.module.course.isPublished ||
+    !validRules(exercise.blueprint)
+  )
+    return;
+  const required =
+    QUESTION_ROTATION *
+    exercise.blueprint
+      .filter((rule) => slotKey(rule) === slotKey(current))
+      .reduce((total, rule) => total + rule.count, 0);
+  if (
+    required &&
+    (await tx.learnBankQuestion.count({
+      where: { id: { not: id }, bankId, ...current },
+    })) < required
+  )
+    throw new Error(BANK_NOT_READY);
 }
 
 function questionDefinition(
@@ -150,12 +207,15 @@ export async function manageLearn(
         const learnIcon = required(form, "icon");
         if (!Object.hasOwn(courseIcons, learnIcon))
           throw new Error("Select an available course icon.");
+        const level = string(form, "level");
+        if (!isCourseLevel(level)) throw new Error("Select a course level.");
         const data = {
           title,
           titleVi: optional(form, "titleVi"),
           description: optional(form, "description"),
           descriptionVi: optional(form, "descriptionVi"),
           learnIcon,
+          level,
           isPublished: form.has("published"),
         };
         if (id) await prisma.course.update({ where: { id }, data });
@@ -307,7 +367,24 @@ export async function manageLearn(
         break;
       }
       case "bank-delete":
-        await prisma.learnTestBank.delete({ where: { id } });
+        await prisma.$transaction(async (tx) => {
+          const { sessionId } = await tx.learnTestBank.findUniqueOrThrow({
+            where: { id },
+            select: { sessionId: true },
+          });
+          await lockBank(tx, sessionId);
+          const inUse = await tx.learnExercise.count({
+            where: {
+              sessionId,
+              session: { module: { course: { isPublished: true } } },
+            },
+          });
+          if (inUse)
+            throw new Error(
+              "Unpublish the course before deleting a configured test bank.",
+            );
+          await tx.learnTestBank.delete({ where: { id } });
+        });
         break;
       case "question": {
         const kind = string(form, "kind") as LearnQuestionKind;
@@ -376,9 +453,12 @@ export async function manageLearn(
           definitionVi: promptVi ? json(definitionVi) : Prisma.DbNull,
         };
         if (id)
-          await prisma.learnBankQuestion.update({
-            where: { id, bankId: parent },
-            data,
+          await prisma.$transaction(async (tx) => {
+            await protectBankSlot(tx, parent, id, data);
+            await tx.learnBankQuestion.update({
+              where: { id, bankId: parent },
+              data,
+            });
           });
         else
           await prisma.learnBankQuestion.create({
@@ -387,8 +467,9 @@ export async function manageLearn(
         break;
       }
       case "question-delete":
-        await prisma.learnBankQuestion.delete({
-          where: { id, bankId: parent },
+        await prisma.$transaction(async (tx) => {
+          await protectBankSlot(tx, parent, id);
+          await tx.learnBankQuestion.delete({ where: { id, bankId: parent } });
         });
         break;
       case "blueprint": {
@@ -399,30 +480,23 @@ export async function manageLearn(
           throw new Error(
             "Provide ordered question rules with a maximum of 40 total questions.",
           );
-        const bank = await prisma.learnTestBank.findUnique({
-          where: { sessionId: parent },
-          select: { questions: { select: { kind: true, difficulty: true } } },
-        });
-        const counts = new Map<string, number>();
-        for (const rule of rules) {
-          const key = `${rule.kind}:${rule.difficulty}`;
-          const demand = (counts.get(key) ?? 0) + rule.count;
-          const supply =
-            bank?.questions.filter(
-              (question) =>
-                question.kind === rule.kind &&
-                question.difficulty === rule.difficulty,
-            ).length ?? 0;
-          if (demand > supply)
-            throw new Error(
-              `Add more ${rule.difficulty.toLowerCase()} ${rule.kind.replaceAll("_", " ").toLowerCase()} questions first.`,
-            );
-          counts.set(key, demand);
-        }
-        await prisma.learnExercise.upsert({
-          where: { sessionId: parent },
-          update: { seconds, blueprint: json(rules) },
-          create: { sessionId: parent, seconds, blueprint: json(rules) },
+        if (!isProgressive(rules))
+          throw new Error(
+            "Start with easy questions, then increase difficulty and end with hard questions.",
+          );
+        await prisma.$transaction(async (tx) => {
+          await lockBank(tx, parent);
+          const bank = await tx.learnTestBank.findUnique({
+            where: { sessionId: parent },
+            select: { questions: { select: { kind: true, difficulty: true } } },
+          });
+          if (!hasRotationCapacity(rules, bank?.questions ?? []))
+            throw new Error(BANK_NOT_READY);
+          await tx.learnExercise.upsert({
+            where: { sessionId: parent },
+            update: { seconds, blueprint: json(rules) },
+            create: { sessionId: parent, seconds, blueprint: json(rules) },
+          });
         });
         break;
       }

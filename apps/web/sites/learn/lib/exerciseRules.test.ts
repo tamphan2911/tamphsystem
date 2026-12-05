@@ -57,6 +57,9 @@ test("Vietnamese options keep the same answer IDs, and bilingual grading keeps r
 });
 import {
   drawQuestions,
+  hasRotationCapacity,
+  isProgressive,
+  QUESTION_ROTATION,
   publicQuestions,
   scoreAttempt,
   validAnswer,
@@ -127,10 +130,37 @@ test("draws ordered, weighted slots and prefers fresh questions on retakes", () 
         new Set(),
         unchanged,
       ),
-    /Not enough/,
+    /ten non-repeating/,
   );
   assert.equal(validRules(rules), true);
   assert.equal(validRules([{ ...rules[0], points: 0 }]), false);
+});
+
+test("keeps an entire rolling ten-attempt window unique even with shared slots", () => {
+  const starter = { ...rules[0]! };
+  const challenge = { ...rules.at(-1)! };
+  const ordered = [starter, starter, challenge];
+  const questions = Array.from(
+    { length: QUESTION_ROTATION * 3 },
+    (_, i): BankQuestion => ({
+      ...(i < QUESTION_ROTATION * 2 ? starter : challenge),
+      id: String(i),
+      prompt: String(i),
+      definition: {},
+    }),
+  );
+  assert.equal(isProgressive(ordered), true);
+  assert.equal(isProgressive([challenge, starter]), false);
+  assert.equal(hasRotationCapacity(ordered, questions), true);
+  assert.equal(hasRotationCapacity(ordered, questions.slice(1)), false);
+  const attempts: string[][] = [];
+  for (let i = 0; i < 24; i++) {
+    const recent = new Set(attempts.slice(-(QUESTION_ROTATION - 1)).flat());
+    const draw = drawQuestions(ordered, questions, recent, unchanged);
+    assert(draw.every(({ id }) => !recent.has(id)));
+    assert.equal(new Set(draw.map(({ id }) => id)).size, ordered.length);
+    attempts.push(draw.map(({ id }) => id));
+  }
 });
 
 test("grades all six types and validates exactly the rendered choice indexes", () => {

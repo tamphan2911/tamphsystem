@@ -1,0 +1,437 @@
+import {
+  QUESTION_ROTATION,
+  slotCounts,
+  slotKey,
+  type BankQuestion,
+  type Rule,
+} from "../../../../apps/web/sites/learn/lib/exerciseRules";
+import { py, output, type Lesson } from "./python-finance-lessons/shared";
+
+export type Bilingual = readonly [en: string, vi: string];
+export type Inputs = readonly [number, number, number];
+export type Stage = {
+  code: string;
+  solve: (...input: Inputs) => number;
+  explain: Bilingual;
+};
+export type PracticeUnit = {
+  key: string;
+  title: Bilingual;
+  context: Bilingual;
+  stages: readonly [Stage, Stage, Stage];
+  vars: readonly [string, string, string];
+  cases: (index: number) => Inputs;
+  boundary: Inputs;
+  labGoal: Bilingual;
+  review: Bilingual;
+  extra?: Bilingual;
+};
+
+export const focusedBlueprint: Rule[] = [
+  { kind: "SINGLE_CHOICE", difficulty: "EASY", count: 1, points: 1 },
+  { kind: "MULTIPLE_CHOICE", difficulty: "MEDIUM", count: 1, points: 2 },
+  { kind: "SHORT_ANSWER", difficulty: "HARD", count: 1, points: 3 },
+  { kind: "MATCHING", difficulty: "HARD", count: 1, points: 4 },
+];
+
+export const moduleBlueprint: Rule[] = [
+  focusedBlueprint[0]!,
+  { kind: "SINGLE_CHOICE", difficulty: "MEDIUM", count: 1, points: 1 },
+  focusedBlueprint[1]!,
+  { ...focusedBlueprint[2]!, points: 3 },
+  { ...focusedBlueprint[3]!, points: 3 },
+];
+
+export function example(unit: PracticeUnit, step: 0 | 1 | 2, input: Inputs) {
+  const stage = unit.stages[step];
+  return {
+    code:
+      unit.vars.map((name, index) => `${name} = ${input[index]}`).join("\n") +
+      "\n" +
+      stage.code,
+    answer: String(stage.solve(...input)),
+  };
+}
+
+export function practiceLessons(unit: PracticeUnit): Lesson[] {
+  const make = (
+    key: string,
+    title: Bilingual,
+    content: Bilingual,
+    estimatedMinutes: number,
+  ): Lesson => ({
+    key,
+    title: title[0],
+    titleVi: title[1],
+    content: content[0],
+    contentVi: content[1],
+    type: "LESSON_TEXT",
+    estimatedMinutes,
+  });
+  const combined = (render: (lang: 0 | 1) => string): Bilingual => [
+    render(0),
+    render(1),
+  ];
+  const walkthrough = (step: 0 | 1 | 2, row: Inputs, lang: 0 | 1) => {
+    const solved = example(unit, step, row);
+    return `${unit.stages[step].explain[lang]}\n${py(solved.code)}\n${lang ? "Kết quả:" : "Output:"}\n${output(solved.answer)}`;
+  };
+  const regular = unit.cases(1);
+  const boundary = unit.boundary;
+  const goal = unit.labGoal;
+  const checked = example(unit, 1, unit.cases(2));
+  const expected = Number(checked.answer);
+  const first = make(
+    "guided-trace",
+    [
+      `Worked examples: ${unit.title[0]}`,
+      `Ví dụ có lời giải: ${unit.title[1]}`,
+    ],
+    combined((lang) =>
+      [
+        unit.context[lang],
+        lang ? "## Bước 1: Một phép tính" : "## Step 1: One calculation",
+        walkthrough(0, regular, lang),
+        lang ? "## Bước 2: Thêm một điều kiện" : "## Step 2: Add one more rule",
+        walkthrough(1, regular, lang),
+        lang ? "## Tự làm trước khi xem kết quả" : "## Try it before checking",
+        lang
+          ? `Giữ nguyên đoạn mã ở bước 2, đặt lần lượt ${unit.vars.join(", ")} thành ${boundary.join(", ")}. Dự đoán kết quả rồi chạy mã để so sánh. Kết quả kiểm tra: ${example(unit, 1, boundary).answer}.`
+          : `Keep the step 2 program and set ${unit.vars.join(", ")} to ${boundary.join(", ")}. Predict the result, then run it to compare. Check value: ${example(unit, 1, boundary).answer}.`,
+      ].join("\n\n"),
+    ),
+    9,
+  );
+  const second = make(
+    "boundary-review",
+    [`Boundary cases: ${unit.title[0]}`, `Trường hợp biên: ${unit.title[1]}`],
+    combined((lang) =>
+      [
+        goal[lang],
+        lang ? "## Ví dụ tổng hợp" : "## Putting the rules together",
+        walkthrough(2, unit.cases(3), lang),
+        lang ? "## Thử trường hợp biên" : "## Test the boundary",
+        walkthrough(2, boundary, lang),
+        lang ? "## Kiểm tra lỗi thường gặp" : "## Check a common mistake",
+        unit.review[lang],
+        unit.extra?.[lang] ?? "",
+      ]
+        .filter(Boolean)
+        .join("\n\n"),
+    ),
+    10,
+  );
+  const samples = [regular, boundary, unit.cases(9)];
+  const coding = {
+    ...make(
+      "applied-lab",
+      [
+        `Coding practice: ${unit.title[0]}`,
+        `Thực hành lập trình: ${unit.title[1]}`,
+      ],
+      combined((lang) =>
+        [
+          goal[lang],
+          lang
+            ? `Dòng đầu vào có ba số nguyên, theo thứ tự ${unit.vars.join(", ")}. Chỉ in kết quả dưới dạng một số nguyên, không kèm nhãn. Phần đọc đầu vào đã có sẵn.`
+            : `Read three integers on one line in this order: ${unit.vars.join(", ")}. Print just the result as an integer, with no label. The starter code reads the three values for you.`,
+          lang ? "## Ví dụ kiểm thử" : "## Sample cases",
+          samples
+            .slice(0, 2)
+            .map(
+              (row) =>
+                `- \`${row.join(" ")}\` → \`${example(unit, 2, row).answer}\``,
+            )
+            .join("\n"),
+          lang
+            ? "Chạy thử với trường hợp thường và trường hợp biên. Sau đó chọn **Kiểm thử bài làm** để chạy cả ba ca kiểm thử."
+            : "Run your own check with the regular and boundary inputs. Then use **Check solution**, which runs three cases.",
+        ].join("\n\n"),
+      ),
+      15,
+    ),
+    type: "EXERCISE_CODING" as const,
+    codingLanguage: "python",
+    initialCode: `${unit.vars.join(", ")} = map(int, input().split())\n\n# Compute and print the result.\n`,
+    completionTests: samples.map((row) => ({
+      input: row.join(" "),
+      expectedOutput: example(unit, 2, row).answer,
+    })),
+  };
+  first.completionCheck = {
+    prompt: `What does this variation print?\n\n${checked.code}`,
+    promptVi: `Biến thể sau in giá trị nào?\n\n${checked.code}`,
+    options: [String(expected - 1), checked.answer, String(expected + 1)],
+    optionsVi: [String(expected - 1), checked.answer, String(expected + 1)],
+    correct: 1,
+  };
+  const edge = example(unit, 2, unit.cases(4));
+  second.completionCheck = {
+    prompt: `Trace the combined rules. What does this program print?\n\n${edge.code}`,
+    promptVi: `Theo dõi các quy tắc kết hợp. Chương trình sau in gì?\n\n${edge.code}`,
+    options: [
+      String(Number(edge.answer) + 1),
+      String(Number(edge.answer) - 2),
+      edge.answer,
+    ],
+    optionsVi: [
+      String(Number(edge.answer) + 1),
+      String(Number(edge.answer) - 2),
+      edge.answer,
+    ],
+    correct: 2,
+  };
+  return [first, second, coding];
+}
+
+function rotate<T>(values: T[], offset: number) {
+  const index = offset % values.length;
+  return values.slice(index).concat(values.slice(0, index));
+}
+
+export type PracticeQuestion = Omit<BankQuestion, "id"> & { key: string };
+
+export function practiceBank(
+  unit: PracticeUnit,
+  scope: "focus" | "review",
+): PracticeQuestion[] {
+  const offset = scope === "focus" ? 20 : 120;
+  return Array.from({ length: 12 }, (_, variant) => {
+    const i = offset + variant;
+    const a = example(unit, 0, unit.cases(i));
+    const b = example(unit, 1, unit.cases(i + 15));
+    const c = example(unit, 1, unit.cases(i + 30));
+    const d = example(unit, 2, unit.cases(i + 45));
+    const choice = (
+      key: string,
+      difficulty: "EASY" | "MEDIUM",
+      solved: typeof a,
+    ): PracticeQuestion => {
+      const expected = Number(solved.answer);
+      const options = rotate(
+        [
+          expected,
+          expected + 1,
+          expected - 1,
+          expected + (1 + Math.abs(expected % 7)) * 10,
+        ].map(String),
+        i,
+      );
+      const definition = { options, correct: [options.indexOf(solved.answer)] };
+      return {
+        key: `${key}-${variant}`,
+        kind: "SINGLE_CHOICE",
+        difficulty,
+        prompt: `What does this program print?\n\n${solved.code}`,
+        promptVi: `Chương trình sau in giá trị nào?\n\n${solved.code}`,
+        definition,
+        definitionVi: definition,
+      };
+    };
+    const options = rotate(
+      [
+        `A: ${b.answer}`,
+        `B: ${c.answer}`,
+        `A: ${Number(b.answer) + 1}`,
+        `B: ${Number(c.answer) - 1}`,
+      ],
+      i + 1,
+    );
+    const predictions = {
+      options,
+      correct: [
+        options.indexOf(`A: ${b.answer}`),
+        options.indexOf(`B: ${c.answer}`),
+      ],
+    };
+    const pairs: { left: string; right: string }[] = [];
+    const used = new Set<string>();
+    for (let j = 0; j < 70 && pairs.length < 3; j++) {
+      const row = unit.cases(i + 65 + j * 7);
+      const { answer } = example(unit, 2, row);
+      if (used.has(answer)) continue;
+      used.add(answer);
+      pairs.push({ left: row.join(", "), right: answer });
+    }
+    if (pairs.length !== 3)
+      throw new Error(`Not enough distinct outputs for ${unit.key} matching.`);
+    const finalCode = unit.stages[2].code;
+    return [
+      choice("warmup", "EASY", a),
+      ...(scope === "review"
+        ? [choice("trace", "MEDIUM", example(unit, 1, unit.cases(i + 110)))]
+        : []),
+      {
+        key: `compare-${variant}`,
+        kind: "MULTIPLE_CHOICE",
+        difficulty: "MEDIUM",
+        prompt: `Trace both programs. Select the correct result for A and for B.\n\nA:\n${b.code}\n\nB:\n${c.code}`,
+        promptVi: `Theo dõi cả hai chương trình. Chọn kết quả đúng cho A và cho B.\n\nA:\n${b.code}\n\nB:\n${c.code}`,
+        definition: predictions,
+        definitionVi: predictions,
+      },
+      {
+        key: `apply-${variant}`,
+        kind: "SHORT_ANSWER",
+        difficulty: "HARD",
+        prompt: `${unit.labGoal[0]}\n\nTrace the complete calculation. Enter only the printed integer.\n\n${d.code}`,
+        promptVi: `${unit.labGoal[1]}\n\nTheo dõi toàn bộ phép tính. Chỉ nhập số nguyên được in ra.\n\n${d.code}`,
+        definition: { accepted: [d.answer] },
+        definitionVi: { accepted: [d.answer] },
+      },
+      {
+        key: `boundary-${variant}`,
+        kind: "MATCHING",
+        difficulty: "HARD",
+        prompt: `Match each input tuple (${unit.vars.join(", ")}) with its output. Reset the variables for each case.\n\n${finalCode}`,
+        promptVi: `Ghép mỗi bộ đầu vào (${unit.vars.join(", ")}) với kết quả. Đặt lại các biến ở mỗi trường hợp.\n\n${finalCode}`,
+        definition: { pairs },
+        definitionVi: { pairs },
+      },
+    ] satisfies PracticeQuestion[];
+  }).flat();
+}
+
+// Keep instructor-authored blueprints. Extend only their underfilled type/difficulty pools.
+export function supplementalQuestions(
+  unit: PracticeUnit,
+  rules: Rule[],
+  bank: readonly Pick<BankQuestion, "kind" | "difficulty">[],
+): PracticeQuestion[] {
+  const existing = slotCounts(bank, () => 1);
+  const result: PracticeQuestion[] = [];
+  for (const [key, total] of Object.entries(
+    slotCounts(rules, (rule) => rule.count * QUESTION_ROTATION),
+  )) {
+    const rule = rules.find((rule) => slotKey(rule) === key)!;
+    const { kind, difficulty } = rule;
+    const stage = difficulty === "EASY" ? 0 : difficulty === "MEDIUM" ? 1 : 2;
+    const needed = total - (existing[key] ?? 0);
+    for (let i = 0; i < needed; i++) {
+      const index = 250 + i * 3;
+      const { code, answer } = example(unit, stage, unit.cases(index));
+      const wrong = String(Number(answer) + 1);
+      const make = (
+        prompt: string,
+        promptVi: string,
+        definition: BankQuestion["definition"],
+        definitionVi = definition,
+      ) => ({
+        key: `supplement-${kind}-${difficulty}-${i}`,
+        kind,
+        difficulty,
+        prompt,
+        promptVi,
+        definition,
+        definitionVi,
+      });
+      const note = `\n\n${code}`;
+      switch (kind) {
+        case "SINGLE_CHOICE": {
+          const options = rotate(
+            [answer, wrong, String(Number(answer) - 1)],
+            i,
+          );
+          result.push(
+            make(
+              `What does the program print?${note}`,
+              `Chương trình in gì?${note}`,
+              { options, correct: [options.indexOf(answer)] },
+            ),
+          );
+          break;
+        }
+        case "TRUE_FALSE": {
+          const value = i % 2 === 0 ? answer : wrong;
+          result.push(
+            make(
+              `True or false: the program prints ${value}.${note}`,
+              `Đúng hay sai: chương trình in ${value}.${note}`,
+              { options: ["True", "False"], correct: [i % 2] },
+              { options: ["Đúng", "Sai"], correct: [i % 2] },
+            ),
+          );
+          break;
+        }
+        case "SHORT_ANSWER":
+          result.push(
+            make(
+              `Trace this program and enter the printed integer.${note}`,
+              `Theo dõi chương trình và nhập số nguyên được in.${note}`,
+              { accepted: [answer] },
+            ),
+          );
+          break;
+        case "MULTIPLE_CHOICE": {
+          const other = example(unit, stage, unit.cases(index + 1));
+          const options = rotate(
+            [
+              `A: ${answer}`,
+              `B: ${other.answer}`,
+              `A: ${wrong}`,
+              `B: ${Number(other.answer) - 1}`,
+            ],
+            i,
+          );
+          const programs = `\n\nA:${note}\n\nB:\n${other.code}`;
+          result.push(
+            make(
+              `Select the correct output for each program.${programs}`,
+              `Chọn kết quả đúng cho từng chương trình.${programs}`,
+              {
+                options,
+                correct: [
+                  options.indexOf(`A: ${answer}`),
+                  options.indexOf(`B: ${other.answer}`),
+                ],
+              },
+            ),
+          );
+          break;
+        }
+        case "MATCHING": {
+          const seen = new Set<string>();
+          const pairs = [];
+          for (let j = 0; j < 120 && pairs.length < 3; j++) {
+            const input = unit.cases(index + j);
+            const actual = example(unit, stage, input).answer;
+            if (!seen.has(actual)) {
+              seen.add(actual);
+              pairs.push({ left: input.join(", "), right: actual });
+            }
+          }
+          if (pairs.length < 2)
+            throw new Error(
+              `Cannot write a matching exercise for ${unit.key} ${difficulty}.`,
+            );
+          const program = `(${unit.vars.join(", ")})\n\n${unit.stages[stage].code}`;
+          result.push(
+            make(
+              `Match input tuples to outputs: ${program}`,
+              `Ghép bộ đầu vào với kết quả: ${program}`,
+              { pairs },
+            ),
+          );
+          break;
+        }
+        case "ESSAY": {
+          const variable = unit.vars[i % unit.vars.length]!;
+          const value = unit.cases(index)[i % unit.vars.length]!;
+          const altered: Inputs = unit.cases(index + 17);
+          const again = example(unit, stage, altered);
+          const compare = `\n\nA:${note}\n\nB:\n${again.code}`;
+          const rubric = [[variable], [answer], [again.answer]];
+          result.push(
+            make(
+              `Explain how ${variable} is used in the calculation. Case A sets it to ${value}. Trace both cases, label the two outputs, and explain why the results change or stay constant.${compare}`,
+              `Giải thích vai trò của ${variable} trong phép tính. Trường hợp A đặt biến này thành ${value}. Theo dõi cả hai, ghi rõ hai kết quả và giải thích vì sao chúng thay đổi hay giữ nguyên.${compare}`,
+              { rubric },
+            ),
+          );
+          break;
+        }
+      }
+    }
+  }
+  return result;
+}

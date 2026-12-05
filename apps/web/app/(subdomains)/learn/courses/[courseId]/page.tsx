@@ -19,6 +19,7 @@ import { auth } from "../../../../../auth";
 import { prisma } from "@repo/db";
 import { sessionTypes } from "@/sites/learn/lib/sessionTypes";
 import { SessionStatus } from "@/sites/learn/components/SessionStatus";
+import { courseLevelLabels } from "@/sites/learn/lib/courseLevels";
 import { enrollInCourse } from "../../actions";
 
 export const dynamic = "force-dynamic";
@@ -46,6 +47,7 @@ export default async function CourseDetailPage({
         description: true,
         descriptionVi: true,
         learnIcon: true,
+        level: true,
         author: { select: { name: true } },
         enrollments: userId
           ? { where: { userId }, select: { progressPercentage: true } }
@@ -129,6 +131,9 @@ export default async function CourseDetailPage({
             </p>
           )}
           <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[14px] text-learn-muted">
+            <span className="font-semibold text-learn-accent">
+              {t(courseLevelLabels[course.level])}
+            </span>
             {course.author.name && (
               <span className="inline-flex items-center gap-2">
                 <UserRound
@@ -141,14 +146,15 @@ export default async function CourseDetailPage({
             <span className="inline-flex items-center gap-2">
               <Layers aria-hidden="true" className="size-4 text-learn-accent" />
               {course.modules.length}{" "}
-              {course.modules.length === 1 ? "module" : "modules"}
+              {t(course.modules.length === 1 ? "module" : "modules")}
             </span>
             <span className="inline-flex items-center gap-2">
               <BookOpen
                 aria-hidden="true"
                 className="size-4 text-learn-accent"
               />
-              {sessions.length} {sessions.length === 1 ? "session" : "sessions"}
+              {sessions.length}{" "}
+              {t(sessions.length === 1 ? "session" : "sessions")}
             </span>
           </div>
         </header>
@@ -242,7 +248,7 @@ export default async function CourseDetailPage({
                   </span>
                   <span className="mt-0.5 block text-[12px] text-learn-muted">
                     {module.sessions.length}{" "}
-                    {module.sessions.length === 1 ? "session" : "sessions"}
+                    {t(module.sessions.length === 1 ? "session" : "sessions")}
                   </span>
                 </span>
                 <ChevronDown

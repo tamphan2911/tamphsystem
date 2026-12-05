@@ -9,6 +9,9 @@ import {
   difficulties,
   kindLabels,
   questionKinds,
+  QUESTION_ROTATION,
+  slotCounts,
+  slotKey,
   type BankQuestion,
   type Rule,
 } from "../lib/exerciseRules";
@@ -306,6 +309,7 @@ export function BlueprintFields({
 }) {
   const t = useLearnTranslator();
   const [rules, setRules] = useState(initial);
+  const needed = slotCounts(rules, (rule) => rule.count * QUESTION_ROTATION);
   const update = (index: number, rule: Partial<Rule>) =>
     setRules((items) =>
       items.map((item, offset) =>
@@ -338,7 +342,7 @@ export function BlueprintFields({
             >
               {questionKinds.map((kind) => (
                 <option value={kind} key={kind}>
-                  {kindLabels[kind]}
+                  {t(kindLabels[kind])}
                 </option>
               ))}
             </select>
@@ -355,7 +359,13 @@ export function BlueprintFields({
             >
               {difficulties.map((difficulty) => (
                 <option key={difficulty} value={difficulty}>
-                  {difficulty.toLowerCase()}
+                  {t(
+                    difficulty === "EASY"
+                      ? "Easy"
+                      : difficulty === "MEDIUM"
+                        ? "Medium"
+                        : "Hard",
+                  )}
                 </option>
               ))}
             </select>
@@ -420,8 +430,8 @@ export function BlueprintFields({
             </button>
           </div>
           <p className="text-[13px] text-learn-muted sm:col-span-full">
-            {options[`${rule.kind}:${rule.difficulty}`] ?? 0}{" "}
-            {t("matching questions in bank") + " "}
+            {options[slotKey(rule)] ?? 0} / {needed[slotKey(rule)] ?? 0}{" "}
+            {t("questions for ten non-repeating attempts")}
           </p>
         </div>
       ))}

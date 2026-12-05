@@ -3,7 +3,10 @@ import { prisma, type Prisma, type LearnExerciseAttempt } from "@repo/db";
 import { recordSessionCompletion, recordSessionStarted } from "./progress";
 import {
   drawQuestions,
+  BANK_NOT_READY,
+  hasRotationCapacity,
   PASS_SCORE,
+  QUESTION_ROTATION,
   publicQuestions,
   scoreAttempt,
   validAnswer,
@@ -136,10 +139,13 @@ export async function accessExercise(
           "The exercise test bank is not ready yet.",
           409,
         );
-      const previous = await tx.learnExerciseAttempt.findFirst({
+      if (!hasRotationCapacity(exercise.blueprint, bank.questions))
+        throw new AttemptProblem(BANK_NOT_READY, 409);
+      const recent = await tx.learnExerciseAttempt.findMany({
         where: scope,
-        orderBy: { startedAt: "desc" },
+        orderBy: [{ startedAt: "desc" }, { id: "desc" }],
         select: { questions: true },
+        take: QUESTION_ROTATION - 1,
       });
       let questions: FrozenQuestion[];
       try {
@@ -147,8 +153,8 @@ export async function accessExercise(
           exercise.blueprint,
           bank.questions as unknown as BankQuestion[],
           new Set(
-            ((previous?.questions as FrozenQuestion[] | undefined) ?? []).map(
-              ({ id }) => id,
+            recent.flatMap(({ questions }) =>
+              (questions as FrozenQuestion[]).map(({ id }) => id),
             ),
           ),
           shuffle,

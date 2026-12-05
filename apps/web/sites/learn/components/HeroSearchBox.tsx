@@ -1,20 +1,24 @@
 import { translator } from "@/sites/learn/lib/language";
 import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 import { Search } from "lucide-react";
+import type { CourseLevel } from "@repo/db";
 
 export async function HeroSearchBox({
   query,
   compact = false,
   view,
+  level,
 }: {
   query?: string;
   compact?: boolean;
   view?: "mine";
+  level?: CourseLevel;
 }) {
   const t = translator(await getLearnLanguage());
   return (
     <form action="/courses" role="search" className="relative w-full">
       {view && <input type="hidden" name="view" value={view} />}
+      {level && <input type="hidden" name="level" value={level} />}
       <input
         name="q"
         type="search"
