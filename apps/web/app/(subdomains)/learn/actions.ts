@@ -4,69 +4,45 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { auth } from "../../../auth";
 import { prisma } from "@repo/db";
+import {
+  invalidCode,
+  redeemEnrollmentCode,
+} from "@/sites/learn/lib/enrollmentCodes";
 
-function safeRedirectPath(
-  value: FormDataEntryValue | null | undefined,
-  fallback = "/",
-) {
-  if (
-    typeof value !== "string" ||
-    !value.startsWith("/") ||
-    value.startsWith("//")
-  ) {
-    return fallback;
-  }
-
-  return value;
-}
-
-async function requireUserId(callbackUrl?: string) {
+async function requireUserId(callbackUrl: string) {
   const session = await auth();
   const userId = (session?.user as { id?: string } | undefined)?.id;
 
   if (!userId) {
-    redirect(`/login?callbackUrl=${encodeURIComponent(callbackUrl ?? "/")}`);
+    redirect(`/login?callbackUrl=${encodeURIComponent(callbackUrl)}`);
   }
 
   return userId;
 }
 
-export async function enrollInCourse(courseId: string, formData?: FormData) {
+export async function enrollInCourse(
+  courseId: string,
+  _previous: { error?: string },
+  formData: FormData,
+): Promise<{ error?: string }> {
   const userId = await requireUserId(
-    safeRedirectPath(formData?.get("callbackUrl"), `/courses/${courseId}`),
+    `/courses/${encodeURIComponent(courseId)}`,
   );
 
-  const published = await prisma.course.findFirst({
-    where: { id: courseId, isPublished: true },
-    select: { id: true },
-  });
-  if (!published) throw new Error("Course is not available.");
+  try {
+    await prisma.$transaction((tx) =>
+      redeemEnrollmentCode(tx, userId, courseId, formData.get("code")),
+    );
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      [invalidCode, "Course is not available."].includes(error.message)
+    )
+      return { error: error.message };
+    return { error: "Enrollment could not be completed. Try again." };
+  }
 
-  await prisma.user.updateMany({
-    where: {
-      id: userId,
-      NOT: { activeSites: { has: "learn" } },
-    },
-    data: {
-      activeSites: { push: "learn" },
-    },
-  });
-
-  await prisma.enrollment.upsert({
-    where: {
-      userId_courseId: {
-        userId,
-        courseId,
-      },
-    },
-    update: {},
-    create: {
-      userId,
-      courseId,
-    },
-  });
-
-  revalidatePath("/");
-  revalidatePath("/courses");
-  revalidatePath(`/courses/${courseId}`);
+  revalidatePath("/learn/courses");
+  revalidatePath(`/learn/courses/${courseId}`);
+  return {};
 }

@@ -8,7 +8,6 @@ import { CourseProgress } from "@/sites/learn/components/CourseProgress";
 import { HeroSearchBox } from "@/sites/learn/components/HeroSearchBox";
 import { auth } from "../../../../auth";
 import { prisma } from "@repo/db";
-import { enrollInCourse } from "../actions";
 import type { CourseLevel } from "@repo/db";
 import {
   courseLevelLabels,
@@ -225,16 +224,6 @@ export default async function CoursesListingPage({
                     {enrollment ? t("Continue") : t("View course")}{" "}
                     <ArrowRight aria-hidden="true" className="size-4" />
                   </Link>
-                  {!enrollment && userId && (
-                    <form action={enrollInCourse.bind(null, course.id)}>
-                      <button
-                        type="submit"
-                        className="learn-action min-h-9 rounded-lg border border-learn-border px-3 text-[14px] font-medium hover:bg-learn-hover"
-                      >
-                        {t("Enroll") + " "}
-                      </button>
-                    </form>
-                  )}
                 </div>
               </div>
             </article>

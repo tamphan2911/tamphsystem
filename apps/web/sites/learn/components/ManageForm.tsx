@@ -95,7 +95,15 @@ export function AdminField({
   );
 }
 
-export function QuestionFields({ question }: { question?: BankQuestion }) {
+type PoolOption = { key: string; title: string };
+
+export function QuestionFields({
+  question,
+  pools = [],
+}: {
+  question?: BankQuestion;
+  pools?: PoolOption[];
+}) {
   const t = useLearnTranslator();
   const [kind, setKind] = useState<BankQuestion["kind"]>(
     question?.kind ?? "SINGLE_CHOICE",
@@ -104,6 +112,22 @@ export function QuestionFields({ question }: { question?: BankQuestion }) {
   const vi = question?.definitionVi;
   return (
     <>
+      {!!pools.length && (
+        <AdminField label={t("Section question pool")}>
+          <select
+            name="poolKey"
+            className={adminInput}
+            defaultValue={question?.poolKey ?? ""}
+          >
+            <option value="">{t("General pool")}</option>
+            {pools.map((pool) => (
+              <option key={pool.key} value={pool.key}>
+                {pool.title}
+              </option>
+            ))}
+          </select>
+        </AdminField>
+      )}
       <AdminField label={t("Question")}>
         <textarea
           name="prompt"
@@ -303,9 +327,13 @@ export function QuestionFields({ question }: { question?: BankQuestion }) {
 export function BlueprintFields({
   initial,
   options,
+  pools = [],
+  locked = false,
 }: {
   initial: Rule[];
   options: Record<string, number>;
+  pools?: PoolOption[];
+  locked?: boolean;
 }) {
   const t = useLearnTranslator();
   const [rules, setRules] = useState(initial);
@@ -325,13 +353,33 @@ export function BlueprintFields({
     setRules(updated);
   };
   return (
-    <div className="space-y-2">
+    <fieldset className="space-y-2" disabled={locked}>
       <input type="hidden" name="blueprint" value={JSON.stringify(rules)} />
       {rules.map((rule, index) => (
         <div
           key={index}
           className="grid items-end gap-2 rounded-lg border border-learn-border p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_4rem_4rem_auto]"
         >
+          {!!pools.length && (
+            <div className="sm:col-span-full">
+              <AdminField label={t("Section question pool")}>
+                <select
+                  className={adminInput}
+                  value={rule.poolKey ?? ""}
+                  onChange={(event) =>
+                    update(index, { poolKey: event.target.value || undefined })
+                  }
+                >
+                  <option value="">{t("General pool")}</option>
+                  {pools.map((pool) => (
+                    <option key={pool.key} value={pool.key}>
+                      {pool.title}
+                    </option>
+                  ))}
+                </select>
+              </AdminField>
+            </div>
+          )}
           <AdminField label={`Rule ${index + 1} type`}>
             <select
               className={adminInput}
@@ -447,6 +495,6 @@ export function BlueprintFields({
       >
         <Plus aria-hidden="true" className="size-4" /> {t("Add rule") + " "}
       </button>
-    </div>
+    </fieldset>
   );
 }

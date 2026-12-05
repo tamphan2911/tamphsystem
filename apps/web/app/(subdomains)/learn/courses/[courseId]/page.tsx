@@ -18,9 +18,10 @@ import { CourseProgress } from "@/sites/learn/components/CourseProgress";
 import { auth } from "../../../../../auth";
 import { prisma } from "@repo/db";
 import { sessionTypes } from "@/sites/learn/lib/sessionTypes";
+import { assessmentLabels } from "@/sites/learn/lib/assessmentStructure";
 import { SessionStatus } from "@/sites/learn/components/SessionStatus";
 import { courseLevelLabels } from "@/sites/learn/lib/courseLevels";
-import { enrollInCourse } from "../../actions";
+import { EnrollmentCodeForm } from "@/sites/learn/components/EnrollmentCodeForm";
 
 export const dynamic = "force-dynamic";
 
@@ -65,6 +66,7 @@ export default async function CourseDetailPage({
                 title: true,
                 titleVi: true,
                 type: true,
+                assessmentKind: true,
                 year: true,
                 content: true,
                 estimatedMinutes: true,
@@ -188,11 +190,10 @@ export default async function CourseDetailPage({
                 )}
               </>
             ) : userId ? (
-              <form action={enrollInCourse.bind(null, course.id)}>
-                <button type="submit" className={enrollButtonClass}>
-                  {t("Enroll in course") + " "}
-                </button>
-              </form>
+              <EnrollmentCodeForm
+                courseId={course.id}
+                buttonClass={enrollButtonClass}
+              />
             ) : (
               <>
                 <Link
@@ -259,7 +260,11 @@ export default async function CourseDetailPage({
               {module.sessions.length ? (
                 <ul className="divide-y divide-learn-border border-t border-learn-border">
                   {module.sessions.map((item) => {
-                    const { label, icon: Icon } = sessionTypes[item.type];
+                    const { label: typeLabel, icon: Icon } =
+                      sessionTypes[item.type];
+                    const label = item.assessmentKind
+                      ? assessmentLabels[item.assessmentKind]
+                      : typeLabel;
                     const duration = sessionDuration(item, language);
                     const isComplete = completed.has(item.id);
                     const content = (

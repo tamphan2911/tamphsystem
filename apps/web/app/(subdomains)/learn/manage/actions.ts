@@ -10,6 +10,13 @@ import {
 import { requireLearnAdmin } from "@/sites/learn/lib/adminAccess";
 import { courseIcons } from "@/sites/learn/lib/courseIcons";
 import { isCourseLevel } from "@/sites/learn/lib/courseLevels";
+import { createEnrollmentCode } from "@/sites/learn/lib/enrollmentCodes";
+import {
+  courseAssessmentMessage,
+  prepareAssessmentSessions,
+  validateCourseAssessments,
+} from "@/sites/learn/lib/assessmentStructure";
+import { isDeepStrictEqual } from "node:util";
 import {
   BANK_NOT_READY,
   difficulties,
@@ -18,6 +25,7 @@ import {
   QUESTION_ROTATION,
   questionKinds,
   slotKey,
+  validPoolKey,
   validRules,
   type Definition,
 } from "@/sites/learn/lib/exerciseRules";
@@ -82,7 +90,11 @@ async function protectBankSlot(
   tx: Prisma.TransactionClient,
   bankId: string,
   id: string,
-  replacement?: { kind: LearnQuestionKind; difficulty: LearnDifficulty },
+  replacement?: {
+    kind: LearnQuestionKind;
+    difficulty: LearnDifficulty;
+    poolKey: string | null;
+  },
 ) {
   const { sessionId } = await tx.learnTestBank.findUniqueOrThrow({
     where: { id: bankId },
@@ -91,7 +103,7 @@ async function protectBankSlot(
   await lockBank(tx, sessionId);
   const current = await tx.learnBankQuestion.findUniqueOrThrow({
     where: { id, bankId },
-    select: { kind: true, difficulty: true },
+    select: { kind: true, difficulty: true, poolKey: true },
   });
   if (replacement && slotKey(current) === slotKey(replacement)) return;
   const exercise = await tx.learnExercise.findUnique({
@@ -218,11 +230,34 @@ export async function manageLearn(
           level,
           isPublished: form.has("published"),
         };
-        if (id) await prisma.course.update({ where: { id }, data });
-        else
-          await prisma.course.create({ data: { ...data, authorId: adminId } });
+        if (id) {
+          await prisma.$transaction(async (tx) => {
+            if (data.isPublished) await validateCourseAssessments(tx, id);
+            await tx.course.update({ where: { id }, data });
+          });
+        } else {
+          if (data.isPublished) throw new Error(courseAssessmentMessage);
+          await prisma.course.create({
+            data: {
+              ...data,
+              authorId: adminId,
+              enrollmentCodes: {
+                create: {
+                  code: createEnrollmentCode(),
+                  label: "Default enrollment code",
+                },
+              },
+            },
+          });
+        }
         break;
       }
+      case "prepare-assessments":
+        await prisma.$transaction(
+          (tx) => prepareAssessmentSessions(tx, parent),
+          { timeout: 15000 },
+        );
+        break;
       case "course-delete":
         await prisma.$transaction(async (tx) => {
           if (await tx.enrollment.count({ where: { courseId: id } }))
@@ -232,24 +267,93 @@ export async function manageLearn(
           await tx.course.delete({ where: { id } });
         });
         break;
+      case "enrollment-code": {
+        const expiry = optional(form, "expiresOn");
+        let expiresAt: Date | null = null;
+        if (expiry) {
+          const day = new Date(`${expiry}T00:00:00Z`);
+          if (
+            !/^\d{4}-\d\d-\d\d$/.test(expiry) ||
+            !Number.isFinite(day.getTime()) ||
+            day.toISOString().slice(0, 10) !== expiry
+          )
+            throw new Error("Choose a valid expiration date.");
+          expiresAt = new Date(`${expiry}T23:59:59.999+07:00`);
+          if (expiresAt <= new Date())
+            throw new Error("Choose a future expiration date.");
+        }
+        await prisma.learnEnrollmentCode.create({
+          data: {
+            courseId: parent,
+            code: createEnrollmentCode(),
+            label: required(form, "label", 80),
+            expiresAt,
+            maxUses: optional(form, "maxUses")
+              ? integer(form, "maxUses", 100000)
+              : null,
+          },
+        });
+        break;
+      }
+      case "revoke-enrollment-code":
+        await prisma.learnEnrollmentCode.updateMany({
+          where: { id, courseId: parent, revokedAt: null },
+          data: { revokedAt: new Date() },
+        });
+        break;
       case "section": {
         const data = {
           title: required(form, "title"),
           titleVi: optional(form, "titleVi"),
           order: integer(form, "order", 999),
         };
-        if (id) await prisma.module.update({ where: { id }, data });
-        else
+        if (id) {
+          await prisma.$transaction(async (tx) => {
+            const previous = await tx.module.findUniqueOrThrow({
+              where: { id },
+              select: {
+                order: true,
+                course: { select: { id: true, isPublished: true } },
+              },
+            });
+            await tx.module.update({ where: { id }, data });
+            if (previous.course.isPublished && previous.order !== data.order)
+              await validateCourseAssessments(tx, previous.course.id);
+          });
+        } else {
+          if (
+            await prisma.course.count({
+              where: { id: parent, isPublished: true },
+            })
+          )
+            throw new Error(
+              "Unpublish the course before adding a section so its assessment can be prepared.",
+            );
           await prisma.module.create({ data: { ...data, courseId: parent } });
+        }
         break;
       }
       case "section-delete":
+        if (
+          await prisma.module.count({
+            where: { id, course: { isPublished: true } },
+          })
+        )
+          throw new Error("Unpublish the course before removing a section.");
         await prisma.module.delete({ where: { id } });
         break;
       case "session": {
         const type = string(form, "type") as SessionType;
         if (!Object.values(SessionType).includes(type))
           throw new Error("Select a session type.");
+        const existing = id
+          ? await prisma.session.findUnique({
+              where: { id },
+              select: { assessmentKind: true, type: true, order: true },
+            })
+          : null;
+        if (existing?.assessmentKind && type !== existing.type)
+          throw new Error("Course assessments must remain timed exercises.");
         const coding = type === "EXERCISE_CODING";
         const codingLanguage =
           string(form, "codingLanguage") === "r" ? "r" : "python";
@@ -308,7 +412,9 @@ export async function manageLearn(
         const data = {
           title: required(form, "title"),
           titleVi: optional(form, "titleVi"),
-          order: integer(form, "order", 999),
+          order: existing?.assessmentKind
+            ? existing.order
+            : integer(form, "order", 999),
           type,
           content: optional(form, "content"),
           contentVi: optional(form, "contentVi"),
@@ -331,8 +437,8 @@ export async function manageLearn(
             ? resource(form, "transcriptUrlVi")
             : null,
         };
-        if (id) {
-          await prisma.$transaction(async (tx) => {
+        await prisma.$transaction(async (tx) => {
+          if (id) {
             if (type !== "EXERCISE_ESSAY" && type !== "EXERCISE_QUIZ") {
               if (
                 await tx.learnExerciseAttempt.count({
@@ -346,14 +452,57 @@ export async function manageLearn(
               await tx.learnExercise.deleteMany({ where: { sessionId: id } });
               await tx.learnTestBank.deleteMany({ where: { sessionId: id } });
             }
-            await tx.session.update({ where: { id }, data });
-          });
-        } else
-          await prisma.session.create({ data: { ...data, moduleId: parent } });
+          }
+          const select = {
+            module: {
+              select: { course: { select: { id: true, isPublished: true } } },
+            },
+          } as const;
+          const {
+            module: { course },
+          } = id
+            ? await tx.session.update({ where: { id }, data, select })
+            : await tx.session.create({
+                data: { ...data, moduleId: parent },
+                select,
+              });
+          if (
+            course.isPublished &&
+            (!existing ||
+              existing.order !== data.order ||
+              existing.type !== type)
+          )
+            await validateCourseAssessments(tx, course.id);
+        });
         break;
       }
       case "session-delete":
-        await prisma.session.delete({ where: { id } });
+        await prisma.$transaction(async (tx) => {
+          const session = await tx.session.findUniqueOrThrow({
+            where: { id },
+            select: {
+              assessmentKind: true,
+              module: {
+                select: { course: { select: { id: true, isPublished: true } } },
+              },
+              learnExercise: {
+                select: { _count: { select: { attempts: true } } },
+              },
+            },
+          });
+          const { course } = session.module;
+          if (session.assessmentKind && course.isPublished)
+            throw new Error(
+              "Unpublish the course before removing a required assessment.",
+            );
+          if (session.assessmentKind && session.learnExercise?._count.attempts)
+            throw new Error(
+              "Keep the exercise session type to preserve student attempts.",
+            );
+          await tx.session.delete({ where: { id } });
+          if (course.isPublished)
+            await validateCourseAssessments(tx, course.id);
+        });
         break;
       case "bank": {
         await timedSession(parent);
@@ -391,6 +540,24 @@ export async function manageLearn(
         const difficulty = string(form, "difficulty") as LearnDifficulty;
         if (!questionKinds.includes(kind) || !difficulties.includes(difficulty))
           throw new Error("Select a question type and difficulty.");
+        const poolKey = optional(form, "poolKey");
+        if (poolKey) {
+          const bank = await prisma.learnTestBank.findUniqueOrThrow({
+            where: { id: parent },
+            select: {
+              session: { select: { module: { select: { courseId: true } } } },
+            },
+          });
+          if (
+            !validPoolKey(poolKey) ||
+            !(await prisma.module.count({
+              where: { id: poolKey, courseId: bank.session.module.courseId },
+            }))
+          )
+            throw new Error(
+              "Choose a section from this course for the question pool.",
+            );
+        }
         const definition = questionDefinition(form, kind);
         const promptVi = optional(form, "promptVi");
         const localizedOptions = lines(form, "optionsVi");
@@ -447,6 +614,7 @@ export async function manageLearn(
         const data = {
           kind,
           difficulty,
+          poolKey,
           prompt: required(form, "prompt", 8000),
           promptVi,
           definition: json(definition),
@@ -488,15 +656,53 @@ export async function manageLearn(
           await lockBank(tx, parent);
           const bank = await tx.learnTestBank.findUnique({
             where: { sessionId: parent },
-            select: { questions: { select: { kind: true, difficulty: true } } },
+            select: {
+              questions: {
+                select: { kind: true, difficulty: true, poolKey: true },
+              },
+            },
           });
           if (!hasRotationCapacity(rules, bank?.questions ?? []))
             throw new Error(BANK_NOT_READY);
-          await tx.learnExercise.upsert({
+          const existing = await tx.learnExercise.findUnique({
+            where: { sessionId: parent },
+            select: {
+              seconds: true,
+              blueprint: true,
+              _count: { select: { attempts: true } },
+              session: { select: { assessmentKind: true } },
+            },
+          });
+          if (existing?.session.assessmentKind && existing._count.attempts) {
+            if (
+              seconds !== existing.seconds ||
+              !isDeepStrictEqual(rules, existing.blueprint)
+            )
+              throw new Error(
+                "The assessment structure and timer are locked after the first attempt.",
+              );
+            return;
+          }
+          const saved = await tx.learnExercise.upsert({
             where: { sessionId: parent },
             update: { seconds, blueprint: json(rules) },
             create: { sessionId: parent, seconds, blueprint: json(rules) },
+            select: {
+              session: {
+                select: {
+                  assessmentKind: true,
+                  module: {
+                    select: {
+                      course: { select: { id: true, isPublished: true } },
+                    },
+                  },
+                },
+              },
+            },
           });
+          const { course } = saved.session.module;
+          if (saved.session.assessmentKind && course.isPublished)
+            await validateCourseAssessments(tx, course.id);
         });
         break;
       }

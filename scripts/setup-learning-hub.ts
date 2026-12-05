@@ -26,6 +26,10 @@ import { provisionPythonFinanceCurriculum } from "./provision-python-finance-cur
 import { provisionLearningCompletion } from "./provision-learning-completion";
 import { provisionMicroeconomics } from "./provision-microeconomics";
 import {
+  provisionCourseAssessments,
+  provisionCourseEnrollmentCodes,
+} from "./provision-course-assessments";
+import {
   provisionAppliedDataScience,
   provisionAppliedFinance,
   provisionFinanceRotationCapacity,
@@ -526,6 +530,8 @@ async function main() {
       await provisionFinanceRotationCapacity(tx);
       await provisionAppliedDataScience(tx);
       await provisionMicroeconomics(tx, author?.id);
+      await provisionCourseEnrollmentCodes(tx);
+      await provisionCourseAssessments(tx);
       const courses = await tx.course.findMany({
         orderBy: { createdAt: "asc" },
         select: { id: true, title: true, learnIcon: true },

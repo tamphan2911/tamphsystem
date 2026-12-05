@@ -88,6 +88,10 @@ export async function accessExercise(
   command: AttemptCommand,
 ) {
   return prisma.$transaction(async (tx) => {
+    if (command.action === "start") {
+      const key = `learn-bank:${sessionId}`;
+      await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock_shared(hashtext(${key}))`;
+    }
     const exercise = await tx.learnExercise.findUnique({
       where: { sessionId },
       include: {

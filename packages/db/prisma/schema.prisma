@@ -187,6 +187,22 @@ model Course {
   modules     Module[]
   enrollments Enrollment[]
   completions SessionCompletion[]
+  enrollmentCodes LearnEnrollmentCode[]
+}
+
+model LearnEnrollmentCode {
+  id         String    @id @default(uuid())
+  courseId   String
+  course     Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  code       String    @unique
+  label      String
+  createdAt  DateTime  @default(now())
+  expiresAt  DateTime?
+  revokedAt  DateTime?
+  maxUses    Int?
+  usedCount  Int       @default(0)
+
+  @@index([courseId, createdAt])
 }
 
 model Module {
@@ -211,11 +227,18 @@ enum SessionType {
   EXERCISE_CODING
 }
 
+enum LearnAssessmentKind {
+  SECTION_REVIEW
+  MIDTERM
+  FINAL
+}
+
 model Session {
   id       String      @id @default(uuid())
   title    String
   titleVi  String?
   type     SessionType
+  assessmentKind LearnAssessmentKind?
   order    Int // Defines sequence within the module
   year     Int?
   moduleId String
@@ -272,6 +295,7 @@ model LearnBankQuestion {
   bank       LearnTestBank @relation(fields: [bankId], references: [id], onDelete: Cascade)
   kind       LearnQuestionKind
   difficulty LearnDifficulty
+  poolKey    String?
   prompt     String
   promptVi   String?
   definition Json

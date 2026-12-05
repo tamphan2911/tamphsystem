@@ -27,6 +27,7 @@ export type Rule = {
   difficulty: LearnDifficulty;
   count: number;
   points: number;
+  poolKey?: string | null;
 };
 export type Definition = {
   options?: string[];
@@ -39,6 +40,7 @@ export type BankQuestion = {
   id: string;
   kind: LearnQuestionKind;
   difficulty: LearnDifficulty;
+  poolKey?: string | null;
   prompt: string;
   definition: Definition;
   promptVi?: string | null;
@@ -114,9 +116,11 @@ export function attachVietnamese(
 export type Answer = string | string[] | Record<string, string>;
 export type Answers = Record<string, Answer>;
 
-type QuestionSlot = Pick<Rule, "kind" | "difficulty">;
-export const slotKey = ({ kind, difficulty }: QuestionSlot) =>
-  `${kind}:${difficulty}`;
+type QuestionSlot = Pick<Rule, "kind" | "difficulty" | "poolKey">;
+export const validPoolKey = (value: unknown): value is string =>
+  typeof value === "string" && /^[a-zA-Z0-9_-]{1,100}$/.test(value);
+export const slotKey = ({ kind, difficulty, poolKey }: QuestionSlot) =>
+  poolKey ? `${kind}:${difficulty}:${poolKey}` : `${kind}:${difficulty}`;
 
 export function slotCounts<T extends QuestionSlot>(
   rows: readonly T[],
@@ -154,12 +158,13 @@ export function validRules(value: unknown): value is Rule[] {
   return (
     Array.isArray(value) &&
     value.length > 0 &&
-    value.length <= 20 &&
+    value.length <= 40 &&
     value.every(
       (row) =>
         row &&
         questionKinds.includes(row.kind) &&
         difficulties.includes(row.difficulty) &&
+        (row.poolKey == null || validPoolKey(row.poolKey)) &&
         Number.isInteger(row.count) &&
         row.count >= 1 &&
         row.count <= 20 &&
@@ -200,8 +205,7 @@ export function drawQuestions(
         (question) =>
           unused.has(question.id) &&
           !recent.has(question.id) &&
-          question.kind === rule.kind &&
-          question.difficulty === rule.difficulty,
+          slotKey(question) === slotKey(rule),
       ),
     );
     if (poolForRule.length < rule.count) {

@@ -194,8 +194,9 @@ export type PracticeQuestion = Omit<BankQuestion, "id"> & { key: string };
 export function practiceBank(
   unit: PracticeUnit,
   scope: "focus" | "review",
+  extraOffset = 0,
 ): PracticeQuestion[] {
-  const offset = scope === "focus" ? 20 : 120;
+  const offset = (scope === "focus" ? 20 : 120) + extraOffset;
   return Array.from({ length: 12 }, (_, variant) => {
     const i = offset + variant;
     const a = example(unit, 0, unit.cases(i));

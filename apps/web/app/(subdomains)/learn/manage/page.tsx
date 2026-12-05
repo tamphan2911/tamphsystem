@@ -97,14 +97,6 @@ export default async function ManageCoursesPage() {
                 ))}
               </select>
             </AdminField>
-            <label className="flex items-center gap-2 text-[14px]">
-              <input
-                type="checkbox"
-                className="accent-learn-accent"
-                name="published"
-              />{" "}
-              {t("Published") + " "}
-            </label>
           </ManageForm>
         </div>
       </details>

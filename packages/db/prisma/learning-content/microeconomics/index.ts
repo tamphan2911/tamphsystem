@@ -334,6 +334,23 @@ const calculators: Record<string, readonly Calculation[]> = {
   factors: [labor, rent],
 };
 
+export function microAssessmentVariants(chapter: string, batch: number) {
+  const pool =
+    chapter === "review"
+      ? Object.values(calculators).flat()
+      : calculators[chapter];
+  if (!pool?.length)
+    throw new Error(`Missing Microeconomics cases for ${chapter}.`);
+  return buildQuiz(
+    chapter,
+    `assessment-variants-${batch}`,
+    ["", ""],
+    pool,
+    0,
+    batch,
+  ).questions;
+}
+
 const reviewNotes: Reading[] = [
   note(
     "reading-method",

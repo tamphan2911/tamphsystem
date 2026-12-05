@@ -13,6 +13,13 @@ import {
   Role,
   SessionType,
 } from "@repo/db";
+import { createEnrollmentCode } from "@/sites/learn/lib/enrollmentCodes";
+
+function manageLearnCourse(courseId: string): never {
+  redirect(
+    `https://learn.tamph.com/manage/courses/${encodeURIComponent(courseId)}`,
+  );
+}
 
 function optionalString(value: FormDataEntryValue | null) {
   const text = typeof value === "string" ? value.trim() : "";
@@ -97,8 +104,13 @@ export async function createCourse(formData: FormData) {
     data: {
       title: optionalString(formData.get("title")) ?? "Untitled course",
       description: optionalString(formData.get("description")),
-      isPublished: formData.get("isPublished") === "on",
       authorId,
+      enrollmentCodes: {
+        create: {
+          code: createEnrollmentCode(),
+          label: "Default enrollment code",
+        },
+      },
     },
   });
 
@@ -111,6 +123,8 @@ export async function createModule(formData: FormData) {
   const courseId = optionalString(formData.get("courseId"));
   if (!courseId) return;
 
+  if (await prisma.course.count({ where: { id: courseId, isPublished: true } }))
+    manageLearnCourse(courseId);
   const moduleCount = await prisma.module.count({ where: { courseId } });
 
   await prisma.module.create({
@@ -133,9 +147,10 @@ export async function createSession(formData: FormData) {
 
   const courseModule = await prisma.module.findUnique({
     where: { id: moduleId },
-    select: { courseId: true },
+    select: { courseId: true, course: { select: { isPublished: true } } },
   });
   if (!courseModule) return;
+  if (courseModule.course.isPublished) manageLearnCourse(courseModule.courseId);
 
   const sessionCount = await prisma.session.count({ where: { moduleId } });
   const type =
@@ -172,25 +187,23 @@ export async function createSession(formData: FormData) {
   revalidatePath(`/courses/${courseModule.courseId}`);
 }
 
-export async function updateCoursePublishing(formData: FormData) {
-  await requireAdmin();
-
-  const courseId = optionalString(formData.get("courseId"));
-  if (!courseId) return;
-
-  await prisma.course.update({
-    where: { id: courseId },
-    data: { isPublished: formData.get("isPublished") === "on" },
-  });
-
-  revalidatePath("/courses");
-}
-
 export async function updateAdminSessionContent(formData: FormData) {
   await requireAdmin();
 
   const sessionId = optionalString(formData.get("sessionId"));
   if (!sessionId) return;
+  const current = await prisma.session.findUnique({
+    where: { id: sessionId },
+    select: {
+      assessmentKind: true,
+      module: {
+        select: { courseId: true, course: { select: { isPublished: true } } },
+      },
+    },
+  });
+  if (!current) return;
+  if (current.assessmentKind || current.module.course.isPublished)
+    manageLearnCourse(current.module.courseId);
 
   const type = formData.get("type") as SessionType | null;
   const session = await prisma.session.update({

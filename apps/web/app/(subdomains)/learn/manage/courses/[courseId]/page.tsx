@@ -1,9 +1,10 @@
-import { translator } from "@/sites/learn/lib/language";
+import { localized, translator } from "@/sites/learn/lib/language";
 import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma, type Session } from "@repo/db";
 import { AdminField, ManageForm } from "@/sites/learn/components/ManageForm";
+import { EnrollmentCodeCopy } from "@/sites/learn/components/EnrollmentCodeCopy";
 import { adminInput } from "@/sites/learn/lib/adminStyles";
 import { courseIcons } from "@/sites/learn/lib/courseIcons";
 import {
@@ -14,6 +15,10 @@ import { sessionTypes } from "@/sites/learn/lib/sessionTypes";
 import { requireLearnAdmin } from "@/sites/learn/lib/adminAccess";
 import { maxEstimatedMinutes } from "@/sites/learn/lib/sessionDuration";
 import { readCompletionCheck } from "@/sites/learn/lib/completionRules";
+import {
+  assessmentLabels,
+  assessmentPlacement,
+} from "@/sites/learn/lib/assessmentStructure";
 
 export const dynamic = "force-dynamic";
 
@@ -240,16 +245,23 @@ export default async function ManageCoursePage({
 }: {
   params: Promise<{ courseId: string }>;
 }) {
-  const t = translator(await getLearnLanguage());
+  const language = await getLearnLanguage();
+  const t = translator(language);
   await requireLearnAdmin();
   const { courseId } = await params;
   const [course, icons] = await Promise.all([
     prisma.course.findUnique({
       where: { id: courseId },
       include: {
+        enrollmentCodes: {
+          orderBy: [
+            { revokedAt: { sort: "asc", nulls: "first" } },
+            { createdAt: "desc" },
+          ],
+        },
         modules: {
-          orderBy: { order: "asc" },
-          include: { sessions: { orderBy: { order: "asc" } } },
+          orderBy: [{ order: "asc" }, { id: "asc" }],
+          include: { sessions: { orderBy: [{ order: "asc" }, { id: "asc" }] } },
         },
       },
     }),
@@ -358,6 +370,133 @@ export default async function ManageCoursePage({
           />
         </div>
       </details>
+      <details className="rounded-lg border border-learn-border bg-learn-panel p-4">
+        <summary className="text-[16px] font-semibold">
+          {t("Enrollment codes")}
+        </summary>
+        <div className="mt-4 space-y-4">
+          <ul className="divide-y divide-learn-border">
+            {course.enrollmentCodes.map((code) => {
+              const status = code.revokedAt
+                ? "Revoked"
+                : code.expiresAt && code.expiresAt <= new Date()
+                  ? "Expired"
+                  : code.maxUses !== null && code.usedCount >= code.maxUses
+                    ? "Limit reached"
+                    : "Active";
+              return (
+                <li
+                  key={code.id}
+                  className="flex flex-wrap items-start justify-between gap-3 py-3"
+                >
+                  <div className="min-w-0 space-y-1">
+                    <p className="break-words text-[14px] font-semibold">
+                      {code.label === "Default enrollment code"
+                        ? t(code.label)
+                        : code.label}
+                    </p>
+                    {status === "Active" && (
+                      <EnrollmentCodeCopy code={code.code} />
+                    )}
+                    <p className="text-[13px] text-learn-muted">
+                      {t(status)} · {code.usedCount}
+                      {code.maxUses === null ? "" : ` / ${code.maxUses}`}{" "}
+                      {t("redemptions")}
+                      {code.expiresAt && (
+                        <>
+                          {" "}
+                          · {t("Expires")}{" "}
+                          <time dateTime={code.expiresAt.toISOString()}>
+                            {new Intl.DateTimeFormat(
+                              language === "vi" ? "vi-VN" : "en",
+                              {
+                                dateStyle: "medium",
+                                timeZone: "Asia/Ho_Chi_Minh",
+                              },
+                            ).format(code.expiresAt)}
+                          </time>
+                        </>
+                      )}
+                    </p>
+                  </div>
+                  {!code.revokedAt && (
+                    <ManageForm
+                      operation="revoke-enrollment-code"
+                      parent={courseId}
+                      id={code.id}
+                      label={t("Revoke code")}
+                      confirm="Revoke this enrollment code? Existing enrollments will not change."
+                    />
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          <ManageForm
+            operation="enrollment-code"
+            parent={courseId}
+            label={t("Create enrollment code")}
+          >
+            <div className="grid gap-3 sm:grid-cols-3">
+              <AdminField label={t("Code label")}>
+                <input
+                  name="label"
+                  className={adminInput}
+                  maxLength={80}
+                  required
+                />
+              </AdminField>
+              <AdminField label={t("Use limit (optional)")}>
+                <input
+                  type="number"
+                  name="maxUses"
+                  min={1}
+                  max={100000}
+                  className={adminInput}
+                />
+              </AdminField>
+              <AdminField label={t("Expiration date (optional)")}>
+                <input type="date" name="expiresOn" className={adminInput} />
+              </AdminField>
+            </div>
+          </ManageForm>
+        </div>
+      </details>
+      <details className="rounded-lg border border-learn-border bg-learn-panel p-4">
+        <summary className="text-[16px] font-semibold">
+          {t("Assessments")}
+        </summary>
+        <div className="mt-4 space-y-3">
+          <p className="text-[14px] text-learn-muted">
+            {t(
+              "Prepare the assessment sessions, then add questions and save a blueprint for each one before publishing.",
+            )}
+          </p>
+          {assessmentPlacement(course.modules) && (
+            <ManageForm
+              operation="prepare-assessments"
+              parent={courseId}
+              label={t("Prepare assessment sessions")}
+            />
+          )}
+          <ul className="divide-y divide-learn-border">
+            {course.modules.flatMap((module) =>
+              module.sessions
+                .filter((session) => session.assessmentKind)
+                .map((session) => (
+                  <li key={session.id}>
+                    <Link
+                      href={`/manage/exercises/${session.id}`}
+                      className="learn-action block rounded-md px-2 py-2 text-[14px] hover:bg-learn-hover"
+                    >
+                      {localized(language, session.title, session.titleVi)}
+                    </Link>
+                  </li>
+                )),
+            )}
+          </ul>
+        </div>
+      </details>
       <h2 className="text-[20px] font-semibold">
         {t("Sections and sessions")}
       </h2>
@@ -416,7 +555,12 @@ export default async function ManageCoursePage({
                     <summary className="break-words text-[15px] font-semibold">
                       {session.order}. {session.title}{" "}
                       <span className="text-[13px] font-normal text-learn-muted">
-                        · {sessionTypes[session.type].label}
+                        ·{" "}
+                        {t(
+                          session.assessmentKind
+                            ? assessmentLabels[session.assessmentKind]
+                            : sessionTypes[session.type].label,
+                        )}
                       </span>
                     </summary>
                     <div className="mt-3 space-y-4">

@@ -1,4 +1,4 @@
-import { translator } from "@/sites/learn/lib/language";
+import { localized, translator } from "@/sites/learn/lib/language";
 import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -25,16 +25,35 @@ export default async function ManageExercisePage({
   searchParams,
 }: {
   params: Promise<{ sessionId: string }>;
-  searchParams: Promise<{ kind?: string; difficulty?: string }>;
+  searchParams: Promise<{
+    kind?: string;
+    difficulty?: string;
+    pool?: string;
+    page?: string;
+  }>;
 }) {
-  const t = translator(await getLearnLanguage());
+  const language = await getLearnLanguage();
+  const t = translator(language);
   await requireLearnAdmin();
   const [{ sessionId }, filters] = await Promise.all([params, searchParams]);
   const session = await prisma.session.findUnique({
     where: { id: sessionId },
     include: {
       module: {
-        select: { title: true, course: { select: { id: true, title: true } } },
+        select: {
+          id: true,
+          title: true,
+          course: {
+            select: {
+              id: true,
+              title: true,
+              modules: {
+                orderBy: [{ order: "asc" }, { id: "asc" }],
+                select: { id: true, title: true, titleVi: true },
+              },
+            },
+          },
+        },
       },
       learnBank: {
         include: {
@@ -56,14 +75,45 @@ export default async function ManageExercisePage({
   )
     notFound();
   const { learnBank: bank, learnExercise: exercise, module } = session;
+  const pools = !session.assessmentKind
+    ? []
+    : module.course.modules
+        .filter((item, index, modules) =>
+          session.assessmentKind === "SECTION_REVIEW"
+            ? item.id === module.id
+            : session.assessmentKind === "FINAL" ||
+              index <= modules.findIndex(({ id }) => id === module.id),
+        )
+        .map((item) => ({
+          key: item.id,
+          title: localized(language, item.title, item.titleVi),
+        }));
   const questions = (bank?.questions ?? []) as unknown as BankQuestion[];
   const matching = questions.filter(
     (question) =>
       (!filters.kind || question.kind === filters.kind) &&
-      (!filters.difficulty || question.difficulty === filters.difficulty),
+      (!filters.difficulty || question.difficulty === filters.difficulty) &&
+      (!filters.pool || question.poolKey === filters.pool),
   );
   const options = slotCounts(questions, () => 1);
   const rules = validRules(exercise?.blueprint) ? exercise.blueprint : [];
+  const locked = Boolean(
+    session.assessmentKind && (exercise?._count.attempts ?? 0) > 0,
+  );
+  const perPage = 20;
+  const pages = Math.max(1, Math.ceil(matching.length / perPage));
+  const requested = Number(filters.page);
+  const page = Number.isSafeInteger(requested)
+    ? Math.min(pages, Math.max(1, requested))
+    : 1;
+  const pageHref = (target: number) => {
+    const params = new URLSearchParams({ page: String(target) });
+    for (const filter of ["kind", "difficulty", "pool"] as const) {
+      const value = filters[filter];
+      if (typeof value === "string" && value) params.set(filter, value);
+    }
+    return `/manage/exercises/${sessionId}?${params}`;
+  };
   return (
     <>
       <Link
@@ -115,11 +165,27 @@ export default async function ManageExercisePage({
                   parent={bank.id}
                   label={t("Create question")}
                 >
-                  <QuestionFields />
+                  <QuestionFields pools={pools} />
                 </ManageForm>
               </div>
             </details>
-            <form className="grid items-end gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+            <form className="grid items-end gap-2 sm:grid-cols-2 xl:grid-cols-[repeat(3,minmax(0,1fr))_auto]">
+              {!!pools.length && (
+                <AdminField label={t("Section question pool")}>
+                  <select
+                    name="pool"
+                    className={adminInput}
+                    defaultValue={filters.pool ?? ""}
+                  >
+                    <option value="">{t("All sections")}</option>
+                    {pools.map((pool) => (
+                      <option key={pool.key} value={pool.key}>
+                        {pool.title}
+                      </option>
+                    ))}
+                  </select>
+                </AdminField>
+              )}
               <AdminField label={t("Filter by type")}>
                 <select
                   name="kind"
@@ -129,7 +195,7 @@ export default async function ManageExercisePage({
                   <option value="">{t("All types")}</option>
                   {Object.entries(kindLabels).map(([kind, label]) => (
                     <option key={kind} value={kind}>
-                      {label}
+                      {t(label)}
                     </option>
                   ))}
                 </select>
@@ -151,41 +217,73 @@ export default async function ManageExercisePage({
               </button>
             </form>
             <ul className="divide-y divide-learn-border">
-              {matching.map((question) => (
-                <li key={question.id} className="py-3">
-                  <details>
-                    <summary className="break-words text-[14px] font-medium">
-                      <span>{question.prompt}</span>
-                      <span className="ml-2 text-[12px] text-learn-muted">
-                        {kindLabels[question.kind]} ·{" "}
-                        {question.difficulty.toLowerCase()}
-                      </span>
-                    </summary>
-                    <div className="mt-3 space-y-3">
-                      <ManageForm
-                        operation="question"
-                        parent={bank.id}
-                        id={question.id}
-                        label={t("Save question")}
-                      >
-                        <QuestionFields question={question} />
-                      </ManageForm>
-                      <ManageForm
-                        operation="question-delete"
-                        parent={bank.id}
-                        id={question.id}
-                        label={t("Delete question")}
-                        confirm="Delete this question from future draws? Existing attempts keep their question copy."
-                      />
-                    </div>
-                  </details>
-                </li>
-              ))}
+              {matching
+                .slice((page - 1) * perPage, page * perPage)
+                .map((question) => (
+                  <li key={question.id} className="py-3">
+                    <details>
+                      <summary className="break-words text-[14px] font-medium">
+                        <span>{question.prompt}</span>
+                        <span className="ml-2 text-[12px] text-learn-muted">
+                          {t(kindLabels[question.kind])} ·{" "}
+                          {question.difficulty.toLowerCase()}
+                          {question.poolKey &&
+                            ` · ${pools.find((pool) => pool.key === question.poolKey)?.title ?? question.poolKey}`}
+                        </span>
+                      </summary>
+                      <div className="mt-3 space-y-3">
+                        <ManageForm
+                          operation="question"
+                          parent={bank.id}
+                          id={question.id}
+                          label={t("Save question")}
+                        >
+                          <QuestionFields question={question} pools={pools} />
+                        </ManageForm>
+                        <ManageForm
+                          operation="question-delete"
+                          parent={bank.id}
+                          id={question.id}
+                          label={t("Delete question")}
+                          confirm="Delete this question from future draws? Existing attempts keep their question copy."
+                        />
+                      </div>
+                    </details>
+                  </li>
+                ))}
             </ul>
             {!matching.length && (
               <p className="text-[14px] text-learn-muted">
                 {t("No matching questions.") + " "}
               </p>
+            )}
+            {pages > 1 && (
+              <nav
+                aria-label={t("Question bank pages")}
+                className="flex flex-wrap items-center justify-between gap-2 border-t border-learn-border pt-3 text-[14px]"
+              >
+                <span>
+                  {page} / {pages}
+                </span>
+                <div className="flex flex-wrap gap-3 text-learn-accent">
+                  {page > 1 && (
+                    <Link
+                      className="learn-action hover:underline"
+                      href={pageHref(page - 1)}
+                    >
+                      {t("Previous page")}
+                    </Link>
+                  )}
+                  {page < pages && (
+                    <Link
+                      className="learn-action hover:underline"
+                      href={pageHref(page + 1)}
+                    >
+                      {t("Next page")}
+                    </Link>
+                  )}
+                </div>
+              </nav>
             )}
             <ManageForm
               operation="bank-delete"
@@ -198,26 +296,47 @@ export default async function ManageExercisePage({
       </section>
       <section className="space-y-4 rounded-lg border border-learn-border bg-learn-panel p-4 sm:p-5">
         <h2 className="text-[19px] font-semibold">{t("Exercise rules")}</h2>
-        <ManageForm
-          operation="blueprint"
-          parent={sessionId}
-          label={t("Save exercise rules")}
-        >
-          <div className="max-w-48">
-            <AdminField label={t("Time limit (minutes)")}>
-              <input
-                className={adminInput}
-                name="minutes"
-                type="number"
-                min={1}
-                max={180}
-                defaultValue={exercise ? Math.ceil(exercise.seconds / 60) : 12}
-                required
-              />
-            </AdminField>
-          </div>
-          <BlueprintFields initial={rules} options={options} />
-        </ManageForm>
+        {locked ? (
+          <>
+            <p className="text-[14px] text-learn-muted">
+              {t(
+                "The assessment structure and timer are locked after the first attempt.",
+              )}
+            </p>
+            <p className="text-[14px]">
+              {t("Time limit (minutes)")}: {Math.ceil(exercise!.seconds / 60)}
+            </p>
+            <BlueprintFields
+              initial={rules}
+              options={options}
+              pools={pools}
+              locked
+            />
+          </>
+        ) : (
+          <ManageForm
+            operation="blueprint"
+            parent={sessionId}
+            label={t("Save exercise rules")}
+          >
+            <div className="max-w-48">
+              <AdminField label={t("Time limit (minutes)")}>
+                <input
+                  className={adminInput}
+                  name="minutes"
+                  type="number"
+                  min={1}
+                  max={180}
+                  defaultValue={
+                    exercise ? Math.ceil(exercise.seconds / 60) : 12
+                  }
+                  required
+                />
+              </AdminField>
+            </div>
+            <BlueprintFields initial={rules} options={options} pools={pools} />
+          </ManageForm>
+        )}
         {exercise && (
           <p className="text-[14px] text-learn-muted">
             {exercise._count.attempts} {t("recorded attempts") + " "}

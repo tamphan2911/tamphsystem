@@ -12,6 +12,7 @@ import { ReadingCodeBlock } from "@/sites/learn/components/ReadingCodeBlock";
 import { TimedExercise } from "@/sites/learn/components/TimedExercise";
 import { accessExercise } from "@/sites/learn/lib/attemptStore";
 import { sessionTypes } from "@/sites/learn/lib/sessionTypes";
+import { assessmentLabels } from "@/sites/learn/lib/assessmentStructure";
 import { safeResourceUrl } from "@/sites/learn/lib/resources";
 import { rehypeLearnCode } from "@/sites/learn/lib/rehypeLearnCode";
 import {
@@ -128,7 +129,10 @@ export default async function SessionPage({
         : check.options,
   };
   const nextHref = next ? `${courseHref}/sessions/${next.id}` : undefined;
-  const { label, icon: Icon } = sessionTypes[session.type];
+  const { label: typeLabel, icon: Icon } = sessionTypes[session.type];
+  const label = session.assessmentKind
+    ? assessmentLabels[session.assessmentKind]
+    : typeLabel;
   const title = localized(language, session.title, session.titleVi);
   const content = localized(language, session.content, session.contentVi);
   const duration = sessionDuration(session, language);
