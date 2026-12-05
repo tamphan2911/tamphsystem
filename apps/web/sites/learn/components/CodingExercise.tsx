@@ -4,7 +4,10 @@ import { useLearnTranslator } from "@/sites/learn/components/LearnLanguageToggle
 import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 import Editor from "@monaco-editor/react";
 import { useTheme } from "next-themes";
-import { Play, Square } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ListChecks, Play, Square } from "lucide-react";
+import { maxTestOutput } from "../lib/completionRules";
+import { saveProgress } from "../lib/progressClient";
 
 const blockClipboard = (event: SyntheticEvent) => {
   event.preventDefault();
@@ -12,105 +15,152 @@ const blockClipboard = (event: SyntheticEvent) => {
 };
 
 export function CodingExercise({
+  sessionId,
   initialCode = "",
   language = "python",
-  expectedOutput = "",
+  testInputs,
 }: {
+  sessionId: string;
   initialCode?: string;
   language?: "python" | "r";
-  expectedOutput?: string;
+  testInputs: string[];
 }) {
   const t = useLearnTranslator();
+  const router = useRouter();
   const { resolvedTheme } = useTheme();
   const [code, setCode] = useState(initialCode);
   const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
-  const [result, setResult] = useState<"match" | "different" | "error" | null>(
-    null,
-  );
+  const [result, setResult] = useState("");
+  const [message, setMessage] = useState("");
   const [running, setRunning] = useState(false);
   const worker = useRef<Worker | null>(null);
-  const timer = useRef<number | null>(null);
+  const execution = useRef<AbortController | null>(null);
 
   useEffect(
     () => () => {
       worker.current?.terminate();
-      if (timer.current !== null) window.clearTimeout(timer.current);
+      execution.current?.abort();
     },
     [],
   );
 
-  function stop(message: string) {
-    worker.current?.terminate();
-    worker.current = null;
-    if (timer.current !== null) window.clearTimeout(timer.current);
-    setRunning(false);
-    setOutput(message);
-    setResult(null);
-  }
-
-  function run() {
-    if (running || !code.trim()) return;
+  async function run(check: boolean) {
+    if (execution.current || !code.trim() || (check && !testInputs.length))
+      return;
+    const controller = new AbortController();
+    execution.current = controller;
     setRunning(true);
-    setOutput("Running code...");
-    setResult(null);
+    setOutput("");
+    setMessage(check ? "Running tests..." : "Running code...");
+    setResult("");
+    const timer = window.setTimeout(
+      () =>
+        controller.abort(
+          "Execution timed out. Check for an infinite loop or try again.",
+        ),
+      75_000,
+    );
     try {
       const runner =
         worker.current ??
         new Worker("/learn-runtime/runner.js", { type: "module" });
       worker.current = runner;
-      runner.onmessage = (
-        event: MessageEvent<{ text: string; hasError: boolean }>,
-      ) => {
-        if (timer.current !== null) window.clearTimeout(timer.current);
-        setOutput(event.data.text || "The program completed without output.");
-        setRunning(false);
+      const outputs: (string | null)[] = [];
+      for (const stdin of check ? testInputs : [input]) {
+        const { text, hasError } = await new Promise<{
+          text: string;
+          hasError: boolean;
+        }>((resolve, reject) => {
+          controller.signal.throwIfAborted();
+          const abort = () => reject(controller.signal.reason);
+          controller.signal.addEventListener("abort", abort, { once: true });
+          runner.onmessage = (event) => {
+            controller.signal.removeEventListener("abort", abort);
+            resolve(event.data);
+          };
+          runner.onerror = () => {
+            controller.signal.removeEventListener("abort", abort);
+            reject("The code runner could not start. Try again.");
+          };
+          runner.postMessage({ language, code, input: stdin });
+        });
+        setOutput(text);
+        setMessage(text ? "" : "The program completed without output.");
+        if (hasError) setResult("Execution error");
+        outputs.push(hasError || text.length > maxTestOutput ? null : text);
+        if (check && hasError) return;
+      }
+      if (check) {
+        window.clearTimeout(timer);
+        const response = await saveProgress(sessionId, {
+          action: "coding",
+          outputs,
+        });
         setResult(
-          event.data.hasError
-            ? "error"
-            : expectedOutput
-              ? event.data.text.trim() === expectedOutput.trim()
-                ? "match"
-                : "different"
-              : null,
+          response.passed
+            ? "All tests passed"
+            : "Some tests did not pass. Check your solution and try again.",
         );
-      };
-      runner.onerror = () =>
-        stop("The code runner could not start. Try again.");
-      timer.current = window.setTimeout(
-        () =>
-          stop("Execution timed out. Check for an infinite loop or try again."),
-        75_000,
+        if (response.completedNow) router.refresh();
+      }
+    } catch (error) {
+      runnerReset();
+      setMessage(
+        typeof error === "string"
+          ? error
+          : error instanceof Error && error.name !== "AbortError"
+            ? error.message
+            : "This browser could not start the code runner.",
       );
-      runner.postMessage({ language, code, input });
-    } catch {
-      stop("This browser could not start the code runner.");
+    } finally {
+      execution.current = null;
+      window.clearTimeout(timer);
+      setRunning(false);
     }
+  }
+
+  function runnerReset() {
+    worker.current?.terminate();
+    worker.current = null;
   }
 
   return (
     <section className="min-w-0 overflow-hidden rounded-lg border border-learn-border bg-learn-panel">
-      <div className="flex items-center justify-between gap-2 border-b border-learn-border px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-learn-border px-4 py-3">
         <h2 className="text-[16px] font-semibold">
           {t(language === "r" ? "R editor" : "Python editor")}
         </h2>
         {running ? (
           <button
             type="button"
-            onClick={() => stop("Execution stopped.")}
+            onClick={() => execution.current?.abort("Execution stopped.")}
             className="learn-action inline-flex min-h-9 items-center gap-2 rounded-lg border border-learn-border px-3 text-[14px] hover:bg-learn-hover"
           >
             <Square aria-hidden="true" className="size-4" /> {t("Stop") + " "}
           </button>
         ) : (
-          <button
-            type="button"
-            disabled={!code.trim()}
-            onClick={run}
-            className="learn-action learn-primary inline-flex min-h-9 items-center gap-2 rounded-lg px-3 text-[14px] font-semibold disabled:opacity-60"
-          >
-            <Play aria-hidden="true" className="size-4" /> {t("Run code") + " "}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={!code.trim()}
+              onClick={() => void run(false)}
+              className="learn-action inline-flex min-h-9 items-center gap-2 rounded-lg border border-learn-border px-3 text-[14px] hover:bg-learn-hover disabled:opacity-60"
+            >
+              <Play aria-hidden="true" className="size-4" /> {t("Run code")}
+            </button>
+            {!!testInputs.length && (
+              <button
+                type="button"
+                disabled={!code.trim()}
+                onClick={() => void run(true)}
+                className="learn-action learn-primary inline-flex min-h-9 items-center gap-2 rounded-lg px-3 text-[14px] font-semibold disabled:opacity-60"
+              >
+                <ListChecks aria-hidden="true" className="size-4" />{" "}
+                {t("Check solution")}
+              </button>
+            )}
+          </div>
         )}
       </div>
       <div
@@ -165,18 +215,17 @@ export function CodingExercise({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-[14px] font-semibold">{t("Console output")}</h3>
           <span role="status" className="text-[13px] text-learn-muted">
-            {result === "match"
-              ? t("Matches expected output")
-              : result === "different"
-                ? t("Output differs from the expected result")
-                : result === "error"
-                  ? t("Execution error")
-                  : ""}
+            {result ? t(result) : ""}
           </span>
         </div>
         <pre className="mt-2 max-h-52 overflow-auto whitespace-pre-wrap break-words text-[14px] leading-6 text-learn-muted">
-          {output || t("Run your code to see its output.")}
+          {output || t(message || "Run your code to see its output.")}
         </pre>
+        {!testInputs.length && (
+          <p className="mt-2 text-[14px] text-learn-muted">
+            {t("Completion tests are not available yet.")}
+          </p>
+        )}
       </div>
     </section>
   );

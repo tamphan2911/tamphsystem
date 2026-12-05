@@ -1,19 +1,32 @@
-import type { Prisma } from "@repo/db";
+import type { LearnCompletionMethod, Prisma } from "@repo/db";
+
+export async function recordSessionStarted(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  sessionId: string,
+) {
+  const inserted = await tx.learnSessionProgress.createMany({
+    data: { userId, sessionId },
+    skipDuplicates: true,
+  });
+  return inserted.count === 1;
+}
 
 export async function recordSessionCompletion(
   tx: Prisma.TransactionClient,
   userId: string,
   courseId: string,
   sessionId: string,
+  method: LearnCompletionMethod,
   completedAt = new Date(),
 ) {
   const key = `learn-progress:${userId}:${courseId}`;
   await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${key}))`;
-  await tx.sessionCompletion.upsert({
-    where: { userId_sessionId: { userId, sessionId } },
-    update: {},
-    create: { userId, sessionId, courseId, completedAt },
+  const inserted = await tx.sessionCompletion.createMany({
+    data: { userId, sessionId, courseId, completedAt, method },
+    skipDuplicates: true,
   });
+  if (!inserted.count) return false;
   const [count, done] = await Promise.all([
     tx.session.count({ where: { module: { courseId } } }),
     tx.sessionCompletion.count({
@@ -21,7 +34,9 @@ export async function recordSessionCompletion(
     }),
   ]);
   const progressPercentage = count
-    ? Math.min(100, Math.round((done * 100) / count))
+    ? done >= count
+      ? 100
+      : Math.min(99, Math.round((done * 100) / count))
     : 0;
   await tx.enrollment.update({
     where: { userId_courseId: { userId, courseId } },
@@ -30,4 +45,5 @@ export async function recordSessionCompletion(
       completedAt: progressPercentage === 100 ? completedAt : null,
     },
   });
+  return true;
 }

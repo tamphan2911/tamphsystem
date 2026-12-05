@@ -9,6 +9,7 @@ import { courseIcons } from "@/sites/learn/lib/courseIcons";
 import { sessionTypes } from "@/sites/learn/lib/sessionTypes";
 import { requireLearnAdmin } from "@/sites/learn/lib/adminAccess";
 import { maxEstimatedMinutes } from "@/sites/learn/lib/sessionDuration";
+import { readCompletionCheck } from "@/sites/learn/lib/completionRules";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +21,7 @@ async function SessionFields({
   order: number;
 }) {
   const t = translator(await getLearnLanguage());
+  const check = readCompletionCheck(session?.completionCheck);
   return (
     <>
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_7rem]">
@@ -73,7 +75,7 @@ async function SessionFields({
         >
           {Object.entries(sessionTypes).map(([key, { label }]) => (
             <option key={key} value={key}>
-              {label}
+              {t(label)}
             </option>
           ))}
         </select>
@@ -113,6 +115,73 @@ async function SessionFields({
       </div>
       <details className="rounded-lg border border-learn-border p-3">
         <summary className="text-[14px] font-medium">
+          {t("Reading and playback completion")}
+        </summary>
+        <div className="mt-3 space-y-3">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <AdminField label={t("Transcript URL")}>
+              <input
+                name="transcriptUrl"
+                className={adminInput}
+                defaultValue={session?.transcriptUrl ?? ""}
+              />
+            </AdminField>
+            <AdminField label={t("Vietnamese transcript URL")}>
+              <input
+                name="transcriptUrlVi"
+                className={adminInput}
+                defaultValue={session?.transcriptUrlVi ?? ""}
+              />
+            </AdminField>
+            <AdminField label={t("Self-check question")}>
+              <input
+                name="completionPrompt"
+                className={adminInput}
+                maxLength={1200}
+                defaultValue={check?.prompt}
+              />
+            </AdminField>
+            <AdminField label={t("Vietnamese self-check question")}>
+              <input
+                name="completionPromptVi"
+                lang="vi"
+                className={adminInput}
+                maxLength={1200}
+                defaultValue={check?.promptVi}
+              />
+            </AdminField>
+            <AdminField label={t("Self-check choices, one per line")}>
+              <textarea
+                name="completionOptions"
+                className={adminInput}
+                rows={3}
+                defaultValue={check?.options.join("\n")}
+              />
+            </AdminField>
+            <AdminField label={t("Vietnamese self-check choices, same order")}>
+              <textarea
+                name="completionOptionsVi"
+                lang="vi"
+                className={adminInput}
+                rows={3}
+                defaultValue={check?.optionsVi?.join("\n")}
+              />
+            </AdminField>
+          </div>
+          <AdminField label={t("Correct choice number")}>
+            <input
+              name="completionCorrect"
+              className={adminInput}
+              type="number"
+              min={1}
+              max={6}
+              defaultValue={check ? check.correct + 1 : ""}
+            />
+          </AdminField>
+        </div>
+      </details>
+      <details className="rounded-lg border border-learn-border p-3">
+        <summary className="text-[14px] font-medium">
           {t("Coding settings")}
         </summary>
         <div className="mt-2 space-y-3">
@@ -140,6 +209,20 @@ async function SessionFields({
               className={`${adminInput} font-mono`}
               rows={3}
               defaultValue={session?.expectedOutput ?? ""}
+            />
+          </AdminField>
+          <AdminField label={t("Completion test cases (JSON, optional)")}>
+            <textarea
+              name="completionTests"
+              className={`${adminInput} font-mono`}
+              rows={4}
+              spellCheck={false}
+              placeholder={'[{"input":"", "expectedOutput":"42"}]'}
+              defaultValue={
+                session?.completionTests
+                  ? JSON.stringify(session.completionTests, null, 2)
+                  : ""
+              }
             />
           </AdminField>
         </div>

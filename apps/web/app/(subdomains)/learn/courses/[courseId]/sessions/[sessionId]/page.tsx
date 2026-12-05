@@ -4,13 +4,7 @@ import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 import Link from "next/link";
 import Markdown from "react-markdown";
 import { notFound, redirect } from "next/navigation";
-import {
-  ArrowRight,
-  CheckCircle2,
-  Clock3,
-  Download,
-  FileText,
-} from "lucide-react";
+import { ArrowRight, Clock3, Download, FileText } from "lucide-react";
 import { prisma } from "@repo/db";
 import { auth } from "../../../../../../../auth";
 import { CodingExercise } from "@/sites/learn/components/CodingExercise";
@@ -18,9 +12,23 @@ import { ReadingCodeBlock } from "@/sites/learn/components/ReadingCodeBlock";
 import { TimedExercise } from "@/sites/learn/components/TimedExercise";
 import { accessExercise } from "@/sites/learn/lib/attemptStore";
 import { sessionTypes } from "@/sites/learn/lib/sessionTypes";
-import { safeResourceUrl, videoEmbedUrl } from "@/sites/learn/lib/resources";
+import { safeResourceUrl } from "@/sites/learn/lib/resources";
 import { rehypeLearnCode } from "@/sites/learn/lib/rehypeLearnCode";
-import { completeSession } from "../../../../actions";
+import {
+  isMedia,
+  isReading,
+  readCodingTests,
+  readCompletionCheck,
+  readPlayback,
+} from "@/sites/learn/lib/completionRules";
+import { sessionMedia } from "@/sites/learn/lib/sessionMedia";
+import { SessionStart } from "@/sites/learn/components/SessionStart";
+import { SessionSelfCheck } from "@/sites/learn/components/SessionSelfCheck";
+import {
+  SessionStatus,
+  completionMethods,
+} from "@/sites/learn/components/SessionStatus";
+import { LearnMediaPlayer } from "@/sites/learn/components/LearnMediaPlayer";
 
 export const dynamic = "force-dynamic";
 
@@ -45,7 +53,7 @@ export default async function SessionPage({
       `/login?callbackUrl=${encodeURIComponent(`${courseHref}/sessions/${sessionId}`)}`,
     );
 
-  const [session, course, enrollment, completion] = await Promise.all([
+  const [session, course, enrollment] = await Promise.all([
     prisma.session.findFirst({
       where: {
         id: sessionId,
@@ -71,10 +79,6 @@ export default async function SessionPage({
       where: { userId_courseId: { userId, courseId } },
       select: { id: true },
     }),
-    prisma.sessionCompletion.findUnique({
-      where: { userId_sessionId: { userId, sessionId } },
-      select: { id: true },
-    }),
   ]);
   if (!session || !course) notFound();
   if (!enrollment) redirect(courseHref);
@@ -88,9 +92,42 @@ export default async function SessionPage({
     timed && session.learnExercise
       ? await accessExercise(userId, sessionId, { action: "read" })
       : null;
+  const scope = { userId_sessionId: { userId, sessionId } };
+  const [progress, completion] = await Promise.all([
+    prisma.learnSessionProgress.findUnique({
+      where: scope,
+      select: { startedAt: true, playback: true },
+    }),
+    prisma.sessionCompletion.findUnique({
+      where: scope,
+      select: { completedAt: true, method: true },
+    }),
+  ]);
   const resource = safeResourceUrl(session.resourceUrl);
-  const video = safeResourceUrl(session.videoUrl);
-  const embed = videoEmbedUrl(video);
+  const media = sessionMedia(session);
+  const playback = readPlayback(progress?.playback);
+  const transcriptEn = safeResourceUrl(session.transcriptUrl);
+  const transcriptVi = safeResourceUrl(session.transcriptUrlVi);
+  const transcript =
+    localized(language, transcriptEn, transcriptVi) ?? transcriptVi;
+  const transcriptLabel =
+    language === "vi" && !transcriptVi
+      ? "Open transcript (English)"
+      : language === "en" && !transcriptEn
+        ? "Open transcript (Vietnamese)"
+        : "Open transcript";
+  const check = readCompletionCheck(session.completionCheck);
+  const localizedCheck = check && {
+    prompt:
+      language === "vi" && check.promptVi && check.optionsVi
+        ? check.promptVi
+        : check.prompt,
+    options:
+      language === "vi" && check.promptVi && check.optionsVi
+        ? check.optionsVi
+        : check.options,
+  };
+  const nextHref = next ? `${courseHref}/sessions/${next.id}` : undefined;
   const { label, icon: Icon } = sessionTypes[session.type];
   const title = localized(language, session.title, session.titleVi);
   const content = localized(language, session.content, session.contentVi);
@@ -98,6 +135,9 @@ export default async function SessionPage({
 
   return (
     <article className="min-w-0 space-y-5 pb-8">
+      {!timed && !progress && !completion && (
+        <SessionStart sessionId={sessionId} />
+      )}
       <header className="border-b border-learn-border pb-5">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] font-medium text-learn-muted">
           <span>
@@ -127,20 +167,25 @@ export default async function SessionPage({
               <Clock3 aria-hidden="true" className="size-4" /> {duration.label}
             </time>
           </div>
-          {completion ? (
-            <span className="inline-flex items-center gap-2 text-[14px] text-emerald-700 dark:text-emerald-400">
-              <CheckCircle2 aria-hidden="true" className="size-4" />{" "}
-              {t("Completed") + " "}
-            </span>
-          ) : (
-            !timed && (
-              <form action={completeSession.bind(null, courseId, sessionId)}>
-                <button type="submit" className={primary}>
-                  {t("Mark complete")}
-                </button>
-              </form>
-            )
-          )}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-learn-muted">
+            <SessionStatus
+              started={!!progress}
+              completed={!!completion}
+              t={t}
+            />
+            {completion && (
+              <span>
+                {t(completionMethods[completion.method])} ·{" "}
+                <time dateTime={completion.completedAt.toISOString()}>
+                  {new Intl.DateTimeFormat(language === "vi" ? "vi-VN" : "en", {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                    timeZone: "Asia/Ho_Chi_Minh",
+                  }).format(completion.completedAt)}
+                </time>
+              </span>
+            )}
+          </div>
         </div>
       </header>
 
@@ -159,42 +204,51 @@ export default async function SessionPage({
           </Markdown>
         </div>
       )}
-      {session.type === "LESSON_VIDEO" &&
-        (embed ? (
-          <iframe
-            title={title}
-            src={embed}
-            className="aspect-video w-full rounded-lg border border-learn-border bg-learn-raised"
-            allow="encrypted-media; picture-in-picture; fullscreen"
-            allowFullScreen
-          />
-        ) : video ? (
-          <video
-            controls
-            playsInline
-            preload="metadata"
-            className="w-full rounded-lg bg-learn-raised"
-            src={video}
-          />
-        ) : (
-          <p className="text-[15px] text-learn-muted">
-            {t("This video is not available yet.")}
-          </p>
-        ))}
-
-      {session.type === "LESSON_AUDIO" &&
-        (resource ? (
-          <audio
-            controls
-            preload="metadata"
-            src={resource}
-            className="w-full"
-          />
-        ) : (
-          <p className="text-[15px] text-learn-muted">
-            {t("This audio is not available yet.")}
-          </p>
-        ))}
+      {isMedia(session.type) && (
+        <>
+          {media ? (
+            <LearnMediaPlayer
+              key={media.source}
+              media={media}
+              sessionId={sessionId}
+              title={title}
+              saved={playback?.source === media.source ? playback : null}
+              completed={!!completion}
+            />
+          ) : (
+            <p className="text-[15px] text-learn-muted">
+              {t(
+                session.type === "LESSON_VIDEO"
+                  ? "This video is not available yet."
+                  : "This audio is not available yet.",
+              )}
+            </p>
+          )}
+          {transcript && (
+            <details className="rounded-lg border border-learn-border bg-learn-panel p-4">
+              <summary className="cursor-pointer text-[15px] font-medium">
+                {t("Transcript")}
+              </summary>
+              <a
+                href={transcript}
+                target="_blank"
+                rel="noreferrer"
+                className="my-3 inline-flex items-center gap-2 text-[15px] text-learn-accent hover:underline"
+              >
+                <FileText className="size-4" aria-hidden="true" />
+                {t(transcriptLabel)}
+              </a>
+              {!completion && (
+                <SessionSelfCheck
+                  sessionId={sessionId}
+                  check={localizedCheck || undefined}
+                  nextHref={nextHref}
+                />
+              )}
+            </details>
+          )}
+        </>
+      )}
 
       {session.type === "LESSON_DOCUMENT" &&
         (resource ? (
@@ -219,9 +273,13 @@ export default async function SessionPage({
       {session.type === "EXERCISE_CODING" && (
         <CodingExercise
           key={sessionId}
+          sessionId={sessionId}
           initialCode={session.initialCode ?? ""}
           language={session.codingLanguage === "r" ? "r" : "python"}
-          expectedOutput={session.expectedOutput ?? ""}
+          testInputs={readCodingTests(
+            session.completionTests,
+            session.expectedOutput,
+          ).map(({ input }) => input)}
         />
       )}
 
@@ -238,6 +296,14 @@ export default async function SessionPage({
           </p>
         ))}
 
+      {!completion && isReading(session.type) && (resource || content) && (
+        <SessionSelfCheck
+          sessionId={sessionId}
+          check={localizedCheck || undefined}
+          nextHref={nextHref}
+        />
+      )}
+
       <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-learn-border pt-5">
         <Link
           href={courseHref}
@@ -245,8 +311,8 @@ export default async function SessionPage({
         >
           {t("Back to course")}
         </Link>
-        {next && (
-          <Link href={`${courseHref}/sessions/${next.id}`} className={primary}>
+        {nextHref && (
+          <Link href={nextHref} className={primary}>
             {t("Next session") + " "}
             <ArrowRight aria-hidden="true" className="size-4" />
           </Link>

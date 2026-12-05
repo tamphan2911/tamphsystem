@@ -2,10 +2,11 @@ import { localized, translator } from "@/sites/learn/lib/language";
 import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowLeft, CheckCircle2, ChevronDown } from "lucide-react";
+import { ArrowLeft, ChevronDown } from "lucide-react";
 import { auth } from "../../../../../../../auth";
 import { prisma } from "@repo/db";
 import { sessionTypes } from "@/sites/learn/lib/sessionTypes";
+import { SessionStatus } from "@/sites/learn/components/SessionStatus";
 
 export default async function LearningInterfaceLayout({
   params,
@@ -26,7 +27,7 @@ export default async function LearningInterfaceLayout({
       `/login?callbackUrl=${encodeURIComponent(`/courses/${courseId}/sessions/${sessionId}`)}`,
     );
 
-  const [course, enrollment, completions] = await Promise.all([
+  const [course, enrollment, completions, progress] = await Promise.all([
     prisma.course.findFirst({
       where: { id: courseId, isPublished: true },
       select: {
@@ -54,6 +55,10 @@ export default async function LearningInterfaceLayout({
       where: { userId, courseId },
       select: { sessionId: true },
     }),
+    prisma.learnSessionProgress.findMany({
+      where: { userId, session: { module: { courseId } } },
+      select: { sessionId: true },
+    }),
   ]);
   if (
     !course ||
@@ -64,6 +69,7 @@ export default async function LearningInterfaceLayout({
     notFound();
   if (!enrollment) redirect(`/courses/${courseId}`);
   const done = new Set(completions.map((item) => item.sessionId));
+  const started = new Set(progress.map((item) => item.sessionId));
 
   const curriculum = (
     <nav aria-label={t("Course curriculum")}>
@@ -98,9 +104,7 @@ export default async function LearningInterfaceLayout({
             <ul className="space-y-1 px-2 pb-2">
               {module.sessions.map((item) => {
                 const active = item.id === sessionId;
-                const Icon = done.has(item.id)
-                  ? CheckCircle2
-                  : sessionTypes[item.type].icon;
+                const Icon = sessionTypes[item.type].icon;
                 return (
                   <li key={item.id}>
                     <Link
@@ -114,6 +118,13 @@ export default async function LearningInterfaceLayout({
                       />
                       <span className="min-w-0 break-words">
                         {localized(language, item.title, item.titleVi)}
+                        <span className="mt-0.5 block text-[12px] font-normal">
+                          <SessionStatus
+                            started={started.has(item.id)}
+                            completed={done.has(item.id)}
+                            t={t}
+                          />
+                        </span>
                       </span>
                     </Link>
                   </li>

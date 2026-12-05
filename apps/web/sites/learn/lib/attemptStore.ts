@@ -1,6 +1,6 @@
 import { randomInt } from "node:crypto";
 import { prisma, type Prisma, type LearnExerciseAttempt } from "@repo/db";
-import { recordSessionCompletion } from "./progress";
+import { recordSessionCompletion, recordSessionStarted } from "./progress";
 import {
   drawQuestions,
   PASS_SCORE,
@@ -64,6 +64,7 @@ async function finish(
         attempt.userId,
         courseId,
         sessionId,
+        "TIMED_EXERCISE",
         submittedAt,
       );
   }
@@ -161,6 +162,7 @@ export async function accessExercise(
         );
       }
       const startedAt = new Date();
+      await recordSessionStarted(tx, userId, sessionId);
       attempt = await tx.learnExerciseAttempt.create({
         data: {
           ...scope,

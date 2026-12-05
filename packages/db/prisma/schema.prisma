@@ -116,6 +116,7 @@ model User {
   authoredCourses                  Course[]                           @relation("CourseAuthor")
   enrollments                      Enrollment[]
   sessionCompletions               SessionCompletion[]
+  learnSessionProgress             LearnSessionProgress[]
   quizAttempts                     QuizAttempt[]
   researchProjects                 ResearchProject[]                  @relation("LeadResearcher")
   authoredResearch                 ResearchProject[]                  @relation("ResearchAuthors")
@@ -222,9 +223,14 @@ model Session {
   codingLanguage String? // "python" or "r"
   initialCode    String? // Starter code for exercises
   expectedOutput String? // Expected string output for basic validation
+  completionCheck Json?
+  completionTests Json?
+  transcriptUrl String?
+  transcriptUrlVi String?
 
   quiz        Quiz?
   completions SessionCompletion[]
+  learnProgress LearnSessionProgress[]
   learnBank LearnTestBank?
   learnExercise LearnExercise?
 }
@@ -304,6 +310,7 @@ model SessionCompletion {
   sessionId   String
   courseId    String
   completedAt DateTime @default(now())
+  method      LearnCompletionMethod @default(LEGACY)
 
   user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
@@ -311,6 +318,27 @@ model SessionCompletion {
 
   @@unique([userId, sessionId])
   @@index([userId, courseId])
+}
+
+enum LearnCompletionMethod {
+  LEGACY
+  READING_CHECK
+  TRANSCRIPT_CHECK
+  PLAYBACK
+  CODING_TESTS
+  TIMED_EXERCISE
+}
+
+model LearnSessionProgress {
+  userId    String
+  sessionId String
+  startedAt DateTime @default(now())
+  playback  Json?
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  session   Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@id([userId, sessionId])
+  @@index([sessionId])
 }
 
 model Enrollment {

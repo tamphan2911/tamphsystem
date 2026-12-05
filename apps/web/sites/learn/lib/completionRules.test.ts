@@ -1,0 +1,92 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  continuousPlayedRange,
+  mergePlayedRanges,
+  parseCodingTests,
+  passesCodingTests,
+  playbackFraction,
+  playbackThreshold,
+  readCodingTests,
+  readCompletionCheck,
+  readPlayback,
+} from "./completionRules";
+
+test("position and repeated playback do not earn extra coverage", () => {
+  const progress = {
+    duration: 100,
+    position: 99,
+    ranges: mergePlayedRanges(
+      [
+        [0, 25],
+        [5, 30],
+        [80, 90],
+      ],
+      100,
+    ),
+  };
+  assert.deepEqual(progress.ranges, [
+    [0, 30],
+    [80, 90],
+  ]);
+  assert.equal(playbackFraction(progress), 0.4);
+  assert.equal(
+    playbackFraction({
+      ...progress,
+      ranges: [
+        [0, 30],
+        [30, 80],
+        [80, 90],
+      ],
+    }),
+    playbackThreshold,
+  );
+  assert.equal(
+    readPlayback({ ...progress, source: "x", position: 999 })?.position,
+    100,
+  );
+  assert.equal(
+    readPlayback({ ...progress, source: "x", ranges: [[-1, 25]] }),
+    null,
+  );
+});
+
+test("embedded playback detects discontinuities and permits faster playback", () => {
+  assert.deepEqual(continuousPlayedRange(18, 20, 1.02, 2), [18, 20]);
+  assert.equal(continuousPlayedRange(18, 78, 1.02, 1), null);
+  assert.equal(continuousPlayedRange(18, 5, 1.02, 1), null);
+  assert.equal(continuousPlayedRange(18, 22, 4.2, 1), null);
+});
+
+test("a bilingual self-check uses the same option index in both languages", () => {
+  const check = {
+    prompt: "Is it true?",
+    options: ["Yes", "No"],
+    correct: 0,
+    promptVi: "Có đúng không?",
+    optionsVi: ["Có", "Không"],
+  };
+  assert.deepEqual(readCompletionCheck(check), check);
+  assert.equal(readCompletionCheck({ ...check, correct: 2 }), null);
+  assert.equal(
+    readCompletionCheck({ ...check, optionsVi: ["Có", "Không", "Chưa biết"] })
+      ?.optionsVi,
+    undefined,
+  );
+});
+
+test("coding completion requires every expected result and no execution error", () => {
+  const cases = [
+    { input: "2", expectedOutput: "first\nsecond\n" },
+    { input: "5", expectedOutput: "third" },
+  ];
+  assert.equal(passesCodingTests(cases, ["first\r\nsecond", "third"]), true);
+  assert.equal(passesCodingTests(cases, ["first\nsecond", null]), false);
+  assert.equal(passesCodingTests(cases, ["first\nsecond", "Third"]), false);
+  assert.equal(passesCodingTests(cases, ["first\nsecond"]), false);
+  assert.equal(passesCodingTests([], []), false);
+  assert.deepEqual(parseCodingTests([{ input: 42, expectedOutput: "42" }]), []);
+  assert.deepEqual(readCodingTests(null, "42\n"), [
+    { input: "", expectedOutput: "42\n" },
+  ]);
+});

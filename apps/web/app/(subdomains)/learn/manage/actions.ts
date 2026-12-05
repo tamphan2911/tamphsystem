@@ -17,6 +17,13 @@ import {
 } from "@/sites/learn/lib/exerciseRules";
 import { safeResourceUrl } from "@/sites/learn/lib/resources";
 import { maxEstimatedMinutes } from "@/sites/learn/lib/sessionDuration";
+import {
+  isMedia,
+  isReading,
+  maxTestOutput,
+  parseCodingTests,
+  readCompletionCheck,
+} from "@/sites/learn/lib/completionRules";
 import { revalidatePath } from "next/cache";
 
 const string = (form: FormData, key: string) =>
@@ -183,6 +190,61 @@ export async function manageLearn(
         const type = string(form, "type") as SessionType;
         if (!Object.values(SessionType).includes(type))
           throw new Error("Select a session type.");
+        const coding = type === "EXERCISE_CODING";
+        const codingLanguage =
+          string(form, "codingLanguage") === "r" ? "r" : "python";
+        const expectedOutput = optional(form, "expectedOutput");
+        const testsJson = coding ? optional(form, "completionTests") : null;
+        let completionTests = null;
+        if (testsJson) {
+          try {
+            completionTests = parseCodingTests(JSON.parse(testsJson));
+          } catch {
+            /* Invalid JSON receives the same error as an invalid test. */
+          }
+          if (
+            !completionTests?.length ||
+            (codingLanguage === "r" &&
+              completionTests.some(({ input }) => input !== ""))
+          ) {
+            throw new Error(
+              "Enter 1–5 valid test cases. R test cases must have empty input.",
+            );
+          }
+        } else if (
+          coding &&
+          expectedOutput &&
+          expectedOutput.length > maxTestOutput
+        ) {
+          throw new Error("Expected output must be at most 8,000 characters.");
+        }
+        const prompt = optional(form, "completionPrompt");
+        const options = lines(form, "completionOptions");
+        const promptVi = optional(form, "completionPromptVi");
+        const optionsVi = lines(form, "completionOptionsVi");
+        const correct = optional(form, "completionCorrect");
+        let completionCheck = null;
+        if (
+          (isReading(type) || isMedia(type)) &&
+          (prompt || options.length || promptVi || optionsVi.length || correct)
+        ) {
+          completionCheck = readCompletionCheck({
+            prompt,
+            options,
+            correct: correct ? Number(correct) - 1 : -1,
+            promptVi,
+            optionsVi,
+          });
+          if (
+            !completionCheck ||
+            ((promptVi || optionsVi.length) &&
+              !(completionCheck.promptVi && completionCheck.optionsVi))
+          ) {
+            throw new Error(
+              "Enter a self-check question, 2–6 choices, and the correct choice number. Translated choices must match the original order.",
+            );
+          }
+        }
         const data = {
           title: required(form, "title"),
           titleVi: optional(form, "titleVi"),
@@ -195,10 +257,19 @@ export async function manageLearn(
             : null,
           videoUrl: resource(form, "videoUrl"),
           resourceUrl: resource(form, "resourceUrl"),
-          codingLanguage:
-            string(form, "codingLanguage") === "r" ? "r" : "python",
+          codingLanguage,
           initialCode: optional(form, "initialCode"),
-          expectedOutput: optional(form, "expectedOutput"),
+          expectedOutput,
+          completionCheck: completionCheck
+            ? json(completionCheck)
+            : Prisma.DbNull,
+          completionTests: completionTests
+            ? json(completionTests)
+            : Prisma.DbNull,
+          transcriptUrl: isMedia(type) ? resource(form, "transcriptUrl") : null,
+          transcriptUrlVi: isMedia(type)
+            ? resource(form, "transcriptUrlVi")
+            : null,
         };
         if (id) {
           await prisma.$transaction(async (tx) => {

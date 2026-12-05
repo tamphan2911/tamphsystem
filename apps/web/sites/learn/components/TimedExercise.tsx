@@ -5,6 +5,7 @@ import {
   useLearnTranslator,
 } from "@/sites/learn/components/LearnLanguageToggle";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Clock3, RotateCcw } from "lucide-react";
 import type { AttemptCommand, ExerciseState } from "../lib/attemptStore";
 import {
@@ -132,6 +133,8 @@ export function TimedExercise({
 }) {
   const t = useLearnTranslator();
   const language = useLearnLanguage();
+  const router = useRouter();
+  const observedAttempt = useRef(initial.active?.id);
   const [state, setState] = useState(initial);
   const [answers, setAnswers] = useState<Answers>(
     initial.active?.answers ?? {},
@@ -176,14 +179,22 @@ export function TimedExercise({
     [sessionId],
   );
 
-  const apply = useCallback((next: ExerciseState) => {
-    setState(next);
-    setAnswers({
-      ...next.active?.answers,
-      ...(next.active ? Object.fromEntries(pending.current) : {}),
-    });
-    if (!next.active) pending.current.clear();
-  }, []);
+  const apply = useCallback(
+    (next: ExerciseState) => {
+      const nextId = next.active?.id;
+      if (observedAttempt.current !== nextId) {
+        observedAttempt.current = nextId;
+        router.refresh();
+      }
+      setState(next);
+      setAnswers({
+        ...next.active?.answers,
+        ...(next.active ? Object.fromEntries(pending.current) : {}),
+      });
+      if (!next.active) pending.current.clear();
+    },
+    [router],
+  );
 
   const flush = useCallback(
     async (id: string) => {

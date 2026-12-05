@@ -7,7 +7,6 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
-  CheckCircle2,
   ChevronDown,
   Clock3,
   Layers,
@@ -19,6 +18,7 @@ import { CourseProgress } from "@/sites/learn/components/CourseProgress";
 import { auth } from "../../../../../auth";
 import { prisma } from "@repo/db";
 import { sessionTypes } from "@/sites/learn/lib/sessionTypes";
+import { SessionStatus } from "@/sites/learn/components/SessionStatus";
 import { enrollInCourse } from "../../actions";
 
 export const dynamic = "force-dynamic";
@@ -36,7 +36,7 @@ export default async function CourseDetailPage({
   const [{ courseId }, session] = await Promise.all([params, auth()]);
   const userId = (session?.user as { id?: string } | undefined)?.id;
 
-  const [course, completions] = await Promise.all([
+  const [course, completions, progress] = await Promise.all([
     prisma.course.findFirst({
       where: { id: courseId, isPublished: true },
       select: {
@@ -79,12 +79,19 @@ export default async function CourseDetailPage({
           select: { sessionId: true },
         })
       : Promise.resolve([]),
+    userId
+      ? prisma.learnSessionProgress.findMany({
+          where: { userId, session: { module: { courseId } } },
+          select: { sessionId: true },
+        })
+      : Promise.resolve([]),
   ]);
 
   if (!course) notFound();
 
   const enrollment = course.enrollments?.[0];
   const completed = new Set(completions.map(({ sessionId }) => sessionId));
+  const started = new Set(progress.map(({ sessionId }) => sessionId));
   const sessions = course.modules.flatMap((module) => module.sessions);
   const nextSession =
     sessions.find((item) => !completed.has(item.id)) ?? sessions[0];
@@ -272,14 +279,16 @@ export default async function CourseDetailPage({
                               <Clock3 aria-hidden="true" className="size-3" />{" "}
                               {duration.label}
                             </time>
+                            {enrollment && (
+                              <SessionStatus
+                                started={started.has(item.id)}
+                                completed={isComplete}
+                                t={t}
+                              />
+                            )}
                           </span>
                         </span>
-                        {isComplete ? (
-                          <CheckCircle2
-                            aria-label={t("Completed")}
-                            className="size-4 shrink-0 text-emerald-700 dark:text-emerald-400"
-                          />
-                        ) : enrollment ? (
+                        {enrollment ? (
                           <ArrowRight
                             aria-hidden="true"
                             className="size-4 shrink-0 text-learn-muted"
