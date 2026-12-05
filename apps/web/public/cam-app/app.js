@@ -1525,6 +1525,32 @@
     });
   }
 
+  function updatePageFavicon() {
+    let avatarUrl;
+    try { avatarUrl = new URL(currentUser?.avatarUrl || "./house_cam.jpg", window.location.href).href; }
+    catch { avatarUrl = new URL("./house_cam.jpg", window.location.href).href; }
+    const pages = [document];
+    try {
+      if (window.parent !== window && /^\/(?:research\/)?cam\/?$/.test(window.parent.location.pathname)) pages.push(window.parent.document);
+    } catch { /* The tracker can also be opened without a same-origin parent. */ }
+    pages.forEach((page) => {
+      const icons = [...page.head.querySelectorAll('link[rel~="icon"]')];
+      const touchIcons = [...page.head.querySelectorAll('link[rel="apple-touch-icon"]')];
+      if (icons.length === 1 && icons[0].dataset.camAvatarIcon === avatarUrl &&
+          touchIcons.length === 1 && touchIcons[0].href === avatarUrl) return;
+      [...icons, ...touchIcons].forEach((link) => link.remove());
+      const icon = page.createElement("link");
+      icon.rel = "icon";
+      icon.href = avatarUrl;
+      icon.dataset.camAvatarIcon = avatarUrl;
+      page.head.append(icon);
+      const touchIcon = page.createElement("link");
+      touchIcon.rel = "apple-touch-icon";
+      touchIcon.href = avatarUrl;
+      page.head.append(touchIcon);
+    });
+  }
+
   function renderBabyDetails() {
     $("#baby-age-label").textContent = babyAgeLabel();
     $("#greeting-text").textContent = `How is ${BABY.shortName} doing?`;
@@ -1535,6 +1561,7 @@
     $$('[data-user-avatar]').forEach((image) => {
       image.src = currentUser?.avatarUrl || "./house_cam.jpg";
     });
+    updatePageFavicon();
     $("#profile-preferences").innerHTML = preferenceEntries().map(([key, label, value]) => `<button class="setting-row preference-row" data-edit-time-rule="${key}" type="button"><span class="preference-label"><strong>${label}</strong>${preferenceEditIcon()}</span><span class="preference-value">${escapeHtml(value)}</span></button>`).join("") + supplementPreferenceRows();
   }
 
@@ -3175,6 +3202,7 @@
   window.addEventListener("resize", layoutComparisonPins);
   $("#sync-access-form").addEventListener("submit", submitLogin);
   $("#phone-only-switch-access").addEventListener("click", signOutLittleLog);
+  updatePageFavicon();
   initializeSync();
   window.addEventListener("online", () => syncSnapshot());
   window.addEventListener("focus", () => {
