@@ -1,0 +1,52 @@
+import {
+  Banknote,
+  BookOpen,
+  Braces,
+  Calculator,
+  ChartColumn,
+  CircleDollarSign,
+  Database,
+  FileSpreadsheet,
+  FileText,
+  Globe,
+  Landmark,
+  LineChart,
+  Network,
+  PieChart,
+  Scale,
+  Sigma,
+  Terminal,
+  Wallet,
+  Workflow,
+} from "lucide-react";
+
+export const courseIcons = {
+  "python-finance": LineChart,
+  "data-science": Braces,
+  accounting: Calculator,
+  banking: Landmark,
+  markets: ChartColumn,
+  investing: PieChart,
+  economics: Globe,
+  money: Banknote,
+  budgeting: Wallet,
+  statistics: Sigma,
+  spreadsheets: FileSpreadsheet,
+  databases: Database,
+  proposals: FileText,
+  regulation: Scale,
+  fintech: CircleDollarSign,
+  networks: Network,
+  programming: Terminal,
+  automation: Workflow,
+  fundamentals: BookOpen,
+};
+
+export function getCourseIcon(icon: string | null, title: string) {
+  if (icon && Object.hasOwn(courseIcons, icon))
+    return courseIcons[icon as keyof typeof courseIcons];
+  if (/python|data science/i.test(title)) return courseIcons["data-science"];
+  if (/bank/i.test(title)) return courseIcons.banking;
+  if (/financ|market/i.test(title)) return courseIcons.markets;
+  return courseIcons.fundamentals;
+}

@@ -1,3 +1,4 @@
+import { learnAccountEmail } from "@/sites/learn/lib/emailTemplate";
 import crypto from "crypto";
 import nodemailer from "nodemailer";
 import { prisma } from "@repo/db";
@@ -69,6 +70,9 @@ function verificationEmailHtml({
   site: string;
   verifyUrl: string;
 }) {
+  if (site === "learn") {
+    return learnAccountEmail({ title: "Verify your email address", intro: `Hello ${name}, confirm your email before signing in to Learning Hub.`, url: verifyUrl, action: "Verify account", expiry: "24 hours" });
+  }
   const label = siteLabel(site);
   return researchLightEmail({
     eyebrow: label,

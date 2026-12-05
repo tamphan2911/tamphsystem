@@ -1,0 +1,440 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Clock3, RotateCcw } from "lucide-react";
+import type { AttemptCommand, ExerciseState } from "../lib/attemptStore";
+import {
+  kindLabels,
+  PASS_SCORE,
+  type Answer,
+  type Answers,
+  type PublicQuestion,
+} from "../lib/exerciseRules";
+
+const primary =
+  "learn-action learn-primary inline-flex min-h-11 items-center gap-2 rounded-lg px-4 py-2 text-[14px] font-semibold disabled:opacity-60";
+
+function formatTime(seconds: number) {
+  return `${Math.floor(seconds / 60)}:${("0" + (seconds % 60)).slice(-2)}`;
+}
+
+function QuestionField({
+  question,
+  value,
+  change,
+  disabled,
+}: {
+  question: PublicQuestion;
+  value?: Answer;
+  change: (value: Answer) => void;
+  disabled: boolean;
+}) {
+  if (question.kind === "MATCHING") {
+    const matches =
+      value && typeof value === "object" && !Array.isArray(value) ? value : {};
+    return (
+      <div className="grid gap-2">
+        {question.left.map((label, index) => (
+          <label
+            key={index}
+            className="grid gap-1 sm:grid-cols-2 sm:items-center"
+          >
+            <span>{label}</span>
+            <select
+              disabled={disabled}
+              className="learn-input min-h-10 w-full rounded-lg px-2"
+              value={matches[index] ?? ""}
+              onChange={(event) =>
+                change({ ...matches, [index]: event.target.value })
+              }
+            >
+              <option value="">Select a match</option>
+              {question.right.map(({ id, text }) => (
+                <option value={id} key={id}>
+                  {text}
+                </option>
+              ))}
+            </select>
+          </label>
+        ))}
+      </div>
+    );
+  }
+  if (question.options.length) {
+    const multiple = question.kind === "MULTIPLE_CHOICE";
+    const selected = Array.isArray(value) ? value : [];
+    return (
+      <div className="grid gap-2">
+        {question.options.map((option, index) => {
+          const id = String(index);
+          const checked = multiple ? selected.includes(id) : value === id;
+          return (
+            <label
+              key={id}
+              className={`learn-action flex cursor-pointer items-start gap-3 rounded-lg border p-3 hover:bg-learn-hover ${checked ? "border-learn-accent bg-learn-hover" : "border-learn-border"}`}
+            >
+              <input
+                disabled={disabled}
+                className="mt-1 size-4 accent-learn-accent"
+                type={multiple ? "checkbox" : "radio"}
+                name={question.id}
+                checked={checked}
+                onChange={() =>
+                  change(
+                    multiple
+                      ? checked
+                        ? selected.filter((item) => item !== id)
+                        : [...selected, id]
+                      : id,
+                  )
+                }
+              />
+              <span className="min-w-0 break-words">{option}</span>
+            </label>
+          );
+        })}
+      </div>
+    );
+  }
+  return question.kind === "ESSAY" ? (
+    <textarea
+      aria-label="Essay answer"
+      rows={5}
+      disabled={disabled}
+      maxLength={8000}
+      className="learn-input w-full rounded-lg p-3"
+      value={typeof value === "string" ? value : ""}
+      onChange={(event) => change(event.target.value)}
+    />
+  ) : (
+    <input
+      aria-label="Short answer"
+      disabled={disabled}
+      maxLength={600}
+      className="learn-input min-h-11 w-full rounded-lg px-3"
+      value={typeof value === "string" ? value : ""}
+      onChange={(event) => change(event.target.value)}
+    />
+  );
+}
+
+export function TimedExercise({
+  sessionId,
+  initial,
+}: {
+  sessionId: string;
+  initial: ExerciseState;
+}) {
+  const [state, setState] = useState(initial);
+  const [answers, setAnswers] = useState<Answers>(
+    initial.active?.answers ?? {},
+  );
+  const [remaining, setRemaining] = useState<number | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [saveStatus, setSaveStatus] = useState("All answers saved");
+  const [error, setError] = useState("");
+  const pending = useRef(new Map<string, Answer>());
+  const sending = useRef(false);
+  const inFlight = useRef<Promise<void> | null>(null);
+  const [dateTimeFormat] = useState(
+    () =>
+      new Intl.DateTimeFormat(undefined, {
+        dateStyle: "medium",
+        timeStyle: "short",
+      }),
+  );
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => setHydrated(true), []);
+  const activeId = state.active?.id;
+  const deadline = state.active?.deadlineAt;
+  const request = useCallback(
+    async (
+      command: AttemptCommand,
+      keepalive = false,
+    ): Promise<ExerciseState> => {
+      const response = await fetch(
+        `/api/learn/exercises/${encodeURIComponent(sessionId)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(command),
+          keepalive,
+        },
+      );
+      const body = await response.json();
+      if (!response.ok)
+        throw new Error(body.error || "Could not update the exercise.");
+      return body;
+    },
+    [sessionId],
+  );
+
+  const apply = useCallback((next: ExerciseState) => {
+    setState(next);
+    setAnswers({
+      ...next.active?.answers,
+      ...(next.active ? Object.fromEntries(pending.current) : {}),
+    });
+    if (!next.active) pending.current.clear();
+  }, []);
+
+  const flush = useCallback(
+    async (id: string) => {
+      if (inFlight.current) return inFlight.current;
+      const run = (async () => {
+        try {
+          for (const [questionId, answer] of pending.current) {
+            const next = await request(
+              { action: "save", attemptId: id, questionId, answer },
+              true,
+            );
+            if (pending.current.get(questionId) === answer)
+              pending.current.delete(questionId);
+            apply(next);
+            if (next.active?.id !== id) break;
+          }
+          if (!pending.current.size) setSaveStatus("All answers saved");
+        } catch {
+          setSaveStatus("Answers are waiting to sync");
+        }
+      })();
+      inFlight.current = run;
+      try {
+        await run;
+      } finally {
+        inFlight.current = null;
+      }
+    },
+    [apply, request],
+  );
+
+  const submit = useCallback(
+    async (id: string, expired: boolean) => {
+      if (sending.current) return;
+      sending.current = true;
+      setBusy(true);
+      setError("");
+      try {
+        if (!expired) {
+          await flush(id);
+          if (pending.current.size)
+            throw new Error(
+              "Wait for your answers to sync, then submit again.",
+            );
+        }
+        apply(await request({ action: "submit", attemptId: id }));
+      } catch (cause) {
+        setError(
+          cause instanceof Error
+            ? cause.message
+            : "Could not submit the exercise.",
+        );
+      } finally {
+        sending.current = false;
+        setBusy(false);
+      }
+    },
+    [apply, flush, request],
+  );
+
+  useEffect(() => {
+    if (!activeId) return;
+    const sync = () => {
+      if (sending.current) return;
+      if (pending.current.size) void flush(activeId);
+    };
+    const timer = window.setInterval(sync, 350);
+    const poll = window.setInterval(async () => {
+      if (sending.current || pending.current.size || inFlight.current) return;
+      try {
+        const next = await request({ action: "read" });
+        if (!sending.current && !inFlight.current) apply(next);
+      } catch {
+        /* A later poll can retry. */
+      }
+    }, 5_000);
+    const unload = () => {
+      for (const [questionId, answer] of pending.current) {
+        void request(
+          { action: "save", attemptId: activeId, questionId, answer },
+          true,
+        ).catch(() => {});
+      }
+    };
+    window.addEventListener("pagehide", unload);
+    return () => {
+      window.clearInterval(timer);
+      window.clearInterval(poll);
+      window.removeEventListener("pagehide", unload);
+    };
+  }, [activeId, apply, flush, request]);
+
+  useEffect(() => {
+    if (!deadline || !activeId) return;
+    const ends = Date.parse(deadline);
+    const serverOffset = state.serverNow - Date.now();
+    const tick = () => {
+      const seconds = Math.max(
+        0,
+        Math.ceil((ends - Date.now() - serverOffset) / 1000),
+      );
+      setRemaining(seconds);
+      if (!seconds) void submit(activeId, true);
+    };
+    tick();
+    const timer = window.setInterval(tick, 1_000);
+    return () => window.clearInterval(timer);
+  }, [activeId, deadline, state.serverNow, submit]);
+
+  const start = async () => {
+    if (sending.current) return;
+    sending.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      apply(await request({ action: "start" }));
+    } catch (cause) {
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "Could not start the exercise.",
+      );
+    } finally {
+      sending.current = false;
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="space-y-5">
+      <section className="rounded-lg border border-learn-border bg-learn-panel p-4 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="text-[19px] font-semibold">Timed exercise</h2>
+            <p className="mt-1 text-[14px] text-learn-muted">
+              {state.questionCount} questions. {formatTime(state.seconds)} time
+              limit. Score {PASS_SCORE}/10 or higher to pass.
+            </p>
+          </div>
+          {state.active ? (
+            <div
+              className="inline-flex items-center gap-2 rounded-lg border border-learn-border bg-learn-raised px-3 py-2 font-mono tabular-nums"
+              aria-label="Time remaining"
+            >
+              <Clock3 aria-hidden="true" className="size-4 text-learn-accent" />
+              {remaining === null ? "--:--" : formatTime(remaining)}
+            </div>
+          ) : (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={start}
+              className={primary}
+            >
+              {state.history.length ? (
+                <>
+                  <RotateCcw aria-hidden="true" className="size-4" /> Retake
+                  exercise
+                </>
+              ) : (
+                "Start exercise"
+              )}
+            </button>
+          )}
+        </div>
+        {!state.active && (
+          <p className="mt-3 text-[14px] text-learn-muted">
+            The timer starts immediately. You can retake the exercise any time.
+            Every result stays in your history.
+          </p>
+        )}
+        {error && (
+          <p
+            role="alert"
+            className="learn-error mt-4 rounded-lg border px-3 py-2 text-[14px]"
+          >
+            {error}
+          </p>
+        )}
+      </section>
+
+      {state.active && (
+        <>
+          <div className="grid gap-4">
+            {state.active.questions.map((question, index) => (
+              <fieldset
+                key={question.id}
+                disabled={busy || remaining === 0}
+                className="min-w-0 rounded-lg border border-learn-border bg-learn-panel p-4 text-[15px] sm:p-5"
+              >
+                <legend className="px-2 text-[13px] text-learn-muted">
+                  Question {index + 1} · {kindLabels[question.kind]}
+                </legend>
+                <p className="mb-3 whitespace-pre-wrap break-words font-medium">
+                  {question.prompt}
+                </p>
+                <QuestionField
+                  question={question}
+                  disabled={remaining === 0}
+                  value={answers[question.id]}
+                  change={(answer) => {
+                    pending.current.set(question.id, answer);
+                    setAnswers((previous) => ({
+                      ...previous,
+                      [question.id]: answer,
+                    }));
+                    setSaveStatus("Saving answers...");
+                  }}
+                />
+              </fieldset>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p role="status" className="text-[13px] text-learn-muted">
+              {saveStatus}
+            </p>
+            <button
+              type="button"
+              disabled={busy || remaining === 0}
+              className={primary}
+              onClick={() => void submit(state.active!.id, false)}
+            >
+              Submit exercise
+            </button>
+          </div>
+        </>
+      )}
+
+      <section className="rounded-lg border border-learn-border bg-learn-panel p-4 sm:p-6">
+        <h2 className="text-[18px] font-semibold">Attempt history</h2>
+        {!state.history.length ? (
+          <p className="mt-2 text-[14px] text-learn-muted">
+            No submitted attempts yet.
+          </p>
+        ) : (
+          <ul className="mt-3 divide-y divide-learn-border">
+            {state.history.map((entry) => (
+              <li
+                key={entry.id}
+                className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-3 text-[14px]"
+              >
+                <time dateTime={entry.submittedAt}>
+                  {hydrated
+                    ? dateTimeFormat.format(new Date(entry.submittedAt))
+                    : entry.submittedAt.slice(0, 16).replace("T", " ") + " UTC"}
+                </time>
+                <span className="font-semibold tabular-nums">
+                  {entry.score?.toFixed(2)} / 10
+                </span>
+                <span className="text-learn-muted">
+                  {(entry.score ?? 0) >= PASS_SCORE ? "Passed" : "Retry needed"}
+                  {entry.expired ? " · Time expired" : ""}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}

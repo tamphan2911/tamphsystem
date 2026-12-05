@@ -1,0 +1,118 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  drawQuestions,
+  publicQuestions,
+  scoreAttempt,
+  validAnswer,
+  validRules,
+  type BankQuestion,
+  type Rule,
+} from "./exerciseRules";
+
+const rules: Rule[] = [
+  { kind: "SINGLE_CHOICE", difficulty: "EASY", count: 1, points: 1 },
+  { kind: "TRUE_FALSE", difficulty: "EASY", count: 1, points: 1 },
+  { kind: "MULTIPLE_CHOICE", difficulty: "MEDIUM", count: 1, points: 2 },
+  { kind: "SHORT_ANSWER", difficulty: "MEDIUM", count: 1, points: 2 },
+  { kind: "MATCHING", difficulty: "MEDIUM", count: 1, points: 2 },
+  { kind: "ESSAY", difficulty: "HARD", count: 1, points: 2 },
+];
+const definitions: BankQuestion["definition"][] = [
+  { options: ["First", "Second"], correct: [1] },
+  { options: ["True", "False"], correct: [0] },
+  { options: ["First", "Second", "Third"], correct: [0, 2] },
+  { accepted: ["net income"] },
+  {
+    pairs: [
+      { left: "Revenue", right: "Sales" },
+      { left: "Profit", right: "Sales minus cost" },
+    ],
+  },
+  { rubric: [["validate", "check"], ["balance"]] },
+];
+const pool = ["a", "b"].flatMap((prefix) =>
+  rules.map(
+    ({ kind, difficulty }, index): BankQuestion => ({
+      id: prefix + index,
+      prompt: kind,
+      kind,
+      difficulty,
+      definition: definitions[index]!,
+    }),
+  ),
+);
+const unchanged = <T>(items: T[]) => items;
+
+test("draws ordered, weighted slots and prefers fresh questions on retakes", () => {
+  const first = drawQuestions(rules, pool, new Set(), unchanged);
+  assert.deepEqual(
+    first.map(({ kind, difficulty, points }) => ({ kind, difficulty, points })),
+    rules.map(({ kind, difficulty, points }) => ({ kind, difficulty, points })),
+  );
+  const retake = drawQuestions(
+    rules,
+    pool,
+    new Set(first.map(({ id }) => id)),
+    unchanged,
+  );
+  assert(retake.every(({ id }) => id.startsWith("b")));
+  assert(
+    publicQuestions(first).every(
+      (question) =>
+        !Object.hasOwn(question, "definition") &&
+        !Object.hasOwn(question, "matchIds"),
+    ),
+  );
+  assert.throws(
+    () =>
+      drawQuestions(
+        [rules[0]!, rules[0]!, rules[0]!],
+        pool,
+        new Set(),
+        unchanged,
+      ),
+    /Not enough/,
+  );
+  assert.equal(validRules(rules), true);
+  assert.equal(validRules([{ ...rules[0], points: 0 }]), false);
+});
+
+test("grades all six types and validates exactly the rendered choice indexes", () => {
+  const questions = drawQuestions(rules, pool, new Set(), unchanged);
+  const answers = {
+    a0: "1",
+    a1: "0",
+    a2: ["2", "0"],
+    a3: " NET   INCOME ",
+    a4: { 0: "0", 1: "1" },
+    a5: "Check the balance.",
+  };
+  assert.equal(scoreAttempt(questions, answers), 10);
+  assert.equal(
+    scoreAttempt(questions, {
+      ...answers,
+      a2: ["0"],
+      a4: { 0: "0" },
+      a5: "Unchecked balance.",
+    }),
+    6,
+  );
+  assert.equal(validAnswer(questions[0]!, "2"), false);
+  assert.equal(validAnswer(questions[2]!, ["0", "0"]), false);
+  assert.equal(validAnswer(questions[4]!, { 2: "0" }), false);
+  const [matching] = drawQuestions([rules[4]!], pool, new Set(), (items) =>
+    [...items].reverse(),
+  );
+  assert.deepEqual(
+    matching?.right.map(({ id, text }) => [id, text]),
+    [
+      ["0", "Sales minus cost"],
+      ["1", "Sales"],
+    ],
+  );
+  assert.equal(
+    scoreAttempt([matching!], { [matching!.id]: { 0: "1", 1: "0" } }),
+    10,
+  );
+});

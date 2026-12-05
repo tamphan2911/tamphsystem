@@ -1,34 +1,9 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import {
-  CheckCircle2,
-  CheckSquare,
-  Code,
-  FileEdit,
-  FileText,
-  PlayCircle,
-} from "lucide-react";
+import { notFound, redirect } from "next/navigation";
+import { ArrowLeft, CheckCircle2, ChevronDown } from "lucide-react";
 import { auth } from "../../../../../../../auth";
 import { prisma } from "@repo/db";
-
-export const dynamic = "force-dynamic";
-
-function getSessionIcon(type: string, isActive: boolean) {
-  const color = isActive ? "text-learn-accent" : "text-learn-muted";
-
-  switch (type) {
-    case "LESSON_VIDEO":
-      return <PlayCircle className={`h-4 w-4 ${color}`} />;
-    case "EXERCISE_CODING":
-      return <Code className={`h-4 w-4 ${color}`} />;
-    case "EXERCISE_QUIZ":
-      return <CheckSquare className={`h-4 w-4 ${color}`} />;
-    case "EXERCISE_ESSAY":
-      return <FileEdit className={`h-4 w-4 ${color}`} />;
-    default:
-      return <FileText className={`h-4 w-4 ${color}`} />;
-  }
-}
+import { sessionTypes } from "@/sites/learn/lib/sessionTypes";
 
 export default async function LearningInterfaceLayout({
   params,
@@ -37,103 +12,127 @@ export default async function LearningInterfaceLayout({
   params: Promise<{ courseId: string; sessionId: string }>;
   children: React.ReactNode;
 }) {
-  const { courseId, sessionId } = await params;
-  const session = await auth();
+  const [{ courseId, sessionId }, session] = await Promise.all([
+    params,
+    auth(),
+  ]);
   const userId = (session?.user as { id?: string } | undefined)?.id;
+  if (!userId)
+    redirect(
+      `/login?callbackUrl=${encodeURIComponent(`/courses/${courseId}/sessions/${sessionId}`)}`,
+    );
 
-  const [course, completions] = await Promise.all([
-    prisma.course.findUnique({
-      where: { id: courseId },
-      include: {
+  const [course, enrollment, completions] = await Promise.all([
+    prisma.course.findFirst({
+      where: { id: courseId, isPublished: true },
+      select: {
+        title: true,
         modules: {
           orderBy: { order: "asc" },
-          include: { sessions: { orderBy: { order: "asc" } } },
+          select: {
+            id: true,
+            title: true,
+            sessions: {
+              orderBy: { order: "asc" },
+              select: { id: true, title: true, type: true },
+            },
+          },
         },
       },
     }),
-    userId
-      ? prisma.sessionCompletion.findMany({
-          where: { userId, courseId },
-          select: { sessionId: true },
-        })
-      : Promise.resolve([]),
+    prisma.enrollment.findUnique({
+      where: { userId_courseId: { userId, courseId } },
+      select: { id: true },
+    }),
+    prisma.sessionCompletion.findMany({
+      where: { userId, courseId },
+      select: { sessionId: true },
+    }),
   ]);
+  if (
+    !course ||
+    !course.modules.some((module) =>
+      module.sessions.some((item) => item.id === sessionId),
+    )
+  )
+    notFound();
+  if (!enrollment) redirect(`/courses/${courseId}`);
+  const done = new Set(completions.map((item) => item.sessionId));
 
-  if (!course) notFound();
-
-  const completedSessionIds = new Set(
-    completions.map((completion) => completion.sessionId),
+  const curriculum = (
+    <nav aria-label="Course curriculum">
+      <div className="border-b border-learn-border p-4">
+        <Link
+          href={`/courses/${courseId}`}
+          className="learn-action inline-flex items-center gap-2 text-[14px] font-medium text-learn-muted hover:text-learn-accent"
+        >
+          <ArrowLeft aria-hidden="true" className="size-4" /> Course overview
+        </Link>
+        <h2 className="mt-2 break-words text-[16px] font-semibold leading-snug">
+          {course.title}
+        </h2>
+      </div>
+      <div className="divide-y divide-learn-border">
+        {course.modules.map((module, index) => (
+          <details
+            key={module.id}
+            open={module.sessions.some((item) => item.id === sessionId)}
+            className="group"
+          >
+            <summary className="learn-action flex min-h-11 list-none items-center gap-2 px-4 py-2 text-[14px] font-semibold hover:bg-learn-hover [&::-webkit-details-marker]:hidden">
+              <span className="min-w-0 flex-1 break-words">
+                {index + 1}. {module.title}
+              </span>
+              <ChevronDown
+                aria-hidden="true"
+                className="size-4 shrink-0 text-learn-muted group-open:rotate-180"
+              />
+            </summary>
+            <ul className="space-y-1 px-2 pb-2">
+              {module.sessions.map((item) => {
+                const active = item.id === sessionId;
+                const Icon = done.has(item.id)
+                  ? CheckCircle2
+                  : sessionTypes[item.type].icon;
+                return (
+                  <li key={item.id}>
+                    <Link
+                      href={`/courses/${courseId}/sessions/${item.id}`}
+                      aria-current={active ? "page" : undefined}
+                      className={`learn-action flex min-h-10 items-start gap-2 rounded-md px-3 py-2 text-[14px] leading-5 hover:bg-learn-hover hover:text-learn-accent ${active ? "bg-learn-hover font-semibold text-learn-accent" : "text-learn-muted"}`}
+                    >
+                      <Icon
+                        aria-hidden="true"
+                        className="mt-0.5 size-4 shrink-0"
+                      />
+                      <span className="min-w-0 break-words">{item.title}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </details>
+        ))}
+      </div>
+    </nav>
   );
 
   return (
-    <div className="flex flex-1 flex-col bg-learn-panel md:flex-row">
-      <aside className="w-full flex-shrink-0 border-r border-learn-border bg-learn-raised md:sticky md:top-20 md:h-[calc(100vh-5rem)] md:w-80 md:overflow-y-auto">
-        <div className="border-b border-learn-border p-6">
-          <Link
-            href={`/courses/${course.id}`}
-            className="text-xs font-semibold uppercase tracking-wider text-learn-muted transition-colors hover:text-learn-accent"
-          >
-            Back to course
-          </Link>
-          <h2 className="mt-2 text-lg font-bold leading-tight text-learn-text">
-            {course.title}
-          </h2>
-        </div>
-
-        <div className="py-4">
-          {course.modules.map((module, moduleIndex) => (
-            <div key={module.id} className="mb-4">
-              <div className="px-6 py-2">
-                <h3 className="text-sm font-bold text-learn-text">
-                  Section {moduleIndex + 1}: {module.title}
-                </h3>
-              </div>
-
-              <ul className="mt-1 space-y-0.5">
-                {module.sessions.map((item, sessionIndex) => {
-                  const isActive = item.id === sessionId;
-                  const isComplete = completedSessionIds.has(item.id);
-
-                  return (
-                    <li key={item.id}>
-                      <Link
-                        href={`/courses/${course.id}/sessions/${item.id}`}
-                        className={`flex items-start gap-3 px-6 py-2.5 transition-colors ${
-                          isActive
-                            ? "border-r-2 border-learn-accent bg-learn-hover"
-                            : "learn-action hover:bg-learn-hover"
-                        }`}
-                      >
-                        <div className="mt-0.5 flex-shrink-0">
-                          {isComplete ? (
-                            <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-                          ) : (
-                            getSessionIcon(item.type, isActive)
-                          )}
-                        </div>
-                        <span
-                          className={`text-sm font-medium leading-snug ${
-                            isActive ? "text-learn-accent" : "text-learn-muted"
-                          }`}
-                        >
-                          {sessionIndex + 1}. {item.title}
-                        </span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </aside>
-
-      <main
-        id="learn-main-content"
-        className="relative min-w-0 flex-1 scroll-smooth md:h-[calc(100vh-5rem)] md:overflow-y-auto"
-      >
-        {children}
-      </main>
+    <div className="mx-auto grid max-w-[78rem] items-start gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
+      <details className="group/curriculum rounded-lg border border-learn-border bg-learn-panel lg:hidden">
+        <summary className="learn-action flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-4 py-2 text-[14px] font-semibold hover:bg-learn-hover [&::-webkit-details-marker]:hidden">
+          Course curriculum
+          <ChevronDown
+            aria-hidden="true"
+            className="size-4 text-learn-muted group-open/curriculum:rotate-180"
+          />
+        </summary>
+        <div className="border-t border-learn-border">{curriculum}</div>
+      </details>
+      <div className="hidden rounded-lg border border-learn-border bg-learn-panel lg:sticky lg:top-24 lg:block lg:max-h-[calc(100svh-7rem)] lg:overflow-y-auto">
+        {curriculum}
+      </div>
+      {children}
     </div>
   );
 }

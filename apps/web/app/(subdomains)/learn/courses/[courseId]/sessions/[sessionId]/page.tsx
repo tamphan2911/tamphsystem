@@ -1,211 +1,116 @@
 import Link from "next/link";
+import Markdown from "react-markdown";
 import { notFound, redirect } from "next/navigation";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { ArrowRight, CheckCircle2, Download, FileText } from "lucide-react";
 import { prisma } from "@repo/db";
 import { auth } from "../../../../../../../auth";
 import { CodingExercise } from "@/sites/learn/components/CodingExercise";
-import { QuizExercise } from "@/sites/learn/components/QuizExercise";
-import { GsapScrollToTop } from "@/sites/learn/components/GsapScrollToTop";
-import { completeSession, submitQuizAttempt } from "../../../../actions";
+import { TimedExercise } from "@/sites/learn/components/TimedExercise";
+import { accessExercise } from "@/sites/learn/lib/attemptStore";
+import { sessionTypes } from "@/sites/learn/lib/sessionTypes";
+import { safeResourceUrl, videoEmbedUrl } from "@/sites/learn/lib/resources";
+import { completeSession } from "../../../../actions";
 
 export const dynamic = "force-dynamic";
 
-export default async function SessionPage({
-  params,
-}: {
+const primary = "learn-action learn-primary inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-[14px] font-semibold";
+
+export default async function SessionPage({ params }: {
   params: Promise<{ courseId: string; sessionId: string }>;
 }) {
-  const { courseId, sessionId } = await params;
-  const authSession = await auth();
+  const [{ courseId, sessionId }, authSession] = await Promise.all([params, auth()]);
   const userId = (authSession?.user as { id?: string } | undefined)?.id;
-  if (!userId) redirect("/login");
+  const courseHref = `/courses/${courseId}`;
+  if (!userId) redirect(`/login?callbackUrl=${encodeURIComponent(`${courseHref}/sessions/${sessionId}`)}`);
 
   const [session, course, enrollment, completion] = await Promise.all([
-    prisma.session.findUnique({
-      where: { id: sessionId },
-      include: {
-        quiz: {
-          include: {
-            questions: {
-              include: { answers: true },
-              orderBy: { id: "asc" },
-            },
-          },
-        },
-      },
+    prisma.session.findFirst({
+      where: { id: sessionId, module: { courseId, course: { isPublished: true } } },
+      include: { learnExercise: { select: { id: true } }, module: { select: { title: true } } },
     }),
-    prisma.course.findUnique({
-      where: { id: courseId },
-      include: {
-        modules: {
-          orderBy: { order: "asc" },
-          include: { sessions: { orderBy: { order: "asc" } } },
-        },
-      },
+    prisma.course.findFirst({
+      where: { id: courseId, isPublished: true },
+      select: { modules: { orderBy: { order: "asc" }, select: { sessions: { orderBy: { order: "asc" }, select: { id: true } } } } },
     }),
-    prisma.enrollment.findUnique({
-      where: { userId_courseId: { userId, courseId } },
-    }),
-    prisma.sessionCompletion.findUnique({
-      where: { userId_sessionId: { userId, sessionId } },
-    }),
+    prisma.enrollment.findUnique({ where: { userId_courseId: { userId, courseId } }, select: { id: true } }),
+    prisma.sessionCompletion.findUnique({ where: { userId_sessionId: { userId, sessionId } }, select: { id: true } }),
   ]);
-
   if (!session || !course) notFound();
-  if (!enrollment) redirect(`/courses/${courseId}`);
+  if (!enrollment) redirect(courseHref);
 
-  const orderedSessions = course.modules.flatMap((module) => module.sessions);
-  const currentIndex = orderedSessions.findIndex(
-    (item) => item.id === session.id,
-  );
-  const nextSession = orderedSessions[currentIndex + 1];
-  const progressAfterThis =
-    orderedSessions.length > 0
-      ? Math.round(
-          ((Math.max(currentIndex, 0) + 1) / orderedSessions.length) * 100,
-        )
-      : 100;
-  const completeAction = completeSession.bind(null, courseId, sessionId);
-  const quizSubmitAction = session.quiz
-    ? submitQuizAttempt.bind(null, courseId, sessionId, session.quiz.id)
-    : undefined;
-  const quizQuestions =
-    session.quiz?.questions.map((question) => ({
-      id: question.id,
-      text: question.text,
-      options: question.answers.map((answer) => ({
-        id: answer.id,
-        text: answer.text,
-      })),
-      correctOptionId:
-        question.answers.find((answer) => answer.isCorrect)?.id ?? "",
-    })) ?? [];
+  const ordered = course.modules.flatMap((module) => module.sessions);
+  const index = ordered.findIndex(({ id }) => id === sessionId);
+  const next = ordered[index + 1];
+  const timed = session.type === "EXERCISE_QUIZ" || session.type === "EXERCISE_ESSAY";
+  const exercise = timed && session.learnExercise ? await accessExercise(userId, sessionId, { action: "read" }) : null;
+  const resource = safeResourceUrl(session.resourceUrl);
+  const video = safeResourceUrl(session.videoUrl);
+  const embed = videoEmbedUrl(video);
+  const { label, icon: Icon } = sessionTypes[session.type];
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 p-4 sm:p-8">
-      <div className="rounded-xl border border-learn-border bg-learn-panel p-5 shadow-sm">
-        <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wide text-learn-accent">
-              Session {currentIndex + 1} of {orderedSessions.length}
-            </p>
-            <h1 className="mt-2 text-2xl font-extrabold tracking-tight">
-              {session.title}
-            </h1>
-            <p className="mt-1 text-sm text-learn-muted">
-              {[session.type.replaceAll("_", " ").toLowerCase(), session.year]
-                .filter(Boolean)
-                .join(" / ")}
-            </p>
-          </div>
-          <form action={completeAction}>
-            <button className="learn-action learn-primary inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold">
-              <CheckCircle2 className="h-4 w-4" />
-              {completion
-                ? "Completed"
-                : `Mark Complete (${progressAfterThis}%)`}
-            </button>
-          </form>
+    <article className="min-w-0 space-y-5 pb-8">
+      <header className="border-b border-learn-border pb-5">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] font-medium text-learn-muted">
+          <span>{session.module.title}</span>
+          <span aria-hidden="true">·</span>
+          <span>Session {index + 1} of {ordered.length}</span>
         </div>
-      </div>
-
-      {session.type === "LESSON_TEXT" && (
-        <div className="relative min-h-[60vh] whitespace-pre-wrap rounded-xl border border-learn-border bg-learn-panel p-6 text-learn-text shadow-sm">
-          {session.content || "No content provided."}
-          <GsapScrollToTop />
-        </div>
-      )}
-
-      {session.type === "LESSON_VIDEO" && session.videoUrl && (
-        <div className="aspect-video w-full overflow-hidden rounded-xl border border-learn-border bg-learn-raised shadow-sm">
-          <iframe
-            src={session.videoUrl}
-            className="h-full w-full"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowFullScreen
-          />
-        </div>
-      )}
-
-      {session.type === "LESSON_VIDEO" && !session.videoUrl && (
-        <div className="rounded-xl border border-dashed border-learn-border bg-learn-panel p-8 text-center shadow-sm">
-          <h2 className="font-bold">Video is not ready yet</h2>
-          <p className="mt-2 text-sm text-learn-muted">
-            Add a video URL from admin to make this lesson available.
+        <h1 className="mt-2 break-words text-[28px] font-semibold leading-tight sm:text-[38px]">{session.title}</h1>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+          <p className="inline-flex items-center gap-2 text-[15px] text-learn-muted">
+            <Icon aria-hidden="true" className="size-4 text-learn-accent" /> {label}{session.year ? ` · ${session.year}` : ""}
           </p>
+          {completion ? (
+            <span className="inline-flex items-center gap-2 text-[14px] text-emerald-700 dark:text-emerald-400">
+              <CheckCircle2 aria-hidden="true" className="size-4" /> Completed
+            </span>
+          ) : !timed && (
+            <form action={completeSession.bind(null, courseId, sessionId)}>
+              <button type="submit" className={primary}>Mark complete</button>
+            </form>
+          )}
+        </div>
+      </header>
+
+      {session.content && (
+        <div className="learn-reading rounded-lg border border-learn-border bg-learn-panel px-4 py-5 sm:px-6">
+          <Markdown skipHtml>{session.content}</Markdown>
         </div>
       )}
+      {session.type === "LESSON_VIDEO" && (embed ? (
+        <iframe title={session.title} src={embed} className="aspect-video w-full rounded-lg border border-learn-border bg-learn-raised" allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+      ) : video ? (
+        <video controls playsInline preload="metadata" className="w-full rounded-lg bg-learn-raised" src={video} />
+      ) : <p className="text-[15px] text-learn-muted">This video is not available yet.</p>)}
+
+      {session.type === "LESSON_AUDIO" && (resource ? (
+        <audio controls preload="metadata" src={resource} className="w-full" />
+      ) : <p className="text-[15px] text-learn-muted">This audio is not available yet.</p>)}
+
+      {session.type === "LESSON_DOCUMENT" && (resource ? (
+        <a href={resource} target="_blank" rel="noreferrer" className="learn-action inline-flex min-h-11 items-center gap-2 rounded-lg border border-learn-border bg-learn-panel px-4 text-[15px] hover:bg-learn-hover">
+          <FileText aria-hidden="true" className="size-4 text-learn-accent" />
+          Open supporting document <Download aria-hidden="true" className="size-4 text-learn-muted" />
+        </a>
+      ) : !session.content && <p className="text-[15px] text-learn-muted">This document is not available yet.</p>)}
 
       {session.type === "EXERCISE_CODING" && (
-        <div className="space-y-6">
-          <div className="rounded-xl border border-learn-border bg-learn-panel p-5 shadow-sm">
-            <h2 className="font-bold">Instructions</h2>
-            <div className="mt-2 whitespace-pre-wrap text-sm leading-6 text-learn-muted">
-              {session.content ||
-                "Write your code in the editor below to solve the exercise."}
-            </div>
-          </div>
-          <CodingExercise
-            initialCode={session.initialCode || ""}
-            language={session.codingLanguage || "python"}
-            expectedOutput={session.expectedOutput || ""}
-          />
-        </div>
+        <CodingExercise key={sessionId} initialCode={session.initialCode ?? ""} language={session.codingLanguage === "r" ? "r" : "python"} expectedOutput={session.expectedOutput ?? ""} />
       )}
 
-      {session.type === "EXERCISE_ESSAY" && (
-        <div className="rounded-xl border border-learn-border bg-learn-panel p-6 shadow-sm">
-          <h2 className="font-bold">Essay prompt</h2>
-          <div className="mt-3 whitespace-pre-wrap text-sm leading-6 text-learn-muted">
-            {session.content || "No essay prompt provided."}
-          </div>
-          <textarea
-            rows={10}
-            placeholder="Draft your response here..."
-            className="learn-input mt-5 w-full rounded-lg p-3 text-[16px]"
-          />
-        </div>
-      )}
+      {timed && (exercise ? <TimedExercise key={sessionId} sessionId={sessionId} initial={exercise} /> : (
+        <p className="rounded-lg border border-learn-border bg-learn-panel p-5 text-[15px] text-learn-muted">This exercise is not available yet.</p>
+      ))}
 
-      {session.type === "EXERCISE_QUIZ" && quizQuestions.length > 0 && (
-        <QuizExercise
-          title={session.title}
-          questions={quizQuestions}
-          onSubmit={quizSubmitAction}
-        />
-      )}
-
-      {session.type === "EXERCISE_QUIZ" && quizQuestions.length === 0 && (
-        <div className="rounded-xl border border-dashed border-learn-border bg-learn-panel p-8 text-center shadow-sm">
-          <h2 className="font-bold">Quiz is not ready yet</h2>
-          <p className="mt-2 text-sm text-learn-muted">
-            Add questions from the admin course manager to make this quiz
-            available.
-          </p>
-        </div>
-      )}
-
-      <div className="flex items-center justify-between rounded-xl border border-learn-border bg-learn-panel p-5 shadow-sm">
-        <Link
-          href={`/courses/${courseId}`}
-          className="text-sm font-semibold text-learn-muted hover:text-learn-text"
-        >
-          Back to course
-        </Link>
-        {nextSession ? (
-          <Link
-            href={`/courses/${courseId}/sessions/${nextSession.id}`}
-            className="learn-action learn-primary inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold"
-          >
-            Next session
-            <ArrowRight className="h-4 w-4" />
+      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-learn-border pt-5">
+        <Link href={courseHref} className="learn-action text-[14px] font-semibold text-learn-muted hover:text-learn-accent">Back to course</Link>
+        {next && (
+          <Link href={`${courseHref}/sessions/${next.id}`} className={primary}>
+            Next session <ArrowRight aria-hidden="true" className="size-4" />
           </Link>
-        ) : (
-          <span className="text-sm font-semibold text-emerald-600">
-            Final session
-          </span>
         )}
-      </div>
-    </div>
+      </footer>
+    </article>
   );
 }

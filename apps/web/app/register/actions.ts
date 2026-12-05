@@ -1,5 +1,6 @@
 "use server";
 
+import { learnAccountEmail } from "@/sites/learn/lib/emailTemplate";
 import bcrypt from "bcrypt";
 import crypto from "crypto";
 import nodemailer from "nodemailer";
@@ -115,6 +116,9 @@ function verificationEmailHtml({
   site: string;
   verifyUrl: string;
 }) {
+  if (site === "learn") {
+    return learnAccountEmail({ title: "Verify your email address", intro: `Hello ${name}, confirm your email to get started with Learning Hub.`, url: verifyUrl, action: "Verify account", expiry: "24 hours" });
+  }
   const label = siteLabel(site);
   return researchLightEmail({
     eyebrow: label,

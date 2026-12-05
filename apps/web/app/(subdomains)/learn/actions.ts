@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { auth } from "../../../auth";
 import { prisma } from "@repo/db";
+import { recordSessionCompletion } from "@/sites/learn/lib/progress";
 
 function safeRedirectPath(
   value: FormDataEntryValue | null | undefined,
@@ -36,6 +37,9 @@ export async function enrollInCourse(courseId: string, formData?: FormData) {
     safeRedirectPath(formData?.get("callbackUrl"), `/courses/${courseId}`),
   );
 
+  const published = await prisma.course.findFirst({ where: { id: courseId, isPublished: true }, select: { id: true } });
+  if (!published) throw new Error("Course is not available.");
+
   await prisma.user.updateMany({
     where: {
       id: userId,
@@ -65,125 +69,23 @@ export async function enrollInCourse(courseId: string, formData?: FormData) {
   revalidatePath(`/courses/${courseId}`);
 }
 
-export async function updateCourseProgress(
-  courseId: string,
-  progressPercentage: number,
-) {
-  const userId = await requireUserId();
-  const progress = Math.min(100, Math.max(0, progressPercentage));
-
-  await prisma.enrollment.upsert({
-    where: {
-      userId_courseId: {
-        userId,
-        courseId,
-      },
-    },
-    update: {
-      progressPercentage: progress,
-      completedAt: progress >= 100 ? new Date() : null,
-    },
-    create: {
-      userId,
-      courseId,
-      progressPercentage: progress,
-      completedAt: progress >= 100 ? new Date() : null,
-    },
-  });
-
-  revalidatePath("/");
-  revalidatePath(`/courses/${courseId}`);
-  revalidatePath(`/courses/${courseId}/sessions`);
-}
-
 export async function completeSession(courseId: string, sessionId: string) {
-  const userId = await requireUserId();
-
-  await prisma.sessionCompletion.upsert({
-    where: {
-      userId_sessionId: {
-        userId,
-        sessionId,
-      },
-    },
-    update: { completedAt: new Date() },
-    create: {
-      userId,
-      sessionId,
-      courseId,
-    },
+  const userId = await requireUserId(`/courses/${courseId}/sessions/${sessionId}`);
+  await prisma.$transaction(async (tx) => {
+    const [session, enrollment] = await Promise.all([
+      tx.session.findFirst({
+        where: { id: sessionId, module: { courseId, course: { isPublished: true } } },
+        select: { type: true },
+      }),
+      tx.enrollment.findUnique({
+        where: { userId_courseId: { userId, courseId } }, select: { id: true },
+      }),
+    ]);
+    if (!session || !enrollment || session.type === "EXERCISE_QUIZ" || session.type === "EXERCISE_ESSAY") {
+      throw new Error("This session cannot be completed manually.");
+    }
+    await recordSessionCompletion(tx, userId, courseId, sessionId);
   });
-
-  const [totalSessions, completedSessions] = await Promise.all([
-    prisma.session.count({
-      where: { module: { courseId } },
-    }),
-    prisma.sessionCompletion.count({
-      where: { userId, courseId },
-    }),
-  ]);
-
-  const progressPercentage =
-    totalSessions > 0
-      ? Math.min(100, Math.round((completedSessions / totalSessions) * 100))
-      : 100;
-
-  await prisma.enrollment.upsert({
-    where: {
-      userId_courseId: {
-        userId,
-        courseId,
-      },
-    },
-    update: {
-      progressPercentage,
-      completedAt: progressPercentage >= 100 ? new Date() : null,
-    },
-    create: {
-      userId,
-      courseId,
-      progressPercentage,
-      completedAt: progressPercentage >= 100 ? new Date() : null,
-    },
-  });
-
-  revalidatePath("/");
-  revalidatePath("/courses");
   revalidatePath(`/courses/${courseId}`);
   revalidatePath(`/courses/${courseId}/sessions/${sessionId}`);
-}
-
-export async function submitQuizAttempt(
-  courseId: string,
-  sessionId: string,
-  quizId: string,
-  selectedAnswerIds: string[],
-) {
-  const userId = await requireUserId();
-
-  const quiz = await prisma.quiz.findUnique({
-    where: { id: quizId },
-    include: { questions: { include: { answers: true } } },
-  });
-  if (!quiz) return;
-
-  const correctCount = quiz.questions.reduce((sum, question) => {
-    const correct = question.answers.find((answer) => answer.isCorrect);
-    return correct && selectedAnswerIds.includes(correct.id) ? sum + 1 : sum;
-  }, 0);
-
-  const score =
-    quiz.questions.length > 0
-      ? Math.round((correctCount / quiz.questions.length) * 100)
-      : 0;
-
-  await prisma.quizAttempt.create({
-    data: {
-      userId,
-      quizId,
-      score,
-    },
-  });
-
-  await completeSession(courseId, sessionId);
 }

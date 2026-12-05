@@ -95,6 +95,13 @@ export function LearnHeader({ accountMenu }: { accountMenu?: ReactNode }) {
                 </details>
               </li>
             ))}
+            {!accountMenu && (
+              <li>
+                <Link href="/login" className="learn-action flex min-h-10 items-center rounded-lg px-3 py-2 font-medium hover:bg-learn-hover">
+                  Sign in
+                </Link>
+              </li>
+            )}
           </LearnMenuDropdown>
           <Link
             href="/courses"
@@ -114,10 +121,10 @@ export function LearnHeader({ accountMenu }: { accountMenu?: ReactNode }) {
                 Sign in
               </Link>
               <Link
-                href="/login"
+                href="/register"
                 className="learn-action learn-primary inline-flex h-8 items-center whitespace-nowrap rounded-lg px-2.5 text-[13px] font-semibold sm:px-4 sm:text-[15px]"
               >
-                <span className="sm:hidden">Sign in</span>
+                <span className="sm:hidden">Register</span>
                 <span className="hidden sm:inline">Get Started</span>
               </Link>
             </>

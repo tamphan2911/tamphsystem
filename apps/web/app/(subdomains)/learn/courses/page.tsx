@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, BookOpen, Layers, Search, UserRound } from "lucide-react";
+import { ArrowRight, BookOpen, Layers, Search } from "lucide-react";
 import { CourseArtwork } from "@/sites/learn/components/CourseArtwork";
 import { CourseProgress } from "@/sites/learn/components/CourseProgress";
 import { HeroSearchBox } from "@/sites/learn/components/HeroSearchBox";
@@ -52,8 +52,7 @@ export default async function CoursesListingPage({
       id: true,
       title: true,
       description: true,
-      thumbnail: true,
-      author: { select: { name: true } },
+      learnIcon: true,
       modules: { select: { _count: { select: { sessions: true } } } },
       enrollments: userId
         ? { where: { userId }, select: { progressPercentage: true } }
@@ -123,44 +122,20 @@ export default async function CoursesListingPage({
               key={course.id}
               className="flex min-w-0 flex-col rounded-lg border border-learn-border bg-learn-panel"
             >
-              <CourseArtwork
-                thumbnail={course.thumbnail}
-                className="aspect-[16/7] rounded-t-lg border-b border-learn-border"
-              />
-              <div className="flex flex-1 flex-col gap-4 p-5">
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-learn-muted">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Layers aria-hidden="true" className="size-3.5" />
-                    {course.modules.length}{" "}
-                    {course.modules.length === 1 ? "module" : "modules"}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <BookOpen aria-hidden="true" className="size-3.5" />
-                    {totalSessions}{" "}
-                    {totalSessions === 1 ? "session" : "sessions"}
-                  </span>
-                </div>
-                <div>
-                  <h2 className="break-words text-[20px] font-semibold leading-snug">
-                    <Link
-                      href={href}
-                      className="learn-action hover:text-learn-accent hover:underline"
-                    >
-                      {course.title}
-                    </Link>
+              <div className="flex min-w-0 items-center gap-4 rounded-t-lg border-b border-learn-border bg-learn-raised p-4">
+                <CourseArtwork icon={course.learnIcon} title={course.title} className="size-16 shrink-0 rounded-lg" />
+                <div className="min-w-0">
+                  <h2 className="break-words text-[18px] font-semibold leading-snug">
+                    <Link href={href} className="learn-action hover:text-learn-accent">{course.title}</Link>
                   </h2>
-                  {course.description && (
-                    <p className="mt-2 line-clamp-3 break-words text-[14px] leading-6 text-learn-muted">
-                      {course.description}
-                    </p>
-                  )}
+                  <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[13px] text-learn-muted">
+                    <span className="inline-flex items-center gap-1.5"><Layers aria-hidden="true" className="size-3.5" />{course.modules.length} {course.modules.length === 1 ? "module" : "modules"}</span>
+                    <span className="inline-flex items-center gap-1.5"><BookOpen aria-hidden="true" className="size-3.5" />{totalSessions} {totalSessions === 1 ? "session" : "sessions"}</span>
+                  </div>
                 </div>
-                {course.author.name && (
-                  <p className="flex items-center gap-2 text-[13px] text-learn-muted">
-                    <UserRound aria-hidden="true" className="size-4 shrink-0" />
-                    <span className="break-words">{course.author.name}</span>
-                  </p>
-                )}
+              </div>
+              <div className="flex flex-1 flex-col gap-4 p-5">
+                {course.description && <p className="line-clamp-3 break-words text-[14px] leading-6 text-learn-muted">{course.description}</p>}
                 {enrollment && (
                   <CourseProgress value={enrollment.progressPercentage} />
                 )}

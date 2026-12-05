@@ -1,0 +1,243 @@
+import type { LearnDifficulty, LearnQuestionKind } from "@repo/db";
+
+export const questionKinds = [
+  "SINGLE_CHOICE",
+  "MULTIPLE_CHOICE",
+  "TRUE_FALSE",
+  "SHORT_ANSWER",
+  "ESSAY",
+  "MATCHING",
+] as const;
+export const difficulties = ["EASY", "MEDIUM", "HARD"] as const;
+export const kindLabels: Record<LearnQuestionKind, string> = {
+  SINGLE_CHOICE: "Single choice",
+  MULTIPLE_CHOICE: "Multiple choice",
+  TRUE_FALSE: "True or false",
+  SHORT_ANSWER: "Short answer",
+  ESSAY: "Essay",
+  MATCHING: "Matching",
+};
+export const PASS_SCORE = 7;
+
+export type Rule = {
+  kind: LearnQuestionKind;
+  difficulty: LearnDifficulty;
+  count: number;
+  points: number;
+};
+export type Definition = {
+  options?: string[];
+  correct?: number[];
+  accepted?: string[];
+  rubric?: string[][];
+  pairs?: { left: string; right: string }[];
+};
+export type BankQuestion = {
+  id: string;
+  kind: LearnQuestionKind;
+  difficulty: LearnDifficulty;
+  prompt: string;
+  definition: Definition;
+};
+export type PublicQuestion = {
+  id: string;
+  kind: LearnQuestionKind;
+  difficulty: LearnDifficulty;
+  prompt: string;
+  points: number;
+  options: string[];
+  left: string[];
+  right: { id: string; text: string }[];
+};
+export type FrozenQuestion = PublicQuestion & {
+  definition: Definition;
+  matchIds: string[];
+};
+export type Answer = string | string[] | Record<string, string>;
+export type Answers = Record<string, Answer>;
+
+export function validRules(value: unknown): value is Rule[] {
+  return (
+    Array.isArray(value) &&
+    value.length > 0 &&
+    value.length <= 20 &&
+    value.every(
+      (row) =>
+        row &&
+        questionKinds.includes(row.kind) &&
+        difficulties.includes(row.difficulty) &&
+        Number.isInteger(row.count) &&
+        row.count >= 1 &&
+        row.count <= 20 &&
+        Number.isInteger(row.points) &&
+        row.points >= 1 &&
+        row.points <= 20,
+    ) &&
+    value.reduce((sum, row) => sum + row.count, 0) <= 40
+  );
+}
+
+export function publicQuestions(questions: FrozenQuestion[]): PublicQuestion[] {
+  return questions.map(
+    ({ id, kind, difficulty, prompt, points, options, left, right }) => ({
+      id,
+      kind,
+      difficulty,
+      prompt,
+      points,
+      options,
+      left,
+      right,
+    }),
+  );
+}
+
+export function drawQuestions(
+  rules: Rule[],
+  pool: BankQuestion[],
+  previous: Set<string>,
+  shuffle: <T>(values: T[]) => T[],
+): FrozenQuestion[] {
+  const unused = new Set(pool.map(({ id }) => id));
+  return rules.flatMap((rule) => {
+    const poolForRule = shuffle(
+      pool.filter(
+        (question) =>
+          unused.has(question.id) &&
+          question.kind === rule.kind &&
+          question.difficulty === rule.difficulty,
+      ),
+    );
+    poolForRule.sort(
+      (a, b) => Number(previous.has(a.id)) - Number(previous.has(b.id)),
+    );
+    if (poolForRule.length < rule.count) {
+      throw new Error(
+        `Not enough ${rule.difficulty.toLowerCase()} ${kindLabels[rule.kind].toLowerCase()} questions in the test bank.`,
+      );
+    }
+    return poolForRule
+      .slice(0, rule.count)
+      .map(({ id, kind, difficulty, prompt, definition }) => {
+        unused.delete(id);
+        const pairs = definition.pairs ?? [];
+        const matchIds: string[] = [];
+        const right = shuffle(
+          pairs.map(({ right: text }, index) => ({ text, index })),
+        ).map(({ text, index }, position) => {
+          const id = String(position);
+          matchIds[index] = id;
+          return { id, text };
+        });
+        return {
+          id,
+          kind,
+          difficulty,
+          prompt,
+          definition,
+          points: rule.points,
+          options: definition.options ?? [],
+          left: pairs.map(({ left }) => left),
+          right,
+          matchIds,
+        };
+      });
+  });
+}
+
+export function validAnswer(
+  question: PublicQuestion,
+  answer: unknown,
+): answer is Answer {
+  if (question.kind === "MATCHING") {
+    if (!answer || Array.isArray(answer) || typeof answer !== "object")
+      return false;
+    return Object.entries(answer).every(
+      ([key, value]) =>
+        renderedIndex(key, question.left.length) &&
+        (value === "" || question.right.some(({ id }) => id === value)),
+    );
+  }
+  if (question.kind === "MULTIPLE_CHOICE") {
+    return (
+      Array.isArray(answer) &&
+      answer.length <= question.options.length &&
+      new Set(answer).size === answer.length &&
+      answer.every((option) => renderedIndex(option, question.options.length))
+    );
+  }
+  if (typeof answer !== "string") return false;
+  if (question.options.length)
+    return answer === "" || renderedIndex(answer, question.options.length);
+  return answer.length <= (question.kind === "ESSAY" ? 8000 : 600);
+}
+
+function renderedIndex(value: unknown, length: number) {
+  return (
+    typeof value === "string" &&
+    /^(0|[1-9]\d*)$/.test(value) &&
+    Number(value) < length
+  );
+}
+
+const normalize = (value: string) =>
+  value.normalize("NFKC").trim().toLowerCase().replace(/\s+/g, " ");
+
+export function scoreAttempt(questions: FrozenQuestion[], answers: Answers) {
+  let earned = 0;
+  let available = 0;
+  for (const question of questions) {
+    const { definition, kind, points } = question;
+    const answer = answers[question.id];
+    available += points;
+    if (!validAnswer(question, answer)) continue;
+    if (kind === "ESSAY" && typeof answer === "string") {
+      const text = ` ${normalize(answer).replace(/[^\p{L}\p{N}]+/gu, " ")} `;
+      const rubric = definition.rubric ?? [];
+      if (rubric.length)
+        earned +=
+          (points *
+            rubric.filter((criterion) =>
+              criterion.some((term) =>
+                text.includes(
+                  ` ${normalize(term).replace(/[^\p{L}\p{N}]+/gu, " ")} `,
+                ),
+              ),
+            ).length) /
+          rubric.length;
+    } else if (kind === "SHORT_ANSWER" && typeof answer === "string") {
+      if (
+        definition.accepted?.some(
+          (value) => normalize(value) === normalize(answer),
+        )
+      )
+        earned += points;
+    } else if (
+      kind === "MATCHING" &&
+      typeof answer === "object" &&
+      !Array.isArray(answer)
+    ) {
+      if (question.left.length)
+        earned +=
+          (points *
+            question.left.filter(
+              (_, index) => answer[String(index)] === question.matchIds[index],
+            ).length) /
+          question.left.length;
+    } else {
+      const values = Array.isArray(answer)
+        ? answer.map(Number)
+        : typeof answer === "string" && answer !== ""
+          ? [Number(answer)]
+          : [];
+      const correct = definition.correct ?? [];
+      if (
+        correct.length &&
+        values.length === correct.length &&
+        correct.every((value) => values.includes(value))
+      )
+        earned += points;
+    }
+  }
+  return available ? Math.round((earned / available) * 1000) / 100 : 0;
+}

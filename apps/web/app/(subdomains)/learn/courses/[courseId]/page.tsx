@@ -5,31 +5,20 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
-  CheckSquare,
   ChevronDown,
-  Code,
-  FileEdit,
-  FileText,
   Layers,
   LockKeyhole,
-  PlayCircle,
   UserRound,
 } from "lucide-react";
 import { CourseArtwork } from "@/sites/learn/components/CourseArtwork";
 import { CourseProgress } from "@/sites/learn/components/CourseProgress";
 import { auth } from "../../../../../auth";
-import { prisma, type SessionType } from "@repo/db";
+import { prisma } from "@repo/db";
+import { sessionTypes } from "@/sites/learn/lib/sessionTypes";
 import { enrollInCourse } from "../../actions";
 
 export const dynamic = "force-dynamic";
 
-const sessionTypes = {
-  LESSON_TEXT: { label: "Reading", icon: FileText },
-  LESSON_VIDEO: { label: "Video", icon: PlayCircle },
-  EXERCISE_CODING: { label: "Coding exercise", icon: Code },
-  EXERCISE_QUIZ: { label: "Quiz", icon: CheckSquare },
-  EXERCISE_ESSAY: { label: "Writing exercise", icon: FileEdit },
-} satisfies Record<SessionType, { label: string; icon: typeof BookOpen }>;
 
 const enrollButtonClass =
   "learn-action learn-primary flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-4 py-2 text-center text-[14px] font-semibold";
@@ -49,7 +38,7 @@ export default async function CourseDetailPage({
         id: true,
         title: true,
         description: true,
-        thumbnail: true,
+        learnIcon: true,
         author: { select: { name: true } },
         enrollments: userId
           ? { where: { userId }, select: { progressPercentage: true } }
@@ -136,7 +125,8 @@ export default async function CourseDetailPage({
 
         <aside className="rounded-lg border border-learn-border bg-learn-panel lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2">
           <CourseArtwork
-            thumbnail={course.thumbnail}
+            icon={course.learnIcon}
+            title={course.title}
             className="aspect-[16/7] rounded-t-lg border-b border-learn-border"
           />
           <div className="space-y-4 p-5">
@@ -277,7 +267,7 @@ export default async function CourseDetailPage({
                             {content}
                           </Link>
                         ) : (
-                          <div className="flex items-center gap-3 px-4 py-3">
+                          <div className="learn-action flex items-center gap-3 rounded-md px-4 py-3 hover:bg-learn-hover">
                             {content}
                           </div>
                         )}

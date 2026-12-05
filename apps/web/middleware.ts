@@ -31,6 +31,7 @@ export default auth((req) => {
 
   if (
     url.pathname === "/research-favicon.png" ||
+    url.pathname === "/learn-runtime/runner.js" ||
     url.pathname === "/research-logo.png" ||
     url.pathname === "/research-favicon.svg" ||
     url.pathname === "/icon.svg"

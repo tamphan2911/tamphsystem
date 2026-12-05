@@ -1,0 +1,345 @@
+"use server";
+
+import {
+  Prisma,
+  prisma,
+  SessionType,
+  type LearnDifficulty,
+  type LearnQuestionKind,
+} from "@repo/db";
+import { requireLearnAdmin } from "@/sites/learn/lib/adminAccess";
+import { courseIcons } from "@/sites/learn/lib/courseIcons";
+import {
+  difficulties,
+  questionKinds,
+  validRules,
+  type Definition,
+} from "@/sites/learn/lib/exerciseRules";
+import { safeResourceUrl } from "@/sites/learn/lib/resources";
+import { revalidatePath } from "next/cache";
+
+const string = (form: FormData, key: string) =>
+  String(form.get(key) ?? "").trim();
+const lines = (form: FormData, key: string) =>
+  string(form, key)
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+const optional = (form: FormData, key: string) => string(form, key) || null;
+const json = (value: unknown) => value as Prisma.InputJsonValue;
+
+function required(form: FormData, key: string, max = 200) {
+  const value = string(form, key);
+  if (!value || value.length > max)
+    throw new Error(`Enter a valid ${key} (up to ${max} characters).`);
+  return value;
+}
+
+function integer(form: FormData, key: string, limit: number) {
+  const value = Number(string(form, key));
+  if (!Number.isInteger(value) || value < 1 || value > limit)
+    throw new Error(`Enter a ${key} between 1 and ${limit}.`);
+  return value;
+}
+
+function resource(form: FormData, key: string) {
+  const value = optional(form, key);
+  if (value && !safeResourceUrl(value))
+    throw new Error("Use an HTTPS or site-relative resource URL.");
+  return value;
+}
+
+async function timedSession(id: string) {
+  const session = await prisma.session.findUnique({
+    where: { id },
+    select: { type: true },
+  });
+  if (session?.type !== "EXERCISE_QUIZ" && session?.type !== "EXERCISE_ESSAY") {
+    throw new Error("Choose a timed exercise or essay session.");
+  }
+}
+
+function questionDefinition(
+  form: FormData,
+  kind: LearnQuestionKind,
+): Definition {
+  if (kind === "SHORT_ANSWER") {
+    const accepted = lines(form, "accepted");
+    if (!accepted.length)
+      throw new Error("Enter at least one accepted answer.");
+    return { accepted };
+  }
+  if (kind === "ESSAY") {
+    const rubric = lines(form, "rubric").map((line) =>
+      line
+        .split("|")
+        .map((part) => part.trim())
+        .filter(Boolean),
+    );
+    if (
+      !rubric.length ||
+      rubric.some(
+        (row) =>
+          !row.length || row.some((value) => !/[\p{L}\p{N}]/u.test(value)),
+      )
+    ) {
+      throw new Error("Enter at least one valid rubric criterion.");
+    }
+    return { rubric };
+  }
+  if (kind === "MATCHING") {
+    const pairs = lines(form, "pairs").map((line) => {
+      const [left, right, ...rest] = line.split("|").map((part) => part.trim());
+      if (!left || !right || rest.length)
+        throw new Error("Enter one left | right pair per line.");
+      return { left, right };
+    });
+    if (
+      pairs.length < 2 ||
+      pairs.length > 12 ||
+      new Set(pairs.map(({ left }) => left)).size !== pairs.length ||
+      new Set(pairs.map(({ right }) => right)).size !== pairs.length
+    )
+      throw new Error("Enter 2–12 unique matching pairs.");
+    return { pairs };
+  }
+  const options =
+    kind === "TRUE_FALSE" ? ["True", "False"] : lines(form, "options");
+  if (
+    options.length < 2 ||
+    options.length > 12 ||
+    new Set(options).size !== options.length
+  )
+    throw new Error("Enter 2–12 distinct options.");
+  const indices = string(form, "correct")
+    .split(/[\s,]+/)
+    .filter(Boolean);
+  const correct = indices.map((entry) => Number(entry) - 1);
+  if (
+    !correct.length ||
+    indices.some((entry) => !/^\d+$/.test(entry)) ||
+    correct.some((value) => value < 0 || value >= options.length) ||
+    new Set(correct).size !== correct.length ||
+    (kind !== "MULTIPLE_CHOICE" && correct.length !== 1)
+  )
+    throw new Error("Enter the number of each correct option, starting at 1.");
+  return { options, correct };
+}
+
+export type ManageResult = { error?: string; message?: string };
+
+export async function manageLearn(
+  _previous: ManageResult,
+  form: FormData,
+): Promise<ManageResult> {
+  const adminId = await requireLearnAdmin();
+  const id = string(form, "id");
+  const parent = string(form, "parent");
+  try {
+    switch (string(form, "operation")) {
+      case "course": {
+        const title = required(form, "title");
+        const learnIcon = required(form, "icon");
+        if (!Object.hasOwn(courseIcons, learnIcon))
+          throw new Error("Select an available course icon.");
+        const data = {
+          title,
+          description: optional(form, "description"),
+          learnIcon,
+          isPublished: form.has("published"),
+        };
+        if (id) await prisma.course.update({ where: { id }, data });
+        else
+          await prisma.course.create({ data: { ...data, authorId: adminId } });
+        break;
+      }
+      case "course-delete":
+        await prisma.$transaction(async (tx) => {
+          if (await tx.enrollment.count({ where: { courseId: id } }))
+            throw new Error(
+              "Unpublish a course with student enrollments to retain its records.",
+            );
+          await tx.course.delete({ where: { id } });
+        });
+        break;
+      case "section": {
+        const data = {
+          title: required(form, "title"),
+          order: integer(form, "order", 999),
+        };
+        if (id) await prisma.module.update({ where: { id }, data });
+        else
+          await prisma.module.create({ data: { ...data, courseId: parent } });
+        break;
+      }
+      case "section-delete":
+        await prisma.module.delete({ where: { id } });
+        break;
+      case "session": {
+        const type = string(form, "type") as SessionType;
+        if (!Object.values(SessionType).includes(type))
+          throw new Error("Select a session type.");
+        const data = {
+          title: required(form, "title"),
+          order: integer(form, "order", 999),
+          type,
+          content: optional(form, "content"),
+          videoUrl: resource(form, "videoUrl"),
+          resourceUrl: resource(form, "resourceUrl"),
+          codingLanguage:
+            string(form, "codingLanguage") === "r" ? "r" : "python",
+          initialCode: optional(form, "initialCode"),
+          expectedOutput: optional(form, "expectedOutput"),
+        };
+        if (id) {
+          await prisma.$transaction(async (tx) => {
+            if (type !== "EXERCISE_ESSAY" && type !== "EXERCISE_QUIZ") {
+              if (
+                await tx.learnExerciseAttempt.count({
+                  where: { exercise: { sessionId: id } },
+                })
+              ) {
+                throw new Error(
+                  "Keep the exercise session type to preserve student attempts.",
+                );
+              }
+              await tx.learnExercise.deleteMany({ where: { sessionId: id } });
+              await tx.learnTestBank.deleteMany({ where: { sessionId: id } });
+            }
+            await tx.session.update({ where: { id }, data });
+          });
+        } else
+          await prisma.session.create({ data: { ...data, moduleId: parent } });
+        break;
+      }
+      case "session-delete":
+        await prisma.session.delete({ where: { id } });
+        break;
+      case "bank": {
+        await timedSession(parent);
+        const title = required(form, "title");
+        await prisma.learnTestBank.upsert({
+          where: { sessionId: parent },
+          update: { title },
+          create: { title, sessionId: parent },
+        });
+        break;
+      }
+      case "bank-delete":
+        await prisma.learnTestBank.delete({ where: { id } });
+        break;
+      case "question": {
+        const kind = string(form, "kind") as LearnQuestionKind;
+        const difficulty = string(form, "difficulty") as LearnDifficulty;
+        if (!questionKinds.includes(kind) || !difficulties.includes(difficulty))
+          throw new Error("Select a question type and difficulty.");
+        const data = {
+          kind,
+          difficulty,
+          prompt: required(form, "prompt", 8000),
+          definition: json(questionDefinition(form, kind)),
+        };
+        if (id)
+          await prisma.learnBankQuestion.update({
+            where: { id, bankId: parent },
+            data,
+          });
+        else
+          await prisma.learnBankQuestion.create({
+            data: { ...data, bankId: parent },
+          });
+        break;
+      }
+      case "question-delete":
+        await prisma.learnBankQuestion.delete({
+          where: { id, bankId: parent },
+        });
+        break;
+      case "blueprint": {
+        await timedSession(parent);
+        const seconds = integer(form, "minutes", 180) * 60;
+        const rules = JSON.parse(required(form, "blueprint", 10_000));
+        if (!validRules(rules))
+          throw new Error(
+            "Provide ordered question rules with a maximum of 40 total questions.",
+          );
+        const bank = await prisma.learnTestBank.findUnique({
+          where: { sessionId: parent },
+          select: { questions: { select: { kind: true, difficulty: true } } },
+        });
+        const counts = new Map<string, number>();
+        for (const rule of rules) {
+          const key = `${rule.kind}:${rule.difficulty}`;
+          const demand = (counts.get(key) ?? 0) + rule.count;
+          const supply =
+            bank?.questions.filter(
+              (question) =>
+                question.kind === rule.kind &&
+                question.difficulty === rule.difficulty,
+            ).length ?? 0;
+          if (demand > supply)
+            throw new Error(
+              `Add more ${rule.difficulty.toLowerCase()} ${rule.kind.replaceAll("_", " ").toLowerCase()} questions first.`,
+            );
+          counts.set(key, demand);
+        }
+        await prisma.learnExercise.upsert({
+          where: { sessionId: parent },
+          update: { seconds, blueprint: json(rules) },
+          create: { sessionId: parent, seconds, blueprint: json(rules) },
+        });
+        break;
+      }
+      case "enroll-student": {
+        const email = required(form, "email", 254).toLowerCase();
+        await prisma.$transaction(async (tx) => {
+          const user = await tx.user.findFirst({
+            where: {
+              email: { equals: email, mode: "insensitive" },
+              emailVerified: { not: null },
+            },
+            select: { id: true },
+          });
+          if (!user)
+            throw new Error("No verified account found for that email.");
+          await tx.user.updateMany({
+            where: { id: user.id, NOT: { activeSites: { has: "learn" } } },
+            data: { activeSites: { push: "learn" } },
+          });
+          await tx.enrollment.upsert({
+            where: { userId_courseId: { userId: user.id, courseId: parent } },
+            update: {},
+            create: { userId: user.id, courseId: parent },
+          });
+        });
+        break;
+      }
+      case "remove-enrollment":
+        await prisma.enrollment.delete({ where: { id } });
+        break;
+      default:
+        return { error: "Unknown action." };
+    }
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      if (error.code === "P2002")
+        return { error: "That icon is already assigned to another course." };
+      if (error.code === "P2003" || error.code === "P2014")
+        return {
+          error: "This item has student records and cannot be deleted.",
+        };
+      if (error.code === "P2025")
+        return { error: "This item no longer exists." };
+      return { error: "The change could not be saved." };
+    }
+    return {
+      error:
+        error instanceof Error && !(error instanceof SyntaxError)
+          ? error.message
+          : "The change could not be saved.",
+    };
+  }
+  revalidatePath("/learn/manage", "layout");
+  revalidatePath("/learn/courses", "layout");
+  return { message: "Saved." };
+}

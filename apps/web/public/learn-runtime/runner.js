@@ -1,0 +1,71 @@
+const pythonBase = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/";
+const rBase = "https://webr.r-wasm.org/v0.4.2/";
+const outputLimit = 24_000;
+let runtime;
+
+self.onmessage = async ({ data: { language, code, input } }) => {
+  let text = "";
+  let hasError = false;
+  const write = (line) => {
+    if (text.length < outputLimit)
+      text += String(line).slice(0, outputLimit - text.length) + "\n";
+  };
+  try {
+    if (language === "python") {
+      if (!runtime) {
+        const { loadPyodide } = await import(pythonBase + "pyodide.mjs");
+        runtime = await loadPyodide({ indexURL: pythonBase });
+      }
+      const lines = input ? input.split(/\r?\n/) : [];
+      runtime.setStdout({ batched: write });
+      runtime.setStderr({ batched: write });
+      runtime.setStdin({ stdin: () => lines.shift() });
+      const globals = runtime.toPy({});
+      try {
+        const result = await runtime.runPythonAsync(code, { globals });
+        if (result !== undefined && result !== null) {
+          write(result);
+          result.destroy?.();
+        }
+      } finally {
+        globals.destroy();
+      }
+    } else {
+      if (!runtime) {
+        const { WebR, ChannelType } = await import(rBase + "webr.mjs");
+        runtime = new WebR({
+          baseUrl: rBase,
+          channelType: ChannelType.PostMessage,
+        });
+        await runtime.init();
+      }
+      const shelter = await new runtime.Shelter();
+      try {
+        const result = await shelter.captureR(code, {
+          withAutoprint: true,
+          captureGraphics: false,
+        });
+        for (const event of result.output) {
+          if (event.type === "error") hasError = true;
+          if (
+            ["stdout", "stderr", "error", "warning", "message"].includes(
+              event.type,
+            )
+          ) {
+            write(
+              typeof event.data === "string"
+                ? event.data
+                : (event.data?.message ?? String(event.data)),
+            );
+          }
+        }
+      } finally {
+        await shelter.purge();
+      }
+    }
+  } catch (error) {
+    hasError = true;
+    write(error instanceof Error ? error.message : error);
+  }
+  self.postMessage({ text: text.slice(0, outputLimit).trimEnd(), hasError });
+};

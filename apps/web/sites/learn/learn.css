@@ -121,6 +121,29 @@
   background: var(--learn-menu-hover);
 }
 
+.learn-theme .learn-reading {
+  font-size: 16px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.learn-theme .learn-reading > * + * { margin-top: 1rem; }
+.learn-theme .learn-reading :is(h1, h2, h3) { font-weight: 600; line-height: 1.4; }
+.learn-theme .learn-reading h1 { font-size: 21px; }
+.learn-theme .learn-reading h2 { font-size: 18px; }
+.learn-theme .learn-reading :is(ul, ol) { padding-left: 1.5rem; }
+.learn-theme .learn-reading ul { list-style: disc; }
+.learn-theme .learn-reading ol { list-style: decimal; }
+.learn-theme .learn-reading a { color: var(--learn-accent); text-decoration: underline; }
+.learn-theme .learn-reading pre {
+  overflow: auto;
+  border: 1px solid var(--learn-border);
+  border-radius: 8px;
+  background: var(--learn-raised);
+  padding: 1rem;
+  font-size: 14px;
+}
+
 .learn-theme .learn-header-nav {
   isolation: isolate;
 }

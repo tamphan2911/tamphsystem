@@ -44,10 +44,10 @@ export function LearnProfileMenu({
       </li>
       {showAdminConsole && (
         <li>
-          <a href="https://admin.tamph.com" className={itemClass}>
+          <Link href="/manage" className={itemClass}>
             <Settings aria-hidden="true" className="size-4 shrink-0" /> Admin
             console
-          </a>
+          </Link>
         </li>
       )}
       <li className="border-t border-learn-border pt-1">

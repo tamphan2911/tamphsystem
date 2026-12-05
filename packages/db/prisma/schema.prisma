@@ -109,6 +109,8 @@ model User {
   roles                         Role[] // A user can have multiple roles
   activeSites                   String[]  @default([])
   canManageResearchVenues       Boolean   @default(false)
+  canManageLearn                Boolean   @default(false)
+  learnAttempts                 LearnExerciseAttempt[]
 
   // Relations
   authoredCourses                  Course[]                           @relation("CourseAuthor")
@@ -164,6 +166,7 @@ model Course {
   title       String
   description String?
   thumbnail   String?
+  learnIcon   String?  @unique
   isPublished Boolean  @default(false)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -190,6 +193,8 @@ model Module {
 enum SessionType {
   LESSON_TEXT
   LESSON_VIDEO
+  LESSON_AUDIO
+  LESSON_DOCUMENT
   EXERCISE_QUIZ
   EXERCISE_ESSAY
   EXERCISE_CODING
@@ -207,12 +212,81 @@ model Session {
   // Polymorphic Fields based on Type
   content        String? // Rich text for lessons or prompts for essays
   videoUrl       String? // For Video lessons
+  resourceUrl    String? // For audio or supplementary documents
   codingLanguage String? // "python" or "r"
   initialCode    String? // Starter code for exercises
   expectedOutput String? // Expected string output for basic validation
 
   quiz        Quiz?
   completions SessionCompletion[]
+  learnBank LearnTestBank?
+  learnExercise LearnExercise?
+}
+
+enum LearnQuestionKind {
+  SINGLE_CHOICE
+  MULTIPLE_CHOICE
+  TRUE_FALSE
+  SHORT_ANSWER
+  ESSAY
+  MATCHING
+}
+
+enum LearnDifficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+model LearnTestBank {
+  id        String @id @default(uuid())
+  title     String
+  sessionId String @unique
+  session   Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  questions LearnBankQuestion[]
+}
+
+model LearnBankQuestion {
+  id         String @id @default(uuid())
+  bankId     String
+  bank       LearnTestBank @relation(fields: [bankId], references: [id], onDelete: Cascade)
+  kind       LearnQuestionKind
+  difficulty LearnDifficulty
+  prompt     String
+  definition Json
+
+  @@index([bankId, kind, difficulty])
+}
+
+model LearnExercise {
+  id         String @id @default(uuid())
+  sessionId  String @unique
+  session    Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  seconds    Int
+  blueprint  Json
+  attempts   LearnExerciseAttempt[]
+}
+
+model LearnExerciseAttempt {
+  id          String @id @default(uuid())
+  exerciseId  String
+  exercise    LearnExercise @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
+  userId      String
+  user        User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  startedAt   DateTime @default(now())
+  deadlineAt  DateTime
+  submittedAt DateTime?
+  score       Float?
+  questions   Json
+  answers     Json @default("{}")
+
+  @@index([userId, exerciseId, startedAt])
+  @@index([submittedAt, deadlineAt])
+}
+
+model LearnProvisioning {
+  key         String @id
+  completedAt DateTime @default(now())
 }
 
 model SessionCompletion {

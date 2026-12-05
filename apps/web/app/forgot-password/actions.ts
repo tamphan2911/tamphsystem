@@ -1,5 +1,6 @@
 "use server";
 
+import { learnAccountEmail } from "@/sites/learn/lib/emailTemplate";
 import crypto from "crypto";
 import nodemailer from "nodemailer";
 import { headers } from "next/headers";
@@ -104,6 +105,9 @@ function resetEmailHtml({
   site: string;
   resetUrl: string;
 }) {
+  if (site === "learn") {
+    return learnAccountEmail({ title: "Reset your password", intro: `A password reset was requested for ${email}.`, url: resetUrl, action: "Reset password", expiry: "1 hour" });
+  }
   const label = siteLabel(site);
   return researchLightEmail({
     eyebrow: label,

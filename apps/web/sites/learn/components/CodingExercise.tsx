@@ -1,192 +1,106 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 import Editor from "@monaco-editor/react";
 import { useTheme } from "next-themes";
-import { Play, Loader2 } from "lucide-react";
+import { Play, Square } from "lucide-react";
 
-type PythonRuntime = {
-  runPython: (code: string) => unknown;
-  runPythonAsync: (code: string) => Promise<unknown>;
+const blockClipboard = (event: SyntheticEvent) => {
+  event.preventDefault();
+  event.stopPropagation();
 };
 
-declare global {
-  interface Window {
-    loadPyodide?: () => Promise<PythonRuntime>;
-  }
-}
-
-export function CodingExercise({
-  initialCode = "",
-  language = "python",
-}: {
-  initialCode?: string;
-  language?: string;
-  expectedOutput?: string;
+export function CodingExercise({ initialCode = "", language = "python", expectedOutput = "" }: {
+  initialCode?: string; language?: "python" | "r"; expectedOutput?: string;
 }) {
   const { resolvedTheme } = useTheme();
   const [code, setCode] = useState(initialCode);
+  const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
-  const [isRunning, setIsRunning] = useState(false);
-  const [pyodide, setPyodide] = useState<PythonRuntime | null>(null);
-  const [isLoadingPyodide, setIsLoadingPyodide] = useState(false);
+  const [result, setResult] = useState<"match" | "different" | "error" | null>(null);
+  const [running, setRunning] = useState(false);
+  const worker = useRef<Worker | null>(null);
+  const timer = useRef<number | null>(null);
 
-  // Initialize Pyodide on mount if language is python
-  useEffect(() => {
-    if (language !== "python" || pyodide || isLoadingPyodide) return;
+  useEffect(() => () => {
+    worker.current?.terminate();
+    if (timer.current !== null) window.clearTimeout(timer.current);
+  }, []);
 
-    const initPyodide = async () => {
-      setIsLoadingPyodide(true);
+  function stop(message: string) {
+    worker.current?.terminate();
+    worker.current = null;
+    if (timer.current !== null) window.clearTimeout(timer.current);
+    setRunning(false);
+    setOutput(message);
+    setResult(null);
+  }
 
-      if (!document.getElementById("pyodide-script")) {
-        const script = document.createElement("script");
-        script.id = "pyodide-script";
-        script.src = "https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide.js";
-        document.head.appendChild(script);
-
-        script.onload = async () => {
-          try {
-            if (!window.loadPyodide)
-              throw new Error("Python runtime unavailable.");
-            const py = await window.loadPyodide();
-            setPyodide(py);
-          } catch (e) {
-            console.error("Failed to load Pyodide", e);
-          } finally {
-            setIsLoadingPyodide(false);
-          }
-        };
-      }
-    };
-
-    initPyodide();
-  }, [language, pyodide, isLoadingPyodide]);
-
-  const handleRunCode = async () => {
-    setIsRunning(true);
-    setOutput("Executing...\n");
-
-    if (language === "python") {
-      if (!pyodide) {
-        setOutput(
-          "Error: Python runtime not fully loaded yet. Please wait a moment.",
-        );
-        setIsRunning(false);
-        return;
-      }
-
-      try {
-        // Redirect Python stdout to our React state
-        pyodide.runPython(`
-          import sys
-          from js import document
-          
-          class JSLogger:
-              def write(self, text):
-                  # We use a global JS function we'll define briefly
-                  document.getElementById('python-stdout-bridge').value += text
-                  document.getElementById('python-stdout-bridge').dispatchEvent(new Event('change'))
-                  
-          sys.stdout = JSLogger()
-          sys.stderr = JSLogger()
-        `);
-
-        // Clear bridge
-        const bridge = document.getElementById(
-          "python-stdout-bridge",
-        ) as HTMLInputElement;
-        if (bridge) bridge.value = "";
-
-        // Run user code
-        await pyodide.runPythonAsync(code);
-
-        // Grab output from bridge
-        if (bridge) {
-          setOutput(
-            bridge.value || "Code executed successfully with no output.\n",
-          );
-        }
-      } catch (err) {
-        // Grab error trace
-        setOutput(
-          `Error:\n${err instanceof Error ? err.message : String(err)}\n`,
-        );
-      } finally {
-        setIsRunning(false);
-      }
-    } else {
-      // Simulate execution for other languages
-      setTimeout(() => {
-        setOutput("Execution engine for this language is not yet connected.\n");
-        setIsRunning(false);
-      }, 500);
+  function run() {
+    if (running || !code.trim()) return;
+    setRunning(true);
+    setOutput("Running code...");
+    setResult(null);
+    try {
+      const runner = worker.current ?? new Worker("/learn-runtime/runner.js", { type: "module" });
+      worker.current = runner;
+      runner.onmessage = (event: MessageEvent<{ text: string; hasError: boolean }>) => {
+        if (timer.current !== null) window.clearTimeout(timer.current);
+        setOutput(event.data.text || "The program completed without output.");
+        setRunning(false);
+        setResult(event.data.hasError ? "error" : expectedOutput ? event.data.text.trim() === expectedOutput.trim() ? "match" : "different" : null);
+      };
+      runner.onerror = () => stop("The code runner could not start. Try again.");
+      timer.current = window.setTimeout(() => stop("Execution timed out. Check for an infinite loop or try again."), 75_000);
+      runner.postMessage({ language, code, input });
+    } catch {
+      stop("This browser could not start the code runner.");
     }
-  };
+  }
 
   return (
-    <div className="flex flex-col h-[calc(100vh-16rem)] min-h-[500px] border border-learn-border rounded-xl overflow-hidden shadow-sm">
-      {/* Hidden input bridge for stdout */}
-      <input type="hidden" id="python-stdout-bridge" />
-
-      {/* Editor Toolbar */}
-      <div className="flex items-center justify-between bg-learn-raised px-4 py-2 border-b border-learn-border">
-        <div className="flex items-center gap-3">
-          <span className="text-sm font-semibold text-learn-text uppercase tracking-wider">
-            {language}
-          </span>
-          {isLoadingPyodide && (
-            <span className="flex items-center gap-1 text-xs text-learn-muted">
-              <Loader2 className="w-3 h-3 animate-spin" /> Loading runtime...
-            </span>
-          )}
-        </div>
-        <button
-          onClick={handleRunCode}
-          disabled={isRunning || isLoadingPyodide}
-          className="learn-action learn-primary flex items-center gap-2 disabled:opacity-50 px-4 py-1.5 rounded-md text-sm font-medium transition-colors shadow-sm"
-        >
-          {isRunning ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
-          ) : (
-            <Play className="w-4 h-4 fill-current" />
-          )}
-          {isRunning ? "Running..." : "Run Code"}
-        </button>
+    <section className="min-w-0 overflow-hidden rounded-lg border border-learn-border bg-learn-panel">
+      <div className="flex items-center justify-between gap-2 border-b border-learn-border px-4 py-3">
+        <h2 className="text-[16px] font-semibold">{language === "r" ? "R" : "Python"} editor</h2>
+        {running ? (
+          <button type="button" onClick={() => stop("Execution stopped.")} className="learn-action inline-flex min-h-9 items-center gap-2 rounded-lg border border-learn-border px-3 text-[14px] hover:bg-learn-hover">
+            <Square aria-hidden="true" className="size-4" /> Stop
+          </button>
+        ) : (
+          <button type="button" disabled={!code.trim()} onClick={run} className="learn-action learn-primary inline-flex min-h-9 items-center gap-2 rounded-lg px-3 text-[14px] font-semibold disabled:opacity-60">
+            <Play aria-hidden="true" className="size-4" /> Run code
+          </button>
+        )}
       </div>
-
-      {/* Editor Area */}
-      <div className="relative flex-1 bg-learn-bg">
-        <Editor
-          height="100%"
-          language={language}
-          theme={resolvedTheme === "light" ? "vs" : "vs-dark"}
-          value={code}
-          onChange={(value) => setCode(value || "")}
-          options={{
-            minimap: { enabled: false },
-            fontSize: 14,
-            padding: { top: 16 },
-            scrollBeyondLastLine: false,
-            roundedSelection: false,
-          }}
+      <div
+        onCopyCapture={blockClipboard}
+        onCutCapture={blockClipboard}
+        onPasteCapture={blockClipboard}
+        onDropCapture={blockClipboard}
+        onContextMenuCapture={blockClipboard}
+        onKeyDownCapture={(event) => {
+          if (((event.metaKey || event.ctrlKey) && ["c", "x", "v", "insert"].includes(event.key.toLowerCase())) ||
+            (event.shiftKey && ["Insert", "Delete"].includes(event.key))) blockClipboard(event);
+        }}
+      >
+        <Editor height="22rem" language={language} theme={resolvedTheme === "light" ? "vs" : "vs-dark"} value={code}
+          onChange={(value) => setCode(value ?? "")}
+          options={{ ariaLabel: `${language} code editor`, contextmenu: false, dragAndDrop: false, minimap: { enabled: false }, fontSize: 15, padding: { top: 12 }, scrollBeyondLastLine: false, wordWrap: "on" }}
         />
       </div>
-
-      {/* Output Console */}
-      <div className="h-48 bg-learn-bg border-t border-learn-border flex flex-col">
-        <div className="border-b border-learn-border bg-learn-panel px-4 py-1.5">
-          <span className="text-xs font-semibold text-learn-muted uppercase tracking-wider">
-            Console Output
-          </span>
+      {language === "python" && (
+        <details className="border-t border-learn-border px-4 py-3">
+          <summary className="text-[14px] font-medium">Program input</summary>
+          <textarea className="learn-input mt-2 w-full rounded-lg p-3 text-[14px]" rows={2} aria-label="Program input, one value per line" placeholder="One input value per line" value={input} onChange={(event) => setInput(event.target.value)} />
+        </details>
+      )}
+      <div className="border-t border-learn-border bg-learn-raised px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-[14px] font-semibold">Console output</h3>
+          <span role="status" className="text-[13px] text-learn-muted">{result === "match" ? "Matches expected output" : result === "different" ? "Output differs from the expected result" : result === "error" ? "Execution error" : ""}</span>
         </div>
-        <div className="flex-1 p-4 overflow-y-auto font-mono text-sm text-learn-muted whitespace-pre-wrap">
-          {output || (
-            <span className="text-learn-muted italic">
-              Run your code to see output here...
-            </span>
-          )}
-        </div>
+        <pre className="mt-2 max-h-52 overflow-auto whitespace-pre-wrap break-words text-[14px] leading-6 text-learn-muted">{output || "Run your code to see its output."}</pre>
       </div>
-    </div>
+    </section>
   );
 }
