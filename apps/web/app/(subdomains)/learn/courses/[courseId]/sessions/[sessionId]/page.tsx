@@ -19,6 +19,7 @@ import { TimedExercise } from "@/sites/learn/components/TimedExercise";
 import { accessExercise } from "@/sites/learn/lib/attemptStore";
 import { sessionTypes } from "@/sites/learn/lib/sessionTypes";
 import { safeResourceUrl, videoEmbedUrl } from "@/sites/learn/lib/resources";
+import { rehypeLearnCode } from "@/sites/learn/lib/rehypeLearnCode";
 import { completeSession } from "../../../../actions";
 
 export const dynamic = "force-dynamic";
@@ -147,6 +148,7 @@ export default async function SessionPage({
         <div className="learn-reading rounded-lg border border-learn-border bg-learn-panel px-4 py-5 sm:px-6">
           <Markdown
             skipHtml
+            rehypePlugins={[rehypeLearnCode]}
             components={{
               pre: ({ children }) => (
                 <ReadingCodeBlock>{children}</ReadingCodeBlock>

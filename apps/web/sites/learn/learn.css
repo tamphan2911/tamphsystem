@@ -30,9 +30,15 @@
   --learn-warning-bg: #fff1d7;
   --learn-error: #902841;
   --learn-error-bg: #fce7ed;
+  --learn-code-comment: #61556c;
+  --learn-code-keyword: #7c2c82;
+  --learn-code-value: #884311;
+  --learn-code-string: #1b6948;
+  --learn-code-call: #225999;
+  --learn-code-operator: #8b3453;
   background: var(--learn-bg);
   color: var(--learn-text);
-  font-family: var(--font-geist-sans), sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Inter Variable", system-ui, sans-serif;
 }
 
 .dark .learn-theme {
@@ -56,6 +62,12 @@
   --learn-warning-bg: #382a17;
   --learn-error: #ffc4d1;
   --learn-error-bg: #3d202b;
+  --learn-code-comment: #aea0b8;
+  --learn-code-keyword: #ebade4;
+  --learn-code-value: #ffc285;
+  --learn-code-string: #a4dca1;
+  --learn-code-call: #99caff;
+  --learn-code-operator: #ffabbf;
 }
 
 .learn-theme :is(a[href], button, [role="button"], summary):focus-visible {
@@ -172,6 +184,30 @@
   border: 0;
   border-radius: 0;
   background: transparent;
+}
+
+.learn-theme .learn-code-block .token.comment {
+  color: var(--learn-code-comment);
+}
+
+.learn-theme .learn-code-block .token.keyword {
+  color: var(--learn-code-keyword);
+}
+
+.learn-theme .learn-code-block .token:is(.number, .boolean, .constant) {
+  color: var(--learn-code-value);
+}
+
+.learn-theme .learn-code-block .token:is(.string, .char) {
+  color: var(--learn-code-string);
+}
+
+.learn-theme .learn-code-block .token:is(.function, .builtin, .class-name) {
+  color: var(--learn-code-call);
+}
+
+.learn-theme .learn-code-block .token:is(.operator, .decorator) {
+  color: var(--learn-code-operator);
 }
 
 .learn-theme .learn-header-nav {

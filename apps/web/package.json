@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.2",
+    "@fontsource-variable/inter": "^5.3.0",
     "@gsap/react": "^2.1.2",
     "@monaco-editor/react": "^4.7.0",
     "@repo/db": "*",
@@ -27,7 +28,9 @@
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-markdown": "^10.1.0",
+    "refractor": "^5.0.0",
     "three": "^0.184.0",
+    "unist-util-visit": "^5.2.0",
     "vanta": "^0.5.24"
   },
   "devDependencies": {
