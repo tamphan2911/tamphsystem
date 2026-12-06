@@ -1,0 +1,159 @@
+{
+  "sources": {
+    "macro": {
+      "title": "OpenStax, Principles of Macroeconomics 3e (2022)",
+      "authors": "David Shapiro, Daniel MacDonald, and Steven A. Greenlaw",
+      "page": "https://www.loc.gov/item/2021387735/",
+      "pdf": "https://tile.loc.gov/storage-services/master/gdc/gdcebookspublic/20/21/38/77/35/2021387735/2021387735.pdf",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "micro": {
+      "title": "OpenStax, Principles of Microeconomics 3e (2022)",
+      "authors": "David Shapiro, Daniel MacDonald, and Steven A. Greenlaw",
+      "page": "https://www.loc.gov/item/2021387736/",
+      "pdf": "https://tile.loc.gov/storage-services/master/gdc/gdcebookspublic/20/21/38/77/36/2021387736/2021387736.pdf",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "financial-inclusion": {
+      "title": "The determinants of financial inclusion from the households’ perspectives in Vietnam (2023), PLOS ONE",
+      "authors": "Ha Son Nguyen, Chi Minh Ho, Anh The Vo, and Duc Hong Vo",
+      "page": "https://doi.org/10.1371/journal.pone.0291020",
+      "pdf": "https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0291020&type=printable",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "prisma": {
+      "title": "The PRISMA 2020 statement (2021), PLOS Medicine",
+      "authors": "Matthew J. Page et al.",
+      "page": "https://doi.org/10.1371/journal.pmed.1003583",
+      "pdf": "https://journals.plos.org/plosmedicine/article/file?id=10.1371%2Fjournal.pmed.1003583&type=printable",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  },
+  "files": {
+    "micro-choices": [
+      "micro",
+      "2.1–2.2: Budget constraints and the production frontier",
+      40,
+      50
+    ],
+    "micro-market": ["micro", "3.1–3.2: Market equilibrium and shifts", 60, 75],
+    "micro-elasticity": ["micro", "5.1: Price elasticity", 124, 129],
+    "micro-consumer": [
+      "micro",
+      "Appendix B: Indifference curves and the optimum",
+      531,
+      536
+    ],
+    "micro-production": [
+      "micro",
+      "7.2 and 7.4: Short- and long-run production",
+      173,
+      177,
+      184,
+      186
+    ],
+    "micro-costs": ["micro", "7.3: Short-run costs", 177, 184],
+    "micro-competition": [
+      "micro",
+      "8.2: Output decisions and shutdown",
+      201,
+      216
+    ],
+    "micro-monopoly": ["micro", "9.2: Monopoly price and output", 233, 244],
+    "micro-oligopoly": [
+      "micro",
+      "10.2: Oligopoly and strategic choices",
+      258,
+      265
+    ],
+    "micro-labor": [
+      "micro",
+      "14.1: Labor markets and derived demand",
+      338,
+      343
+    ],
+    "micro-externalities": [
+      "micro",
+      "12.1: Private and social costs of pollution",
+      294,
+      298
+    ],
+    "macro-ad-as": [
+      "macro",
+      "11.2–11.4: Aggregate demand, aggregate supply, and shifts",
+      288,
+      300
+    ],
+    "macro-output": [
+      "macro",
+      "6.1–6.2: Measuring output and adjusting for prices",
+      153,
+      167
+    ],
+    "macro-jobs": ["macro", "8.1: Measuring unemployment", 206, 211],
+    "macro-prices": [
+      "macro",
+      "9.1–9.2: Measuring inflation and the cost of living",
+      234,
+      243
+    ],
+    "macro-expenditure": [
+      "macro",
+      "Appendix B: Expenditure equilibrium and the multiplier",
+      573,
+      581
+    ],
+    "macro-fiscal": [
+      "macro",
+      "17.3–17.5: Deficits, fiscal policy, and stabilizers",
+      434,
+      443
+    ],
+    "macro-money": ["macro", "14.1–14.2: Money and its functions", 352, 358],
+    "macro-banks": [
+      "macro",
+      "14.3–14.4: Bank balance sheets and money creation",
+      358,
+      367
+    ],
+    "macro-monetary": [
+      "macro",
+      "15.3–15.4: Monetary policy instruments and outcomes",
+      377,
+      387
+    ],
+    "macro-phillips": ["macro", "12.3: The Phillips curve", 322, 326],
+    "macro-rates": [
+      "macro",
+      "16.1–16.2: Exchange rates and foreign currency markets",
+      400,
+      412
+    ],
+    "macro-trade": [
+      "macro",
+      "20.1: Comparative advantage and gains from trade",
+      494,
+      500
+    ],
+    "macro-saving": [
+      "macro",
+      "10.3–10.4: Capital flows and the saving–investment identity",
+      268,
+      276
+    ],
+    "research-prisma-2020": [
+      "prisma",
+      "Reporting search and screening decisions (full article)",
+      0
+    ],
+    "research-financial-inclusion-vietnam": [
+      "financial-inclusion",
+      "Household financial inclusion in Vietnam (full article)",
+      0
+    ]
+  }
+}

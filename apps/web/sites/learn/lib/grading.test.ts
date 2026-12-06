@@ -10,6 +10,8 @@ import {
   retryGradingJob,
 } from "./gradingWorker";
 import {
+  answerLanguageHint,
+  displayedWrittenFeedback,
   gradingDelay,
   gradingDue,
   readProjectEvaluation,
@@ -131,6 +133,41 @@ test("written interpretation is queued without changing exact matches or blank a
   );
 });
 
+test("AI feedback follows the answer language and older feedback still displays", () => {
+  assert.equal(
+    answerLanguageHint(
+      "Thu nhập khả dụng là phần thu nhập còn lại sau khi đóng thuế và nhận trợ cấp.",
+    ),
+    "vi",
+  );
+  assert.equal(
+    answerLanguageHint("Disposable income is the amount after net taxes."),
+    null,
+  );
+  assert.equal(answerLanguageHint("The code example is `'vì' + 'là'`."), null);
+  const single = { language: "vi", text: feedback.vi } as const;
+  assert.equal(displayedWrittenFeedback(single, "en"), feedback.vi);
+  assert.equal(displayedWrittenFeedback(feedback, "en"), feedback.en);
+  assert.equal(
+    readWrittenGrades(
+      [{ id: "written", fraction: 1, feedback }],
+      ["written"],
+      25,
+      true,
+    ),
+    null,
+  );
+  assert.deepEqual(
+    readWrittenGrades(
+      [{ id: "written", fraction: 1, feedback: single }],
+      ["written"],
+      25,
+      true,
+    )?.[0]?.feedback,
+    single,
+  );
+});
+
 test("the connection check uses a synthetic structured request and reports rejection", async (t) => {
   const original = process.env.OPENAI_API_KEY;
   process.env.OPENAI_API_KEY = "fixture-only";
@@ -149,7 +186,13 @@ test("the connection check uses a synthetic structured request and reports rejec
       assert.match(body.input[0].content[0].text, /synthetic-check/);
       return modelReply({
         review: false,
-        grades: [{ id: "synthetic-check", fraction: 1, feedback }],
+        grades: [
+          {
+            id: "synthetic-check",
+            fraction: 1,
+            feedback: { language: "en", text: feedback.en },
+          },
+        ],
       });
     },
   );
@@ -344,7 +387,7 @@ test(
           grades: written.map(({ id }: { id: string }) => ({
             id,
             fraction: 0.75,
-            feedback,
+            feedback: { language: "en", text: feedback.en },
           })),
         });
       },
@@ -360,7 +403,14 @@ test(
     ).history[0]!;
     assert.equal(history.score, 8.33);
     assert.equal(history.source, "ai");
-    assert.equal(history.feedback[0]?.text.vi, feedback.vi);
+    assert.deepEqual(history.feedback[0]?.text, {
+      language: "en",
+      text: feedback.en,
+    });
+    assert.equal(
+      displayedWrittenFeedback(history.feedback[0]!.text, "vi"),
+      feedback.en,
+    );
     assert.equal(
       await prisma.sessionCompletion.count({ where: { userId: studentId } }),
       2,

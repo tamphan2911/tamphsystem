@@ -242,6 +242,31 @@ export async function manageLearn(
               return { error: "OpenAI rejected the grading model or request." };
             if (error.reason === "http-429")
               return { error: "OpenAI reported a rate or quota limit." };
+            if (/^http-5\d\d$/.test(error.reason))
+              return {
+                error: "OpenAI returned a temporary server error. Try again.",
+              };
+            if (error.reason === "network-or-timeout")
+              return {
+                error: "The grading server could not reach OpenAI in time.",
+              };
+            if (error.reason === "invalid-response")
+              return {
+                error:
+                  "OpenAI responded, but the feedback did not match the grading format.",
+              };
+            if (
+              error.reason === "incomplete-response" ||
+              error.reason === "model-review"
+            )
+              return {
+                error: "OpenAI responded but did not return a complete grade.",
+              };
+            if (error.reason === "unexpected-probe-grade")
+              return {
+                error:
+                  "OpenAI responded but did not grade the known example correctly.",
+              };
           }
           return {
             error: "OpenAI could not complete the test grade. Try again.",

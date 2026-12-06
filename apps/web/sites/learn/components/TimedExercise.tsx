@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Clock3, RotateCcw } from "lucide-react";
 import type { AttemptCommand, ExerciseState } from "../lib/attemptStore";
+import { displayedWrittenFeedback } from "../lib/gradingRules";
 import {
   kindLabels,
   PASS_SCORE,
@@ -537,7 +538,7 @@ export function TimedExercise({
                             {item.possible}
                           </p>
                           <p className="whitespace-pre-wrap break-words text-learn-muted">
-                            {item.text[language]}
+                            {displayedWrittenFeedback(item.text, language)}
                           </p>
                         </li>
                       ))}

@@ -20,11 +20,46 @@ export function gradingDue(submittedAt: Date) {
 
 export const writtenFractions = [0, 0.25, 0.5, 0.75, 1] as const;
 export type DetailedFeedback = { en: string; vi: string };
+type AnswerLanguage = keyof DetailedFeedback;
+export type WrittenFeedback =
+  | DetailedFeedback
+  | { language: AnswerLanguage; text: string };
 export type WrittenGrade = {
   id: string;
   fraction: number;
-  feedback: DetailedFeedback;
+  feedback: WrittenFeedback;
 };
+
+export function displayedWrittenFeedback(
+  feedback: WrittenFeedback,
+  language: AnswerLanguage,
+) {
+  return "language" in feedback ? feedback.text : feedback[language];
+}
+
+export function editableWrittenFeedback(
+  feedback: WrittenFeedback | undefined,
+  language: AnswerLanguage,
+) {
+  if (!feedback) return undefined;
+  return "language" in feedback
+    ? feedback.language === language
+      ? feedback.text
+      : undefined
+    : feedback[language];
+}
+
+export function answerLanguageHint(answer: string): AnswerLanguage | null {
+  const prose = answer
+    .normalize("NFC")
+    .toLowerCase()
+    .replace(/```[\s\S]*?```|`[^`]*`|https?:\/\/\S+/g, "");
+  const distinctive =
+    prose.match(
+      /(?<!\p{L})(?:vì|và|để|của|là|được|những|không|nên|cũng|thì|với|trong|nếu|một)(?!\p{L})/gu,
+    ) ?? [];
+  return new Set(distinctive).size >= 2 ? "vi" : null;
+}
 export type ProjectEvaluation = {
   rubric: ProjectScores;
   feedback: DetailedFeedback;
@@ -72,6 +107,7 @@ export function readWrittenGrades(
   value: unknown,
   ids: readonly string[],
   min = 1,
+  answerLanguageOnly = false,
 ): WrittenGrade[] | null {
   if (!Array.isArray(value) || value.length !== ids.length) return null;
   const grades = new Map<string, WrittenGrade>();
@@ -85,7 +121,18 @@ export function readWrittenGrades(
       !writtenFractions.some((fraction) => fraction === row.fraction)
     )
       return null;
-    const feedback = readFeedback(row.feedback, 1600, min);
+    const localized = record(row.feedback);
+    const text =
+      typeof localized?.text === "string" ? localized.text.trim() : "";
+    const language = localized?.language;
+    const feedback: WrittenFeedback | null =
+      (language === "vi" || language === "en") &&
+      text.length >= min &&
+      text.length <= 1600
+        ? { language, text }
+        : answerLanguageOnly
+          ? null
+          : readFeedback(row.feedback, 1600, min);
     if (!feedback) return null;
     grades.set(row.id, {
       id: row.id,

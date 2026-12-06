@@ -240,6 +240,31 @@ export const economicsModels = {
       ],
     }),
   },
+  "goods-market-is": {
+    title: [
+      "The IS curve: spending shifts goods-market equilibrium",
+      "Đường IS: chi tiêu dịch chuyển cân bằng hàng hóa",
+    ],
+    axes: [output, interest],
+    range: [400, 20],
+    control: ["Change in autonomous expenditure", "Thay đổi chi tiêu tự định"],
+    slider: [-20, 20, 0, 5],
+    sample: (change) => ({
+      curves: [
+        [["Original IS", "IS ban đầu"], 16, -0.05],
+        [["IS after the change", "IS sau thay đổi"], 16 + change / 5, -0.05],
+      ],
+      point: [240 + 4 * change, 4],
+      values: [
+        [["Interest rate held fixed (%)", "Lãi suất giữ cố định (%)"], 4],
+        [
+          ["New goods-market output", "Sản lượng cân bằng hàng hóa mới"],
+          240 + 4 * change,
+        ],
+        [["Change in output", "Thay đổi sản lượng"], 4 * change],
+      ],
+    }),
+  },
   "is-lm": lines(
     {
       title: ["IS–LM: fiscal expansion", "IS–LM: tài khóa mở rộng"],

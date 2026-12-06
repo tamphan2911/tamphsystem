@@ -6,6 +6,8 @@ import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 import { localized, translator } from "@/sites/learn/lib/language";
 import { attemptWrittenQuestions } from "@/sites/learn/lib/attemptStore";
 import {
+  displayedWrittenFeedback,
+  editableWrittenFeedback,
   readWrittenGrades,
   writtenFractions,
 } from "@/sites/learn/lib/gradingRules";
@@ -105,7 +107,7 @@ export default async function GradeWrittenAnswers({
                   className={adminInput}
                   rows={3}
                   maxLength={1600}
-                  defaultValue={grade?.feedback[lang]}
+                  defaultValue={editableWrittenFeedback(grade?.feedback, lang)}
                   required
                 />
               </AdminField>
@@ -114,7 +116,7 @@ export default async function GradeWrittenAnswers({
         ) : (
           grade && (
             <p className="whitespace-pre-wrap break-words text-sm">
-              {grade.feedback[language]}
+              {displayedWrittenFeedback(grade.feedback, language)}
             </p>
           )
         )}

@@ -222,6 +222,19 @@ export default async function SessionPage({
                 skipHtml
                 rehypePlugins={[rehypeLearnCode]}
                 components={{
+                  a: ({ href, title, children }) => (
+                    <a
+                      href={href}
+                      title={title}
+                      download={
+                        /^\/course-materials\/further-reading\/[a-z0-9-]+\.pdf$/.test(
+                          href ?? "",
+                        ) || undefined
+                      }
+                    >
+                      {children}
+                    </a>
+                  ),
                   pre: ({ children }) => (
                     <ReadingCodeBlock>{children}</ReadingCodeBlock>
                   ),

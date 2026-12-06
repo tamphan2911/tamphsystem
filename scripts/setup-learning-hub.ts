@@ -37,6 +37,7 @@ import {
 } from "./provision-research-methods";
 import { validateCourseAssessments } from "../apps/web/sites/learn/lib/assessmentStructure";
 import { provisionStudyStudios } from "./provision-study-studios";
+import { provisionReadingEnrichment } from "./provision-reading-enrichment";
 import {
   provisionCourseAssessments,
   provisionCourseEnrollmentCodes,
@@ -549,6 +550,7 @@ async function main() {
       await provisionCourseAssessments(tx);
       await expandResearchMethods(tx);
       await provisionStudyStudios(tx);
+      await provisionReadingEnrichment(tx);
       for (const courseId of [
         ...(macroCreated ? [macroeconomics.id] : []),
         ...(researchCreated ? [researchMethods.id] : []),

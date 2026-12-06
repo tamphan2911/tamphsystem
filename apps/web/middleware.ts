@@ -6,7 +6,9 @@ import { isPublicResearchQuestionnaire } from "./sites/research/lib/publicQuesti
 const { auth } = NextAuth(authConfig);
 
 export const config = {
-  matcher: ["/((?!api|_next/static|_next/image|fonts|images).*)"],
+  matcher: [
+    "/((?!api|_next/static|_next/image|fonts|images|course-materials/further-reading/).*)",
+  ],
 };
 
 export default auth((req) => {
