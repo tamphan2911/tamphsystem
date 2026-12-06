@@ -2,13 +2,24 @@ import { localized, translator } from "@/sites/learn/lib/language";
 import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, BookOpen, Layers, Search } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  Layers,
+  LayoutGrid,
+  List,
+  Search,
+} from "lucide-react";
 import { CourseArtwork } from "@/sites/learn/components/CourseArtwork";
 import { CourseProgress } from "@/sites/learn/components/CourseProgress";
 import { HeroSearchBox } from "@/sites/learn/components/HeroSearchBox";
 import { auth } from "../../../../auth";
 import { prisma } from "@repo/db";
-import type { CourseLevel } from "@repo/db";
+import {
+  catalogHref,
+  catalogLayout,
+  splitCourseDescription,
+} from "@/sites/learn/lib/courseCatalog";
 import {
   courseLevelLabels,
   courseLevels,
@@ -17,33 +28,33 @@ import {
 
 export const dynamic = "force-dynamic";
 
-function catalogHref(view: "all" | "mine", query: string, level?: CourseLevel) {
-  const params = new URLSearchParams();
-  if (view === "mine") params.set("view", "mine");
-  if (query) params.set("q", query);
-  if (level) params.set("level", level);
-  return params.size ? `/courses?${params}` : "/courses";
-}
-
 export default async function CoursesListingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; view?: string; level?: string }>;
+  searchParams: Promise<{
+    q?: string;
+    view?: string;
+    level?: string;
+    layout?: string;
+  }>;
 }) {
   const language = await getLearnLanguage();
   const t = translator(language);
-  const [session, { q, view, level: requestedLevel }] = await Promise.all([
-    auth(),
-    searchParams,
-  ]);
+  const [session, { q, view, level: requestedLevel, layout: requestedLayout }] =
+    await Promise.all([auth(), searchParams]);
   const level = isCourseLevel(requestedLevel) ? requestedLevel : undefined;
   const userId = (session?.user as { id?: string } | undefined)?.id;
   const query = typeof q === "string" ? q.trim() : "";
   const mine = view === "mine";
+  const layout = catalogLayout(requestedLayout);
+  const list = layout === "list";
+  const scope = mine ? "mine" : "all";
+  const ToggleIcon = list ? LayoutGrid : List;
+  const toggleLabel = t(list ? "Switch to grid view" : "Switch to list view");
 
   if (mine && !userId) {
     redirect(
-      `/login?callbackUrl=${encodeURIComponent(catalogHref("mine", query, level))}`,
+      `/login?callbackUrl=${encodeURIComponent(catalogHref("mine", query, level, layout))}`,
     );
   }
 
@@ -109,6 +120,7 @@ export default async function CoursesListingPage({
           query={query}
           view={mine ? "mine" : undefined}
           level={level}
+          layout={list ? "list" : undefined}
           compact
         />
       </header>
@@ -121,7 +133,7 @@ export default async function CoursesListingPage({
           {[undefined, ...courseLevels].map((item) => (
             <Link
               key={item ?? "all"}
-              href={catalogHref(mine ? "mine" : "all", query, item)}
+              href={catalogHref(scope, query, item, layout)}
               aria-current={level === item ? "page" : undefined}
               className={`learn-action rounded-md px-3 py-1.5 text-[13px] ${level === item ? "bg-learn-panel font-semibold text-learn-text" : "text-learn-muted hover:text-learn-accent"}`}
             >
@@ -129,10 +141,23 @@ export default async function CoursesListingPage({
             </Link>
           ))}
         </nav>
-        <p className="text-[13px] text-learn-muted">
-          {courses.length}{" "}
-          {t(language === "vi" || courses.length === 1 ? "course" : "courses")}
-        </p>
+        <div className="flex items-center gap-3">
+          <p className="text-[13px] text-learn-muted">
+            {courses.length}{" "}
+            {t(
+              language === "vi" || courses.length === 1 ? "course" : "courses",
+            )}
+          </p>
+          <Link
+            href={catalogHref(scope, query, level, list ? "grid" : "list")}
+            scroll={false}
+            aria-label={toggleLabel}
+            title={toggleLabel}
+            className="learn-action grid size-10 shrink-0 place-items-center rounded-md border border-learn-border bg-learn-raised text-learn-muted hover:bg-learn-hover hover:text-learn-accent"
+          >
+            <ToggleIcon aria-hidden="true" className="size-5" />
+          </Link>
+        </div>
         {userId && (
           <nav
             aria-label={t("Course views")}
@@ -143,7 +168,7 @@ export default async function CoursesListingPage({
               return (
                 <Link
                   key={item}
-                  href={catalogHref(item, query, level)}
+                  href={catalogHref(item, query, level, layout)}
                   aria-current={active ? "page" : undefined}
                   className={`learn-action rounded-md px-3 py-1.5 text-[13px] ${active ? "bg-learn-panel font-semibold text-learn-text" : "text-learn-muted hover:text-learn-accent"}`}
                 >
@@ -155,7 +180,13 @@ export default async function CoursesListingPage({
         )}
       </div>
 
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+      <div
+        className={
+          list
+            ? "divide-y divide-learn-border border-y border-learn-border"
+            : "grid auto-rows-fr grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3"
+        }
+      >
         {courses.map((course) => {
           const totalSessions = course.modules.reduce(
             (sum, module) => sum + module._count.sessions,
@@ -164,25 +195,38 @@ export default async function CoursesListingPage({
           const enrollment = course.enrollments?.[0];
           const href = `/courses/${course.id}`;
           const title = localized(language, course.title, course.titleVi);
-          const description = localized(
-            language,
-            course.description,
-            course.descriptionVi,
+          const { summary } = splitCourseDescription(
+            localized(language, course.description, course.descriptionVi),
           );
 
           return (
             <article
               key={course.id}
-              className="flex min-w-0 flex-col rounded-lg border border-learn-border bg-learn-panel"
+              data-course-layout={layout}
+              className={
+                list
+                  ? "grid min-w-0 items-center gap-x-6 gap-y-3 px-3 py-4 sm:grid-cols-[minmax(0,1fr)_minmax(8rem,auto)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_minmax(9rem,auto)]"
+                  : "grid min-w-0 grid-rows-[minmax(8.5rem,1fr)_6.5rem_4.5rem] rounded-lg border border-learn-border bg-learn-panel"
+              }
             >
-              <div className="flex min-w-0 items-center gap-4 rounded-t-lg border-b border-learn-border bg-learn-raised p-4">
+              <div
+                className={
+                  list
+                    ? "flex min-w-0 items-center gap-3 sm:col-span-2 lg:col-span-1"
+                    : "flex min-w-0 items-center gap-3 rounded-t-lg border-b border-learn-border bg-learn-raised p-3"
+                }
+              >
                 <CourseArtwork
                   icon={course.learnIcon}
                   title={course.title}
-                  className="size-16 shrink-0 rounded-lg"
+                  className={
+                    list
+                      ? "size-12 shrink-0 rounded-lg"
+                      : "size-12 shrink-0 rounded-lg lg:size-14"
+                  }
                 />
                 <div className="min-w-0">
-                  <h2 className="break-words text-[18px] font-semibold leading-snug">
+                  <h2 className="break-words text-[17px] font-semibold leading-snug">
                     <Link
                       href={href}
                       className="learn-action hover:text-learn-accent"
@@ -190,7 +234,7 @@ export default async function CoursesListingPage({
                       {title}
                     </Link>
                   </h2>
-                  <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[13px] text-learn-muted">
+                  <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[12px] leading-5 text-learn-muted">
                     <span className="font-medium text-learn-accent">
                       {t(courseLevelLabels[course.level])}
                     </span>
@@ -207,24 +251,38 @@ export default async function CoursesListingPage({
                   </div>
                 </div>
               </div>
-              <div className="flex flex-1 flex-col gap-4 p-5">
-                {description && (
-                  <p className="line-clamp-3 break-words text-[14px] leading-6 text-learn-muted">
-                    {description}
+              <div className={list ? "min-w-0" : "min-w-0 px-4 py-4"}>
+                {summary && (
+                  <p
+                    className={`${list ? "" : "line-clamp-3"} break-words text-[14px] leading-6 text-learn-muted`}
+                  >
+                    {summary}
                   </p>
                 )}
+              </div>
+              <div
+                className={
+                  list
+                    ? "flex min-w-0 flex-wrap items-center gap-2 sm:flex-col sm:items-end"
+                    : "flex min-w-0 items-center justify-between gap-3 border-t border-learn-border px-3"
+                }
+              >
                 {enrollment && (
-                  <CourseProgress value={enrollment.progressPercentage} />
-                )}
-                <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-learn-border pt-4">
-                  <Link
-                    href={href}
-                    className="learn-action inline-flex min-h-9 items-center gap-2 rounded-lg px-2 text-[14px] font-semibold text-learn-accent hover:bg-learn-hover"
+                  <div
+                    className={
+                      list ? "w-full max-w-40" : "min-w-0 max-w-40 flex-1"
+                    }
                   >
-                    {enrollment ? t("Continue") : t("View course")}{" "}
-                    <ArrowRight aria-hidden="true" className="size-4" />
-                  </Link>
-                </div>
+                    <CourseProgress value={enrollment.progressPercentage} />
+                  </div>
+                )}
+                <Link
+                  href={href}
+                  className="learn-action inline-flex min-h-9 shrink-0 items-center gap-2 rounded-md px-2 text-[14px] font-semibold text-learn-accent hover:bg-learn-hover"
+                >
+                  {enrollment ? t("Continue") : t("View course")}{" "}
+                  <ArrowRight aria-hidden="true" className="size-4" />
+                </Link>
               </div>
             </article>
           );
@@ -253,7 +311,12 @@ export default async function CoursesListingPage({
           </p>
           {(mine || query) && (
             <Link
-              href={mine && query ? catalogHref("mine", "") : "/courses"}
+              href={catalogHref(
+                mine && query ? "mine" : "all",
+                "",
+                undefined,
+                layout,
+              )}
               className="learn-action mt-4 inline-flex min-h-9 items-center rounded-md px-3 text-[14px] font-semibold text-learn-accent hover:bg-learn-hover"
             >
               {mine && query ? t("Clear search") : t("View all courses")}

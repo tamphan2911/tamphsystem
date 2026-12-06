@@ -8,17 +8,20 @@ export async function HeroSearchBox({
   compact = false,
   view,
   level,
+  layout,
 }: {
   query?: string;
   compact?: boolean;
   view?: "mine";
   level?: CourseLevel;
+  layout?: "list";
 }) {
   const t = translator(await getLearnLanguage());
   return (
     <form action="/courses" role="search" className="relative w-full">
       {view && <input type="hidden" name="view" value={view} />}
       {level && <input type="hidden" name="level" value={level} />}
+      {layout && <input type="hidden" name="layout" value={layout} />}
       <input
         name="q"
         type="search"

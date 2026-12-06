@@ -1,8 +1,10 @@
 import { localized, translator } from "@/sites/learn/lib/language";
 import { sessionDuration } from "@/sites/learn/lib/sessionDuration";
 import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
+import { splitCourseDescription } from "@/sites/learn/lib/courseCatalog";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import Markdown from "react-markdown";
 import {
   ArrowLeft,
   ArrowRight,
@@ -106,10 +108,8 @@ export default async function CourseDetailPage({
         )
       : course.modules[0];
   const courseHref = `/courses/${course.id}`;
-  const description = localized(
-    language,
-    course.description,
-    course.descriptionVi,
+  const { summary, overview } = splitCourseDescription(
+    localized(language, course.description, course.descriptionVi),
   );
 
   return (
@@ -127,9 +127,9 @@ export default async function CourseDetailPage({
           <h1 className="break-words text-[34px] font-light leading-tight sm:text-[48px]">
             {localized(language, course.title, course.titleVi)}
           </h1>
-          {description && (
+          {summary && (
             <p className="mt-4 max-w-3xl whitespace-pre-line break-words text-[16px] leading-7 text-learn-muted">
-              {description}
+              {summary}
             </p>
           )}
           <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[14px] text-learn-muted">
@@ -159,9 +159,20 @@ export default async function CourseDetailPage({
               {t(sessions.length === 1 ? "session" : "sessions")}
             </span>
           </div>
+          {overview && (
+            <a
+              href="#curriculum"
+              className="learn-action mt-4 inline-flex min-h-9 items-center gap-2 rounded-md text-[14px] font-medium text-learn-accent hover:underline"
+            >
+              {t("Curriculum")}
+              <ChevronDown aria-hidden="true" className="size-4" />
+            </a>
+          )}
         </header>
 
-        <aside className="rounded-lg border border-learn-border bg-learn-panel lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2">
+        <aside
+          className={`rounded-lg border border-learn-border bg-learn-panel lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1 ${overview ? "lg:row-span-3" : "lg:row-span-2"}`}
+        >
           <CourseArtwork
             icon={course.learnIcon}
             title={course.title}
@@ -211,12 +222,28 @@ export default async function CourseDetailPage({
           </div>
         </aside>
 
+        {overview && (
+          <section
+            aria-labelledby="course-overview"
+            className="min-w-0 border-t border-learn-border pt-5 lg:col-start-1 lg:row-start-2"
+          >
+            <h2 id="course-overview" className="mb-4 text-[24px] font-semibold">
+              {t("Course overview")}
+            </h2>
+            <div className="learn-reading [&_h3]:text-[17px] [&_li+li]:mt-1.5">
+              <Markdown>{overview}</Markdown>
+            </div>
+          </section>
+        )}
         <section
           aria-labelledby="curriculum"
-          className="min-w-0 space-y-3 lg:row-start-2"
+          className={`min-w-0 space-y-3 lg:col-start-1 ${overview ? "lg:row-start-3" : "lg:row-start-2"}`}
         >
           <div className="flex flex-wrap items-baseline justify-between gap-2 border-t border-learn-border pb-2 pt-5">
-            <h2 id="curriculum" className="text-[24px] font-semibold">
+            <h2
+              id="curriculum"
+              className="scroll-mt-24 text-[24px] font-semibold"
+            >
               {t("Curriculum") + " "}
             </h2>
             {!enrollment && sessions.length > 0 && (

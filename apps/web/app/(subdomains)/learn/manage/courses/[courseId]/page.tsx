@@ -477,9 +477,14 @@ export default async function ManageCoursePage({
               <textarea
                 name="description"
                 className={adminInput}
-                rows={3}
+                rows={8}
                 defaultValue={course.description ?? ""}
               />
+              <span className="text-[12px] text-learn-muted">
+                {language === "vi"
+                  ? t("Course introduction format")
+                  : "Start with the catalog summary. Then use Markdown for topics, learning outcomes, and preparation."}
+              </span>
             </AdminField>
             <AdminField label={t("Vietnamese title")}>
               <input
@@ -493,7 +498,7 @@ export default async function ManageCoursePage({
             <AdminField label={t("Vietnamese description")}>
               <textarea
                 name="descriptionVi"
-                rows={3}
+                rows={8}
                 className={adminInput}
                 defaultValue={course.descriptionVi ?? ""}
                 lang="vi"
