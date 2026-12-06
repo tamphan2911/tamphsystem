@@ -496,7 +496,7 @@
   "Written answer feedback": "Nhận xét cho câu trả lời tự luận",
   "Grading queue": "Hàng đợi chấm bài",
   "Check OpenAI connection": "Kiểm tra kết nối OpenAI",
-  "OpenAI successfully graded a synthetic answer.": "OpenAI đã chấm thành công câu trả lời thử nghiệm.",
+  "OpenAI grading and the numeric partial-credit check passed.": "Chấm bài bằng OpenAI và kiểm tra giới hạn điểm một phần cho câu trả lời số đều thành công.",
   "The OpenAI key is not configured.": "Chưa cấu hình khóa OpenAI.",
   "OpenAI rejected the configured credentials or permissions.": "OpenAI từ chối thông tin xác thực hoặc quyền truy cập đã cấu hình.",
   "OpenAI rejected the grading model or request.": "OpenAI từ chối mô hình chấm hoặc yêu cầu gửi đến.",

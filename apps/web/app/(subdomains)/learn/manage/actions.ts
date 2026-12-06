@@ -228,7 +228,10 @@ export async function manageLearn(
       case "verify-grading-api":
         try {
           await checkLearnGradingApi();
-          return { message: "OpenAI successfully graded a synthetic answer." };
+          return {
+            message:
+              "OpenAI grading and the numeric partial-credit check passed.",
+          };
         } catch (error) {
           if (error instanceof AiGradingError) {
             if (error.reason === "missing-key")

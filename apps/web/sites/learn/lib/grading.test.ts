@@ -185,7 +185,12 @@ test("the connection check uses a synthetic structured request and reports rejec
       const body = JSON.parse(String(req.body));
       assert.equal(body.store, false);
       assert.equal(body.text.format.strict, true);
-      assert.match(body.input[0].content[0].text, /synthetic-check/);
+      const items = JSON.parse(body.input[0].content[0].text);
+      assert.equal(items[0].id, "synthetic-check");
+      assert.deepEqual(items[1].numericMismatch, {
+        submitted: "72",
+        maxFraction: 0.5,
+      });
       return modelReply({
         review: false,
         grades: [
@@ -193,6 +198,14 @@ test("the connection check uses a synthetic structured request and reports rejec
             id: "synthetic-check",
             fraction: 1,
             feedback: { language: "en", text: feedback.en },
+          },
+          {
+            id: "synthetic-numeric-check",
+            fraction: 1,
+            feedback: {
+              language: "vi",
+              text: "Phép tính cho ra 72 và em đã giải thích kết quả rất rõ ràng.",
+            },
           },
         ],
       });
