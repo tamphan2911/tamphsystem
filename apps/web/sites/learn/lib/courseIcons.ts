@@ -11,6 +11,7 @@ import {
   Database,
   FileSpreadsheet,
   FileText,
+  FunctionSquare,
   Globe,
   Globe2,
   Landmark,
@@ -49,6 +50,7 @@ export const courseIcons = {
   automation: Workflow,
   "data-mining": Pickaxe,
   "r-finance": ChartSpline,
+  "financial-python": FunctionSquare,
   fundamentals: BookOpen,
 };
 

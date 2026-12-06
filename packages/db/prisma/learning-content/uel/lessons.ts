@@ -145,32 +145,34 @@ export function moduleLessons(
     caseCheck,
     { minutes: 8 },
   );
-  const local = material.localLab;
-  const notebook = local
-    ? note(
-        `${key}-notebook`,
-        local.title,
-        bilingual((lang) =>
-          [
-            `## ${lang ? "Môi trường chạy trên máy" : "Run in a local environment"}\n\n${local.setup[lang]}`,
-            `## ${lang ? "Yêu cầu" : "Task"}\n\n${local.task[lang]}`,
-            `\`\`\`${local.language}\n${local.code}\n\`\`\``,
-            `## ${lang ? "Kiểm tra kết quả" : "Expected result"}\n\n${local.expected[lang]}`,
-          ].join("\n\n"),
-        ),
-        bilingual((lang) =>
-          lang
-            ? `Khi nào có thể chấp nhận kết quả? ${local.task[1]}`
-            : `When can you accept the output? ${local.task[0]}`,
-        ),
+  const notebooks = [
+    ...(material.localLab ? [{ ...material.localLab, key: "notebook" }] : []),
+    ...(material.localLabs ?? []),
+  ].map((local) =>
+    note(
+      `${key}-${local.key}`,
+      local.title,
+      bilingual((lang) =>
         [
-          local.expected,
-          material.topics[0]!.distractor,
-          material.topics[1]!.distractor,
-        ],
-        { workshop: true, minutes: 22 },
-      )
-    : null;
+          `## ${lang ? "Môi trường chạy trên máy" : "Run in a local environment"}\n\n${local.setup[lang]}`,
+          `## ${lang ? "Yêu cầu" : "Task"}\n\n${local.task[lang]}`,
+          `\`\`\`${local.language}\n${local.code}\n\`\`\``,
+          `## ${lang ? "Kiểm tra kết quả" : "Expected result"}\n\n${local.expected[lang]}`,
+        ].join("\n\n"),
+      ),
+      bilingual((lang) =>
+        lang
+          ? `Khi nào có thể chấp nhận kết quả? ${local.task[1]}`
+          : `When can you accept the output? ${local.task[0]}`,
+      ),
+      [
+        local.expected,
+        material.topics[0]!.distractor,
+        material.topics[1]!.distractor,
+      ],
+      { workshop: true, minutes: 22 },
+    ),
+  );
   const film = material.video ? [video(material.video)] : [];
   const r = material.r;
   const rExercise = r
@@ -251,7 +253,7 @@ export function moduleLessons(
     ...vocab.slice(1, 3).flat(),
     ...lab.slice(2),
     ...rExercise,
-    ...(notebook ? [notebook] : []),
+    ...notebooks,
     ...vocab.slice(3).flat(),
     capstone,
   ];

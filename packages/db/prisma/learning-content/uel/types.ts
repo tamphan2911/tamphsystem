@@ -55,6 +55,15 @@ export const concept = (
   evidence,
 });
 
+export type LocalLab = {
+  title: Text;
+  setup: Text;
+  task: Text;
+  expected: Text;
+  language: "python" | "r";
+  code: string;
+};
+
 export type ModuleMaterial = {
   key: string;
   topics: readonly Topic[];
@@ -71,12 +80,6 @@ export type ModuleMaterial = {
     focus: Text;
     summary: Text;
   };
-  localLab?: {
-    title: Text;
-    setup: Text;
-    task: Text;
-    expected: Text;
-    language: "python" | "r";
-    code: string;
-  };
+  localLab?: LocalLab;
+  localLabs?: readonly (LocalLab & { key: string })[];
 };
