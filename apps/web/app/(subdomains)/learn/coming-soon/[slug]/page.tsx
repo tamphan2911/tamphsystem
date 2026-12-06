@@ -3,7 +3,7 @@ import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ArrowLeft, ArrowRight, Construction } from "lucide-react";
-import { findLearnMenuItem } from "@/sites/learn/lib/navigation";
+import { findLearnMenuItem, retiredLearnTopics } from "@/sites/learn/lib/navigation";
 
 export default async function LearnComingSoonPage({
   params,
@@ -12,6 +12,8 @@ export default async function LearnComingSoonPage({
 }) {
   const t = translator(await getLearnLanguage());
   const { slug } = await params;
+  const moved = retiredLearnTopics.get(slug);
+  if (moved) permanentRedirect(moved);
   const item = findLearnMenuItem(slug);
   if (!item) notFound();
   if (item.href) permanentRedirect(item.href);

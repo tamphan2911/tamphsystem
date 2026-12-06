@@ -3,15 +3,14 @@ import {
   Bot,
   Boxes,
   Braces,
-  CheckCircle2,
+  ChartNoAxesCombined,
   Code2,
   Database,
   FileText,
   GraduationCap,
   LibraryBig,
   MessageSquareText,
-  Search,
-  ShieldCheck,
+  Scale,
   Sparkles,
   Workflow,
   Zap,
@@ -45,9 +44,55 @@ export const learnDocItems = [
   },
 ] as const;
 
+export const learnCaseItems = [
+  {
+    title: "Data analysis",
+    slug: "data-analysis",
+    href: "/use-cases/data-analysis",
+    icon: Database,
+  },
+  {
+    title: "Research writing",
+    slug: "research-writing",
+    href: "/use-cases/research-writing",
+    icon: FileText,
+  },
+  {
+    title: "Python practice",
+    slug: "python-practice",
+    href: "/use-cases/python-practice",
+    icon: Code2,
+  },
+  {
+    title: "Academic AI",
+    slug: "academic-ai",
+    href: "/use-cases/academic-ai",
+    icon: Bot,
+  },
+  {
+    title: "Finance modeling",
+    slug: "finance-modeling",
+    href: "/use-cases/finance-modeling",
+    icon: Braces,
+  },
+  {
+    title: "Economics and policy",
+    slug: "economics-and-policy",
+    href: "/use-cases/economics-and-policy",
+    icon: Scale,
+  },
+  {
+    title: "Predictive modeling",
+    slug: "predictive-modeling",
+    href: "/use-cases/predictive-modeling",
+    icon: ChartNoAxesCombined,
+  },
+] as const;
+
 export const learnMenus: {
   label: string;
   wide?: boolean;
+  indexHref?: string;
   items: readonly {
     title: string;
     icon: LucideIcon;
@@ -88,34 +133,20 @@ export const learnMenus: {
   {
     label: "Use cases",
     wide: true,
-    items: [
-      {
-        title: "Data analysis",
-        slug: "data-analysis",
-        icon: Database,
-      },
-      {
-        title: "Research writing",
-        slug: "research-writing",
-        icon: FileText,
-      },
-      { title: "Python practice", slug: "python-practice", icon: Code2 },
-      { title: "Academic AI", slug: "academic-ai", icon: Bot },
-      { title: "Finance modeling", slug: "finance-modeling", icon: Braces },
-      { title: "Course previews", slug: "course-previews", icon: Search },
-      {
-        title: "Progress tracking",
-        slug: "progress-tracking",
-        icon: CheckCircle2,
-      },
-      { title: "Learner support", slug: "learner-support", icon: ShieldCheck },
-    ],
+    indexHref: "/use-cases",
+    items: learnCaseItems,
   },
   {
     label: "Docs",
     items: learnDocItems,
   },
 ];
+
+export const retiredLearnTopics = new Map([
+  ["course-previews", "/courses"],
+  ["progress-tracking", "/docs/course-guide#progress"],
+  ["learner-support", "/docs/support"],
+]);
 
 export function findLearnMenuItem(slug: string) {
   for (const group of learnMenus) {

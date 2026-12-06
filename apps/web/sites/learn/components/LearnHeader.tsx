@@ -2,7 +2,7 @@ import { translator } from "@/sites/learn/lib/language";
 import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Menu, Star, Workflow } from "lucide-react";
+import { ArrowRight, Menu, Star, Workflow } from "lucide-react";
 import { LearnMenuDropdown } from "./LearnMenuDropdown";
 import { LearnStickyHeader } from "./LearnStickyHeader";
 import { LearnThemeToggle } from "./LearnThemeToggle";
@@ -39,6 +39,20 @@ function MenuLinks({
   ));
 }
 
+function MenuIndexLink({ href, label }: { href: string; label: string }) {
+  return (
+    <li className="col-span-full border-t border-learn-border pt-1.5">
+      <Link
+        href={href}
+        className="learn-action flex min-h-10 items-center justify-between gap-3 rounded-lg px-3 py-2 text-learn-accent hover:bg-learn-hover"
+      >
+        {label}
+        <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+      </Link>
+    </li>
+  );
+}
+
 export async function LearnHeader({
   accountMenu,
 }: {
@@ -65,9 +79,12 @@ export async function LearnHeader({
         </Link>
 
         <div className="hidden items-center gap-6 text-learn-muted lg:flex">
-          {learnMenus.map(({ label, wide, items }) => (
+          {learnMenus.map(({ label, wide, items, indexHref }) => (
             <LearnMenuDropdown key={label} label={t(label)} wide={wide}>
               <MenuLinks items={items} t={t} />
+              {indexHref && (
+                <MenuIndexLink href={indexHref} label={t("All use cases")} />
+              )}
             </LearnMenuDropdown>
           ))}
           <Link
@@ -92,7 +109,7 @@ export async function LearnHeader({
                 {t("Courses") + " "}
               </Link>
             </li>
-            {learnMenus.map(({ label, items }) => (
+            {learnMenus.map(({ label, items, indexHref }) => (
               <li key={label}>
                 <details className="group">
                   <summary className="learn-action block list-none rounded-lg px-3 py-2 font-medium hover:bg-learn-hover">
@@ -106,6 +123,12 @@ export async function LearnHeader({
                   </summary>
                   <ul className="ml-2 border-l border-learn-border pl-1">
                     <MenuLinks items={items} t={t} />
+                    {indexHref && (
+                      <MenuIndexLink
+                        href={indexHref}
+                        label={t("All use cases")}
+                      />
+                    )}
                   </ul>
                 </details>
               </li>
