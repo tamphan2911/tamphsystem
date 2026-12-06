@@ -197,7 +197,7 @@ const start = [
   "Giải các câu sau không cần lập trình. Dùng đơn vị đã cho; làm tròn kết quả không nguyên đến hai chữ số thập phân.",
 ] as const;
 
-function buildQuiz(
+export function buildEconomicsQuiz(
   chapter: string,
   key: string,
   title: LocalText,
@@ -217,7 +217,7 @@ function buildQuiz(
     ) => {
       const { kind, difficulty } = microBlueprint[slot]!;
       questions.push({
-        id: `microeconomics-${chapter}-${key}-${slot + 1}-${i + 1}`,
+        id: `${chapter}-${key}-${slot + 1}-${i + 1}`,
         kind,
         difficulty,
         prompt: stem[0],
@@ -341,8 +341,8 @@ export function microAssessmentVariants(chapter: string, batch: number) {
       : calculators[chapter];
   if (!pool?.length)
     throw new Error(`Missing Microeconomics cases for ${chapter}.`);
-  return buildQuiz(
-    chapter,
+  return buildEconomicsQuiz(
+    `microeconomics-${chapter}`,
     `assessment-variants-${batch}`,
     ["", ""],
     pool,
@@ -475,8 +475,8 @@ export function buildMicroeconomics(): Chapter[] {
       for (const [step, model] of models.entries())
         lessons.push(clinic(model, step));
       const quizzes = [
-        buildQuiz(
-          chapter.key,
+        buildEconomicsQuiz(
+          `microeconomics-${chapter.key}`,
           "chapter-quiz",
           [
             "Chapter quiz: " + chapter.title[0],
@@ -489,8 +489,8 @@ export function buildMicroeconomics(): Chapter[] {
       ];
       if (chapter.key === "markets")
         quizzes.push(
-          buildQuiz(
-            chapter.key,
+          buildEconomicsQuiz(
+            `microeconomics-${chapter.key}`,
             "welfare-quiz",
             [
               "Applied exercise: tax, surplus, and price controls",
@@ -511,8 +511,8 @@ export function buildMicroeconomics(): Chapter[] {
       title: ["Review and applied analysis", "Ôn tập và phân tích ứng dụng"],
       lessons: [...reviewNotes, clinic(marketTax, 7), clinic(duopoly, 8)],
       quizzes: [
-        buildQuiz(
-          "review",
+        buildEconomicsQuiz(
+          "microeconomics-review",
           "cumulative",
           ["Cumulative practice exam", "Bài luyện tập tổng hợp"],
           Object.values(calculators).flat(),

@@ -475,7 +475,7 @@ const microExtras: Record<string, readonly Card[]> = {
   ],
 };
 
-function conceptual(cards: readonly Card[]): BankQuestion[] {
+export function conceptual(cards: readonly Card[]): BankQuestion[] {
   const combinations: Card[][] = [];
   function choose(start: number, items: Card[], count: number) {
     if (!count) {

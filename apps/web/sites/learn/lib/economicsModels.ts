@@ -1,0 +1,302 @@
+export type Bilingual = readonly [string, string];
+type Segment = readonly [label: Bilingual, intercept: number, slope: number];
+type Point = readonly [number, number];
+type Snapshot = {
+  curves: readonly Segment[];
+  vertical?: readonly [Bilingual, number];
+  point?: Point;
+  values: readonly (readonly [Bilingual, number])[];
+};
+export type EconomicsModel = {
+  title: Bilingual;
+  axes: readonly [Bilingual, Bilingual];
+  range: readonly [number, number];
+  control: Bilingual;
+  slider: readonly [min: number, max: number, initial: number, step?: number];
+  sample: (value: number) => Snapshot;
+};
+
+const quantity = ["Quantity", "Số lượng"] as const;
+const price = ["Price", "Giá"] as const;
+const output = ["Real output (Y)", "Sản lượng thực (Y)"] as const;
+const level = ["Price level (P)", "Mức giá (P)"] as const;
+const interest = ["Interest rate (%)", "Lãi suất (%)"] as const;
+const labor = ["Workers", "Số lao động"] as const;
+const wage = ["Real wage", "Tiền lương thực"] as const;
+const demand = ["Demand", "Cầu"] as const;
+const supply = ["Supply", "Cung"] as const;
+const spending = ["Planned expenditure", "Chi tiêu dự kiến"] as const;
+const inflation = ["Inflation (%)", "Lạm phát (%)"] as const;
+
+function lines(
+  settings: Omit<EconomicsModel, "sample">,
+  curves: (v: number) => readonly [Segment, Segment, ...Segment[]],
+  labels: readonly [Bilingual, Bilingual] = settings.axes,
+): EconomicsModel {
+  return {
+    ...settings,
+    sample(v) {
+      const series = curves(v);
+      const [, a, b] = series[0];
+      const [, c, d] = series[1];
+      const x = (a - c) / (d - b);
+      const y = c + d * x;
+      return {
+        curves: series,
+        point: [x, y],
+        values: [
+          [labels[0], x],
+          [labels[1], y],
+        ],
+      };
+    },
+  };
+}
+
+export const economicsModels = {
+  frontier: {
+    title: ["Production possibilities", "Khả năng sản xuất"],
+    axes: [
+      ["Bicycles", "Xe đạp"],
+      ["Helmets", "Mũ bảo hiểm"],
+    ],
+    range: [60, 120],
+    control: ["Bicycles produced", "Số xe đạp sản xuất"],
+    slider: [0, 60, 20, 5],
+    sample: (q) => ({
+      curves: [[["Production frontier", "Đường giới hạn"], 120, -2]],
+      point: [q, 120 - 2 * q],
+      values: [[["Helmets remaining", "Số mũ còn sản xuất được"], 120 - 2 * q]],
+    }),
+  },
+  market: lines(
+    {
+      title: ["Market equilibrium", "Cân bằng thị trường"],
+      axes: [quantity, price],
+      range: [120, 120],
+      control: ["Demand intercept", "Tung độ gốc đường cầu"],
+      slider: [60, 110, 80, 5],
+    },
+    (a) => [
+      [demand, a, -0.5],
+      [supply, 20, 0.5],
+    ],
+  ),
+  budget: {
+    title: ["Consumer budget line", "Đường ngân sách tiêu dùng"],
+    axes: [
+      ["Meals", "Bữa ăn"],
+      ["Trips", "Chuyến đi"],
+    ],
+    range: [20, 40],
+    control: ["Weekly budget", "Ngân sách tuần"],
+    slider: [30, 80, 60, 10],
+    sample: (budget) => ({
+      curves: [[["Budget line", "Đường ngân sách"], budget / 2, -2]],
+      values: [
+        [["Maximum meals", "Số bữa ăn tối đa"], budget / 4],
+        [["Maximum trips", "Số chuyến tối đa"], budget / 2],
+      ],
+    }),
+  },
+  "factor-market": lines(
+    {
+      title: ["Labor market", "Thị trường lao động"],
+      axes: [labor, wage],
+      range: [120, 120],
+      control: ["Labor demand intercept", "Tung độ gốc cầu lao động"],
+      slider: [60, 110, 80, 5],
+    },
+    (a) => [
+      [["Labor demand", "Cầu lao động"], a, -0.5],
+      [["Labor supply", "Cung lao động"], 20, 0.5],
+    ],
+  ),
+  monopoly: {
+    title: ["Demand and marginal revenue", "Cầu và doanh thu cận biên"],
+    axes: [quantity, price],
+    range: [100, 100],
+    control: ["Marginal cost", "Chi phí cận biên"],
+    slider: [10, 70, 20, 5],
+    sample: (mc) => {
+      const q = (90 - mc) / 2;
+      const p = 90 - q;
+      return {
+        curves: [
+          [demand, 90, -1],
+          [["Marginal revenue", "Doanh thu cận biên"], 90, -2],
+          [["Marginal cost", "Chi phí cận biên"], mc, 0],
+        ],
+        point: [q, p],
+        values: [
+          [["Monopoly quantity", "Lượng độc quyền"], q],
+          [["Monopoly price", "Giá độc quyền"], p],
+          [["Competitive quantity", "Lượng cạnh tranh"], 90 - mc],
+        ],
+      };
+    },
+  },
+  "firm-cost": lines(
+    {
+      title: ["Price-taking firm", "Doanh nghiệp chấp nhận giá"],
+      axes: [quantity, price],
+      range: [100, 80],
+      control: ["Market price", "Giá thị trường"],
+      slider: [20, 60, 40, 5],
+    },
+    (p) => [
+      [["Price = marginal revenue", "Giá = doanh thu cận biên"], p, 0],
+      [["Marginal cost", "Chi phí cận biên"], 10, 0.75],
+    ],
+    [["Best positive output", "Sản lượng dương tối ưu"], price],
+  ),
+  "ad-as": lines(
+    {
+      title: ["Aggregate demand shock", "Cú sốc tổng cầu"],
+      axes: [output, level],
+      range: [240, 200],
+      control: ["Aggregate demand intercept", "Tung độ gốc tổng cầu"],
+      slider: [115, 195, 155, 5],
+    },
+    (a) => [
+      [["AD", "AD"], a, -0.4],
+      [["SRAS", "SRAS"], 35, 0.4],
+    ],
+  ),
+  "supply-shock": lines(
+    {
+      title: ["Short-run supply shock", "Cú sốc tổng cung ngắn hạn"],
+      axes: [output, level],
+      range: [240, 200],
+      control: ["Unit cost pressure", "Áp lực chi phí đơn vị"],
+      slider: [20, 75, 35, 5],
+    },
+    (a) => [
+      [["AD", "AD"], 155, -0.4],
+      [["SRAS", "SRAS"], a, 0.4],
+    ],
+  ),
+  deflator: {
+    title: ["Output valued at two prices", "Sản lượng định theo hai mức giá"],
+    axes: [quantity, ["Value", "Giá trị"]],
+    range: [100, 300],
+    control: ["Current price per unit", "Giá hiện hành mỗi đơn vị"],
+    slider: [1, 3, 2, 0.25],
+    sample: (p) => ({
+      curves: [
+        [["Nominal value", "Giá trị danh nghĩa"], 0, p],
+        [["Real value at base price 2", "Giá trị thực theo giá gốc 2"], 0, 2],
+      ],
+      point: [60, 60 * p],
+      values: [
+        [["Nominal output", "Sản lượng danh nghĩa"], 60 * p],
+        [["Real output", "Sản lượng thực"], 120],
+        [["Deflator", "Chỉ số giảm phát"], 50 * p],
+      ],
+    }),
+  },
+  "keynesian-cross": lines(
+    {
+      title: ["Keynesian cross", "Giao điểm Keynes"],
+      axes: [output, spending],
+      range: [800, 800],
+      control: ["Autonomous spending", "Chi tiêu tự định"],
+      slider: [60, 140, 100, 10],
+    },
+    (a) => [
+      [spending, a, 0.75],
+      [["45° line: E = Y", "Đường 45°: E = Y"], 0, 1],
+    ],
+  ),
+  "fiscal-cross": lines(
+    {
+      title: [
+        "Government purchases and equilibrium",
+        "Chi tiêu chính phủ và cân bằng",
+      ],
+      axes: [output, spending],
+      range: [800, 800],
+      control: ["Government purchases (G)", "Chi mua của chính phủ (G)"],
+      slider: [30, 100, 50, 10],
+    },
+    (g) => [
+      [spending, 50 + g, 0.65],
+      [["45° line: E = Y", "Đường 45°: E = Y"], 0, 1],
+    ],
+  ),
+  "money-market": {
+    title: ["Money market", "Thị trường tiền tệ"],
+    axes: [["Real balances", "Số dư tiền thực"], interest],
+    range: [200, 12],
+    control: ["Real money supply", "Cung tiền thực"],
+    slider: [60, 160, 100, 10],
+    sample: (m) => ({
+      curves: [[["Money demand", "Cầu tiền"], 10, -0.05]],
+      vertical: [["Real money supply", "Cung tiền thực"], m],
+      point: [m, 10 - 0.05 * m],
+      values: [
+        [["Real supply = demand", "Cung tiền thực = cầu tiền thực"], m],
+        [interest, 10 - 0.05 * m],
+      ],
+    }),
+  },
+  "is-lm": lines(
+    {
+      title: ["IS–LM: fiscal expansion", "IS–LM: tài khóa mở rộng"],
+      axes: [output, interest],
+      range: [800, 20],
+      control: ["Goods-market spending intercept", "Tung độ gốc chi tiêu"],
+      slider: [10, 16, 12],
+    },
+    (a) => [
+      [["IS", "IS"], a, -0.015],
+      [["LM", "LM"], -2, 0.02],
+    ],
+  ),
+  phillips: {
+    title: [
+      "Expectations-augmented Phillips curve",
+      "Đường Phillips có kỳ vọng",
+    ],
+    axes: [["Unemployment (%)", "Thất nghiệp (%)"], inflation],
+    range: [12, 14],
+    control: ["Expected inflation (%)", "Lạm phát kỳ vọng (%)"],
+    slider: [2, 9, 4],
+    sample: (p) => ({
+      curves: [
+        [["Short-run Phillips curve", "Đường Phillips ngắn hạn"], p + 3, -0.6],
+      ],
+      vertical: [["Long-run Phillips curve", "Đường Phillips dài hạn"], 5],
+      point: [5, p],
+      values: [
+        [["Natural unemployment (%)", "Thất nghiệp tự nhiên (%)"], 5],
+        [inflation, p],
+      ],
+    }),
+  },
+  forex: lines(
+    {
+      title: ["Market for foreign currency", "Thị trường ngoại tệ"],
+      axes: [
+        ["Foreign currency traded", "Lượng ngoại tệ giao dịch"],
+        [
+          "VND per foreign unit (index)",
+          "VND trên một đơn vị ngoại tệ (chỉ số)",
+        ],
+      ],
+      range: [120, 120],
+      control: ["Demand for foreign currency", "Nhu cầu ngoại tệ"],
+      slider: [65, 110, 85, 5],
+    },
+    (a) => [
+      [["Foreign currency demand", "Cầu ngoại tệ"], a, -0.5],
+      [["Foreign currency supply", "Cung ngoại tệ"], 25, 0.5],
+    ],
+  ),
+} satisfies Record<string, EconomicsModel>;
+
+export type EconomicsModelKey = keyof typeof economicsModels;
+
+export function economicsModelKey(value: string): value is EconomicsModelKey {
+  return Object.hasOwn(economicsModels, value);
+}

@@ -43,7 +43,12 @@ export function isMedia(type: SessionType) {
 }
 
 export function isReading(type: SessionType) {
-  return type === "LESSON_TEXT" || type === "LESSON_DOCUMENT";
+  return (
+    type === "LESSON_TEXT" ||
+    type === "LESSON_DOCUMENT" ||
+    type === "LESSON_INTERACTIVE" ||
+    type === "LESSON_WORKSHOP"
+  );
 }
 
 function finite(value: unknown): value is number {

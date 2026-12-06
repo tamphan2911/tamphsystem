@@ -8,8 +8,17 @@ import {
 import { createEnrollmentCode } from "../apps/web/sites/learn/lib/enrollmentCodes";
 import {
   composeAssessment,
+  conceptual,
   moduleAssessmentBank,
 } from "../packages/db/prisma/learning-content/assessment-banks";
+import {
+  macroAssessmentData,
+  macroeconomics,
+} from "../packages/db/prisma/learning-content/macroeconomics";
+import {
+  macroCalculations,
+  type MacroChapterKey,
+} from "../packages/db/prisma/learning-content/macroeconomics/calculations";
 import { dataSciencePractice } from "../packages/db/prisma/learning-content/data-science-practice-units";
 import { financePractice } from "../packages/db/prisma/learning-content/finance-practice-units";
 import { pythonFinance } from "../packages/db/prisma/learning-content/python-finance";
@@ -39,7 +48,9 @@ export async function provisionCourseAssessments(tx: Tx) {
   const courses = await tx.course.findMany({
     where: {
       OR: [
-        { id: { in: [pythonFinance.id, microeconomics.id] } },
+        {
+          id: { in: [pythonFinance.id, microeconomics.id, macroeconomics.id] },
+        },
         { title: "Python for Data Science Masterclass" },
       ],
     },
@@ -59,6 +70,17 @@ export async function provisionCourseAssessments(tx: Tx) {
           ? "finance"
           : "science";
     const known = modules.map((module, index) => {
+      if (course.id === macroeconomics.id) {
+        const key = module.id.slice(
+          macroeconomics.id.length + 1,
+        ) as MacroChapterKey;
+        if (!Object.hasOwn(macroCalculations, key)) return null;
+        const { terms, applied } = macroAssessmentData(key, index);
+        const matches = conceptual(
+          terms.map(([term, meaning]) => ({ term, meaning })),
+        );
+        return { id: module.id, questions: [...applied, ...matches] };
+      }
       const units =
         family === "finance" ? financePractice : dataSciencePractice;
       const unit = units.findIndex((unit) =>
@@ -150,15 +172,20 @@ export async function provisionCourseAssessments(tx: Tx) {
       if (module.id === plan.finalModuleId)
         await create(module, "FINAL", modules);
     }
-    const total = await tx.session.count({
-      where: { module: { courseId: course.id } },
-    });
-    await tx.$executeRaw`
+    await recalculateProvisionedProgress(tx, course.id);
+    await tx.learnProvisioning.create({ data: { key: marker } });
+  }
+}
+
+export async function recalculateProvisionedProgress(tx: Tx, courseId: string) {
+  const total = await tx.session.count({ where: { module: { courseId } } });
+  if (!total) return;
+  await tx.$executeRaw`
       WITH progress AS (
         SELECT e."id", COUNT(s."sessionId") AS completed
         FROM "Enrollment" AS e
         LEFT JOIN "SessionCompletion" AS s ON s."userId" = e."userId" AND s."courseId" = e."courseId"
-        WHERE e."courseId" = ${course.id}
+        WHERE e."courseId" = ${courseId}
         GROUP BY e."id"
       )
       UPDATE "Enrollment" AS e SET "progressPercentage" = CASE
@@ -167,6 +194,4 @@ export async function provisionCourseAssessments(tx: Tx) {
       END
       FROM progress WHERE e."id" = progress."id"
     `;
-    await tx.learnProvisioning.create({ data: { key: marker } });
-  }
 }

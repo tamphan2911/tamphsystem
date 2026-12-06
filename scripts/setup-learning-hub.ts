@@ -26,6 +26,12 @@ import { provisionPythonFinanceCurriculum } from "./provision-python-finance-cur
 import { provisionLearningCompletion } from "./provision-learning-completion";
 import { provisionMicroeconomics } from "./provision-microeconomics";
 import {
+  enrichMicroeconomics,
+  provisionMacroeconomics,
+} from "./provision-economics-lessons";
+import { macroeconomics } from "../packages/db/prisma/learning-content/macroeconomics";
+import { validateCourseAssessments } from "../apps/web/sites/learn/lib/assessmentStructure";
+import {
   provisionCourseAssessments,
   provisionCourseEnrollmentCodes,
 } from "./provision-course-assessments";
@@ -530,8 +536,17 @@ async function main() {
       await provisionFinanceRotationCapacity(tx);
       await provisionAppliedDataScience(tx);
       await provisionMicroeconomics(tx, author?.id);
+      await enrichMicroeconomics(tx);
+      const macroCreated = await provisionMacroeconomics(tx, author?.id);
       await provisionCourseEnrollmentCodes(tx);
       await provisionCourseAssessments(tx);
+      if (macroCreated) {
+        await validateCourseAssessments(tx, macroeconomics.id);
+        await tx.course.update({
+          where: { id: macroeconomics.id },
+          data: { isPublished: true },
+        });
+      }
       const courses = await tx.course.findMany({
         orderBy: { createdAt: "asc" },
         select: { id: true, title: true, learnIcon: true },

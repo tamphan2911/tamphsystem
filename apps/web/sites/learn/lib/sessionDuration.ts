@@ -24,6 +24,8 @@ export function sessionDuration(
       reading + (session.content?.includes("```") ? 2 : 1),
     ),
     LESSON_DOCUMENT: Math.max(8, reading + 5),
+    LESSON_INTERACTIVE: Math.max(12, reading + 8),
+    LESSON_WORKSHOP: Math.max(14, reading + 8),
     LESSON_VIDEO: 15 + reading,
     LESSON_AUDIO: 12 + reading,
     EXERCISE_CODING: 10 + reading,
