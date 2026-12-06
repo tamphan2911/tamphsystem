@@ -191,6 +191,91 @@ function rotate<T>(values: T[], offset: number) {
 
 export type PracticeQuestion = Omit<BankQuestion, "id"> & { key: string };
 
+type EditablePracticeQuestion = Pick<
+  BankQuestion,
+  "kind" | "prompt" | "promptVi" | "definition" | "definitionVi"
+>;
+
+function outputQuestion(code: string) {
+  return {
+    prompt: `Trace the program below. What integer does it print? Give the result, not a script.\n${py(code)}`,
+    promptVi: `Theo dõi đoạn mã bên dưới. Chương trình in ra số nguyên nào? Hãy ghi kết quả, không viết mã.\n${py(code)}`,
+  };
+}
+
+function matchingQuestion(
+  unit: PracticeUnit,
+  code: string,
+  pairs: NonNullable<BankQuestion["definition"]["pairs"]>,
+) {
+  const definition = {
+    pairs: pairs.map(({ left, right }) => ({
+      left: left
+        .split(", ")
+        .map((value, index) => `${unit.vars[index]} = ${value}`)
+        .join("; "),
+      right,
+    })),
+  };
+  return {
+    prompt: `Match each case to the value printed by the program below. Start with the inputs shown in that row; do not carry values over from another case. Use each result only once.\n${py(code)}`,
+    promptVi: `Ghép từng trường hợp với giá trị mà chương trình bên dưới in ra. Dùng bộ đầu vào của dòng đó và không giữ lại giá trị từ trường hợp khác. Mỗi kết quả chỉ dùng một lần.\n${py(code)}`,
+    definition,
+    definitionVi: definition,
+  };
+}
+
+// Recognize the former generated prompts without replacing instructor-authored ones.
+export function reviseAppliedQuestion(
+  unit: PracticeUnit,
+  row: EditablePracticeQuestion,
+) {
+  if (row.kind === "SHORT_ANSWER") {
+    const intro = `${unit.labGoal[0]}\n\nTrace the complete calculation. Enter only the printed integer.\n\n`;
+    const code = row.prompt.slice(intro.length);
+    if (
+      row.prompt.startsWith(intro) &&
+      code.endsWith(`\n${unit.stages[2].code}`) &&
+      row.promptVi ===
+        `${unit.labGoal[1]}\n\nTheo dõi toàn bộ phép tính. Chỉ nhập số nguyên được in ra.\n\n${code}`
+    )
+      return {
+        ...outputQuestion(code),
+        definition: row.definition,
+        definitionVi: row.definitionVi,
+      };
+  }
+  if (row.kind !== "MATCHING") return null;
+  const pairs = row.definition.pairs;
+  if (
+    !pairs?.length ||
+    !pairs.every(({ left }) => /^-?\d+(?:, -?\d+){2}$/.test(left))
+  )
+    return null;
+  if (
+    row.definitionVi?.pairs?.length !== pairs.length ||
+    !pairs.every(({ left, right }, i) => {
+      const translation = row.definitionVi?.pairs?.[i];
+      return translation?.left === left && translation.right === right;
+    })
+  )
+    return null;
+
+  const names = `(${unit.vars.join(", ")})`;
+  for (const { code } of unit.stages) {
+    if (
+      (row.prompt ===
+        `Match each input tuple ${names} with its output. Reset the variables for each case.\n\n${code}` &&
+        row.promptVi ===
+          `Ghép mỗi bộ đầu vào ${names} với kết quả. Đặt lại các biến ở mỗi trường hợp.\n\n${code}`) ||
+      (row.prompt === `Match input tuples to outputs: ${names}\n\n${code}` &&
+        row.promptVi === `Ghép bộ đầu vào với kết quả: ${names}\n\n${code}`)
+    )
+      return matchingQuestion(unit, code, pairs);
+  }
+  return null;
+}
+
 export function practiceBank(
   unit: PracticeUnit,
   scope: "focus" | "review",
@@ -223,8 +308,8 @@ export function practiceBank(
         key: `${key}-${variant}`,
         kind: "SINGLE_CHOICE",
         difficulty,
-        prompt: `What does this program print?\n\n${solved.code}`,
-        promptVi: `Chương trình sau in giá trị nào?\n\n${solved.code}`,
+        prompt: `What does this program print?\n${py(solved.code)}`,
+        promptVi: `Chương trình sau in giá trị nào?\n${py(solved.code)}`,
         definition,
         definitionVi: definition,
       };
@@ -266,8 +351,8 @@ export function practiceBank(
         key: `compare-${variant}`,
         kind: "MULTIPLE_CHOICE",
         difficulty: "MEDIUM",
-        prompt: `Trace both programs. Select the correct result for A and for B.\n\nA:\n${b.code}\n\nB:\n${c.code}`,
-        promptVi: `Theo dõi cả hai chương trình. Chọn kết quả đúng cho A và cho B.\n\nA:\n${b.code}\n\nB:\n${c.code}`,
+        prompt: `Trace both programs. Select the correct result for A and for B.\n\nA:\n${py(b.code)}\nB:\n${py(c.code)}`,
+        promptVi: `Theo dõi cả hai chương trình. Chọn kết quả đúng cho A và cho B.\n\nA:\n${py(b.code)}\nB:\n${py(c.code)}`,
         definition: predictions,
         definitionVi: predictions,
       },
@@ -275,8 +360,7 @@ export function practiceBank(
         key: `apply-${variant}`,
         kind: "SHORT_ANSWER",
         difficulty: "HARD",
-        prompt: `${unit.labGoal[0]}\n\nTrace the complete calculation. Enter only the printed integer.\n\n${d.code}`,
-        promptVi: `${unit.labGoal[1]}\n\nTheo dõi toàn bộ phép tính. Chỉ nhập số nguyên được in ra.\n\n${d.code}`,
+        ...outputQuestion(d.code),
         definition: { accepted: [d.answer] },
         definitionVi: { accepted: [d.answer] },
       },
@@ -284,10 +368,7 @@ export function practiceBank(
         key: `boundary-${variant}`,
         kind: "MATCHING",
         difficulty: "HARD",
-        prompt: `Match each input tuple (${unit.vars.join(", ")}) with its output. Reset the variables for each case.\n\n${finalCode}`,
-        promptVi: `Ghép mỗi bộ đầu vào (${unit.vars.join(", ")}) với kết quả. Đặt lại các biến ở mỗi trường hợp.\n\n${finalCode}`,
-        definition: { pairs },
-        definitionVi: { pairs },
+        ...matchingQuestion(unit, finalCode, pairs),
       },
     ] satisfies PracticeQuestion[];
   }).flat();
@@ -326,7 +407,7 @@ export function supplementalQuestions(
         definition,
         definitionVi,
       });
-      const note = `\n\n${code}`;
+      const note = `\n${py(code)}`;
       switch (kind) {
         case "SINGLE_CHOICE": {
           const options = rotate(
@@ -356,11 +437,9 @@ export function supplementalQuestions(
         }
         case "SHORT_ANSWER":
           result.push(
-            make(
-              `Trace this program and enter the printed integer.${note}`,
-              `Theo dõi chương trình và nhập số nguyên được in.${note}`,
-              { accepted: [answer] },
-            ),
+            make(outputQuestion(code).prompt, outputQuestion(code).promptVi, {
+              accepted: [answer],
+            }),
           );
           break;
         case "MULTIPLE_CHOICE": {
@@ -374,7 +453,7 @@ export function supplementalQuestions(
             ],
             i,
           );
-          const programs = `\n\nA:${note}\n\nB:\n${other.code}`;
+          const programs = `\n\nA:${note}\nB:\n${py(other.code)}`;
           result.push(
             make(
               `Select the correct output for each program.${programs}`,
@@ -405,13 +484,13 @@ export function supplementalQuestions(
             throw new Error(
               `Cannot write a matching exercise for ${unit.key} ${difficulty}.`,
             );
-          const program = `(${unit.vars.join(", ")})\n\n${unit.stages[stage].code}`;
+          const question = matchingQuestion(
+            unit,
+            unit.stages[stage].code,
+            pairs,
+          );
           result.push(
-            make(
-              `Match input tuples to outputs: ${program}`,
-              `Ghép bộ đầu vào với kết quả: ${program}`,
-              { pairs },
-            ),
+            make(question.prompt, question.promptVi, question.definition),
           );
           break;
         }
@@ -420,12 +499,12 @@ export function supplementalQuestions(
           const value = unit.cases(index)[i % unit.vars.length]!;
           const altered: Inputs = unit.cases(index + 17);
           const again = example(unit, stage, altered);
-          const compare = `\n\nA:${note}\n\nB:\n${again.code}`;
+          const compare = `\n\nA:${note}\nB:\n${py(again.code)}`;
           const rubric = [[variable], [answer], [again.answer]];
           result.push(
             make(
-              `Explain how ${variable} is used in the calculation. Case A sets it to ${value}. Trace both cases, label the two outputs, and explain why the results change or stay constant.${compare}`,
-              `Giải thích vai trò của ${variable} trong phép tính. Trường hợp A đặt biến này thành ${value}. Theo dõi cả hai, ghi rõ hai kết quả và giải thích vì sao chúng thay đổi hay giữ nguyên.${compare}`,
+              `Explain in words how ${variable} is used in the calculation. Case A sets it to ${value}. Label the two outputs and explain why the results change or stay constant. No script is needed.${compare}`,
+              `Giải thích bằng lời vai trò của ${variable} trong phép tính. Trường hợp A đặt biến này thành ${value}. Ghi rõ hai kết quả và giải thích vì sao chúng thay đổi hay giữ nguyên. Không cần viết mã.${compare}`,
               { rubric },
             ),
           );

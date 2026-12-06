@@ -325,7 +325,10 @@ test(
         userId: studentId,
         deadlineAt: new Date(Date.now() + 300_000),
         questions: JSON.parse(JSON.stringify(questions.slice(0, 3))),
-        answers,
+        answers: {
+          ...answers,
+          alternative: "Đó là phần tăng thêm khi xét một đơn vị nữa.",
+        },
       },
     });
     const files = projectFileSlots.map(({ kind, extension }) => ({
@@ -382,12 +385,33 @@ test(
           return modelReply({ review: false, rubric, criteria, feedback });
         }
         const written = JSON.parse(items[0].text);
+        assert.deepEqual(
+          written.map(
+            ({
+              id,
+              answerLanguageHint,
+            }: {
+              id: string;
+              answerLanguageHint: string | null;
+            }) => [id, answerLanguageHint],
+          ),
+          [
+            ["written", null],
+            ["alternative", "vi"],
+          ],
+        );
         return modelReply({
           review: false,
           grades: written.map(({ id }: { id: string }) => ({
             id,
             fraction: 0.75,
-            feedback: { language: "en", text: feedback.en },
+            feedback:
+              id === "written"
+                ? { language: "en", text: feedback.en }
+                : {
+                    language: "vi",
+                    text: "Bạn đã nhận ra phần tăng thêm. Hãy nêu rõ đại lượng nào thay đổi khi đầu vào tăng một đơn vị.",
+                  },
           })),
         });
       },
@@ -410,6 +434,11 @@ test(
     assert.equal(
       displayedWrittenFeedback(history.feedback[0]!.text, "vi"),
       feedback.en,
+    );
+    assert.equal(history.feedback[1]?.earned, 0.75);
+    assert.match(
+      displayedWrittenFeedback(history.feedback[1]!.text, "en"),
+      /phần tăng thêm/,
     );
     assert.equal(
       await prisma.sessionCompletion.count({ where: { userId: studentId } }),

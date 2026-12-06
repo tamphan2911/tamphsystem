@@ -6,7 +6,8 @@ import {
 } from "@/sites/learn/components/LearnLanguageToggle";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Clock3, RotateCcw } from "lucide-react";
+import { ChevronDown, Clock3, RotateCcw } from "lucide-react";
+import { ExercisePrompt } from "./ExercisePrompt";
 import type { AttemptCommand, ExerciseState } from "../lib/attemptStore";
 import { displayedWrittenFeedback } from "../lib/gradingRules";
 import {
@@ -45,32 +46,57 @@ function QuestionField({
   if (question.kind === "MATCHING") {
     const matches =
       value && typeof value === "object" && !Array.isArray(value) ? value : {};
+    const taken = new Set(Object.values(matches));
     return (
-      <div className="grid gap-2">
-        {question.left.map((label, index) => (
-          <label
-            key={index}
-            className="grid gap-1 sm:grid-cols-2 sm:items-center"
-          >
-            <span>{label}</span>
-            <select
-              disabled={disabled}
-              className="learn-input min-h-10 w-full rounded-lg px-2"
-              value={matches[index] ?? ""}
-              onChange={(event) =>
-                change({ ...matches, [index]: event.target.value })
-              }
-            >
-              <option value="">{t("Select a match")}</option>
-              {question.right.map(({ id, text }) => (
-                <option value={id} key={id}>
-                  {text}
-                </option>
-              ))}
-            </select>
-          </label>
-        ))}
-      </div>
+      <ol className="divide-y divide-learn-border overflow-hidden rounded-lg border border-learn-border">
+        {question.left.map((label, index) => {
+          const current = matches[index] ?? "";
+          const selected = question.right.find(({ id }) => id === current);
+          return (
+            <li key={index} className="px-3 py-3 sm:px-4">
+              <label className="grid min-w-0 gap-2 sm:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] sm:items-center sm:gap-4">
+                <span className="flex min-w-0 items-start gap-2.5">
+                  <span
+                    aria-hidden="true"
+                    className="w-6 shrink-0 text-right tabular-nums text-learn-muted"
+                  >
+                    {index + 1}.
+                  </span>
+                  <span className="min-w-0 whitespace-pre-line break-words">
+                    {label}
+                  </span>
+                </span>
+                <span className="relative min-w-0">
+                  <select
+                    disabled={disabled}
+                    title={selected?.text}
+                    className="learn-input learn-action min-h-11 w-full appearance-none truncate rounded-lg py-2 pe-8 ps-3"
+                    value={current}
+                    onChange={(event) =>
+                      change({ ...matches, [index]: event.target.value })
+                    }
+                  >
+                    <option value="">{t("Select a match")}</option>
+                    {question.right.map(({ id, text }) => (
+                      <option
+                        value={id}
+                        key={id}
+                        disabled={current !== id && taken.has(id)}
+                      >
+                        {text}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-learn-muted"
+                  />
+                </span>
+              </label>
+            </li>
+          );
+        })}
+      </ol>
     );
   }
   if (question.options.length) {
@@ -421,11 +447,12 @@ export function TimedExercise({
                   {t("Question") + " "}
                   {index + 1} · {t(kindLabels[question.kind])}
                 </legend>
-                <p className="mb-3 whitespace-pre-wrap break-words font-medium">
-                  {language === "vi"
-                    ? (question.vi?.prompt ?? question.prompt)
-                    : question.prompt}
-                </p>
+                <ExercisePrompt
+                  prompt={question.prompt}
+                  translation={
+                    language === "vi" ? question.vi?.prompt : undefined
+                  }
+                />
                 <QuestionField
                   question={
                     language === "vi" && question.vi
@@ -537,7 +564,14 @@ export function TimedExercise({
                             {t("Question")} {item.number} · {item.earned} /{" "}
                             {item.possible}
                           </p>
-                          <p className="whitespace-pre-wrap break-words text-learn-muted">
+                          <p
+                            lang={
+                              "language" in item.text
+                                ? item.text.language
+                                : language
+                            }
+                            className="whitespace-pre-wrap break-words text-learn-muted"
+                          >
                             {displayedWrittenFeedback(item.text, language)}
                           </p>
                         </li>

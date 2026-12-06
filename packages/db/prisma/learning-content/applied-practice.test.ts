@@ -13,6 +13,7 @@ import {
   moduleBlueprint,
   practiceBank,
   practiceLessons,
+  reviseAppliedQuestion,
 } from "./applied-practice";
 import { dataSciencePractice } from "./data-science-practice-units";
 import { financePractice } from "./finance-practice-units";
@@ -43,6 +44,8 @@ for (const unit of [...financePractice, ...dataSciencePractice]) {
       );
       for (const question of pool) {
         assert(question.promptVi?.trim() && question.definitionVi);
+        assert(question.prompt.includes("```python"));
+        assert(question.promptVi.includes("```python"));
         assert.deepEqual(
           question.definition.options,
           question.definitionVi.options,
@@ -52,6 +55,19 @@ for (const unit of [...financePractice, ...dataSciencePractice]) {
             new Set(question.definition.pairs.map(({ right }) => right)).size,
             3,
           );
+          assert(
+            question.definition.pairs.every(({ left }) =>
+              unit.vars.every((name) => left.includes(`${name} = `)),
+            ),
+          );
+          assert.deepEqual(
+            question.definition.pairs,
+            question.definitionVi.pairs,
+          );
+        }
+        if (question.kind === "SHORT_ANSWER") {
+          assert.match(question.prompt, /Give the result, not a script\./);
+          assert(!question.prompt.startsWith(unit.labGoal[0]));
         }
       }
       const history: string[][] = [];
@@ -80,3 +96,27 @@ for (const unit of [...financePractice, ...dataSciencePractice]) {
     }
   });
 }
+
+test("updates generated matching scenarios without changing keys or custom prompts", () => {
+  const unit = financePractice[0]!;
+  const code = unit.stages[2].code;
+  const definition = { pairs: [{ left: "100, 20, 4", right: "113" }] };
+  const row = {
+    kind: "MATCHING" as const,
+    prompt: `Match each input tuple (opening, deposit, debit) with its output. Reset the variables for each case.\n\n${code}`,
+    promptVi: `Ghép mỗi bộ đầu vào (opening, deposit, debit) với kết quả. Đặt lại các biến ở mỗi trường hợp.\n\n${code}`,
+    definition,
+    definitionVi: definition,
+  };
+  const updated = reviseAppliedQuestion(unit, row);
+  assert.deepEqual(updated?.definition.pairs, [
+    { left: "opening = 100; deposit = 20; debit = 4", right: "113" },
+  ]);
+  assert.equal(
+    reviseAppliedQuestion(unit, {
+      ...row,
+      prompt: "A custom matching scenario",
+    }),
+    null,
+  );
+});

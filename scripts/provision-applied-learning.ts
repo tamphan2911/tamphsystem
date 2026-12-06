@@ -3,6 +3,7 @@ import { isDeepStrictEqual } from "node:util";
 import {
   hasRotationCapacity,
   validRules,
+  type Definition,
   type Rule,
 } from "../apps/web/sites/learn/lib/exerciseRules";
 import {
@@ -14,6 +15,7 @@ import {
   moduleBlueprint,
   practiceBank,
   practiceLessons,
+  reviseAppliedQuestion,
   supplementalQuestions,
   type PracticeQuestion,
   type PracticeUnit,
@@ -307,5 +309,101 @@ export async function provisionAppliedDataScience(tx: Tx) {
     });
   }
   await refreshProgress(tx, course.id);
+  await tx.learnProvisioning.create({ data: { key } });
+}
+
+export async function polishAppliedQuestionBanks(tx: Tx) {
+  const key = "python-applied-question-presentation-v1";
+  if (await tx.learnProvisioning.findUnique({ where: { key } })) return;
+
+  const courses = await tx.course.findMany({
+    where: {
+      OR: [
+        { id: pythonFinance.id },
+        { title: "Python for Data Science Masterclass" },
+      ],
+    },
+    select: {
+      id: true,
+      modules: {
+        select: {
+          order: true,
+          sessions: {
+            select: {
+              id: true,
+              learnBank: {
+                select: {
+                  questions: {
+                    where: {
+                      kind: { in: ["SHORT_ANSWER", "MATCHING"] },
+                      id: { contains: "-applied-v3-" },
+                    },
+                    select: {
+                      id: true,
+                      kind: true,
+                      prompt: true,
+                      promptVi: true,
+                      definition: true,
+                      definitionVi: true,
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+  const updates = courses.flatMap((course) => {
+    const finance = course.id === pythonFinance.id;
+    const units = finance ? financePractice : dataSciencePractice;
+    const prefix = finance ? "python-finance-" : "python-data-science-";
+    return course.modules.flatMap(({ order, sessions }) => {
+      const unit =
+        units.find(({ key }) =>
+          sessions.some(({ id }) => id.startsWith(`${prefix}${key}-`)),
+        ) ?? (finance ? units[order - 1] : undefined);
+      if (!unit) return [];
+      return sessions.flatMap(({ learnBank }) =>
+        (learnBank?.questions ?? []).flatMap((row) => {
+          const revision = reviseAppliedQuestion(unit, {
+            ...row,
+            definition: row.definition as Definition,
+            definitionVi: row.definitionVi as Definition | null,
+          });
+          return revision
+            ? [
+                {
+                  id: row.id,
+                  oldPrompt: row.prompt,
+                  oldPromptVi: row.promptVi,
+                  oldDefinition: row.definition,
+                  oldDefinitionVi: row.definitionVi,
+                  ...revision,
+                },
+              ]
+            : [];
+        }),
+      );
+    });
+  });
+
+  if (updates.length) {
+    // Frozen attempts store their own prompts and answer keys; only future draws use these rows.
+    await tx.$executeRaw`
+      UPDATE "LearnBankQuestion" AS q
+      SET prompt = changes.prompt, "promptVi" = changes."promptVi",
+          definition = changes.definition, "definitionVi" = changes."definitionVi"
+      FROM jsonb_to_recordset(${JSON.stringify(updates)}::jsonb) AS changes(
+        id text, prompt text, "promptVi" text, definition jsonb, "definitionVi" jsonb,
+        "oldPrompt" text, "oldPromptVi" text, "oldDefinition" jsonb, "oldDefinitionVi" jsonb
+      )
+      WHERE q.id = changes.id AND q.prompt = changes."oldPrompt"
+        AND q."promptVi" IS NOT DISTINCT FROM changes."oldPromptVi"
+        AND q.definition = changes."oldDefinition"
+        AND q."definitionVi" IS NOT DISTINCT FROM changes."oldDefinitionVi"
+    `;
+  }
   await tx.learnProvisioning.create({ data: { key } });
 }

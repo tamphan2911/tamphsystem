@@ -43,6 +43,7 @@ import {
   provisionCourseEnrollmentCodes,
 } from "./provision-course-assessments";
 import {
+  polishAppliedQuestionBanks,
   provisionAppliedDataScience,
   provisionAppliedFinance,
   provisionFinanceRotationCapacity,
@@ -542,6 +543,7 @@ async function main() {
       await provisionAppliedFinance(tx, blueprint);
       await provisionFinanceRotationCapacity(tx);
       await provisionAppliedDataScience(tx);
+      await polishAppliedQuestionBanks(tx);
       await provisionMicroeconomics(tx, author?.id);
       await enrichMicroeconomics(tx);
       const macroCreated = await provisionMacroeconomics(tx, author?.id);

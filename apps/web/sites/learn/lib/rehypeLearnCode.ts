@@ -1,15 +1,8 @@
-import { refractor } from "refractor/core";
-import python from "refractor/python";
-import r from "refractor/r";
 import { visit } from "unist-util-visit";
-
-type Root = ReturnType<typeof refractor.highlight>;
-
-refractor.register(python);
-refractor.register(r);
+import { highlightLearnCode, type HighlightedCode } from "./learnSyntax";
 
 export function rehypeLearnCode() {
-  return (tree: Root) => {
+  return (tree: HighlightedCode) => {
     visit(tree, "element", (element) => {
       if (element.tagName !== "pre") return;
       const code = element.children.find(
@@ -20,18 +13,19 @@ export function rehypeLearnCode() {
       const classes = code.properties.className;
       if (!Array.isArray(classes)) return;
       const language = classes
-        .map((name) => String(name).toLowerCase())
-        .find((name) =>
-          ["language-python", "language-py", "language-r"].includes(name),
-        );
+        .map((name) =>
+          String(name)
+            .toLowerCase()
+            .replace(/^language-/, ""),
+        )
+        .find((name) => name === "python" || name === "py" || name === "r");
       if (!language || !code.children.every((child) => child.type === "text"))
         return;
 
       const source = code.children.map(({ value }) => value).join("");
-      if (source.length > 50_000) return;
-      code.children = refractor
-        .highlight(source, language.slice("language-".length))
-        .children.filter(
+      const highlighted = highlightLearnCode(source, language);
+      if (highlighted)
+        code.children = highlighted.children.filter(
           (child) => child.type === "text" || child.type === "element",
         );
     });
