@@ -137,6 +137,21 @@
   background: var(--learn-menu-hover);
 }
 
+.learn-site-root .learn-admin :where(.text-xs) {
+  font-size: 0.75rem !important;
+  line-height: 1rem !important;
+}
+
+.learn-site-root .learn-admin :where(.text-sm) {
+  font-size: 0.8125rem !important;
+  line-height: 1.125rem !important;
+}
+
+.learn-site-root .learn-admin :where(.text-base) {
+  font-size: 0.9375rem !important;
+  line-height: 1.375rem !important;
+}
+
 .learn-theme .learn-reading {
   font-size: 16px;
   line-height: 1.75;

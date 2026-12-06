@@ -1,9 +1,21 @@
 import Link from "next/link";
-import { prisma } from "@repo/db";
+import { ArrowRight } from "lucide-react";
+import { prisma, type Prisma } from "@repo/db";
 import { requireLearnAdmin } from "@/sites/learn/lib/adminAccess";
 import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 import { localized, translator } from "@/sites/learn/lib/language";
 import { ManageForm } from "@/sites/learn/components/ManageForm";
+import {
+  AdminBadge,
+  AdminDisclosure,
+  AdminHeading,
+  AdminTabs,
+} from "@/sites/learn/components/AdminChrome";
+import { adminList, adminSecondary } from "@/sites/learn/lib/adminStyles";
+import {
+  adminHref,
+  type AdminSearchParams,
+} from "@/sites/learn/lib/adminFilters";
 import {
   gradingTrialCourse,
   gradingTrialSession,
@@ -12,186 +24,276 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export default async function GradingQueue() {
-  const adminId = await requireLearnAdmin();
-  const language = await getLearnLanguage();
+export default async function GradingQueue({
+  searchParams,
+}: {
+  searchParams: Promise<AdminSearchParams>;
+}) {
+  const [adminId, language, params] = await Promise.all([
+    requireLearnAdmin(),
+    getLearnLanguage(),
+    searchParams,
+  ]);
   const t = translator(language);
-  const [jobs, graded, trial] = await Promise.all([
-    prisma.learnGradingJob.findMany({
-      where: {
-        OR: [
-          { attemptId: null },
-          { attempt: { userId: adminId } },
-          {
-            attempt: { exercise: { sessionId: { not: gradingTrialSession } } },
-          },
-        ],
-      },
-      orderBy: [
-        { reviewReason: { sort: "asc", nulls: "last" } },
-        { releaseAt: "asc" },
-      ],
-      take: 100,
-      select: {
-        id: true,
-        releaseAt: true,
-        reviewReason: true,
-        project: {
-          select: {
-            id: true,
-            sessionId: true,
-            session: { select: { title: true, titleVi: true } },
-            user: { select: { name: true, email: true } },
-          },
-        },
-        attempt: {
-          select: {
-            id: true,
-            exercise: {
-              select: { session: { select: { title: true, titleVi: true } } },
-            },
-            user: { select: { name: true, email: true } },
-          },
-        },
-      },
+  const visibleAttempt: Prisma.LearnExerciseAttemptWhereInput = {
+    OR: [
+      { userId: adminId },
+      { exercise: { sessionId: { not: gradingTrialSession } } },
+    ],
+  };
+  const visibleJob: Prisma.LearnGradingJobWhereInput = {
+    OR: [{ attemptId: null }, { attempt: visibleAttempt }],
+  };
+  const [review, pending, trial] = await Promise.all([
+    prisma.learnGradingJob.count({
+      where: { ...visibleJob, reviewReason: { not: null } },
     }),
-    prisma.learnExerciseAttempt.findMany({
-      where: {
-        aiModel: { not: null },
-        OR: [
-          { userId: adminId },
-          { exercise: { sessionId: { not: gradingTrialSession } } },
-        ],
-      },
-      orderBy: { gradedAt: "desc" },
-      take: 50,
-      select: {
-        id: true,
-        score: true,
-        graderId: true,
-        exercise: {
-          select: { session: { select: { title: true, titleVi: true } } },
-        },
-        user: { select: { name: true, email: true } },
-      },
+    prisma.learnGradingJob.count({
+      where: { ...visibleJob, reviewReason: null },
     }),
     prisma.course.findFirst({
       where: { id: gradingTrialCourse, authorId: adminId, isPublished: false },
       select: { id: true },
     }),
   ]);
+  const view =
+    params.view === "review" ||
+    params.view === "pending" ||
+    params.view === "graded"
+      ? params.view
+      : review
+        ? "review"
+        : pending
+          ? "pending"
+          : "graded";
+  const isReview = view === "review";
   const date = new Intl.DateTimeFormat(language === "vi" ? "vi-VN" : "en", {
     dateStyle: "medium",
     timeStyle: "short",
     timeZone: "Asia/Ho_Chi_Minh",
   });
-  const rowStyle = "flex flex-wrap items-center justify-between gap-3 py-3";
+  const user = { select: { name: true, email: true } } as const;
+  const session = { select: { title: true, titleVi: true } } as const;
+  const [jobs, attempts, projects] = await Promise.all([
+    view !== "graded"
+      ? prisma.learnGradingJob.findMany({
+          where: {
+            ...visibleJob,
+            reviewReason: isReview ? { not: null } : null,
+          },
+          orderBy: [{ releaseAt: "asc" }, { id: "asc" }],
+          take: 100,
+          select: {
+            id: true,
+            releaseAt: true,
+            project: { select: { id: true, sessionId: true, session, user } },
+            attempt: {
+              select: { id: true, exercise: { select: { session } }, user },
+            },
+          },
+        })
+      : [],
+    view === "graded"
+      ? prisma.learnExerciseAttempt.findMany({
+          where: {
+            ...visibleAttempt,
+            score: { not: null },
+            gradedAt: { not: null },
+          },
+          orderBy: [{ gradedAt: "desc" }, { id: "asc" }],
+          take: 50,
+          select: {
+            id: true,
+            score: true,
+            gradedAt: true,
+            graderId: true,
+            exercise: { select: { session } },
+            user,
+          },
+        })
+      : [],
+    view === "graded"
+      ? prisma.learnProjectSubmission.findMany({
+          where: { score: { not: null }, gradedAt: { not: null } },
+          orderBy: [{ gradedAt: "desc" }, { id: "asc" }],
+          take: 50,
+          select: {
+            id: true,
+            sessionId: true,
+            score: true,
+            gradedAt: true,
+            graderId: true,
+            session,
+            user,
+          },
+        })
+      : [],
+  ]);
+  const history = [
+    ...attempts.map((item) => ({
+      ...item,
+      session: item.exercise.session,
+      href: `/manage/grading/${item.id}`,
+      type: "Exercise",
+    })),
+    ...projects.map((item) => ({
+      ...item,
+      href: `/manage/projects/${item.sessionId}/${item.id}`,
+      type: "Project",
+    })),
+  ]
+    .sort((a, b) => b.gradedAt!.getTime() - a.gradedAt!.getTime())
+    .slice(0, 50);
+  const row = "flex flex-wrap items-center gap-3 px-3 py-3 sm:px-4";
+  const openLabel = t("Open submission");
+
   return (
     <>
-      <Link
-        className="text-sm text-learn-accent hover:underline"
-        href="/manage"
-      >
-        {t("Courses")}
-      </Link>
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[26px] font-semibold">{t("Grading queue")}</h1>
-        <ManageForm
-          operation="verify-grading-api"
-          label={t("Check OpenAI connection")}
-        />
-      </header>
-      {trial && (
-        <Link
-          className="text-sm font-medium text-learn-accent hover:underline"
-          href="/manage/grading/trial"
-        >
-          {t(gradingTrialTitle)}
-        </Link>
-      )}
-      <ul className="divide-y divide-learn-border border-y border-learn-border">
-        {jobs.map((job) => {
-          const item = job.project ?? job.attempt;
-          const session = job.project?.session ?? job.attempt?.exercise.session;
-          if (!item || !session) return null;
-          const href = job.project
-            ? `/manage/projects/${job.project.sessionId}/${item.id}`
-            : `/manage/grading/${item.id}`;
-          return (
-            <li key={job.id} className={rowStyle}>
-              <div className="min-w-0 break-words">
+      <AdminHeading
+        title={t("Grading queue")}
+        meta={`${t("Needs review")}: ${review} · ${t("Waiting for AI")}: ${pending}`}
+      />
+      <AdminTabs
+        label={t("Grading queue")}
+        active={view}
+        items={[
+          {
+            id: "review",
+            label: `${t("Needs review")} (${review})`,
+            href: adminHref("/manage/grading", { view: "review" }),
+          },
+          {
+            id: "pending",
+            label: `${t("Waiting for AI")} (${pending})`,
+            href: adminHref("/manage/grading", { view: "pending" }),
+          },
+          {
+            id: "graded",
+            label: t("Recently graded"),
+            href: adminHref("/manage/grading", { view: "graded" }),
+          },
+        ]}
+      />
+      {view === "graded" ? (
+        <ul className={adminList}>
+          {history.map((item) => (
+            <li key={item.href} className={row}>
+              <div className="min-w-0 flex-1 basis-52">
                 <Link
-                  href={href}
-                  className="font-medium text-learn-accent hover:underline"
-                >
-                  {localized(language, session.title, session.titleVi)}
-                </Link>
-                <p className="text-sm text-learn-muted">
-                  {item.user.name ?? item.user.email}
-                </p>
-                <p className="text-sm text-learn-muted">
-                  {t(
-                    job.reviewReason
-                      ? "Instructor review needed"
-                      : "AI grade pending",
-                  )}{" "}
-                  ·{" "}
-                  <time dateTime={job.releaseAt.toISOString()}>
-                    {date.format(job.releaseAt)}
-                  </time>
-                </p>
-              </div>
-              {job.reviewReason && (
-                <ManageForm
-                  operation="retry-grade"
-                  id={job.id}
-                  label={t("Retry AI grading")}
-                />
-              )}
-            </li>
-          );
-        })}
-        {!jobs.length && (
-          <li className="py-3 text-sm text-learn-muted">
-            {t("No pending grades.")}
-          </li>
-        )}
-      </ul>
-      <section className="space-y-3">
-        <h2 className="text-[18px] font-semibold">
-          {t("Recent AI-graded exercises")}
-        </h2>
-        <ul className="divide-y divide-learn-border border-y border-learn-border">
-          {graded.map((item) => (
-            <li key={item.id} className={rowStyle}>
-              <div className="min-w-0 break-words">
-                <Link
-                  href={`/manage/grading/${item.id}`}
-                  className="font-medium text-learn-accent hover:underline"
+                  href={item.href}
+                  className="learn-action block break-words text-sm font-semibold hover:text-learn-accent"
                 >
                   {localized(
                     language,
-                    item.exercise.session.title,
-                    item.exercise.session.titleVi,
+                    item.session.title,
+                    item.session.titleVi,
                   )}
                 </Link>
-                <p className="text-sm text-learn-muted">
-                  {item.user.name ?? item.user.email}
+                <p className="break-words text-xs text-learn-muted">
+                  {item.user.name ?? item.user.email} · {t(item.type)} ·{" "}
+                  <time dateTime={item.gradedAt!.toISOString()}>
+                    {date.format(item.gradedAt!)}
+                  </time>
                 </p>
               </div>
-              <span className="text-sm text-learn-muted">
-                {item.score}/10 ·{" "}
+              <strong className="text-sm tabular-nums">{item.score}/10</strong>
+              <AdminBadge tone="success">
                 {t(item.graderId ? "Instructor graded" : "AI graded")}
-              </span>
+              </AdminBadge>
+              <Link
+                href={item.href}
+                title={openLabel}
+                aria-label={`${openLabel}: ${localized(language, item.session.title, item.session.titleVi)}`}
+                className={`${adminSecondary} size-9 justify-center px-0`}
+              >
+                <ArrowRight aria-hidden="true" className="size-4" />
+              </Link>
             </li>
           ))}
-          {!graded.length && (
-            <li className="py-3 text-sm text-learn-muted">
-              {t("No AI-graded exercises yet.")}
+          {!history.length && (
+            <li className="p-4 text-sm text-learn-muted">
+              {t("No graded submissions yet.")}
             </li>
           )}
         </ul>
-      </section>
+      ) : (
+        <ul className={adminList}>
+          {jobs.map((job) => {
+            const item = job.project ?? job.attempt;
+            const lesson =
+              job.project?.session ?? job.attempt?.exercise.session;
+            if (!item || !lesson) return null;
+            const title = localized(language, lesson.title, lesson.titleVi);
+            const href = job.project
+              ? `/manage/projects/${job.project.sessionId}/${item.id}`
+              : `/manage/grading/${item.id}`;
+            return (
+              <li key={job.id} className={row}>
+                <div className="min-w-0 flex-1 basis-52">
+                  <Link
+                    href={href}
+                    className="learn-action block break-words text-sm font-semibold hover:text-learn-accent"
+                  >
+                    {title}
+                  </Link>
+                  <p className="break-words text-xs text-learn-muted">
+                    {item.user.name ?? item.user.email} ·{" "}
+                    {t(job.project ? "Project" : "Exercise")}
+                  </p>
+                </div>
+                <AdminBadge tone={isReview ? "review" : "neutral"}>
+                  {t(
+                    isReview ? "Instructor review needed" : "AI grade pending",
+                  )}
+                </AdminBadge>
+                {!isReview && (
+                  <time
+                    dateTime={job.releaseAt.toISOString()}
+                    className="text-xs text-learn-muted"
+                  >
+                    {date.format(job.releaseAt)}
+                  </time>
+                )}
+                {isReview && (
+                  <ManageForm
+                    operation="retry-grade"
+                    id={job.id}
+                    label={t("Retry AI grading")}
+                  />
+                )}
+                <Link
+                  href={href}
+                  title={openLabel}
+                  aria-label={`${openLabel}: ${title}`}
+                  className={`${adminSecondary} size-9 justify-center px-0`}
+                >
+                  <ArrowRight aria-hidden="true" className="size-4" />
+                </Link>
+              </li>
+            );
+          })}
+          {!jobs.length && (
+            <li className="p-4 text-sm text-learn-muted">
+              {t(
+                isReview ? "No submissions need review." : "No pending grades.",
+              )}
+            </li>
+          )}
+        </ul>
+      )}
+      <AdminDisclosure label={t("Grading tools")}>
+        <div className="flex flex-wrap items-start gap-3">
+          <ManageForm
+            operation="verify-grading-api"
+            label={t("Check OpenAI connection")}
+          />
+          {trial && (
+            <Link className={adminSecondary} href="/manage/grading/trial">
+              {t(gradingTrialTitle)}
+            </Link>
+          )}
+        </div>
+      </AdminDisclosure>
     </>
   );
 }

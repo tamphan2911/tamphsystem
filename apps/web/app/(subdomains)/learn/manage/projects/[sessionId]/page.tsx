@@ -1,10 +1,13 @@
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { notFound } from "next/navigation";
 import { prisma, type Prisma } from "@repo/db";
 import { requireLearnAdmin } from "@/sites/learn/lib/adminAccess";
 import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 import { localized, translator } from "@/sites/learn/lib/language";
 import { projectVersionState } from "@/sites/learn/lib/projectRules";
+import { AdminHeading, AdminTabs } from "@/sites/learn/components/AdminChrome";
+import { adminList } from "@/sites/learn/lib/adminStyles";
 
 export const dynamic = "force-dynamic";
 const size = 20;
@@ -81,40 +84,31 @@ export default async function ProjectQueue({
   return (
     <>
       <Link
-        href={`/manage/courses/${course.id}`}
-        className="text-sm text-learn-accent hover:underline"
+        href={`/manage/courses/${course.id}?view=assessments`}
+        className="learn-action inline-flex items-center gap-1.5 text-sm text-learn-muted hover:text-learn-accent"
       >
+        <ArrowLeft className="size-4" aria-hidden="true" />
         {localized(language, course.title, course.titleVi)}
       </Link>
-      <header>
-        <h1 className="break-words text-[26px] font-semibold">
-          {t("Project submissions")}
-        </h1>
-        <p className="mt-1 text-sm text-learn-muted">
-          {localized(language, session.title, session.titleVi)}
-        </p>
-      </header>
-      <nav
-        aria-label={t("Submission status")}
-        className="flex flex-wrap gap-2 border-b border-learn-border pb-3"
-      >
-        {tabs.map(([key, label]) => (
-          <Link
-            key={key}
-            href={`${root}?status=${key}`}
-            aria-current={status === key ? "page" : undefined}
-            className={`learn-action rounded-md px-3 py-2 text-sm ${status === key ? "bg-learn-hover text-learn-accent" : "text-learn-muted hover:bg-learn-hover"}`}
-          >
-            {t(label)}
-          </Link>
-        ))}
-      </nav>
+      <AdminHeading
+        title={t("Project submissions")}
+        meta={localized(language, session.title, session.titleVi)}
+      />
+      <AdminTabs
+        label={t("Submission status")}
+        active={status}
+        items={tabs.map(([id, label]) => ({
+          id,
+          label: t(label),
+          href: `${root}?status=${id}`,
+        }))}
+      />
       {results.length === 0 ? (
         <p className="text-sm text-learn-muted">
           {t("No project submissions in this view.")}
         </p>
       ) : (
-        <ul className="divide-y divide-learn-border border-b border-learn-border">
+        <ul className={adminList}>
           {results.map((row) => (
             <li key={row.id}>
               <Link

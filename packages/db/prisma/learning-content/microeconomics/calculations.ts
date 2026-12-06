@@ -1,16 +1,27 @@
 import type { LocalText } from "./types";
 
-type Step = { ask: LocalText; answer: number; work: LocalText };
+type Step = {
+  ask: LocalText;
+  answer: number;
+  work: LocalText;
+  explanation?: LocalText;
+};
 export type Case = { given: LocalText; steps: readonly [Step, Step, Step] };
 export type Calculation = {
   key: string;
   title: LocalText;
   caseAt: (seed: number) => Case;
 };
-const s = (ask: LocalText, answer: number, work: LocalText): Step => ({
+const s = (
+  ask: LocalText,
+  answer: number,
+  work: LocalText,
+  explanation?: LocalText,
+): Step => ({
   ask,
   answer,
   work,
+  explanation,
 });
 const model = (
   key: string,
@@ -45,6 +56,10 @@ export const opportunity = model(
           [
             `Use the better of the two paid alternatives: ${shift}.`,
             `Lấy lựa chọn có thu nhập cao hơn: ${shift}.`,
+          ],
+          [
+            "All three activities take the same two hours. Attending training means giving up the higher-paid shift, the best available alternative. Do not add the income from tutoring because An cannot do both paid activities.",
+            "Cả ba hoạt động diễn ra trong cùng hai giờ. Chọn đào tạo nghĩa là bỏ ca làm có thu nhập cao hơn, tức phương án tốt nhất còn lại. Không cộng thêm tiền dạy kèm vì An không thể làm cả hai việc cùng lúc.",
           ],
         ),
         s(
@@ -101,6 +116,10 @@ export const frontier = model(
             `Read the vertical intercept: ${top}.`,
             `Đọc giao điểm trục đứng: ${top}.`,
           ],
+          [
+            "Rice is on the horizontal axis. Setting rice production to zero puts us at the vertical intercept of the frontier. Read the second coordinate, which measures vegetable output.",
+            "Sản lượng gạo nằm trên trục ngang. Khi không sản xuất gạo, ta đọc giao điểm của đường giới hạn khả năng sản xuất với trục đứng. Tọa độ thứ hai cho biết sản lượng rau tối đa.",
+          ],
         ),
         s(
           [
@@ -112,6 +131,10 @@ export const frontier = model(
             `Subtract the two vegetable coordinates: ${top - gap} − ${top - gap - mid}.`,
             `Lấy chênh lệch hai tọa độ rau: ${top - gap} − ${top - gap - mid}.`,
           ],
+          [
+            `At ${interval} bags of rice the frontier allows ${top - gap} baskets of vegetables. At ${2 * interval} bags it allows ${top - gap - mid}. Subtract the later vegetable output from the earlier one: ${top - gap} − ${top - gap - mid}.`,
+            `Khi sản xuất ${interval} bao gạo, có thể sản xuất tối đa ${top - gap} giỏ rau. Khi tăng lên ${2 * interval} bao gạo, chỉ còn ${top - gap - mid} giỏ rau. Lấy sản lượng rau ban đầu trừ sản lượng rau sau khi tăng gạo: ${top - gap} − ${top - gap - mid}.`,
+          ],
         ),
         s(
           [
@@ -122,6 +145,10 @@ export const frontier = model(
           [
             `Divide the total loss across two segments by additional rice: (${mid} + ${last}) / ${2 * interval}.`,
             `Chia tổng rau mất trên hai đoạn cho lượng gạo tăng: (${mid} + ${last}) / ${2 * interval}.`,
+          ],
+          [
+            `Rice rises from ${interval} to ${3 * interval} bags, an increase of ${2 * interval}. Vegetables fall by ${mid} baskets on the first segment and ${last} on the second. Divide the total loss by the total increase: (${mid} + ${last}) ÷ ${2 * interval}. This rate is the average over both segments, not the cost of any particular bag.`,
+            `Gạo tăng từ ${interval} lên ${3 * interval} bao, tức thêm ${2 * interval} bao. Sản lượng rau giảm ${mid} giỏ trên đoạn thứ nhất và ${last} giỏ trên đoạn thứ hai. Chia tổng số giỏ rau mất đi cho số bao gạo tăng thêm: (${mid} + ${last}) ÷ ${2 * interval}. Đây là mức bình quân trên hai đoạn, không phải chi phí của một bao gạo cụ thể.`,
           ],
         ),
       ],
@@ -493,6 +520,10 @@ export const inputMix = model(
             `Use K/L = w/r = ¼. Therefore L²/4 = ${q * q} and positive L = ${2 * q}.`,
             `Dùng K/L = w/r = ¼. Suy ra L²/4 = ${q * q}, chọn nghiệm dương L = ${2 * q}.`,
           ],
+          [
+            `At the least-cost mix, the input ratio is K/L = w/r = ¼. Substitute K = L/4 into LK = ${q * q}, then take the positive root of L²/4 = ${q * q}.`,
+            `Tại phối hợp đầu vào có chi phí thấp nhất, K/L = w/r = ¼. Thay K = L/4 vào LK = ${q * q}, rồi lấy nghiệm dương của L²/4 = ${q * q}.`,
+          ],
         ),
         s(
           [
@@ -503,6 +534,10 @@ export const inputMix = model(
           [
             `Old inputs were (${2 * q}, ${q / 2}). Improved productivity halves both at the same input-price ratio. Doubling the two prices exactly offsets halving the two inputs, so C remains ${spend}.`,
             `Đầu vào cũ là (${2 * q}; ${q / 2}). Công nghệ mới giảm một nửa cả hai với tỷ lệ giá đầu vào không đổi. Giá cả hai gấp đôi bù đúng lượng cả hai giảm một nửa, nên C vẫn ${spend}.`,
+          ],
+          [
+            `At the same input-price ratio, the new technology halves both inputs. Each new price is twice its old value, so calculate total cost as (${2 * w} × ${q}) + (${2 * r} × ${q / 4}). This is unchanged from the original cost.`,
+            `Với tỷ lệ giá đầu vào không đổi, công nghệ mới giảm một nửa lượng sử dụng của cả hai đầu vào. Mỗi mức giá lại tăng gấp đôi. Tính tổng chi phí bằng (${2 * w} × ${q}) + (${2 * r} × ${q / 4}). Tổng chi phí không đổi so với ban đầu.`,
           ],
         ),
       ],

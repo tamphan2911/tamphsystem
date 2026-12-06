@@ -24,6 +24,7 @@ import {
   type Calculation,
   type Case,
 } from "./calculations";
+import { workedSteps, type SolutionStyle } from "../worked-solutions";
 import { getFigureText } from "./figures";
 import { firms } from "./firms";
 import { households } from "./households";
@@ -142,17 +143,11 @@ function figureEmbed(id: string, lang: 0 | 1) {
   return `![${desc}](${src})\n\n[${lang ? "Mở hình kích thước đầy đủ" : "Open full-size figure"}](${src})`;
 }
 
-function solved(example: Case, lang: 0 | 1) {
-  return [
-    example.given[lang],
-    ...example.steps.map(
-      (step, i) =>
-        `${i + 1}. **${step.ask[lang]}** ${step.work[lang]} **${lang ? "Kết quả" : "Result"}: ${format(step.answer, lang)}.**`,
-    ),
-  ].join("\n\n");
-}
-
-function clinic(calculation: Calculation, index: number): Reading {
+function clinic(
+  calculation: Calculation,
+  index: number,
+  style: SolutionStyle,
+): Reading {
   const a = calculation.caseAt(1 + index * 2);
   const b = calculation.caseAt(3 + index * 2);
   const check = calculation.caseAt(5 + index * 2);
@@ -172,17 +167,13 @@ function clinic(calculation: Calculation, index: number): Reading {
           ? "Làm trên giấy hoặc dùng máy tính. Viết đơn vị và phương trình trước khi thay số. Nếu gặp kết quả lẻ, làm tròn đến hai chữ số thập phân ở cuối."
           : "Work on paper or with a calculator. Write units and equations before substituting. For noninteger results, round to two decimals only at the end.",
         lang ? "## Bài giải mẫu" : "## Fully worked example",
-        solved(a, lang),
+        a.given[lang],
+        workedSteps(calculation, a, lang, style, false, format),
         lang ? "## Tự giải một trường hợp khác" : "## Solve a second case",
         b.given[lang],
         b.steps.map((step, i) => `${i + 1}. ${step.ask[lang]}`).join("\n"),
         lang ? "## Đối chiếu lời giải" : "## Check your reasoning",
-        b.steps
-          .map(
-            (step, i) =>
-              `${i + 1}. ${step.work[lang]} **${format(step.answer, lang)}.**`,
-          )
-          .join("\n"),
+        workedSteps(calculation, b, lang, style, true, format),
       ].join("\n\n"),
     ),
     18,
@@ -442,7 +433,9 @@ const reviewNotes: Reading[] = [
   ),
 ];
 
-export function buildMicroeconomics(): Chapter[] {
+export function buildMicroeconomics(
+  style: SolutionStyle = "worked",
+): Chapter[] {
   const chapters = [...households, ...firms, ...structures].map(
     (chapter, index): Chapter => {
       const models = calculators[chapter.key]!;
@@ -473,7 +466,7 @@ export function buildMicroeconomics(): Chapter[] {
         ),
       );
       for (const [step, model] of models.entries())
-        lessons.push(clinic(model, step));
+        lessons.push(clinic(model, step, style));
       const quizzes = [
         buildEconomicsQuiz(
           `microeconomics-${chapter.key}`,
@@ -509,7 +502,11 @@ export function buildMicroeconomics(): Chapter[] {
     {
       key: "review",
       title: ["Review and applied analysis", "Ôn tập và phân tích ứng dụng"],
-      lessons: [...reviewNotes, clinic(marketTax, 7), clinic(duopoly, 8)],
+      lessons: [
+        ...reviewNotes,
+        clinic(marketTax, 7, style),
+        clinic(duopoly, 8, style),
+      ],
       quizzes: [
         buildEconomicsQuiz(
           "microeconomics-review",

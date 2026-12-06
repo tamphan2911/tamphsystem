@@ -2,7 +2,8 @@ import type {
   Bilingual,
   EconomicsModelKey,
 } from "../../../../apps/web/sites/learn/lib/economicsModels";
-import type { Calculation, Case } from "./microeconomics/calculations";
+import type { Calculation } from "./microeconomics/calculations";
+import { workedSteps, type SolutionStyle } from "./worked-solutions";
 
 type Check = {
   prompt: string;
@@ -106,19 +107,11 @@ const number = (value: number, lang: 0 | 1) =>
     useGrouping: false,
   }).format(value);
 
-function show(source: Case, lang: 0 | 1) {
-  return source.steps
-    .map(
-      (item, i) =>
-        `${i + 1}. **${item.ask[lang]}** ${item.work[lang]} **${lang ? "Kết quả:" : "Result:"} ${number(item.answer, lang)}.**`,
-    )
-    .join("\n\n");
-}
-
 export function calculationClinic(
   model: Calculation,
   key: string,
   seed: number,
+  style: SolutionStyle = "worked",
 ) {
   const example = model.caseAt(seed);
   const independent = model.caseAt(seed + 7);
@@ -130,7 +123,7 @@ export function calculationClinic(
       [
         `## ${lang ? "Đọc dữ kiện và đặt bài toán" : "Read the data and set up the problem"}`,
         example.given[lang],
-        show(example, lang),
+        workedSteps(model, example, lang, style),
         `## ${lang ? "Tự giải với dữ kiện mới" : "Solve a new case yourself"}`,
         independent.given[lang],
         ...independent.steps.map((item, i) => `${i + 1}. ${item.ask[lang]}`),

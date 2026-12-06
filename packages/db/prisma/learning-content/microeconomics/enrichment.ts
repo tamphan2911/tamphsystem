@@ -513,7 +513,11 @@ const videos: Partial<Record<Key, ReturnType<typeof video>>> = {
   }),
 };
 
-export function microEnrichment(key: string, position: number) {
+export function microEnrichment(
+  key: string,
+  position: number,
+  style?: Parameters<typeof calculationClinic>[3],
+) {
   if (!Object.hasOwn(workshops, key)) return null;
   const chapter = key as Key;
   return {
@@ -524,6 +528,7 @@ export function microEnrichment(key: string, position: number) {
       clinicModel[chapter],
       "new-calculation-practice",
       21 + position,
+      style,
     ),
     practice: ["markets", "consumer", "costs", "imperfect", "review"].includes(
       key,

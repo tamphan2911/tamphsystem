@@ -1,6 +1,4 @@
-import { translator } from "@/sites/learn/lib/language";
-import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
-import Link from "next/link";
+import { AdminNav } from "@/sites/learn/components/AdminNav";
 import { requireLearnAdmin } from "@/sites/learn/lib/adminAccess";
 
 export default async function LearnManagerLayout({
@@ -8,30 +6,13 @@ export default async function LearnManagerLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const t = translator(await getLearnLanguage());
   await requireLearnAdmin();
   return (
-    <div className="mx-auto max-w-[68rem] space-y-6 pb-12">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-learn-border pb-4">
-        <p className="text-[14px] font-semibold text-learn-accent">
-          {t("Learning Hub administration") + " "}
-        </p>
-        <nav aria-label={t("Administration")} className="flex gap-2">
-          <Link
-            href="/manage"
-            className="learn-action rounded-md px-3 py-2 text-[14px] hover:bg-learn-hover"
-          >
-            {t("Courses") + " "}
-          </Link>
-          <Link
-            href="/manage/students"
-            className="learn-action rounded-md px-3 py-2 text-[14px] hover:bg-learn-hover"
-          >
-            {t("Students") + " "}
-          </Link>
-        </nav>
-      </header>
-      {children}
+    <div className="learn-admin grid min-w-0 gap-5 pb-12 lg:grid-cols-[11.5rem_minmax(0,1fr)] lg:gap-7">
+      <aside className="border-b border-learn-border pb-4 lg:border-b-0 lg:border-r lg:pb-0 lg:pr-4">
+        <AdminNav />
+      </aside>
+      <div className="min-w-0 space-y-5">{children}</div>
     </div>
   );
 }

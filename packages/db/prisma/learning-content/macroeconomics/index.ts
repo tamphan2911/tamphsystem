@@ -1,5 +1,6 @@
 import type { Bilingual } from "../../../../../apps/web/sites/learn/lib/economicsModels";
 import { bilingual, calculationClinic, note } from "../economics-sessions";
+import type { SolutionStyle } from "../worked-solutions";
 import { buildEconomicsQuiz } from "../microeconomics";
 import { macroLabs, macroVideos } from "./activities";
 import { macroCalculations, type MacroChapterKey } from "./calculations";
@@ -23,7 +24,7 @@ export const macroeconomics = {
 const chapters = [...macroFoundations, ...macroPolicy, ...macroOutcomes];
 const ref = "https://openstax.org/details/books/principles-macroeconomics-3e";
 
-export function buildMacroeconomics() {
+export function buildMacroeconomics(style: SolutionStyle = "worked") {
   return chapters.map((chapter, i) => {
     const { key, title } = chapter;
     const models = macroCalculations[key];
@@ -66,14 +67,14 @@ export function buildMacroeconomics() {
       orientation!,
       lessons[1]!,
       ...(watch && key !== "islm" && key !== "inflation" ? [watch] : []),
-      calculationClinic(models[0]!, "guided-calculation-a", 2 + i),
+      calculationClinic(models[0]!, "guided-calculation-a", 2 + i, style),
       lessons[2]!,
       ...(watch && (key === "islm" || key === "inflation") ? [watch] : []),
       ...(key === "inflation"
         ? [lessons[3]!, firstLab!]
         : [firstLab!, lessons[3]!]),
       ...extraLabs,
-      calculationClinic(models[1]!, "guided-calculation-b", 11 + i),
+      calculationClinic(models[1]!, "guided-calculation-b", 11 + i, style),
     ];
     const quiz = buildEconomicsQuiz(
       `macroeconomics-1-${key}`,
