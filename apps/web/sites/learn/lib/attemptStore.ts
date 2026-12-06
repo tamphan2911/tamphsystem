@@ -1,6 +1,15 @@
 import { randomInt } from "node:crypto";
 import { prisma, type Prisma, type LearnExerciseAttempt } from "@repo/db";
-import { recordSessionCompletion, recordSessionStarted } from "./progress";
+import {
+  clearGradedCompletion,
+  recordSessionCompletion,
+  recordSessionStarted,
+} from "./progress";
+import {
+  gradingDue,
+  readWrittenGrades,
+  writtenQuestions,
+} from "./gradingRules";
 import {
   drawQuestions,
   BANK_NOT_READY,
@@ -24,9 +33,10 @@ export type AttemptCommand =
   | { action: "submit"; attemptId: string };
 
 const asJson = (value: unknown) => value as Prisma.InputJsonValue;
-const questionsOf = (attempt: LearnExerciseAttempt) =>
+const questionsOf = (attempt: Pick<LearnExerciseAttempt, "questions">) =>
   attempt.questions as unknown as FrozenQuestion[];
-const answersOf = (attempt: LearnExerciseAttempt) => attempt.answers as Answers;
+const answersOf = (attempt: Pick<LearnExerciseAttempt, "answers">) =>
+  attempt.answers as Answers;
 
 function shuffle<T>(items: T[]) {
   const result = [...items];
@@ -51,6 +61,13 @@ async function finish(
 ) {
   if (attempt.submittedAt) return;
   const submittedAt = now > attempt.deadlineAt ? attempt.deadlineAt : now;
+  if (writtenQuestions(questionsOf(attempt), answersOf(attempt)).length) {
+    await tx.learnExerciseAttempt.update({
+      where: { id: attempt.id },
+      data: { submittedAt, gradingJob: { create: gradingDue(submittedAt) } },
+    });
+    return;
+  }
   const score = scoreAttempt(questionsOf(attempt), answersOf(attempt));
   await tx.learnExerciseAttempt.update({
     where: { id: attempt.id },
@@ -71,6 +88,117 @@ async function finish(
         submittedAt,
       );
   }
+}
+
+export function attemptWrittenQuestions(
+  attempt: Pick<LearnExerciseAttempt, "questions" | "answers">,
+) {
+  return writtenQuestions(questionsOf(attempt), answersOf(attempt));
+}
+
+export async function gradeWrittenAttempt(
+  tx: Tx,
+  id: string,
+  value: unknown,
+  source: { graderId: string } | { model: string; claim: string },
+) {
+  const scope = await tx.learnExerciseAttempt.findUnique({
+    where: { id },
+    select: { exerciseId: true, userId: true },
+  });
+  if (!scope) throw new AttemptProblem("Attempt not found.", 404);
+  if ("graderId" in source && scope.userId === source.graderId)
+    throw new AttemptProblem("You cannot grade your own attempt.", 403);
+  await lock(tx, scope.userId, scope.exerciseId);
+  const attempt = await tx.learnExerciseAttempt.findUniqueOrThrow({
+    where: { id },
+    include: {
+      exercise: {
+        select: {
+          sessionId: true,
+          session: { select: { module: { select: { courseId: true } } } },
+        },
+      },
+    },
+  });
+  const { userId } = attempt;
+  const { sessionId } = attempt.exercise;
+  const { courseId } = attempt.exercise.session.module;
+  const needs = attemptWrittenQuestions(attempt);
+  if (
+    !attempt.submittedAt ||
+    !needs.length ||
+    attempt.graderId ||
+    (attempt.score !== null && !attempt.aiModel)
+  )
+    throw new AttemptProblem("This attempt is not available for grading.", 409);
+  const grades = readWrittenGrades(
+    value,
+    needs.map(({ question }) => question.id),
+  );
+  if (!grades)
+    throw new AttemptProblem(
+      "Enter a score and feedback for each written answer.",
+    );
+  const gradedAt = new Date();
+  const ai = "claim" in source ? source : null;
+  if (ai) {
+    const released = await tx.learnGradingJob.deleteMany({
+      where: { attemptId: id, claim: ai.claim, releaseAt: { lte: gradedAt } },
+    });
+    if (!released.count) return { courseId, sessionId };
+  } else {
+    await tx.learnGradingJob.deleteMany({ where: { attemptId: id } });
+  }
+  const score = scoreAttempt(
+    questionsOf(attempt),
+    answersOf(attempt),
+    new Map(grades.map(({ id, fraction }) => [id, fraction])),
+  );
+  await tx.learnExerciseAttempt.update({
+    where: { id },
+    data: {
+      score,
+      gradedAt,
+      writtenGrade: asJson(grades),
+      ...(ai
+        ? { aiModel: ai.model }
+        : { graderId: "graderId" in source ? source.graderId : null }),
+    },
+  });
+  if (score >= PASS_SCORE) {
+    const enrolled = await tx.enrollment.findUnique({
+      where: { userId_courseId: { userId, courseId } },
+      select: { id: true },
+    });
+    if (enrolled)
+      await recordSessionCompletion(
+        tx,
+        userId,
+        courseId,
+        sessionId,
+        "TIMED_EXERCISE",
+        gradedAt,
+      );
+  } else if (
+    !(await tx.learnExerciseAttempt.count({
+      where: {
+        userId,
+        exerciseId: attempt.exerciseId,
+        submittedAt: { not: null },
+        score: { gte: PASS_SCORE },
+      },
+    }))
+  ) {
+    await clearGradedCompletion(
+      tx,
+      userId,
+      courseId,
+      sessionId,
+      "TIMED_EXERCISE",
+    );
+  }
+  return { courseId, sessionId };
 }
 
 export class AttemptProblem extends Error {
@@ -212,11 +340,22 @@ export async function accessExercise(
         submittedAt: true,
         deadlineAt: true,
         score: true,
+        aiModel: true,
+        graderId: true,
+        questions: true,
+        answers: true,
+        writtenGrade: true,
+        gradingJob: { select: { releaseAt: true, reviewReason: true } },
       },
     });
     return {
       serverNow: Date.now(),
       seconds: exercise.seconds,
+      hasWrittenQuestions:
+        validRules(exercise.blueprint) &&
+        exercise.blueprint.some(
+          ({ kind }) => kind === "ESSAY" || kind === "SHORT_ANSWER",
+        ),
       questionCount: validRules(exercise.blueprint)
         ? exercise.blueprint.reduce((sum, row) => sum + row.count, 0)
         : 0,
@@ -228,12 +367,35 @@ export async function accessExercise(
             answers: answersOf(attempt),
           }
         : null,
-      history: history.map((entry) => ({
-        ...entry,
-        startedAt: entry.startedAt.toISOString(),
-        submittedAt: entry.submittedAt!.toISOString(),
-        expired: entry.submittedAt!.getTime() === entry.deadlineAt.getTime(),
-      })),
+      history: history.map((entry) => {
+        const needs =
+          entry.writtenGrade === null ? [] : attemptWrittenQuestions(entry);
+        const grades = readWrittenGrades(
+          entry.writtenGrade,
+          needs.map(({ question }) => question.id),
+        );
+        return {
+          id: entry.id,
+          score: entry.score,
+          source: entry.graderId
+            ? ("instructor" as const)
+            : entry.aiModel
+              ? ("ai" as const)
+              : null,
+          releaseAt: entry.gradingJob?.releaseAt.toISOString() ?? null,
+          review: !!entry.gradingJob?.reviewReason,
+          feedback:
+            grades?.map((grade, index) => ({
+              number: needs[index]!.number,
+              earned: needs[index]!.question.points * grade.fraction,
+              possible: needs[index]!.question.points,
+              text: grade.feedback,
+            })) ?? [],
+          startedAt: entry.startedAt.toISOString(),
+          submittedAt: entry.submittedAt!.toISOString(),
+          expired: entry.submittedAt!.getTime() === entry.deadlineAt.getTime(),
+        };
+      }),
     };
   });
 }

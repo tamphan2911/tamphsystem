@@ -23,6 +23,12 @@ function formatTime(seconds: number) {
   return `${Math.floor(seconds / 60)}:${("0" + (seconds % 60)).slice(-2)}`;
 }
 
+const gradeSignature = (items: ExerciseState["history"]) =>
+  items
+    .filter(({ score }) => score !== null)
+    .map(({ id, score }) => `${id}:${score}`)
+    .join(",");
+
 function QuestionField({
   question,
   value,
@@ -157,6 +163,7 @@ export function TimedExercise({
   useEffect(() => setHydrated(true), []);
   const activeId = state.active?.id;
   const deadline = state.active?.deadlineAt;
+  const observedGrades = useRef(gradeSignature(initial.history));
   const request = useCallback(
     async (
       command: AttemptCommand,
@@ -182,8 +189,13 @@ export function TimedExercise({
   const apply = useCallback(
     (next: ExerciseState) => {
       const nextId = next.active?.id;
-      if (observedAttempt.current !== nextId) {
+      const grades = gradeSignature(next.history);
+      if (
+        observedAttempt.current !== nextId ||
+        observedGrades.current !== grades
+      ) {
         observedAttempt.current = nextId;
+        observedGrades.current = grades;
         router.refresh();
       }
       setState(next);
@@ -286,6 +298,23 @@ export function TimedExercise({
       window.removeEventListener("pagehide", unload);
     };
   }, [activeId, apply, flush, request]);
+
+  const awaitingGrade = state.history.some(
+    (entry) => entry.releaseAt && !entry.review,
+  );
+  useEffect(() => {
+    if (activeId || !awaitingGrade) return;
+    const poll = window.setInterval(async () => {
+      if (sending.current || document.visibilityState !== "visible") return;
+      try {
+        const next = await request({ action: "read" });
+        if (!sending.current) apply(next);
+      } catch {
+        /* A later poll can retry. */
+      }
+    }, 30_000);
+    return () => window.clearInterval(poll);
+  }, [activeId, apply, awaitingGrade, request]);
 
   useEffect(() => {
     if (!deadline || !activeId) return;
@@ -434,6 +463,13 @@ export function TimedExercise({
 
       <section className="rounded-lg border border-learn-border bg-learn-panel p-4 sm:p-6">
         <h2 className="text-[18px] font-semibold">{t("Attempt history")}</h2>
+        {state.hasWrittenQuestions && (
+          <p className="mt-2 text-[14px] text-learn-muted">
+            {t(
+              "Answers that need interpretation are evaluated by OpenAI starting 30 minutes after submission. Do not include personal or confidential information.",
+            )}
+          </p>
+        )}
         {!state.history.length ? (
           <p className="mt-2 text-[14px] text-learn-muted">
             {t("No submitted attempts yet.") + " "}
@@ -450,15 +486,64 @@ export function TimedExercise({
                     ? dateTimeFormat.format(new Date(entry.submittedAt))
                     : entry.submittedAt.slice(0, 16).replace("T", " ") + " UTC"}
                 </time>
-                <span className="font-semibold tabular-nums">
-                  {entry.score?.toFixed(2)} / 10
-                </span>
+                {entry.score !== null && (
+                  <span className="font-semibold tabular-nums">
+                    {entry.score.toFixed(2)} / 10
+                  </span>
+                )}
                 <span className="text-learn-muted">
-                  {(entry.score ?? 0) >= PASS_SCORE
-                    ? t("Passed")
-                    : t("Retry needed")}
+                  {entry.review
+                    ? t("Instructor review needed")
+                    : entry.score === null
+                      ? t("AI grade pending")
+                      : entry.score >= PASS_SCORE
+                        ? t("Passed")
+                        : t("Retry needed")}
                   {entry.expired ? t("· Time expired") : ""}
+                  {entry.source && (
+                    <>
+                      {" "}
+                      ·{" "}
+                      {t(
+                        entry.source === "ai"
+                          ? "AI graded"
+                          : "Instructor graded",
+                      )}
+                    </>
+                  )}
                 </span>
+                {entry.releaseAt && !entry.review && (
+                  <p className="w-full text-sm text-learn-muted">
+                    {t("Grading starts no earlier than")}{" "}
+                    <time dateTime={entry.releaseAt}>
+                      {hydrated
+                        ? dateTimeFormat.format(new Date(entry.releaseAt))
+                        : entry.releaseAt.slice(0, 16).replace("T", " ") +
+                          " UTC"}
+                    </time>
+                    .
+                  </p>
+                )}
+                {!!entry.feedback.length && (
+                  <details className="w-full">
+                    <summary className="cursor-pointer font-semibold text-learn-accent">
+                      {t("Written answer feedback")}
+                    </summary>
+                    <ol className="mt-2 space-y-3">
+                      {entry.feedback.map((item) => (
+                        <li key={item.number}>
+                          <p className="font-medium">
+                            {t("Question")} {item.number} · {item.earned} /{" "}
+                            {item.possible}
+                          </p>
+                          <p className="whitespace-pre-wrap break-words text-learn-muted">
+                            {item.text[language]}
+                          </p>
+                        </li>
+                      ))}
+                    </ol>
+                  </details>
+                )}
               </li>
             ))}
           </ul>

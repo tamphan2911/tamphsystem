@@ -292,7 +292,19 @@ function renderedIndex(value: unknown, length: number) {
 const normalize = (value: string) =>
   value.normalize("NFKC").trim().toLowerCase().replace(/\s+/g, " ");
 
-export function scoreAttempt(questions: FrozenQuestion[], answers: Answers) {
+export function exactShortAnswer(question: FrozenQuestion, answer: string) {
+  return (
+    question.definition.accepted?.some(
+      (value) => normalize(value) === normalize(answer),
+    ) ?? false
+  );
+}
+
+export function scoreAttempt(
+  questions: FrozenQuestion[],
+  answers: Answers,
+  written?: ReadonlyMap<string, number>,
+) {
   let earned = 0;
   let available = 0;
   for (const question of questions) {
@@ -300,6 +312,10 @@ export function scoreAttempt(questions: FrozenQuestion[], answers: Answers) {
     const answer = answers[question.id];
     available += points;
     if (!validAnswer(question, answer)) continue;
+    if (written?.has(question.id)) {
+      earned += points * written.get(question.id)!;
+      continue;
+    }
     if (kind === "ESSAY" && typeof answer === "string") {
       const text = ` ${normalize(answer).replace(/[^\p{L}\p{N}]+/gu, " ")} `;
       const rubric = definition.rubric ?? [];
@@ -315,12 +331,7 @@ export function scoreAttempt(questions: FrozenQuestion[], answers: Answers) {
             ).length) /
           rubric.length;
     } else if (kind === "SHORT_ANSWER" && typeof answer === "string") {
-      if (
-        definition.accepted?.some(
-          (value) => normalize(value) === normalize(answer),
-        )
-      )
-        earned += points;
+      if (exactShortAnswer(question, answer)) earned += points;
     } else if (
       kind === "MATCHING" &&
       typeof answer === "object" &&

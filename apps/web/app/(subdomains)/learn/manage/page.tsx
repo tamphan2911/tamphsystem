@@ -1,7 +1,7 @@
 import { translator } from "@/sites/learn/lib/language";
 import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 import Link from "next/link";
-import { ArrowRight, Plus } from "lucide-react";
+import { ArrowRight, ClipboardCheck, Plus } from "lucide-react";
 import { prisma } from "@repo/db";
 import { courseIcons } from "@/sites/learn/lib/courseIcons";
 import { requireLearnAdmin } from "@/sites/learn/lib/adminAccess";
@@ -31,7 +31,16 @@ export default async function ManageCoursesPage() {
   const used = new Set(courses.map((course) => course.learnIcon));
   return (
     <>
-      <h1 className="text-[29px] font-semibold">{t("Courses")}</h1>
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-[29px] font-semibold">{t("Courses")}</h1>
+        <Link
+          href="/manage/grading"
+          className="learn-action inline-flex items-center gap-2 rounded-md border border-learn-border px-3 py-2 text-sm hover:text-learn-accent"
+        >
+          <ClipboardCheck aria-hidden="true" className="size-4" />{" "}
+          {t("Grading queue")}
+        </Link>
+      </header>
       <details className="rounded-lg border border-learn-border bg-learn-panel p-4 sm:p-5">
         <summary className="inline-flex min-h-9 items-center gap-2 text-[15px] font-semibold">
           <Plus aria-hidden="true" className="size-4 text-learn-accent" />{" "}

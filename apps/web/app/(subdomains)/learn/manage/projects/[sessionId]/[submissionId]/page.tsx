@@ -12,7 +12,9 @@ import {
   projectRubric,
   projectScoreLevels,
   projectVersionState,
+  readProjectScores,
 } from "@/sites/learn/lib/projectRules";
+import { readFeedback } from "@/sites/learn/lib/gradingRules";
 import { AdminField, ManageForm } from "@/sites/learn/components/ManageForm";
 import { adminInput } from "@/sites/learn/lib/adminStyles";
 
@@ -39,6 +41,11 @@ export default async function GradeSubmission({
       gradedAt: true,
       score: true,
       feedback: true,
+      feedbackVi: true,
+      criterionFeedback: true,
+      aiModel: true,
+      graderId: true,
+      gradingJob: { select: { id: true, reviewReason: true } },
       rubric: true,
       user: { select: { name: true, email: true } },
       grader: { select: { name: true } },
@@ -47,6 +54,8 @@ export default async function GradeSubmission({
     },
   });
   if (!item) notFound();
+  const current = readProjectScores(item.rubric);
+  const editable = !item.gradedAt || (!!item.aiModel && !item.graderId);
   const date = new Intl.DateTimeFormat(language === "vi" ? "vi-VN" : "en", {
     dateStyle: "medium",
     timeStyle: "short",
@@ -89,11 +98,18 @@ export default async function GradeSubmission({
           {t("Grading rubric")}
           {item.gradedAt && ` · ${item.score}/10`}
         </h2>
-        {item.gradedAt ? (
+        {item.gradedAt && (
           <>
             <ProjectRubric language={language} scores={item.rubric} />
             <p className="text-sm text-learn-muted">
-              {t("Graded")}{" "}
+              {t(
+                item.graderId
+                  ? "Instructor graded"
+                  : item.aiModel
+                    ? "AI graded"
+                    : "Graded",
+              )}{" "}
+              ·{" "}
               <time dateTime={item.gradedAt.toISOString()}>
                 {date.format(item.gradedAt)}
               </time>
@@ -101,56 +117,99 @@ export default async function GradeSubmission({
             </p>
             <h3 className="text-sm font-semibold">{t("Feedback")}</h3>
             <p className="whitespace-pre-wrap break-words text-sm">
-              {item.feedback}
+              {language === "vi"
+                ? (item.feedbackVi ?? item.feedback)
+                : item.feedback}
             </p>
+            {item.criterionFeedback && (
+              <dl className="space-y-3 text-sm">
+                {projectRubric.map(({ key, label }) => {
+                  const value = readFeedback(
+                    (item.criterionFeedback as Record<string, unknown>)[key],
+                    1800,
+                  );
+                  return (
+                    value && (
+                      <div key={key}>
+                        <dt className="font-semibold">{t(label)}</dt>
+                        <dd className="whitespace-pre-wrap break-words text-learn-muted">
+                          {value[language]}
+                        </dd>
+                      </div>
+                    )
+                  );
+                })}
+              </dl>
+            )}
           </>
-        ) : item.userId === adminId ? (
-          <p className="text-sm text-learn-muted">
-            {t("You cannot grade your own project.")}
-          </p>
-        ) : (
-          <ManageForm
-            operation="grade-project"
-            id={item.id}
-            label={t("Publish grade and feedback")}
-            confirm="Publish this grade and feedback to the student?"
-          >
-            <div className="grid gap-3 sm:grid-cols-2">
-              {projectRubric.map(({ key, label, detail }) => (
-                <AdminField key={key} label={t(label)}>
-                  <select
-                    name={key}
-                    defaultValue=""
-                    required
-                    className={adminInput}
-                    aria-describedby={`${key}-detail`}
-                  >
-                    <option value="" disabled>
-                      {t("Choose a score")}
-                    </option>
-                    {projectScoreLevels.map(({ score, label }) => (
-                      <option value={score} key={score}>
-                        {score} / 2 · {t(label)}
-                      </option>
-                    ))}
-                  </select>
-                  <p id={`${key}-detail`} className="text-sm text-learn-muted">
-                    {t(detail)}
-                  </p>
-                </AdminField>
-              ))}
-            </div>
-            <AdminField label={t("Feedback")}>
-              <textarea
-                name="feedback"
-                className={adminInput}
-                required
-                rows={6}
-                maxLength={4000}
-              />
-            </AdminField>
-          </ManageForm>
         )}
+        {item.gradingJob?.reviewReason && (
+          <ManageForm
+            operation="retry-grade"
+            id={item.gradingJob.id}
+            label={t("Retry AI grading")}
+          />
+        )}
+        {editable &&
+          (item.userId === adminId ? (
+            <p className="text-sm text-learn-muted">
+              {t("You cannot grade your own project.")}
+            </p>
+          ) : (
+            <ManageForm
+              operation="grade-project"
+              id={item.id}
+              label={t(
+                item.gradedAt
+                  ? "Override AI grade"
+                  : "Publish grade and feedback",
+              )}
+              confirm="Publish this grade and feedback to the student?"
+            >
+              <div className="grid gap-3 sm:grid-cols-2">
+                {projectRubric.map(({ key, label, detail }) => (
+                  <AdminField key={key} label={t(label)}>
+                    <select
+                      name={key}
+                      defaultValue={current?.[key] ?? ""}
+                      required
+                      className={adminInput}
+                      aria-describedby={`${key}-detail`}
+                    >
+                      <option value="" disabled>
+                        {t("Choose a score")}
+                      </option>
+                      {projectScoreLevels.map(({ score, label }) => (
+                        <option value={score} key={score}>
+                          {score} / 2 · {t(label)}
+                        </option>
+                      ))}
+                    </select>
+                    <p
+                      id={`${key}-detail`}
+                      className="text-sm text-learn-muted"
+                    >
+                      {t(detail)}
+                    </p>
+                  </AdminField>
+                ))}
+              </div>
+              <AdminField label={t("Feedback")}>
+                <textarea
+                  name="feedback"
+                  className={adminInput}
+                  required
+                  rows={6}
+                  maxLength={4000}
+                  defaultValue={
+                    language === "vi"
+                      ? (item.feedbackVi ?? item.feedback ?? "")
+                      : (item.feedback ?? "")
+                  }
+                />
+              </AdminField>
+            </ManageForm>
+          ))}
       </section>
     </>
   );

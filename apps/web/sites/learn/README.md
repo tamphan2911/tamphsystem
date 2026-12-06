@@ -1,0 +1,7 @@
+# Learning Hub grading
+
+- Automatic grading uses the server's existing `OPENAI_API_KEY`. Set `OPENAI_LEARN_MODEL` to choose a different Responses API model with structured output and PDF input. Otherwise it uses `OPENAI_CAM_MODEL` when configured, or `gpt-4.1-mini`.
+- In Manage > Grading queue, **Check OpenAI connection** runs a synthetic written-answer grade using the same configuration. It sends no learner data.
+- New projects, essays, and short answers that need interpretation are eligible 30 minutes after submission. Objective answers and exact short-answer matches still use deterministic grading. Grades from before rollout are not changed or resent.
+- The Node server polls PostgreSQL for due jobs. A database lease handles concurrent workers and interrupted deployments. Provider errors and unreadable work never publish a zero: they either retry or wait for an instructor. The queue supports retries, manual grading, and overrides.
+- Project PDFs are sent inline with generic filenames. CSV and RIS are sent as text, without application account details. Learners should omit personal and confidential material from the submitted work. The provider request sets `store: false`.

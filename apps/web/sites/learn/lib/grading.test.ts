@@ -1,0 +1,418 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { test } from "node:test";
+import { prisma } from "@repo/db";
+import { accessExercise, gradeWrittenAttempt } from "./attemptStore";
+import { checkLearnGradingApi } from "./aiGrader";
+import {
+  claimGradingJob,
+  processGradingJob,
+  retryGradingJob,
+} from "./gradingWorker";
+import {
+  gradingDelay,
+  gradingDue,
+  readProjectEvaluation,
+  readWrittenGrades,
+  writtenQuestions,
+} from "./gradingRules";
+import { projectFileSlots, projectRubric } from "./projectRules";
+import { gradeProject, submitProject } from "./projectStore";
+import type { FrozenQuestion } from "./exerciseRules";
+
+const basic = {
+  difficulty: "EASY",
+  points: 1,
+  options: [],
+  left: [],
+  right: [],
+  matchIds: [],
+} as const;
+const questions = [
+  {
+    ...basic,
+    id: "exact",
+    kind: "SHORT_ANSWER",
+    prompt: "Two plus two?",
+    definition: { accepted: ["four", "bốn"] },
+  },
+  {
+    ...basic,
+    id: "written",
+    kind: "ESSAY",
+    prompt: "Explain opportunity cost.",
+    definition: { rubric: [["alternative", "phương án"]] },
+  },
+  {
+    ...basic,
+    id: "alternative",
+    kind: "SHORT_ANSWER",
+    prompt: "What does marginal mean?",
+    definition: { accepted: ["additional"] },
+  },
+  {
+    ...basic,
+    id: "blank",
+    kind: "ESSAY",
+    prompt: "No answer",
+    definition: { rubric: [["blank"]] },
+  },
+] as unknown as FrozenQuestion[];
+const answers = {
+  exact: " BỐN ",
+  written: "Value of the best alternative not chosen.",
+  alternative: "An additional unit.",
+  blank: " ",
+};
+const feedback = {
+  en: "The explanation identifies the alternative. Specify the most valuable feasible alternative.",
+  vi: "Câu trả lời nêu phương án thay thế. Hãy xác định phương án khả thi có giá trị cao nhất.",
+};
+const rubric = Object.fromEntries(projectRubric.map(({ key }) => [key, 2]));
+const criteria = Object.fromEntries(
+  projectRubric.map(({ key }) => [key, feedback]),
+);
+
+test("written interpretation is queued without changing exact matches or blank answers", () => {
+  assert.deepEqual(
+    writtenQuestions(questions, answers).map(({ question, number }) => [
+      question.id,
+      number,
+    ]),
+    [
+      ["written", 2],
+      ["alternative", 3],
+    ],
+  );
+  const submitted = new Date("2026-12-06T00:00:00Z");
+  assert.equal(
+    gradingDue(submitted).releaseAt.getTime() - submitted.getTime(),
+    30 * 60_000,
+  );
+  assert.equal(
+    readWrittenGrades(
+      [{ id: "unexpected", fraction: 1, feedback }],
+      ["written"],
+    ),
+    null,
+  );
+  assert.equal(
+    readWrittenGrades(
+      [{ id: "written", fraction: 1.5, feedback }],
+      ["written"],
+    ),
+    null,
+  );
+  assert.equal(
+    readWrittenGrades(
+      [
+        { id: "written", fraction: 0, feedback },
+        { id: "written", fraction: 1, feedback },
+      ],
+      ["written", "alternative"],
+    ),
+    null,
+  );
+  assert.ok(
+    readProjectEvaluation({ review: false, rubric, criteria, feedback }),
+  );
+  assert.equal(
+    readProjectEvaluation({ review: true, rubric, criteria, feedback }),
+    null,
+  );
+  assert.equal(
+    readProjectEvaluation({
+      review: false,
+      rubric: { ...rubric, methods: 100 },
+      criteria,
+      feedback,
+    }),
+    null,
+  );
+});
+
+test("the connection check uses a synthetic structured request and reports rejection", async (t) => {
+  const original = process.env.OPENAI_API_KEY;
+  process.env.OPENAI_API_KEY = "fixture-only";
+  t.after(() => {
+    if (original === undefined) delete process.env.OPENAI_API_KEY;
+    else process.env.OPENAI_API_KEY = original;
+  });
+  const fetch = t.mock.method(
+    globalThis,
+    "fetch",
+    async (url: string, req: RequestInit) => {
+      assert.equal(url, "https://api.openai.com/v1/responses");
+      const body = JSON.parse(String(req.body));
+      assert.equal(body.store, false);
+      assert.equal(body.text.format.strict, true);
+      assert.match(body.input[0].content[0].text, /synthetic-check/);
+      return modelReply({
+        review: false,
+        grades: [{ id: "synthetic-check", fraction: 1, feedback }],
+      });
+    },
+  );
+  assert.ok(await checkLearnGradingApi());
+  assert.equal(fetch.mock.callCount(), 1);
+  fetch.mock.mockImplementation(
+    async () => new Response(null, { status: 401 }),
+  );
+  await assert.rejects(checkLearnGradingApi(), { message: "http-401" });
+});
+
+function modelReply(value: unknown) {
+  return Response.json({
+    status: "completed",
+    output: [
+      { content: [{ type: "output_text", text: JSON.stringify(value) }] },
+    ],
+  });
+}
+
+const integration =
+  process.env.DATABASE_URL &&
+  process.env.DATABASE_URL === process.env.LEARN_TEST_DATABASE_URL;
+
+test(
+  "due grades survive in the database, publish once, and preserve instructor control",
+  { skip: !integration },
+  async (t) => {
+    const original = process.env.OPENAI_API_KEY;
+    process.env.OPENAI_API_KEY = "fixture-only";
+    const prefix = `grading-${randomUUID()}`;
+    const [
+      courseId,
+      studentId,
+      graderId,
+      exerciseId,
+      sessionId,
+      projectId,
+      attemptId,
+    ] = [
+      "course",
+      "student",
+      "teacher",
+      "exercise",
+      "quiz",
+      "project",
+      "attempt",
+    ].map((key) => `${prefix}-${key}`) as [
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+    ];
+    t.after(async () => {
+      if (original === undefined) delete process.env.OPENAI_API_KEY;
+      else process.env.OPENAI_API_KEY = original;
+      await prisma.learnExerciseAttempt.deleteMany({
+        where: { userId: studentId },
+      });
+      await prisma.learnProjectSubmission.deleteMany({
+        where: { userId: studentId },
+      });
+      await prisma.course.deleteMany({ where: { id: courseId } });
+      await prisma.user.deleteMany({
+        where: { id: { in: [studentId, graderId] } },
+      });
+      await prisma.$disconnect();
+    });
+    await prisma.user.createMany({
+      data: [graderId, studentId].map((id) => ({
+        id,
+        email: `${id}@example.invalid`,
+        name: "Not provided to the model",
+        passwordHash: "no-login",
+      })),
+    });
+    await prisma.course.create({
+      data: {
+        id: courseId,
+        title: "Grading test",
+        authorId: graderId,
+        isPublished: true,
+        enrollments: { create: { userId: studentId } },
+        modules: {
+          create: {
+            title: "Module",
+            order: 1,
+            sessions: {
+              create: [
+                {
+                  id: sessionId,
+                  title: "Written exercise",
+                  type: "EXERCISE_QUIZ",
+                  order: 1,
+                  learnExercise: {
+                    create: {
+                      id: exerciseId,
+                      seconds: 600,
+                      blueprint: [
+                        {
+                          kind: "ESSAY",
+                          difficulty: "EASY",
+                          points: 1,
+                          count: 1,
+                        },
+                      ],
+                    },
+                  },
+                },
+                {
+                  id: projectId,
+                  title: "Project",
+                  content: "Research assignment",
+                  type: "PROJECT",
+                  order: 2,
+                },
+              ],
+            },
+          },
+        },
+      },
+    });
+    await prisma.learnExerciseAttempt.create({
+      data: {
+        id: attemptId,
+        exerciseId,
+        userId: studentId,
+        deadlineAt: new Date(Date.now() + 300_000),
+        questions: JSON.parse(JSON.stringify(questions.slice(0, 3))),
+        answers,
+      },
+    });
+    const files = projectFileSlots.map(({ kind, extension }) => ({
+      kind,
+      filename: `private-name.${extension}`,
+      data: Buffer.from(
+        kind === "REFERENCES" ? "TY  - JOUR\nER  -\n" : "test content",
+      ),
+    }));
+    const pending = await accessExercise(studentId, sessionId, {
+      action: "submit",
+      attemptId,
+    });
+    assert.equal(pending.history[0]?.score, null);
+    assert.equal(pending.history[0]?.feedback.length, 0);
+    const project = await prisma.$transaction((tx) =>
+      submitProject(tx, projectId, studentId, files),
+    );
+    const projectJob = await prisma.learnGradingJob.findUniqueOrThrow({
+      where: { projectId: project.id },
+      include: { project: true },
+    });
+    assert.equal(
+      projectJob.releaseAt.getTime() -
+        projectJob.project!.submittedAt.getTime(),
+      gradingDelay,
+    );
+    const attemptJob = await prisma.learnGradingJob.findUniqueOrThrow({
+      where: { attemptId },
+    });
+    const now = new Date();
+    const tooSoon = await claimGradingJob(
+      new Date(attemptJob.releaseAt.getTime() - 1),
+    );
+    assert.equal(tooSoon, null);
+    await prisma.learnGradingJob.updateMany({
+      where: { id: { in: [attemptJob.id, projectJob.id] } },
+      data: { releaseAt: now, runAfter: now },
+    });
+    const fetch = t.mock.method(
+      globalThis,
+      "fetch",
+      async (_url: string, req: RequestInit) => {
+        const body = JSON.parse(String(req.body));
+        const items = body.input[0].content;
+        assert.ok(!JSON.stringify(items).includes("private-name"));
+        assert.ok(!JSON.stringify(items).includes(studentId));
+        if (body.text.format.name === "project_grade") {
+          assert.equal(
+            items.filter(({ type }: { type: string }) => type === "input_file")
+              .length,
+            2,
+          );
+          return modelReply({ review: false, rubric, criteria, feedback });
+        }
+        const written = JSON.parse(items[0].text);
+        return modelReply({
+          review: false,
+          grades: written.map(({ id }: { id: string }) => ({
+            id,
+            fraction: 0.75,
+            feedback,
+          })),
+        });
+      },
+    );
+    await Promise.all([
+      processGradingJob(),
+      processGradingJob(),
+      processGradingJob(),
+    ]);
+    assert.equal(fetch.mock.callCount(), 2);
+    const history = (
+      await accessExercise(studentId, sessionId, { action: "read" })
+    ).history[0]!;
+    assert.equal(history.score, 8.33);
+    assert.equal(history.source, "ai");
+    assert.equal(history.feedback[0]?.text.vi, feedback.vi);
+    assert.equal(
+      await prisma.sessionCompletion.count({ where: { userId: studentId } }),
+      2,
+    );
+    await prisma.$transaction((tx) =>
+      gradeWrittenAttempt(
+        tx,
+        attemptId,
+        ["written", "alternative"].map((id) => ({ id, fraction: 0, feedback })),
+        { graderId },
+      ),
+    );
+    await prisma.$transaction((tx) =>
+      gradeProject(
+        tx,
+        project.id,
+        graderId,
+        Object.fromEntries(projectRubric.map(({ key }) => [key, 1])),
+        "Revise the sources.",
+      ),
+    );
+    assert.equal(
+      await prisma.sessionCompletion.count({ where: { userId: studentId } }),
+      0,
+    );
+    const revision = await prisma.$transaction((tx) =>
+      submitProject(tx, projectId, studentId, files),
+    );
+    const failed = await prisma.learnGradingJob.update({
+      where: { projectId: revision.id },
+      data: { releaseAt: now, runAfter: now },
+    });
+    fetch.mock.mockImplementation(
+      async () => new Response(null, { status: 403 }),
+    );
+    assert.equal(await processGradingJob(), true);
+    assert.equal(
+      (
+        await prisma.learnGradingJob.findUniqueOrThrow({
+          where: { id: failed.id },
+        })
+      ).reviewReason,
+      "http-403",
+    );
+    assert.equal(
+      (
+        await prisma.learnProjectSubmission.findUniqueOrThrow({
+          where: { id: revision.id },
+        })
+      ).score,
+      null,
+    );
+    assert.equal(await retryGradingJob(failed.id), true);
+  },
+);

@@ -3,6 +3,9 @@ import { translator, type LearnLanguage } from "../lib/language";
 import { projectPassScore, projectVersionState } from "../lib/projectRules";
 import { ProjectDownloads, ProjectRubric } from "./ProjectRubric";
 import { ProjectUpload } from "./ProjectUpload";
+import { GradeRefresh } from "./GradeRefresh";
+import { readFeedback } from "../lib/gradingRules";
+import { projectRubric } from "../lib/projectRules";
 
 export async function StudentProject({
   sessionId,
@@ -24,11 +27,21 @@ export async function StudentProject({
       gradedAt: true,
       score: true,
       feedback: true,
+      feedbackVi: true,
+      criterionFeedback: true,
+      aiModel: true,
+      graderId: true,
       rubric: true,
+      gradingJob: { select: { releaseAt: true, reviewReason: true } },
       files: { select: { id: true, kind: true, filename: true } },
     },
   });
-  const state = projectVersionState(versions[0]);
+  const job = versions[0]?.gradingJob;
+  const state = job?.reviewReason
+    ? "Instructor review needed"
+    : job
+      ? "AI grade pending"
+      : projectVersionState(versions[0]);
   const date = new Intl.DateTimeFormat(language === "vi" ? "vi-VN" : "en", {
     dateStyle: "medium",
     timeStyle: "short",
@@ -43,6 +56,11 @@ export async function StudentProject({
         <p className="text-sm text-learn-muted">
           {t(
             "A grade of at least 7/10 completes this project. You can revise after feedback on a lower score.",
+          )}
+        </p>
+        <p className="text-sm text-learn-muted">
+          {t(
+            "AI grading starts 30 minutes after submission. OpenAI evaluates the submitted files; remove personal or confidential data that the rubric does not require.",
           )}
         </p>
         <ProjectRubric language={language} />
@@ -60,6 +78,16 @@ export async function StudentProject({
             {t(state)}
           </span>
         </div>
+        {job && !job.reviewReason && (
+          <p className="text-sm text-learn-muted">
+            {t("Grading starts no earlier than")}{" "}
+            <time dateTime={job.releaseAt.toISOString()}>
+              {date.format(job.releaseAt)}
+            </time>
+            .
+            <GradeRefresh />
+          </p>
+        )}
         {(!versions[0] ||
           (versions[0].gradedAt &&
             (versions[0].score ?? 0) < projectPassScore)) && (
@@ -90,7 +118,14 @@ export async function StudentProject({
                     {item.gradedAt && (
                       <>
                         <p className="text-sm text-learn-muted">
-                          {t("Graded")}{" "}
+                          {t(
+                            item.graderId
+                              ? "Instructor graded"
+                              : item.aiModel
+                                ? "AI graded"
+                                : "Graded",
+                          )}{" "}
+                          ·{" "}
                           <time dateTime={item.gradedAt.toISOString()}>
                             {date.format(item.gradedAt)}
                           </time>
@@ -103,8 +138,39 @@ export async function StudentProject({
                           {t("Feedback")}
                         </h3>
                         <p className="whitespace-pre-wrap break-words text-sm">
-                          {item.feedback}
+                          {language === "vi"
+                            ? (item.feedbackVi ?? item.feedback)
+                            : item.feedback}
                         </p>
+                        {item.criterionFeedback &&
+                          typeof item.criterionFeedback === "object" &&
+                          !Array.isArray(item.criterionFeedback) && (
+                            <dl className="space-y-3 border-t border-learn-border pt-3 text-sm">
+                              {projectRubric.map(({ key, label }) => {
+                                const value = readFeedback(
+                                  (
+                                    item.criterionFeedback as Record<
+                                      string,
+                                      unknown
+                                    >
+                                  )[key],
+                                  1800,
+                                );
+                                return (
+                                  value && (
+                                    <div key={key}>
+                                      <dt className="font-semibold">
+                                        {t(label)}
+                                      </dt>
+                                      <dd className="mt-1 whitespace-pre-wrap break-words text-learn-muted">
+                                        {value[language]}
+                                      </dd>
+                                    </div>
+                                  )
+                                );
+                              })}
+                            </dl>
+                          )}
                       </>
                     )}
                   </div>

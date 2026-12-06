@@ -41,6 +41,15 @@ import {
 import { revalidatePath } from "next/cache";
 import { gradeProject } from "@/sites/learn/lib/projectStore";
 import { projectRubric } from "@/sites/learn/lib/projectRules";
+import {
+  AiGradingError,
+  checkLearnGradingApi,
+} from "@/sites/learn/lib/aiGrader";
+import { retryGradingJob } from "@/sites/learn/lib/gradingWorker";
+import {
+  attemptWrittenQuestions,
+  gradeWrittenAttempt,
+} from "@/sites/learn/lib/attemptStore";
 
 const string = (form: FormData, key: string) =>
   String(form.get(key) ?? "").trim();
@@ -216,6 +225,56 @@ export async function manageLearn(
   const parent = string(form, "parent");
   try {
     switch (string(form, "operation")) {
+      case "verify-grading-api":
+        try {
+          await checkLearnGradingApi();
+          return { message: "OpenAI successfully graded a synthetic answer." };
+        } catch (error) {
+          if (error instanceof AiGradingError) {
+            if (error.reason === "missing-key")
+              return { error: "The OpenAI key is not configured." };
+            if (["http-401", "http-403"].includes(error.reason))
+              return {
+                error:
+                  "OpenAI rejected the configured credentials or permissions.",
+              };
+            if (["http-400", "http-404"].includes(error.reason))
+              return { error: "OpenAI rejected the grading model or request." };
+            if (error.reason === "http-429")
+              return { error: "OpenAI reported a rate or quota limit." };
+          }
+          return {
+            error: "OpenAI could not complete the test grade. Try again.",
+          };
+        }
+      case "retry-grade":
+        if (!(await retryGradingJob(id)))
+          return { error: "This submission is not available for an AI retry." };
+        break;
+      case "grade-written-attempt": {
+        const attempt = await prisma.learnExerciseAttempt.findUnique({
+          where: { id },
+          select: { questions: true, answers: true },
+        });
+        if (!attempt) return { error: "Attempt not found." };
+        const scores = attemptWrittenQuestions(attempt).map(({ question }) => {
+          const key = question.id;
+          const raw = string(form, `score-${key}`);
+          return {
+            id: key,
+            fraction: raw ? Number(raw) : null,
+            feedback: {
+              en: string(form, `en-${key}`),
+              vi: string(form, `vi-${key}`),
+            },
+          };
+        });
+        const { courseId, sessionId } = await prisma.$transaction((tx) =>
+          gradeWrittenAttempt(tx, id, scores, { graderId: adminId }),
+        );
+        revalidatePath(`/learn/courses/${courseId}/sessions/${sessionId}`);
+        break;
+      }
       case "grade-project": {
         const scores = Object.fromEntries(
           projectRubric.map(({ key }) => {

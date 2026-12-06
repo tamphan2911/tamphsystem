@@ -331,6 +331,11 @@ model LearnExerciseAttempt {
   score       Float?
   questions   Json
   answers     Json @default("{}")
+  writtenGrade Json?
+  gradedAt     DateTime?
+  graderId     String?
+  aiModel      String?
+  gradingJob   LearnGradingJob?
 
   @@index([userId, exerciseId, startedAt])
   @@index([submittedAt, deadlineAt])
@@ -378,13 +383,32 @@ model LearnProjectSubmission {
   rubric      Json?
   score       Float?
   feedback    String?
+  feedbackVi  String?
+  criterionFeedback Json?
+  aiModel     String?
   session     Session   @relation(fields: [sessionId], references: [id], onDelete: Restrict)
   user        User      @relation("LearnProjectStudent", fields: [userId], references: [id], onDelete: Cascade)
   grader      User?     @relation("LearnProjectGrader", fields: [graderId], references: [id], onDelete: SetNull)
   files       LearnProjectFile[]
+  gradingJob  LearnGradingJob?
 
   @@unique([userId, sessionId, version])
   @@index([sessionId, gradedAt, submittedAt])
+}
+
+model LearnGradingJob {
+  id           String   @id @default(uuid())
+  attemptId    String?  @unique
+  projectId    String?  @unique
+  attempt      LearnExerciseAttempt? @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  project      LearnProjectSubmission? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  releaseAt    DateTime
+  runAfter     DateTime
+  claim        String?
+  failures     Int      @default(0)
+  reviewReason String?
+
+  @@index([reviewReason, runAfter])
 }
 
 enum LearnProjectFileKind {

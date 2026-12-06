@@ -27,6 +27,31 @@ export async function recordSessionCompletion(
     skipDuplicates: true,
   });
   if (!inserted.count) return false;
+  await refreshProgress(tx, userId, courseId, completedAt);
+  return true;
+}
+
+export async function clearGradedCompletion(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  courseId: string,
+  sessionId: string,
+  method: "GRADED_PROJECT" | "TIMED_EXERCISE",
+) {
+  const key = `learn-progress:${userId}:${courseId}`;
+  await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${key}))`;
+  const removed = await tx.sessionCompletion.deleteMany({
+    where: { userId, sessionId, courseId, method },
+  });
+  if (removed.count) await refreshProgress(tx, userId, courseId, new Date());
+}
+
+async function refreshProgress(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  courseId: string,
+  completedAt: Date,
+) {
   const [count, done] = await Promise.all([
     tx.session.count({ where: { module: { courseId } } }),
     tx.sessionCompletion.count({
@@ -38,12 +63,11 @@ export async function recordSessionCompletion(
       ? 100
       : Math.min(99, Math.round((done * 100) / count))
     : 0;
-  await tx.enrollment.update({
-    where: { userId_courseId: { userId, courseId } },
+  await tx.enrollment.updateMany({
+    where: { userId, courseId },
     data: {
       progressPercentage,
       completedAt: progressPercentage === 100 ? completedAt : null,
     },
   });
-  return true;
 }
