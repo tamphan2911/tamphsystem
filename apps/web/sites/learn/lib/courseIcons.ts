@@ -3,6 +3,7 @@ import {
   Banknote,
   BookOpen,
   BookSearch,
+  BrainCircuit,
   Braces,
   Calculator,
   ChartColumn,
@@ -51,6 +52,7 @@ export const courseIcons = {
   "data-mining": Pickaxe,
   "r-finance": ChartSpline,
   "financial-python": FunctionSquare,
+  "machine-learning": BrainCircuit,
   fundamentals: BookOpen,
 };
 
