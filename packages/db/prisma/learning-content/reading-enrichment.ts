@@ -350,8 +350,8 @@ export const readingFigures: Readonly<
   ),
   "macro-measurement-prices": figure(
     "deflator",
-    "In this separate example, change the GDP deflator, not the consumer price index, while nominal output stays fixed. Why does real output fall even though the amount recorded in money does not?",
-    "Trong ví dụ riêng này, đổi chỉ số giảm phát GDP, không đổi chỉ số giá tiêu dùng, khi sản lượng danh nghĩa cố định. Vì sao sản lượng thực giảm dù số tiền ghi nhận không đổi?",
+    "In this example, production and the base price are fixed. Raise the current price and compare the two valuations. Why do nominal output and the GDP deflator rise while real output stays the same?",
+    "Trong ví dụ này, lượng sản xuất và giá gốc cố định. Tăng giá hiện hành rồi so sánh hai cách định giá. Vì sao sản lượng danh nghĩa và chỉ số giảm phát GDP tăng còn sản lượng thực không đổi?",
   ),
   "macro-expenditure-multiplier": figure(
     "keynesian-cross",

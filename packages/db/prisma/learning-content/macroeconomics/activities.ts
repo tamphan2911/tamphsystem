@@ -60,12 +60,12 @@ export const macroLabs = {
         "Thực hành: giá đổi, lượng giữ nguyên",
       ],
       [
-        "This one-good economy makes 60 units at the highlighted quantity. The base price is 2 per unit. The lines show how any quantity would be valued at the base and current prices.",
-        "Nền kinh tế một hàng hóa sản xuất 60 đơn vị tại lượng đánh dấu. Giá gốc bằng 2 mỗi đơn vị. Hai đường cho biết giá trị của từng lượng theo giá gốc và hiện hành.",
+        "This one-good economy makes 60 units. The base price is 2 per unit. The table values the same 60 units at the base and current prices.",
+        "Nền kinh tế một hàng hóa sản xuất 60 đơn vị. Giá gốc bằng 2 mỗi đơn vị. Bảng định giá cùng 60 đơn vị theo giá gốc và giá hiện hành.",
       ],
       [
-        "Raise the current price from 2 to 2.5. Compute nominal output and the deflator before checking their displayed values. Explain why the real-value line and its value at 60 stay put.",
-        "Tăng giá hiện hành từ 2 lên 2,5. Tự tính sản lượng danh nghĩa và chỉ số giảm phát trước khi đọc kết quả. Giải thích vì sao đường giá trị thực và giá trị tại 60 không đổi.",
+        "Raise the current price from 2 to 2.5. Compute nominal output and the deflator before checking their displayed values. Explain why real output stays at 120.",
+        "Tăng giá hiện hành từ 2 lên 2,5. Tự tính sản lượng danh nghĩa và chỉ số giảm phát trước khi đọc kết quả. Giải thích vì sao sản lượng thực vẫn bằng 120.",
       ],
       [
         "At a current price of 2.5, which GDP deflator is correct?",

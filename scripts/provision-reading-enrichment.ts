@@ -100,7 +100,7 @@ export async function provisionReadingEnrichment(tx: Prisma.TransactionClient) {
         section.map((studio) => [studio.id, studio] as const),
       ),
     );
-    for (const [index, guide] of plan.guides.entries()) {
+    for (const guide of plan.guides) {
       const anchor = course.modules.find((row) =>
         row.sessions.some(
           (session) =>
@@ -114,7 +114,6 @@ export async function provisionReadingEnrichment(tx: Prisma.TransactionClient) {
         ({ id }) =>
           id === guide.anchor || id === `${anchor.id}-${guide.anchor}`,
       )!.id;
-      const inline = studiocurricula[plan.family][index]?.[0];
       for (const session of anchor.sessions) {
         if (!session.content || !session.contentVi) continue;
         const suffix = session.id.startsWith(anchor.id + "-")
@@ -200,17 +199,7 @@ export async function provisionReadingEnrichment(tx: Prisma.TransactionClient) {
                   originalFigure[1][language],
                   `::economics-lab ${originalFigure[0]}`,
                 ]
-              : !hasLab.test(content) &&
-                  studioMatch?.[2] === "reading" &&
-                  studio &&
-                  inline?.id === studio.id
-                ? [
-                    language
-                      ? `Với tình huống “${studio.examples[0][0][1]}”, xác định trước yếu tố quyết định kết quả. Sau đó chọn “${studio.examples[1][0][1]}” và đối chiếu với dự đoán.`
-                      : `First identify the factor that determines the result in “${studio.examples[0][0][0]}”. Then select “${studio.examples[1][0][0]}” and compare the outcome with your prediction.`,
-                    `::study-lab ${studio.id}`,
-                  ]
-                : [];
+              : [];
           return [
             background &&
               `## ${language ? "Khái niệm và bối cảnh" : "Concept and context"}\n\n${background[language]}`,

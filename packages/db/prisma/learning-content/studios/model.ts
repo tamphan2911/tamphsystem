@@ -1,5 +1,10 @@
 import { bilingual, note } from "../economics-sessions";
 import type { Bilingual } from "../../../../../apps/web/sites/learn/lib/economicsModels";
+import {
+  reviewedStudioVisuals,
+  type StudioVisual,
+  type VisualPlan,
+} from "./visuals";
 
 type Inputs = readonly [number, number, number];
 type Scenario = readonly [Bilingual, Inputs];
@@ -17,10 +22,13 @@ export type Studio = {
   python?: string;
   notebook?: string;
   transfer?: Bilingual;
+  visual?: VisualPlan;
 };
 
 export type StudioLabData = {
   metric: Bilingual;
+  rule: Bilingual;
+  visual?: StudioVisual;
   scenarios: { label: Bilingual; inputs: Row[]; value: number }[];
 };
 
@@ -35,14 +43,52 @@ function result({ calculate }: Studio, inputs: Inputs) {
 }
 
 export function labData(studio: Studio): StudioLabData {
+  const visual = studio.visual ?? reviewedStudioVisuals.get(studio.id);
   return {
     metric: studio.result,
+    rule: studio.rule,
+    visual: visual?.(studio),
     scenarios: studio.examples.map(([label, inputs]) => ({
       label,
       inputs: studio.variables.map((variable, i) => [variable, inputs[i]!]),
       value: result(studio, inputs),
     })),
   };
+}
+
+export function studioActivityTitle(
+  studio: Studio,
+  lang: 0 | 1,
+  legacy = false,
+) {
+  const prefix = legacy
+    ? lang
+      ? "Biểu đồ tương tác"
+      : "Interactive chart"
+    : studio.visual || reviewedStudioVisuals.has(studio.id)
+      ? lang
+        ? "Khám phá mô hình"
+        : "Explore the model"
+      : lang
+        ? "Đối chiếu tình huống"
+        : "Compare the cases";
+  return `${prefix}: ${studio.title[lang]}`;
+}
+
+export function studioActivityPrompt(
+  studio: Studio,
+  lang: 0 | 1,
+  legacy = false,
+) {
+  const [[baseline], [alternate]] = studio.examples;
+  if (legacy) {
+    return lang
+      ? `So sánh **${baseline[lang]}** và **${alternate[lang]}**. Nhìn dữ kiện của hai trường hợp, dự đoán kết quả nào lớn hơn rồi kiểm tra trên biểu đồ. Hãy chỉ ra biến nào đổi và giải thích vì sao kết quả đổi (hoặc không đổi).`
+      : `Compare **${baseline[lang]}** and **${alternate[lang]}**. Inspect the inputs, predict which result will be larger, then check the chart. Identify what changed and explain why the result moved (or stayed fixed).`;
+  }
+  return lang
+    ? `So sánh **${baseline[lang]}** và **${alternate[lang]}**. Trước khi xem kết quả, hãy chỉ ra đầu vào thay đổi và dự đoán tác động. Dùng phép tính và số liệu bên dưới để giải thích kết quả.`
+    : `Compare **${baseline[lang]}** and **${alternate[lang]}**. Before checking the result, identify the changed input and predict its effect. Use the rule and the values below to explain the result.`;
 }
 
 type Example = StudioLabData["scenarios"][number];
@@ -145,15 +191,10 @@ export function studioSessions(studio: Studio): Session[] {
     {
       ...note(
         `${studio.id}-lab`,
-        bilingual(
-          (lang) =>
-            `${lang ? "Biểu đồ tương tác" : "Interactive chart"}: ${studio.title[lang]}`,
-        ),
+        bilingual((lang) => studioActivityTitle(studio, lang)),
         bilingual((lang) =>
           [
-            lang
-              ? `So sánh **${baseline.label[lang]}** và **${alternate.label[lang]}**. Nhìn dữ kiện của hai trường hợp, dự đoán kết quả nào lớn hơn rồi kiểm tra trên biểu đồ. Hãy chỉ ra biến nào đổi và giải thích vì sao kết quả đổi (hoặc không đổi).`
-              : `Compare **${baseline.label[lang]}** and **${alternate.label[lang]}**. Inspect the inputs, predict which result will be larger, then check the chart. Identify what changed and explain why the result moved (or stayed fixed).`,
+            studioActivityPrompt(studio, lang),
             lang
               ? "*Dữ liệu giả định để luyện tập.*"
               : "*Synthetic data for practice.*",

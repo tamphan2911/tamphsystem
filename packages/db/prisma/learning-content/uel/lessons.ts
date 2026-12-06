@@ -89,9 +89,6 @@ export function moduleLessons(
     topicLessons(topic, material.topics[(i + 1) % material.topics.length]!, i),
   );
   const lab = studioSessions(material.studio);
-  const guide = lab[0]!;
-  guide.content += `\n\n## Explore the worked example\n\nPredict the direction of change between the reference case and the one-input change. Keep the formula fixed and check the values before trying the next lab.\n\n::study-lab ${material.studio.id}`;
-  guide.contentVi += `\n\n## Khám phá ví dụ có lời giải\n\nDự đoán chiều thay đổi giữa trường hợp chuẩn và trường hợp đổi một đầu vào. Giữ nguyên công thức và kiểm tra các giá trị trước khi làm bài thực hành tiếp theo.\n\n::study-lab ${material.studio.id}`;
   const [scenario, decision, evidence] = material.case;
   const caseCheck: Text[] = [
     evidence,

@@ -9,7 +9,11 @@ import {
 } from "../lib/economicsModels";
 import { useLearnLanguage, useLearnTranslator } from "./LearnLanguageToggle";
 
-const colors = ["#348ea1", "var(--learn-accent)", "#9771c8"];
+const colors = [
+  "var(--learn-code-call)",
+  "var(--learn-accent)",
+  "var(--learn-success)",
+];
 
 export function EconomicsLab({ modelKey }: { modelKey: EconomicsModelKey }) {
   const id = useId();
@@ -19,6 +23,15 @@ export function EconomicsLab({ modelKey }: { modelKey: EconomicsModelKey }) {
   const [min, max, initial, step = 1] = model.slider;
   const [value, setValue] = useState<number>(initial);
   const { point, curves, vertical, values } = model.sample(value);
+  const baseline = model.sample(initial);
+  const shifted = baseline.curves.filter(
+    ([, intercept, slope], i) =>
+      curves[i]?.[1] !== intercept || curves[i]?.[2] !== slope,
+  );
+  const shiftedVertical =
+    baseline.vertical && baseline.vertical[1] !== vertical?.[1]
+      ? baseline.vertical
+      : undefined;
   const legend = vertical
     ? [...curves.map(([label]) => label), vertical[0]]
     : curves.map(([label]) => label);
@@ -63,118 +76,215 @@ export function EconomicsLab({ modelKey }: { modelKey: EconomicsModelKey }) {
           <RotateCcw className="size-4" aria-hidden="true" />
         </button>
       </div>
-      <div className={square ? "mx-auto w-full max-w-[30rem]" : undefined}>
-        <div className="text-[13px] text-learn-muted">
-          {model.axes[1][lang]}
-        </div>
-        <svg
-          viewBox={`0 0 ${plotWidth + 68} ${plotHeight + 56}`}
-          className="block w-full"
-          role="img"
-          aria-labelledby={id + "-title"}
+      {modelKey === "deflator" ? (
+        <table
+          data-study-visual="price-valuation"
+          className="w-full table-fixed text-left text-[14px] leading-6"
         >
-          <defs>
-            <clipPath id={id + "-clip"}>
-              <rect
-                x={x(0)}
-                y={y(maxY)}
-                width={plotWidth}
-                height={plotHeight}
-              />
-            </clipPath>
-          </defs>
-          {[0, 1, 2, 3, 4].map((i) => {
-            const xi = (maxX * i) / 4;
-            const yi = (maxY * i) / 4;
-            return (
-              <g key={i} className="fill-learn-muted" fontSize={17}>
-                <path
-                  d={`M ${x(xi)} ${y(0)} V ${y(maxY)} M ${x(0)} ${y(yi)} H ${x(maxX)}`}
-                  className="stroke-learn-border"
-                  fill="none"
-                />
-                <text x={x(xi)} y={y(0) + 23} textAnchor="middle">
-                  {format.format(xi)}
-                </text>
-                {i > 0 && (
-                  <text x={x(0) - 6} y={y(yi) + 5} textAnchor="end">
-                    {format.format(yi)}
-                  </text>
+          <caption className="pb-3 text-left text-learn-muted">
+            {lang
+              ? "Giữ sản lượng ở 60 đơn vị. Chỉ đổi giá hiện hành; giá gốc luôn bằng 2."
+              : "Hold production at 60 units. Change only the current price; the base price stays at 2."}
+          </caption>
+          <thead className="border-b border-learn-border text-learn-muted">
+            <tr>
+              <th scope="col" className="w-[47%] py-2">
+                {lang ? "Cách định giá" : "Valuation"}
+              </th>
+              <th scope="col" className="py-2">
+                {lang ? "Lượng × giá" : "Quantity × price"}
+              </th>
+              <th scope="col" className="w-[20%] py-2 text-right">
+                {lang ? "Giá trị" : "Value"}
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-learn-border" aria-live="polite">
+            <tr>
+              <th scope="row" className="py-3 pr-2 font-medium">
+                {lang ? "Danh nghĩa" : "Nominal"}
+              </th>
+              <td>60 × {format.format(value)}</td>
+              <td className="text-right font-semibold tabular-nums">
+                {format.format(60 * value)}
+              </td>
+            </tr>
+            <tr>
+              <th scope="row" className="py-3 pr-2 font-medium">
+                {lang ? "Thực" : "Real"}
+              </th>
+              <td>60 × 2</td>
+              <td className="text-right font-semibold tabular-nums">120</td>
+            </tr>
+          </tbody>
+        </table>
+      ) : (
+        <>
+          <div className={square ? "mx-auto w-full max-w-[30rem]" : undefined}>
+            <div className="text-[13px] text-learn-muted">
+              {model.axes[1][lang]}
+            </div>
+            <svg
+              viewBox={`0 0 ${plotWidth + 68} ${plotHeight + 56}`}
+              className="block w-full"
+              role="img"
+              aria-labelledby={id + "-title"}
+            >
+              <defs>
+                <clipPath id={id + "-clip"}>
+                  <rect
+                    x={x(0)}
+                    y={y(maxY)}
+                    width={plotWidth}
+                    height={plotHeight}
+                  />
+                </clipPath>
+              </defs>
+              {[0, 1, 2, 3, 4].map((i) => {
+                const xi = (maxX * i) / 4;
+                const yi = (maxY * i) / 4;
+                return (
+                  <g key={i} className="fill-learn-muted" fontSize={17}>
+                    <path
+                      d={`M ${x(xi)} ${y(0)} V ${y(maxY)} M ${x(0)} ${y(yi)} H ${x(maxX)}`}
+                      className="stroke-learn-border"
+                      fill="none"
+                    />
+                    <text x={x(xi)} y={y(0) + 23} textAnchor="middle">
+                      {format.format(xi)}
+                    </text>
+                    {i > 0 && (
+                      <text x={x(0) - 6} y={y(yi) + 5} textAnchor="end">
+                        {format.format(yi)}
+                      </text>
+                    )}
+                  </g>
+                );
+              })}
+              <g clipPath={`url(#${id}-clip)`}>
+                {modelKey !== "goods-market-is" &&
+                  shifted.map(([label, intercept, slope]) => (
+                    <line
+                      key={label[0]}
+                      x1={x(0)}
+                      y1={y(intercept)}
+                      x2={x(maxX)}
+                      y2={y(intercept + slope * maxX)}
+                      stroke="var(--learn-muted)"
+                      strokeDasharray="3 6"
+                      strokeWidth={2}
+                    />
+                  ))}
+                {shiftedVertical && (
+                  <line
+                    x1={x(shiftedVertical[1])}
+                    x2={x(shiftedVertical[1])}
+                    y1={y(0)}
+                    y2={y(maxY)}
+                    stroke="var(--learn-muted)"
+                    strokeDasharray="3 6"
+                    strokeWidth={2}
+                  />
+                )}
+                {curves.map(([label, a, b], i) => (
+                  <line
+                    key={label[0]}
+                    x1={x(0)}
+                    y1={y(a)}
+                    x2={x(maxX)}
+                    y2={y(a + b * maxX)}
+                    stroke={colors[i]}
+                    strokeWidth={3}
+                    strokeDasharray={i === 1 ? "9 4" : undefined}
+                  />
+                ))}
+                {vertical && (
+                  <line
+                    x1={x(vertical[1])}
+                    x2={x(vertical[1])}
+                    y1={y(0)}
+                    y2={y(maxY)}
+                    stroke={colors[curves.length]}
+                    strokeWidth={3}
+                    strokeDasharray="9 4"
+                  />
+                )}
+                {baseline.point && value !== initial && (
+                  <circle
+                    cx={x(baseline.point[0])}
+                    cy={y(baseline.point[1])}
+                    r={5}
+                    fill="var(--learn-panel)"
+                    stroke="var(--learn-muted)"
+                    strokeWidth={2}
+                  />
+                )}
+                {point && (
+                  <>
+                    <path
+                      d={`M ${x(point[0])} ${y(0)} V ${y(point[1])} H ${x(0)}`}
+                      className="stroke-learn-muted"
+                      strokeDasharray="4 5"
+                      fill="none"
+                    />
+                    <circle
+                      cx={x(point[0])}
+                      cy={y(point[1])}
+                      r={5}
+                      className="fill-learn-text"
+                    />
+                  </>
                 )}
               </g>
-            );
-          })}
-          <g clipPath={`url(#${id}-clip)`}>
-            {curves.map(([label, a, b], i) => (
-              <line
-                key={label[0]}
-                x1={x(0)}
-                y1={y(a)}
-                x2={x(maxX)}
-                y2={y(a + b * maxX)}
-                stroke={colors[i]}
-                strokeWidth={3}
-                strokeDasharray={i === 1 ? "9 4" : undefined}
-              />
+            </svg>
+            <div className="text-right text-[13px] text-learn-muted">
+              {model.axes[0][lang]}
+            </div>
+          </div>
+          <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-learn-muted">
+            {legend.map((label, i) => (
+              <li className="flex items-center gap-2" key={label[0]}>
+                <span
+                  aria-hidden="true"
+                  className="w-5 border-t-2"
+                  style={{
+                    borderColor: colors[i],
+                    borderStyle: i === 1 ? "dashed" : "solid",
+                  }}
+                />
+                {label[lang]}
+              </li>
             ))}
-            {vertical && (
-              <line
-                x1={x(vertical[1])}
-                x2={x(vertical[1])}
-                y1={y(0)}
-                y2={y(maxY)}
-                stroke={colors[curves.length]}
-                strokeWidth={3}
-                strokeDasharray="9 4"
-              />
-            )}
-            {point && (
-              <>
-                <path
-                  d={`M ${x(point[0])} ${y(0)} V ${y(point[1])} H ${x(0)}`}
-                  className="stroke-learn-muted"
-                  strokeDasharray="4 5"
-                  fill="none"
-                />
-                <circle
-                  cx={x(point[0])}
-                  cy={y(point[1])}
-                  r={5}
-                  className="fill-learn-text"
-                />
-              </>
-            )}
-          </g>
-        </svg>
-        <div className="text-right text-[13px] text-learn-muted">
-          {model.axes[0][lang]}
-        </div>
-      </div>
-      <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-learn-muted">
-        {legend.map((label, i) => (
-          <li className="flex items-center gap-2" key={label[0]}>
-            <span
-              aria-hidden="true"
-              className="w-5 border-t-2"
-              style={{
-                borderColor: colors[i],
-                borderStyle: i === 1 ? "dashed" : "solid",
-              }}
-            />
-            {label[lang]}
-          </li>
-        ))}
-      </ul>
+            {value !== initial &&
+              (baseline.point || shifted.length || shiftedVertical) && (
+                <li className="flex items-center gap-2">
+                  <span
+                    aria-hidden="true"
+                    className="w-5 border-t-2 border-dotted border-learn-muted"
+                  />
+                  {lang ? "Vị trí ban đầu" : "Starting position"}
+                </li>
+              )}
+          </ul>
+        </>
+      )}
       <dl
         aria-live="polite"
         className="mt-4 grid gap-2 border-t border-learn-border pt-3 sm:grid-cols-2"
       >
-        {values.map(([label, num]) => (
-          <div key={label[0]} className="flex items-baseline gap-2 text-[14px]">
-            <dt className="text-learn-muted">{label[lang]}</dt>
-            <dd className="font-semibold tabular-nums">{format.format(num)}</dd>
-          </div>
-        ))}
+        {values
+          .filter((_, index) => modelKey !== "deflator" || index === 2)
+          .map(([label, num]) => (
+            <div
+              key={label[0]}
+              className="flex items-baseline gap-2 text-[14px]"
+            >
+              <dt className="text-learn-muted">{label[lang]}</dt>
+              <dd className="font-semibold tabular-nums">
+                {format.format(num)}
+              </dd>
+            </div>
+          ))}
       </dl>
     </figure>
   );

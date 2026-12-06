@@ -31,6 +31,8 @@ export function studyLab(key: string) {
   return item ? labData(item) : undefined;
 }
 
+export const studyLabCatalog = [...labs.values()];
+
 export function studioBlock(item: Parameters<typeof studioSessions>[0]) {
   const sessions = studioSessions(item);
   return [sessions[0]!, ...(studioVideos[item.id] ?? []), ...sessions.slice(1)];
