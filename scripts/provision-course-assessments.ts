@@ -23,6 +23,12 @@ import { dataSciencePractice } from "../packages/db/prisma/learning-content/data
 import { financePractice } from "../packages/db/prisma/learning-content/finance-practice-units";
 import { pythonFinance } from "../packages/db/prisma/learning-content/python-finance";
 import { microeconomics } from "../packages/db/prisma/learning-content/microeconomics";
+import { researchMethods } from "../packages/db/prisma/learning-content/research-methods";
+import {
+  researchQuestionBank,
+  type ResearchKey,
+} from "../packages/db/prisma/learning-content/research-methods/bank";
+import { judgments } from "../packages/db/prisma/learning-content/research-methods/judgments";
 
 type Tx = Prisma.TransactionClient;
 const toJson = (value: unknown) => value as Prisma.InputJsonValue;
@@ -49,7 +55,14 @@ export async function provisionCourseAssessments(tx: Tx) {
     where: {
       OR: [
         {
-          id: { in: [pythonFinance.id, microeconomics.id, macroeconomics.id] },
+          id: {
+            in: [
+              pythonFinance.id,
+              microeconomics.id,
+              macroeconomics.id,
+              researchMethods.id,
+            ],
+          },
         },
         { title: "Python for Data Science Masterclass" },
       ],
@@ -70,6 +83,17 @@ export async function provisionCourseAssessments(tx: Tx) {
           ? "finance"
           : "science";
     const known = modules.map((module, index) => {
+      if (course.id === researchMethods.id) {
+        const key = module.id.slice(
+          researchMethods.id.length + 1,
+        ) as ResearchKey;
+        if (!Object.hasOwn(judgments, key)) return null;
+        return {
+          id: module.id,
+          questions: researchQuestionBank(key, "assessment"),
+          hardKind: "MULTIPLE_CHOICE" as const,
+        };
+      }
       if (course.id === macroeconomics.id) {
         const key = module.id.slice(
           macroeconomics.id.length + 1,

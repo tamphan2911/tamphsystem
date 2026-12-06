@@ -20,7 +20,11 @@ import { structures } from "./microeconomics/structures";
 
 type Bilingual = readonly [string, string];
 type Card = { term: Bilingual; meaning: Bilingual };
-type ModuleBank = { id: string; questions: BankQuestion[] };
+type ModuleBank = {
+  id: string;
+  questions: BankQuestion[];
+  hardKind?: "SHORT_ANSWER" | "MULTIPLE_CHOICE";
+};
 const card = (
   en: string,
   vi: string,
@@ -587,7 +591,7 @@ export function composeAssessment(
           rule(one, "SINGLE_CHOICE", "EASY", 2, 1),
           rule(one, "MATCHING", "MEDIUM", 2, 2),
           rule(one, "MULTIPLE_CHOICE", "MEDIUM", 2, 2),
-          rule(one, "SHORT_ANSWER", "HARD", 2, 3),
+          rule(one, modules[0]?.hardKind ?? "SHORT_ANSWER", "HARD", 2, 3),
           rule(one, "MATCHING", "HARD", 2, 3),
         ]
       : [
@@ -598,7 +602,7 @@ export function composeAssessment(
               m.id,
               i % 3 === 2 || i === modules.length - 1
                 ? "MATCHING"
-                : "SHORT_ANSWER",
+                : (m.hardKind ?? "SHORT_ANSWER"),
               "HARD",
               1,
               3,

@@ -10,6 +10,7 @@ import { auth } from "../../../../../../../auth";
 import { CodingExercise } from "@/sites/learn/components/CodingExercise";
 import { ReadingCodeBlock } from "@/sites/learn/components/ReadingCodeBlock";
 import { EconomicsLab } from "@/sites/learn/components/EconomicsLab";
+import { ResearchMixLab } from "@/sites/learn/components/ResearchMixLab";
 import { economicsModelKey } from "@/sites/learn/lib/economicsModels";
 import { TimedExercise } from "@/sites/learn/components/TimedExercise";
 import { accessExercise } from "@/sites/learn/lib/attemptStore";
@@ -195,30 +196,33 @@ export default async function SessionPage({
         </div>
       </header>
 
-      {content?.split(/^(::economics-lab [a-z-]+)$/m).map((part, i) => {
-        const key = /^::economics-lab ([a-z-]+)$/.exec(part)?.[1];
-        if (key && economicsModelKey(key))
-          return <EconomicsLab key={i} modelKey={key} />;
-        if (!part.trim()) return null;
-        return (
-          <div
-            key={i}
-            className="learn-reading rounded-lg border border-learn-border bg-learn-panel px-4 py-5 sm:px-6"
-          >
-            <Markdown
-              skipHtml
-              rehypePlugins={[rehypeLearnCode]}
-              components={{
-                pre: ({ children }) => (
-                  <ReadingCodeBlock>{children}</ReadingCodeBlock>
-                ),
-              }}
+      {content
+        ?.split(/^(::economics-lab [a-z-]+|::research-mix)$/m)
+        .map((part, i) => {
+          if (part === "::research-mix") return <ResearchMixLab key={i} />;
+          const key = /^::economics-lab ([a-z-]+)$/.exec(part)?.[1];
+          if (key && economicsModelKey(key))
+            return <EconomicsLab key={i} modelKey={key} />;
+          if (!part.trim()) return null;
+          return (
+            <div
+              key={i}
+              className="learn-reading rounded-lg border border-learn-border bg-learn-panel px-4 py-5 sm:px-6"
             >
-              {part}
-            </Markdown>
-          </div>
-        );
-      })}
+              <Markdown
+                skipHtml
+                rehypePlugins={[rehypeLearnCode]}
+                components={{
+                  pre: ({ children }) => (
+                    <ReadingCodeBlock>{children}</ReadingCodeBlock>
+                  ),
+                }}
+              >
+                {part}
+              </Markdown>
+            </div>
+          );
+        })}
       {isMedia(session.type) && (
         <>
           {media ? (

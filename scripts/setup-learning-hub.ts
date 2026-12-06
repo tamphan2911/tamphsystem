@@ -30,6 +30,8 @@ import {
   provisionMacroeconomics,
 } from "./provision-economics-lessons";
 import { macroeconomics } from "../packages/db/prisma/learning-content/macroeconomics";
+import { researchMethods } from "../packages/db/prisma/learning-content/research-methods";
+import { provisionResearchMethods } from "./provision-research-methods";
 import { validateCourseAssessments } from "../apps/web/sites/learn/lib/assessmentStructure";
 import {
   provisionCourseAssessments,
@@ -538,12 +540,16 @@ async function main() {
       await provisionMicroeconomics(tx, author?.id);
       await enrichMicroeconomics(tx);
       const macroCreated = await provisionMacroeconomics(tx, author?.id);
+      const researchCreated = await provisionResearchMethods(tx, author?.id);
       await provisionCourseEnrollmentCodes(tx);
       await provisionCourseAssessments(tx);
-      if (macroCreated) {
-        await validateCourseAssessments(tx, macroeconomics.id);
+      for (const courseId of [
+        ...(macroCreated ? [macroeconomics.id] : []),
+        ...(researchCreated ? [researchMethods.id] : []),
+      ]) {
+        await validateCourseAssessments(tx, courseId);
         await tx.course.update({
-          where: { id: macroeconomics.id },
+          where: { id: courseId },
           data: { isPublished: true },
         });
       }
