@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import NextAuth from "next-auth";
 import { authConfig } from "./auth.config";
+import { isPublicLearnPath } from "./sites/learn/lib/publicRoutes";
 import { isPublicResearchQuestionnaire } from "./sites/research/lib/publicQuestionnaire";
 
 const { auth } = NextAuth(authConfig);
@@ -110,13 +111,7 @@ export default auth((req) => {
   }
 
   if (currentHost === "learn") {
-    const isPublicLearnRoute =
-      url.pathname === "/" ||
-      url.pathname === "/courses" ||
-      /^\/courses\/[^/]+$/.test(url.pathname) ||
-      /^\/coming-soon\/[a-z0-9-]+$/.test(url.pathname);
-
-    if (!isLoggedIn && !isPublicLearnRoute) {
+    if (!isLoggedIn && !isPublicLearnPath(url.pathname)) {
       return NextResponse.redirect(
         new URL(
           `/login?callbackUrl=${encodeURIComponent(url.pathname + url.search)}`,

@@ -1,5 +1,6 @@
 import { LearnHeader } from "@/sites/learn/components/LearnHeader";
 import { LearnProfileMenu } from "@/sites/learn/components/LearnProfileMenu";
+import { isPublicLearnPath } from "@/sites/learn/lib/publicRoutes";
 import { auth } from "../../../auth";
 import { prisma } from "@repo/db";
 import { headers } from "next/headers";
@@ -10,7 +11,6 @@ export default async function LearnLayout({ children }: { children: React.ReactN
   const userId = (session?.user as { id?: string } | undefined)?.id;
   const sitePathname = (await headers()).get("x-site-pathname") ?? "";
   const isHomepage = sitePathname === "/";
-  const isPublic = sitePathname === "/courses" || /^\/(?:courses|coming-soon)\/[^/]+$/.test(sitePathname);
   const user = userId ? await prisma.user.findUnique({
     where: { id: userId },
     select: { activeSites: true, canManageLearn: true, roles: true },
@@ -19,8 +19,7 @@ export default async function LearnLayout({ children }: { children: React.ReactN
   if (
     userId &&
     !user?.activeSites.includes("learn") &&
-    !isHomepage &&
-    !isPublic &&
+    !isPublicLearnPath(sitePathname) &&
     sitePathname !== "/activate" &&
     !(canManage && /^\/manage(?:\/|$)/.test(sitePathname))
   ) redirect("/activate");

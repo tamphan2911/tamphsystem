@@ -16,10 +16,10 @@ function MenuLinks({
   items: (typeof learnMenus)[number]["items"];
   t: ReturnType<typeof translator>;
 }) {
-  return items.map(({ title, slug, icon: Icon, description }) => (
+  return items.map(({ title, slug, href, icon: Icon, description }) => (
     <li key={slug}>
       <Link
-        href={`/coming-soon/${slug}`}
+        href={href ?? `/coming-soon/${slug}`}
         className="learn-action learn-menu-item flex min-h-[44px] items-center gap-3 rounded-lg border border-transparent px-3 py-2 text-left text-learn-text hover:border-learn-border"
       >
         <Icon

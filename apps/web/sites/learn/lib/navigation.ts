@@ -18,14 +18,42 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+export const learnDocItems = [
+  {
+    title: "How Learn works",
+    slug: "how-learn-works",
+    href: "/docs/how-learn-works",
+    icon: BookOpen,
+  },
+  {
+    title: "Course guide",
+    slug: "course-guide",
+    href: "/docs/course-guide",
+    icon: GraduationCap,
+  },
+  {
+    title: "Release notes",
+    slug: "release-notes",
+    href: "/docs/release-notes",
+    icon: Zap,
+  },
+  {
+    title: "Support",
+    slug: "support",
+    href: "/docs/support",
+    icon: MessageSquareText,
+  },
+] as const;
+
 export const learnMenus: {
   label: string;
   wide?: boolean;
-  items: {
+  items: readonly {
     title: string;
     icon: LucideIcon;
     description?: string;
     slug: string;
+    href?: string;
   }[];
 }[] = [
   {
@@ -85,12 +113,7 @@ export const learnMenus: {
   },
   {
     label: "Docs",
-    items: [
-      { title: "How Learn works", slug: "how-learn-works", icon: BookOpen },
-      { title: "Course guide", slug: "course-guide", icon: GraduationCap },
-      { title: "Release notes", slug: "release-notes", icon: Zap },
-      { title: "Support", slug: "support", icon: MessageSquareText },
-    ],
+    items: learnDocItems,
   },
 ];
 
