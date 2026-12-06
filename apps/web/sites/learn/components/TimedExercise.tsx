@@ -540,6 +540,17 @@ export function TimedExercise({
                     </>
                   )}
                 </span>
+                {entry.gradedAt && (
+                  <p className="w-full text-sm text-learn-muted">
+                    {t("Graded at")}{" "}
+                    <time dateTime={entry.gradedAt}>
+                      {hydrated
+                        ? dateTimeFormat.format(new Date(entry.gradedAt))
+                        : entry.gradedAt.slice(0, 16).replace("T", " ") +
+                          " UTC"}
+                    </time>
+                  </p>
+                )}
                 {entry.releaseAt && !entry.review && (
                   <p className="w-full text-sm text-learn-muted">
                     {t("Grading starts no earlier than")}{" "}

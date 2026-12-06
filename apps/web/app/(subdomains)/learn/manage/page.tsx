@@ -7,6 +7,7 @@ import { courseIcons } from "@/sites/learn/lib/courseIcons";
 import { requireLearnAdmin } from "@/sites/learn/lib/adminAccess";
 import { AdminField, ManageForm } from "@/sites/learn/components/ManageForm";
 import { adminInput } from "@/sites/learn/lib/adminStyles";
+import { gradingTrialCourse } from "@/sites/learn/lib/gradingTrial";
 import {
   courseLevelLabels,
   courseLevels,
@@ -18,6 +19,7 @@ export default async function ManageCoursesPage() {
   const t = translator(await getLearnLanguage());
   await requireLearnAdmin();
   const courses = await prisma.course.findMany({
+    where: { id: { not: gradingTrialCourse } },
     orderBy: { title: "asc" },
     select: {
       id: true,

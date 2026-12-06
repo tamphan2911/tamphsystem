@@ -13,6 +13,7 @@ import {
 } from "@/sites/learn/lib/gradingRules";
 import { AdminField, ManageForm } from "@/sites/learn/components/ManageForm";
 import { adminInput } from "@/sites/learn/lib/adminStyles";
+import { gradingTrialSession } from "@/sites/learn/lib/gradingTrial";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +29,14 @@ export default async function GradeWrittenAnswers({
   ]);
   const t = translator(language);
   const item = await prisma.learnExerciseAttempt.findFirst({
-    where: { id: attemptId, submittedAt: { not: null } },
+    where: {
+      id: attemptId,
+      submittedAt: { not: null },
+      OR: [
+        { userId: adminId },
+        { exercise: { sessionId: { not: gradingTrialSession } } },
+      ],
+    },
     include: {
       exercise: {
         select: { session: { select: { title: true, titleVi: true } } },

@@ -38,6 +38,8 @@ import {
 import { validateCourseAssessments } from "../apps/web/sites/learn/lib/assessmentStructure";
 import { provisionStudyStudios } from "./provision-study-studios";
 import { provisionReadingEnrichment } from "./provision-reading-enrichment";
+import { provisionGradingTrial } from "./provision-grading-trial";
+import { gradingTrialCourse } from "../apps/web/sites/learn/lib/gradingTrial";
 import {
   provisionCourseAssessments,
   provisionCourseEnrollmentCodes,
@@ -564,6 +566,7 @@ async function main() {
         });
       }
       const courses = await tx.course.findMany({
+        where: { id: { not: gradingTrialCourse } },
         orderBy: { createdAt: "asc" },
         select: { id: true, title: true, learnIcon: true },
       });
@@ -584,6 +587,7 @@ async function main() {
           available.delete(icon);
         }
       }
+      if (designated) await provisionGradingTrial(tx, designated.id);
     },
     { timeout: 60_000 },
   );

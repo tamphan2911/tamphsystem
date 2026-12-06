@@ -1,5 +1,6 @@
 import { randomInt } from "node:crypto";
 import { prisma, type Prisma, type LearnExerciseAttempt } from "@repo/db";
+import { gradingTrialCourse, gradingTrialSession } from "./gradingTrial";
 import {
   clearGradedCompletion,
   recordSessionCompletion,
@@ -228,16 +229,29 @@ export async function accessExercise(
             module: {
               select: {
                 courseId: true,
-                course: { select: { isPublished: true } },
+                course: { select: { isPublished: true, authorId: true } },
               },
             },
           },
         },
       },
     });
-    if (!exercise || !exercise.session.module.course.isPublished)
-      throw new AttemptProblem("Exercise not found.", 404);
-    const { courseId } = exercise.session.module;
+    if (!exercise) throw new AttemptProblem("Exercise not found.", 404);
+    const { courseId, course } = exercise.session.module;
+    // The trial never opens other drafts or shares the owner's attempts.
+    const allowed =
+      sessionId === gradingTrialSession
+        ? courseId === gradingTrialCourse &&
+          !course.isPublished &&
+          course.authorId === userId &&
+          (await tx.user.count({
+            where: {
+              id: userId,
+              OR: [{ canManageLearn: true }, { roles: { has: "ADMIN" } }],
+            },
+          })) > 0
+        : course.isPublished;
+    if (!allowed) throw new AttemptProblem("Exercise not found.", 404);
     const enrollment = await tx.enrollment.findUnique({
       where: { userId_courseId: { userId, courseId } },
       select: { id: true },
@@ -338,6 +352,7 @@ export async function accessExercise(
         id: true,
         startedAt: true,
         submittedAt: true,
+        gradedAt: true,
         deadlineAt: true,
         score: true,
         aiModel: true,
@@ -393,6 +408,7 @@ export async function accessExercise(
             })) ?? [],
           startedAt: entry.startedAt.toISOString(),
           submittedAt: entry.submittedAt!.toISOString(),
+          gradedAt: entry.gradedAt?.toISOString() ?? null,
           expired: entry.submittedAt!.getTime() === entry.deadlineAt.getTime(),
         };
       }),

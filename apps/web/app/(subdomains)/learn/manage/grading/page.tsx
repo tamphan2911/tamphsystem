@@ -4,15 +4,29 @@ import { requireLearnAdmin } from "@/sites/learn/lib/adminAccess";
 import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 import { localized, translator } from "@/sites/learn/lib/language";
 import { ManageForm } from "@/sites/learn/components/ManageForm";
+import {
+  gradingTrialCourse,
+  gradingTrialSession,
+  gradingTrialTitle,
+} from "@/sites/learn/lib/gradingTrial";
 
 export const dynamic = "force-dynamic";
 
 export default async function GradingQueue() {
-  await requireLearnAdmin();
+  const adminId = await requireLearnAdmin();
   const language = await getLearnLanguage();
   const t = translator(language);
-  const [jobs, graded] = await Promise.all([
+  const [jobs, graded, trial] = await Promise.all([
     prisma.learnGradingJob.findMany({
+      where: {
+        OR: [
+          { attemptId: null },
+          { attempt: { userId: adminId } },
+          {
+            attempt: { exercise: { sessionId: { not: gradingTrialSession } } },
+          },
+        ],
+      },
       orderBy: [
         { reviewReason: { sort: "asc", nulls: "last" } },
         { releaseAt: "asc" },
@@ -42,7 +56,13 @@ export default async function GradingQueue() {
       },
     }),
     prisma.learnExerciseAttempt.findMany({
-      where: { aiModel: { not: null } },
+      where: {
+        aiModel: { not: null },
+        OR: [
+          { userId: adminId },
+          { exercise: { sessionId: { not: gradingTrialSession } } },
+        ],
+      },
       orderBy: { gradedAt: "desc" },
       take: 50,
       select: {
@@ -54,6 +74,10 @@ export default async function GradingQueue() {
         },
         user: { select: { name: true, email: true } },
       },
+    }),
+    prisma.course.findFirst({
+      where: { id: gradingTrialCourse, authorId: adminId, isPublished: false },
+      select: { id: true },
     }),
   ]);
   const date = new Intl.DateTimeFormat(language === "vi" ? "vi-VN" : "en", {
@@ -77,6 +101,14 @@ export default async function GradingQueue() {
           label={t("Check OpenAI connection")}
         />
       </header>
+      {trial && (
+        <Link
+          className="text-sm font-medium text-learn-accent hover:underline"
+          href="/manage/grading/trial"
+        >
+          {t(gradingTrialTitle)}
+        </Link>
+      )}
       <ul className="divide-y divide-learn-border border-y border-learn-border">
         {jobs.map((job) => {
           const item = job.project ?? job.attempt;

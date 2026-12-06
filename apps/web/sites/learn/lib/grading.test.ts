@@ -21,6 +21,8 @@ import {
 import { projectFileSlots, projectRubric } from "./projectRules";
 import { gradeProject, submitProject } from "./projectStore";
 import type { FrozenQuestion } from "./exerciseRules";
+import { gradingTrialCourse, gradingTrialSession } from "./gradingTrial";
+import { provisionGradingTrial } from "../../../../../scripts/provision-grading-trial";
 
 const basic = {
   difficulty: "EASY",
@@ -216,6 +218,171 @@ function modelReply(value: unknown) {
 const integration =
   process.env.DATABASE_URL &&
   process.env.DATABASE_URL === process.env.LEARN_TEST_DATABASE_URL;
+
+test(
+  "the private grading trial exercises both written slots for the designated admin only",
+  { skip: !integration },
+  async (t) => {
+    const ownerId = randomUUID();
+    const otherId = randomUUID();
+    const original = process.env.OPENAI_API_KEY;
+    process.env.OPENAI_API_KEY = "fixture-only";
+    t.after(async () => {
+      if (original === undefined) delete process.env.OPENAI_API_KEY;
+      else process.env.OPENAI_API_KEY = original;
+      await prisma.learnExerciseAttempt.deleteMany({
+        where: { userId: ownerId },
+      });
+      await prisma.course.deleteMany({
+        where: { id: gradingTrialCourse, authorId: ownerId },
+      });
+      await prisma.user.deleteMany({
+        where: { id: { in: [ownerId, otherId] } },
+      });
+    });
+
+    await prisma.user.createMany({
+      data: [ownerId, otherId].map((id) => ({
+        id,
+        email: `${id}@example.invalid`,
+        name: "Grading trial fixture",
+        passwordHash: "no-login",
+        canManageLearn: true,
+      })),
+    });
+    await prisma.$transaction((tx) => provisionGradingTrial(tx, ownerId));
+    await prisma.$transaction((tx) => provisionGradingTrial(tx, ownerId));
+    const course = await prisma.course.findUniqueOrThrow({
+      where: { id: gradingTrialCourse },
+    });
+    assert.equal(course.isPublished, false);
+    await prisma.enrollment.create({
+      data: { courseId: course.id, userId: otherId },
+    });
+    await assert.rejects(
+      accessExercise(otherId, gradingTrialSession, { action: "start" }),
+      { status: 404 },
+    );
+    await prisma.user.update({
+      where: { id: ownerId },
+      data: { canManageLearn: false },
+    });
+    await assert.rejects(
+      accessExercise(ownerId, gradingTrialSession, { action: "start" }),
+      { status: 404 },
+    );
+    await prisma.user.update({
+      where: { id: ownerId },
+      data: { canManageLearn: true },
+    });
+
+    const current = (
+      await accessExercise(ownerId, gradingTrialSession, { action: "start" })
+    ).active!;
+    assert.deepEqual(
+      current.questions.map(({ kind, points }) => [kind, points]),
+      [
+        ["SHORT_ANSWER", 4],
+        ["ESSAY", 6],
+      ],
+    );
+    await accessExercise(ownerId, gradingTrialSession, {
+      action: "save",
+      attemptId: current.id,
+      questionId: current.questions[0]!.id,
+      answer: "Điểm còn lại là hiệu của số điểm kiếm được và số điểm đã chi.",
+    });
+    await accessExercise(ownerId, gradingTrialSession, {
+      action: "save",
+      attemptId: current.id,
+      questionId: current.questions[1]!.id,
+      answer:
+        "The learner gives up the paid shift because there is only time for one activity.",
+    });
+    const pending = (
+      await accessExercise(ownerId, gradingTrialSession, {
+        action: "submit",
+        attemptId: current.id,
+      })
+    ).history[0]!;
+    assert.equal(pending.score, null);
+    assert.equal(
+      Date.parse(pending.releaseAt!) - Date.parse(pending.submittedAt),
+      gradingDelay,
+    );
+    assert.equal(pending.gradedAt, null);
+
+    const fetch = t.mock.method(
+      globalThis,
+      "fetch",
+      async (_url: string, req: RequestInit) => {
+        const [{ text }] = JSON.parse(String(req.body)).input[0].content;
+        const written = JSON.parse(text);
+        assert.deepEqual(
+          written.map(
+            ({
+              kind,
+              answerLanguageHint,
+            }: {
+              kind: string;
+              answerLanguageHint: string | null;
+            }) => [kind, answerLanguageHint],
+          ),
+          [
+            ["SHORT_ANSWER", "vi"],
+            ["ESSAY", null],
+          ],
+        );
+        return modelReply({
+          review: false,
+          grades: [
+            {
+              id: written[0].id,
+              fraction: 1,
+              feedback: { language: "vi", text: feedback.vi },
+            },
+            {
+              id: written[1].id,
+              fraction: 0.5,
+              feedback: { language: "en", text: feedback.en },
+            },
+          ],
+        });
+      },
+    );
+    await processGradingJob();
+    assert.equal(fetch.mock.callCount(), 0);
+    const now = new Date();
+    await prisma.learnGradingJob.update({
+      where: { attemptId: current.id },
+      data: { releaseAt: now, runAfter: now },
+    });
+    await processGradingJob();
+    const grade = (
+      await accessExercise(ownerId, gradingTrialSession, { action: "read" })
+    ).history[0]!;
+    assert.equal(grade.source, "ai");
+    assert.equal(grade.score, 7);
+    assert(grade.gradedAt);
+    assert.deepEqual(
+      grade.feedback.map(({ earned, possible, text }) => [
+        earned,
+        possible,
+        text,
+      ]),
+      [
+        [4, 4, { language: "vi", text: feedback.vi }],
+        [3, 6, { language: "en", text: feedback.en }],
+      ],
+    );
+    assert.equal(
+      await prisma.sessionCompletion.count({
+        where: { userId: ownerId, courseId: course.id },
+      }),
+      1,
+    );
+  },
+);
 
 test(
   "due grades survive in the database, publish once, and preserve instructor control",
