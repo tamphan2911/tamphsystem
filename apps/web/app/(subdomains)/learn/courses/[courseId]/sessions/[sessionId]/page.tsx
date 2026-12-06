@@ -11,6 +11,8 @@ import { CodingExercise } from "@/sites/learn/components/CodingExercise";
 import { ReadingCodeBlock } from "@/sites/learn/components/ReadingCodeBlock";
 import { EconomicsLab } from "@/sites/learn/components/EconomicsLab";
 import { ResearchMixLab } from "@/sites/learn/components/ResearchMixLab";
+import { StudioLab } from "@/sites/learn/components/StudioLab";
+import { studyLab } from "@repo/db/prisma/learning-content/studios";
 import { economicsModelKey } from "@/sites/learn/lib/economicsModels";
 import { TimedExercise } from "@/sites/learn/components/TimedExercise";
 import { StudentProject } from "@/sites/learn/components/StudentProject";
@@ -198,12 +200,18 @@ export default async function SessionPage({
       </header>
 
       {content
-        ?.split(/^(::economics-lab [a-z-]+|::research-mix)$/m)
+        ?.split(
+          /^(::economics-lab [a-z-]+|::research-mix|::study-lab [a-z0-9-]+)$/m,
+        )
         .map((part, i) => {
           if (part === "::research-mix") return <ResearchMixLab key={i} />;
           const key = /^::economics-lab ([a-z-]+)$/.exec(part)?.[1];
           if (key && economicsModelKey(key))
             return <EconomicsLab key={i} modelKey={key} />;
+          const studyKey = /^::study-lab ([a-z0-9-]+)$/.exec(part)?.[1];
+          const study = studyKey ? studyLab(studyKey) : undefined;
+          if (study)
+            return <StudioLab key={i} data={study} vi={language === "vi"} />;
           if (!part.trim()) return null;
           return (
             <div
