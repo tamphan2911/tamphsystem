@@ -39,6 +39,7 @@ import { validateCourseAssessments } from "../apps/web/sites/learn/lib/assessmen
 import { provisionStudyStudios } from "./provision-study-studios";
 import { provisionReadingEnrichment } from "./provision-reading-enrichment";
 import { provisionWorkedSolutions } from "./provision-worked-solutions";
+import { provisionUELCourses } from "./provision-uel-courses";
 import { provisionGradingTrial } from "./provision-grading-trial";
 import { gradingTrialCourse } from "../apps/web/sites/learn/lib/gradingTrial";
 import {
@@ -557,6 +558,7 @@ async function main() {
       await provisionStudyStudios(tx);
       await provisionReadingEnrichment(tx);
       await provisionWorkedSolutions(tx);
+      await provisionUELCourses(tx, author?.id);
       for (const courseId of [
         ...(macroCreated ? [macroeconomics.id] : []),
         ...(researchCreated ? [researchMethods.id] : []),

@@ -6,6 +6,7 @@ import {
   Braces,
   Calculator,
   ChartColumn,
+  ChartSpline,
   CircleDollarSign,
   Database,
   FileSpreadsheet,
@@ -15,6 +16,7 @@ import {
   Landmark,
   LineChart,
   Network,
+  Pickaxe,
   PieChart,
   Scale,
   Sigma,
@@ -45,6 +47,8 @@ export const courseIcons = {
   networks: Network,
   programming: Terminal,
   automation: Workflow,
+  "data-mining": Pickaxe,
+  "r-finance": ChartSpline,
   fundamentals: BookOpen,
 };
 

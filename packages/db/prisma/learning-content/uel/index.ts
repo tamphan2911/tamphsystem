@@ -1,0 +1,42 @@
+import { dataMiningModules } from "./data-mining";
+import { financeRModules } from "./finance-r";
+import { moduleLessons } from "./lessons";
+import { outlineFor } from "./outlines";
+import type { ModuleMaterial, Outline } from "./types";
+
+// Only courses with completed chapter materials belong in this registry.
+export const completedUELCourses: readonly {
+  id: string;
+  materials: readonly ModuleMaterial[];
+}[] = [
+  { id: "data-mining", materials: dataMiningModules },
+  { id: "financial-software-r", materials: financeRModules },
+];
+
+export function buildUelCourse(
+  id: string,
+  materials: readonly ModuleMaterial[],
+) {
+  const outline: Outline = outlineFor(id);
+  if (materials.length !== outline.chapters.length)
+    throw new Error(`Unfinished chapter materials for ${id}`);
+  const modules = outline.chapters.map(([key, title], index) => {
+    const material = materials[index];
+    if (material?.key !== key || material.topics.length < 4)
+      throw new Error(`Missing learning objectives for ${id}/${key}`);
+    return {
+      id: `${id}-${key}`,
+      title: title[0],
+      titleVi: title[1],
+      sessions: moduleLessons(outline, material, index),
+      material,
+    };
+  });
+  const sessionCount = modules.reduce(
+    (sum, m) => sum + m.sessions.length + 1,
+    2,
+  );
+  if (sessionCount < 150)
+    throw new Error(`Not enough sessions to publish ${id}: ${sessionCount}`);
+  return { outline, modules, sessionCount };
+}

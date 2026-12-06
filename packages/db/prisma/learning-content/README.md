@@ -23,3 +23,9 @@ Treat an instructor's syllabus as the outline and source of objectives, not as a
 - For the expanded catalog, plan at least 150 substantive sessions per full course. Mix short instruction with practice, then use the section review and exams to assess multiple objectives together. Keep short self-checks distinct from the bank-backed timed assessments.
 - Prepare Vietnamese and English titles, body text, and assessment prompts. Keep the same option and pair order across languages, and add equivalent accepted answers and rubric terms. Do not translate runnable code or expected console output.
 - Set an estimated duration when a media or project session needs more than the default. The quiz time limit comes from the exercise configuration.
+
+## UEL syllabus batch
+
+The [syllabus maps](uel/outlines.ts) preserve the order and scope of the twelve supplied outlines. A map is not a published course. Add a course to [the release registry](uel/index.ts) only once every section has original bilingual teaching, worked and independent cases, a verified interactive lab, and enough distinct questions for the timed section review and exams.
+
+Data Mining, Business Analytics, Large-Scale Data Analytics, Financial Software I (R), Financial Software II (Python), and Machine Learning are intermediate. Business Analytics follows the requirements and business analysis syllabus, rather than duplicating the data analytics courses. Keep SAP, Weka and Spark exercises explicit about the environment required. Use local synthetic inputs for web exercises and teach prevention, verification, and recovery in the web security section.

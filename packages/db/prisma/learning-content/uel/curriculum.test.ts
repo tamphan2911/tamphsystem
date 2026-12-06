@@ -1,0 +1,174 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { assessmentPlacement } from "../../../../../apps/web/sites/learn/lib/assessmentStructure";
+import {
+  drawQuestions,
+  isProgressive,
+  scoreAttempt,
+  slotKey,
+  validAnswer,
+  type Answers,
+  type FrozenQuestion,
+} from "../../../../../apps/web/sites/learn/lib/exerciseRules";
+import { readCompletionCheck } from "../../../../../apps/web/sites/learn/lib/completionRules";
+import { studyLab } from "../studios";
+import { buildBank } from "./bank";
+import { buildUelCourse, completedUELCourses } from "./index";
+import { outlines } from "./outlines";
+
+function response({ kind, definition: def, matchIds }: FrozenQuestion) {
+  switch (kind) {
+    case "SINGLE_CHOICE":
+      return String(def.correct![0]);
+    case "MULTIPLE_CHOICE":
+      return def.correct!.map(String);
+    case "MATCHING":
+      return Object.fromEntries(matchIds.map((value, i) => [i, value]));
+    case "SHORT_ANSWER":
+      return def.accepted![0]!;
+    default:
+      throw new Error(`Unexpected question type ${kind}`);
+  }
+}
+
+test("maps all twelve source syllabi using unique stable identities and original bilingual scope", () => {
+  assert.deepEqual(
+    outlines.map(({ source }) => source).sort((a, b) => a - b),
+    [34, 36, 37, 38, 41, 45, 49, 52, 55, 56, 58, 59],
+  );
+  assert.equal(new Set(outlines.map(({ id }) => id)).size, 12);
+  assert.equal(new Set(outlines.map(({ icon }) => icon)).size, 12);
+  for (const course of outlines) {
+    assert.equal(
+      new Set(course.chapters.map(([key]) => key)).size,
+      course.chapters.length,
+    );
+    assert(
+      course.chapters.every(
+        ([, title, scope]) => title[0] && title[1] && scope[0] && scope[1],
+      ),
+    );
+  }
+  for (const id of [
+    "data-mining",
+    "business-analysis",
+    "large-scale-data-analytics",
+    "financial-software-r",
+    "financial-software-python",
+    "machine-learning",
+  ]) {
+    assert.equal(
+      outlines.find((course) => course.id === id)?.level,
+      "INTERMEDIATE",
+      id,
+    );
+  }
+});
+
+for (const { id, materials } of completedUELCourses) {
+  const { modules, sessionCount } = buildUelCourse(id, materials);
+  const midterm = assessmentPlacement(modules)!;
+
+  test(`${id}: lesson flow, working figures, bilingual checks and exam placement`, () => {
+    assert(sessionCount >= 150);
+    assert(midterm.midtermPercent >= 62 && midterm.midtermPercent <= 77);
+    for (const { material, sessions } of modules) {
+      assert.equal(
+        new Set(sessions.map(({ key }) => key)).size,
+        sessions.length,
+      );
+      assert(sessions.some(({ type }) => type === "LESSON_INTERACTIVE"));
+      assert(sessions.some(({ type }) => type === "LESSON_WORKSHOP"));
+      assert(sessions.some(({ type }) => type === "EXERCISE_CODING"));
+      for (const session of sessions) {
+        assert(
+          session.titleVi &&
+            session.contentVi.length > 100 &&
+            session.content.length > 100,
+        );
+        assert(session.estimatedMinutes);
+        if (
+          session.type !== "EXERCISE_CODING" &&
+          session.type !== "LESSON_VIDEO"
+        )
+          assert(
+            readCompletionCheck(session.completionCheck),
+            `${material.key}/${session.key}`,
+          );
+        for (const locale of [session.content, session.contentVi])
+          for (const [, key] of locale.matchAll(/^::study-lab (\S+)$/gm)) {
+            const figure = studyLab(key!);
+            assert(
+              figure?.scenarios.every(({ value }) => Number.isFinite(value)),
+            );
+          }
+      }
+      const [a, b] = material.studio.examples;
+      assert.equal(
+        a[1].filter((value, i) => value !== b[1][i]).length,
+        1,
+        `${material.key}: controlled experiment`,
+      );
+    }
+    assert(
+      modules
+        .flatMap(({ sessions }) => sessions)
+        .filter(({ type }) => type === "LESSON_VIDEO").length >= 2,
+    );
+  });
+  test(`${id}: timed reviews and exams maintain scope, fairness, grading and ten distinct attempts`, () => {
+    const banks = [
+      ...modules.map((m) => buildBank(`${m.id}-review`, [m], "SECTION_REVIEW")),
+      buildBank(
+        `${id}-midterm`,
+        modules.filter((m) => midterm.midtermScope.includes(m.id)),
+        "MIDTERM",
+      ),
+      buildBank(`${id}-final`, modules, "FINAL"),
+    ];
+    for (const bank of banks) {
+      assert(isProgressive(bank.blueprint));
+      assert(bank.seconds >= 1800);
+      const fingerprint = bank.blueprint.flatMap((rule) =>
+        Array.from({ length: rule.count }, () => [slotKey(rule), rule.points]),
+      );
+      const history: string[][] = [];
+      for (let i = 0; i < 13; i++) {
+        const recent = new Set(history.slice(-9).flat());
+        const questions = drawQuestions(
+          bank.blueprint,
+          bank.questions,
+          recent,
+          (items) => items,
+        );
+        const slot = (q: FrozenQuestion) => {
+          const original = bank.questions.find(({ id }) => id === q.id)!;
+          return [slotKey(original), q.points];
+        };
+        assert.deepEqual(questions.map(slot), fingerprint);
+        assert(questions.every((q) => !recent.has(q.id) && q.vi));
+        const answers: Answers = Object.fromEntries(
+          questions.map((q) => {
+            const answer = response(q);
+            assert(validAnswer(q, answer), q.prompt);
+            return [q.id, answer];
+          }),
+        );
+        assert.equal(scoreAttempt(questions, answers), 10);
+        assert.equal(scoreAttempt(questions, {}), 0);
+        history.push(questions.map(({ id }) => id));
+      }
+      for (const q of bank.questions.filter(
+        ({ kind }) => kind === "MATCHING",
+      )) {
+        const pairs = q.definition.pairs!;
+        assert.equal(
+          new Set(pairs.map(({ right }) => right)).size,
+          pairs.length,
+        );
+        assert.equal(new Set(pairs.map(({ left }) => left)).size, pairs.length);
+        assert.equal(q.definitionVi!.pairs!.length, pairs.length);
+      }
+    }
+  });
+}

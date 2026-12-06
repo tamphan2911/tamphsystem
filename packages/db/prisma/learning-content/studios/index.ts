@@ -4,6 +4,7 @@ import { financeStudios } from "./python-finance";
 import { researchStudios } from "./research";
 import { labData, studioSessions } from "./model";
 import { studioVideos } from "./videos";
+import { completedUELCourses } from "../uel";
 
 export const studiocurricula = {
   finance: financeStudios,
@@ -16,7 +17,14 @@ export const studiocurricula = {
 const catalogue = Object.values(studiocurricula).flatMap((sections) =>
   sections.flatMap((section) => [...section]),
 );
-const labs = new Map(catalogue.map((item) => [item.id, item]));
+const labs = new Map(
+  [
+    ...catalogue,
+    ...completedUELCourses.flatMap(({ materials }) =>
+      materials.map(({ studio }) => studio),
+    ),
+  ].map((item) => [item.id, item]),
+);
 
 export function studyLab(key: string) {
   const item = labs.get(key);
