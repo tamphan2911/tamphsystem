@@ -15,7 +15,7 @@
       const phoneUserAgent = /iPhone|iPod|Android.*Mobile|Windows Phone|BlackBerry|BB10|Opera Mini|IEMobile/i.test(navigator.userAgent) && !/iPad|Tablet/i.test(navigator.userAgent);
       document.documentElement.classList.add(phoneUserAgent ? "phone-device" : "non-phone-device");
     </script>
-    <link rel="stylesheet" href="./styles.css?v=20261204a" />
+    <link rel="stylesheet" href="./styles.css?v=20261207a" />
   </head>
   <body>
     <main class="phone-only-screen" role="status" aria-labelledby="phone-only-title">
@@ -173,6 +173,11 @@
                   <div id="pump-summary"></div>
                 </article>
 
+                <section class="pump-chart-section pump-total-chart-section" aria-labelledby="pump-total-chart-title">
+                  <div class="pump-total-chart-heading"><h3 id="pump-total-chart-title">Total pumped</h3><span>Last 7 care days · ml</span></div>
+                  <div class="pump-total-chart" id="pump-total-chart" aria-label="Total millilitres pumped over the last seven care days"></div>
+                </section>
+
                 <section class="pump-chart-section">
                   <div class="pump-chart-heading">
                     <div class="pump-chart-legend"><span><i class="pumped-line-key"></i>Pumped</span><span><i class="fed-line-key"></i>Cam fed</span></div>
@@ -264,6 +269,6 @@
       </section>
     </main>
 
-    <script src="./app.js?v=20261205a"></script>
+    <script src="./app.js?v=20261207a"></script>
   </body>
 </html>

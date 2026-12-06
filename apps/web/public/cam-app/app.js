@@ -1294,6 +1294,37 @@
     return { background, marker };
   }
 
+  function renderPumpTotalChart() {
+    const at = now();
+    const dateFormat = new Intl.DateTimeFormat("en-US", { timeZone: selectedTimeZone(), day: "numeric", month: "short" });
+    const days = Array.from({ length: 7 }, (_, index) => {
+      const offset = index - 6;
+      const window = careWindowAtOffset(offset, at);
+      const events = eventsInCareWindow(window, (event) => event.type === "pump", at);
+      return { date: shiftZonedDays(startOfDay(at), offset), totalMl: pumpTotals(events).totalMl };
+    });
+    const width = 330;
+    const height = 174;
+    const plot = { left: 12, right: 12, top: 24, bottom: 31 };
+    const baseline = height - plot.bottom;
+    const slot = (width - plot.left - plot.right) / days.length;
+    const barWidth = Math.min(24, slot * .58);
+    const observedMax = Math.max(0, ...days.map((day) => day.totalMl));
+    const scaleMax = Math.max(100, Math.ceil(observedMax / 100) * 100);
+    const x = (index) => plot.left + (index + .5) * slot;
+    const y = (value) => baseline - (value / scaleMax) * (baseline - plot.top);
+    const grid = [.5, 1].map((ratio) => `<line class="pump-total-grid" x1="${plot.left}" y1="${y(scaleMax * ratio)}" x2="${width - plot.right}" y2="${y(scaleMax * ratio)}" />`).join("");
+    const bars = days.map((day, index) => {
+      const value = Math.round(day.totalMl);
+      const barHeight = day.totalMl > 0 ? Math.max(2, baseline - y(day.totalMl)) : 2;
+      const date = dateFormat.format(day.date);
+      const label = index === 6 ? date : zonedParts(day.date).day;
+      return `<g class="pump-total-day${index === 6 ? " is-today" : ""}${value === 0 ? " is-empty" : ""}"><rect class="pump-total-bar" x="${x(index) - barWidth / 2}" y="${baseline - barHeight}" width="${barWidth}" height="${barHeight}" rx="5"><title>${date} · ${value} ml pumped</title></rect><text class="pump-total-value" x="${x(index)}" y="${Math.max(16, baseline - barHeight - 7)}" text-anchor="middle">${value}</text><text class="pump-total-date" x="${x(index)}" y="${height - 9}" text-anchor="middle">${label}</text></g>`;
+    }).join("");
+    const summary = days.map((day) => `${dateFormat.format(day.date)}: ${Math.round(day.totalMl)} ml`).join("; ");
+    $("#pump-total-chart").innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Total pumped across the last seven care days. ${summary}">${grid}<line class="pump-total-baseline" x1="${plot.left}" y1="${baseline}" x2="${width - plot.right}" y2="${baseline}" />${bars}</svg>`;
+  }
+
   function renderPumpChart() {
     const dayCount = Number(state.pumpChartDays) === 30 ? 30 : 7;
     const days = [];
@@ -1407,6 +1438,7 @@
     $$('[data-pump-chart-days]').forEach((button) => button.classList.toggle("active", Number(button.dataset.pumpChartDays) === Number(state.pumpChartDays)));
     renderPumpTimeline();
     renderPumpSummary();
+    renderPumpTotalChart();
     renderPumpChart();
     renderPumpSessionChart();
   }

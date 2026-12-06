@@ -762,6 +762,19 @@ svg {
 .pump-side-summary strong { font-size: .815rem; white-space: nowrap; }
 .pump-chart-section { margin-top: 12px; padding: 15px 0 8px; }
 .pump-chart-section + .pump-chart-section { margin-top: 7px; padding-top: 18px; border-top: 1px solid #e7e3ed; }
+.pump-total-chart-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 0 2px; }
+.pump-total-chart-heading h3 { margin: 0; color: var(--ink); font-size: .88rem; font-weight: 650; }
+.pump-total-chart-heading span { color: #858091; font-size: .68rem; white-space: nowrap; }
+.pump-total-chart { margin-top: 7px; }
+.pump-total-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.pump-total-grid { stroke: #f0eef4; stroke-width: 1; }
+.pump-total-baseline { stroke: #e3dfea; stroke-width: 1; }
+.pump-total-bar { fill: #bcb0ec; }
+.pump-total-day.is-today .pump-total-bar { fill: var(--plum); }
+.pump-total-day.is-empty .pump-total-bar { fill: #ddd8e9; }
+.pump-total-value { fill: #514b66; font-size: 11px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.pump-total-day.is-today .pump-total-value, .pump-total-day.is-today .pump-total-date { fill: var(--plum); }
+.pump-total-date { fill: #777283; font-size: 11px; }
 .pump-chart-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .pump-chart-toggle { display: flex; flex: 0 0 auto; gap: 2px; padding: 3px; border-radius: 10px; background: #efedf4; }
 .pump-chart-toggle button { min-height: 29px; padding: 0 8px; border: 0; border-radius: 8px; color: #777384; background: transparent; font-size: .8rem; font-weight: 400; cursor: pointer; }
