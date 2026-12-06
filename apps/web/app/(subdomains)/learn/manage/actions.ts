@@ -39,6 +39,8 @@ import {
   readCompletionCheck,
 } from "@/sites/learn/lib/completionRules";
 import { revalidatePath } from "next/cache";
+import { gradeProject } from "@/sites/learn/lib/projectStore";
+import { projectRubric } from "@/sites/learn/lib/projectRules";
 
 const string = (form: FormData, key: string) =>
   String(form.get(key) ?? "").trim();
@@ -214,6 +216,21 @@ export async function manageLearn(
   const parent = string(form, "parent");
   try {
     switch (string(form, "operation")) {
+      case "grade-project": {
+        const scores = Object.fromEntries(
+          projectRubric.map(({ key }) => {
+            const raw = string(form, key);
+            return [key, raw ? Number(raw) : undefined];
+          }),
+        );
+        const { courseId, sessionId } = await prisma.$transaction((tx) =>
+          gradeProject(tx, id, adminId, scores, string(form, "feedback")),
+        );
+        revalidatePath(`/learn/manage/projects/${sessionId}`);
+        revalidatePath(`/learn/manage/projects/${sessionId}/${id}`);
+        revalidatePath(`/learn/courses/${courseId}/sessions/${sessionId}`);
+        break;
+      }
       case "course": {
         const title = required(form, "title");
         const learnIcon = required(form, "icon");
@@ -354,6 +371,11 @@ export async function manageLearn(
           : null;
         if (existing?.assessmentKind && type !== existing.type)
           throw new Error("Course assessments must remain timed exercises.");
+        if (
+          (type === "PROJECT" || existing?.type === "PROJECT") &&
+          existing?.type !== type
+        )
+          throw new Error("Keep the final project session type.");
         const coding = type === "EXERCISE_CODING";
         const codingLanguage =
           string(form, "codingLanguage") === "r" ? "r" : "python";
@@ -412,9 +434,10 @@ export async function manageLearn(
         const data = {
           title: required(form, "title"),
           titleVi: optional(form, "titleVi"),
-          order: existing?.assessmentKind
-            ? existing.order
-            : integer(form, "order", 999),
+          order:
+            existing && (existing.assessmentKind || existing.type === "PROJECT")
+              ? existing.order
+              : integer(form, "order", 999),
           type,
           content: optional(form, "content"),
           contentVi: optional(form, "contentVi"),
@@ -482,6 +505,7 @@ export async function manageLearn(
             where: { id },
             select: {
               assessmentKind: true,
+              type: true,
               module: {
                 select: { course: { select: { id: true, isPublished: true } } },
               },
@@ -491,6 +515,8 @@ export async function manageLearn(
             },
           });
           const { course } = session.module;
+          if (session.type === "PROJECT")
+            throw new Error("The final project cannot be removed from here.");
           if (session.assessmentKind && course.isPublished)
             throw new Error(
               "Unpublish the course before removing a required assessment.",

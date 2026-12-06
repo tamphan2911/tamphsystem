@@ -16,6 +16,7 @@ const states = {
 };
 
 export const completionMethods: Record<LearnCompletionMethod, string> = {
+  GRADED_PROJECT: "Project passed",
   LEGACY: "Previously completed",
   READING_CHECK: "Reading self-check",
   TRANSCRIPT_CHECK: "Transcript self-check",

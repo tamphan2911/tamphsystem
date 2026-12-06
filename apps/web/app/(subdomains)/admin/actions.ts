@@ -155,6 +155,7 @@ export async function createSession(formData: FormData) {
   const sessionCount = await prisma.session.count({ where: { moduleId } });
   const type =
     (formData.get("type") as SessionType | null) ?? SessionType.LESSON_TEXT;
+  if (type === "PROJECT") manageLearnCourse(courseModule.courseId);
 
   const session = await prisma.session.create({
     data: {
@@ -196,16 +197,22 @@ export async function updateAdminSessionContent(formData: FormData) {
     where: { id: sessionId },
     select: {
       assessmentKind: true,
+      type: true,
       module: {
         select: { courseId: true, course: { select: { isPublished: true } } },
       },
     },
   });
   if (!current) return;
-  if (current.assessmentKind || current.module.course.isPublished)
+  if (
+    current.assessmentKind ||
+    current.type === "PROJECT" ||
+    current.module.course.isPublished
+  )
     manageLearnCourse(current.module.courseId);
 
   const type = formData.get("type") as SessionType | null;
+  if (type === "PROJECT") manageLearnCourse(current.module.courseId);
   const session = await prisma.session.update({
     where: { id: sessionId },
     data: {

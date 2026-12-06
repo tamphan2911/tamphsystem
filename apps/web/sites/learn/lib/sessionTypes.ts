@@ -5,6 +5,7 @@ import {
   FileEdit,
   FileText,
   PencilRuler,
+  ClipboardCheck,
   Headphones,
   PlayCircle,
   SlidersHorizontal,
@@ -22,4 +23,5 @@ export const sessionTypes = {
   EXERCISE_CODING: { label: "Coding practice", icon: Code },
   EXERCISE_QUIZ: { label: "Timed exercise", icon: CheckSquare },
   EXERCISE_ESSAY: { label: "Essay", icon: FileEdit },
+  PROJECT: { label: "Final project", icon: ClipboardCheck },
 } satisfies Record<SessionType, { label: string; icon: LucideIcon }>;

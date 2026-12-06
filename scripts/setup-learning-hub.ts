@@ -31,7 +31,10 @@ import {
 } from "./provision-economics-lessons";
 import { macroeconomics } from "../packages/db/prisma/learning-content/macroeconomics";
 import { researchMethods } from "../packages/db/prisma/learning-content/research-methods";
-import { provisionResearchMethods } from "./provision-research-methods";
+import {
+  expandResearchMethods,
+  provisionResearchMethods,
+} from "./provision-research-methods";
 import { validateCourseAssessments } from "../apps/web/sites/learn/lib/assessmentStructure";
 import {
   provisionCourseAssessments,
@@ -543,6 +546,7 @@ async function main() {
       const researchCreated = await provisionResearchMethods(tx, author?.id);
       await provisionCourseEnrollmentCodes(tx);
       await provisionCourseAssessments(tx);
+      await expandResearchMethods(tx);
       for (const courseId of [
         ...(macroCreated ? [macroeconomics.id] : []),
         ...(researchCreated ? [researchMethods.id] : []),

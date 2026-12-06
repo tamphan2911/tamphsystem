@@ -23,6 +23,7 @@ type ModuleSequence = {
 function isInstructional(session: ModuleSequence["sessions"][number]) {
   return (
     !session.assessmentKind &&
+    session.type !== "PROJECT" &&
     session.type !== "EXERCISE_QUIZ" &&
     session.type !== "EXERCISE_ESSAY"
   );
@@ -139,12 +140,20 @@ export async function validateCourseAssessments(
     );
     if (
       review === -1 ||
-      module.sessions.slice(review + 1).some((item) => !item.assessmentKind) ||
+      module.sessions
+        .slice(review + 1)
+        .some((item) => !item.assessmentKind && item.type !== "PROJECT") ||
       (midterm !== -1 &&
         (placement.midtermAfterSessionId
           ? module.sessions[midterm - 1]?.id !== placement.midtermAfterSessionId
           : midterm <= review)) ||
-      (final !== -1 && final !== module.sessions.length - 1)
+      (final !== -1 &&
+        module.sessions
+          .slice(final + 1)
+          .some((item) => item.type !== "PROJECT")) ||
+      module.sessions.some(
+        (item, i) => item.type === "PROJECT" && (final === -1 || i <= final),
+      )
     ) {
       throw new Error(courseAssessmentMessage);
     }
@@ -287,7 +296,7 @@ export async function prepareAssessmentSessions(
   }
   for (const module of modules) {
     const regular = module.sessions
-      .filter((s) => !s.assessmentKind)
+      .filter((s) => !s.assessmentKind && s.type !== "PROJECT")
       .map(({ id }) => id);
     const review = await ensure(module, "SECTION_REVIEW", [module]);
     const ids = [...regular, review];
@@ -303,6 +312,11 @@ export async function prepareAssessmentSessions(
     }
     if (placement.finalModuleId === module.id)
       ids.push(await ensure(module, "FINAL", modules));
+    ids.push(
+      ...module.sessions
+        .filter((s) => s.type === "PROJECT")
+        .map(({ id }) => id),
+    );
     next.set(module.id, ids);
   }
   for (const ids of next.values()) {

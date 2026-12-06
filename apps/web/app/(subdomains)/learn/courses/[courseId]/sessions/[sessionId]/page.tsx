@@ -13,6 +13,7 @@ import { EconomicsLab } from "@/sites/learn/components/EconomicsLab";
 import { ResearchMixLab } from "@/sites/learn/components/ResearchMixLab";
 import { economicsModelKey } from "@/sites/learn/lib/economicsModels";
 import { TimedExercise } from "@/sites/learn/components/TimedExercise";
+import { StudentProject } from "@/sites/learn/components/StudentProject";
 import { accessExercise } from "@/sites/learn/lib/attemptStore";
 import { sessionTypes } from "@/sites/learn/lib/sessionTypes";
 import { assessmentLabels } from "@/sites/learn/lib/assessmentStructure";
@@ -223,6 +224,13 @@ export default async function SessionPage({
             </div>
           );
         })}
+      {session.type === "PROJECT" && (
+        <StudentProject
+          sessionId={sessionId}
+          userId={userId}
+          language={language}
+        />
+      )}
       {isMedia(session.type) && (
         <>
           {media ? (

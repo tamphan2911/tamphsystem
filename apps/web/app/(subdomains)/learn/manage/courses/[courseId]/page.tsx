@@ -82,11 +82,17 @@ async function SessionFields({
           className={adminInput}
           defaultValue={session?.type ?? "LESSON_TEXT"}
         >
-          {Object.entries(sessionTypes).map(([key, { label }]) => (
-            <option key={key} value={key}>
-              {t(label)}
-            </option>
-          ))}
+          {Object.entries(sessionTypes)
+            .filter(([key]) =>
+              session?.type === "PROJECT"
+                ? key === "PROJECT"
+                : key !== "PROJECT",
+            )
+            .map(([key, { label }]) => (
+              <option key={key} value={key}>
+                {t(label)}
+              </option>
+            ))}
         </select>
       </AdminField>
       <AdminField label={t("Content or instructions (Markdown)")}>
@@ -482,14 +488,22 @@ export default async function ManageCoursePage({
           <ul className="divide-y divide-learn-border">
             {course.modules.flatMap((module) =>
               module.sessions
-                .filter((session) => session.assessmentKind)
+                .filter(
+                  (session) =>
+                    session.assessmentKind || session.type === "PROJECT",
+                )
                 .map((session) => (
                   <li key={session.id}>
                     <Link
-                      href={`/manage/exercises/${session.id}`}
+                      href={`/manage/${session.type === "PROJECT" ? "projects" : "exercises"}/${session.id}`}
                       className="learn-action block rounded-md px-2 py-2 text-[14px] hover:bg-learn-hover"
                     >
                       {localized(language, session.title, session.titleVi)}
+                      {session.type === "PROJECT" && (
+                        <span className="ml-2 text-learn-accent">
+                          {t("Project submissions")}
+                        </span>
+                      )}
                     </Link>
                   </li>
                 )),
@@ -574,14 +588,24 @@ export default async function ManageCoursePage({
                           order={session.order}
                         />
                       </ManageForm>
-                      <ManageForm
-                        operation="session-delete"
-                        id={session.id}
-                        label={t("Delete session")}
-                        confirm="Delete this session?"
-                      />
+                      {session.type !== "PROJECT" && (
+                        <ManageForm
+                          operation="session-delete"
+                          id={session.id}
+                          label={t("Delete session")}
+                          confirm="Delete this session?"
+                        />
+                      )}
                     </div>
                   </details>
+                  {session.type === "PROJECT" && (
+                    <Link
+                      className="learn-action mt-1 inline-block text-[14px] text-learn-accent hover:underline"
+                      href={`/manage/projects/${session.id}`}
+                    >
+                      {t("Project submissions")}
+                    </Link>
+                  )}
                   {(session.type === "EXERCISE_QUIZ" ||
                     session.type === "EXERCISE_ESSAY") && (
                     <Link

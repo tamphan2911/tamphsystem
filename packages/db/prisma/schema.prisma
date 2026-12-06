@@ -111,6 +111,8 @@ model User {
   canManageResearchVenues       Boolean   @default(false)
   canManageLearn                Boolean   @default(false)
   learnAttempts                 LearnExerciseAttempt[]
+  learnProjectSubmissions       LearnProjectSubmission[] @relation("LearnProjectStudent")
+  learnProjectGrades            LearnProjectSubmission[] @relation("LearnProjectGrader")
 
   // Relations
   authoredCourses                  Course[]                           @relation("CourseAuthor")
@@ -227,6 +229,7 @@ enum SessionType {
   EXERCISE_QUIZ
   EXERCISE_ESSAY
   EXERCISE_CODING
+  PROJECT
 }
 
 enum LearnAssessmentKind {
@@ -264,6 +267,7 @@ model Session {
   completions SessionCompletion[]
   learnProgress LearnSessionProgress[]
   learnBank LearnTestBank?
+  learnProjectSubmissions LearnProjectSubmission[]
   learnExercise LearnExercise?
 }
 
@@ -360,6 +364,45 @@ enum LearnCompletionMethod {
   PLAYBACK
   CODING_TESTS
   TIMED_EXERCISE
+  GRADED_PROJECT
+}
+
+model LearnProjectSubmission {
+  id          String    @id @default(uuid())
+  sessionId   String
+  userId      String
+  version     Int
+  submittedAt DateTime @default(now())
+  gradedAt    DateTime?
+  graderId    String?
+  rubric      Json?
+  score       Float?
+  feedback    String?
+  session     Session   @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  user        User      @relation("LearnProjectStudent", fields: [userId], references: [id], onDelete: Cascade)
+  grader      User?     @relation("LearnProjectGrader", fields: [graderId], references: [id], onDelete: SetNull)
+  files       LearnProjectFile[]
+
+  @@unique([userId, sessionId, version])
+  @@index([sessionId, gradedAt, submittedAt])
+}
+
+enum LearnProjectFileKind {
+  PROPOSAL
+  LITERATURE_REVIEW
+  SEARCH_LOG
+  REFERENCES
+}
+
+model LearnProjectFile {
+  id           String               @id @default(uuid())
+  submissionId String
+  kind         LearnProjectFileKind
+  filename     String
+  data         Bytes
+  submission   LearnProjectSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  @@unique([submissionId, kind])
 }
 
 model LearnSessionProgress {

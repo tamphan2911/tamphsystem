@@ -9,6 +9,7 @@ import {
 } from "../../../../../apps/web/sites/learn/lib/exerciseRules";
 import { simulatedRepayment } from "../../../../../apps/web/sites/learn/lib/researchMix";
 import { buildResearchMethods } from "./index";
+import { researchEnrichment, researchFinalProject } from "./final-project";
 import { researchPracticeBlueprint, researchQuestionBank } from "./bank";
 
 test("the syllabus and three applied tools sections are bilingual", () => {
@@ -126,4 +127,18 @@ test("Simpson lab reverses the pooled comparison as composition changes", () => 
   });
   assert.equal(simulatedRepayment(20).reminder, 80);
   assert.equal(simulatedRepayment(40).reminder, 70);
+});
+
+test("all nine sections have new bilingual proposal-preparation sessions", () => {
+  const sections = buildResearchMethods();
+  const added = sections.flatMap(({ key }, i) => researchEnrichment(key, i));
+  assert.equal(added.length, 28);
+  assert.ok(
+    added.every(
+      (item) => item.contentVi && item.completionCheck?.optionsVi.length === 3,
+    ),
+  );
+  assert.equal(researchFinalProject.type, "PROJECT");
+  assert.match(researchFinalProject.content, /RIS/);
+  assert.match(researchFinalProject.contentVi, /UTF-8/);
 });
