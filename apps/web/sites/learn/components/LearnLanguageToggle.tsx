@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { useRouter } from "next/navigation";
+import { learnPreferenceMaxAge } from "../lib/displayPreferences";
 import {
   learnLanguageCookie,
   translator,
@@ -50,7 +51,7 @@ export function LearnLanguageToggle({ language }: { language: LearnLanguage }) {
       aria-label={label}
       disabled={pending}
       onClick={() => {
-        document.cookie = `${learnLanguageCookie}=${next}; Path=/; Max-Age=31536000; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
+        document.cookie = `${learnLanguageCookie}=${next}; Path=/; Max-Age=${learnPreferenceMaxAge}; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
         startTransition(() => router.refresh());
       }}
       className="learn-action flex size-8 shrink-0 items-center justify-center rounded-lg border border-learn-border bg-learn-raised text-[11px] font-semibold text-learn-muted hover:bg-learn-hover hover:text-learn-text"

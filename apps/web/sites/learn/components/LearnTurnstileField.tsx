@@ -1,17 +1,12 @@
 "use client";
 
-import { useTheme } from "next-themes";
+import { useLearnTheme } from "./LearnThemeToggle";
 import { TurnstileField } from "@/sites/shared/components/TurnstileField";
 
 export function LearnTurnstileField(props: {
   siteKey?: string;
   resetKey?: number;
 }) {
-  const { resolvedTheme } = useTheme();
-  return (
-    <TurnstileField
-      {...props}
-      theme={resolvedTheme === "light" ? "light" : "dark"}
-    />
-  );
+  const theme = useLearnTheme();
+  return <TurnstileField {...props} theme={theme} />;
 }

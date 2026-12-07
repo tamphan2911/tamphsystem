@@ -104,6 +104,8 @@ model User {
   adminVisiblePassword          String?
   avatarUrl                     String?
   researchThemePreference       String    @default("system")
+  learnThemePreference          String    @default("light")
+  learnLanguagePreference       String    @default("en")
   createdAt                     DateTime  @default(now())
   updatedAt                     DateTime  @updatedAt
   roles                         Role[] // A user can have multiple roles

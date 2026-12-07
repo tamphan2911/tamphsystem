@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import "./globals.css";
 import { ThemeProvider } from "@/sites/shared/components/ThemeProvider";
 import { LearnLanguageProvider } from "@/sites/learn/components/LearnLanguageToggle";
-import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
+import { getLearnDisplayPreferences } from "@/sites/learn/lib/displayPreferencesServer";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -59,16 +59,23 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const isLearnHost = (await requestHost()).startsWith("learn.");
-  const language = isLearnHost ? await getLearnLanguage() : "en";
+  const display = isLearnHost ? await getLearnDisplayPreferences() : null;
+  const language = display?.language ?? "en";
 
   return (
-    <html lang={language} suppressHydrationWarning>
+    <html
+      lang={language}
+      className={display?.theme}
+      style={display ? { colorScheme: display.theme } : undefined}
+      suppressHydrationWarning
+    >
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased ${isLearnHost ? "learn-theme" : "bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-50 transition-colors duration-200"}`}
       >
         <ThemeProvider
           attribute="class"
-          defaultTheme={isLearnHost ? "dark" : "light"}
+          defaultTheme="light"
+          forcedTheme={display?.theme}
           enableSystem={false}
           disableTransitionOnChange
         >

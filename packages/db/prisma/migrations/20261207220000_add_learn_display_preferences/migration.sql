@@ -1,0 +1,3 @@
+ALTER TABLE "User"
+  ADD COLUMN IF NOT EXISTS "learnThemePreference" TEXT NOT NULL DEFAULT 'light',
+  ADD COLUMN IF NOT EXISTS "learnLanguagePreference" TEXT NOT NULL DEFAULT 'en';

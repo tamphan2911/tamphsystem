@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 
-import { useTheme } from "next-themes";
+import { useLearnTheme } from "./LearnThemeToggle";
 
 export function VantaNetBackground({
   children,
@@ -14,12 +14,12 @@ export function VantaNetBackground({
 }) {
   const [vantaEffect, setVantaEffect] = useState<any>(null);
   const vantaRef = useRef<HTMLDivElement>(null);
-  const { resolvedTheme } = useTheme();
+  const theme = useLearnTheme();
 
   useEffect(() => {
     let effect: any;
     let cancelled = false;
-    const color = resolvedTheme === "dark" ? 0x111827 : 0xdbeafe;
+    const color = theme === "dark" ? 0x111827 : 0xdbeafe;
 
     if (vantaRef.current) {
       import("vanta/dist/vanta.waves.min").then((vantaModule) => {
@@ -46,7 +46,7 @@ export function VantaNetBackground({
       cancelled = true;
       if (effect) effect.destroy();
     };
-  }, [resolvedTheme]);
+  }, [theme]);
 
   return (
     <div ref={vantaRef} className={className}>

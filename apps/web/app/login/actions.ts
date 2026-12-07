@@ -10,6 +10,8 @@ import {
   siteFromHost,
 } from "@/sites/shared/lib/emailVerification";
 import { requestIp, verifyTurnstileToken } from "@/sites/shared/lib/turnstile";
+import { accountLearnPreferences } from "@/sites/learn/lib/displayPreferences";
+import { setLearnDisplayCookies } from "@/sites/learn/lib/displayPreferencesServer";
 
 function safeRedirectPath(value: FormDataEntryValue | null) {
   const text = typeof value === "string" ? value : "";
@@ -126,6 +128,8 @@ export async function loginUser(formData: FormData) {
       email: true,
       emailVerified: true,
       passwordHash: true,
+      learnLanguagePreference: true,
+      learnThemePreference: true,
     },
   });
 
@@ -165,6 +169,17 @@ export async function loginUser(formData: FormData) {
     const params = new URLSearchParams({ email: user.email });
     if (redirectPath) params.set("callbackUrl", redirectPath);
     redirect(`/register/check-email?${params.toString()}`);
+  }
+
+  if (siteFromHost(host) === "learn") {
+    const next = await signIn("credentials", {
+      email,
+      password,
+      redirectTo,
+      redirect: false,
+    });
+    await setLearnDisplayCookies(accountLearnPreferences(user));
+    redirect(next);
   }
 
   formData.set("email", email);

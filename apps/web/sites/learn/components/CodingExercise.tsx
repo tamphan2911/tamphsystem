@@ -3,7 +3,7 @@
 import { useLearnTranslator } from "@/sites/learn/components/LearnLanguageToggle";
 import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 import Editor from "@monaco-editor/react";
-import { useTheme } from "next-themes";
+import { useLearnTheme } from "./LearnThemeToggle";
 import { useRouter } from "next/navigation";
 import {
   Ban,
@@ -41,7 +41,7 @@ export function CodingExercise({
 }) {
   const t = useLearnTranslator();
   const router = useRouter();
-  const { resolvedTheme } = useTheme();
+  const theme = useLearnTheme();
   const [code, setCode] = useState(initialCode);
   const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
@@ -212,7 +212,7 @@ export function CodingExercise({
         <Editor
           height="22rem"
           language={language}
-          theme={resolvedTheme === "light" ? "vs" : "vs-dark"}
+          theme={theme === "light" ? "vs" : "vs-dark"}
           value={code}
           onChange={(value) => setCode(value ?? "")}
           options={{
