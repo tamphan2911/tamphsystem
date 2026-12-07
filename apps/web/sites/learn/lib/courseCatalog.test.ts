@@ -4,6 +4,7 @@ import {
   courseIntroductions,
   formatCourseIntroduction,
 } from "../../../../../packages/db/prisma/learning-content/course-introductions";
+import { completedUELCourses } from "../../../../../packages/db/prisma/learning-content/uel";
 import {
   catalogHref,
   catalogLayout,
@@ -28,7 +29,16 @@ test("catalog layouts preserve enrollment scope, filters, and search", () => {
 });
 
 test("every published course introduction separates a catalog summary and bilingual detail", () => {
-  assert.equal(Object.keys(courseIntroductions).length, 9);
+  for (const id of [
+    "introduction-to-python-in-finance",
+    "python-data-science",
+    "microeconomics",
+    "macroeconomics-1",
+    "research-methods-finance-banking",
+    ...completedUELCourses.map(({ id }) => id),
+  ]) {
+    assert(Object.hasOwn(courseIntroductions, id), id);
+  }
   for (const intro of Object.values(courseIntroductions)) {
     for (const locale of [0, 1] as const) {
       const copy = formatCourseIntroduction(intro, locale);

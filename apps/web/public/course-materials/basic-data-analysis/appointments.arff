@@ -1,0 +1,30 @@
+% Learning Hub synthetic teaching data. One row per scheduled appointment.
+% No personal records. Outcomes are invented for workflow practice.
+@relation appointment_practice
+
+@attribute lead_days numeric
+@attribute prior_misses numeric
+@attribute reminder {on,off}
+@attribute outcome {attended,missed}
+
+@data
+2,0,on,attended
+3,0,on,attended
+4,1,on,attended
+7,0,off,attended
+0,0,on,attended
+1,0,on,attended
+5,1,off,missed
+3,1,off,attended
+?,0,on,attended
+10,2,off,missed
+8,1,on,attended
+14,3,off,missed
+12,2,on,attended
+2,1,off,attended
+4,0,on,attended
+?,2,off,missed
+16,3,on,missed
+6,0,on,attended
+9,1,off,attended
+11,3,off,missed

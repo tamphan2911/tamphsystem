@@ -7,6 +7,7 @@ import {
   Braces,
   Calculator,
   ChartColumn,
+  ChartScatter,
   ChartSpline,
   CircleDollarSign,
   Database,
@@ -53,6 +54,7 @@ export const courseIcons = {
   "r-finance": ChartSpline,
   "financial-python": FunctionSquare,
   "machine-learning": BrainCircuit,
+  "basic-analytics": ChartScatter,
   fundamentals: BookOpen,
 };
 

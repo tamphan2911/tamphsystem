@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { assessmentPlacement } from "../../../../../apps/web/sites/learn/lib/assessmentStructure";
 import {
@@ -65,6 +66,31 @@ test("maps all twelve source syllabi using unique stable identities and original
   }
 });
 
+test("the Weka lab's stated import checks match the downloadable dataset", () => {
+  const path = new URL(
+    "../../../../../apps/web/public/course-materials/basic-data-analysis/appointments.arff",
+    import.meta.url,
+  );
+  const [header, data] = readFileSync(path, "utf-8").split(/^@data$/m) as [
+    string,
+    string,
+  ];
+  assert.deepEqual(
+    [...header.matchAll(/^@attribute (\S+)/gm)].map((row) => row[1]),
+    ["lead_days", "prior_misses", "reminder", "outcome"],
+  );
+  const rows = data
+    .trim()
+    .split("\n")
+    .map((row) => row.split(","));
+  assert.equal(rows.length, 20);
+  assert.equal(rows.filter(([lead]) => lead === "?").length, 2);
+  assert.equal(rows.filter((row) => row[3] === "missed").length, 6);
+  assert.equal(rows.filter((row) => row[3] === "attended").length, 14);
+  assert(rows.every((row) => row.length === 4));
+  assert(rows.some(([lead]) => lead === "0"));
+});
+
 for (const { id, materials } of completedUELCourses) {
   const { modules, sessionCount } = buildUelCourse(id, materials);
   const midterm = assessmentPlacement(modules)!;
@@ -79,7 +105,10 @@ for (const { id, materials } of completedUELCourses) {
       );
       assert(sessions.some(({ type }) => type === "LESSON_INTERACTIVE"));
       assert(sessions.some(({ type }) => type === "LESSON_WORKSHOP"));
-      assert(sessions.some(({ type }) => type === "EXERCISE_CODING"));
+      assert.equal(
+        sessions.some(({ type }) => type === "EXERCISE_CODING"),
+        id !== "basic-data-analysis",
+      );
       for (const session of sessions) {
         assert(
           session.titleVi &&

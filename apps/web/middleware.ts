@@ -39,6 +39,9 @@ export default auth((req) => {
       url.pathname.startsWith("/course-materials/python-finance/")) ||
     (currentHost === "learn" &&
       url.pathname.startsWith("/course-materials/research-methods/")) ||
+    (currentHost === "learn" &&
+      url.pathname ===
+        "/course-materials/basic-data-analysis/appointments.arff") ||
     url.pathname === "/research-logo.png" ||
     url.pathname === "/research-favicon.svg" ||
     url.pathname === "/icon.svg"

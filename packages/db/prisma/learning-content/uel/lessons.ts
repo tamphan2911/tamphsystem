@@ -1,5 +1,5 @@
 import { bilingual, note, video } from "../economics-sessions";
-import { studioNumber, studioSessions } from "../studios/model";
+import { studioNumber, studioReading, studioSessions } from "../studios/model";
 import { readingBody, type Locale } from "../reading-structure";
 import type { ModuleMaterial, Outline, Text, Topic } from "./types";
 
@@ -82,7 +82,12 @@ function problemOptions(topic: Topic, other: Topic, correct: number) {
   return options;
 }
 
-function topicLessons(topic: Topic, other: Topic, index: number) {
+function topicLessons(
+  topic: Topic,
+  other: Topic,
+  index: number,
+  structured?: boolean,
+) {
   const correct = index % 3;
   const options = problemOptions(topic, other, correct);
   const decision = bilingual((lang) =>
@@ -95,15 +100,17 @@ function topicLessons(topic: Topic, other: Topic, index: number) {
       `${topic.key}-concept`,
       topic.title,
       bilingual((lang) =>
-        [
-          `## ${lang ? "Khái niệm và phạm vi" : "Definition and scope"}\n\n${topic.definition[lang]}`,
-          `## ${lang ? "Cơ chế" : "How it works"}\n\n${topic.mechanism[lang]}`,
-          topic.evidence[lang] === topic.mechanism[lang]
-            ? ""
-            : `## ${lang ? "Dấu hiệu để kiểm tra" : "Evidence to look for"}\n\n${topic.evidence[lang]}`,
-        ]
-          .filter(Boolean)
-          .join("\n\n"),
+        structured
+          ? conceptReading(topic, lang)
+          : [
+              `## ${lang ? "Khái niệm và phạm vi" : "Definition and scope"}\n\n${topic.definition[lang]}`,
+              `## ${lang ? "Cơ chế" : "How it works"}\n\n${topic.mechanism[lang]}`,
+              topic.evidence[lang] === topic.mechanism[lang]
+                ? ""
+                : `## ${lang ? "Dấu hiệu để kiểm tra" : "Evidence to look for"}\n\n${topic.evidence[lang]}`,
+            ]
+              .filter(Boolean)
+              .join("\n\n"),
       ),
       decision,
       options,
@@ -160,9 +167,18 @@ export function moduleLessons(
 ) {
   const [key, title, topics] = outline.chapters[index]!;
   const vocab = material.topics.map((topic, i) =>
-    topicLessons(topic, material.topics[(i + 1) % material.topics.length]!, i),
+    topicLessons(
+      topic,
+      material.topics[(i + 1) % material.topics.length]!,
+      i,
+      material.structuredReadings,
+    ),
   );
   const lab = studioSessions(material.studio);
+  if (material.structuredReadings) {
+    lab[0]!.content = studioReading(material.studio, 0);
+    lab[0]!.contentVi = studioReading(material.studio, 1);
+  }
   const [scenario, decision, evidence] = material.case;
   const caseCheck: Text[] = [
     evidence,
@@ -195,18 +211,28 @@ export function moduleLessons(
     `${key}-brief`,
     bilingual((lang) => `${lang ? "Mở đầu" : "Orientation"}: ${title[lang]}`),
     bilingual((lang) =>
-      [
-        index === 0
-          ? `**${lang ? "Kiến thức chuẩn bị" : "Prerequisites"}:** ${outline.prerequisite[lang]}`
-          : "",
-        `## ${lang ? "Trọng tâm" : "Scope"}\n\n${topics[lang]}`,
-        `## ${lang ? "Bài toán của chương" : "Section investigation"}\n\n${scenario[lang]}\n\n${decision[lang]}`,
-        source
-          ? `## ${lang ? "Đọc thêm (tiếng Anh)" : "Further reading (English)"}\n\n[${source[0]}](${source[1]}). ${source[2][lang]}`
-          : "",
-      ]
-        .filter(Boolean)
-        .join("\n\n"),
+      material.structuredReadings
+        ? orientationReading(
+            outline,
+            material,
+            index,
+            lang,
+            source
+              ? `[${source[0]}](${source[1]}). ${source[2][lang]}`
+              : undefined,
+          )
+        : [
+            index === 0
+              ? `**${lang ? "Kiến thức chuẩn bị" : "Prerequisites"}:** ${outline.prerequisite[lang]}`
+              : "",
+            `## ${lang ? "Trọng tâm" : "Scope"}\n\n${topics[lang]}`,
+            `## ${lang ? "Bài toán của chương" : "Section investigation"}\n\n${scenario[lang]}\n\n${decision[lang]}`,
+            source
+              ? `## ${lang ? "Đọc thêm (tiếng Anh)" : "Further reading (English)"}\n\n[${source[0]}](${source[1]}). ${source[2][lang]}`
+              : "",
+          ]
+            .filter(Boolean)
+            .join("\n\n"),
     ),
     bilingual((lang) =>
       lang
@@ -323,6 +349,7 @@ export function moduleLessons(
     ...lab.slice(0, 2),
     ...vocab.slice(1, 3).flat(),
     ...lab.slice(2),
+    ...(material.workshops ?? []),
     ...rExercise,
     ...notebooks,
     ...vocab.slice(3).flat(),

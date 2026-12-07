@@ -58,6 +58,7 @@ const previous: Record<
     outlineDescription("financial-software-python"),
   ],
   "machine-learning": [outlineDescription("machine-learning")],
+  "basic-data-analysis": [outlineDescription("basic-data-analysis")],
 };
 
 function outlineDescription(id: string): LegacyDescription {

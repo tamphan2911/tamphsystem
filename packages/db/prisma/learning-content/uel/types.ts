@@ -1,6 +1,7 @@
 import type { CourseLevel } from "@prisma/client";
 import type { Bilingual } from "../../../../../apps/web/sites/learn/lib/economicsModels";
 import type { Studio } from "../studios/model";
+import type { EconomicsSession } from "../economics-sessions";
 
 export type Text = Bilingual;
 
@@ -82,4 +83,6 @@ export type ModuleMaterial = {
   };
   localLab?: LocalLab;
   localLabs?: readonly (LocalLab & { key: string })[];
+  structuredReadings?: boolean;
+  workshops?: readonly EconomicsSession[];
 };

@@ -259,6 +259,38 @@ export const courseIntroductions = {
       "Tiếp nối Nhập môn Python trong tài chính hoặc kinh nghiệm lập trình tương đương. Nên biết thống kê cơ bản và có môi trường Python trên máy để chạy notebook.",
     ],
   },
+  "basic-data-analysis": {
+    summary: [
+      "Learn to turn business records into a checked description, estimate or prediction, without having to program.",
+      "Học cách chuyển bản ghi kinh doanh thành mô tả, ước lượng hay dự đoán đã kiểm tra mà không cần lập trình.",
+    ],
+    coverage: [
+      "Start with clear questions, sensible denominators and trustworthy samples. Work through probability, confidence intervals and hypothesis tests, then build and check regression and classification results. Compare the cost of classification errors and explore how distance affects clustering. Finish by reproducing classification and clustering in Weka Explorer using a downloadable synthetic appointments dataset. Use paper, a spreadsheet, and the site’s activities for the earlier calculations.",
+      "Bắt đầu với câu hỏi rõ ràng, mẫu số hợp lý và mẫu đáng tin. Thực hành xác suất, khoảng tin cậy và kiểm định giả thuyết, rồi xây dựng và kiểm tra kết quả hồi quy, phân lớp. So sánh chi phí sai lầm phân lớp và khám phá cách khoảng cách ảnh hưởng gom cụm. Cuối khóa, tái lập phân lớp và gom cụm bằng Weka Explorer với bộ dữ liệu lịch hẹn mô phỏng tải về được. Dùng giấy, bảng tính và hoạt động trên trang cho các phép tính trước đó.",
+    ],
+    outcomes: [
+      [
+        "Define the unit of analysis and reconcile which records belong in each rate.",
+        "Xác định đơn vị phân tích và đối soát bản ghi nào thuộc mẫu số của mỗi tỷ lệ.",
+      ],
+      [
+        "Calculate and interpret conditional probabilities, a confidence interval and a regression residual in context.",
+        "Tính và diễn giải xác suất có điều kiện, khoảng tin cậy và phần dư hồi quy trong ngữ cảnh.",
+      ],
+      [
+        "Compare baseline and fitted classification models using matched data, a confusion matrix and error costs.",
+        "So mô hình phân lớp mốc với mô hình đã khớp bằng dữ liệu tương đương, ma trận nhầm lẫn và chi phí sai lầm.",
+      ],
+      [
+        "Profile clusters and produce an Explorer workflow that another analyst can reproduce.",
+        "Lập hồ sơ cụm và tạo quy trình Explorer để người phân tích khác tái lập.",
+      ],
+    ],
+    preparation: [
+      "Basic arithmetic and a spreadsheet are enough to begin. Install the free Weka desktop application for the final module; no coding or prior statistics course is required.",
+      "Chỉ cần số học cơ bản và bảng tính để bắt đầu. Cài ứng dụng Weka miễn phí cho chương cuối; không cần lập trình hoặc học thống kê trước.",
+    ],
+  },
   "machine-learning": {
     summary: [
       "Build and compare predictive models for finance and business, with special attention to validation, error costs, and what a model can generalize to.",

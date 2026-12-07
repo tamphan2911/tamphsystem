@@ -30,7 +30,10 @@ export function LessonMarkdown({
             download={
               /^\/course-materials\/further-reading\/[a-z0-9-]+\.pdf$/.test(
                 href ?? "",
-              ) || undefined
+              ) ||
+              href ===
+                "/course-materials/basic-data-analysis/appointments.arff" ||
+              undefined
             }
           >
             {children}

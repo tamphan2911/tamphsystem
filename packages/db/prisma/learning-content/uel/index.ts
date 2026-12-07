@@ -1,4 +1,7 @@
 import { dataMiningModules } from "./data-mining";
+import { dataModels } from "./basic-data-models";
+import { dataStatistics } from "./basic-data-statistics";
+import { dataWorkflows } from "./basic-data-workflows";
 import { financeRModules } from "./finance-r";
 import { financePythonModules } from "./finance-python";
 import { machineLearningModules } from "./machine-learning";
@@ -15,6 +18,10 @@ export const completedUELCourses: readonly {
   { id: "financial-software-r", materials: financeRModules },
   { id: "financial-software-python", materials: financePythonModules },
   { id: "machine-learning", materials: machineLearningModules },
+  {
+    id: "basic-data-analysis",
+    materials: [...dataStatistics, ...dataModels, ...dataWorkflows],
+  },
 ];
 
 export function buildUelCourse(
