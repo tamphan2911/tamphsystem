@@ -2,13 +2,12 @@ import { localized, translator } from "@/sites/learn/lib/language";
 import { sessionDuration } from "@/sites/learn/lib/sessionDuration";
 import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 import Link from "next/link";
-import Markdown from "react-markdown";
 import { notFound, redirect } from "next/navigation";
 import { ArrowRight, Clock3, Download, FileText } from "lucide-react";
 import { prisma } from "@repo/db";
 import { auth } from "../../../../../../../auth";
 import { CodingExercise } from "@/sites/learn/components/CodingExercise";
-import { ReadingCodeBlock } from "@/sites/learn/components/ReadingCodeBlock";
+import { LessonMarkdown } from "@/sites/learn/components/LessonMarkdown";
 import { ReadingFigure } from "@/sites/learn/components/ReadingFigure";
 import { EconomicsLab } from "@/sites/learn/components/EconomicsLab";
 import { ResearchMixLab } from "@/sites/learn/components/ResearchMixLab";
@@ -22,7 +21,7 @@ import { accessExercise } from "@/sites/learn/lib/attemptStore";
 import { sessionTypes } from "@/sites/learn/lib/sessionTypes";
 import { assessmentLabels } from "@/sites/learn/lib/assessmentStructure";
 import { safeResourceUrl } from "@/sites/learn/lib/resources";
-import { rehypeLearnCode } from "@/sites/learn/lib/rehypeLearnCode";
+import { readingBlocks } from "@/sites/learn/lib/readingBlocks";
 import {
   isMedia,
   isReading,
@@ -201,11 +200,25 @@ export default async function SessionPage({
         </div>
       </header>
 
-      {content
-        ?.split(
-          /^(::economics-lab [a-z-]+|::research-mix|::study-lab [a-z0-9-]+|::reading-figure [a-z0-9-]+)$/m,
-        )
-        .map((part, i) => {
+      {readingBlocks(content).map(({ kind, content: part }, i) => {
+        if (kind === "answer") {
+          return (
+            <details
+              key={i}
+              className="rounded-lg border border-learn-border bg-learn-panel"
+            >
+              <summary className="learn-action cursor-pointer rounded-lg px-4 py-3 text-[15px] font-semibold text-learn-accent hover:bg-learn-hover sm:px-6">
+                {language === "vi"
+                  ? "Đối chiếu lời giải"
+                  : "Check your reasoning"}
+              </summary>
+              <div className="learn-reading border-t border-learn-border px-4 py-5 sm:px-6">
+                <LessonMarkdown>{part}</LessonMarkdown>
+              </div>
+            </details>
+          );
+        }
+        if (kind === "directive") {
           if (part === "::research-mix") return <ResearchMixLab key={i} />;
           const key = /^::economics-lab ([a-z-]+)$/.exec(part)?.[1];
           if (key && economicsModelKey(key))
@@ -224,39 +237,16 @@ export default async function SessionPage({
                 lang={language === "vi" ? 1 : 0}
               />
             );
-          if (!part.trim()) return null;
-          return (
-            <div
-              key={i}
-              className="learn-reading rounded-lg border border-learn-border bg-learn-panel px-4 py-5 sm:px-6"
-            >
-              <Markdown
-                skipHtml
-                rehypePlugins={[rehypeLearnCode]}
-                components={{
-                  a: ({ href, title, children }) => (
-                    <a
-                      href={href}
-                      title={title}
-                      download={
-                        /^\/course-materials\/further-reading\/[a-z0-9-]+\.pdf$/.test(
-                          href ?? "",
-                        ) || undefined
-                      }
-                    >
-                      {children}
-                    </a>
-                  ),
-                  pre: ({ children }) => (
-                    <ReadingCodeBlock>{children}</ReadingCodeBlock>
-                  ),
-                }}
-              >
-                {part}
-              </Markdown>
-            </div>
-          );
-        })}
+        }
+        return (
+          <div
+            key={i}
+            className="learn-reading rounded-lg border border-learn-border bg-learn-panel px-4 py-5 sm:px-6"
+          >
+            <LessonMarkdown>{part}</LessonMarkdown>
+          </div>
+        );
+      })}
       {session.type === "PROJECT" && (
         <StudentProject
           sessionId={sessionId}
