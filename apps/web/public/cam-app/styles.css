@@ -769,10 +769,11 @@ svg {
 .pump-chart-section { margin-top: 12px; padding: 15px 0 8px; }
 .pump-chart-section + .pump-chart-section { margin-top: 7px; padding-top: 18px; border-top: 1px solid #e7e3ed; }
 .pump-total-chart-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 0 2px; }
-.pump-total-chart-heading h3 { margin: 0; color: var(--ink); font-size: .88rem; font-weight: 500; }
-.pump-total-chart-heading span { color: #858091; font-size: .68rem; white-space: nowrap; }
+.pump-total-chart-heading h3 { margin: 0; color: var(--ink); font-size: .88rem; font-weight: 400; }
+.pump-total-chart-heading span { color: #858091; font-size: .68rem; font-weight: 400; white-space: nowrap; }
 .pump-total-chart { margin-top: 7px; }
 .pump-total-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.pump-total-chart svg text { stroke: none; font-weight: 400; }
 .pump-total-grid { stroke: #eae6f0; stroke-width: 1; }
 .pump-total-axis-unit, .pump-total-axis-tick { fill: #787385; font-size: 10.5px; font-weight: 400; font-variant-numeric: tabular-nums; }
 .pump-total-bar { fill: url(#pump-total-fill); }
