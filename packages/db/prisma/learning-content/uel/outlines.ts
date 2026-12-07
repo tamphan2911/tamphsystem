@@ -95,10 +95,7 @@ export const outlines = [
   {
     id: "financial-software-r",
     source: 45,
-    title: p(
-      "Financial Software I: R for Finance",
-      "Gói phần mềm ứng dụng trong tài chính 1: R",
-    ),
+    title: p("R for Finance", "R trong tài chính"),
     level: "INTERMEDIATE",
     icon: "r-finance",
     description: p(
@@ -192,10 +189,7 @@ export const outlines = [
   {
     id: "financial-software-python",
     source: 49,
-    title: p(
-      "Financial Software II: Python for Finance",
-      "Gói phần mềm ứng dụng trong tài chính 2: Python",
-    ),
+    title: p("Python for Finance", "Python trong tài chính"),
     level: "INTERMEDIATE",
     icon: "financial-python",
     description: p(

@@ -39,7 +39,10 @@ import { validateCourseAssessments } from "../apps/web/sites/learn/lib/assessmen
 import { provisionStudyStudios } from "./provision-study-studios";
 import { provisionReadingEnrichment } from "./provision-reading-enrichment";
 import { provisionWorkedSolutions } from "./provision-worked-solutions";
-import { provisionCourseIntroductions } from "./provision-course-introductions";
+import {
+  provisionCourseIntroductions,
+  provisionFinanceCourseTitles,
+} from "./provision-course-introductions";
 import { provisionLessonVisuals } from "./provision-lesson-visuals";
 import { provisionReadingFigures } from "./provision-reading-figures";
 import { provisionReadingSamples } from "./provision-reading-samples";
@@ -565,6 +568,7 @@ async function main() {
       await provisionWorkedSolutions(tx);
       await provisionUELCourses(tx, author?.id);
       await provisionCourseIntroductions(tx);
+      await provisionFinanceCourseTitles(tx);
       await provisionLessonVisuals(tx);
       await provisionReadingFigures(tx);
       await provisionReadingSamples(tx);

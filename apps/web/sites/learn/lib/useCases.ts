@@ -21,11 +21,11 @@ const courses = {
   },
   financePython: {
     id: "financial-software-python",
-    label: ["Financial Software II: Python", "Phần mềm tài chính II: Python"],
+    label: ["Python for Finance", "Python trong tài chính"],
   },
   financeR: {
     id: "financial-software-r",
-    label: ["Financial Software I: R", "Phần mềm tài chính I: R"],
+    label: ["R for Finance", "R trong tài chính"],
   },
   micro: {
     id: "microeconomics",

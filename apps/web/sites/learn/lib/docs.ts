@@ -137,24 +137,24 @@ export const learnDocs: Record<DocSlug, Doc> = {
         id: "finance-python",
         date: "2026-12-06",
         title: {
-          en: "Financial Software II: Python",
-          vi: "Phần mềm tài chính II: Python",
+          en: "Python for Finance",
+          vi: "Python trong tài chính",
         },
         body: {
-          en: "[Financial Software II](/courses/financial-software-python) follows Intro to Python in Finance. Its 199 Intermediate sessions cover tabular data, time series, asset pricing, volatility, and applied machine learning. Browser activities and local notebooks are identified separately.",
-          vi: "[Phần mềm tài chính II](/courses/financial-software-python) tiếp nối khóa Nhập môn Python trong tài chính. Khóa Trung cấp có 199 buổi về dữ liệu bảng, chuỗi thời gian, định giá tài sản, biến động và ứng dụng máy học. Bài tập trên web và notebook chạy trên máy được ghi rõ.",
+          en: "[Python for Finance](/courses/financial-software-python) follows Intro to Python in Finance. Its 199 Intermediate sessions cover tabular data, time series, asset pricing, volatility, and applied machine learning. Browser activities and local notebooks are identified separately.",
+          vi: "[Python trong tài chính](/courses/financial-software-python) tiếp nối khóa Nhập môn Python trong tài chính. Khóa Trung cấp có 199 buổi về dữ liệu bảng, chuỗi thời gian, định giá tài sản, biến động và ứng dụng máy học. Bài tập trên web và notebook chạy trên máy được ghi rõ.",
         },
       },
       {
         id: "data-mining-finance-r",
         date: "2026-12-06",
         title: {
-          en: "Data Mining and Financial Software I",
-          vi: "Khai thác dữ liệu và Phần mềm tài chính I",
+          en: "Data Mining and R for Finance",
+          vi: "Khai thác dữ liệu và R trong tài chính",
         },
         body: {
-          en: "[Data Mining](/courses/data-mining) and [Financial Software I: R](/courses/financial-software-r) were added at the Intermediate level. Both offer bilingual lessons, practical exercises, and timed assessments with rotating questions.",
-          vi: "[Khai thác dữ liệu](/courses/data-mining) và [Phần mềm tài chính I: R](/courses/financial-software-r) được bổ sung ở trình độ Trung cấp. Cả hai có bài học song ngữ, bài thực hành và bài đánh giá có thời gian với câu hỏi luân phiên.",
+          en: "[Data Mining](/courses/data-mining) and [R for Finance](/courses/financial-software-r) were added at the Intermediate level. Both offer bilingual lessons, practical exercises, and timed assessments with rotating questions.",
+          vi: "[Khai thác dữ liệu](/courses/data-mining) và [R trong tài chính](/courses/financial-software-r) được bổ sung ở trình độ Trung cấp. Cả hai có bài học song ngữ, bài thực hành và bài đánh giá có thời gian với câu hỏi luân phiên.",
         },
       },
     ],

@@ -65,6 +65,39 @@ function outlineDescription(id: string): LegacyDescription {
   return { description, descriptionVi };
 }
 
+export async function provisionFinanceCourseTitles(
+  tx: Prisma.TransactionClient,
+) {
+  for (const [id, previous, previousVi] of [
+    [
+      "financial-software-python",
+      "Financial Software II: Python for Finance",
+      "Gói phần mềm ứng dụng trong tài chính 2: Python",
+    ],
+    [
+      "financial-software-r",
+      "Financial Software I: R for Finance",
+      "Gói phần mềm ứng dụng trong tài chính 1: R",
+    ],
+  ] as const) {
+    const course = await tx.course.findUnique({
+      where: { id },
+      select: { title: true, titleVi: true, updatedAt: true },
+    });
+    if (!course) continue;
+    const [title, titleVi] = outlineFor(id).title;
+    const data: Prisma.CourseUpdateManyMutationInput = {};
+    if (course.title === previous) data.title = title;
+    if (course.titleVi === previousVi || !course.titleVi)
+      data.titleVi = titleVi;
+    if (Object.keys(data).length)
+      await tx.course.updateMany({
+        where: { id, ...course },
+        data: { ...data, updatedAt: course.updatedAt },
+      });
+  }
+}
+
 export async function provisionCourseIntroductions(
   tx: Prisma.TransactionClient,
 ) {

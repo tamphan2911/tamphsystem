@@ -141,43 +141,47 @@ export default async function CoursesListingPage({
             </Link>
           ))}
         </nav>
-        <div className="flex items-center gap-3">
-          <p className="text-[13px] text-learn-muted">
-            {courses.length}{" "}
-            {t(
-              language === "vi" || courses.length === 1 ? "course" : "courses",
-            )}
-          </p>
-          <Link
-            href={catalogHref(scope, query, level, list ? "grid" : "list")}
-            scroll={false}
-            aria-label={toggleLabel}
-            title={toggleLabel}
-            className="learn-action grid size-10 shrink-0 place-items-center rounded-md border border-learn-border bg-learn-raised text-learn-muted hover:bg-learn-hover hover:text-learn-accent"
-          >
-            <ToggleIcon aria-hidden="true" className="size-5" />
-          </Link>
+        <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            <p className="whitespace-nowrap text-[13px] text-learn-muted">
+              {courses.length}{" "}
+              {t(
+                language === "vi" || courses.length === 1
+                  ? "course"
+                  : "courses",
+              )}
+            </p>
+            <Link
+              href={catalogHref(scope, query, level, list ? "grid" : "list")}
+              scroll={false}
+              aria-label={toggleLabel}
+              title={toggleLabel}
+              className="learn-action grid size-10 shrink-0 place-items-center rounded-md border border-learn-border bg-learn-raised text-learn-muted hover:bg-learn-hover hover:text-learn-accent"
+            >
+              <ToggleIcon aria-hidden="true" className="size-5" />
+            </Link>
+          </div>
+          {userId && (
+            <nav
+              aria-label={t("Course views")}
+              className="flex gap-1 rounded-lg border border-learn-border bg-learn-raised p-1"
+            >
+              {(["all", "mine"] as const).map((item) => {
+                const active = (item === "mine") === mine;
+                return (
+                  <Link
+                    key={item}
+                    href={catalogHref(item, query, level, layout)}
+                    aria-current={active ? "page" : undefined}
+                    className={`learn-action rounded-md px-3 py-1.5 text-[13px] ${active ? "bg-learn-panel font-semibold text-learn-text" : "text-learn-muted hover:text-learn-accent"}`}
+                  >
+                    {item === "mine" ? t("My courses") : t("All courses")}
+                  </Link>
+                );
+              })}
+            </nav>
+          )}
         </div>
-        {userId && (
-          <nav
-            aria-label={t("Course views")}
-            className="flex gap-1 rounded-lg border border-learn-border bg-learn-raised p-1"
-          >
-            {(["all", "mine"] as const).map((item) => {
-              const active = (item === "mine") === mine;
-              return (
-                <Link
-                  key={item}
-                  href={catalogHref(item, query, level, layout)}
-                  aria-current={active ? "page" : undefined}
-                  className={`learn-action rounded-md px-3 py-1.5 text-[13px] ${active ? "bg-learn-panel font-semibold text-learn-text" : "text-learn-muted hover:text-learn-accent"}`}
-                >
-                  {item === "mine" ? t("My courses") : t("All courses")}
-                </Link>
-              );
-            })}
-          </nav>
-        )}
       </div>
 
       <div
