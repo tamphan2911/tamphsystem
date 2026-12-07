@@ -776,7 +776,7 @@ svg {
 .pump-total-chart svg text { stroke: none; font-weight: 400; }
 .pump-total-grid { stroke: #eae6f0; stroke-width: 1; }
 .pump-total-axis-unit, .pump-total-axis-tick { fill: #787385; font-size: 10.5px; font-weight: 400; font-variant-numeric: tabular-nums; }
-.pump-total-bar { fill: url(#pump-total-fill); }
+.pump-total-bar { fill: url(#pump-total-fill); stroke: none; }
 .pump-total-day.is-today .pump-total-bar { fill: url(#pump-total-fill-today); }
 .pump-total-day.is-empty .pump-total-bar { fill: #dfdbe9; }
 .pump-total-value { fill: #5d566d; font-size: 11px; font-weight: 400; font-variant-numeric: tabular-nums; }
