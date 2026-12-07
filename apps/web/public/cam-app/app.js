@@ -1304,25 +1304,32 @@
       return { date: shiftZonedDays(startOfDay(at), offset), totalMl: pumpTotals(events).totalMl };
     });
     const width = 330;
-    const height = 174;
-    const plot = { left: 12, right: 12, top: 24, bottom: 31 };
+    const height = 194;
+    const observedMax = Math.max(0, ...days.map((day) => day.totalMl));
+    const roughStep = Math.max(25, observedMax / 4);
+    const magnitude = 10 ** Math.floor(Math.log10(roughStep));
+    const tickStep = [1, 2, 2.5, 5, 10].find((step) => step * magnitude >= roughStep) * magnitude;
+    const scaleMax = Math.max(100, Math.ceil(observedMax / tickStep) * tickStep);
+    const plot = { left: Math.max(40, 13 + String(scaleMax).length * 7), right: 9, top: 31, bottom: 30 };
     const baseline = height - plot.bottom;
     const slot = (width - plot.left - plot.right) / days.length;
-    const barWidth = Math.min(24, slot * .58);
-    const observedMax = Math.max(0, ...days.map((day) => day.totalMl));
-    const scaleMax = Math.max(100, Math.ceil(observedMax / 100) * 100);
+    const barWidth = Math.min(23, slot * .56);
     const x = (index) => plot.left + (index + .5) * slot;
     const y = (value) => baseline - (value / scaleMax) * (baseline - plot.top);
-    const grid = [.5, 1].map((ratio) => `<line class="pump-total-grid" x1="${plot.left}" y1="${y(scaleMax * ratio)}" x2="${width - plot.right}" y2="${y(scaleMax * ratio)}" />`).join("");
+    const ticks = Array.from({ length: Math.round(scaleMax / tickStep) + 1 }, (_, index) => {
+      const value = index * tickStep;
+      const tickY = y(value);
+      return `<line class="pump-total-grid" x1="${plot.left}" y1="${tickY}" x2="${width - plot.right}" y2="${tickY}" /><text class="pump-total-axis-tick" x="${plot.left - 7}" y="${tickY + 3.5}" text-anchor="end">${value}</text>`;
+    }).join("");
     const bars = days.map((day, index) => {
       const value = Math.round(day.totalMl);
       const barHeight = day.totalMl > 0 ? Math.max(2, baseline - y(day.totalMl)) : 2;
       const date = dateFormat.format(day.date);
       const label = index === 6 ? date : zonedParts(day.date).day;
-      return `<g class="pump-total-day${index === 6 ? " is-today" : ""}${value === 0 ? " is-empty" : ""}"><rect class="pump-total-bar" x="${x(index) - barWidth / 2}" y="${baseline - barHeight}" width="${barWidth}" height="${barHeight}" rx="5"><title>${date} · ${value} ml pumped</title></rect><text class="pump-total-value" x="${x(index)}" y="${Math.max(16, baseline - barHeight - 7)}" text-anchor="middle">${value}</text><text class="pump-total-date" x="${x(index)}" y="${height - 9}" text-anchor="middle">${label}</text></g>`;
+      return `<g class="pump-total-day${index === 6 ? " is-today" : ""}${value === 0 ? " is-empty" : ""}"><rect class="pump-total-bar" x="${x(index) - barWidth / 2}" y="${baseline - barHeight}" width="${barWidth}" height="${barHeight}" rx="5"><title>${date} · ${value} ml pumped</title></rect><text class="pump-total-value" x="${x(index)}" y="${Math.max(23, baseline - barHeight - 8)}" text-anchor="middle">${value}</text><text class="pump-total-date" x="${x(index)}" y="${height - 9}" text-anchor="middle">${label}</text></g>`;
     }).join("");
     const summary = days.map((day) => `${dateFormat.format(day.date)}: ${Math.round(day.totalMl)} ml`).join("; ");
-    $("#pump-total-chart").innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Total pumped across the last seven care days. ${summary}">${grid}<line class="pump-total-baseline" x1="${plot.left}" y1="${baseline}" x2="${width - plot.right}" y2="${baseline}" />${bars}</svg>`;
+    $("#pump-total-chart").innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Total pumped across the last seven care days. ${summary}"><defs><linearGradient id="pump-total-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#aa9ce5" /><stop offset="1" stop-color="#d7cff3" /></linearGradient><linearGradient id="pump-total-fill-today" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7460ce" /><stop offset="1" stop-color="#a99ae6" /></linearGradient></defs><text class="pump-total-axis-unit" x="${plot.left - 7}" y="17" text-anchor="end">ml</text>${ticks}${bars}</svg>`;
   }
 
   function renderPumpChart() {
