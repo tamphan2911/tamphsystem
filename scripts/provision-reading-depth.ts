@@ -7,6 +7,7 @@ import {
   type ReadingExpansion,
 } from "../packages/db/prisma/learning-content/reading-depth";
 import { foundationsDepth } from "../packages/db/prisma/learning-content/reading-practice/depth-foundations";
+import { ledgerDepth } from "../packages/db/prisma/learning-content/reading-practice/depth-ledger";
 import {
   editedErrorCostReading,
   modelDepth,
@@ -52,9 +53,15 @@ export async function provisionReadingDepth(tx: Prisma.TransactionClient) {
       key &&
       Object.hasOwn(baseline, key) &&
       !prior.has(structuredReadingVersion + row.id);
-    const addition = readingExpansions[row.id];
+    const ledger =
+      /^python-finance-study-studios-v1-(ledger-[a-z-]+)-(?:reading|trace)$/.exec(
+        key ?? "",
+      )?.[1];
+    const addition =
+      readingExpansions[row.id] ?? (ledger ? ledgerDepth[ledger] : undefined);
     if (addition && !prior.has(v2)) {
-      const preserveAs = row.id === editedErrorCostReading ? "worked" : "notes";
+      const preserveAs =
+        ledger || row.id === editedErrorCostReading ? "worked" : "notes";
       const content = expandReading(row.content ?? "", addition, 0, preserveAs);
       const contentVi = expandReading(
         row.contentVi ?? "",

@@ -49,6 +49,46 @@ test("the deployed release is fingerprinted as 591 readings plus the three appro
   }
 });
 
+test("all 18 ledger reading and trace keys work across different database section IDs", () => {
+  const prefix = "python-finance-study-studios-v1-ledger-";
+  const entries = Object.keys(baseline).filter((key) => key.startsWith(prefix));
+  assert.equal(entries.length, 18);
+  for (const key of entries) {
+    const suffix = key.slice("python-finance-".length);
+    for (const moduleId of [
+      "11111111-1111-4111-8111-111111111111",
+      "22222222-2222-4222-8222-222222222222",
+    ]) {
+      const row = {
+        id: moduleId + "-" + suffix,
+        title: "Illustration",
+        content: "Worked example",
+        contentVi: "Ví dụ",
+        module: {
+          id: moduleId,
+          order: 1,
+          course: {
+            id: "introduction-to-python-in-finance",
+            title: "Introduction to Python in Finance",
+          },
+        },
+      };
+      assert.equal(readingKey(row), key);
+      assert(structuredReading(row, key));
+      assert.equal(
+        readingKey({
+          ...row,
+          module: {
+            ...row.module,
+            course: { id: "unrelated", title: "Unrelated" },
+          },
+        }),
+        row.id,
+      );
+    }
+  }
+});
+
 test("a legacy Python revision preserves fenced source, references and a distinct disclosure", () => {
   const code =
     "```python\nif True:\n    print('paid')\n# Worked example\n# Đọc thêm: this is literal code\n```";

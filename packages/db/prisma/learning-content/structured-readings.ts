@@ -44,11 +44,15 @@ export type ReadingRow = {
 export function readingKey(lesson: ReadingRow) {
   if (sampleIds.has(lesson.id)) return null;
   const { course, order } = lesson.module;
-  if (!uuid.test(lesson.id))
-    return course.title === scienceCourseTitle &&
-      lesson.id.startsWith(`${lesson.module.id}-study-studios-v1-`)
-      ? `python-data-science-${lesson.id.slice(lesson.module.id.length + 1)}`
-      : lesson.id;
+  const studioPrefix = lesson.module.id + "-study-studios-v1-";
+  // The section ID was generated in each database, but the studio suffix is stable.
+  if (lesson.id.startsWith(studioPrefix)) {
+    const suffix = lesson.id.slice(lesson.module.id.length + 1);
+    if (course.id === financeId) return "python-finance-" + suffix;
+    if (course.title === scienceCourseTitle)
+      return "python-data-science-" + suffix;
+  }
+  if (!uuid.test(lesson.id)) return lesson.id;
   if (course.id === financeId && financeChapters[order - 1])
     return `python-finance-chapter-${financeChapters[order - 1]}`;
   if (
