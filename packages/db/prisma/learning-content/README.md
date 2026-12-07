@@ -58,6 +58,8 @@ Use the three [reviewed reading examples](reading-samples.ts) as the standard fo
 
 In the bilingual preview, check that both answers start collapsed, figures and captions fit on mobile in either theme, and copied code is unchanged. Estimate study time for reading plus practice. The catalog migration uses a paired-language fingerprint to avoid overwriting local edits; use the same protection for future revisions of published content.
 
+Review depth as well as headings. A worked example must explain how the inputs lead to the result and why the result matters; a transfer solution must reason with its new inputs rather than repeat a definition or the procedure. When an instructor has changed a published reading, add the missing teaching passages around the saved content. Keep its wording, code, figures, references, and checks rather than rerunning the original lesson generator over it.
+
 Use the separate [Use Cases authoring guide](USE-CASES.md) for topic pages, data release criteria, worked studies and replication instructions.
 
 ## Runnable reading examples

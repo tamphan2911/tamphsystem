@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type { Prisma } from "@prisma/client";
 import readingBaseline from "../packages/db/prisma/learning-content/reading-baseline.json";
+import { readingDepthVersion } from "../packages/db/prisma/learning-content/reading-depth";
 import {
   readingKey,
   scienceCourseTitle,
@@ -9,7 +10,7 @@ import {
 } from "../packages/db/prisma/learning-content/structured-readings";
 import { completedUELCourses } from "../packages/db/prisma/learning-content/uel";
 
-const version = "structured-reading-v1:";
+export const structuredReadingVersion = "structured-reading-v1:";
 const publishedCourses = [
   "microeconomics",
   "macroeconomics-1",
@@ -59,7 +60,11 @@ export async function provisionStructuredReadings(
       select: readingSelect,
     }),
     tx.learnProvisioning.findMany({
-      where: { key: { startsWith: version } },
+      where: {
+        OR: [structuredReadingVersion, readingDepthVersion].map((prefix) => ({
+          key: { startsWith: prefix },
+        })),
+      },
       select: { key: true },
     }),
   ]);
@@ -68,8 +73,14 @@ export async function provisionStructuredReadings(
   const skipped: string[] = [];
   for (const lesson of lessons) {
     const key = readingKey(lesson);
-    const marker = version + lesson.id;
-    if (!key || !Object.hasOwn(allowed, key) || upgraded.has(marker)) continue;
+    const marker = structuredReadingVersion + lesson.id;
+    if (
+      !key ||
+      !Object.hasOwn(allowed, key) ||
+      upgraded.has(marker) ||
+      upgraded.has(readingDepthVersion + lesson.id)
+    )
+      continue;
     // The baseline is from the previous, unedited release, not the target database.
     if (readingFingerprint(lesson) !== allowed[key]) {
       skipped.push(lesson.id);
