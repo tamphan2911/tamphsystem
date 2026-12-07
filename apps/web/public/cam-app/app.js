@@ -1160,6 +1160,23 @@
     }, { count: 0, durationMin: 0, leftMl: 0, rightMl: 0, totalMl: 0 });
   }
 
+  function renderLastPump() {
+    const latest = state.events
+      .filter((event) => event.type === "pump" && new Date(event.timestamp) <= now())
+      .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))[0];
+    if (!latest) {
+      $("#last-pump-text").textContent = "No pump logged";
+      $("#last-pump-detail").textContent = "Tap Log a pump to begin";
+      $("#last-pump-detail").removeAttribute("title");
+      return;
+    }
+    const { leftMl, rightMl, totalMl } = pumpVolumes(latest);
+    $("#last-pump-text").textContent = `${totalMl} ml · ${elapsedText(latest.timestamp)}`;
+    const detail = `Left ${leftMl} ml · Right ${rightMl} ml · ${formatTime(latest.timestamp)}`;
+    $("#last-pump-detail").textContent = detail;
+    $("#last-pump-detail").title = detail;
+  }
+
   function pumpTimelineDetails(at) {
     const pumps = state.events
       .filter((event) => event.type === "pump" && new Date(event.timestamp) <= at)
@@ -1444,6 +1461,7 @@
   function renderPump() {
     $$('[data-pump-period]').forEach((button) => button.classList.toggle("active", button.dataset.pumpPeriod === state.pumpPeriod));
     $$('[data-pump-chart-days]').forEach((button) => button.classList.toggle("active", Number(button.dataset.pumpChartDays) === Number(state.pumpChartDays)));
+    renderLastPump();
     renderPumpTimeline();
     renderPumpSummary();
     renderPumpTotalChart();
@@ -3283,6 +3301,7 @@
       return;
     }
     renderLastFeed();
+    renderLastPump();
     renderVitaminDReminder();
     renderAfternoonCareReminder();
     renderFeedDoseReminders();
