@@ -56,3 +56,5 @@ Use the three [reviewed reading examples](reading-samples.ts) as the standard fo
 5. Give an independent, ungraded problem and a concise reasoned solution, distinct from the completion question or a timed-bank question. Use [the reading helpers](reading-structure.ts) or put the solution between standalone `::reading-answer` and `::end-reading-answer` lines. Show one clear result with its units and interpretation. Leave references and further reading after the practice.
 
 In the bilingual preview, check that both answers start collapsed, figures and captions fit on mobile in either theme, and copied code is unchanged. Estimate study time for reading plus practice. The catalog migration uses a paired-language fingerprint to avoid overwriting local edits; use the same protection for future revisions of published content.
+
+Use the separate [Use Cases authoring guide](USE-CASES.md) for topic pages, data release criteria, worked studies and replication instructions.
