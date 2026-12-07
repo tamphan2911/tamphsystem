@@ -1,6 +1,80 @@
 import { bilingual, note, video } from "../economics-sessions";
 import { studioNumber, studioSessions } from "../studios/model";
+import { readingBody, type Locale } from "../reading-structure";
 import type { ModuleMaterial, Outline, Text, Topic } from "./types";
+
+export function conceptReading(
+  topic: Topic,
+  lang: Locale,
+  further?: string,
+  visual?: string,
+) {
+  return readingBody(
+    {
+      concept: topic.definition[lang],
+      method: topic.mechanism[lang],
+      worked: topic.example[lang],
+      visual,
+      variation: topic.boundary[lang],
+      practice: [
+        bilingual((locale) =>
+          [
+            topic.transfer[locale],
+            locale
+              ? "Đề xuất một phép kiểm tra bằng dữ liệu hoặc tài liệu. Nêu kết quả nào sẽ khiến bạn xem lại kết luận."
+              : "Propose one check using data or documentation. Say what result would make you reconsider the conclusion.",
+          ].join("\n\n"),
+        ),
+        topic.evidence,
+      ],
+      further,
+    },
+    lang,
+  );
+}
+
+export function orientationReading(
+  outline: Outline,
+  material: ModuleMaterial,
+  index: number,
+  lang: Locale,
+  further?: string,
+) {
+  const topic = material.topics[0]!;
+  const [scenario, deliverable] = material.case;
+  const scope = outline.chapters[index]![2];
+  return readingBody(
+    {
+      concept: [
+        scope[lang],
+        topic.definition[lang],
+        index === 0
+          ? `**${lang ? "Kiến thức chuẩn bị" : "Prerequisites"}:** ${outline.prerequisite[lang]}`
+          : "",
+      ]
+        .filter(Boolean)
+        .join("\n\n"),
+      method: topic.mechanism[lang],
+      worked: topic.example[lang],
+      variation: topic.boundary[lang],
+      practice: [
+        bilingual((locale) =>
+          [scenario[locale], deliverable[locale]].join("\n\n"),
+        ),
+        bilingual((locale) =>
+          [
+            locale
+              ? "Một hồ sơ đạt yêu cầu cần có cả quyết định lẫn căn cứ. Dùng câu hỏi kiểm chứng sau để rà soát trước khi nộp:"
+              : "A defensible brief needs both a decision and a reason. Audit your draft against this standard before submitting:",
+            material.case[2][locale],
+          ].join("\n\n"),
+        ),
+      ],
+      further,
+    },
+    lang,
+  );
+}
 
 function problemOptions(topic: Topic, other: Topic, correct: number) {
   const options = [topic.distractor, other.decision];

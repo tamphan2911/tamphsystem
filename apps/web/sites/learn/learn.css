@@ -166,6 +166,24 @@
 .learn-theme .learn-reading ul { list-style: disc; }
 .learn-theme .learn-reading ol { list-style: decimal; }
 .learn-theme .learn-reading a { color: var(--learn-accent); text-decoration: underline; }
+.learn-theme .learn-reading table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.learn-theme .learn-reading :is(th, td) {
+  border: 1px solid var(--learn-border);
+  padding: 0.4rem 0.6rem;
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+.learn-theme .learn-reading th {
+  background: var(--learn-raised);
+  font-weight: 600;
+}
+.learn-theme .learn-reading :is(th, td):not([align]) { text-align: start; }
 .learn-theme .learn-reading img {
   display: block;
   width: 100%;

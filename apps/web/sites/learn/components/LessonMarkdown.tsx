@@ -1,4 +1,5 @@
 import Markdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { ReadingCodeBlock } from "./ReadingCodeBlock";
 import { rehypeLearnCode } from "../lib/rehypeLearnCode";
 
@@ -6,6 +7,7 @@ export function LessonMarkdown({ children }: { children: string }) {
   return (
     <Markdown
       skipHtml
+      remarkPlugins={[[remarkGfm, { singleTilde: false }]]}
       rehypePlugins={[rehypeLearnCode]}
       components={{
         a: ({ href, title, children }) => (

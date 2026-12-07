@@ -44,3 +44,15 @@ Start with what the student should notice or decide. Use a worked calculation, t
 - Studio scenarios use an exact comparison by default. Opt into a chart with an explicit `Studio.visual` plan when the lesson calls for one, and test its marks against the worked calculation. The reviewed legacy chart plans are in [studios/visuals.ts](studios/visuals.ts).
 
 Reference: [Office for National Statistics, Choosing a chart type](https://service-manual.ons.gov.uk/data-visualisation/chart-types/choosing-a-chart-type).
+
+## Reading session structure
+
+Use the three [reviewed reading examples](reading-samples.ts) as the standard for new readings. Keep titles, examples, variables, units, calculations, figures and final answers aligned in English and Vietnamese. Match the structure to the teaching task; use descriptive headings instead of repeating the same generic labels throughout a module.
+
+1. Start with a concrete question or decision. Explain the definition, what it is not, and when it applies before asking a student to calculate or run anything. Spell out each acronym on first use in each language.
+2. Explain the mechanism or procedure in the order a learner uses it. State what is held fixed and label the units. Introduce the minimum vocabulary needed to read the worked example.
+3. Work one example from inputs through intermediate steps to a result and its meaning. For code, show a complete runnable fenced example, explain the state or branches, and separate the exact output. For research or theory, show the evidence that supports the conclusion and what it cannot establish.
+4. Change one input, assumption, or boundary and explain the consequence. Retain the reference case so students can compare, and identify any inputs that change together. Add a static diagram, table, or figure beside the relevant example only if it makes an important relationship clearer. Use interactivity when students can predict and test a meaningful change; link to an existing companion lab instead of repeating its slider.
+5. Give an independent, ungraded problem and a concise reasoned solution, distinct from the completion question or a timed-bank question. Use [the reading helpers](reading-structure.ts) or put the solution between standalone `::reading-answer` and `::end-reading-answer` lines. Show one clear result with its units and interpretation. Leave references and further reading after the practice.
+
+In the bilingual preview, check that both answers start collapsed, figures and captions fit on mobile in either theme, and copied code is unchanged. Estimate study time for reading plus practice. The catalog migration uses a paired-language fingerprint to avoid overwriting local edits; use the same protection for future revisions of published content.

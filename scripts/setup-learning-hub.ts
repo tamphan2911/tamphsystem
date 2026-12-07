@@ -43,6 +43,7 @@ import { provisionCourseIntroductions } from "./provision-course-introductions";
 import { provisionLessonVisuals } from "./provision-lesson-visuals";
 import { provisionReadingFigures } from "./provision-reading-figures";
 import { provisionReadingSamples } from "./provision-reading-samples";
+import { provisionStructuredReadings } from "./provision-structured-readings";
 import { provisionUELCourses } from "./provision-uel-courses";
 import { provisionGradingTrial } from "./provision-grading-trial";
 import { gradingTrialCourse } from "../apps/web/sites/learn/lib/gradingTrial";
@@ -567,6 +568,7 @@ async function main() {
       await provisionLessonVisuals(tx);
       await provisionReadingFigures(tx);
       await provisionReadingSamples(tx);
+      await provisionStructuredReadings(tx);
       for (const courseId of [
         ...(macroCreated ? [macroeconomics.id] : []),
         ...(researchCreated ? [researchMethods.id] : []),

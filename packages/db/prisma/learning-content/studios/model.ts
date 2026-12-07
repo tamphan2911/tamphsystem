@@ -5,6 +5,11 @@ import {
   type StudioVisual,
   type VisualPlan,
 } from "./visuals";
+import {
+  readingBody,
+  type Locale,
+  type ReadingPractice,
+} from "../reading-structure";
 
 type Inputs = readonly [number, number, number];
 type Scenario = readonly [Bilingual, Inputs];
@@ -96,6 +101,90 @@ const dataLine = (example: Example, lang: 0 | 1) =>
   example.inputs
     .map(([name, value]) => `${name[lang]}: **${studioNumber(value, lang)}**`)
     .join(" · ");
+
+const lines = (...text: string[]) => text.filter(Boolean).join("\n\n");
+
+function studioDataTable(
+  reference: Example,
+  comparison: Example,
+  lang: Locale,
+) {
+  const cell = (text: string) =>
+    text.replaceAll("|", "\\|").replaceAll("\n", " ");
+  const row = (label: Bilingual, before: number, after: number) =>
+    `| ${cell(label[lang])} | ${studioNumber(before, lang)} | ${studioNumber(after, lang)} |`;
+  return [
+    `| ${lang ? "Đầu vào" : "Input"} | ${cell(reference.label[lang])} | ${cell(comparison.label[lang])} |`,
+    "| --- | ---: | ---: |",
+    ...reference.inputs.map(([label, before], i) =>
+      row(label, before, comparison.inputs[i]![1]),
+    ),
+  ].join("\n");
+}
+
+export function studioReading(
+  studio: Studio,
+  lang: Locale,
+  {
+    trace,
+    code,
+    visual,
+    further,
+  }: { trace?: boolean; code?: string; visual?: string; further?: string } = {},
+) {
+  const [baseline, alternate, transfer] = labData(studio).scenarios as [
+    Example,
+    Example,
+    Example,
+  ];
+  const [reference, comparison] = trace
+    ? [alternate, baseline]
+    : [baseline, alternate];
+  const value = (example: Example, locale: Locale) =>
+    studioNumber(example.value, locale);
+  const resultLine = (example: Example, locale: Locale) =>
+    `**${studio.result[locale]}:** ${value(example, locale)}.`;
+  const practice: ReadingPractice = [
+    bilingual((locale) =>
+      lines(
+        `**${transfer.label[locale]}:** ${dataLine(transfer, locale)}.`,
+        locale
+          ? `Tính ${studio.result[1]} với dữ kiện mới. Nêu bước trung gian hoặc điều kiện quyết định kết quả trước khi đối chiếu.`
+          : `Find the new result for **${studio.result[0]}**. Write an intermediate value or identify the condition that determines the result before checking.`,
+      ),
+    ),
+    bilingual((locale) =>
+      lines(
+        `**${locale ? "Cách làm" : "Method"}:** ${studio.rule[locale]}`,
+        resultLine(transfer, locale),
+        studio.transfer?.[locale] ?? "",
+      ),
+    ),
+  ];
+  return readingBody(
+    {
+      concept: studio.definition[lang],
+      method: studio.rule[lang],
+      worked: lines(
+        `**${reference.label[lang]}:** ${dataLine(reference, lang)}.`,
+        code ??
+          (studio.notebook ? `\`\`\`python\n${studio.notebook}\n\`\`\`` : ""),
+        resultLine(reference, lang),
+        studio.interpretation[lang],
+        visual ?? "",
+      ),
+      variation: lines(
+        studioDataTable(reference, comparison, lang),
+        lang
+          ? `Áp dụng cùng quy tắc cho tình huống thứ hai. Kết quả đổi từ **${value(reference, lang)}** sang **${value(comparison, lang)}**. Nếu nhiều đầu vào thay đổi, bảng chỉ cho thấy tác động gộp; muốn kiểm tra riêng từng đầu vào, hãy giữ nguyên các đầu vào còn lại.`
+          : `Apply the same rule to the comparison case. The result goes from **${value(reference, lang)}** to **${value(comparison, lang)}**. If several inputs change, this is their combined effect. Hold the other inputs fixed to isolate any one of them.`,
+      ),
+      practice,
+      further,
+    },
+    lang,
+  );
+}
 
 type Coding = Omit<ReturnType<typeof note>, "type"> & {
   type: "EXERCISE_CODING";

@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { readingFigureCatalog } from "../packages/db/prisma/learning-content/lesson-figures";
 import type { ReadingFigure } from "../packages/db/prisma/learning-content/lesson-figures/model";
+import { structuredReadingFigures } from "../packages/db/prisma/learning-content/lesson-figures/structured-reading-figures";
 
 export function insertReadingFigure(
   body: string,
@@ -20,6 +21,7 @@ export function insertReadingFigure(
 export async function provisionReadingFigures(tx: Prisma.TransactionClient) {
   const figures: Readonly<Record<string, ReadingFigure>> = readingFigureCatalog;
   for (const [key, { target, before }] of Object.entries(figures)) {
+    if (Object.hasOwn(structuredReadingFigures, key)) continue;
     const version = `static-reading-figure-v1:${key}`;
     if (await tx.learnProvisioning.findUnique({ where: { key: version } }))
       continue;
