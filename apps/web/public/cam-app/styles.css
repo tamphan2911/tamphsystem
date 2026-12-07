@@ -410,6 +410,7 @@ svg {
 
 .view::-webkit-scrollbar { display: none; }
 .view.active { display: block; animation: view-in 180ms ease-out; }
+.view[hidden], .bottom-nav button[hidden] { display: none !important; }
 
 @keyframes view-in {
   from { opacity: 0; transform: translateY(4px); }
@@ -673,12 +674,13 @@ svg {
   bottom: 0;
   height: 72px;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   padding: 7px 7px 10px;
   border-top: 1px solid rgba(222, 220, 230, .78);
   background: rgba(252, 252, 254, .95);
   backdrop-filter: blur(16px);
 }
+.bottom-nav.reports-enabled { grid-template-columns: repeat(5, 1fr); }
 
 .bottom-nav button {
   display: flex;

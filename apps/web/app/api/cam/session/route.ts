@@ -7,6 +7,7 @@ import {
   createCamSession,
   hasCamSession,
 } from "@/sites/cam/server/auth";
+import { camReportsEnabled } from "@/sites/cam/server/report-feature";
 
 export const dynamic = "force-dynamic";
 
@@ -61,6 +62,7 @@ export async function GET() {
     {
       authenticated: Boolean(user),
       configured: camAuthIsConfigured(),
+      reportsEnabled: camReportsEnabled(),
       user,
       role: user ? session?.role : null,
     },
@@ -127,6 +129,7 @@ export async function POST(request: NextRequest) {
     {
       authenticated: true,
       configured: true,
+      reportsEnabled: camReportsEnabled(),
       role,
       user: {
         id: user.id,

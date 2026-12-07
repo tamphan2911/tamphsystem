@@ -9,7 +9,10 @@ service, but it does not use Research Hub users, sessions, or domain models.
 - `CAM_SESSION_SECRET`: optional dedicated secret of at least 32 characters used
   to sign the `cam_family_session` cookie. When omitted, the existing
   `AUTH_SECRET` is used with a LittleLog-only session scope.
-- `OPENAI_API_KEY`: enables GPT interpretations in daily and weekly reports.
+- `CAM_REPORTS_ENABLED`: defaults to off. Set to `true` to restore the Reports
+  tab and allow the daily and weekly insight routes to generate reviews again.
+  Existing saved reviews remain in the database while reports are paused.
+- `OPENAI_API_KEY`: enables GPT interpretations when reports are enabled.
   When it is unavailable, the report says so instead of presenting a generated
   clinical judgment.
 - `OPENAI_CAM_MODEL`: optional Responses API model for those interpretations;

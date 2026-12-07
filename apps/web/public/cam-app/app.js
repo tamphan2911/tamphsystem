@@ -243,6 +243,7 @@
   let activeStorageKey = null;
   let currentUser = null;
   let currentRole = "parent";
+  let reportsEnabled = false;
   let sessionTicker = null;
   let dailyInsight = null;
   let dailyInsightTimer = null;
@@ -1496,7 +1497,7 @@
   }
 
   async function refreshDailyInsight() {
-    if (!syncReady) return;
+    if (!syncReady || !reportsEnabled) return;
     try {
       const insight = await camRequest("/daily-insight");
       dailyInsight = insight?.suggestion ? insight : null;
@@ -1524,7 +1525,7 @@
   }
 
   async function refreshWeeklyInsight() {
-    if (!syncReady) return;
+    if (!syncReady || !reportsEnabled) return;
     try {
       const insight = await camRequest("/weekly-insight");
       weeklyInsight = insight;
@@ -1616,8 +1617,10 @@
       ["daytimeStart", "Daytime begins", formatClock(rules.daytimeStart)],
       ["nighttimeStart", "Nighttime begins", formatClock(rules.nighttimeStart)],
       ["reminderAgeMonths", "Daily care reminders until", `${reminderAgeMonths()} months`],
-      ["dailyReportTime", "Daily report", formatClock(rules.dailyReportTime)],
-      ["weeklyReportTime", "Weekly report", `Age week · ${formatClock(rules.weeklyReportTime)}`]
+      ...(reportsEnabled ? [
+        ["dailyReportTime", "Daily report", formatClock(rules.dailyReportTime)],
+        ["weeklyReportTime", "Weekly report", `Age week · ${formatClock(rules.weeklyReportTime)}`]
+      ] : [])
     ];
   }
 
@@ -1811,7 +1814,7 @@
     renderFeedDoseReminders();
     renderStats();
     renderPump();
-    renderReports();
+    if (reportsEnabled) renderReports();
     renderVaccine();
     renderSession();
   }
@@ -3020,6 +3023,7 @@
   }
 
   function navigate(viewName) {
+    if (viewName === "reports" && !reportsEnabled) return;
     $$(".view").forEach((view) => view.classList.toggle("active", view.dataset.view === viewName));
     $$('[data-nav]').forEach((button) => button.classList.toggle("active", button.dataset.nav === viewName));
     if (viewName === "stats") {
@@ -3162,6 +3166,17 @@
     return true;
   }
 
+  function setReportsAvailability(enabled) {
+    reportsEnabled = enabled === true;
+    $("#view-reports").hidden = !reportsEnabled;
+    $('[data-nav="reports"]').hidden = !reportsEnabled;
+    $(".bottom-nav").classList.toggle("reports-enabled", reportsEnabled);
+    if (!reportsEnabled) {
+      clearTimeout(dailyInsightTimer);
+      clearTimeout(weeklyInsightTimer);
+    }
+  }
+
   async function openSyncedApp(user, role = "parent") {
     setGateStatus("Loading Cam’s care records…");
     currentUser = user;
@@ -3186,6 +3201,7 @@
   async function initializeSync() {
     try {
       const session = await camRequest("/session");
+      setReportsAvailability(session.reportsEnabled);
       if (!session.configured) {
         setGateStatus("Cam’s log is taking a nap. Please try again soon.", true);
         $("#sync-access-submit").disabled = true;
@@ -3214,6 +3230,7 @@
         method: "POST",
         body: JSON.stringify({ username: "traph", password })
       });
+      setReportsAvailability(session.reportsEnabled);
       $("#sync-password").value = "";
       if (session.role === "observer" && blockNonPhoneObserver()) return;
       if (session.role === "observer") await showObserverWelcome();

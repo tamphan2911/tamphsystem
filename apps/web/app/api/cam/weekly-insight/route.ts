@@ -1,6 +1,7 @@
 import { Prisma, prisma } from "@repo/db";
 import { NextResponse } from "next/server";
 import { hasCamSession } from "@/sites/cam/server/auth";
+import { camReportsEnabled } from "@/sites/cam/server/report-feature";
 import {
   CAM_BORN_AT,
   camAgeDays,
@@ -194,6 +195,7 @@ function responsePayload(
 export async function GET() {
   const session = await hasCamSession();
   if (!session) return unauthorized();
+  if (!camReportsEnabled()) return NextResponse.json({ status: "disabled" }, { status: 503, headers: noStoreHeaders });
 
   const storedState = await prisma.camCareState.findUnique({ where: { userId: session.userId }, select: { settings: true } });
   const { careDayStart, weeklyReportTime, timeZone } = camTimeRules(storedState?.settings);
