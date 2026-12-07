@@ -1168,13 +1168,17 @@
       $("#last-pump-text").textContent = "No pump logged";
       $("#last-pump-detail").textContent = "Tap Log a pump to begin";
       $("#last-pump-detail").removeAttribute("title");
+      $("#last-pump-time").textContent = "";
+      $("#last-pump-time").removeAttribute("datetime");
       return;
     }
     const { leftMl, rightMl, totalMl } = pumpVolumes(latest);
     $("#last-pump-text").textContent = `${totalMl} ml · ${elapsedText(latest.timestamp)}`;
-    const detail = `Left ${leftMl} ml · Right ${rightMl} ml · ${formatTime(latest.timestamp)}`;
+    $("#last-pump-time").textContent = `· ${formatTime(latest.timestamp)}`;
+    $("#last-pump-time").dateTime = latest.timestamp;
+    const detail = `Left ${leftMl} ml · Right ${rightMl} ml`;
     $("#last-pump-detail").textContent = detail;
-    $("#last-pump-detail").title = detail;
+    $("#last-pump-detail").title = `${detail} · ${formatTime(latest.timestamp)}`;
   }
 
   function pumpTimelineDetails(at) {

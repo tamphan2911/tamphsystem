@@ -15,7 +15,7 @@
       const phoneUserAgent = /iPhone|iPod|Android.*Mobile|Windows Phone|BlackBerry|BB10|Opera Mini|IEMobile/i.test(navigator.userAgent) && !/iPad|Tablet/i.test(navigator.userAgent);
       document.documentElement.classList.add(phoneUserAgent ? "phone-device" : "non-phone-device");
     </script>
-    <link rel="stylesheet" href="./styles.css?v=20261207g" />
+    <link rel="stylesheet" href="./styles.css?v=20261207j" />
   </head>
   <body>
     <main class="phone-only-screen" role="status" aria-labelledby="phone-only-title">
@@ -157,10 +157,9 @@
 
                 <div class="last-pump-card">
                   <div class="last-pump-copy">
-                    <span class="pump-orb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 3h6v5H8zM10 8v3m-3 0h6l2 3v7H5v-7l2-3Zm8-5h3v7h-3m-2-2h2" /></svg></span>
-                    <span><small>Last pump</small><strong id="last-pump-text">No pump logged</strong><em id="last-pump-detail">Tap Log a pump to begin</em></span>
+                    <span><span class="last-pump-caption"><small>Last pump</small><time id="last-pump-time"></time></span><strong id="last-pump-text">No pump logged</strong><em id="last-pump-detail">Tap Log a pump to begin</em></span>
                   </div>
-                  <button class="pump-log-button" id="log-pump" type="button"><svg class="pump-log-plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>Log a pump</button>
+                  <button class="pump-log-button" id="log-pump" type="button">Log a pump</button>
                 </div>
 
                 <div class="section-row pump-timeline-heading"><h3>Pump timeline</h3></div>
@@ -271,6 +270,6 @@
       </section>
     </main>
 
-    <script src="./app.js?v=20261207g"></script>
+    <script src="./app.js?v=20261207j"></script>
   </body>
 </html>
