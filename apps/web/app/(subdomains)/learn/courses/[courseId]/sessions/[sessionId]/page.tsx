@@ -9,10 +9,12 @@ import { prisma } from "@repo/db";
 import { auth } from "../../../../../../../auth";
 import { CodingExercise } from "@/sites/learn/components/CodingExercise";
 import { ReadingCodeBlock } from "@/sites/learn/components/ReadingCodeBlock";
+import { ReadingFigure } from "@/sites/learn/components/ReadingFigure";
 import { EconomicsLab } from "@/sites/learn/components/EconomicsLab";
 import { ResearchMixLab } from "@/sites/learn/components/ResearchMixLab";
 import { StudioLab } from "@/sites/learn/components/StudioLab";
 import { studyLab } from "@repo/db/prisma/learning-content/studios";
+import { readingFigure } from "@repo/db/prisma/learning-content/lesson-figures";
 import { economicsModelKey } from "@/sites/learn/lib/economicsModels";
 import { TimedExercise } from "@/sites/learn/components/TimedExercise";
 import { StudentProject } from "@/sites/learn/components/StudentProject";
@@ -201,7 +203,7 @@ export default async function SessionPage({
 
       {content
         ?.split(
-          /^(::economics-lab [a-z-]+|::research-mix|::study-lab [a-z0-9-]+)$/m,
+          /^(::economics-lab [a-z-]+|::research-mix|::study-lab [a-z0-9-]+|::reading-figure [a-z0-9-]+)$/m,
         )
         .map((part, i) => {
           if (part === "::research-mix") return <ResearchMixLab key={i} />;
@@ -212,6 +214,16 @@ export default async function SessionPage({
           const study = studyKey ? studyLab(studyKey) : undefined;
           if (study)
             return <StudioLab key={i} data={study} vi={language === "vi"} />;
+          const figureKey = /^::reading-figure ([a-z0-9-]+)$/.exec(part)?.[1];
+          const figure = figureKey ? readingFigure(figureKey) : undefined;
+          if (figure)
+            return (
+              <ReadingFigure
+                key={i}
+                data={figure}
+                lang={language === "vi" ? 1 : 0}
+              />
+            );
           if (!part.trim()) return null;
           return (
             <div

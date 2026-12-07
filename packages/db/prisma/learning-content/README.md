@@ -34,6 +34,8 @@ Data Mining, Business Analytics, Large-Scale Data Analytics, Financial Software 
 
 Start with what the student should notice or decide. Use a worked calculation, table, code trace, or process checklist when exact values or steps answer the question better. A single scalar, unrelated mini-scenarios, or a change in one displayed number is not by itself a reason to add a chart or slider.
 
+**Static is the default for illustration.** In academic readings, use a well-placed figure for a relationship, mechanism, classification, sequence, or worked result that is easier to understand visually. Pair it with a caption that explains what to notice and what cannot be concluded. Add interaction only when changing an input or a scenario serves a distinct learning task. Use `::reading-figure <key>` on its own line for built-in bilingual static figures. Keep the figure data and caption next to its reading assignment in [lesson-figures](lesson-figures/index.ts); the same data should explain the reading in both languages.
+
 - Use a **line** for actual ordered time points or a mathematical response to a numeric input with other inputs fixed. Do not connect unrelated categories or invent a time series from two endpoint prices.
 - Use a **dot plot or histogram** for a distribution, a **range with a marked estimate** for uncertainty, and a **paired dot or grouped bar** for a meaningful comparison. Label histogram bin widths and use density when area represents the share.
 - Use a **waterfall** to show signed contributions to a total, a **timeline** for dependencies and overlapping tasks, and a **coordinate diagram** for geometric relationships. Only use a shape that preserves the underlying quantities.
