@@ -8,7 +8,7 @@ const { auth } = NextAuth(authConfig);
 
 export const config = {
   matcher: [
-    "/((?!api|_next/static|_next/image|fonts|images|course-materials/further-reading/).*)",
+    "/((?!api|_next/static|_next/image|fonts|images|course-materials/further-reading/|course-materials/code-output/).*)",
   ],
 };
 

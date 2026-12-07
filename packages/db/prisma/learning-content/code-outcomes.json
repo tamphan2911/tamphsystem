@@ -1,0 +1,1766 @@
+{
+  "01682d42dfcd20e5956c565097b420ce504be9df1ca68ab7744d63c06035877e": {
+    "kind": "console",
+    "note": [
+      "The printed number represents the balance after the deposit but before any debit.",
+      "Số in ra là số dư sau tiền gửi nhưng trước khoản chi."
+    ],
+    "output": "176",
+    "runtime": "Python 3.12.16"
+  },
+  "01c8c66b069e15c783a70aa0f7d7d60beb93d704a86a5baa6bc4f986486f03dd": {
+    "kind": "console",
+    "note": [
+      "For fitted excess return from an asset model, substitute the displayed inputs into a + b * c / 100. The program prints the result rounded to at most four decimals.",
+      "Với bài «Tỷ suất vượt trội khớp từ mô hình tài sản», thay các đầu vào trong mã vào a + b * c / 100. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "110",
+    "runtime": "R 4.3.3"
+  },
+  "01d44263c111b8b491dbd7d53705f6f7e7e9d7e77cefca3af71abbabda63e7b3": {
+    "kind": "console",
+    "note": [
+      "For row grain and repeated entities, substitute the displayed inputs into len({a, b, c}). The program prints the result rounded to at most four decimals.",
+      "Với bài «Cấp quan sát và thực thể lặp lại», thay các đầu vào trong mã vào len({a, b, c}). Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "1",
+    "runtime": "Python 3.12.16"
+  },
+  "023b2cb01fc977f3fd5a9022b4f29a94a6dbd771495cb396f5ac1d4160ac67e4": {
+    "kind": "console",
+    "note": [
+      "The mask retains observations satisfying the threshold before the sum. Entries that fail the test contribute nothing.",
+      "Mặt nạ giữ các quan sát đạt ngưỡng trước khi cộng. Mục không đạt không đóng góp vào tổng."
+    ],
+    "output": "29",
+    "runtime": "Python 3.12.16"
+  },
+  "036995d1b424e03f911b0e0edcd6c17812a3f97b406b0eb1c2b922ce82d80614": {
+    "kind": "console",
+    "note": [
+      "For bound a rate when outcomes are missing, substitute the displayed inputs into 100 * c / total. The program prints the result rounded to at most four decimals.",
+      "Với bài «Đặt cận cho tỷ lệ khi thiếu kết cục», thay các đầu vào trong mã vào 100 * c / total. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "20",
+    "runtime": "Python 3.12.16"
+  },
+  "03c01226ed590687eb717ef3bea3026d5358deb3baec1fabbdf98af2d31f2697": {
+    "kind": "console",
+    "note": [
+      "The mask retains observations satisfying the threshold before the sum. Entries that fail the test contribute nothing.",
+      "Mặt nạ giữ các quan sát đạt ngưỡng trước khi cộng. Mục không đạt không đóng góp vào tổng."
+    ],
+    "output": "71",
+    "runtime": "Python 3.12.16"
+  },
+  "046143970bc12103da879c5e807c33b1c266b2115622bb1b779faca00cc84e2c": {
+    "kind": "console",
+    "note": [
+      "The two string methods return transformed labels; they do not change the underlying merchant or category variables.",
+      "Hai phương thức trả về nhãn đã đổi kiểu chữ; chúng không đổi các biến cửa hàng hay nhóm ban đầu."
+    ],
+    "output": "PAYROLL Operating",
+    "runtime": "Python 3.12.16"
+  },
+  "04a94e9ad990ff77e53a5fb9ff8ccfe50ea168ffa780445766246318967c66df": {
+    "kind": "console",
+    "note": [
+      "The printed list shows the updated values in their current order, after the preceding list operations.",
+      "Danh sách in ra cho thấy các giá trị sau khi cập nhật, theo thứ tự hiện tại sau các thao tác trên danh sách."
+    ],
+    "output": "[-500, 0, 120, 135, 140]",
+    "runtime": "Python 3.12.16"
+  },
+  "04fd83d5ba7859e8a565f96609edd7d755d086a33927e348fdc89dcec58b10e3": {
+    "kind": "console",
+    "note": [
+      "The net present value discounts each dated cash flow separately. When cash flows change sign more than once, one reported internal rate of return need not be the only root.",
+      "Giá trị hiện tại thuần chiết khấu từng dòng tiền theo thời điểm. Khi dòng tiền đổi dấu nhiều lần, tỷ suất hoàn vốn nội bộ được trả về chưa chắc là nghiệm duy nhất."
+    ],
+    "output": "two-period NPV: 4.1322\nrate 0.1 NPV -0.0\nrate 0.15 NPV 0.189036\nrate 0.2 NPV 0.0\nlibrary returns one root: 0.09999999999999987",
+    "runtime": "Python 3.12.16"
+  },
+  "05f3d5bbc1f5aca6e9ca54a8ceb43642c646054ddfee65369091e443939dff75": {
+    "kind": "console",
+    "note": [
+      "The output pairs each accepted row's identifier and memo with the parsed numeric amount.",
+      "Kết quả ghép mã và diễn giải của từng dòng được chấp nhận với số tiền đã chuyển sang dạng số."
+    ],
+    "output": "TX-01 Lunch, client 1200",
+    "runtime": "Python 3.12.16"
+  },
+  "060914a9bdccf1eb29dc315a16b6c252ae05fa1d2d089c3e7ba7ea6f069089a6": {
+    "kind": "console",
+    "note": [
+      "For difference, magnitude, and sign, substitute the displayed inputs into abs(a + b - c). The program prints the result rounded to at most four decimals.",
+      "Với bài «Chênh lệch, độ lớn và dấu», thay các đầu vào trong mã vào abs(a + b - c). Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "2",
+    "runtime": "Python 3.12.16"
+  },
+  "06c7b1228d4c48395870c53f1211329923f1faff8e6e1495963080b777b311cc": {
+    "kind": "console",
+    "note": [
+      "For normalize against a fixed reference, substitute the displayed inputs into (a - b) / c. The program prints the result rounded to at most four decimals.",
+      "Với bài «Chuẩn hóa theo mốc cố định», thay các đầu vào trong mã vào (a - b) / c. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "-1",
+    "runtime": "Python 3.12.16"
+  },
+  "07e8fbea40babe6240fb5796d0dce9f6b2048342550266f6a1ed27c50a567584": {
+    "kind": "console",
+    "note": [
+      "The prior baseline assigns the same probability to everyone. Compare its ranking, threshold decisions, and probability error with the fitted model.",
+      "Mốc xác suất tiên nghiệm gán cùng một xác suất cho mọi đối tượng. So sánh khả năng xếp hạng, quyết định theo ngưỡng và sai số xác suất với mô hình ước lượng."
+    ],
+    "output": "positive rates, train and test: 0.20555555555555555 0.28888888888888886\nprior accuracy: 0.7111111111111111 Brier: 0.21237654320987653\nlogistic accuracy: 0.7444444444444445 Brier: 0.18261474198945196",
+    "runtime": "Python 3.12.16"
+  },
+  "094511f55f3efa662641a517676a9f1dce95c4492e7f797e37bf76ae190ee875": {
+    "kind": "console",
+    "note": [
+      "Python uses the first applicable branch, so rule order determines the fee when more than one condition could match.",
+      "Python dùng nhánh thỏa đầu tiên, nên thứ tự quy tắc quyết định phí khi nhiều điều kiện có thể đúng."
+    ],
+    "output": "0",
+    "runtime": "Python 3.12.16"
+  },
+  "0a1c312f789cfa6d3bb4d90f054d7d89e0f1c786345cc239cd54f5879602d7ae": {
+    "kind": "console",
+    "note": [
+      "The result subtracts group S's total from group N's total after adding all rows within each group.",
+      "Kết quả lấy tổng nhóm N trừ tổng nhóm S sau khi cộng toàn bộ các dòng trong từng nhóm."
+    ],
+    "output": "-22",
+    "runtime": "Python 3.12.16"
+  },
+  "0af4728f8069a2ed0e25cfeab084600837fce51b2ed66e4404c5ff83c2a2c159": {
+    "kind": "console",
+    "note": [
+      "The ending balance is computed before print runs; assignment stores the value rather than displaying it.",
+      "Số dư cuối được tính trước khi print chạy; phép gán lưu giá trị chứ không hiển thị."
+    ],
+    "output": "1350",
+    "runtime": "Python 3.12.16"
+  },
+  "0b5a2b0ced6363fb55280a4b2e83d1bbbced6e7f3d8c0ccbd78bc6c40eceeac7": {
+    "kind": "console",
+    "note": [
+      "The return value is the annual interest, not the final balance including principal.",
+      "Giá trị trả về là tiền lãi năm, không phải số dư cuối có cả gốc."
+    ],
+    "output": "40.0",
+    "runtime": "Python 3.12.16"
+  },
+  "0bfdba9f61483fdd006da6d8d63907201e36ce924a52a25e240dcb9b3669186f": {
+    "kind": "console",
+    "note": [
+      "Adding the mask counts the True entries without summing the underlying observations.",
+      "Cộng mặt nạ để đếm các giá trị True, không phải cộng số đo gốc."
+    ],
+    "output": "0",
+    "runtime": "Python 3.12.16"
+  },
+  "0d3422348b8b6ee314926f5516a7cece0b91c4e791b3c1160c22d4602be3a478": {
+    "kind": "console",
+    "note": [
+      "A qualifying outflow breaks the loop. The no-match message prints only if iteration finishes without a break.",
+      "Dòng tiền ra đạt điều kiện làm vòng lặp dừng bằng break. Thông báo không khớp chỉ xuất hiện nếu vòng lặp kết thúc tự nhiên."
+    ],
+    "output": "Review -120",
+    "runtime": "Python 3.12.16"
+  },
+  "0e179e7dc30b24e5c0490504d06e83e31510a46577109b0f57403af379717f8f": {
+    "kind": "console",
+    "note": [
+      "The function returns principal times (1 + rate) squared, so the second year's interest includes the first year's interest.",
+      "Hàm trả về vốn gốc nhân (1 + lãi suất) bình phương, nên lãi năm thứ hai được tính cả trên lãi năm đầu."
+    ],
+    "output": "1210.00",
+    "runtime": "Python 3.12.16"
+  },
+  "10e6b330b2d8178c50e45ec09418f19d2926e2bda28250b9102db10e7e2a73ab": {
+    "kind": "console",
+    "note": [
+      "The debit reduces the amount left after the deposit. Do not subtract it from the original balance alone.",
+      "Khoản chi làm giảm số dư sau tiền gửi. Không chỉ trừ khoản chi vào số dư đầu."
+    ],
+    "output": "167",
+    "runtime": "Python 3.12.16"
+  },
+  "118d78a8fd2bc807b185d4b98b542739d3df4fc7fa0054a44549e55a9a7e5c1a": {
+    "kind": "console",
+    "note": [
+      "For derive a margin before grouping, substitute the displayed inputs into 100 * (revenue - a * c) / revenue. The program prints the result rounded to at most four decimals.",
+      "Với bài «Tạo biến lãi gộp trước khi phân nhóm», thay các đầu vào trong mã vào 100 * (revenue - a * c) / revenue. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "40",
+    "runtime": "Python 3.12.16"
+  },
+  "1257698553d20f999d3bb39e6af6a1c8c6abf21ac9cb4f6fb1dbfefc90a89796": {
+    "kind": "console",
+    "note": [
+      "Splitting on the separator isolates the identifier. len counts its characters, including any leading zeros.",
+      "Tách theo dấu phân cách lấy riêng mã. len đếm ký tự, kể cả các số không đầu."
+    ],
+    "output": "5",
+    "runtime": "Python 3.12.16"
+  },
+  "12eb7892027739f00d1a89e6aee0f4981fd1301024997f488c593a3d8a511cb8": {
+    "kind": "console",
+    "note": [
+      "Keyword arguments attach each number to the corresponding parameter, so the price and fee are not confused with the share count.",
+      "Đối số theo tên gắn từng số với đúng tham số, tránh nhầm đơn giá và phí với số cổ phiếu."
+    ],
+    "output": "40\n42",
+    "runtime": "Python 3.12.16"
+  },
+  "14c9e854455f21a2158420d7a7840e86749d9d8aaec61e5769133c411d03548c": {
+    "kind": "console",
+    "note": [
+      "For cumulative holding-period return, substitute the displayed inputs into 100 * (prod(1 + c(a, b, c) / 100) - 1). The program prints the result rounded to at most four decimals.",
+      "Với bài «Tỷ suất lũy kế thời gian nắm giữ», thay các đầu vào trong mã vào 100 * (prod(1 + c(a, b, c) / 100) - 1). Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "2.816",
+    "runtime": "R 4.3.3"
+  },
+  "15d18910aa9df427aeb34d19f203049f8b9ace99795630ddbe3a904071a8c0c0": {
+    "kind": "console",
+    "note": [
+      "For out-of-sample error improvement, substitute the displayed inputs into 100 * (baseline_mae - candidate_mae) / baseline_mae. The program prints the result rounded to at most four decimals.",
+      "Với bài «Cải thiện lỗi ngoài mẫu», thay các đầu vào trong mã vào 100 * (baseline_mae - candidate_mae) / baseline_mae. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "-15",
+    "runtime": "Python 3.12.16"
+  },
+  "160267d026f138beb9b558e2e08b0be31bc91318152cd0b2a7f8aa1c6bf21ceb": {
+    "kind": "console",
+    "note": [
+      "The fee uses the function's default when the cap is omitted and the caller's cap when supplied.",
+      "Hàm dùng trần phí mặc định khi không truyền đối số và dùng trần do nơi gọi chỉ định nếu có."
+    ],
+    "output": "3",
+    "runtime": "Python 3.12.16"
+  },
+  "1675fdc736596bb52cc7f453a262294b1b455c7a8d46c336de21fb437b2be30c": {
+    "kind": "console",
+    "note": [
+      "The ranked copy changes the order for comparison, while the original list still represents the timeline.",
+      "Bản xếp hạng đổi thứ tự để so sánh, còn danh sách ban đầu vẫn giữ trình tự thời gian."
+    ],
+    "output": "[20, -7, 50]\n[-7, 20, 50]",
+    "runtime": "Python 3.12.16"
+  },
+  "17238ed41f4eaa11ea0051b3a5c182e83e187aa00b5c5993c55d8e3c0e56d711": {
+    "kind": "console",
+    "note": [
+      "For validate an entry before a GUI updates, substitute the displayed inputs into withdrawal(a, b, c). The program prints the result rounded to at most four decimals.",
+      "Với bài «Kiểm tra đầu vào trước khi cập nhật giao diện», thay các đầu vào trong mã vào withdrawal(a, b, c). Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "200",
+    "runtime": "Python 3.12.16"
+  },
+  "18f27a797e13b6273335164117ecd35f94c89ea0cff293f7ee8cf6f39f1b9052": {
+    "kind": "console",
+    "note": [
+      "For two-asset variance with fixed weights, substitute the displayed inputs into (a + b + 2 * c) / 4. The program prints the result rounded to at most four decimals.",
+      "Với bài «Phương sai hai tài sản với trọng số cố định», thay các đầu vào trong mã vào (a + b + 2 * c) / 4. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "14.25",
+    "runtime": "R 4.3.3"
+  },
+  "196fa68144c7df4ff00a0abbee91304fd3643337a247be49d5ba4ff01c2e25ab": {
+    "kind": "console",
+    "note": [
+      "For a mean with missing values, substitute the displayed inputs into sum(present) / len(present) if present else -1. The program prints the result rounded to at most four decimals.",
+      "Với bài «Giá trị trung bình khi có số liệu thiếu», thay các đầu vào trong mã vào sum(present) / len(present) if present else -1. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "9",
+    "runtime": "Python 3.12.16"
+  },
+  "1aa5e7620701c12be734f9b1e187d7b4f454158da26ce31bc77033e2a1ccdc01": {
+    "kind": "console",
+    "note": [
+      "For signed amounts and the running balance, substitute the displayed inputs into a + b - c. The program prints the result rounded to at most four decimals.",
+      "Với bài «Số tiền có dấu và số dư lũy kế», thay các đầu vào trong mã vào a + b - c. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "-20",
+    "runtime": "Python 3.12.16"
+  },
+  "1add15c1f33045cac78c2edad50527a7729de2b6ad6e24a7f6ea4e50f4396afe": {
+    "kind": "console",
+    "note": [
+      "Subtracting the threshold gives a signed distance from the cutoff, not a count of selected observations.",
+      "Lấy giá trị trừ ngưỡng cho biết độ lệch có dấu, không phải số quan sát được chọn."
+    ],
+    "output": "-6",
+    "runtime": "Python 3.12.16"
+  },
+  "1b2463e96304f3fd8ea5ca1037c01d68672de6a8e458a474c7850b65cdc83c3c": {
+    "kind": "console",
+    "note": [
+      "For broadcast one calibration offset, substitute the displayed inputs into (a - c) + (b - c). The program prints the result rounded to at most four decimals.",
+      "Với bài «Phát rộng một độ lệch hiệu chuẩn», thay các đầu vào trong mã vào (a - c) + (b - c). Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "50",
+    "runtime": "Python 3.12.16"
+  },
+  "1c30a96f0edf06b9f74eb9a8d3ada3dd942b09b6fe707d536e036e00a0b1d5dc": {
+    "kind": "console",
+    "note": [
+      "At zero volatility the paths coincide. Higher volatility widens the displayed terminal quantiles; simulated means can differ from the analytic mean by sampling noise.",
+      "Khi độ biến động bằng không, mọi đường mô phỏng trùng nhau. Độ biến động cao làm các phân vị cuối kỳ tách xa; trung bình mô phỏng có thể lệch khỏi trung bình giải tích do sai số lấy mẫu."
+    ],
+    "output": "0.0 mean: 105.12710963760242 model_mean: 105.12710963760242 model quantiles: [105.12710964 105.12710964] simulation SE: 0.0\n0.2 mean: 105.12389706476351 model_mean: 105.12710963760242 model quantiles: [ 74.20092749 143.40623577] simulation SE: 0.15061646860620492\n0.4 mean: 105.1452006540672 model_mean: 105.12710963760242 model quantiles: [ 50.31901886 187.95313294] simulation SE: 0.31127929036531893",
+    "runtime": "Python 3.12.16"
+  },
+  "1e26d5aa4fb292f1ff5c8768ae22b377996729212d1482216f5b11331fee0194": {
+    "kind": "console",
+    "note": [
+      "The minimum is taken over the successive balances, not just the final balance or the smallest individual flow.",
+      "Lấy số nhỏ nhất trong chuỗi số dư, không chỉ xem số dư cuối hoặc dòng tiền riêng lẻ nhỏ nhất."
+    ],
+    "output": "-5",
+    "runtime": "Python 3.12.16"
+  },
+  "1f15eaa8a48e92261acffca6992b1ca85437b2c9914060a17ed5544e26008056": {
+    "kind": "console",
+    "note": [
+      "The lambda supplies the price used for ordering; the output is the list in that sort order.",
+      "Hàm lambda lấy giá làm khóa sắp xếp; danh sách in ra theo thứ tự giá đó."
+    ],
+    "output": "[('Fund B', 20), ('Fund A', 34)]",
+    "runtime": "Python 3.12.16"
+  },
+  "2427ff42fa8350a18bb98a3bf99c8786d0f1906dfdef5e553ee5a7a2c971de24": {
+    "kind": "console",
+    "note": [
+      "For cumulative cash and the lowest balance, substitute the displayed inputs into min(balances). The program prints the result rounded to at most four decimals.",
+      "Với bài «Tiền lũy kế và số dư thấp nhất», thay các đầu vào trong mã vào min(balances). Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "80",
+    "runtime": "Python 3.12.16"
+  },
+  "24e4d0a9a62d4bf529a1974f2ad18423de1cdd52e41b5d885c2a5196779707ff": {
+    "kind": "visual",
+    "note": [
+      "This opens a desktop window titled Savings calculator with an instructional label. No console text is printed; the event loop waits for window events.",
+      "Ví dụ mở cửa sổ máy tính tên Savings calculator có nhãn hướng dẫn. Không có nội dung in ra; vòng lặp chờ sự kiện cửa sổ."
+    ],
+    "runtime": "Python 3.12.16"
+  },
+  "26196cf6211c29ba09a559076bc9af4a063dc67dae3e1a9eae6366da204fe82a": {
+    "kind": "console",
+    "note": [
+      "Formatting creates a display label without rounding or replacing the numeric value used for calculations.",
+      "Định dạng tạo nhãn hiển thị mà không làm tròn hay thay thế giá trị số dùng để tính."
+    ],
+    "output": "3.40%",
+    "runtime": "Python 3.12.16"
+  },
+  "2690ad612208ebfdd5e5e99cd5d7da79a9a3533f37812a4b89e43cd3f06b5d90": {
+    "kind": "console",
+    "note": [
+      "The indices refer to rows in the training portion, and distances are measured after scaling. Their class labels explain the neighbor vote.",
+      "Chỉ số trỏ đến các dòng huấn luyện, khoảng cách được đo sau khi chuẩn hóa thang đo. Nhãn lớp của các dòng giải thích kết quả bỏ phiếu."
+    ],
+    "output": "raw uniform accuracy: 0.5875\nscaled weighted accuracy: 0.95\ntraining indices: [ 71 107 103] scaled distances: [0.05580252 0.06951228 0.10279428] labels: [0 0 0]",
+    "runtime": "Python 3.12.16"
+  },
+  "279a661a435705dd1b0339185bf759f8dff4c0a33260ac44232a03d494a322c6": {
+    "kind": "console",
+    "note": [
+      "For transform a logistic score to probability, substitute the displayed inputs into 100 / (1 + exp(-z)). The program prints the result rounded to at most four decimals.",
+      "Với bài «Đổi điểm logistic sang xác suất», thay các đầu vào trong mã vào 100 / (1 + exp(-z)). Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "61.0639",
+    "runtime": "Python 3.12.16"
+  },
+  "27c316d71a4a3ecce4dcd144f526365f6f8221124c0e8a63f35c13ea98a80f61": {
+    "kind": "console",
+    "note": [
+      "Summing down axis 0 gives a total for each column. The index [0] selects the first of those totals.",
+      "Cộng theo trục 0 cho ra tổng từng cột. Chỉ số [0] lấy tổng của cột đầu tiên."
+    ],
+    "output": "53",
+    "runtime": "Python 3.12.16"
+  },
+  "280cf6057daebd98d1cb5c88a5fdbe475a6f082bd0723f4153863a09cfd5079b": {
+    "kind": "console",
+    "note": [
+      "For separate version corrections from real change, substitute the displayed inputs into a + b - c. The program prints the result rounded to at most four decimals.",
+      "Với bài «Tách chỉnh sửa phiên bản khỏi thay đổi thực», thay các đầu vào trong mã vào a + b - c. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "180",
+    "runtime": "Python 3.12.16"
+  },
+  "29f41eba7e857bddcf5bfc651a74ac748c75651c3dcc55698024966d330886e2": {
+    "kind": "console",
+    "note": [
+      "The printed conditions give a path through the shallow tree. The holdout comparison tests whether a shorter tree generalizes better in this example.",
+      "Các điều kiện in ra cho biết đường đi qua cây nông. So sánh trên tập giữ lại kiểm tra cây gọn hơn có khái quát tốt hơn trong ví dụ hay không."
+    ],
+    "output": "selected leaves: 26 holdout balanced accuracy: 0.7102102102102102\ndeep leaves: 51 holdout balanced accuracy: 0.6422672672672673\nchosen: {'ccp_alpha': 0.0, 'max_depth': 7, 'min_samples_leaf': 5}\nfirst test prediction and leaf id: 0 21\n|--- amount <= 0.45\n|   |--- noise <= -0.48\n|   |   |--- activity <= 0.53\n|   |   |   |--- amount <= -0.31\n|   |   |   |   |--- truncated branch of depth 4\n|   |   |   |--- amount >  -0.31\n|   |   |   |   |--- truncated branch of depth 2\n|   |   |--- activity >  0.53\n|   |   |   |--- age <= 0.42\n|   |   |   |   |--- class: 0\n|   |   |   |--- age >  0.42\n|   |   |   |   |--- truncated branch of depth 2\n|   |--- noise >  -0.48\n|   |   |--- noise <= 3.17\n|   |   |   |--- activity <= 0.24\n|   |   |   |   |--- truncated branch of depth 4\n|   |   |   |--- activity >  0.24\n|   |   |   |   |--- truncated branch of depth 3\n|   |   |--- noise >  3.17\n|   |   |   |--- activity <= -0.61\n|   |   |   |   |--- class: 0\n|   |   |   |--- activity >  -0.61\n|   |   |   |   |--- class: 1\n|--- amount >  0.45\n|   |--- activity <= -0.42\n|   |   |--- class: 0\n|   |--- activity >  -0.42\n|   |   |--- noise <= -0.62\n|   |   |   |--- class: 0\n|   |   |--- noise >  -0.62\n|   |   |   |--- activity <= 2.21\n|   |   |   |   |--- class: 1\n|   |   |   |--- activity >  2.21\n|   |   |   |   |--- class: 1",
+    "runtime": "Python 3.12.16"
+  },
+  "2b586b8694160ce679cfa6e7bc578ad352d7835dc9f99fb78f59011f226903b1": {
+    "kind": "console",
+    "note": [
+      "The mask retains observations satisfying the threshold before the sum. Entries that fail the test contribute nothing.",
+      "Mặt nạ giữ các quan sát đạt ngưỡng trước khi cộng. Mục không đạt không đóng góp vào tổng."
+    ],
+    "output": "29",
+    "runtime": "Python 3.12.16"
+  },
+  "2e0fa3a068f46ad427cbe860cce235b5cfea979937966a4556b776eae1a0fc6a": {
+    "kind": "console",
+    "note": [
+      "Compare the discounted simulated call value to the analytic benchmark in units of Monte Carlo standard error, not just the raw difference.",
+      "Đối chiếu giá quyền chọn mua mô phỏng đã chiết khấu với mốc giải tích theo đơn vị sai số chuẩn Monte Carlo, không chỉ nhìn chênh lệch tuyệt đối."
+    ],
+    "output": "     analytic     simulated simulation_se \n   7.12806467    7.06813324    0.05588534 ",
+    "runtime": "R 4.3.3"
+  },
+  "2e69364e96f9620728415dcc867851ed1786fdbeb917d89727587f9fa7e80b51": {
+    "kind": "console",
+    "note": [
+      "For report the resolution of a rate, substitute the displayed inputs into 100 * b / a. The program prints the result rounded to at most four decimals.",
+      "Với bài «Báo cáo độ phân giải của tỷ lệ», thay các đầu vào trong mã vào 100 * b / a. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "0.5",
+    "runtime": "Python 3.12.16"
+  },
+  "2e8f25f54de128b9e669ff112aae97a3410ad7c2b56d80720550bcc5f4bb110e": {
+    "kind": "console",
+    "note": [
+      "The printed value is the balance after the deposit is added; the assignment itself does not print.",
+      "Giá trị in ra là số dư sau khi cộng tiền gửi; bản thân phép gán không in ra."
+    ],
+    "output": "1050.0",
+    "runtime": "Python 3.12.16"
+  },
+  "30929df8598d51c38027662ffd95b6cb6538364db186a7306f3038ce87e91756": {
+    "kind": "console",
+    "note": [
+      "Only requests that fit the spending rule reduce the balance. The printed value is the remaining amount.",
+      "Chỉ yêu cầu thỏa quy tắc chi tiêu mới làm giảm số dư. Kết quả là số tiền còn lại."
+    ],
+    "output": "0",
+    "runtime": "Python 3.12.16"
+  },
+  "323999d81218cc5fae7d51fdb2390a4ab9bcba457317197c0d3cb61fcd14cee8": {
+    "kind": "console",
+    "note": [
+      "The result subtracts group S's total from group N's total after adding all rows within each group.",
+      "Kết quả lấy tổng nhóm N trừ tổng nhóm S sau khi cộng toàn bộ các dòng trong từng nhóm."
+    ],
+    "output": "-4",
+    "runtime": "Python 3.12.16"
+  },
+  "323be9ce50121a3f11d241f469e4b11684918b6085a169ea5bc7191829468d66": {
+    "kind": "console",
+    "note": [
+      "The rule drops the −1 missing-value marker, keeps valid zeros, and rounds down after dividing by the number of measured values.",
+      "Quy tắc bỏ mã thiếu −1, giữ giá trị đo bằng 0 và làm tròn xuống sau khi chia cho số mục có số đo."
+    ],
+    "output": "14",
+    "runtime": "Python 3.12.16"
+  },
+  "338e6bba89838c66753bd073851bdbbc2c3a542db687af65e7f17844b466fc81": {
+    "kind": "console",
+    "note": [
+      "For signed distance to a fixed linear margin, substitute the displayed inputs into (a + 2 * b + c) / sqrt(5). The program prints the result rounded to at most four decimals.",
+      "Với bài «Khoảng cách có dấu tới biên tuyến tính cố định», thay các đầu vào trong mã vào (a + 2 * b + c) / sqrt(5). Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "1.7889",
+    "runtime": "Python 3.12.16"
+  },
+  "35245eb710765b72f7d0a3d66ca2f1b5282e7594e48d00a0392bf7057af5e2bf": {
+    "kind": "console",
+    "note": [
+      "The validation split selects the model settings before the locked test set is scored. Test accuracy is not used to tune those settings.",
+      "Tập xác thực chọn cấu hình trước khi chấm tập kiểm tra cố định. Không dùng độ chính xác kiểm tra để điều chỉnh cấu hình."
+    ],
+    "output": "linear chosen: {'svc__C': 0.1} validation AUC: 0.4601577909270217 test AUC: 0.46879535558780844 test accuracy: 0.5238095238095238\nrbf chosen: {'svc__C': 0.1, 'svc__gamma': 1} validation AUC: 1.0 test AUC: 0.9985486211901305 test accuracy: 0.9904761904761905",
+    "runtime": "Python 3.12.16"
+  },
+  "35c571c5bd5dae12c840e0d2c9c4d2b8a161fc0af6f6a3611bcd687ef261d2e8": {
+    "kind": "console",
+    "note": [
+      "Mean absolute error averages forecast misses on the same chronological holdout. Lower is better under this loss and evaluation period.",
+      "Sai số tuyệt đối trung bình lấy trung bình độ lớn sai số trên cùng tập kiểm tra theo thời gian. Giá trị thấp hơn tốt hơn theo hàm mất mát và giai đoạn này."
+    ],
+    "output": "ARIMA MAE: 0.868824848473075\nLast-value MAE: 0.7577739379740365",
+    "runtime": "Python 3.12.16"
+  },
+  "36adeff8a329f387d2ff7dd3931a5a6a74d9193fcc3859d66c60dd1d3bdd647c": {
+    "kind": "console",
+    "note": [
+      "This is a one-period check before building the interface. The principal and contribution are added directly.",
+      "Đây là phép kiểm tra một kỳ trước khi xây dựng giao diện. Số vốn gốc và tiền đóng góp được cộng trực tiếp."
+    ],
+    "output": "119",
+    "runtime": "Python 3.12.16"
+  },
+  "37f8c7af093d1231866b2aaada1e54e2e653b093562676e2a104bb841cf10d8b": {
+    "kind": "console",
+    "note": [
+      "The code sums only numeric text. The sign is kept for the total even though it is removed for the digit check.",
+      "Mã chỉ cộng chuỗi hợp lệ về số. Dấu được giữ khi tính tổng dù được bỏ khi kiểm tra chữ số."
+    ],
+    "output": "108",
+    "runtime": "Python 3.12.16"
+  },
+  "38721296714519ac4ea04ab043aba8ec34012a6f6ebcf1ee5b019f40d40daa17": {
+    "kind": "console",
+    "note": [
+      "For normalize numeric reference fields, substitute the displayed inputs into len(reference). The program prints the result rounded to at most four decimals.",
+      "Với bài «Chuẩn hóa phần số trong mã tham chiếu», thay các đầu vào trong mã vào len(reference). Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "10",
+    "runtime": "Python 3.12.16"
+  },
+  "39eaa3b1ff5837524a0f3bc226c9e431fa8bd1fae64011b608cba47ea87d57c1": {
+    "kind": "console",
+    "note": [
+      "Compare probability estimates for the same held-out phrases. Smoothing keeps unseen token counts from giving a zero likelihood in the Naive Bayes model.",
+      "So sánh xác suất ước lượng trên cùng cụm từ giữ lại. Làm trơn giúp từ chưa gặp không làm xác suất hợp lý bằng không trong Naive Bayes."
+    ],
+    "output": "NB alpha=0.1 accuracy: 0.8875 log loss: 0.32937771539300836\nheld-out phrase: [0.4389 0.5611]\nNB alpha=3 accuracy: 0.8875 log loss: 0.33008846544030884\nheld-out phrase: [0.4491 0.5509]\nLogistic accuracy: 0.875 log loss: 0.33470807049229123\nheld-out phrase: [0.3756 0.6244]",
+    "runtime": "Python 3.12.16"
+  },
+  "3a31509d7299d7f4f55706a3f513d38a710fc4bf4af8294eec958af786844c81": {
+    "kind": "console",
+    "note": [
+      "The slice takes the last two cash flows in timeline order. The sum is not the total for the whole list.",
+      "Lát cắt lấy hai dòng tiền cuối theo thứ tự thời gian. Tổng này không phải tổng cả danh sách."
+    ],
+    "output": "125",
+    "runtime": "Python 3.12.16"
+  },
+  "3a47a44557632592c66ce4c1fef0e974aba0c3a30775a7b19582c72b0a3b715d": {
+    "kind": "console",
+    "note": [
+      "Each True contributes one to the count. The expression counts measured entries, including valid zero values.",
+      "Mỗi True góp một vào bộ đếm. Biểu thức đếm giá trị có số đo, kể cả giá trị đo bằng 0."
+    ],
+    "output": "3",
+    "runtime": "Python 3.12.16"
+  },
+  "3b3f91e85f72797e9cc449649fe8f7f5a6c46260094c7051f867310723ee7253": {
+    "kind": "console",
+    "note": [
+      "The sum includes only measured entries. The sentinel −1 marks missingness, not a measured negative value.",
+      "Tổng chỉ gồm mục có số đo. Mã −1 đánh dấu thiếu dữ liệu, không phải số âm đã đo."
+    ],
+    "output": "25",
+    "runtime": "Python 3.12.16"
+  },
+  "3bc070b4c706c19753acd14c7b71861a0065c250d121f89793c8c908506afa45": {
+    "kind": "console",
+    "note": [
+      "For a function for simple interest, substitute the displayed inputs into interest(a, b, c). The program prints the result rounded to at most four decimals.",
+      "Với bài «Hàm tính lãi đơn», thay các đầu vào trong mã vào interest(a, b, c). Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "720",
+    "runtime": "Python 3.12.16"
+  },
+  "3cbfb9ac948cb13124a9b67632f33547a91231f7f3cc4bf5714930aedeec3218": {
+    "kind": "console",
+    "note": [
+      "Gross amount, integer commission and fixed fee are added in cents. No decimal currency conversion is applied to this result.",
+      "Giá trị gộp, hoa hồng số nguyên và phí cố định đều được cộng theo xu. Kết quả chưa chuyển sang đơn vị tiền có phần thập phân."
+    ],
+    "output": "308",
+    "runtime": "Python 3.12.16"
+  },
+  "3d7126d5eea5467d40872ef0bac29d176bffdf2be038ca777657c9d944f0967f": {
+    "kind": "console",
+    "note": [
+      "For cost of classification errors, substitute the displayed inputs into a + b * c. The program prints the result rounded to at most four decimals.",
+      "Với bài «Chi phí lỗi phân loại», thay các đầu vào trong mã vào a + b * c. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "72",
+    "runtime": "Python 3.12.16"
+  },
+  "3e7dc3996b9c2ce5c8c65482a2d3a9523d3656be9197baa30c9266c7e195bf1d": {
+    "kind": "console",
+    "note": [
+      "keep='first' retains the first occurrence and flags only the extra occurrences of each key.",
+      "keep='first' giữ lần xuất hiện đầu và chỉ đánh dấu những lần xuất hiện dư của mỗi khóa."
+    ],
+    "output": "2",
+    "runtime": "Python 3.12.16"
+  },
+  "40a8c50a238ac5af8c2d199eb53207067bad8f3e1a989a442946cd102a16f4ff": {
+    "kind": "console",
+    "note": [
+      "Compare the market coefficient and fit between the two models; the three-factor intervals show sampling uncertainty, not causal effects.",
+      "So sánh hệ số thị trường và độ khớp giữa hai mô hình; khoảng ước lượng ba nhân tố thể hiện độ bất định do lấy mẫu, không phải tác động nhân quả."
+    ],
+    "output": "                CAPM    FF3\nconst          0.267  0.163\nmarket_excess  1.203  1.141\nSMB              NaN  0.385\nHML              NaN -0.248\nFF3 coefficient intervals:\n                   0      1\nconst          0.032  0.294\nmarket_excess  1.072  1.209\nSMB            0.317  0.453\nHML           -0.315 -0.182",
+    "runtime": "Python 3.12.16"
+  },
+  "41768e1fb80e5a01e0cdb825da02eceb050433729fc138eb530217443642ddb1": {
+    "error": "Traceback (most recent call last):\n  File \"example.py\", line 4, in <module>\n    print(ending_balnce)\n          ^^^^^^^^^^^^^\nNameError: name 'ending_balnce' is not defined. Did you mean: 'ending_balance'?",
+    "kind": "error",
+    "note": [
+      "Intentional error: the final line references ending_balnce, but the program defines ending_balance. No balance is printed. Correct the spelling to print 1350.",
+      "Lỗi minh họa: dòng cuối gọi ending_balnce, nhưng chương trình định nghĩa ending_balance. Không có số dư nào được in. Sửa tên biến để in 1350."
+    ],
+    "runtime": "Python 3.12.16"
+  },
+  "4505271d3a62182f85fbc0e58ace1c5fd79a7d04d6ff31fa3f8146e65bd933a6": {
+    "kind": "console",
+    "note": [
+      "For count rows versus count known values, substitute the displayed inputs into a - b. The program prints the result rounded to at most four decimals.",
+      "Với bài «Đếm hàng và đếm giá trị đã biết», thay các đầu vào trong mã vào a - b. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "40",
+    "runtime": "Python 3.12.16"
+  },
+  "45ec6871cd7427f86be646bb180a4a041fae344ea27b1defce01862e3d91e16c": {
+    "kind": "console",
+    "note": [
+      "For inverse-distance weighted KNN vote, substitute the displayed inputs into 100 * positive / (positive + 1 / c). The program prints the result rounded to at most four decimals.",
+      "Với bài «Phiếu KNN theo nghịch đảo khoảng cách», thay các đầu vào trong mã vào 100 * positive / (positive + 1 / c). Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "81.8182",
+    "runtime": "Python 3.12.16"
+  },
+  "47aa60471d8ae90b26b3e111d45e9dfa5570a93cd6e0186e32be65070fa37a0f": {
+    "kind": "console",
+    "note": [
+      "The product of price and quantity is displayed to two decimal places; the formatting sets how the result is shown.",
+      "Tích đơn giá và số lượng hiện với hai chữ số thập phân; định dạng chỉ quy định cách hiển thị."
+    ],
+    "output": "Total: 130.00",
+    "runtime": "Python 3.12.16"
+  },
+  "4b133d41e9aed97fcc65b6085b44e776132450751a09269e90424cc77705315d": {
+    "kind": "console",
+    "note": [
+      "Gross amount, integer commission and fixed fee are added in cents. No decimal currency conversion is applied to this result.",
+      "Giá trị gộp, hoa hồng số nguyên và phí cố định đều được cộng theo xu. Kết quả chưa chuyển sang đơn vị tiền có phần thập phân."
+    ],
+    "output": "545",
+    "runtime": "Python 3.12.16"
+  },
+  "4cd484dca32f98baa4f61da1a5511da0cda4dd2a58095feafe012bcf0507d57e": {
+    "kind": "console",
+    "note": [
+      "The string tests print Boolean values based on the cleaned label. They do not modify that label.",
+      "Các phép kiểm tra chuỗi in giá trị đúng hoặc sai dựa trên nhãn đã làm sạch. Chúng không sửa nhãn."
+    ],
+    "output": "fee: monthly service\nTrue\nTrue",
+    "runtime": "Python 3.12.16"
+  },
+  "4ec6e1ea90801314d7fda5de832035254f0bde5a41d433f42a167d555e34b629": {
+    "kind": "console",
+    "note": [
+      "The prefix check selects which net amount to print. A leading zero is part of the text identifier, not a number to discard.",
+      "Kiểm tra tiền tố để chọn khoản thuần được in. Số không đầu là một phần của mã dạng chuỗi, không phải số cần bỏ."
+    ],
+    "output": "86",
+    "runtime": "Python 3.12.16"
+  },
+  "4edba997b2801dd975074ea6a96bdf3dac1c0144e841fe997448efd538d4f013": {
+    "kind": "console",
+    "note": [
+      "For one-step autoregressive forecast, substitute the displayed inputs into b + (c / 100) * (a - b). The program prints the result rounded to at most four decimals.",
+      "Với bài «Dự báo tự hồi quy một bước», thay các đầu vào trong mã vào b + (c / 100) * (a - b). Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "106",
+    "runtime": "R 4.3.3"
+  },
+  "4fe75776d9c26e95e30d81927f0816ff1310731359da3e43fcf36af2f04933cd": {
+    "kind": "console",
+    "note": [
+      "For weighted two-asset return, substitute the displayed inputs into (a * c + b * (100 - c)) / 100. The program prints the result rounded to at most four decimals.",
+      "Với bài «Tỷ suất có trọng số của hai tài sản», thay các đầu vào trong mã vào (a * c + b * (100 - c)) / 100. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "1",
+    "runtime": "Python 3.12.16"
+  },
+  "51ed889e6fb71edb88a1c3da1cc5579253510ca8b2d3ac1026eaef53dca9242d": {
+    "kind": "console",
+    "note": [
+      "The request changes the balance only on the approved path. The balance remains unchanged on the rejected path.",
+      "Yêu cầu chỉ đổi số dư khi được duyệt. Số dư giữ nguyên khi bị từ chối."
+    ],
+    "output": "41",
+    "runtime": "Python 3.12.16"
+  },
+  "52bb9a45de5e53f1ab84fc509fe5a8266f50dcaea3b8b0b032d4756da528dbfa": {
+    "kind": "console",
+    "note": [
+      "Reconcile accepted rows first, then apply the adjustment once for every retained record.",
+      "Đối soát các dòng hợp lệ trước, rồi áp dụng khoản điều chỉnh một lần cho mỗi bản ghi giữ lại."
+    ],
+    "output": "0",
+    "runtime": "Python 3.12.16"
+  },
+  "577a4d8d5b67c8b7a1617f05ddbd7cc025977dfb12c7a5afa483cdebcf864518": {
+    "kind": "console",
+    "note": [
+      "Multiplying the share count by price per share gives gross cost in cents, before fees.",
+      "Lấy số cổ phiếu nhân giá mỗi cổ phiếu cho ra chi phí gộp theo xu, trước phí."
+    ],
+    "output": "270",
+    "runtime": "Python 3.12.16"
+  },
+  "58b937dc9fa9a9c3fd34c472af9605160d4a40624c3fec8c29ca861bc9613bca": {
+    "kind": "console",
+    "note": [
+      "Field 2 is the third field. Conversion to an integer turns its text into an amount you can use in arithmetic.",
+      "Trường có chỉ số 2 là trường thứ ba. Chuyển sang số nguyên để dùng số tiền trong phép tính."
+    ],
+    "output": "88",
+    "runtime": "Python 3.12.16"
+  },
+  "5a309000808bbf43f8c63e96f2952e262fe1cd227cd7d8bb46146a4a605590ac": {
+    "kind": "console",
+    "note": [
+      "For choose an absolute or relative alert, substitute the displayed inputs into int(100 * abs(b - a) > a * c). The program prints the result rounded to at most four decimals.",
+      "Với bài «Chọn ngưỡng báo động tuyệt đối hay tương đối», thay các đầu vào trong mã vào int(100 * abs(b - a) > a * c). Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "1",
+    "runtime": "Python 3.12.16"
+  },
+  "5b742eeb164890f8da4008164953de3db790b888058ddbbae8e95dd1359c4d64": {
+    "kind": "console",
+    "note": [
+      "The random seed makes these draws reproducible in the stated runtime. The elapsed time is measured and stored but never printed.",
+      "Hạt giống ngẫu nhiên giúp lặp lại chuỗi rút này trong môi trường đã nêu. Thời gian chạy được đo và lưu nhưng không in."
+    ],
+    "output": "[1, 0, 0]",
+    "runtime": "Python 3.12.16"
+  },
+  "5dffc862de1286985181f1e9ac6b9af1dee38ba1b2af34c10ed36cd270719b1c": {
+    "kind": "console",
+    "note": [
+      "The prefix check selects which net amount to print. A leading zero is part of the text identifier, not a number to discard.",
+      "Kiểm tra tiền tố để chọn khoản thuần được in. Số không đầu là một phần của mã dạng chuỗi, không phải số cần bỏ."
+    ],
+    "output": "-3",
+    "runtime": "Python 3.12.16"
+  },
+  "5eb7991c637c89069d87befc6be75f5fa373881ecfbcc5696f57ca50bbea39fa": {
+    "kind": "console",
+    "note": [
+      "Each account's first entry belongs to the same month. Summing those entries combines accounts without mixing months.",
+      "Phần tử đầu của mỗi tài khoản thuộc cùng một tháng. Cộng các phần tử đó để gộp tài khoản mà không trộn các tháng."
+    ],
+    "output": "Account 1: 110\nAccount 2: 100\nCombined first month: 140",
+    "runtime": "Python 3.12.16"
+  },
+  "6059278e7ea653d4c04cd32a99176b2300ae4bcdd20e7a141625563050b6ce4a": {
+    "kind": "console",
+    "note": [
+      "The forecast accumulates a contribution in each period. Compare it with the one-period example to check the number of updates.",
+      "Dự báo tích lũy khoản đóng góp ở từng kỳ. Đối chiếu ví dụ một kỳ để kiểm tra số lần cập nhật."
+    ],
+    "output": "130",
+    "runtime": "Python 3.12.16"
+  },
+  "611ab57fef1c9b82c0850efae9a0356e20f4669700c0f6dfca37650af7f06b10": {
+    "kind": "console",
+    "note": [
+      "For spread between rebased price paths, substitute the displayed inputs into 100 * (a - b) / c. The program prints the result rounded to at most four decimals.",
+      "Với bài «Chênh chỉ số giá quy về gốc», thay các đầu vào trong mã vào 100 * (a - b) / c. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "11",
+    "runtime": "R 4.3.3"
+  },
+  "63356c7f00ebce7034fb1d73ec45686c0dfbf95bafbe016669b55b15bf66375f": {
+    "kind": "console",
+    "note": [
+      "Compare forecasts on the same later observations, and use the training diagnostics to check model assumptions. The warning concerns a future change in the test function's return format; it does not stop this run.",
+      "So sánh dự báo trên cùng các quan sát về sau và dùng kết quả chẩn đoán trên tập huấn luyện để kiểm tra giả định. Cảnh báo nói về thay đổi định dạng trả về của hàm kiểm định trong tương lai; lần chạy này vẫn hoàn tất."
+    ],
+    "output": "ADF p-value on differenced training series: 9.476521148000318e-08\nforecast MAE: 6.573941168152682\nseasonal naive MAE: 10.954867393931359\ntraining Ljung-Box (statistic, p-value): [11.77271986  0.0672355 ]",
+    "runtime": "Python 3.12.16",
+    "warning": "example.py:16: FutureWarning: adfuller currently returns a plain tuple whose length depends on the store and autolag arguments. In release 0.16 or after July 2027, whichever is later, the default behavior will switch to always returning an ADFullerResult. Set result_object=True to switch now, or result_object=False to keep the current behavior and silence this warning.\n  print(\"ADF p-value on differenced training series:\", adfuller(clean.diff().dropna())[1])"
+  },
+  "64ad131fcfea52c349726bb0a279af4eab3b1c69b001ffa1f4cbcd7b302aebaf": {
+    "kind": "console",
+    "note": [
+      "The minimum is taken over the successive balances, not just the final balance or the smallest individual flow.",
+      "Lấy số nhỏ nhất trong chuỗi số dư, không chỉ xem số dư cuối hoặc dòng tiền riêng lẻ nhỏ nhất."
+    ],
+    "output": "-23",
+    "runtime": "Python 3.12.16"
+  },
+  "6637c8ebd707301bc5372a47b3248bd395ef1840a482f8f832ed7ff3f4a36049": {
+    "kind": "console",
+    "note": [
+      "For squared distance with a feature weight, substitute the displayed inputs into a * a + c * b * b. The program prints the result rounded to at most four decimals.",
+      "Với bài «Bình phương khoảng cách với trọng số», thay các đầu vào trong mã vào a * a + c * b * b. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "41",
+    "runtime": "Python 3.12.16"
+  },
+  "6639e92b217bffb1cfa68aaef5f49bece75fa2c5a711ad47f871d14322d41534": {
+    "kind": "console",
+    "note": [
+      "DictReader uses amount as a column name. The two records are converted from text to integers and summed: 120 plus −20 equals 100.",
+      "DictReader dùng amount làm tên cột. Hai dòng dữ liệu được đổi từ chuỗi sang số nguyên rồi cộng: 120 cộng −20 bằng 100."
+    ],
+    "output": "100",
+    "runtime": "Python 3.12.16"
+  },
+  "669273a369958354a4901dacc7539a8778a0d916f380db3acb5b6f0b03aa7c86": {
+    "kind": "console",
+    "note": [
+      "For exponential moving average update, substitute the displayed inputs into (1 - alpha) * a + alpha * b. The program prints the result rounded to at most four decimals.",
+      "Với bài «Cập nhật trung bình trượt hàm mũ», thay các đầu vào trong mã vào (1 - alpha) * a + alpha * b. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "102",
+    "runtime": "R 4.3.3"
+  },
+  "67964f4c732a275160ac21b92082b721d4cfede10fd8d5f9ff8a4491cc2e9f99": {
+    "figures": ["return-charts-1.png", "return-charts-2.png"],
+    "kind": "console",
+    "note": [
+      "Both price paths begin at 100, so the final indices compare growth from the same base. The two histograms use the same return bins and axes.",
+      "Hai đường giá cùng bắt đầu ở 100 nên có thể so sánh tăng trưởng từ cùng mốc. Hai biểu đồ tần suất dùng chung khoảng lợi suất và trục tọa độ."
+    ],
+    "output": "Ending indices: {'Fund A': 106.0, 'Fund B': 102.0}",
+    "runtime": "Python 3.12.16"
+  },
+  "68a0563193c3f3f98f19a7a722b6e08d88c18d8ad142229543bc59a3963ff4e2": {
+    "kind": "console",
+    "note": [
+      "For summarize repeated pivot cells, substitute the displayed inputs into a - b. The program prints the result rounded to at most four decimals.",
+      "Với bài «Tổng hợp ô lặp trong bảng xoay», thay các đầu vào trong mã vào a - b. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "25",
+    "runtime": "Python 3.12.16"
+  },
+  "691f97538957b59df226abf530812bf604c98e4fe61e2830ac301924bc0240d5": {
+    "kind": "console",
+    "note": [
+      "For update one step of conditional variance, substitute the displayed inputs into a / 100 + 0.10 * b + 0.80 * c. The program prints the result rounded to at most four decimals.",
+      "Với bài «Cập nhật một bước phương sai điều kiện», thay các đầu vào trong mã vào a / 100 + 0.10 * b + 0.80 * c. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "4.3",
+    "runtime": "R 4.3.3"
+  },
+  "6a01ac6e11d40d9087c0340ec147ab3c569f9b7e99aaef106d38c3fbff8f8161": {
+    "kind": "console",
+    "note": [
+      "The last print deducts the fee from the updated balance. Trace the earlier cash movements before applying that fee.",
+      "Lệnh in cuối trừ phí khỏi số dư đã cập nhật. Theo dõi các biến động tiền trước đó rồi mới trừ phí."
+    ],
+    "output": "174",
+    "runtime": "Python 3.12.16"
+  },
+  "6a062b7253080c2a97fe7661dd7e5fa7935f8c7977873791f58ec6d7a3010407": {
+    "kind": "console",
+    "note": [
+      "For reconcile a cohort flow, substitute the displayed inputs into a - b - c. The program prints the result rounded to at most four decimals.",
+      "Với bài «Đối chiếu luồng đoàn hệ», thay các đầu vào trong mã vào a - b - c. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "5",
+    "runtime": "Python 3.12.16"
+  },
+  "6b4fb8ec2b0fc5d2c5595bf41f24d2713bea2d3e66e56adedc5b9cc5ed51e2dd": {
+    "kind": "console",
+    "note": [
+      "Reading after append retrieves the original line and the added line. Removing each newline before printing avoids blank rows.",
+      "Đọc sau khi ghi nối trả về cả dòng cũ lẫn dòng mới. Bỏ ký tự xuống dòng trước khi in để không tạo dòng trống."
+    ],
+    "output": "opened\nreconciled",
+    "runtime": "Python 3.12.16"
+  },
+  "71b5f9741c58f2319f3174c237c50d3725b46839855442028c8744e4cd5302f5": {
+    "kind": "console",
+    "note": [
+      "Integer division truncates the commission at the cent boundary. A different rounding rule could change the result.",
+      "Phép chia nguyên cắt phần lẻ dưới một xu của hoa hồng. Quy tắc làm tròn khác có thể làm kết quả đổi."
+    ],
+    "output": "5",
+    "runtime": "Python 3.12.16"
+  },
+  "73f275c9242a16855a1087c20f568a9112a42bfd22ab39e30b301dc4742735b5": {
+    "kind": "console",
+    "note": [
+      "For conversion after reconciling duplicate events, substitute the displayed inputs into 100 * (a - b) / c. The program prints the result rounded to at most four decimals.",
+      "Với bài «Chuyển đổi sau khi đối chiếu sự kiện trùng», thay các đầu vào trong mã vào 100 * (a - b) / c. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "16.6667",
+    "runtime": "Python 3.12.16"
+  },
+  "743832db3061ee5ff4962f855e5360b9a67fbb28f06e65f5afbbc265eb5c27e8": {
+    "kind": "console",
+    "note": [
+      "For posterior after one observed signal, substitute the displayed inputs into 100 * positive / (positive + negative). The program prints the result rounded to at most four decimals.",
+      "Với bài «Hậu nghiệm sau một tín hiệu quan sát», thay các đầu vào trong mã vào 100 * positive / (positive + negative). Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "57.1429",
+    "runtime": "Python 3.12.16"
+  },
+  "75cae91e9a30dec38f0231494f8e4f88c263b0511b02e392df8cf1fc5fe8fab0": {
+    "kind": "console",
+    "note": [
+      "For two-period net present value, substitute the displayed inputs into b / (1 + rate) + b / (1 + rate)**2 - a. The program prints the result rounded to at most four decimals.",
+      "Với bài «Giá trị hiện tại thuần hai kỳ», thay các đầu vào trong mã vào b / (1 + rate) + b / (1 + rate)**2 - a. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "-6.0615",
+    "runtime": "Python 3.12.16"
+  },
+  "77318ecea499ce9ca7919b345b7b180a77021022e7ea0bb19fe7f29abb2f28de": {
+    "kind": "console",
+    "note": [
+      "Subtracting the control total from the imported net tests reconciliation. A zero gap means these totals agree.",
+      "Lấy số thuần đã nhập trừ tổng kiểm soát để đối soát. Chênh lệch bằng không nghĩa là hai tổng khớp nhau."
+    ],
+    "output": "0",
+    "runtime": "Python 3.12.16"
+  },
+  "79a6baca6bc913d187dd8e7f3088190706fee5f08e725c072799b2a070946e3d": {
+    "kind": "console",
+    "note": [
+      "Each recursive call reduces the remaining work until it reaches the base case, then the results combine on return.",
+      "Mỗi lời gọi đệ quy giảm phần việc còn lại đến trường hợp cơ sở, rồi các kết quả được ghép khi hàm trả về."
+    ],
+    "output": "240",
+    "runtime": "Python 3.12.16"
+  },
+  "7ade163fd69f76129074774e6341d3eac144437d6e63ba28c27702b205fa05b8": {
+    "kind": "console",
+    "note": [
+      "The range subtracts the smallest recorded value from the largest, rather than treating a missing value as zero.",
+      "Khoảng biến thiên lấy giá trị đo lớn nhất trừ nhỏ nhất, không coi số đo thiếu là số không."
+    ],
+    "output": "0",
+    "runtime": "Python 3.12.16"
+  },
+  "7aeb44b3e4917ea4cfe78c51cd8ad127e1a4e4e067f622f0e0dc408cbab0bc1b": {
+    "kind": "console",
+    "note": [
+      "The last print deducts the fee from the updated balance. Trace the earlier cash movements before applying that fee.",
+      "Lệnh in cuối trừ phí khỏi số dư đã cập nhật. Theo dõi các biến động tiền trước đó rồi mới trừ phí."
+    ],
+    "output": "150",
+    "runtime": "Python 3.12.16"
+  },
+  "7c7ca080c4346fc81013214919db2b815a0d6a981145ceae94dd9438647f86f7": {
+    "kind": "console",
+    "note": [
+      "For a joint mask with two endpoints, substitute the displayed inputs into int(b <= a < c). The program prints the result rounded to at most four decimals.",
+      "Với bài «Mặt nạ kết hợp hai điểm biên», thay các đầu vào trong mã vào int(b <= a < c). Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "0",
+    "runtime": "Python 3.12.16"
+  },
+  "7c9f54fc6697d5450e93eac91cf6b2b89ca153091e46379ea95a2836990d96ad": {
+    "kind": "console",
+    "note": [
+      "The fee uses the function's default when the cap is omitted and the caller's cap when supplied.",
+      "Hàm dùng trần phí mặc định khi không truyền đối số và dùng trần do nơi gọi chỉ định nếu có."
+    ],
+    "output": "4",
+    "runtime": "Python 3.12.16"
+  },
+  "7e8d0c8be404f3d68985c0540bdd487b8fa4d9c958bc760cd941320a218c8d4c": {
+    "kind": "console",
+    "note": [
+      "For coverage of a financial panel, substitute the displayed inputs into 100 * c / (a * b). The program prints the result rounded to at most four decimals.",
+      "Với bài «Độ phủ của dữ liệu bảng tài chính», thay các đầu vào trong mã vào 100 * c / (a * b). Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "75",
+    "runtime": "Python 3.12.16"
+  },
+  "818a696369a55e5a0dd9734ef6680adef731a1cd6f5e0a33439f2d8ba757112a": {
+    "kind": "console",
+    "note": [
+      "A matching key that appears multiple times produces one row for each matching pair, not one row per key.",
+      "Khóa trùng xuất hiện nhiều lần tạo một dòng cho mỗi cặp khớp, không phải mỗi khóa một dòng."
+    ],
+    "output": "20",
+    "runtime": "Python 3.12.16"
+  },
+  "8510054a6b9b4f993847159f3d9d0b47d3239462e0b7859b724403c9beb6b8bd": {
+    "kind": "console",
+    "note": [
+      "The request changes the balance only on the approved path. The balance remains unchanged on the rejected path.",
+      "Yêu cầu chỉ đổi số dư khi được duyệt. Số dư giữ nguyên khi bị từ chối."
+    ],
+    "output": "41",
+    "runtime": "Python 3.12.16"
+  },
+  "855a9bcb9dbf8caaa368b80a62da2dabd403376af4083b7a7a916d710d15b3bc": {
+    "kind": "console",
+    "note": [
+      "The rule drops the −1 missing-value marker, keeps valid zeros, and rounds down after dividing by the number of measured values.",
+      "Quy tắc bỏ mã thiếu −1, giữ giá trị đo bằng 0 và làm tròn xuống sau khi chia cho số mục có số đo."
+    ],
+    "output": "3",
+    "runtime": "Python 3.12.16"
+  },
+  "863bd4c8eb63d857341b487afcc58ae87d5e3cc2be560429523311ac30524ae3": {
+    "kind": "console",
+    "note": [
+      "For reconcile a CSV import before posting, substitute the displayed inputs into a - b - c. The program prints the result rounded to at most four decimals.",
+      "Với bài «Đối chiếu tệp CSV trước khi ghi sổ», thay các đầu vào trong mã vào a - b - c. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "40",
+    "runtime": "Python 3.12.16"
+  },
+  "86ad463ed8487f38f8d50d6e17ac3371875a85d12bc45d608bf761ab998507b2": {
+    "kind": "console",
+    "note": [
+      "For inclusive thresholds and overdraft fees, substitute the displayed inputs into balance. The program prints the result rounded to at most four decimals.",
+      "Với bài «Ngưỡng bao gồm điểm biên và phí thấu chi», thay các đầu vào trong mã vào balance. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "-9",
+    "runtime": "Python 3.12.16"
+  },
+  "86baaec6d8b76ab09492ffa44a20b47abe4003386792f5c300ad69a0725a58a1": {
+    "kind": "console",
+    "note": [
+      "The printed total is for group N. Repeated rows in that group all contribute to its sum.",
+      "Tổng in ra dành riêng cho nhóm N. Mọi dòng lặp của nhóm này đều đóng góp vào tổng."
+    ],
+    "output": "33",
+    "runtime": "Python 3.12.16"
+  },
+  "87a026a7032e820803b6252d4aadc7ad18148a07d1f134077b9ae5eee2e71fae": {
+    "kind": "console",
+    "note": [
+      "The outputs show the ledger records and the holding records flattened from under each parent. Keep the parent key to trace the holding back to its source.",
+      "Kết quả gồm sổ giao dịch và các khoản nắm giữ được tách ra từ từng bản ghi cha. Giữ khóa cha để truy ngược nguồn của khoản nắm giữ."
+    ],
+    "output": "unique firm-date observations: 3\n('0007', datetime.date(2025, 1, 31), 135000000, 'Operating cash, audited')\nF01 2\nF02 0\nF03 unknown\n[('F01', 'A', 4), ('F01', 'B', 9)]",
+    "runtime": "Python 3.12.16"
+  },
+  "88bc3bc1286d631792875be3d20c850904c6e51bc0032d5642cee8cf601b2519": {
+    "kind": "console",
+    "note": [
+      "For variance of a correlated ensemble average, substitute the displayed inputs into a * (1 + (b - 1) * correlation) / b. The program prints the result rounded to at most four decimals.",
+      "Với bài «Phương sai trung bình tổ hợp có tương quan», thay các đầu vào trong mã vào a * (1 + (b - 1) * correlation) / b. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "1.408",
+    "runtime": "Python 3.12.16"
+  },
+  "89fc4c8634cb76b026d4bf425296f9d20b0e3945328807c327470b04e2b9b316": {
+    "kind": "console",
+    "note": [
+      "For weighted Gini improvement, substitute the displayed inputs into gini(a + b, 100) - (c * gini(a, c) + right * gini(b, right)) / 100. The program prints the result rounded to at most four decimals.",
+      "Với bài «Mức giảm Gini có trọng số», thay các đầu vào trong mã vào gini(a + b, 100) - (c * gini(a, c) + right * gini(b, right)) / 100. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "0.0495",
+    "runtime": "Python 3.12.16"
+  },
+  "8c162bc0c27e98250ffb0107b89b80e99fe38f55891c1107732a20d386b7dc65": {
+    "kind": "console",
+    "note": [
+      "For array shape and reshaping constraints, substitute the displayed inputs into size // c if size % c == 0 else -1. The program prints the result rounded to at most four decimals.",
+      "Với bài «Hình dạng mảng và điều kiện đổi chiều», thay các đầu vào trong mã vào size // c if size % c == 0 else -1. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "-1",
+    "runtime": "Python 3.12.16"
+  },
+  "8c1aef45437bcd36b2fc8227cb5a24c24a27c09d509ed3a135dc8db2829b5aec": {
+    "kind": "console",
+    "note": [
+      "For audit a valid range with inclusive bounds, substitute the displayed inputs into sum(not 1 <= score <= 5 for score in [a, b, c]). The program prints the result rounded to at most four decimals.",
+      "Với bài «Kiểm tra miền hợp lệ gồm cả biên», thay các đầu vào trong mã vào sum(not 1 <= score <= 5 for score in [a, b, c]). Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "1",
+    "runtime": "Python 3.12.16"
+  },
+  "8d0646df40877498fd103117a78f3c5ff9e90f7f4efe1c3406adf6ae55d5508f": {
+    "kind": "console",
+    "note": [
+      "Python uses the first applicable branch, so rule order determines the fee when more than one condition could match.",
+      "Python dùng nhánh thỏa đầu tiên, nên thứ tự quy tắc quyết định phí khi nhiều điều kiện có thể đúng."
+    ],
+    "output": "1",
+    "runtime": "Python 3.12.16"
+  },
+  "8d81c30ac0de1fef004362b176260af53059c5ed7b43a40c55fc6062d244846f": {
+    "kind": "console",
+    "note": [
+      "The growth factor is squared for two periods before applying it to the principal, so interest compounds.",
+      "Hệ số tăng trưởng được bình phương cho hai kỳ rồi nhân vốn gốc, nên tiền lãi được tính lũy kế."
+    ],
+    "output": "540.0\n583.2",
+    "runtime": "Python 3.12.16"
+  },
+  "8f02e1d82d195b74e128bee109e90c53e0a96d7d8dc1020c0e0087611d1fed81": {
+    "kind": "console",
+    "note": [
+      "Broadcasting subtracts 2 from each original entry before summing, not once from the final sum.",
+      "Phép mở rộng trừ 2 ở từng phần tử trước khi cộng, không chỉ trừ 2 một lần ở tổng cuối."
+    ],
+    "output": "46",
+    "runtime": "Python 3.12.16"
+  },
+  "91ad9f7cd915b0522fbf8226688e84794fc6a74b4c10c3d4a3d8b239dad9cd82": {
+    "kind": "console",
+    "note": [
+      "The forecast applies the stated contribution for each period, so changing the period count changes the accumulated balance.",
+      "Dự báo áp dụng khoản đóng góp cho từng kỳ, nên đổi số kỳ làm đổi số dư tích lũy."
+    ],
+    "output": "180",
+    "runtime": "Python 3.12.16"
+  },
+  "92762eb8e0f2973e43ecab23c8c533e4cd09e90a95f4596c8279f762f0f828ba": {
+    "kind": "console",
+    "note": [
+      "For join cardinality and fanout, substitute the displayed inputs into a * b + c. The program prints the result rounded to at most four decimals.",
+      "Với bài «Lực lượng phép nối và số hàng nhân lên», thay các đầu vào trong mã vào a * b + c. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "23",
+    "runtime": "Python 3.12.16"
+  },
+  "9293dac8524990d43d76305c423fc133dfbd1bec27a3e3369cee8b070295bb4e": {
+    "kind": "console",
+    "note": [
+      "For net proceeds after proportional and fixed fees, substitute the displayed inputs into a * (1 - b / 100) - c. The program prints the result rounded to at most four decimals.",
+      "Với bài «Tiền ròng sau phí tỷ lệ và phí cố định», thay các đầu vào trong mã vào a * (1 - b / 100) - c. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "222",
+    "runtime": "Python 3.12.16"
+  },
+  "94a9a91f8ad02adae8a229a89a34908944dd7da693ee36e0b4427d24396337ce": {
+    "kind": "console",
+    "note": [
+      "Every reported absolute error is on the later observations in millions of VND. Compare the fitted methods with the baseline using that common unit.",
+      "Các sai số tuyệt đối đều tính trên những quan sát về sau, theo triệu đồng. Dùng cùng đơn vị để so sánh các phương pháp với mô hình mốc."
+    ],
+    "output": "rate and loss path: 0.1 [9.     5.76   3.6864 2.3593 1.5099 0.9664]\nrate and loss path: 1.2 [  9.      17.64    34.5744  67.7658 132.821  260.3292]\nmean MAE (million VND): 3.1239\nsimple MAE (million VND): 2.0389\nmultiple MAE (million VND): 0.581",
+    "runtime": "Python 3.12.16"
+  },
+  "a20a2304c402f17c2911f7d022f3519ad485c675d76523ba7fd41279d4d00601": {
+    "kind": "console",
+    "note": [
+      "The account code stays text and retains its leading zeros. The count is an integer meant for arithmetic.",
+      "Mã tài khoản là chuỗi nên giữ số không ở đầu. Số lượng là số nguyên để tính toán."
+    ],
+    "output": "0071 int",
+    "runtime": "Python 3.12.16"
+  },
+  "a27e406bffa240dd7598fd83666435abcb90f867d3d39502f7db08ac74b22960": {
+    "kind": "console",
+    "note": [
+      "For median versus an extreme reading, substitute the displayed inputs into sorted([a, b, c])[1]. The program prints the result rounded to at most four decimals.",
+      "Với bài «Trung vị và một số đo cực đoan», thay các đầu vào trong mã vào sorted([a, b, c])[1]. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "8",
+    "runtime": "Python 3.12.16"
+  },
+  "a328be9d8552fe01c65a452184a43230094fd51f827aca00db5c197ccda10ce7": {
+    "kind": "console",
+    "note": [
+      "The status explains the selected branch; available reports the balance after that branch is applied.",
+      "Trạng thái cho biết nhánh đã chọn; available là số dư sau khi áp dụng nhánh đó."
+    ],
+    "output": "Approved 0",
+    "runtime": "Python 3.12.16"
+  },
+  "a3c780f7ce995d25120141aec69e9b64394f366720d125e61c99dfe7bb187167": {
+    "kind": "console",
+    "note": [
+      "For compare rates in percentage points, substitute the displayed inputs into 100 * a / b - c. The program prints the result rounded to at most four decimals.",
+      "Với bài «So tỷ lệ bằng điểm phần trăm», thay các đầu vào trong mã vào 100 * a / b - c. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "0",
+    "runtime": "Python 3.12.16"
+  },
+  "a6399e162ac63e6efc935fe55370fd3c85dc490eec05233f8ebfdfa9e8cccb47": {
+    "kind": "console",
+    "note": [
+      "For mean fee after separating missing rows, substitute the displayed inputs into a / (b - c). The program prints the result rounded to at most four decimals.",
+      "Với bài «Phí trung bình sau khi tách dòng thiếu», thay các đầu vào trong mã vào a / (b - c). Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "15",
+    "runtime": "Python 3.12.16"
+  },
+  "a77ed054be3992a7cae09d854058489b90137c05b72b4d43169f7c42d0758e76": {
+    "kind": "console",
+    "note": [
+      "count() counts nonmissing amounts within each branch, so a row with a missing amount is not in that count.",
+      "count() đếm khoản tiền có giá trị theo từng chi nhánh, nên dòng thiếu số tiền không được tính."
+    ],
+    "output": "branch\nA    2\nName: amount, dtype: int64",
+    "runtime": "Python 3.12.16"
+  },
+  "a8641daab4142e83141c44d28befb4b05d17ec3a888e16e39ed4d4094ce3b33c": {
+    "kind": "console",
+    "note": [
+      "The negative slice takes the final four characters without converting the reference to a number.",
+      "Lát cắt theo chỉ số âm lấy bốn ký tự cuối mà không đổi mã tham chiếu sang số."
+    ],
+    "output": "T\nTX\n0071\n0071",
+    "runtime": "Python 3.12.16"
+  },
+  "a9d73a9c9b209e871f7d546af1b0cb6807b4e2d8fc10e56efb4809251fdbc834": {
+    "kind": "console",
+    "note": [
+      "The matrix products combine each row of asset returns with the same ordered weights. Multiplication by 100 displays percentage returns.",
+      "Tích ma trận kết hợp lợi suất tài sản từng hàng với cùng bộ trọng số đúng thứ tự. Nhân 100 để hiển thị lợi suất dưới dạng phần trăm."
+    ],
+    "output": "reference, percent: [ 1.75   -1.0559  1.9914]\nstress, percent: [-1.25   -1.0559  1.9914]",
+    "runtime": "Python 3.12.16"
+  },
+  "aad7abf80b5cb4a43805152ceab5feed344c019a85ec19fe320cef2b86847128": {
+    "kind": "console",
+    "note": [
+      "The output is printed inside the loop, so each line is the balance after another update.",
+      "Lệnh in nằm trong vòng lặp, nên mỗi dòng là số dư sau một lần cập nhật."
+    ],
+    "output": "125\n115\n155",
+    "runtime": "Python 3.12.16"
+  },
+  "ab5fc261d3521a5e00becf53dc6ce261f6c393971cd4b2d44b7fecda8dfe581b": {
+    "kind": "console",
+    "note": [
+      "For cost-adjusted savings from a feature, substitute the displayed inputs into a - b - c. The program prints the result rounded to at most four decimals.",
+      "Với bài «Tiết kiệm sau khi tính phí đặc trưng», thay các đầu vào trong mã vào a - b - c. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "-3",
+    "runtime": "Python 3.12.16"
+  },
+  "ad2e4f1d342a409a72296de891b6427480b1cb46d9742ea48392e95189a0dd15": {
+    "kind": "console",
+    "note": [
+      "For realized variance for three intervals, substitute the displayed inputs into sum(c(a, b, c)^2). The program prints the result rounded to at most four decimals.",
+      "Với bài «Phương sai thực hiện qua ba khoảng», thay các đầu vào trong mã vào sum(c(a, b, c)^2). Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "6",
+    "runtime": "R 4.3.3"
+  },
+  "adb9be06bc4abb3361db11de50955b9d342d1d98008a3aa353bb7684e080021a": {
+    "kind": "console",
+    "note": [
+      "The range subtracts the smallest recorded value from the largest, rather than treating a missing value as zero.",
+      "Khoảng biến thiên lấy giá trị đo lớn nhất trừ nhỏ nhất, không coi số đo thiếu là số không."
+    ],
+    "output": "0",
+    "runtime": "Python 3.12.16"
+  },
+  "adbf462aa21ff9a153b4be77afebf75a3d727f4cdbd70d50865e5ceab8176772": {
+    "kind": "console",
+    "note": [
+      "For brier score for three binary forecasts, substitute the displayed inputs into ((a / 100 - 1)**2 + (b / 100)**2 + (c / 100 - 1)**2) / 3. The program prints the result rounded to at most four decimals.",
+      "Với bài «Điểm Brier cho ba dự báo nhị phân», thay các đầu vào trong mã vào ((a / 100 - 1)**2 + (b / 100)**2 + (c / 100 - 1)**2) / 3. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "0.1508",
+    "runtime": "Python 3.12.16"
+  },
+  "b0c2761f674e7f8ec2ec9a97aee7217208a9f92ed3ec69c49eda0f84478a91ba": {
+    "kind": "console",
+    "note": [
+      "For keep sparse conversion rates in context, substitute the displayed inputs into 1000 * a / b. The program prints the result rounded to at most four decimals.",
+      "Với bài «Đặt tỷ lệ chuyển đổi hiếm vào bối cảnh», thay các đầu vào trong mã vào 1000 * a / b. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "20",
+    "runtime": "Python 3.12.16"
+  },
+  "b0eac16a0bdacf04ef1d7f18b21c91d81b15832f2a238943833a97e5b2c1cee3": {
+    "kind": "console",
+    "note": [
+      "For coverage and its denominator, substitute the displayed inputs into 100 * (b - c) / a. The program prints the result rounded to at most four decimals.",
+      "Với bài «Độ bao phủ và mẫu số», thay các đầu vào trong mã vào 100 * (b - c) / a. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "80",
+    "runtime": "Python 3.12.16"
+  },
+  "b23ab39b5377d4660f3944be6a4cfed1b4f6d8e65f3415073d5d34a51e553069": {
+    "kind": "console",
+    "note": [
+      "A's fee is waived, B pays 5,000 VND, and C is a valid zero transaction. D goes to review and is excluded from the fee sum. The version line records the interpreter.",
+      "A được miễn phí, B trả 5.000 đồng, C là giao dịch bằng không hợp lệ. D cần kiểm tra nên không nằm trong tổng phí. Dòng cuối ghi phiên bản trình thông dịch."
+    ],
+    "output": "A 0\nB 5000\nC 0\nD review: missing amount\ntotal VND: 5000\nPython: 3.12.16",
+    "runtime": "Python 3.12.16"
+  },
+  "b3afb53f3b8230b419a0cb4104df63718b2a9607b8c83e8b47516d7d03d41ceb": {
+    "kind": "console",
+    "note": [
+      "For one gradient step for squared error, substitute the displayed inputs into a - (c / 100) * gradient. The program prints the result rounded to at most four decimals.",
+      "Với bài «Một bước gradient cho lỗi bình phương», thay các đầu vào trong mã vào a - (c / 100) * gradient. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "5.6",
+    "runtime": "Python 3.12.16"
+  },
+  "b4c8a16063a5dbe35b26c4bbf39390ba21bcaf2370315a5fbe5563a38c8fc9d6": {
+    "input": "4\n32.50",
+    "kind": "console",
+    "note": [
+      "The first line is parsed as a count and the second as a price. Their product is 4 × 32.50, displayed with two decimals.",
+      "Dòng đầu được đổi sang số lượng, dòng sau sang đơn giá. Tích là 4 × 32,50, được hiển thị với hai chữ số thập phân."
+    ],
+    "output": "Trade total: 130.00",
+    "runtime": "Python 3.12.16"
+  },
+  "b5edf3b37e26a34ed6f722c8c22340aeaa8af6863baec4b9c585ce9967722208": {
+    "kind": "console",
+    "note": [
+      "For store money in integer minor units, substitute the displayed inputs into a * 100 + b - c. The program prints the result rounded to at most four decimals.",
+      "Với bài «Lưu tiền bằng số nguyên đơn vị nhỏ nhất», thay các đầu vào trong mã vào a * 100 + b - c. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "1235",
+    "runtime": "Python 3.12.16"
+  },
+  "b77c8c2e658a82b58f0bad6c9b17d05ffb60ee9d9932751386d955f384a11159": {
+    "kind": "console",
+    "note": [
+      "For separate a quote’s value from its formatted label, substitute the displayed inputs into a + b - c. The program prints the result rounded to at most four decimals.",
+      "Với bài «Tách giá trị báo giá khỏi nhãn định dạng», thay các đầu vào trong mã vào a + b - c. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "310",
+    "runtime": "Python 3.12.16"
+  },
+  "b9fcc3d5ae683182dbf5ca724a2d89fd2d4fa57752bc809fcd1a1ed418cba0b7": {
+    "kind": "console",
+    "note": [
+      "The valid inputs produce a formatted ending balance. The word unknown cannot become a Decimal, so the function returns a validation message rather than raising an unhandled error.",
+      "Dữ liệu hợp lệ cho ra số dư cuối đã định dạng. Từ unknown không đổi thành Decimal được, nên hàm trả thông báo kiểm tra thay vì phát sinh lỗi không được xử lý."
+    ],
+    "output": "Ending balance: 1,050.00\nEnter numeric values.",
+    "runtime": "Python 3.12.16"
+  },
+  "ba36e1c18b707f0e7d70968f5593301dad8452d7c351278a1992fa93303a382c": {
+    "kind": "console",
+    "note": [
+      "For clip tails without deleting rows, substitute the displayed inputs into sum(min(c, max(0, x)) for x in [a, b]). The program prints the result rounded to at most four decimals.",
+      "Với bài «Chặn giá trị cực trị mà không xóa hàng», thay các đầu vào trong mã vào sum(min(c, max(0, x)) for x in [a, b]). Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "115",
+    "runtime": "Python 3.12.16"
+  },
+  "bac2da70d38fea1347023ef3977477dc3418c0527337be85254004a29e68eaf6": {
+    "kind": "console",
+    "note": [
+      "Only requests that fit the spending rule reduce the balance. The printed value is the remaining amount.",
+      "Chỉ yêu cầu thỏa quy tắc chi tiêu mới làm giảm số dư. Kết quả là số tiền còn lại."
+    ],
+    "output": "43",
+    "runtime": "Python 3.12.16"
+  },
+  "bc0352546d92e758c1d8381bb6e8f7a6bc4e85128597029c2a060fe918569e41": {
+    "kind": "console",
+    "note": [
+      "For parsing blank and zero values, substitute the displayed inputs into sum(value != -999 for value in [a, b, c]). The program prints the result rounded to at most four decimals.",
+      "Với bài «Đọc giá trị trống và số 0», thay các đầu vào trong mã vào sum(value != -999 for value in [a, b, c]). Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "3",
+    "runtime": "Python 3.12.16"
+  },
+  "bcdce8cf8f72d1dd5da79edb4173c9552fd5bd3873c077156741624e182eaa51": {
+    "kind": "console",
+    "note": [
+      "The joined text is a display row. The formatted fields and separators do not overwrite the underlying records.",
+      "Chuỗi nối là một dòng trình bày. Các trường và dấu phân cách đã định dạng không ghi đè dữ liệu gốc."
+    ],
+    "output": "FEE / monthly account service",
+    "runtime": "Python 3.12.16"
+  },
+  "bf011aed371e19f24d775db899150aeb5040d31140bfdae44c68b912d234acc5": {
+    "kind": "console",
+    "note": [
+      "Repeated store-month rows are summed into one cell; the column labels represent months, not individual transactions.",
+      "Các dòng trùng cửa hàng và tháng được cộng vào một ô; tên cột là các tháng, không phải giao dịch riêng lẻ."
+    ],
+    "output": "month   1\nstore    \nA      75\nB      80",
+    "runtime": "Python 3.12.16"
+  },
+  "c1523ac8a873445625c654749fd3446c56098158b146f60435b58f72df728fe9": {
+    "kind": "visual",
+    "note": [
+      "This opens a desktop window, not a terminal result. Enter 100 and click Calculate; the result label displays 105.00. Nonnumeric input changes the label to a validation message.",
+      "Ví dụ mở cửa sổ máy tính và không in ra dòng lệnh. Nhập 100 rồi bấm Calculate; nhãn kết quả hiện 105.00. Dữ liệu không phải số làm nhãn hiện thông báo kiểm tra."
+    ],
+    "runtime": "Python 3.12.16"
+  },
+  "c4b0d232d3200a7291152220b751d7768c93aa58987349b2346ae7f6aabd2d7a": {
+    "kind": "console",
+    "note": [
+      "The mask includes the lower endpoint 10 and excludes 30 because the second comparison is strict.",
+      "Mặt nạ giữ ngưỡng dưới 10 và loại 30 vì phép so sánh thứ hai là bất đẳng thức nghiêm ngặt."
+    ],
+    "output": "[10 29]",
+    "runtime": "Python 3.12.16"
+  },
+  "c66f9bf018928e0f6551805c3cb544a2b212f2e344928f9f340a50f7ac3a474a": {
+    "kind": "console",
+    "note": [
+      "Only negative movements are added to total_debits; credits do not reduce the size of the accumulated debits.",
+      "Chỉ biến động âm được tính vào total_debits; dòng tiền vào không làm giảm tổng dòng tiền ra đã cộng."
+    ],
+    "output": "40",
+    "runtime": "Python 3.12.16"
+  },
+  "c7fca43cc49f4254fbdfff785129a64847e43fa968d22c7c6e9fc4b44329f766": {
+    "kind": "console",
+    "note": [
+      "For validation gain after simplifying a model, substitute the displayed inputs into b - c. The program prints the result rounded to at most four decimals.",
+      "Với bài «Cải thiện kiểm định khi đơn giản hóa mô hình», thay các đầu vào trong mã vào b - c. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "-2",
+    "runtime": "Python 3.12.16"
+  },
+  "ce46855420f91925cd66771155d095e38c084de4623e1f9a7ef6c4a218dca16c": {
+    "kind": "console",
+    "note": [
+      "For gARCH forecast: from variance to volatility, substitute the displayed inputs into sqrt(variance). The program prints the result rounded to at most four decimals.",
+      "Với bài «Dự báo GARCH: từ phương sai sang biến động», thay các đầu vào trong mã vào sqrt(variance). Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "2.429",
+    "runtime": "Python 3.12.16"
+  },
+  "ce8947174655027a4cb92e2716cab030210848880a25286c52fadfb5a74f9481": {
+    "kind": "console",
+    "note": [
+      "The indented print runs only if the condition is true. The final unindented message always runs.",
+      "Lệnh in thụt lề chỉ chạy nếu điều kiện đúng. Thông báo cuối không thụt lề luôn chạy."
+    ],
+    "output": "True\nReview this transaction\nReview check finished",
+    "runtime": "Python 3.12.16"
+  },
+  "d098fcc4533180947399d032738b6023477f071a7209dd8056063209bc36b768": {
+    "kind": "console",
+    "note": [
+      "Each amount is evaluated with the same cap before the resulting fees are added.",
+      "Từng số tiền được tính theo cùng một trần phí trước khi cộng các khoản phí lại."
+    ],
+    "output": "8",
+    "runtime": "Python 3.12.16"
+  },
+  "d131cc837aecffea3affde3800099656fe2102220cef3dcf808c372ee96b8790": {
+    "kind": "console",
+    "note": [
+      "Only the message from the selected branch is printed. Each condition restricts the cases that can reach its branch.",
+      "Chỉ thông báo của nhánh được chọn được in ra. Mỗi điều kiện giới hạn các trường hợp đi đến nhánh đó."
+    ],
+    "output": "Eligible; additional review",
+    "runtime": "Python 3.12.16"
+  },
+  "d202cc4bdd93b377367b956c68000762cd3366e8303c8c25a58d6de9752b1685": {
+    "kind": "console",
+    "note": [
+      "The permutation result measures how much scrambling a feature changes scored predictions. It is not an estimate of that feature's causal effect.",
+      "Kết quả hoán vị đo mức thay đổi điểm dự đoán khi xáo trộn một đặc trưng. Đây không phải tác động nhân quả của đặc trưng."
+    ],
+    "output": "prior balanced accuracy: 0.5 Brier: 0.2022557536960829\ntree balanced accuracy: 0.9352957135105806 Brier: 0.0678917071050809\nforest balanced accuracy: 0.8981280520889854 Brier: 0.07380592010352674\nforest parameters: {'max_features': 4, 'min_samples_leaf': 3} OOB accuracy: 0.9012345679012346\npermutation change, mean and sd: [(np.float64(-0.0032), np.float64(0.0156)), (np.float64(0.362), np.float64(0.0294)), (np.float64(-0.0211), np.float64(0.0077)), (np.float64(0.0026), np.float64(0.0026)), (np.float64(0.0065), np.float64(0.0141))]",
+    "runtime": "Python 3.12.16"
+  },
+  "d399ffa7d70abbcd1ff08ca1f6dde290895717273f561dd86ce9f0f9f9058c6c": {
+    "kind": "console",
+    "note": [
+      "For term weighting with smoothed IDF, substitute the displayed inputs into a * (1 + log((1 + b) / (1 + c))). The program prints the result rounded to at most four decimals.",
+      "Với bài «Trọng số từ theo IDF làm trơn», thay các đầu vào trong mã vào a * (1 + log((1 + b) / (1 + c))). Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "5.9014",
+    "runtime": "Python 3.12.16"
+  },
+  "d3db954975604022feb380b73e6851443fc39ad313ba92abe7b5efd1f1866757": {
+    "kind": "console",
+    "note": [
+      "For decision yield versus a baseline, substitute the displayed inputs into 100 * a / b - c. The program prints the result rounded to at most four decimals.",
+      "Với bài «Hiệu suất quyết định so với mốc chuẩn», thay các đầu vào trong mã vào 100 * a / b - c. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "25",
+    "runtime": "Python 3.12.16"
+  },
+  "d3fc5555015b6cc92bb661486b6c2ece313138fea32fdcb4dedea63535fc1ef1": {
+    "kind": "console",
+    "note": [
+      "The month count increases only while the balance remains below the target. The final balance includes the last deposit needed to reach it.",
+      "Số tháng chỉ tăng khi số dư còn dưới mục tiêu. Số dư cuối gồm khoản gửi cuối cùng cần để đạt mục tiêu."
+    ],
+    "output": "3 360",
+    "runtime": "Python 3.12.16"
+  },
+  "d4a9eeb29cfc8cc13820db188d73d07744e87b30363fd981bf23535cb35f7db7": {
+    "kind": "console",
+    "note": [
+      "Compare the three errors on the same held-out observations. A smaller training error alone does not make the polynomial a better forecast.",
+      "So sánh ba sai số trên cùng các quan sát giữ lại. Sai số huấn luyện nhỏ không đủ để kết luận đa thức dự báo tốt hơn."
+    ],
+    "output": "validation MAE: {'linear': 1.9291443334123497, 'quadratic': 1.8544012631345748} chosen: quadratic\nholdout MAE, model: 2.0413334904375087\nholdout MAE, naive: 2.2662801989951493",
+    "runtime": "Python 3.12.16"
+  },
+  "d5e8fa5681327203203a23791ed5362b21b7ae705f85e57d814bec7408d8af49": {
+    "kind": "console",
+    "note": [
+      "For root mean squared prediction error, substitute the displayed inputs into sqrt(mean(c(a, b, c)^2)). The program prints the result rounded to at most four decimals.",
+      "Với bài «Căn sai số dự báo bình phương trung bình», thay các đầu vào trong mã vào sqrt(mean(c(a, b, c)^2)). Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "3.1091",
+    "runtime": "R 4.3.3"
+  },
+  "d78cf516521f879421b08fc3fa1f2a48543cb1a4c78988ef1a2b2e0a4b93142f": {
+    "kind": "visual",
+    "note": [
+      "This opens a desktop form and prints nothing. The starting label reads No result yet; typing 100 and clicking Calculate changes that label to 100 without doing arithmetic.",
+      "Ví dụ mở biểu mẫu máy tính và không in ra gì. Nhãn ban đầu là No result yet; nhập 100 rồi bấm Calculate đổi nhãn thành 100 mà chưa tính toán."
+    ],
+    "runtime": "Python 3.12.16"
+  },
+  "d7f081e15d863c3b43b4cfed791efbd53375e66a2deaff1aa92f022e7a2a897c": {
+    "kind": "console",
+    "note": [
+      "For combine group summaries correctly, substitute the displayed inputs into (20*a + 50*b + 80*c) / (a+b+c). The program prints the result rounded to at most four decimals.",
+      "Với bài «Gộp thống kê nhóm đúng cách», thay các đầu vào trong mã vào (20*a + 50*b + 80*c) / (a+b+c). Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "35",
+    "runtime": "Python 3.12.16"
+  },
+  "d9495b218ef4494e8c80927d633e73fc95bbac0bcc14529eeb8e6e0802c833ba": {
+    "kind": "console",
+    "note": [
+      "For check complementary disclosure, substitute the displayed inputs into a - b - c. The program prints the result rounded to at most four decimals.",
+      "Với bài «Kiểm tra tiết lộ từ ô bổ sung», thay các đầu vào trong mã vào a - b - c. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "11",
+    "runtime": "Python 3.12.16"
+  },
+  "d9ec421e316d1e3a0463c0bfae28db48cb986415955511df24162104d5ac1996": {
+    "kind": "console",
+    "note": [
+      "For long call profit at expiry, substitute the displayed inputs into max(a - b, 0) - c. The program prints the result rounded to at most four decimals.",
+      "Với bài «Lợi nhuận quyền mua bên mua lúc đáo hạn», thay các đầu vào trong mã vào max(a - b, 0) - c. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "-2",
+    "runtime": "R 4.3.3"
+  },
+  "dad0119cc10cab6c7df2349a1ab30e007f6ae2f1f797ccd79d0aed517cb275c6": {
+    "kind": "console",
+    "note": [
+      "The printed total is for group N. Repeated rows in that group all contribute to its sum.",
+      "Tổng in ra dành riêng cho nhóm N. Mọi dòng lặp của nhóm này đều đóng góp vào tổng."
+    ],
+    "output": "54",
+    "runtime": "Python 3.12.16"
+  },
+  "dd0ad9f492ac7624d4b90135026adcd09d3ed96fe661b12624f5e08975a0deed": {
+    "kind": "console",
+    "note": [
+      "The review threshold determines which cases are flagged; the Brier score measures errors in the probabilities themselves.",
+      "Ngưỡng rà soát quyết định trường hợp nào bị đánh dấu; điểm Brier đo sai số của chính các xác suất dự báo."
+    ],
+    "output": "threshold: 0.3675 test alerts: 21\nobserved rows, predicted columns: [[107, 11], [12, 10]]\nBrier: 0.1058",
+    "runtime": "Python 3.12.16"
+  },
+  "dde3c0f6519378cc80200adecf21d48137566255ffe4bbabe81a4ab48ce5c45b": {
+    "kind": "console",
+    "note": [
+      "For rebase a price and compare to a benchmark, substitute the displayed inputs into 100 * a / b - c. The program prints the result rounded to at most four decimals.",
+      "Với bài «Quy gốc giá và so với chỉ số chuẩn», thay các đầu vào trong mã vào 100 * a / b - c. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "-5",
+    "runtime": "Python 3.12.16"
+  },
+  "deb7504c31c7710f07a209af2c3697f09aa01f552f778c5e0e980ad3136190dd": {
+    "kind": "console",
+    "note": [
+      "The sum is the net change due to the listed flows. It does not include any opening balance.",
+      "Tổng là biến động ròng do các dòng đã liệt kê. Nó không gồm số dư đầu kỳ."
+    ],
+    "output": "-44",
+    "runtime": "Python 3.12.16"
+  },
+  "e2bb71d37d5eb765fb3399cbbf14b8333a37f61162a19615208170d7c65e6b5d": {
+    "kind": "console",
+    "note": [
+      "The audit separates unmatched keys and absent fees before the pivot displays fees by date and branch. Missing cells are not zero fees.",
+      "Bước kiểm tra tách khóa không khớp và phí bị thiếu trước khi bảng xoay trình bày phí theo ngày và chi nhánh. Ô thiếu không có nghĩa là phí bằng không."
+    ],
+    "output": "  asset       date\n3   012 2025-02-28\n        rows  observed  mean\nbranch                      \nNorth      2         1  12.0\nSouth      2         2   0.0\nbranch      North  South\ndate                    \n2025-01-31   12.0    0.0\n2025-02-28    NaN    0.0",
+    "runtime": "Python 3.12.16"
+  },
+  "e6b51f5da68b8d9e67e27ee5baf2836d57b1e9f930b3210fa3ff8de58cc03fa7": {
+    "kind": "console",
+    "note": [
+      "The word baseline cannot see the ordering of the first two phrases; bigram features can distinguish their adjacent word pairs.",
+      "Cách đếm từ không nhận ra thứ tự hai cụm đầu; đặc trưng cặp từ liền nhau phân biệt được chúng."
+    ],
+    "output": "['charge' 'not' 'refund' 'requested']\n[[1 1 1 0]\n [1 1 1 0]\n [0 0 1 1]]\nFirst two equal: True\n['charge not' 'not charge' 'not refund' 'refund not' 'refund requested']\n[[0 1 0 1 0]\n [1 0 1 0 0]\n [0 0 0 0 1]]\nFirst two equal: False",
+    "runtime": "Python 3.12.16"
+  },
+  "e6e8865842c38749dc49278294b99dbf78f22e374750535855e459410b867b62": {
+    "kind": "console",
+    "note": [
+      "For audit duplicate key excess, substitute the displayed inputs into sum(max(0, n - 1) for n in [a, b, c]). The program prints the result rounded to at most four decimals.",
+      "Với bài «Kiểm tra số hàng dư do trùng khóa», thay các đầu vào trong mã vào sum(max(0, n - 1) for n in [a, b, c]). Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "2",
+    "runtime": "Python 3.12.16"
+  },
+  "e79a047de20e8107a49a407d74106b990ba3b3cf3ac58ec23adf3e022bd04cd7": {
+    "kind": "console",
+    "note": [
+      "Each amount is evaluated with the same cap before the resulting fees are added.",
+      "Từng số tiền được tính theo cùng một trần phí trước khi cộng các khoản phí lại."
+    ],
+    "output": "5",
+    "runtime": "Python 3.12.16"
+  },
+  "e8e0799daa35f78d936a93f55255ff66a7089be2d34f90895fe00b38ba9f5c2d": {
+    "kind": "console",
+    "note": [
+      "The index 0 retrieves the first stored reading without summarizing the series.",
+      "Chỉ số 0 truy xuất số đo lưu đầu tiên, chưa tổng hợp cả dãy."
+    ],
+    "output": "4",
+    "runtime": "Python 3.12.16"
+  },
+  "e9748987da4a5fde80d631186ece39043860df35a6c67bcc84a77a054fbba1e2": {
+    "kind": "console",
+    "note": [
+      "For audit how one record moved a mean, substitute the displayed inputs into (b - c) / (a - 1). The program prints the result rounded to at most four decimals.",
+      "Với bài «Kiểm tra một bản ghi làm đổi trung bình ra sao», thay các đầu vào trong mã vào (b - c) / (a - 1). Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "24",
+    "runtime": "Python 3.12.16"
+  },
+  "ea2f018df76f79081fbcf03101310bf61e1da289eb17aef4042ffda4d8502251": {
+    "kind": "console",
+    "note": [
+      "Reshaping changes the arrangement, not the entries: 4 rows by 3 columns still contain 12 values.",
+      "Đổi hình dạng chỉ đổi cách sắp xếp: 4 hàng và 3 cột vẫn có 12 giá trị."
+    ],
+    "output": "(4, 3)",
+    "runtime": "Python 3.12.16"
+  },
+  "ea584b65964ba2f792ebb34465642ff59d9828ee32edab07d562fea1a0700879": {
+    "kind": "console",
+    "note": [
+      "The mean divides the sum of measured readings by their count; the missing entry contributes neither a value nor a count.",
+      "Trung bình lấy tổng các số đo chia cho số số đo thực có; ô thiếu không góp vào tử số hay mẫu số."
+    ],
+    "output": "6.0",
+    "runtime": "Python 3.12.16"
+  },
+  "eb12ebcea397ed48b2f7be95c04fca6528cd85788b27894c0b58709352c045a6": {
+    "kind": "console",
+    "note": [
+      "The program adds each signed change to the running balance and prints the final state.",
+      "Chương trình cộng từng biến động có dấu vào số dư lũy kế rồi in trạng thái cuối."
+    ],
+    "output": "-11",
+    "runtime": "Python 3.12.16"
+  },
+  "ec0f248952358ed9dc183edba438f3bdb46eec38932e9f443f9ff59266b0ece9": {
+    "kind": "console",
+    "note": [
+      "For frequency density and histogram area, substitute the displayed inputs into a / (b * c). The program prints the result rounded to at most four decimals.",
+      "Với bài «Mật độ tần số và diện tích histogram», thay các đầu vào trong mã vào a / (b * c). Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "0.025",
+    "runtime": "Python 3.12.16"
+  },
+  "ed425dab07e1f0a0c96a127f545b883234841a909a324c9e51d5d2bfab44c01c": {
+    "kind": "console",
+    "note": [
+      "The lines compare the same regressor under three panel assumptions, with standard errors clustered by entity. Differences need not imply one model is correct.",
+      "Các dòng so sánh cùng một biến giải thích dưới ba giả định dữ liệu bảng, với sai số chuẩn phân cụm theo đơn vị. Chênh lệch không tự chứng minh mô hình nào đúng."
+    ],
+    "output": "pooled slope: 1.612 clustered SE: 0.034\nfixed slope: 1.234 clustered SE: 0.019\nrandom slope: 1.357 clustered SE: 0.027",
+    "runtime": "Python 3.12.16"
+  },
+  "f0d4641ddced49a88941c54e24845f2a8f24a88ac988584d95af3f44e4541717": {
+    "kind": "console",
+    "note": [
+      "A return passes a value back to the caller. The two results appear only because the last line prints them.",
+      "return trả giá trị về nơi gọi. Hai kết quả chỉ hiện ra vì dòng cuối in chúng."
+    ],
+    "output": "58 100",
+    "runtime": "Python 3.12.16"
+  },
+  "f191bfa3b86f1ef25dd52a5ae067689fe6e4b9e0c399539478c40903a7503ae1": {
+    "kind": "console",
+    "note": [
+      "Reconcile accepted rows first, then apply the adjustment once for every retained record.",
+      "Đối soát các dòng hợp lệ trước, rồi áp dụng khoản điều chỉnh một lần cho mỗi bản ghi giữ lại."
+    ],
+    "output": "128",
+    "runtime": "Python 3.12.16"
+  },
+  "f1efd6562dd90c862c71283044447e619ca0ec46c91c48447f9b7b322fc7ca0e": {
+    "kind": "console",
+    "note": [
+      "For cAPM benchmark expected return, substitute the displayed inputs into a + b * c / 100. The program prints the result rounded to at most four decimals.",
+      "Với bài «Tỷ suất kỳ vọng chuẩn CAPM», thay các đầu vào trong mã vào a + b * c / 100. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "6",
+    "runtime": "Python 3.12.16"
+  },
+  "f27f0ab4b3070961bb93aff9a841763653a4396d272b81de2eee7f369d88191c": {
+    "kind": "console",
+    "note": [
+      "The cap changes 120 to 60 without removing that row. The value 15 is unchanged.",
+      "Ngưỡng trên đổi 120 thành 60 mà không bỏ dòng đó. Giá trị 15 giữ nguyên."
+    ],
+    "output": "75",
+    "runtime": "Python 3.12.16"
+  },
+  "f3c348b280dca1e389f04e01c815a8238e6aeddf8e40be1ba835d0a09b7b35e2": {
+    "kind": "console",
+    "note": [
+      "The result subtracts group S's total from group N's total after adding all rows within each group.",
+      "Kết quả lấy tổng nhóm N trừ tổng nhóm S sau khi cộng toàn bộ các dòng trong từng nhóm."
+    ],
+    "output": "16",
+    "runtime": "Python 3.12.16"
+  },
+  "f3f39f184b7936e42913179c2aa53685bb82bab1a638e82aca9c293927a36eeb": {
+    "kind": "console",
+    "note": [
+      "These fitted conditional variances use the history of shocks. A single realized squared shock is not the underlying conditional variance.",
+      "Các phương sai có điều kiện ước lượng dựa trên lịch sử cú sốc. Bình phương một cú sốc thực hiện không phải phương sai có điều kiện thật."
+    ],
+    "output": "ARCH convergence flag: 0 variance: 1.7071 volatility: 1.3066\nGARCH convergence flag: 0 variance: 2.2446 volatility: 1.4982\nnext squared shock, not exact variance: 0.1207",
+    "runtime": "Python 3.12.16"
+  },
+  "f6416b874953506f6c11e7e83f290cf76d5f31e8207aeab7e0de4995dc945667": {
+    "kind": "console",
+    "note": [
+      "The split fields are text; converting them to integers makes + add amounts rather than join strings.",
+      "Các trường sau tách là chuỗi; đổi sang số nguyên để dấu + cộng số tiền thay vì nối chuỗi."
+    ],
+    "output": "86",
+    "runtime": "Python 3.12.16"
+  },
+  "f7b48523cbc941742ab374916a12991f66f7c7509056637aa4e19f6809bea827": {
+    "kind": "console",
+    "note": [
+      "The length counts entries after excluding missing values. Numeric zero still counts as an observed reading.",
+      "Độ dài đếm số phần tử sau khi bỏ giá trị thiếu. Số không vẫn tính là một số đo có quan sát."
+    ],
+    "output": "2",
+    "runtime": "Python 3.12.16"
+  },
+  "f861aa19a3de1c31d82bcc54c46e7a6a5fbdb6e9d77017d2796032d5d6cb981d": {
+    "kind": "console",
+    "note": [
+      "For axis reductions preserve the other dimension, substitute the displayed inputs into sum([a, b, c]). The program prints the result rounded to at most four decimals.",
+      "Với bài «Phép rút gọn theo trục giữ chiều còn lại», thay các đầu vào trong mã vào sum([a, b, c]). Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "35",
+    "runtime": "Python 3.12.16"
+  },
+  "face31cbdf3a74634f332f055021923945dbcf5651c029e87b18092d0ea4926e": {
+    "kind": "console",
+    "note": [
+      "For net ending balance, substitute the displayed inputs into a * (1 + b / 100) - c. The program prints the result rounded to at most four decimals.",
+      "Với bài «Số dư cuối sau phí», thay các đầu vào trong mã vào a * (1 + b / 100) - c. Chương trình in kết quả làm tròn đến tối đa bốn chữ số thập phân."
+    ],
+    "output": "104",
+    "runtime": "R 4.3.3"
+  },
+  "fe902778cbb7b9c29439b810fd5e0a5ae250e83e2cc8bf37b45dd5a047f33c40": {
+    "kind": "console",
+    "note": [
+      "The forecast applies the stated contribution for each period, so changing the period count changes the accumulated balance.",
+      "Dự báo áp dụng khoản đóng góp cho từng kỳ, nên đổi số kỳ làm đổi số dư tích lũy."
+    ],
+    "output": "100",
+    "runtime": "Python 3.12.16"
+  }
+}

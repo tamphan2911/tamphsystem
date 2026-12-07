@@ -213,7 +213,7 @@ export default async function SessionPage({
                   : "Check your reasoning"}
               </summary>
               <div className="learn-reading border-t border-learn-border px-4 py-5 sm:px-6">
-                <LessonMarkdown>{part}</LessonMarkdown>
+                <LessonMarkdown language={language}>{part}</LessonMarkdown>
               </div>
             </details>
           );
@@ -243,7 +243,7 @@ export default async function SessionPage({
             key={i}
             className="learn-reading rounded-lg border border-learn-border bg-learn-panel px-4 py-5 sm:px-6"
           >
-            <LessonMarkdown>{part}</LessonMarkdown>
+            <LessonMarkdown language={language}>{part}</LessonMarkdown>
           </div>
         );
       })}

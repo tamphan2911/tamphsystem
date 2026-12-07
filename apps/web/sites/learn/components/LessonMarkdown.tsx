@@ -1,14 +1,27 @@
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { ReadingCodeBlock } from "./ReadingCodeBlock";
+import { LessonCodeOutcome } from "./LessonCodeOutcome";
+import type { LearnLanguage } from "../lib/language";
+import {
+  explicitConsole,
+  outcomeFromNode,
+  rehypeLessonOutcomes,
+} from "../lib/lessonCodeOutcomes";
 import { rehypeLearnCode } from "../lib/rehypeLearnCode";
 
-export function LessonMarkdown({ children }: { children: string }) {
+export function LessonMarkdown({
+  children,
+  language = "en",
+}: {
+  children: string;
+  language?: LearnLanguage;
+}) {
   return (
     <Markdown
       skipHtml
       remarkPlugins={[[remarkGfm, { singleTilde: false }]]}
-      rehypePlugins={[rehypeLearnCode]}
+      rehypePlugins={[rehypeLessonOutcomes, rehypeLearnCode]}
       components={{
         a: ({ href, title, children }) => (
           <a
@@ -23,7 +36,29 @@ export function LessonMarkdown({ children }: { children: string }) {
             {children}
           </a>
         ),
-        pre: ({ children }) => <ReadingCodeBlock>{children}</ReadingCodeBlock>,
+        pre: ({ children, node }) => {
+          const consoleText = explicitConsole(node);
+          if (consoleText !== undefined)
+            return (
+              <LessonCodeOutcome
+                language={language}
+                outcome={{
+                  kind: "console",
+                  output: consoleText.trimEnd(),
+                  note: ["", ""],
+                }}
+              />
+            );
+          const outcome = outcomeFromNode(node);
+          return (
+            <div className="min-w-0 space-y-2">
+              <ReadingCodeBlock>{children}</ReadingCodeBlock>
+              {outcome && (
+                <LessonCodeOutcome language={language} outcome={outcome} />
+              )}
+            </div>
+          );
+        },
       }}
     >
       {children}

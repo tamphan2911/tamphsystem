@@ -58,3 +58,10 @@ Use the three [reviewed reading examples](reading-samples.ts) as the standard fo
 In the bilingual preview, check that both answers start collapsed, figures and captions fit on mobile in either theme, and copied code is unchanged. Estimate study time for reading plus practice. The catalog migration uses a paired-language fingerprint to avoid overwriting local edits; use the same protection for future revisions of published content.
 
 Use the separate [Use Cases authoring guide](USE-CASES.md) for topic pages, data release criteria, worked studies and replication instructions.
+
+## Runnable reading examples
+
+- Run each complete Python or R example in a clean, documented environment. Keep the same named language fence and exact runnable source in both locales. Use fixed inputs and seeds when appropriate; do not invent model diagnostics, timing, or library error text.
+- Register the observed result in [code-outcomes.json](code-outcomes.json), keyed by SHA-256 of the lowercase fence language, a newline, and the source with LF endings and trailing whitespace removed. Use the same `codeOutcomeKey` helper as the reading renderer. Record the runtime, sample standard input (when needed), and a short interpretation in English and Vietnamese. Explain the calculation, chosen branch, or interpretation rather than restating the printed number.
+- Keep console whitespace, tables, and multiline output intact. Use `none` when a script defines or assigns values without printing; explain what it does. For graphical output, state what appears and where, and attach compressed local figures if they help. For a deliberate error, keep the real traceback (with a neutral filename), explain the cause and the smallest fix, and distinguish it from a warning. Never present an accidental failure as a teaching example.
+- Do not include outcomes for graded starter code or hidden checks. Verify the finished lesson in both languages without changing the copied source.
