@@ -19,7 +19,13 @@ import {
   rReturnsReview,
 } from "../packages/db/prisma/learning-content/uel/r-returns-section";
 import { rSectionIntroduction } from "../packages/db/prisma/learning-content/uel/r-section-introductions";
+import {
+  rVisualizationModuleId,
+  rVisualizationReview,
+} from "../packages/db/prisma/learning-content/uel/r-visualization-section";
+import type { Text } from "../packages/db/prisma/learning-content/uel/types";
 import { renameReadingSectionHeadings } from "./provision-reading-headings";
+import { insertReadingFigure } from "./provision-reading-figures";
 import { structuredReadingVersion } from "./provision-structured-readings";
 
 const courseId = "financial-software-r";
@@ -100,7 +106,8 @@ export async function provisionRFinanceSections(tx: Prisma.TransactionClient) {
   });
 
   for (const [index, module] of target.entries()) {
-    if (module.id === rReturnsModuleId) continue;
+    if ([rReturnsModuleId, rVisualizationModuleId].includes(module.id))
+      continue;
     const originalSessions = previous[index]!.sessions;
     for (const [order, session] of module.sessions.entries()) {
       if (index !== 0 && order !== 0) continue;
@@ -210,9 +217,45 @@ export async function provisionRFinanceSections(tx: Prisma.TransactionClient) {
 }
 
 export async function provisionRReturnsSection(tx: Prisma.TransactionClient) {
-  const version = "r-returns-riverbank-v1:";
+  return provisionRiverbankSection(tx, {
+    moduleId: rReturnsModuleId,
+    briefKey: "r-structures-brief",
+    version: "r-returns-riverbank-v1:",
+    review: rReturnsReview,
+    label: "R returns",
+  });
+}
+
+export async function provisionRVisualizationSection(
+  tx: Prisma.TransactionClient,
+) {
+  return provisionRiverbankSection(tx, {
+    moduleId: rVisualizationModuleId,
+    briefKey: "r-charts-brief",
+    version: "r-visualization-riverbank-v1:",
+    review: rVisualizationReview,
+    label: "R visualization",
+  });
+}
+
+async function provisionRiverbankSection(
+  tx: Prisma.TransactionClient,
+  {
+    moduleId,
+    briefKey,
+    version,
+    review,
+    label,
+  }: {
+    moduleId: string;
+    briefKey: string;
+    version: string;
+    review: Text;
+    label: string;
+  },
+) {
   const [rows, markers] = await Promise.all([
-    tx.session.findMany({ where: { moduleId: rReturnsModuleId } }),
+    tx.session.findMany({ where: { moduleId } }),
     tx.learnProvisioning.findMany({
       where: { key: { startsWith: version } },
       select: { key: true },
@@ -224,7 +267,7 @@ export async function provisionRReturnsSection(tx: Prisma.TransactionClient) {
   const { outline, modules } = buildUelCourse(courseId, financeRModules, {
     legacy: true,
   });
-  const index = modules.findIndex(({ id }) => id === rReturnsModuleId);
+  const index = modules.findIndex(({ id }) => id === moduleId);
   const before = modules[index]!;
   const { modules: revised } = buildUelCourse(courseId, financeRModules);
   const after = revised[index]!;
@@ -234,7 +277,7 @@ export async function provisionRReturnsSection(tx: Prisma.TransactionClient) {
 
   for (const { key, ...next } of after.sessions) {
     if (next.type === "LESSON_EXPLORATION") continue;
-    const id = `${rReturnsModuleId}-${key}`;
+    const id = `${moduleId}-${key}`;
     const row = saved.get(id);
     if (!row || processed.has(version + id)) continue;
     const original = before.sessions.find((session) => session.key === key);
@@ -246,7 +289,7 @@ export async function provisionRReturnsSection(tx: Prisma.TransactionClient) {
       row.contentVi === next.contentVi;
     if (!installed) {
       const previous =
-        row.type === "LESSON_INTRODUCTION" && key === "r-structures-brief"
+        row.type === "LESSON_INTRODUCTION" && key === briefKey
           ? previousIntro
           : original;
       const priorCheck =
@@ -261,18 +304,36 @@ export async function provisionRReturnsSection(tx: Prisma.TransactionClient) {
           ...previous,
           id,
           module: {
-            id: rReturnsModuleId,
+            id: moduleId,
             order: index + 1,
             course: { id: courseId, title: "R for Finance" },
           },
         };
-        const structured = structuredReading(source, id);
+        const sources = [source];
+        if (moduleId === rVisualizationModuleId && key === "hist-concept") {
+          // The first rollout attached the stock histogram before structuring the prose.
+          sources.push({
+            ...source,
+            content: insertReadingFigure(
+              source.content,
+              "finance-r-histogram",
+            )!,
+            contentVi: insertReadingFigure(
+              source.contentVi,
+              "finance-r-histogram",
+            )!,
+          });
+        }
         const depth = rFinanceDepth[id];
         const heading = lessonVariationHeading(source);
-        for (const [en, vi] of [
-          [source.content, source.contentVi],
-          ...(structured ? [structured] : []),
-        ] as const) {
+        const stockReadings = sources.flatMap((item) => {
+          const structured = structuredReading(item, id);
+          return [
+            [item.content, item.contentVi] as const,
+            ...(structured ? [structured] : []),
+          ];
+        });
+        for (const [en, vi] of stockReadings) {
           const versions = [[en, vi]];
           if (depth)
             versions.push([
@@ -295,6 +356,21 @@ export async function provisionRReturnsSection(tx: Prisma.TransactionClient) {
                 priorCheck,
               ),
             );
+            if (moduleId === rVisualizationModuleId) {
+              allowed.add(
+                fingerprint(
+                  content!.replace(
+                    `\n## ${heading[0]}\n`,
+                    "\n## What changes?\n",
+                  ),
+                  contentVi!.replace(
+                    `\n## ${heading[1]}\n`,
+                    "\n## Điều gì thay đổi?\n",
+                  ),
+                  priorCheck,
+                ),
+              );
+            }
           }
         }
       }
@@ -319,7 +395,7 @@ export async function provisionRReturnsSection(tx: Prisma.TransactionClient) {
           ),
         )
       ) {
-        console.warn(`Kept edited R returns session: ${id}`);
+        console.warn(`${label}: kept edited session ${id}`);
         kept++;
         continue;
       }
@@ -371,15 +447,15 @@ export async function provisionRReturnsSection(tx: Prisma.TransactionClient) {
   // Keep the published assessment and frozen attempts. Only replace stock instructions.
   await tx.session.updateMany({
     where: {
-      id: `${rReturnsModuleId}-section-review-v1`,
+      id: `${moduleId}-section-review-v1`,
       assessmentKind: "SECTION_REVIEW",
       ...assessmentContent([before], "SECTION_REVIEW"),
     },
-    data: { content: rReturnsReview[0], contentVi: rReturnsReview[1] },
+    data: { content: review[0], contentVi: review[1] },
   });
   const revisedCount = updatedKeys.length / 3;
   if (revisedCount || kept)
     console.info(
-      `R returns: ${revisedCount} prepared; ${kept} instructor sessions kept intact.`,
+      `${label}: ${revisedCount} prepared; ${kept} instructor sessions kept intact.`,
     );
 }

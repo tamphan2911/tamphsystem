@@ -168,7 +168,7 @@ for (const { id, materials } of completedUELCourses) {
         assert(session.estimatedMinutes);
         if (
           id === "financial-software-r" &&
-          ["r-basics", "r-structures"].includes(material.key) &&
+          ["r-basics", "r-structures", "r-charts"].includes(material.key) &&
           !isAcknowledgment(session.type)
         ) {
           assert(

@@ -52,6 +52,7 @@ import { provisionReadingDepth } from "./provision-reading-depth";
 import {
   provisionRFinanceSections,
   provisionRReturnsSection,
+  provisionRVisualizationSection,
 } from "./provision-r-finance-sections";
 import { provisionRFoundationsVi } from "./provision-r-foundations-vi";
 import { provisionRSectionExplorations } from "./provision-r-foundations-explorations";
@@ -585,6 +586,7 @@ async function main() {
       await provisionRFinanceSections(tx);
       await provisionRFoundationsVi(tx);
       await provisionRReturnsSection(tx);
+      await provisionRVisualizationSection(tx);
       await provisionRSectionExplorations(tx);
       await provisionStructuredReadings(tx);
       await provisionLessonCodeCorrections(tx);

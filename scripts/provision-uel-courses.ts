@@ -19,6 +19,10 @@ import {
   rReturnsModuleId,
   rReturnsReview,
 } from "../packages/db/prisma/learning-content/uel/r-returns-section";
+import {
+  rVisualizationModuleId,
+  rVisualizationReview,
+} from "../packages/db/prisma/learning-content/uel/r-visualization-section";
 
 type Tx = Prisma.TransactionClient;
 
@@ -97,7 +101,12 @@ export async function provisionUELCourses(tx: Tx, authorId?: string) {
           ? { content: rFoundationsReview[0], contentVi: rFoundationsReview[1] }
           : sessionId === `${rReturnsModuleId}-section-review-v1`
             ? { content: rReturnsReview[0], contentVi: rReturnsReview[1] }
-            : assessmentContent(scope, kind, placement!.midtermPercent);
+            : sessionId === `${rVisualizationModuleId}-section-review-v1`
+              ? {
+                  content: rVisualizationReview[0],
+                  contentVi: rVisualizationReview[1],
+                }
+              : assessmentContent(scope, kind, placement!.midtermPercent);
         await tx.session.create({
           data: {
             id: sessionId,

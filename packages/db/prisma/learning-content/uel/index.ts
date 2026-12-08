@@ -15,6 +15,10 @@ import {
   rReturnsLesson,
 } from "./r-returns-section";
 import { rSectionIntroduction } from "./r-section-introductions";
+import {
+  rVisualizationIntroduction,
+  rVisualizationLesson,
+} from "./r-visualization-section";
 import type { ModuleMaterial, Outline } from "./types";
 
 // Only courses with completed chapter materials belong in this registry.
@@ -59,13 +63,21 @@ export function buildUelCourse(
           key: session.key,
           ...(key === "r-structures"
             ? rReturnsIntroduction
-            : rSectionIntroduction(outline, material, index)),
+            : key === "r-charts"
+              ? rVisualizationIntroduction
+              : rSectionIntroduction(outline, material, index)),
         };
       if (key === "r-structures")
         return {
           key: session.key,
           type: session.type,
           ...rReturnsLesson(session.key),
+        };
+      if (key === "r-charts")
+        return {
+          key: session.key,
+          type: session.type,
+          ...rVisualizationLesson(session.key),
         };
       if (key !== "r-basics") return session;
       return {
