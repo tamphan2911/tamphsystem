@@ -10,6 +10,7 @@ import {
   readCodingTests,
   readCompletionCheck,
   readPlayback,
+  sessionCodingTests,
 } from "./completionRules";
 
 test("position and repeated playback do not earn extra coverage", () => {
@@ -89,4 +90,46 @@ test("coding completion requires every expected result and no execution error", 
   assert.deepEqual(readCodingTests(null, "42\n"), [
     { input: "", expectedOutput: "42\n" },
   ]);
+});
+
+test("embedded code checks stay separate from legacy coding outputs and introductions", () => {
+  const tests = [{ input: "", expectedOutput: "104" }];
+  for (const type of [
+    "LESSON_TEXT",
+    "LESSON_WORKSHOP",
+    "LESSON_INTERACTIVE",
+    "LESSON_VIDEO",
+  ] as const)
+    assert.deepEqual(
+      sessionCodingTests({
+        type,
+        completionTests: tests,
+        expectedOutput: null,
+      }),
+      tests,
+    );
+  assert.deepEqual(
+    sessionCodingTests({
+      type: "LESSON_INTRODUCTION",
+      completionTests: tests,
+      expectedOutput: "104",
+    }),
+    [],
+  );
+  assert.deepEqual(
+    sessionCodingTests({
+      type: "LESSON_TEXT",
+      completionTests: null,
+      expectedOutput: "104",
+    }),
+    [],
+  );
+  assert.deepEqual(
+    sessionCodingTests({
+      type: "EXERCISE_CODING",
+      completionTests: null,
+      expectedOutput: "104",
+    }),
+    tests,
+  );
 });

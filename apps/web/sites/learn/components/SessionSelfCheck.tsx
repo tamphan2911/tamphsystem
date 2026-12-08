@@ -10,10 +10,12 @@ export function SessionSelfCheck({
   sessionId,
   check,
   completed,
+  introduction = false,
 }: {
   sessionId: string;
   check?: { prompt: string; options: string[] };
   completed: boolean;
+  introduction?: boolean;
 }) {
   const t = useLearnTranslator();
   const language = useLearnLanguage();
@@ -53,11 +55,15 @@ export function SessionSelfCheck({
   if (completed) return null;
 
   async function finish() {
-    if (answer === null || pending) return;
+    const submitted = introduction ? "self" : answer;
+    if (submitted === null || pending) return;
     setPending(true);
     setError("");
     try {
-      const result = await saveProgress(sessionId, { action: "check", answer });
+      const result = await saveProgress(sessionId, {
+        action: "check",
+        answer: submitted,
+      });
       if (!result.passed) {
         setError("Not quite. Review the session and try again.");
         return;
@@ -83,45 +89,48 @@ export function SessionSelfCheck({
         void finish();
       }}
     >
-      <h2 className="text-[16px] font-semibold">{t("Quick self-check")}</h2>
-      {check ? (
-        <fieldset className="min-w-0 space-y-2" disabled={pending}>
-          <legend className="mb-3 whitespace-pre-wrap break-words text-[15px] leading-relaxed">
-            {check.prompt}
-          </legend>
-          {check.options.map((option, index) => (
-            <label
-              key={index}
-              className="learn-action flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-learn-border p-3 text-[15px] hover:bg-learn-hover has-checked:border-learn-accent has-checked:bg-learn-hover"
-            >
-              <input
-                type="radio"
-                name={id}
-                className="mt-0.5 size-4 shrink-0 accent-learn-accent"
-                checked={answer === index}
-                onChange={() => {
-                  setAnswer(index);
-                  setError("");
-                }}
-              />
-              <span className="min-w-0 break-words">{option}</span>
-            </label>
-          ))}
-        </fieldset>
-      ) : (
-        <label className="flex items-start gap-3 text-[15px]">
-          <input
-            type="checkbox"
-            className="mt-0.5 size-4 shrink-0 accent-learn-accent"
-            disabled={pending}
-            checked={answer === "self"}
-            onChange={(event) =>
-              setAnswer(event.target.checked ? "self" : null)
-            }
-          />
-          {t("I can explain the key idea from this session in my own words.")}
-        </label>
+      {!introduction && (
+        <h2 className="text-[16px] font-semibold">{t("Quick self-check")}</h2>
       )}
+      {!introduction &&
+        (check ? (
+          <fieldset className="min-w-0 space-y-2" disabled={pending}>
+            <legend className="mb-3 whitespace-pre-wrap break-words text-[15px] leading-relaxed">
+              {check.prompt}
+            </legend>
+            {check.options.map((option, index) => (
+              <label
+                key={index}
+                className="learn-action flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-learn-border p-3 text-[15px] hover:bg-learn-hover has-checked:border-learn-accent has-checked:bg-learn-hover"
+              >
+                <input
+                  type="radio"
+                  name={id}
+                  className="mt-0.5 size-4 shrink-0 accent-learn-accent"
+                  checked={answer === index}
+                  onChange={() => {
+                    setAnswer(index);
+                    setError("");
+                  }}
+                />
+                <span className="min-w-0 break-words">{option}</span>
+              </label>
+            ))}
+          </fieldset>
+        ) : (
+          <label className="flex items-start gap-3 text-[15px]">
+            <input
+              type="checkbox"
+              className="mt-0.5 size-4 shrink-0 accent-learn-accent"
+              disabled={pending}
+              checked={answer === "self"}
+              onChange={(event) =>
+                setAnswer(event.target.checked ? "self" : null)
+              }
+            />
+            {t("I can explain the key idea from this session in my own words.")}
+          </label>
+        ))}
       {error && (
         <p role="status" className="text-[14px] text-learn-accent">
           {t(error)}
@@ -129,10 +138,18 @@ export function SessionSelfCheck({
       )}
       <button
         type="submit"
-        disabled={pending || answer === null}
+        disabled={pending || (!introduction && answer === null)}
         className="learn-action learn-primary inline-flex min-h-11 items-center rounded-lg px-4 text-[14px] font-semibold disabled:opacity-60"
       >
-        {t(pending ? "Saving..." : check ? "Check answer" : "Finish session")}
+        {t(
+          pending
+            ? "Saving..."
+            : introduction
+              ? "Mark introduction complete"
+              : check
+                ? "Check answer"
+                : "Finish session",
+        )}
       </button>
     </form>
   );

@@ -189,11 +189,6 @@
   line-height: 1.8;
 }
 
-.learn-theme .learn-foundations-reading > * {
-  max-width: 45rem;
-  margin-inline: auto;
-}
-
 .learn-theme .learn-foundations-reading h2 {
   border-top: 1px solid var(--learn-border);
   margin-top: 2rem;

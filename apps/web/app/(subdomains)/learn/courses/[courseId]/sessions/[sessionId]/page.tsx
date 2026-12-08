@@ -25,7 +25,7 @@ import { readingBlocks } from "@/sites/learn/lib/readingBlocks";
 import {
   isMedia,
   isReading,
-  readCodingTests,
+  sessionCodingTests,
   readCompletionCheck,
   readPlayback,
 } from "@/sites/learn/lib/completionRules";
@@ -124,7 +124,8 @@ export default async function SessionPage({
       : language === "en" && !transcriptEn
         ? "Open transcript (Vietnamese)"
         : "Open transcript";
-  const check = readCompletionCheck(session.completionCheck);
+  const intro = session.type === "LESSON_INTRODUCTION";
+  const check = intro ? null : readCompletionCheck(session.completionCheck);
   const localizedCheck = check && {
     prompt:
       language === "vi" && check.promptVi && check.optionsVi
@@ -143,11 +144,10 @@ export default async function SessionPage({
   const title = localized(language, session.title, session.titleVi);
   const content = localized(language, session.content, session.contentVi);
   const duration = sessionDuration(session, language);
-  const readingClass =
-    session.type === "LESSON_TEXT" &&
-    session.moduleId === "financial-software-r-r-basics"
-      ? "learn-reading learn-foundations-reading"
-      : "learn-reading";
+  const codingTests = sessionCodingTests(session);
+  const readingClass = session.moduleId === "financial-software-r-r-basics"
+    ? "learn-reading learn-foundations-reading px-3 sm:px-4"
+    : "learn-reading px-4 sm:px-6";
 
   return (
     <article className="min-w-0 space-y-5 pb-8">
@@ -191,7 +191,7 @@ export default async function SessionPage({
             />
             {completion && (
               <span>
-                {t(completionMethods[completion.method])} ·{" "}
+                {t(intro ? "Introduction read" : completionMethods[completion.method])} ·{" "}
                 <time dateTime={completion.completedAt.toISOString()}>
                   {new Intl.DateTimeFormat(language === "vi" ? "vi-VN" : "en", {
                     dateStyle: "medium",
@@ -218,7 +218,7 @@ export default async function SessionPage({
                   : "Check your reasoning"}
               </summary>
               <div
-                className={`${readingClass} border-t border-learn-border px-4 py-5 sm:px-6`}
+                className={`${readingClass} border-t border-learn-border py-5`}
               >
                 <LessonMarkdown language={language}>{part}</LessonMarkdown>
               </div>
@@ -248,7 +248,7 @@ export default async function SessionPage({
         return (
           <div
             key={i}
-            className={`${readingClass} rounded-lg border border-learn-border bg-learn-panel px-4 py-5 sm:px-6`}
+            className={`${readingClass} rounded-lg border border-learn-border bg-learn-panel py-5`}
           >
             <LessonMarkdown language={language}>{part}</LessonMarkdown>
           </div>
@@ -295,12 +295,14 @@ export default async function SessionPage({
                 <FileText className="size-4" aria-hidden="true" />
                 {t(transcriptLabel)}
               </a>
-              <SessionSelfCheck
-                key={sessionId}
-                sessionId={sessionId}
-                check={localizedCheck || undefined}
-                completed={!!completion}
-              />
+              {!codingTests.length && (
+                <SessionSelfCheck
+                  key={sessionId}
+                  sessionId={sessionId}
+                  check={localizedCheck || undefined}
+                  completed={!!completion}
+                />
+              )}
             </details>
           )}
         </>
@@ -326,16 +328,14 @@ export default async function SessionPage({
           )
         ))}
 
-      {session.type === "EXERCISE_CODING" && (
+      {(session.type === "EXERCISE_CODING" || !!codingTests.length) && (
         <CodingExercise
           key={sessionId}
           sessionId={sessionId}
           initialCode={session.initialCode ?? ""}
           language={session.codingLanguage === "r" ? "r" : "python"}
-          testInputs={readCodingTests(
-            session.completionTests,
-            session.expectedOutput,
-          ).map(({ input }) => input)}
+          testInputs={codingTests.map(({ input }) => input)}
+          quickCheck={session.type !== "EXERCISE_CODING"}
         />
       )}
 
@@ -352,12 +352,13 @@ export default async function SessionPage({
           </p>
         ))}
 
-      {isReading(session.type) && (resource || content) && (
+      {isReading(session.type) && !codingTests.length && (resource || content) && (
         <SessionSelfCheck
           key={sessionId}
           sessionId={sessionId}
           check={localizedCheck || undefined}
           completed={!!completion}
+          introduction={intro}
         />
       )}
 

@@ -464,10 +464,13 @@ export async function manageLearn(
         )
           throw new Error("Keep the final project session type.");
         const coding = type === "EXERCISE_CODING";
+        const canCheck =
+          type !== "LESSON_INTRODUCTION" && (isReading(type) || isMedia(type));
         const codingLanguage =
           string(form, "codingLanguage") === "r" ? "r" : "python";
         const expectedOutput = optional(form, "expectedOutput");
-        const testsJson = coding ? optional(form, "completionTests") : null;
+        const testsJson =
+          coding || canCheck ? optional(form, "completionTests") : null;
         let completionTests = null;
         if (testsJson) {
           try {
@@ -508,7 +511,8 @@ export async function manageLearn(
           );
         let completionCheck = null;
         if (
-          (isReading(type) || isMedia(type)) &&
+          canCheck &&
+          !completionTests &&
           (prompt ||
             options.length ||
             promptVi ||

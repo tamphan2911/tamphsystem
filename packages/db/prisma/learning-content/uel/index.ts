@@ -7,6 +7,8 @@ import { financePythonModules } from "./finance-python";
 import { machineLearningModules } from "./machine-learning";
 import { moduleLessons } from "./lessons";
 import { outlineFor } from "./outlines";
+import { rFoundationsLesson } from "./r-foundations-section";
+import { rSectionIntroduction } from "./r-section-introductions";
 import type { ModuleMaterial, Outline } from "./types";
 
 // Only courses with completed chapter materials belong in this registry.
@@ -27,6 +29,7 @@ export const completedUELCourses: readonly {
 export function buildUelCourse(
   id: string,
   materials: readonly ModuleMaterial[],
+  { legacy = false } = {},
 ) {
   const outline: Outline = outlineFor(id);
   if (materials.length !== outline.chapters.length)
@@ -35,11 +38,27 @@ export function buildUelCourse(
     const material = materials[index];
     if (material?.key !== key || material.topics.length < 4)
       throw new Error(`Missing learning objectives for ${id}/${key}`);
+    const sessions = moduleLessons(outline, material, index).map((session) => {
+      if (legacy || id !== "financial-software-r") return session;
+      if (session.key === `${key}-brief`)
+        return {
+          key: session.key,
+          ...rSectionIntroduction(outline, material, index),
+        };
+      if (key !== "r-basics") return session;
+      return {
+        key: session.key,
+        title: session.title,
+        titleVi: session.titleVi,
+        type: session.type,
+        ...rFoundationsLesson(session.key),
+      };
+    });
     return {
       id: `${id}-${key}`,
       title: title[0],
       titleVi: title[1],
-      sessions: moduleLessons(outline, material, index),
+      sessions,
       material,
     };
   });

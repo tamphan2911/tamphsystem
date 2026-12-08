@@ -11,7 +11,10 @@ import {
   type Answers,
   type FrozenQuestion,
 } from "../../../../../apps/web/sites/learn/lib/exerciseRules";
-import { readCompletionCheck } from "../../../../../apps/web/sites/learn/lib/completionRules";
+import {
+  readCompletionCheck,
+  parseCodingTests,
+} from "../../../../../apps/web/sites/learn/lib/completionRules";
 import { studyLab } from "../studios";
 import { buildBank } from "./bank";
 import { buildUelCourse, completedUELCourses } from "./index";
@@ -104,6 +107,10 @@ for (const { id, materials } of completedUELCourses) {
         sessions.length,
       );
       assert(sessions.some(({ type }) => type === "LESSON_INTERACTIVE"));
+      if (id === "financial-software-r") {
+        assert.equal(sessions[0]?.type, "LESSON_INTRODUCTION");
+        assert.match(sessions[0]!.content, /## Learning outcomes/);
+      }
       assert(sessions.some(({ type }) => type === "LESSON_WORKSHOP"));
       assert.equal(
         sessions.some(({ type }) => type === "EXERCISE_CODING"),
@@ -117,11 +124,24 @@ for (const { id, materials } of completedUELCourses) {
         );
         assert(session.estimatedMinutes);
         if (
+          id === "financial-software-r" &&
+          material.key === "r-basics" &&
+          session.type !== "LESSON_INTRODUCTION"
+        ) {
+          assert(
+            "completionTests" in session &&
+              parseCodingTests(session.completionTests).length,
+          );
+          assert("initialCode" in session && session.initialCode);
+          assert(!("completionCheck" in session));
+        } else if (
           session.type !== "EXERCISE_CODING" &&
-          session.type !== "LESSON_VIDEO"
+          session.type !== "LESSON_VIDEO" &&
+          session.type !== "LESSON_INTRODUCTION"
         )
           assert(
-            readCompletionCheck(session.completionCheck),
+            "completionCheck" in session &&
+              readCompletionCheck(session.completionCheck),
             `${material.key}/${session.key}`,
           );
         for (const locale of [session.content, session.contentVi])

@@ -10,7 +10,7 @@ import { financeRModules } from "../uel/finance-r";
 import { rFinanceDepth } from "./depth-r";
 
 const courseId = "financial-software-r";
-const { modules } = buildUelCourse(courseId, financeRModules);
+const { modules } = buildUelCourse(courseId, financeRModules, { legacy: true });
 const existingRevisions = new Set(
   [
     "r-portfolios-covariance",

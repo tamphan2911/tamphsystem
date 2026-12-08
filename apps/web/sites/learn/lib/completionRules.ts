@@ -48,6 +48,7 @@ export function isMedia(type: SessionType) {
 
 export function isReading(type: SessionType) {
   return (
+    type === "LESSON_INTRODUCTION" ||
     type === "LESSON_TEXT" ||
     type === "LESSON_DOCUMENT" ||
     type === "LESSON_INTERACTIVE" ||
@@ -207,6 +208,22 @@ export function readCodingTests(
     : expectedOutput?.trim()
       ? [{ input: "", expectedOutput }]
       : [];
+}
+
+export function sessionCodingTests({
+  type,
+  completionTests,
+  expectedOutput,
+}: {
+  type: SessionType;
+  completionTests: unknown;
+  expectedOutput: string | null;
+}) {
+  if (type === "EXERCISE_CODING")
+    return readCodingTests(completionTests, expectedOutput);
+  if ((isReading(type) && type !== "LESSON_INTRODUCTION") || isMedia(type))
+    return parseCodingTests(completionTests);
+  return [];
 }
 
 export function passesCodingTests(

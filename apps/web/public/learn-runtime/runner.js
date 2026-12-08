@@ -3,9 +3,10 @@ const rBase = "https://webr.r-wasm.org/v0.4.2/";
 const outputLimit = 24_000;
 let runtime;
 
-self.onmessage = async ({ data: { language, code, input } }) => {
+self.onmessage = async ({ data: { language, code, input, showPlots } }) => {
   let text = "";
   let hasError = false;
+  const images = [];
   const write = (line) => {
     if (text.length < outputLimit)
       text += String(line).slice(0, outputLimit - text.length) + "\n";
@@ -41,10 +42,21 @@ self.onmessage = async ({ data: { language, code, input } }) => {
       }
       const shelter = await new runtime.Shelter();
       try {
+        const env = await shelter.evalR("new.env(parent = globalenv())");
         const result = await shelter.captureR(code, {
+          env,
           withAutoprint: true,
-          captureGraphics: false,
+          captureGraphics: showPlots === true,
+          ...(showPlots && {
+            captureGraphicsOptions: { width: 720, height: 440 },
+          }),
         });
+        for (const bitmap of (result.images ?? []).slice(0, 3)) {
+          const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+          canvas.getContext("bitmaprenderer").transferFromImageBitmap(bitmap);
+          images.push(await canvas.convertToBlob({ type: "image/png" }));
+        }
+        for (const bitmap of (result.images ?? []).slice(3)) bitmap.close();
         for (const event of result.output) {
           if (event.type === "error") hasError = true;
           if (
@@ -67,5 +79,9 @@ self.onmessage = async ({ data: { language, code, input } }) => {
     hasError = true;
     write(error instanceof Error ? error.message : error);
   }
-  self.postMessage({ text: text.slice(0, outputLimit).trimEnd(), hasError });
+  self.postMessage({
+    text: text.slice(0, outputLimit).trimEnd(),
+    hasError,
+    images,
+  });
 };

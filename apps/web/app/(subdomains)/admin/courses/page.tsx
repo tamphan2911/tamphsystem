@@ -11,6 +11,7 @@ import {
 } from "../actions";
 
 const sessionTypes = [
+  "LESSON_INTRODUCTION",
   "LESSON_TEXT",
   "LESSON_VIDEO",
   "EXERCISE_QUIZ",

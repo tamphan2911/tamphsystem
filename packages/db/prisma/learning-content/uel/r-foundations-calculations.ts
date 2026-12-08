@@ -7,7 +7,7 @@ const balanceCode = rExample(
 const balance = foundationReading(
   16,
   [
-    `A savings account can earn interest and still finish with less money than it started with. To explain how, keep track of three amounts: the interest earned, the balance before charges, and the balance after charges. Reporting just the interest can make an account look more profitable than it was.
+    `You have already stored the inputs for Riverbank account 0012. Now the desk needs to reconcile the end-of-period statement. Keep track of interest earned, balance before charges, and balance after charges. The three amounts also let you test whether a higher fee would leave the account below its opening balance.
 
 ## Build the balance from cash movements
 
@@ -33,7 +33,7 @@ ${balanceCode}
 - This model applies one period of simple interest and deducts a fixed fee afterward.
 - When the fee equals interest, the balance is unchanged. A larger fee produces a net loss.
 - Round for display at the end. Keep the intermediate amounts available to reconcile small differences.`,
-    `Tài khoản tiết kiệm có thể sinh lãi nhưng vẫn kết kỳ với ít tiền hơn lúc đầu. Để giải thích, hãy theo dõi ba khoản: tiền lãi, số dư trước phí và số dư sau phí. Nếu chỉ báo cáo tiền lãi, bạn có thể khiến tài khoản trông sinh lời hơn thực tế.
+    `Bạn đã lưu đầu vào của tài khoản 0012 tại Riverbank. Giờ nhóm cần đối soát sao kê cuối kỳ. Hãy theo dõi tiền lãi, số dư trước phí và số dư sau phí. Ba đại lượng cũng giúp kiểm tra liệu phí cao hơn có làm số dư cuối thấp hơn đầu kỳ hay không.
 
 ## Tính số dư từ các khoản phát sinh
 
@@ -61,8 +61,8 @@ ${balanceCode}
 - Làm tròn ở bước trình bày cuối cùng. Giữ kết quả trung gian để đối soát sai lệch nhỏ.`,
   ],
   [
-    "1. Use 180 thousand VND opening balance, a one-period rate of 5%, and a fee of 12 thousand VND.\n2. Calculate interest, gross balance, net balance, and net change by hand. Run the script with those inputs and compare each output.\n3. Write one sentence explaining whether the original capital was preserved.",
-    "1. Dùng số dư đầu kỳ 180 nghìn đồng, lãi suất một kỳ 5% và phí 12 nghìn đồng.\n2. Tính tay tiền lãi, số dư trước phí, số dư ròng và thay đổi ròng. Chạy mã với các đầu vào đó và đối chiếu từng kết quả.\n3. Viết một câu giải thích vốn ban đầu có được bảo toàn không.",
+    "1. Use 180 thousand VND opening balance, a one-period rate of 5%, and a fee of 12 thousand VND.\n2. Change the inputs in the script and use R to print interest, gross balance, net balance, and net change.\n3. Write one sentence explaining whether the original capital was preserved.",
+    "1. Dùng số dư đầu kỳ 180 nghìn đồng, lãi suất một kỳ 5% và phí 12 nghìn đồng.\n2. Đổi đầu vào rồi dùng R in tiền lãi, số dư trước phí, số dư ròng và thay đổi ròng.\n3. Viết một câu giải thích vốn ban đầu có được bảo toàn không.",
   ],
   [
     "Keep the principal and rate fixed. Determine the largest fee that leaves the original capital intact. Enter that fee in the script and verify that the net change is zero.",
@@ -72,22 +72,6 @@ ${balanceCode}
     "### Compare interest with the fee\n\nThe interest is 9, gross is 189, and net is **177 thousand VND**. The net change is **−3** because the fee exceeds interest by 3. The largest fee that preserves capital is **9 thousand VND**. With that fee, 189 − 9 returns the opening balance of 180.",
     "### So sánh tiền lãi với phí\n\nTiền lãi là 9, số dư trước phí là 189 và số dư ròng là **177 nghìn đồng**. Thay đổi ròng là **−3** vì phí cao hơn lãi 3. Phí lớn nhất để bảo toàn vốn là **9 nghìn đồng**. Với mức phí đó, 189 − 9 cho đúng số dư ban đầu 180.",
   ],
-  {
-    prompt: [
-      "An account opens with 200 thousand VND. It earns 4% in one period and pays a fee of 10 thousand VND after interest.\n\nWhich closing balance and net change are correct?",
-      "Một tài khoản có 200 nghìn đồng đầu kỳ, hưởng lãi 4% trong một kỳ và trả phí 10 nghìn đồng sau khi tính lãi.\n\nCặp số dư cuối kỳ và mức thay đổi ròng nào đúng?",
-    ],
-    options: [
-      ["198, down 2 thousand VND", "198, giảm 2 nghìn đồng"],
-      ["208, up 8 thousand VND", "208, tăng 8 nghìn đồng"],
-      ["190, down 10 thousand VND", "190, giảm 10 nghìn đồng"],
-    ],
-    correct: 0,
-    explanation: [
-      "You accounted for both cash movements. The account earned 8 and paid 10, leaving 198 thousand VND.",
-      "Bạn đã tính cả hai khoản phát sinh. Tài khoản nhận 8 và trả 10, còn 198 nghìn đồng.",
-    ],
-  },
 );
 
 const traceCode = rExample(
@@ -97,7 +81,7 @@ const traceCode = rExample(
 const trace = foundationReading(
   18,
   [
-    `A single R expression can calculate the entire balance. When its output looks surprising, trace it in the same order R evaluates it. This reading connects the named steps from the previous example to the compact version used in the coding exercises.
+    `Riverbank's reviewer gets a single R expression for the closing balance of account 0012. To audit it, trace the same intermediate quantities you used earlier. This reading connects those named steps to the compact expression and shows why a rate supplied on the wrong scale changes the result.
 
 ## Read the inputs and the calculation
 
@@ -121,7 +105,7 @@ The last line handles display. \`round(answer, 4)\` rounds to at most four decim
 - Use the names given in an exercise template. In your own scripts, choose more descriptive names than a, b, and c.
 - Keep the fee outside the parentheses. It is an amount of money, while the growth factor has no monetary unit.
 - With this template, use \`b <- 6\` for 6%. Using 0.06 with \`b / 100\` converts the rate twice.`,
-    `Một biểu thức R có thể tính toàn bộ số dư. Khi kết quả bất ngờ, hãy lần theo đúng thứ tự R thực hiện. Bài đọc này nối các bước có tên ở ví dụ trước với dạng rút gọn dùng trong bài thực hành lập trình.
+    `Người rà soát tại Riverbank nhận một biểu thức R tính số dư cuối của tài khoản 0012. Để kiểm tra, hãy lần theo các đại lượng trung gian đã dùng. Bài này nối các bước đã đặt tên với biểu thức rút gọn, rồi chỉ ra vì sao dùng sai thang lãi suất lại làm đổi kết quả.
 
 ## Đọc đầu vào và lần theo phép tính
 
@@ -158,22 +142,6 @@ Dòng cuối xử lý việc hiển thị. \`round(answer, 4)\` làm tròn kết
     "### Find the first step that differs\n\nWith a fee of 4, the rate is 0.06, the growth factor is 1.06, and gross is still 106. Only the subtraction changes, so the script prints **102**. With b = 0.06, the calculation uses 0.0006, giving gross 100.06 and net **98.06**. To use the original formula, restore b = 6.",
     "### Tìm bước đầu tiên bị lệch\n\nVới phí 4, lãi suất là 0,06, hệ số là 1,06 và số dư trước phí vẫn là 106. Chỉ phép trừ thay đổi nên mã in **102**. Nếu b = 0,06, phép tính dùng 0,0006, cho số dư trước phí 100,06 và số dư ròng **98,06**. Để dùng công thức gốc, hãy đặt lại b = 6.",
   ],
-  {
-    prompt: [
-      "The script calculates answer <- a * (1 + b / 100) - c. The quoted rate is 6%.\n\nWhich value should you assign to b to use this formula as written?",
-      "Mã tính answer <- a * (1 + b / 100) - c. Lãi suất niêm yết là 6%.\n\nCần gán giá trị nào cho b để dùng nguyên công thức?",
-    ],
-    options: [
-      ["0.06", "0.06"],
-      ["6", "6"],
-      ["0.0006", "0.0006"],
-    ],
-    correct: 1,
-    explanation: [
-      "You matched the input to the formula. It divides 6 by 100 to obtain the decimal rate 0.06.",
-      "Bạn đã chọn đầu vào phù hợp với công thức. Phép chia 6 cho 100 cho lãi suất thập phân 0,06.",
-    ],
-  },
 );
 
 export const rFoundationsCalculations = {

@@ -2,6 +2,7 @@ import {
   BookOpen,
   CheckSquare,
   Code,
+  Compass,
   FileEdit,
   FileText,
   PencilRuler,
@@ -14,6 +15,7 @@ import {
 import type { SessionType } from "@repo/db";
 
 export const sessionTypes = {
+  LESSON_INTRODUCTION: { label: "Section introduction", icon: Compass },
   LESSON_TEXT: { label: "Reading", icon: BookOpen },
   LESSON_VIDEO: { label: "Video", icon: PlayCircle },
   LESSON_AUDIO: { label: "Audio", icon: Headphones },

@@ -49,7 +49,7 @@ import { provisionReadingSamples } from "./provision-reading-samples";
 import { provisionStructuredReadings } from "./provision-structured-readings";
 import { provisionLessonCodeCorrections } from "./provision-lesson-code";
 import { provisionReadingDepth } from "./provision-reading-depth";
-import { provisionRFoundations } from "./provision-r-foundations";
+import { provisionRFinanceSections } from "./provision-r-finance-sections";
 import { provisionReadingHeadings } from "./provision-reading-headings";
 import { provisionUELCourses } from "./provision-uel-courses";
 import { provisionGradingTrial } from "./provision-grading-trial";
@@ -576,9 +576,9 @@ async function main() {
       await provisionLessonVisuals(tx);
       await provisionReadingFigures(tx);
       await provisionReadingSamples(tx);
+      await provisionRFinanceSections(tx);
       await provisionStructuredReadings(tx);
       await provisionLessonCodeCorrections(tx);
-      await provisionRFoundations(tx);
       await provisionReadingDepth(tx);
       await provisionReadingHeadings(tx);
       for (const courseId of [

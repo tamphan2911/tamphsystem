@@ -9,7 +9,7 @@ import {
   passesCodingTests,
   playbackFraction,
   playbackThreshold,
-  readCodingTests,
+  sessionCodingTests,
   readCompletionCheck,
   readPlayback,
   type ProgressCommand,
@@ -141,13 +141,18 @@ export async function POST(
         const transcript =
           safeResourceUrl(session.transcriptUrl) ||
           safeResourceUrl(session.transcriptUrlVi);
-        const check = readCompletionCheck(session.completionCheck);
+        const check = session.type === "LESSON_INTRODUCTION"
+          ? null
+          : readCompletionCheck(session.completionCheck);
+        const codingTests = sessionCodingTests(session);
         const started = await recordSessionStarted(tx, userId, sessionId);
         let completedNow = false;
         let passed: boolean | undefined;
         let playback: ProgressResponse["playback"];
 
         if (command.action === "check") {
+          if (codingTests.length)
+            throw new ProgressError("Run the coding check to complete this session.", 409);
           const hasReading =
             isReading(session.type) &&
             (session.content ||
@@ -171,10 +176,10 @@ export async function POST(
               isMedia(session.type) ? "TRANSCRIPT_CHECK" : "READING_CHECK",
             );
         } else if (command.action === "coding") {
-          if (session.type !== "EXERCISE_CODING")
-            throw new ProgressError("This is not a coding session.", 409);
+          if (!codingTests.length)
+            throw new ProgressError("A coding check is not available for this session.", 409);
           passed = passesCodingTests(
-            readCodingTests(session.completionTests, session.expectedOutput),
+            codingTests,
             command.outputs,
           );
           if (passed)

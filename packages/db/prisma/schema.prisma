@@ -222,6 +222,7 @@ model Module {
 }
 
 enum SessionType {
+  LESSON_INTRODUCTION
   LESSON_TEXT
   LESSON_VIDEO
   LESSON_AUDIO

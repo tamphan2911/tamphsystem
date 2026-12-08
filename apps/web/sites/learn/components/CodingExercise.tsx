@@ -33,11 +33,13 @@ export function CodingExercise({
   initialCode = "",
   language = "python",
   testInputs,
+  quickCheck = false,
 }: {
   sessionId: string;
   initialCode?: string;
   language?: "python" | "r";
   testInputs: string[];
+  quickCheck?: boolean;
 }) {
   const t = useLearnTranslator();
   const router = useRouter();
@@ -45,6 +47,7 @@ export function CodingExercise({
   const [code, setCode] = useState(initialCode);
   const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
+  const [plots, setPlots] = useState<Blob[]>([]);
   const [result, setResult] = useState<ConsoleResult | null>(null);
   const [message, setMessage] = useState("");
   const [running, setRunning] = useState(false);
@@ -78,6 +81,7 @@ export function CodingExercise({
     execution.current = controller;
     setRunning(true);
     setOutput("");
+    setPlots([]);
     setMessage(check ? "Running tests..." : "Running code...");
     setResult(null);
     const timer = window.setTimeout(
@@ -94,9 +98,10 @@ export function CodingExercise({
       worker.current = runner;
       const outputs: (string | null)[] = [];
       for (const stdin of check ? testInputs : [input]) {
-        const { text, hasError } = await new Promise<{
+        const { text, hasError, images } = await new Promise<{
           text: string;
           hasError: boolean;
+          images?: Blob[];
         }>((resolve, reject) => {
           controller.signal.throwIfAborted();
           const abort = () => reject(controller.signal.reason);
@@ -109,9 +114,15 @@ export function CodingExercise({
             controller.signal.removeEventListener("abort", abort);
             reject("The code runner could not start. Try again.");
           };
-          runner.postMessage({ language, code, input: stdin });
+          runner.postMessage({
+            language,
+            code,
+            input: stdin,
+            showPlots: language === "r",
+          });
         });
         setOutput(text);
+        setPlots(images ?? []);
         setMessage(text ? "" : "The program completed without output.");
         if (hasError) setResult({ kind: "error", text: "Execution error" });
         outputs.push(hasError || text.length > maxTestOutput ? null : text);
@@ -125,7 +136,12 @@ export function CodingExercise({
         });
         setResult(
           response.passed
-            ? { kind: "passed", text: "All tests passed" }
+            ? {
+                kind: "passed",
+                text: quickCheck
+                  ? "Correct. Nicely done! Your progress has been saved."
+                  : "All tests passed",
+              }
             : {
                 kind: "failed",
                 text: "Some tests did not pass. Check your solution and try again.",
@@ -159,7 +175,13 @@ export function CodingExercise({
     <section className="min-w-0 overflow-hidden rounded-lg border border-learn-border bg-learn-panel">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-learn-border px-4 py-3">
         <h2 className="text-[16px] font-semibold">
-          {t(language === "r" ? "R editor" : "Python editor")}
+          {t(
+            quickCheck
+              ? "Quick coding check"
+              : language === "r"
+                ? "R editor"
+                : "Python editor",
+          )}
         </h2>
         {running ? (
           <button
@@ -286,6 +308,51 @@ export function CodingExercise({
           </p>
         )}
       </div>
+      {!!plots.length && (
+        <div className="space-y-3 border-t border-learn-border p-4">
+          <h3 className="text-sm font-semibold">{t("Plots")}</h3>
+          {plots.map((plot, index) => (
+            <CodingPlot
+              key={index}
+              plot={plot}
+              label={`${t("Plot")} ${index + 1}`}
+            />
+          ))}
+        </div>
+      )}
     </section>
+  );
+}
+
+function CodingPlot({ plot, label }: { plot: Blob; label: string }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const element = canvas.current;
+    if (!element) return;
+    let active = true;
+    void createImageBitmap(plot).then(
+      (bitmap) => {
+        if (active) {
+          element.width = bitmap.width;
+          element.height = bitmap.height;
+          element.getContext("2d")?.drawImage(bitmap, 0, 0);
+        }
+        bitmap.close();
+      },
+      (error) => {
+        if (active) console.error("Could not render the R plot.", error);
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [plot]);
+  return (
+    <canvas
+      ref={canvas}
+      role="img"
+      aria-label={label}
+      className="block aspect-[18/11] w-full max-w-[720px] rounded-md border border-learn-border bg-white"
+    />
   );
 }

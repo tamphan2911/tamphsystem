@@ -11,6 +11,7 @@ import {
   buildUelCourse,
   completedUELCourses,
 } from "../packages/db/prisma/learning-content/uel";
+import { rFoundationsReview } from "../packages/db/prisma/learning-content/uel/r-foundations-section";
 
 type Tx = Prisma.TransactionClient;
 
@@ -77,10 +78,14 @@ export async function provisionUELCourses(tx: Tx, authorId?: string) {
           kind,
         );
         const { title, titleVi } = assessmentTitle(kind, module);
+        const content =
+          sessionId === "financial-software-r-r-basics-section-review-v1"
+            ? { content: rFoundationsReview[0], contentVi: rFoundationsReview[1] }
+            : assessmentContent(scope, kind, placement!.midtermPercent);
         await tx.session.create({
           data: {
             id: sessionId,
-            ...assessmentContent(scope, kind, placement!.midtermPercent),
+            ...content,
             title,
             titleVi,
             moduleId: module.id,
