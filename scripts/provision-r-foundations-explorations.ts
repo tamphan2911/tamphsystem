@@ -1,11 +1,15 @@
 import type { Prisma } from "@prisma/client";
 import { rFoundationsExplorations } from "../packages/db/prisma/learning-content/uel/r-foundations-explorations";
+import {
+  rReturnsExplorations,
+  rReturnsModuleId,
+} from "../packages/db/prisma/learning-content/uel/r-returns-section";
 
-const moduleId = "financial-software-r-r-basics";
-const revision = "r-foundations-explorations-v1";
-
-export async function provisionRFoundationsExplorations(
+async function provisionExplorations(
   tx: Prisma.TransactionClient,
+  moduleId: string,
+  revision: string,
+  extras: typeof rFoundationsExplorations,
 ) {
   if (await tx.learnProvisioning.findUnique({ where: { key: revision } }))
     return;
@@ -16,7 +20,7 @@ export async function provisionRFoundationsExplorations(
   });
   if (!existing.length) return;
   const ids = new Set(existing.map(({ id }) => id));
-  const missing = rFoundationsExplorations.filter(
+  const missing = extras.filter(
     ({ session }) => !ids.has(`${moduleId}-${session.key}`),
   );
   const byAnchor = new Map(
@@ -39,4 +43,21 @@ export async function provisionRFoundationsExplorations(
   }
   if (missing.every(({ anchor }) => ids.has(`${moduleId}-${anchor}`)))
     await tx.learnProvisioning.create({ data: { key: revision } });
+}
+
+export async function provisionRSectionExplorations(
+  tx: Prisma.TransactionClient,
+) {
+  await provisionExplorations(
+    tx,
+    "financial-software-r-r-basics",
+    "r-foundations-explorations-v1",
+    rFoundationsExplorations,
+  );
+  await provisionExplorations(
+    tx,
+    rReturnsModuleId,
+    "r-returns-explorations-v1",
+    rReturnsExplorations,
+  );
 }

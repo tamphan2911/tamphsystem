@@ -8,6 +8,7 @@ import { prisma } from "@repo/db";
 import { sessionTypes } from "@/sites/learn/lib/sessionTypes";
 import { SessionStatus } from "@/sites/learn/components/SessionStatus";
 import { CurriculumSidebar } from "@/sites/learn/components/CurriculumSidebar";
+import { SessionClipboardGuard } from "@/sites/learn/components/SessionClipboardGuard";
 
 export default async function LearningInterfaceLayout({
   params,
@@ -139,7 +140,7 @@ export default async function LearningInterfaceLayout({
   );
 
   return (
-    <div className="mx-auto grid max-w-[78rem] items-start gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
+    <SessionClipboardGuard className="mx-auto grid max-w-[78rem] items-start gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
       <details className="group/curriculum rounded-lg border border-learn-border bg-learn-panel lg:hidden">
         <summary className="learn-action flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-4 py-2 text-[14px] font-semibold hover:bg-learn-hover [&::-webkit-details-marker]:hidden">
           {t("Course curriculum") + " "}
@@ -152,6 +153,6 @@ export default async function LearningInterfaceLayout({
       </details>
       <CurriculumSidebar sessionId={sessionId}>{curriculum}</CurriculumSidebar>
       {children}
-    </div>
+    </SessionClipboardGuard>
   );
 }

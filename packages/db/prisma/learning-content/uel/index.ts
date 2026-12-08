@@ -9,6 +9,11 @@ import { moduleLessons } from "./lessons";
 import { outlineFor } from "./outlines";
 import { rFoundationsLesson } from "./r-foundations-section";
 import { rFoundationsExplorations } from "./r-foundations-explorations";
+import {
+  rReturnsExplorations,
+  rReturnsIntroduction,
+  rReturnsLesson,
+} from "./r-returns-section";
 import { rSectionIntroduction } from "./r-section-introductions";
 import type { ModuleMaterial, Outline } from "./types";
 
@@ -39,12 +44,28 @@ export function buildUelCourse(
     const material = materials[index];
     if (material?.key !== key || material.topics.length < 4)
       throw new Error(`Missing learning objectives for ${id}/${key}`);
+    const extras =
+      legacy || id !== "financial-software-r"
+        ? []
+        : key === "r-basics"
+          ? rFoundationsExplorations
+          : key === "r-structures"
+            ? rReturnsExplorations
+            : [];
     const sessions = moduleLessons(outline, material, index).map((session) => {
       if (legacy || id !== "financial-software-r") return session;
       if (session.key === `${key}-brief`)
         return {
           key: session.key,
-          ...rSectionIntroduction(outline, material, index),
+          ...(key === "r-structures"
+            ? rReturnsIntroduction
+            : rSectionIntroduction(outline, material, index)),
+        };
+      if (key === "r-structures")
+        return {
+          key: session.key,
+          type: session.type,
+          ...rReturnsLesson(session.key),
         };
       if (key !== "r-basics") return session;
       return {
@@ -58,15 +79,12 @@ export function buildUelCourse(
       id: `${id}-${key}`,
       title: title[0],
       titleVi: title[1],
-      sessions:
-        !legacy && id === "financial-software-r" && key === "r-basics"
-          ? sessions.flatMap((session) => [
-              session,
-              ...rFoundationsExplorations
-                .filter(({ anchor }) => anchor === session.key)
-                .map(({ session: extra }) => extra),
-            ])
-          : sessions,
+      sessions: sessions.flatMap((session) => [
+        session,
+        ...extras
+          .filter(({ anchor }) => anchor === session.key)
+          .map(({ session: extra }) => extra),
+      ]),
       material,
     };
   });

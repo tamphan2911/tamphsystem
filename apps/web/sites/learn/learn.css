@@ -252,6 +252,12 @@
   font-size: 14px;
 }
 
+.learn-session-surface,
+.learn-session-surface * {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 .learn-theme .learn-code-block {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

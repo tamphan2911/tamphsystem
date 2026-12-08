@@ -126,7 +126,7 @@ test("R foundations explorations follow their core practice without moving exams
     }
   }
   assert(readingFigure("r-explore-expense-bars"));
-  assert(modules.slice(1).every(({ sessions }) => sessions.every(({ type }) => type !== "LESSON_EXPLORATION")));
+  assert(modules.slice(2).every(({ sessions }) => sessions.every(({ type }) => type !== "LESSON_EXPLORATION")));
 });
 
 for (const { id, materials } of completedUELCourses) {
@@ -168,7 +168,7 @@ for (const { id, materials } of completedUELCourses) {
         assert(session.estimatedMinutes);
         if (
           id === "financial-software-r" &&
-          material.key === "r-basics" &&
+          ["r-basics", "r-structures"].includes(material.key) &&
           !isAcknowledgment(session.type)
         ) {
           assert(

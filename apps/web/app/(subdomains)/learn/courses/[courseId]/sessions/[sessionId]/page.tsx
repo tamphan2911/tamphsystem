@@ -147,7 +147,7 @@ export default async function SessionPage({
   const content = localized(language, session.content, session.contentVi);
   const duration = sessionDuration(session, language);
   const codingTests = sessionCodingTests(session);
-  const readingClass = session.moduleId === "financial-software-r-r-basics"
+  const readingClass = ["financial-software-r-r-basics", "financial-software-r-r-structures"].includes(session.moduleId)
     ? "learn-reading learn-foundations-reading px-3 sm:px-4"
     : "learn-reading px-4 sm:px-6";
 

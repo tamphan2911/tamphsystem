@@ -14,6 +14,12 @@ import {
 import { buildUelCourse } from "../packages/db/prisma/learning-content/uel";
 import { financeRModules } from "../packages/db/prisma/learning-content/uel/finance-r";
 import { rFoundationsReview } from "../packages/db/prisma/learning-content/uel/r-foundations-section";
+import {
+  rReturnsModuleId,
+  rReturnsReview,
+} from "../packages/db/prisma/learning-content/uel/r-returns-section";
+import { rSectionIntroduction } from "../packages/db/prisma/learning-content/uel/r-section-introductions";
+import { renameReadingSectionHeadings } from "./provision-reading-headings";
 import { structuredReadingVersion } from "./provision-structured-readings";
 
 const courseId = "financial-software-r";
@@ -94,6 +100,7 @@ export async function provisionRFinanceSections(tx: Prisma.TransactionClient) {
   });
 
   for (const [index, module] of target.entries()) {
+    if (module.id === rReturnsModuleId) continue;
     const originalSessions = previous[index]!.sessions;
     for (const [order, session] of module.sessions.entries()) {
       if (index !== 0 && order !== 0) continue;
@@ -200,4 +207,179 @@ export async function provisionRFinanceSections(tx: Prisma.TransactionClient) {
       });
     }
   }
+}
+
+export async function provisionRReturnsSection(tx: Prisma.TransactionClient) {
+  const version = "r-returns-riverbank-v1:";
+  const [rows, markers] = await Promise.all([
+    tx.session.findMany({ where: { moduleId: rReturnsModuleId } }),
+    tx.learnProvisioning.findMany({
+      where: { key: { startsWith: version } },
+      select: { key: true },
+    }),
+  ]);
+  if (!rows.length) return;
+  const processed = new Set(markers.map(({ key }) => key));
+  const saved = new Map(rows.map((row) => [row.id, row]));
+  const { outline, modules } = buildUelCourse(courseId, financeRModules, {
+    legacy: true,
+  });
+  const index = modules.findIndex(({ id }) => id === rReturnsModuleId);
+  const before = modules[index]!;
+  const { modules: revised } = buildUelCourse(courseId, financeRModules);
+  const after = revised[index]!;
+  const previousIntro = rSectionIntroduction(outline, before.material, index);
+  const updatedKeys: { key: string }[] = [];
+  let kept = 0;
+
+  for (const { key, ...next } of after.sessions) {
+    if (next.type === "LESSON_EXPLORATION") continue;
+    const id = `${rReturnsModuleId}-${key}`;
+    const row = saved.get(id);
+    if (!row || processed.has(version + id)) continue;
+    const original = before.sessions.find((session) => session.key === key);
+    if (!original) throw new Error(`Missing the source version of ${id}.`);
+
+    const installed =
+      row.type === next.type &&
+      row.content === next.content &&
+      row.contentVi === next.contentVi;
+    if (!installed) {
+      const previous =
+        row.type === "LESSON_INTRODUCTION" && key === "r-structures-brief"
+          ? previousIntro
+          : original;
+      const priorCheck =
+        "completionCheck" in previous
+          ? (previous.completionCheck ?? null)
+          : null;
+      const allowed = new Set([
+        fingerprint(previous.content, previous.contentVi, priorCheck),
+      ]);
+      if (previous.type === "LESSON_TEXT") {
+        const source = {
+          ...previous,
+          id,
+          module: {
+            id: rReturnsModuleId,
+            order: index + 1,
+            course: { id: courseId, title: "R for Finance" },
+          },
+        };
+        const structured = structuredReading(source, id);
+        const depth = rFinanceDepth[id];
+        const heading = lessonVariationHeading(source);
+        for (const [en, vi] of [
+          [source.content, source.contentVi],
+          ...(structured ? [structured] : []),
+        ] as const) {
+          const versions = [[en, vi]];
+          if (depth)
+            versions.push([
+              expandReading(en, depth, 0, "notes", heading),
+              expandReading(vi, depth, 1, "notes", heading),
+            ]);
+          for (const [content, contentVi] of versions) {
+            const reading = {
+              ...source,
+              content: content!,
+              contentVi: contentVi!,
+            };
+            allowed.add(
+              fingerprint(reading.content, reading.contentVi, priorCheck),
+            );
+            allowed.add(
+              fingerprint(
+                renameReadingSectionHeadings(reading, 0),
+                renameReadingSectionHeadings(reading, 1),
+                priorCheck,
+              ),
+            );
+          }
+        }
+      }
+      if (
+        row.type !== previous.type ||
+        row.completionTests !== null ||
+        row.initialCode !==
+          ("initialCode" in previous ? previous.initialCode : null) ||
+        row.expectedOutput !==
+          ("expectedOutput" in previous
+            ? (previous.expectedOutput ?? null)
+            : null) ||
+        row.codingLanguage !==
+          ("codingLanguage" in previous
+            ? (previous.codingLanguage ?? null)
+            : null) ||
+        !allowed.has(
+          fingerprint(
+            row.content,
+            row.contentVi,
+            row.completionCheck as object | null,
+          ),
+        )
+      ) {
+        console.warn(`Kept edited R returns session: ${id}`);
+        kept++;
+        continue;
+      }
+      const result = await tx.session.updateMany({
+        where: {
+          id,
+          type: row.type,
+          title: row.title,
+          titleVi: row.titleVi,
+          estimatedMinutes: row.estimatedMinutes,
+          content: row.content,
+          contentVi: row.contentVi,
+          codingLanguage: row.codingLanguage,
+          initialCode: row.initialCode,
+          expectedOutput: row.expectedOutput,
+          completionCheck: { equals: row.completionCheck ?? Prisma.AnyNull },
+          completionTests: { equals: Prisma.AnyNull },
+        },
+        data: {
+          ...next,
+          title: row.title === previous.title ? next.title : row.title,
+          titleVi:
+            row.titleVi === previous.titleVi ? next.titleVi : row.titleVi,
+          estimatedMinutes:
+            row.estimatedMinutes === previous.estimatedMinutes ||
+            (previous.type === "LESSON_TEXT" &&
+              row.estimatedMinutes ===
+                Math.max(10, (previous.estimatedMinutes ?? 8) + 2))
+              ? next.estimatedMinutes
+              : row.estimatedMinutes,
+          completionCheck: Prisma.DbNull,
+          expectedOutput: null,
+        },
+      });
+      if (!result.count) continue;
+    }
+    updatedKeys.push(
+      ...[version, structuredReadingVersion, readingDepthVersion].map(
+        (prefix) => ({ key: prefix + id }),
+      ),
+    );
+  }
+  if (updatedKeys.length)
+    await tx.learnProvisioning.createMany({
+      data: updatedKeys,
+      skipDuplicates: true,
+    });
+
+  // Keep the published assessment and frozen attempts. Only replace stock instructions.
+  await tx.session.updateMany({
+    where: {
+      id: `${rReturnsModuleId}-section-review-v1`,
+      assessmentKind: "SECTION_REVIEW",
+      ...assessmentContent([before], "SECTION_REVIEW"),
+    },
+    data: { content: rReturnsReview[0], contentVi: rReturnsReview[1] },
+  });
+  const revisedCount = updatedKeys.length / 3;
+  if (revisedCount || kept)
+    console.info(
+      `R returns: ${revisedCount} prepared; ${kept} instructor sessions kept intact.`,
+    );
 }

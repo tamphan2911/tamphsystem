@@ -2,7 +2,7 @@
 
 import { useLearnTranslator } from "@/sites/learn/components/LearnLanguageToggle";
 import { useEffect, useRef, useState, type SyntheticEvent } from "react";
-import Editor from "@monaco-editor/react";
+import Editor, { type OnMount } from "@monaco-editor/react";
 import { useLearnTheme } from "./LearnThemeToggle";
 import { useRouter } from "next/navigation";
 import {
@@ -20,6 +20,13 @@ import { saveProgress } from "../lib/progressClient";
 const clipboardNotice =
   "Copying, cutting, and pasting are disabled in the code editor.";
 const dropNotice = "Dropping text into the code editor is disabled.";
+
+const protectSelection: OnMount = (editor) => {
+  const listener = editor.onDidChangeCursorSelection(({ selection }) => {
+    if (!selection.isEmpty()) editor.setPosition(selection.getPosition());
+  });
+  editor.onDidDispose(() => listener.dispose());
+};
 
 type ConsoleResult = { kind: "passed" | "failed" | "error"; text: string };
 const resultIcons = {
@@ -69,7 +76,6 @@ export function CodingExercise({
   );
 
   function blockClipboard(event: SyntheticEvent, notice = clipboardNotice) {
-    if (exploration) return;
     event.preventDefault();
     event.stopPropagation();
     setEditorNotice(notice);
@@ -240,10 +246,11 @@ export function CodingExercise({
           theme={theme === "light" ? "vs" : "vs-dark"}
           value={code}
           onChange={(value) => setCode(value ?? "")}
+          onMount={protectSelection}
           options={{
             ariaLabel: `${language} code editor`,
-            contextmenu: exploration,
-            dragAndDrop: exploration,
+            contextmenu: false,
+            dragAndDrop: false,
             minimap: { enabled: false },
             fontSize: 15,
             padding: { top: 12, bottom: exploration ? 12 : 60 },
