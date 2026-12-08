@@ -10,6 +10,7 @@ import {
   rehypeLessonOutcomes,
 } from "../lib/lessonCodeOutcomes";
 import { rehypeLearnCode } from "../lib/rehypeLearnCode";
+import { isLessonPracticeFile } from "../lib/lessonDownloads";
 
 export function LessonMarkdown({
   children,
@@ -41,6 +42,7 @@ export function LessonMarkdown({
               title={title}
               lang={sourceLabel ? "en" : undefined}
               download={
+                isLessonPracticeFile(href) ||
                 /^\/course-materials\/further-reading\/[a-z0-9-]+\.pdf$/.test(
                   href ?? "",
                 ) ||
