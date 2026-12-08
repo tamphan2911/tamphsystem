@@ -12,6 +12,7 @@ import {
 } from "../../../../../apps/web/sites/learn/lib/exerciseRules";
 import { bilingual } from "../economics-sessions";
 import { studioNumber } from "../studios/model";
+import { foundationsTopicsVi } from "./r-foundations-bank-vi";
 import type { ModuleMaterial, Text } from "./types";
 
 type Pool = { id: string; material: ModuleMaterial };
@@ -33,8 +34,20 @@ function poolQuestions(
   sessionId: string,
   offset: number,
   rules: Rule[],
+  localizedFoundations: boolean,
 ) {
   const { studio, topics, samples } = material;
+  const topicsForBank = localizedFoundations
+    ? topics.map((topic) => {
+        const vi =
+          foundationsTopicsVi[topic.key as keyof typeof foundationsTopicsVi];
+        if (!vi) return topic;
+        const localized = { ...topic };
+        for (const field of Object.keys(vi) as (keyof typeof vi)[])
+          localized[field] = [topic[field][0], vi[field]];
+        return localized;
+      })
+    : topics;
   const needed = slotCounts(rules, (item) => item.count * 10);
   const rows: BankQuestion[] = [];
   function add(
@@ -84,23 +97,34 @@ function poolQuestions(
   }
   const value = (inputs: Inputs) => normalized(studio.calculate(...inputs));
   const line = (input: Inputs, lang: 0 | 1) =>
-    studio.variables
-      .map((name, i) => `${name[lang]} = ${studioNumber(input[i]!, lang)}`)
+    (lang && localizedFoundations
+      ? [
+          "Số dư đầu kỳ (nghìn đồng)",
+          "Lãi suất một kỳ (%)",
+          "Phí cuối kỳ (nghìn đồng)",
+        ]
+      : studio.variables.map((name) => name[lang])
+    )
+      .map((name, i) => `${name} = ${studioNumber(input[i]!, lang)}`)
       .join("; ");
   const detail = (input: Inputs) => bilingual((lang) => line(input, lang));
   const frame = (lang: 0 | 1) =>
-    `${studio.title[lang]}. ${lang ? "Dữ liệu mô phỏng." : "Synthetic data."}`;
+    lang && localizedFoundations
+      ? "Riverbank tính lãi một lần, sau đó trừ phí cuối kỳ."
+      : `${studio.title[lang]}. ${lang ? "Dữ liệu mô phỏng." : "Synthetic data."}`;
   for (let i = 0; i < 24; i++) {
-    const topic = topics[(i + offset) % topics.length]!;
-    const neighbor = topics[(i + offset + 1) % topics.length]!;
-    const third = topics[(i + offset + 2) % topics.length]!;
-    const angle = Math.floor(i / topics.length) % 6;
+    const topic = topicsForBank[(i + offset) % topicsForBank.length]!;
+    const neighbor = topicsForBank[(i + offset + 1) % topicsForBank.length]!;
+    const third = topicsForBank[(i + offset + 2) % topicsForBank.length]!;
+    const angle = Math.floor(i / topicsForBank.length) % 6;
     const [stem, correctOption, wrong] = (
       [
         [
           bilingual((lang) =>
             lang
-              ? `Hành động phù hợp là gì? ${topic.transfer[1]}`
+              ? localizedFoundations
+                ? `${topic.transfer[1]} Bạn nên xử lý thế nào?`
+                : `Hành động phù hợp là gì? ${topic.transfer[1]}`
               : `Which action fits the case? ${topic.transfer[0]}`,
           ),
           topic.decision,
@@ -145,7 +169,9 @@ function poolQuestions(
         [
           bilingual((lang) =>
             lang
-              ? `Kết luận nào có căn cứ? ${topic.transfer[1]}`
+              ? localizedFoundations
+                ? `${topic.transfer[1]} Cách xử lý và kiểm tra nào phù hợp?`
+                : `Kết luận nào có căn cứ? ${topic.transfer[1]}`
               : `Which conclusion is supported? ${topic.transfer[0]}`,
           ),
           topic.resolution,
@@ -183,9 +209,10 @@ function poolQuestions(
     add(
       "MATCHING",
       "MEDIUM",
-      bilingual(
-        (lang) =>
-          `${frame(lang)} ${lang ? "Ghép mỗi bộ đầu vào với kết quả" : "Match each set of inputs to its result"}: ${studio.result[lang]}. ${lang ? "Làm tròn tối đa 4 chữ số thập phân." : "Round to at most 4 decimal places."}`,
+      bilingual((lang) =>
+        lang && localizedFoundations
+          ? `${frame(lang)} Dùng R tính số dư cuối kỳ, rồi ghép mỗi bộ số liệu với kết quả tương ứng (nghìn đồng). Làm tròn đến tối đa 4 chữ số thập phân.`
+          : `${frame(lang)} ${lang ? "Ghép mỗi bộ đầu vào với kết quả" : "Match each set of inputs to its result"}: ${studio.result[lang]}. ${lang ? "Làm tròn tối đa 4 chữ số thập phân." : "Round to at most 4 decimal places."}`,
       ),
       pairDef,
     );
@@ -193,9 +220,10 @@ function poolQuestions(
     select(
       "MULTIPLE_CHOICE",
       "MEDIUM",
-      bilingual(
-        (lang) =>
-          `${frame(lang)} ${lang ? "Chọn hai trường hợp có kết quả lớn nhất đối với" : "Select the two cases with the largest value of"} ${studio.result[lang]}.`,
+      bilingual((lang) =>
+        lang && localizedFoundations
+          ? `${frame(lang)} Dùng R tính số dư cuối kỳ cho từng trường hợp. Chọn hai trường hợp có số dư cuối kỳ cao nhất.`
+          : `${frame(lang)} ${lang ? "Chọn hai trường hợp có kết quả lớn nhất đối với" : "Select the two cases with the largest value of"} ${studio.result[lang]}.`,
       ),
       [a, b, c, d].map(detail),
       ascending.slice(-2).sort((x, y) => x - y),
@@ -212,7 +240,9 @@ function poolQuestions(
           `${frame(lang)} ${lang ? "Số liệu ban đầu" : "Initial inputs"}: ${line(a, lang)}.`,
           `${lang ? "Sau thay đổi" : "Revised inputs"}: ${line(d, lang)}.`,
           lang
-            ? `Tính mức thay đổi có dấu của ${studio.result[1]} (kết quả sau trừ trước). Chỉ nhập số và làm tròn tối đa 4 chữ số thập phân.`
+            ? localizedFoundations
+              ? "Dùng R tính số dư cuối kỳ trước và sau khi đổi số liệu. Lấy số dư sau trừ số dư trước, tính bằng nghìn đồng. Chỉ nhập số, kể cả dấu âm nếu số dư giảm, và làm tròn đến tối đa 4 chữ số thập phân."
+              : `Tính mức thay đổi có dấu của ${studio.result[1]} (kết quả sau trừ trước). Chỉ nhập số và làm tròn tối đa 4 chữ số thập phân.`
             : `Calculate the signed change in ${studio.result[0]} (revised minus initial). Enter a number only, rounded to at most 4 decimal places.`,
         ].join("\n\n"),
       ),
@@ -231,6 +261,7 @@ export function buildBank(
   sessionId: string,
   modules: Pool[],
   kind: LearnAssessmentKind,
+  { localizeFoundations = true } = {},
 ) {
   const one = modules[0]!.id;
   const blueprint =
@@ -264,6 +295,8 @@ export function buildBank(
         sessionId,
         offset,
         blueprint.filter((r) => r.poolKey === module.id),
+        localizeFoundations &&
+          sessionId === "financial-software-r-r-basics-section-review-v1",
       ),
     ),
   };

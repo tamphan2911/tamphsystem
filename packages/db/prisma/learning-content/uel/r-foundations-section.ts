@@ -14,8 +14,10 @@ import type { Text } from "./types";
 
 export const rFoundationsReview: Text = [
   "You have prepared Riverbank's savings reconciliation and deposit report. This timed review checks whether you can carry those same methods into new inputs. Review how your earlier R scripts separated interest from fees, preserved account IDs, kept track of missing values, and used a normal model to check a growth threshold.\n\n## Prepare before you start\n\n1. Rerun the account and fee examples with changed inputs. Check which results should stay the same.\n2. Revisit the CSV and plot exercises. Make sure you can explain how a confirmed zero differs from a missing value.\n3. Run both probability functions with the same model parameters. Confirm that a threshold and a probability answer different questions.\n\nThe review records your responses in the timed question form. Use R for numerical work before entering the requested result.",
-  "Bạn đã đối soát tiết kiệm và lập báo cáo tiền gửi Riverbank. Bài ôn có giới hạn thời gian kiểm tra khả năng áp dụng cùng phương pháp với đầu vào mới. Xem lại cách mã R tách lãi và phí, giữ mã tài khoản, theo dõi ô thiếu và dùng mô hình chuẩn để kiểm tra ngưỡng tăng trưởng.\n\n## Chuẩn bị trước khi bắt đầu\n\n1. Chạy lại ví dụ tài khoản và phí với đầu vào thay đổi. Kiểm tra kết quả nào cần giữ nguyên.\n2. Xem lại bài CSV và biểu đồ. Giải thích sự khác nhau giữa số 0 đã xác nhận và ô thiếu.\n3. Chạy cả hai hàm xác suất với cùng tham số. Xác nhận ngưỡng và xác suất trả lời hai câu hỏi khác nhau.\n\nBài ôn ghi câu trả lời vào biểu mẫu có giới hạn thời gian. Hãy dùng R cho phần tính toán trước khi nhập kết quả được yêu cầu.",
+  "Bài ôn dùng tình huống Riverbank với số liệu mới. Bạn sẽ áp dụng lại cách tính số dư sau phí, đọc bảng số dư và kiểm tra những chỗ chưa có dữ liệu.\n\n## Trước khi làm bài\n\n1. Chạy lại ví dụ tính số dư. Thử đổi riêng mức phí và xem vì sao tiền lãi không đổi.\n2. Ôn cách đọc mã tài khoản có số 0 đứng đầu. Thử thay `NA` bằng một giá trị 0 đã được xác nhận và xem thống kê thay đổi thế nào.\n3. Dùng `qnorm()` để tìm ngưỡng, rồi dùng `pnorm()` kiểm tra lại xác suất với cùng tham số.\n\nBài ôn có giới hạn thời gian. Với câu hỏi tính toán, hãy chạy R trước rồi nhập kết quả theo yêu cầu của đề.",
 ];
+
+export const rFoundationsReviewTitleVi = "Ôn tập Nền tảng R";
 
 const readingPlans = {
   "objects-concept": {
@@ -44,10 +46,35 @@ const readingPlans = {
   },
 };
 
+const titlesVi: Record<
+  keyof typeof readingPlans | keyof typeof rFoundationsWorkshops,
+  string
+> = {
+  "objects-concept": "Gán và so sánh giá trị trong R",
+  "objects-worked": "Ví dụ: Tính lãi và số dư cuối kỳ",
+  "objects-practice": "Thực hành: Số dư tăng hay giảm sau phí?",
+  "uel-finance-r-r-basics-reading": "Tính số dư cuối kỳ sau phí",
+  "uel-finance-r-r-basics-lab": "So sánh hai mức phí",
+  "import-concept": "Đọc bảng số dư từ tệp CSV",
+  "import-worked": "Ví dụ: Đọc CSV và giữ nguyên mã tài khoản",
+  "import-practice": "Thực hành: Tổng hợp số dư và đếm giá trị thiếu",
+  "probability-concept": "Xác suất và phân vị của phân phối chuẩn",
+  "probability-worked": "Ví dụ: Tìm ngưỡng tăng trưởng tiền gửi",
+  "probability-practice": "Thực hành: Tính xác suất theo ngưỡng",
+  "uel-finance-r-r-basics-practice": "Thực hành: Tính chênh lệch khi giảm phí",
+  "r-basics-r-trace": "Đọc từng bước trong công thức tính số dư",
+  "r-basics-r-code": "Viết mã tính số dư cuối kỳ",
+  "first-plots-concept": "Kiểm tra số liệu và vẽ biểu đồ theo ngày",
+  "first-plots-worked": "Ví dụ: Vẽ biểu đồ khi thiếu số liệu",
+  "first-plots-practice": "Thực hành: Cập nhật biểu đồ khi có số liệu mới",
+  "r-basics-decision-memo": "Lập báo cáo đối soát Riverbank",
+};
+
 export function rFoundationsLesson(key: string) {
   const reading = readingPlans[key as keyof typeof readingPlans];
   if (reading)
     return {
+      titleVi: titlesVi[key as keyof typeof readingPlans],
       ...codingInstructions(
         [reading.reading.content, reading.reading.contentVi],
         reading.check,
@@ -63,7 +90,10 @@ export function rFoundationsLesson(key: string) {
       ? workshop.content[lang] + "\n\n::study-lab uel-finance-r-r-basics"
       : workshop.content[lang],
   );
-  const prepared = codingInstructions(content, workshop.check);
+  const prepared = {
+    ...codingInstructions(content, workshop.check),
+    titleVi: titlesVi[key as keyof typeof rFoundationsWorkshops],
+  };
   if (key === "r-basics-r-code")
     return {
       ...prepared,

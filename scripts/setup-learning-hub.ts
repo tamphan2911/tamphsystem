@@ -50,6 +50,7 @@ import { provisionStructuredReadings } from "./provision-structured-readings";
 import { provisionLessonCodeCorrections } from "./provision-lesson-code";
 import { provisionReadingDepth } from "./provision-reading-depth";
 import { provisionRFinanceSections } from "./provision-r-finance-sections";
+import { provisionRFoundationsVi } from "./provision-r-foundations-vi";
 import { provisionReadingHeadings } from "./provision-reading-headings";
 import { provisionUELCourses } from "./provision-uel-courses";
 import { provisionGradingTrial } from "./provision-grading-trial";
@@ -577,6 +578,7 @@ async function main() {
       await provisionReadingFigures(tx);
       await provisionReadingSamples(tx);
       await provisionRFinanceSections(tx);
+      await provisionRFoundationsVi(tx);
       await provisionStructuredReadings(tx);
       await provisionLessonCodeCorrections(tx);
       await provisionReadingDepth(tx);

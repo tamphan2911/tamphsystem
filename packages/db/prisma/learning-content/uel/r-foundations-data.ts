@@ -31,15 +31,15 @@ Passing \`text = csv\` makes the example run without a separate file. In the tex
 - Check column names and types with \`str(ledger)\` and the row count with \`nrow(ledger)\`.
 - Confirm the separator and decimal convention for each source. Read comma-decimal, semicolon-separated data with an appropriate separator and decimal setting.
 - Quote account IDs in explanatory code and preserve them as text during import. Adding quotes after numeric conversion cannot recover lost zeros.`,
-    `Riverbank gửi số dư đã đối soát cho nhóm báo cáo dưới dạng CSV. Số dư cuối đã xác nhận của tài khoản 0012 là 104 nghìn đồng; tài khoản 0045 chưa có số dư báo cáo. CSV lưu văn bản phân thành các cột. R cần hiểu ý nghĩa của từng cột trước khi làm phép tính. Mã tài khoản và số dư đều có thể trông giống số, nhưng mã là nhãn. Nếu R đổi 0012 thành 12, giá trị đó không còn khớp chính xác với mã gốc.
+    `Sau khi đối chiếu sao kê, Riverbank gửi bảng số dư cho nhóm lập báo cáo. Tài khoản 0012 có 104 nghìn đồng cuối kỳ; tài khoản 0045 chưa có số liệu. Hai cột đều có chữ số, nhưng số dư dùng để tính toán còn mã tài khoản dùng để nhận diện. Nếu R đọc 0012 thành 12, bạn có thể không ghép được dòng này với sao kê gốc.
 
 ## Chọn kiểu dữ liệu trước khi nhập
 
-Giữ mã dưới dạng chuỗi ký tự và số dư dưới dạng số với đơn vị rõ ràng. Khai báo ký hiệu cho số dư bị thiếu. Số 0 là giá trị đã quan sát, còn \`NA\` là giá trị chưa biết. Hãy chọn quy ước khi đọc tệp, trước khi tính tổng hoặc ghép bảng.
+Khi đọc tệp, khai báo mã tài khoản là kiểu ký tự và số dư là kiểu số. \`NA\` chỉ giá trị chưa biết. Số dư bằng \`0\` nghĩa là tài khoản thực sự không còn tiền; số dư bằng \`NA\` nghĩa là bạn chưa có số liệu. Hãy phân biệt hai trường hợp trước khi cộng số dư hoặc ghép bảng.
 
 ## Ví dụ có lời giải
 
-Mẫu gồm hai tài khoản. Cột số dư tính bằng nghìn đồng.
+Tệp mẫu có hai tài khoản. Số dư tính bằng nghìn đồng.
 
 | Mã tài khoản | Số dư báo cáo |
 | --- | ---: |
@@ -48,25 +48,29 @@ Mẫu gồm hai tài khoản. Cột số dư tính bằng nghìn đồng.
 
 ${importCode}
 
-Đối số \`text = csv\` cho phép chạy ví dụ mà không cần tệp riêng. Trong chuỗi, \`\\n\` bắt đầu một dòng mới. \`colClasses\` cho \`read.csv()\` biết cách đọc từng cột. \`ledger$account_id[1]\` lấy giá trị đầu của cột mã. \`is.na()\` trả về một cờ cho mỗi số dư, nên cờ thứ hai cho biết giá trị bị thiếu. Phép tính tổng dùng \`na.rm = TRUE\` để chỉ cộng các khoản đã quan sát. Báo cáo 104 là **tổng quan sát được**, bao phủ một trong hai tài khoản.
+Dữ liệu nằm sẵn trong chuỗi \`csv\`, nên \`text = csv\` cho phép chạy ví dụ mà không cần tải tệp. Ký hiệu \`\\n\` trong chuỗi báo hiệu xuống dòng. Đối số \`colClasses\` quy định kiểu dữ liệu cho từng cột.
+
+- \`ledger$account_id[1]\` lấy mã ở dòng đầu tiên. Kết quả vẫn có đủ bốn chữ số: **0012**.
+- \`is.na()\` kiểm tra từng số dư. Kết quả thứ hai là \`TRUE\` vì tài khoản 0045 chưa có số liệu.
+- \`sum(..., na.rm = TRUE)\` bỏ qua giá trị thiếu khi tính tổng. **104 nghìn đồng** là tổng các số dư đã biết, hiện chỉ gồm một trong hai tài khoản.
 
 ## Ghi chú
 
-- Dùng \`str(ledger)\` để kiểm tra tên, kiểu cột và \`nrow(ledger)\` để kiểm tra số dòng.
-- Xác nhận dấu phân cách và quy ước thập phân của mỗi nguồn. Chọn thiết lập phù hợp nếu dữ liệu dùng dấu chấm phẩy giữa các cột và dấu phẩy thập phân.
-- Viết mã tài khoản trong dấu ngoặc kép khi minh họa và giữ dạng văn bản khi nhập. Thêm dấu ngoặc kép sau khi chuyển kiểu không khôi phục được số 0 đã mất.`,
+- Dùng \`str(ledger)\` để xem tên và kiểu dữ liệu của các cột. Dùng \`nrow(ledger)\` để kiểm tra số dòng.
+- Xem tệp dùng dấu nào để ngăn cách các cột và dấu nào để viết số thập phân. Hai quy ước này có thể khác nhau giữa các nguồn.
+- Giữ mã tài khoản ở kiểu ký tự ngay từ lúc đọc tệp. Thêm dấu ngoặc kép sau khi đã đọc mã thành số không khôi phục được các số 0 bị mất.`,
   ],
   [
     "1. Add the row 0007,250 to the CSV text by appending `\\n0007,250` inside the closing quote. Keep both column types.\n2. Run the script. Report the number of rows, the third account ID, the number of missing balances, and the observed total. Use `nrow(ledger)` and `sum(is.na(ledger$balance))` for the two counts.",
-    "1. Thêm dòng 0007,250 vào chuỗi CSV bằng cách chèn `\\n0007,250` ngay trước dấu ngoặc kép cuối. Giữ nguyên kiểu hai cột.\n2. Chạy mã. Ghi số dòng, mã thứ ba, số số dư bị thiếu và tổng quan sát được. Dùng `nrow(ledger)` và `sum(is.na(ledger$balance))` để đếm.",
+    "1. Trong chuỗi CSV, chèn `\\n0007,250` ngay trước dấu ngoặc kép cuối để thêm tài khoản 0007 có số dư 250 nghìn đồng. Giữ nguyên kiểu dữ liệu của hai cột.\n2. Chạy mã và ghi lại bốn kết quả: số dòng, mã ở dòng thứ ba, số tài khoản thiếu số dư và tổng các số dư đã biết. Dùng `nrow(ledger)` để đếm số dòng và `sum(is.na(ledger$balance))` để đếm giá trị thiếu.",
   ],
   [
     "An updated file gives account 0045 a confirmed balance of zero. Change its value from NA to 0. What changes in the missing count? What changes in the observed total? Explain why those answers differ.",
-    "Tệp cập nhật xác nhận tài khoản 0045 có số dư bằng 0. Đổi NA thành 0 ở dòng đó. Số ô thiếu đổi ra sao? Tổng các số dư quan sát được đổi ra sao? Giải thích vì sao.",
+    "Tệp cập nhật xác nhận số dư tài khoản 0045 là 0. Đổi `NA` thành `0` ở dòng đó và chạy lại mã. Số tài khoản thiếu số liệu và tổng các số dư đã biết thay đổi thế nào? Giải thích bằng kết quả in ra.",
   ],
   [
     "### Verify identity and coverage\n\nThere are 3 rows, the third ID is **0007**, 1 balance is missing, and the observed total is **354 thousand VND** from two accounts. After entering the confirmed zero, the missing count drops to 0. The total stays 354 but now covers all three accounts. If the third ID prints as 7, check that the ID was imported as character.",
-    "### Kiểm tra mã và độ bao phủ\n\nCó 3 dòng, mã thứ ba là **0007**, 1 số dư bị thiếu và tổng quan sát được là **354 nghìn đồng** từ hai tài khoản. Sau khi nhập số 0 đã xác nhận, số giá trị thiếu giảm về 0. Tổng vẫn là 354 nhưng nay bao phủ cả ba tài khoản. Nếu mã thứ ba in thành 7, hãy kiểm xem cột mã có được nhập dưới dạng ký tự không.",
+    "### Đối chiếu mã tài khoản và số dư\n\nBảng có ba dòng và mã ở dòng cuối phải là **0007**. Còn một tài khoản thiếu số liệu; tổng của hai số dư đã biết là **354 nghìn đồng**.\n\nSau khi cập nhật số dư bằng 0 cho tài khoản 0045, cả ba tài khoản đều có số liệu. Tổng vẫn là **354 nghìn đồng** vì giá trị mới thêm vào tổng bằng 0. Nếu R in mã cuối là 7, hãy kiểm tra kiểu dữ liệu của `account_id`.",
   ],
 );
 
@@ -96,37 +100,42 @@ In the first line, \`p = 0.05\` gives the left-tail probability as a decimal. Th
 - Use the same units for the threshold, mean, and standard deviation. Convert all three together when moving to decimal growth rates.
 - Density is a curve height. For a continuous model, the probability of a range is the area under the curve over that range.
 - A model quantile depends on your assumptions. The desk should compare the model with actual weekly growth before using it to flag weak weeks.`,
-    `Riverbank cũng cần đánh dấu các tuần tiền gửi tăng trưởng yếu trong cùng báo cáo. Nhóm dùng mô hình đơn giản cho tăng trưởng tiền gửi tuần. Có thể bắt đầu với ngưỡng tăng trưởng hoặc xác suất. Khi đã biết ngưỡng, bạn hỏi mô hình cho bao nhiêu xác suất bên dưới ngưỡng đó. Khi đã biết xác suất, bạn tìm ngưỡng để phần bên dưới có đúng xác suất yêu cầu. Phân biệt hai câu hỏi giúp bạn chọn đúng hàm R.
+    `Riverbank muốn biết khi nào tăng trưởng tiền gửi trong tuần thấp đến mức cần xem lại. Nếu đã có ngưỡng 0%, câu hỏi là: xác suất tăng trưởng không vượt ngưỡng đó bằng bao nhiêu? Ngược lại, nếu muốn đánh dấu 5% số tuần có tăng trưởng thấp nhất theo mô hình, bạn cần tìm ngưỡng tương ứng. Hai câu hỏi dùng chung mô hình nhưng gọi hai hàm R khác nhau.
 
-## Chọn hàm theo đại lượng đã biết
+## Từ ngưỡng đến xác suất và ngược lại
 
-Trong họ phân phối chuẩn, \`pnorm()\` nhận một ngưỡng và trả về xác suất tích lũy đến ngưỡng đó. \`qnorm()\` nhận xác suất tích lũy và trả về ngưỡng. Hai tiền tố còn lại dùng cho việc khác: \`dnorm()\` cho mật độ tại một điểm và \`rnorm()\` sinh giá trị mô phỏng. Với phân phối chuẩn tắc, \`pnorm(0)\` bằng 0,5 và \`qnorm(0.5)\` trả về 0.
+Với phân phối chuẩn, chọn hàm theo đại lượng bạn đã biết:
+
+- Biết **ngưỡng**: dùng \`pnorm()\` để tính xác suất một giá trị nhỏ hơn hoặc bằng ngưỡng đó. Đây là **xác suất tích lũy**.
+- Biết **xác suất tích lũy**: dùng \`qnorm()\` để tìm ngưỡng tương ứng, gọi là **phân vị**.
+
+Hai hàm còn lại có mục đích khác: \`dnorm()\` tính mật độ tại một điểm, còn \`rnorm()\` sinh số ngẫu nhiên theo phân phối chuẩn. Chẳng hạn, với phân phối chuẩn tắc, \`pnorm(0)\` cho 0,5 và \`qnorm(0.5)\` trả lại 0.
 
 ## Ví dụ có lời giải
 
-Giả sử tăng trưởng tiền gửi tuần có phân phối chuẩn với trung bình 2% và độ lệch chuẩn 4 điểm phần trăm. Dùng thang điểm phần trăm, nên đầu vào R là 2 và 4. Hãy tìm ngưỡng tăng trưởng có 5% xác suất ở phía dưới.
+Giả sử tốc độ tăng tiền gửi hằng tuần có phân phối chuẩn với trung bình 2% và độ lệch chuẩn 4 điểm phần trăm. Trong mã dưới đây, mức tăng 2% được biểu diễn bằng số \`2\`, nên nhập \`mean = 2\` và \`sd = 4\`. Hãy tìm mức tăng trưởng mà theo mô hình, chỉ 5% số tuần có kết quả bằng hoặc thấp hơn mức đó.
 
 ${normalCode}
 
-Trong dòng đầu, \`p = 0.05\` nhập xác suất đuôi trái ở dạng thập phân. Kết quả xấp xỉ **−4,58%**. Dòng cuối truyền ngưỡng chưa làm tròn vào \`q\` và giữ nguyên trung bình, độ lệch chuẩn. Giá trị 0,05 xác nhận đúng phía đuôi và đơn vị. Nếu mô hình phù hợp, về lâu dài khoảng 5 trong 100 tăng trưởng tiền gửi tuần bằng hoặc thấp hơn ngưỡng này.
+Dòng đầu dùng \`qnorm()\` với \`p = 0.05\` để tìm phân vị 5%. Kết quả là khoảng **−4,58%**, tức mức giảm 4,58% so với tuần trước. Dòng in đầu tiên làm tròn kết quả để dễ đọc. Dòng cuối dùng \`pnorm()\` với giá trị \`cutoff\` chưa làm tròn và giữ nguyên tham số của mô hình. Kết quả 0,05 xác nhận đây là ngưỡng cần tìm. Nếu mô hình phù hợp, về dài hạn cứ 100 tuần thì có khoảng 5 tuần có tốc độ tăng trưởng bằng hoặc thấp hơn ngưỡng này.
 
 ## Ghi chú
 
-- Dùng cùng thang đo cho ngưỡng, trung bình và độ lệch chuẩn. Nếu đổi sang tỷ lệ tăng trưởng thập phân, hãy đổi cả ba.
-- Mật độ là chiều cao của đường cong. Với mô hình liên tục, xác suất của một khoảng là diện tích dưới đường cong trên khoảng đó.
-- Phân vị phụ thuộc vào giả định mô hình. Nhóm nên so mô hình với tăng trưởng tuần thực tế trước khi dùng để đánh dấu tuần yếu.`,
+- Ngưỡng, trung bình và độ lệch chuẩn phải dùng cùng thang đo. Nếu đổi từ phần trăm sang số thập phân, hãy chia cả ba cho 100.
+- Mật độ là độ cao của đường cong tại một điểm. Xác suất rơi vào một khoảng là diện tích dưới đường cong trên khoảng đó.
+- Phân vị thay đổi theo giả định của mô hình. Hãy so sánh với số liệu thực tế trước khi dùng ngưỡng này để cảnh báo.`,
   ],
   [
     "1. Keep the mean at 2 and standard deviation at 4. Change the target probability to 0.10.\n2. Predict whether the cutoff rises or falls compared with the 5% cutoff. Run the code and report the new cutoff to two decimal places.\n3. Confirm the probability with `pnorm()` using the unrounded result.",
-    "1. Giữ trung bình 2 và độ lệch chuẩn 4. Đổi xác suất mục tiêu thành 0,10.\n2. Dự đoán ngưỡng tăng hay giảm so với ngưỡng 5%. Chạy mã và ghi ngưỡng mới với hai chữ số thập phân.\n3. Xác nhận xác suất bằng `pnorm()` với ngưỡng chưa làm tròn.",
+    "1. Giữ trung bình và độ lệch chuẩn như ví dụ. Đổi xác suất trong `qnorm()` thành `0.10`.\n2. Chạy mã, ghi ngưỡng mới đến hai chữ số thập phân và so với phân vị 5%.\n3. Dùng ngưỡng chưa làm tròn làm đầu vào của `pnorm()` để kiểm tra lại xác suất.",
   ],
   [
     "A colleague instead asks for the probability of a weekly deposit growth at or below 0%. Keep the original model. Which function takes 0 as the input threshold? Report the probability and what it means.",
-    "Đồng nghiệp muốn biết xác suất tăng trưởng tiền gửi tuần bằng hoặc thấp hơn 0%. Giữ mô hình ban đầu. Hàm nào nhận 0 làm ngưỡng? Ghi xác suất và giải thích ý nghĩa.",
+    "Giữ nguyên mô hình, nhưng lần này Riverbank muốn biết xác suất tiền gửi không tăng trong tuần, tức mức tăng nhỏ hơn hoặc bằng 0%. Chọn hàm nhận ngưỡng 0 làm đầu vào. Ghi xác suất tính được và diễn giải bằng một câu.",
   ],
   [
     "### Check the direction\n\nThe 10% cutoff is about **−3.13%**, higher than the 5% cutoff because it includes more of the left tail. Feeding the unrounded cutoff into pnorm returns 0.10. For the fixed 0% threshold, pnorm with q = 0, mean = 2 and sd = 4 gives about **0.3085**, or **30.85%** at or below zero under the model.",
-    "### Kiểm tra chiều thay đổi\n\nNgưỡng 10% xấp xỉ **−3,13%**, cao hơn ngưỡng 5% vì nó bao phủ phần lớn hơn của đuôi trái. Đưa ngưỡng chưa làm tròn vào pnorm cho 0,10. Với ngưỡng cố định 0%, pnorm dùng q = 0, mean = 2 và sd = 4 cho khoảng **0,3085**, tức **30,85%** bằng hoặc thấp hơn 0 theo mô hình.",
+    "### Đọc kết quả theo câu hỏi\n\nPhân vị 10% là khoảng **−3,13%**, cao hơn phân vị 5% vì ngưỡng mới để lại nhiều xác suất hơn về phía trái. Dùng giá trị chưa làm tròn trong `pnorm()` sẽ thu lại 0,10.\n\nKhi ngưỡng đã biết là 0%, dùng `pnorm(q = 0, mean = 2, sd = 4)`. Kết quả khoảng **0,3085**, nghĩa là theo mô hình, xác suất tiền gửi không tăng trong tuần là **30,85%**.",
   ],
 );
 
@@ -166,47 +175,49 @@ ${plotCode}
 - Put a missing date on the axis with an NA value if the day should be in scope and the source omitted the row.
 - Treat a confirmed zero as an observation. Replacing a missing entry with zero changes the mean and draws a dip that the source does not support.
 - Report how many dates are observed and what the vertical axis measures.`,
-    `Phần cuối báo cáo Riverbank là bảng tiền gửi mới trong ba ngày. Các dòng không theo thứ tự thời gian và một ngày thiếu số liệu. Biểu đồ giúp thấy khoảng trống nếu bạn sắp đúng ngày và giữ nguyên quan sát thiếu. Trước hết, đếm số ngày có thể dùng để tóm tắt, sau đó chỉ rõ đó là những ngày nào.
+    `Bảng tổng hợp tiền gửi mới của Riverbank có ba ngày, nhưng các dòng chưa theo thứ tự và ngày 10/03 chưa có số liệu. Trước khi tính trung bình hay vẽ biểu đồ, hãy sắp ngày và số tiền cùng nhau. Nhờ vậy, mỗi khoản tiền vẫn nằm đúng ngày, và khoảng trống trên biểu đồ cho thấy chỗ cần bổ sung dữ liệu.
 
-## Giữ mỗi ngày đi cùng giá trị tương ứng
+## Sắp ngày và số tiền cùng nhau
 
-Trong R, \`as.Date()\` đổi chuỗi ngày thành kiểu ngày, còn \`order(days)\` trả về các vị trí theo thứ tự thời gian. Dùng cùng các vị trí để sắp ngày và tiền gửi. Nếu chỉ sắp ngày, tiền gửi sẽ bị ghép sai ngày. Dùng \`is.na()\` để tìm ô thiếu và \`summary(values)\` để xem nhanh độ phân tán và số giá trị thiếu.
+Hàm \`as.Date()\` chuyển chuỗi văn bản thành ngày. Sau đó, \`order(days)\` trả về các vị trí cần lấy để xếp ngày từ sớm đến muộn. Dùng cùng dãy vị trí để sắp số tiền gửi. Nếu chỉ sắp vectơ ngày, số tiền sẽ bị gán nhầm sang ngày khác. Cuối cùng, dùng \`is.na()\` để tìm giá trị thiếu và \`summary(values)\` để xem nhanh các thống kê tóm tắt.
 
 ## Ví dụ có lời giải
 
-| Ngày theo thứ tự | Tiền gửi (nghìn đồng) |
+| Ngày | Tiền gửi (nghìn đồng) |
 | --- | ---: |
-| 9 tháng 3 | 90 |
-| 10 tháng 3 | Thiếu |
-| 11 tháng 3 | 112 |
+| 09/03 | 90 |
+| 10/03 | Chưa có số liệu |
+| 11/03 | 112 |
 
-> **Trung bình trên ngày quan sát được**
+> **Tiền gửi bình quân trong những ngày có số liệu**
 >
-> (90 + 112) ÷ 2 = **101 nghìn đồng mỗi ngày có quan sát**
+> (90 + 112) ÷ 2 = **101 nghìn đồng/ngày**
 
 ${plotCode}
 
-\`!is.na(values)\` đúng với từng quan sát có dữ liệu và \`sum()\` đếm các giá trị đúng đó. \`mean(..., na.rm = TRUE)\` tính trung bình của đúng hai quan sát này. Khi vẽ, \`type = "b"\` yêu cầu cả điểm và đường nối. Vì thiếu quan sát ở giữa, hai điểm hiện riêng rẽ. Mỗi điểm biểu diễn tổng tiền gửi ghi nhận trong một ngày.
+\`is.na(values)\` trả về \`TRUE\` ở vị trí bị thiếu. Dấu \`!\` đảo ngược kết quả, nên \`sum(!is.na(values))\` đếm được **hai ngày có số liệu**. Hàm \`mean(..., na.rm = TRUE)\` chỉ lấy hai ngày đó để tính bình quân.
 
-![Hai điểm ở mức 90 nghìn đồng ngày 9 tháng 3 và 112 nghìn đồng ngày 11 tháng 3, cách nhau bởi ngày 10 tháng 3 bị thiếu.](/course-materials/code-output/r-foundations-missing-volume-vi.png)
+Trong \`plot()\`, \`type = "b"\` vẽ cả điểm lẫn đường nối. Ngày 10/03 có giá trị \`NA\`, vì vậy R không vẽ điểm cho ngày này và không nối đường qua khoảng trống.
+
+![Tiền gửi là 90 nghìn đồng ngày 09/03 và 112 nghìn đồng ngày 11/03. Biểu đồ để trống ngày 10/03.](/course-materials/code-output/r-foundations-missing-volume-vi.png)
 
 ## Ghi chú
 
-- Nếu một ngày thuộc phạm vi nhưng tệp không có dòng tương ứng, hãy đưa ngày đó lên trục với giá trị NA.
-- Coi số 0 đã xác nhận là một quan sát. Thay giá trị thiếu bằng 0 sẽ đổi trung bình và tạo một điểm giảm mà nguồn không xác nhận.
-- Ghi số ngày có quan sát và đại lượng trên trục tung.`,
+- Nếu một ngày cần có trong báo cáo nhưng tệp không có dòng tương ứng, hãy bổ sung ngày đó với giá trị \`NA\`.
+- Số 0 đã xác nhận là số liệu hợp lệ. Điền 0 vào một ô chưa có số liệu sẽ làm sai số bình quân và tạo một điểm giảm không có căn cứ.
+- Khi trình bày biểu đồ, ghi rõ đơn vị trên trục tung và số ngày thực sự có số liệu.`,
   ],
   [
     "1. Replace the raw deposit amount values with `c(120, 75, NA)`. Keep the original date order and rerun the script.\n2. List each date with its matching deposit amount after sorting. Record how many days are observed and compute their average in R.\n3. Describe what appears in the plot at the middle date and compare the printed mean with your calculation.",
-    "1. Thay tiền gửi gốc bằng `c(120, 75, NA)`. Giữ thứ tự ngày gốc và chạy lại mã.\n2. Liệt kê từng ngày và tiền gửi tương ứng sau khi sắp. Ghi số ngày có quan sát và tính trung bình trong R.\n3. Mô tả biểu đồ ở ngày giữa và giải thích vì sao trung bình chỉ dùng hai ngày có số liệu.",
+    "1. Đổi `values` thành `c(120, 75, NA)` và giữ nguyên thứ tự ngày trong dữ liệu gốc.\n2. Chạy lại mã. Ghi số tiền tương ứng với từng ngày sau khi sắp, số ngày có số liệu và mức tiền gửi bình quân.\n3. Mô tả đoạn giữa của biểu đồ. Giải thích vì sao phép tính bình quân chỉ dùng hai ngày.",
   ],
   [
     "The source confirms that no deposits were made on March 10. Replace only the missing value with 0. Recompute the mean, then explain what the new dot and line segments represent.",
-    "Nguồn xác nhận không có khoản tiền gửi nào ngày 10 tháng 3. Chỉ thay giá trị thiếu bằng 0. Tính lại trung bình và giải thích ý nghĩa điểm mới cùng các đoạn nối.",
+    "Riverbank xác nhận ngày 10/03 không phát sinh tiền gửi. Thay `NA` ở ngày đó bằng `0`, rồi tính lại số bình quân. Điểm mới xuất hiện ở đâu và các đoạn nối thể hiện điều gì?",
   ],
   [
     "### Reconcile the table, summary, and plot\n\nThe sorted values are 75, missing, and 120. The average over the two observed days is **97.5**. The chart has a gap at the middle date. With the confirmed zero, all three days are observed and the mean is **65 thousand VND per day**. The lines now connect the two positive recorded values to an observed zero. If your first mean was already 65, look for a zero you added before the source confirmed it.",
-    "### Đối chiếu bảng, thống kê và biểu đồ\n\nSau khi sắp, giá trị lần lượt là 75, thiếu và 120. Trung bình trên hai ngày có quan sát là **97,5**. Biểu đồ có khoảng trống ở ngày giữa. Khi xác nhận số 0, cả ba ngày đều có quan sát và trung bình là **65 nghìn đồng mỗi ngày**. Đường nối hai giá trị dương qua số 0 đã quan sát. Nếu trung bình ngay từ đầu đã là 65, hãy kiểm xem bạn có điền 0 trước khi nguồn xác nhận không.",
+    "### Đọc bảng và biểu đồ cùng nhau\n\nSau khi sắp theo ngày, số liệu lần lượt là 75 nghìn đồng, chưa có số liệu và 120 nghìn đồng. Bình quân của hai ngày đã ghi nhận là **97,5 nghìn đồng/ngày**. Ngày ở giữa vẫn để trống trên biểu đồ.\n\nKhi đã xác nhận giá trị 0, cả ba ngày đều có số liệu. Bình quân giảm còn **65 nghìn đồng/ngày** vì tổng không đổi nhưng mẫu số tăng từ 2 lên 3. Biểu đồ lúc này có điểm ở mức 0 và đường nối tới hai ngày bên cạnh.",
   ],
 );
 

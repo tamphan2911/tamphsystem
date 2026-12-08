@@ -110,6 +110,14 @@ for (const { id, materials } of completedUELCourses) {
       if (id === "financial-software-r") {
         assert.equal(sessions[0]?.type, "LESSON_INTRODUCTION");
         assert.match(sessions[0]!.content, /## Learning outcomes/);
+        if (material.key === "r-basics") {
+          assert.match(sessions[0]!.content, /^## Topics covered\n\n- /);
+          assert.match(sessions[0]!.contentVi, /^## Nội dung phần học\n\n- /);
+          assert(
+            sessions[0]!.contentVi.indexOf("## Tình huống Riverbank") >
+              sessions[0]!.contentVi.indexOf("**Biểu đồ theo ngày:**"),
+          );
+        }
       }
       assert(sessions.some(({ type }) => type === "LESSON_WORKSHOP"));
       assert.equal(

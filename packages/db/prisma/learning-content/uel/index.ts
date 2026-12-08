@@ -49,7 +49,6 @@ export function buildUelCourse(
       return {
         key: session.key,
         title: session.title,
-        titleVi: session.titleVi,
         type: session.type,
         ...rFoundationsLesson(session.key),
       };

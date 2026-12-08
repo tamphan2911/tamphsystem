@@ -30,41 +30,45 @@ The first two lines create \`opening\` and \`rate\`. The third adds 1 and the ra
 - \`opening\` and \`Opening\` are different names in R.
 - Run the whole script from the top after editing an input. Otherwise, the next line can reuse a value left over in memory.
 - For calculations with rounding, allow a small numerical tolerance before deciding two results disagree.`,
-    `Bắt đầu đối soát tại Riverbank bằng cách ghi số dư đầu kỳ của tài khoản 0012 trước khi áp dụng lãi suất 6%. Nhóm cần tách số dư đầu, tiền lãi và số dư cuối. Trong mã đầu tiên, dừng trước khi trừ phí để kiểm tra cách R lưu giá trị. Bài sau sẽ thêm phí để đối soát sao kê.
+    `Sao kê tài khoản 0012 của Riverbank ghi số dư đầu kỳ là 100 nghìn đồng và lãi suất 6%. Khi đối chiếu sao kê, bạn cần giữ lại số dư ban đầu để biết tài khoản đã tăng hay giảm bao nhiêu. Ta sẽ lưu số dư ban đầu dưới một tên và kết quả tính được dưới một tên khác. Bài này dừng ở số dư trước phí. Bạn sẽ tính thêm phí ở buổi sau.
 
-## Lưu hoặc so sánh giá trị
+## Phép gán và phép so sánh
 
-Giá trị có tên là một **đối tượng** mà bạn có thể dùng lại. R tính biểu thức bên phải \`<-\` rồi lưu kết quả dưới tên bên trái. Vế phải có thể là một số hoặc phép tính dùng các đối tượng đã tạo. Toán tử \`==\` hỏi hai giá trị có bằng nhau không. Nó trả về \`TRUE\` hoặc \`FALSE\` và giữ nguyên các đối tượng.
+Trong R, bạn có thể đặt tên cho một **đối tượng** để gọi lại khi cần. Chẳng hạn, \`opening <- 100\` lưu số 100 dưới tên \`opening\`. Dấu \`<-\` là toán tử gán: R tính vế phải trước, rồi lưu kết quả dưới tên ở vế trái. Vế phải có thể là một số hoặc một phép tính dùng các tên đã tạo.
+
+Dấu \`==\` dùng để kiểm tra hai giá trị có bằng nhau hay không. R trả về \`TRUE\` nếu bằng nhau và \`FALSE\` nếu khác nhau. Phép so sánh này không làm thay đổi giá trị đã lưu.
 
 ## Ví dụ có lời giải
 
-Bắt đầu với 100 nghìn đồng, hưởng lãi 6% trong một kỳ và không thu phí. Với mỗi đơn vị tiền ban đầu, bạn giữ lại một đơn vị và nhận thêm 0,06 đơn vị tiền lãi.
+Tài khoản có 100 nghìn đồng vào đầu kỳ. Lãi suất 6% nghĩa là cứ 100 nghìn đồng tiền gốc thì được cộng 6 nghìn đồng tiền lãi trong kỳ này. Ta tính số dư sau khi cộng lãi và chưa trừ phí.
 
-> **Tính bằng tay**
+> **Số dư sau khi cộng lãi**
 >
-> Số dư cuối kỳ = 100 × (1 + 0,06) = **106 nghìn đồng**
+> Số dư trước phí = 100 × (1 + 0,06) = **106 nghìn đồng**
 
 ${objectsCode}
 
-Hai dòng đầu tạo \`opening\` và \`rate\`. Dòng thứ ba cộng 1 với lãi suất trong ngoặc rồi nhân với số dư đầu kỳ. R lưu 106 vào \`closing\`. Hai lệnh in xác nhận cả hai giá trị. Phép so sánh trả về \`FALSE\` vì 100 và 106 khác nhau. Đối tượng ban đầu chưa được gán lại.
+Hai dòng đầu lưu số dư đầu kỳ vào \`opening\` và lãi suất dạng thập phân vào \`rate\`. Ở dòng tiếp theo, R tính \`1 + rate\` trong ngoặc trước, rồi nhân với \`opening\` và gán kết quả 106 cho \`closing\`.
+
+Hai lệnh \`print()\` đầu tiên lần lượt in 106 và 100. Ký hiệu \`[1]\` chỉ vị trí của giá trị đầu tiên trên dòng, không phải một phần của số dư. Phép so sánh trả về \`FALSE\` vì \`opening\` vẫn là 100 còn \`closing\` là 106.
 
 ## Ghi chú
 
-- \`opening\` và \`Opening\` là hai tên khác nhau trong R.
-- Sau khi sửa đầu vào, chạy lại toàn bộ mã từ đầu. Nếu không, dòng tiếp theo có thể dùng giá trị cũ trong bộ nhớ.
-- Với phép tính có làm tròn, hãy chấp nhận một sai số nhỏ trước khi kết luận hai kết quả khác nhau.`,
+- R phân biệt chữ hoa và chữ thường. \`opening\` và \`Opening\` là hai tên khác nhau.
+- Sau khi đổi số liệu, chạy lại đoạn mã từ đầu để các phép tính dùng giá trị mới.
+- Khi so sánh kết quả tính bằng số thập phân, đôi lúc cần cho phép sai số rất nhỏ do cách máy tính lưu số.`,
   ],
   [
     "1. Set the opening balance to 250 and the quoted rate to 4%. Predict both printed balances.\n2. Run all lines. Record both balances and the logical result. Explain why calculating the closing balance leaves the opening balance unchanged.",
-    "1. Đổi số dư đầu kỳ thành 250 và lãi suất thành 4%. Dự đoán cả hai số dư.\n2. Chạy mọi dòng. Ghi hai số dư và kết quả logic. Giải thích vì sao phép tính số dư cuối kỳ giữ nguyên số dư đầu kỳ.",
+    "1. Đổi số dư đầu kỳ thành 250 nghìn đồng và lãi suất thành 4%. Trước khi chạy, thử đoán hai lệnh in sẽ cho số nào.\n2. Chạy lại toàn bộ đoạn mã. Ghi số dư sau khi cộng lãi, số dư đầu kỳ và kết quả so sánh. Chỉ ra dòng nào gán giá trị cho `closing` và vì sao dòng đó không đổi `opening`.",
   ],
   [
     "The same account pays a fee of 12 thousand VND. Create a new object called `fee`, then store the amount left after the fee in `net`. Print `net` and `net < opening`. Explain the logical result.",
-    "Tài khoản đó phải trả phí 12 nghìn đồng. Tạo đối tượng `fee` rồi lưu số dư sau phí vào `net`. In `net` và `net < opening`. Giải thích kết quả logic.",
+    "Giả sử tài khoản phải trả thêm 12 nghìn đồng tiền phí. Lưu mức phí vào `fee`, rồi lấy số dư sau khi cộng lãi trừ phí và gán kết quả cho `net`. In `net` và `net < opening` để xem số dư sau phí có thấp hơn số dư đầu kỳ không.",
   ],
   [
     "### Follow the assignments\n\nAt 4%, 250 earns 10. Closing is 260, opening still prints 250, and the equality test is FALSE. For the second task, subtract 12 from 260 and assign the result to net. That prints **248**. The comparison is TRUE because 248 is below 250. If R says it cannot find fee, run the assignment that creates it first.",
-    "### Theo dõi phép gán\n\nVới lãi suất 4%, 250 sinh 10. Số dư cuối kỳ là 260, số dư đầu kỳ vẫn in 250 và phép so sánh bằng cho FALSE. Ở bài vận dụng, trừ 12 từ 260 rồi gán vào net. Kết quả là **248**. Phép so sánh cho TRUE vì 248 nhỏ hơn 250. Nếu R báo không tìm thấy fee, hãy chạy dòng tạo đối tượng đó trước.",
+    "### Đối chiếu với kết quả R\n\nTài khoản có 250 nghìn đồng, lãi suất 4% nên tiền lãi là 10 nghìn đồng. R in số dư sau khi cộng lãi là **260**, rồi in số dư đầu kỳ là **250**. Hai số khác nhau nên phép so sánh bằng trả về `FALSE`.\n\nỞ bài vận dụng, trừ phí 12 nghìn đồng thì còn **248 nghìn đồng**. Vì 248 nhỏ hơn 250, `net < opening` trả về `TRUE`. Nếu R báo không tìm thấy `fee`, hãy chạy dòng gán mức phí trước khi tính `net`.",
   ],
 );
 

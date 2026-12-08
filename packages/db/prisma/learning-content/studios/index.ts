@@ -28,7 +28,31 @@ const labs = new Map(
 
 export function studyLab(key: string) {
   const item = labs.get(key);
-  return item ? labData(item) : undefined;
+  if (!item) return;
+  const data = labData(item);
+  if (key !== "uel-finance-r-r-basics") return data;
+  const scenarios = ["Phí 2 nghìn đồng", "Phí 4 nghìn đồng", "Tài khoản khác"];
+  const fields = [
+    "Số dư đầu kỳ (nghìn đồng)",
+    "Lãi suất một kỳ (%)",
+    "Phí cuối kỳ (nghìn đồng)",
+  ];
+  return {
+    ...data,
+    metric: [data.metric[0], "Số dư cuối kỳ (nghìn đồng)"] as const,
+    rule: [
+      data.rule[0],
+      "Tính lãi trên số dư đầu kỳ, cộng lãi rồi trừ phí cuối kỳ.",
+    ] as const,
+    scenarios: data.scenarios.map(({ label, inputs, value }, index) => ({
+      label: [label[0], scenarios[index]!] as const,
+      inputs: inputs.map(([name, amount], i): (typeof inputs)[number] => [
+        [name[0], fields[i]!],
+        amount,
+      ]),
+      value,
+    })),
+  };
 }
 
 export const studyLabCatalog = [...labs.values()];

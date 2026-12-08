@@ -16,7 +16,10 @@ export function cashCheck(
 ): RCheck {
   const names = {
     closing: ["closing balance", "số dư cuối kỳ"],
-    change: ["net change from opening", "mức thay đổi ròng từ đầu kỳ"],
+    change: [
+      "net change from opening",
+      "chênh lệch giữa số dư cuối kỳ và đầu kỳ",
+    ],
     interest: ["interest earned before the fee", "tiền lãi trước khi trừ phí"],
   } as const;
   const interest = (opening * rate) / 100;
@@ -25,7 +28,7 @@ export function cashCheck(
   return {
     instructions: [
       `For the account variation in the starter, use the opening balance of ${opening}, a one-period rate of ${rate}%, and the fee of ${fee}. In R, calculate the ${names[target][0]} in thousand VND and assign it to \`answer\`. Keep the last line so the console prints one number.`,
-      `Với biến thể tài khoản trong mã mẫu, dùng số dư đầu kỳ ${opening}, lãi suất một kỳ ${rate}% và phí ${fee}. Dùng R để tính ${names[target][1]} theo nghìn đồng và gán vào \`answer\`. Giữ dòng cuối để in một số.`,
+      `Mã bài tập đã có số dư đầu kỳ ${opening} nghìn đồng, lãi suất ${rate}% cho một kỳ và phí ${fee} nghìn đồng. Tính ${names[target][1]} và gán kết quả vào \`answer\`. Giữ dòng in cuối để R in đúng một số, tính bằng nghìn đồng.`,
     ],
     starter: `opening <- ${opening}\nrate_percent <- ${rate}\nfee <- ${fee}\n\nanswer <- NA_real_\ncat(round(answer, 4), "\\n", sep = "")`,
     expected: String(Number(value.toFixed(4))),
@@ -44,8 +47,8 @@ export function feeCheck(feeA: number, feeB: number, type: Comparison): RCheck {
         ? "Calculate the closing balances for both fee policies. Print the two closing balances, then how much larger the second is than the first."
         : `Compute the closing balance under each fee in the starter while keeping the opening balance and rate fixed. Print ${compare ? "the signed difference (second closing balance minus first)" : "the first and second closing balances, in that order"}.`,
       recovered
-        ? "Tính số dư cuối kỳ theo cả hai chính sách phí. Dùng R in theo mẫu báo cáo bên dưới: hai số dư cuối kỳ rồi đến phần số dư thứ hai cao hơn số dư thứ nhất."
-        : `Tính số dư cuối kỳ theo từng mức phí trong mã, giữ nguyên số dư đầu kỳ và lãi suất. In ${compare ? "chênh lệch có dấu (số dư thứ hai trừ số dư thứ nhất)" : "hai số dư cuối kỳ theo đúng thứ tự"}.`,
+        ? "Tính số dư cuối kỳ theo hai mức phí. Giữ dòng in có sẵn để báo lần lượt hai số dư, rồi đến số dư thứ hai trừ số dư thứ nhất."
+        : `Giữ nguyên số dư đầu kỳ và lãi suất. Tính số dư cuối kỳ cho từng mức phí trong mã. In ${compare ? "chênh lệch bằng cách lấy số dư thứ hai trừ số dư thứ nhất" : "hai số dư theo thứ tự các mức phí"}.`,
     ],
     starter: [
       "opening <- 100",
@@ -80,15 +83,15 @@ export function importCheck(
       {
         id: [
           "Replace the NULL placeholder with a CSV import that forces account_id to character and balance to numeric. Print the first ID, including its leading zeros. Use the print line already in the editor.",
-          "Thay NULL bằng lệnh đọc CSV buộc account_id là kiểu ký tự và balance là kiểu số. In mã đầu tiên, giữ các số 0 đầu. Dùng dòng in có sẵn.",
+          "Thay `NULL` bằng lệnh đọc CSV. Khai báo `account_id` là kiểu ký tự và `balance` là kiểu số. Giữ dòng in có sẵn để xem mã ở dòng đầu tiên, gồm cả các số 0 đứng đầu.",
         ],
         summary: [
           "Import the corrected balance extract as character IDs and numeric balances. Set missing_count to the number of missing balances and observed_total to the sum of the known balances. Print the count first and the total second.",
-          "Nhập bảng số dư đã sửa với mã dạng ký tự và số dư dạng số. Gán số dư thiếu cho missing_count và tổng các số dư đã biết cho observed_total. In số ô thiếu trước rồi in tổng.",
+          "Đọc bảng đã cập nhật, giữ mã tài khoản ở kiểu ký tự và số dư ở kiểu số. Gán số lượng giá trị thiếu cho `missing_count` và tổng các số dư đã biết cho `observed_total`. Dòng cuối in số lượng trước, tổng tiền sau.",
         ],
         types: [
           "Import the CSV so the account IDs keep their leading zeros and the balance column supports arithmetic. Keep the last line, which reports both resulting column types.",
-          "Nhập CSV sao cho mã giữ số 0 đầu và cột số dư có thể dùng để tính toán. Giữ dòng cuối để báo kiểu của hai cột.",
+          "Đọc CSV sao cho mã tài khoản giữ các số 0 đứng đầu và cột số dư dùng được trong phép tính. Giữ dòng cuối để R in kiểu dữ liệu của hai cột.",
         ],
       } satisfies Record<typeof field, Text>
     )[field],
@@ -122,8 +125,8 @@ export function modelCheck(
         ? `Use the normal deposit-growth model in the editor to compute the probability that weekly growth is at or below ${input}%. Store the probability as a decimal in answer.`
         : `Use the model to find the weekly deposit-growth cutoff for the left-tail probability ${input}. Store the cutoff in answer.${verify ? " Also use the unrounded cutoff to calculate its cumulative probability in prob." : ""}`,
       probability
-        ? `Dùng mô hình chuẩn trong trình soạn thảo để tính xác suất tăng trưởng tiền gửi tuần bằng hoặc thấp hơn ${input}%. Lưu xác suất dạng thập phân vào answer.`
-        : `Dùng mô hình để tìm ngưỡng tăng trưởng tiền gửi tuần với xác suất đuôi trái ${input}. Lưu ngưỡng vào answer.${verify ? " Dùng ngưỡng chưa làm tròn để tính xác suất tích lũy trong prob." : ""}`,
+        ? `Theo mô hình chuẩn đã cho, xác suất tốc độ tăng tiền gửi trong tuần không vượt ${input}% là bao nhiêu? Dùng R tính xác suất và gán kết quả dạng thập phân cho \`answer\`.`
+        : `Tìm ngưỡng mà xác suất tăng trưởng tiền gửi trong tuần không vượt ngưỡng đó là ${input.toLocaleString("vi-VN")}. Gán ngưỡng cho \`answer\`.${verify ? " Sau đó dùng ngưỡng chưa làm tròn để tính lại xác suất tích lũy và gán cho `prob`." : ""}`,
     ],
     starter: [
       "average <- 2",
@@ -148,15 +151,15 @@ export function dailyCheck(
       {
         mean: [
           "Sort both vectors using the same ordering. Use R to compute the average across observed days only and assign it to answer. Run the chart after sorting to confirm the missing date has no point.",
-          "Dùng cùng chỉ số sắp xếp cho cả hai vectơ. Dùng R tính trung bình chỉ trên ngày quan sát được và gán vào answer. Chạy biểu đồ sau khi sắp để xác nhận ngày thiếu không có điểm.",
+          "Sắp xếp ngày và số tiền theo cùng thứ tự. Tính tiền gửi bình quân của những ngày có số liệu và gán cho `answer`. Vẽ biểu đồ để kiểm tra ngày thiếu số liệu có được để trống không.",
         ],
         coverage: [
           "Sort the dates with their amounts, retaining the NA. Count the observed dates in observed and calculate their total deposits in total. Run the chart and report the two figures through the supplied print line.",
-          "Sắp ngày cùng số tiền, giữ nguyên NA. Đếm số ngày có quan sát trong observed và tính tổng tiền gửi ở total. Chạy biểu đồ và báo hai số bằng dòng in cho sẵn.",
+          "Sắp xếp ngày và số tiền theo cùng thứ tự; nếu gặp `NA`, giữ nguyên. Gán số ngày có số liệu cho `observed` và tổng tiền gửi cho `total`. Vẽ biểu đồ rồi giữ dòng in có sẵn để báo hai kết quả.",
         ],
         sort: [
           "Use order(dates) to sort the dates and put the amounts in the same order. Then call plot() on the ordered pair and print the earliest recorded amount through the supplied line.",
-          "Dùng order(dates) để sắp ngày rồi xếp số tiền theo cùng thứ tự. Gọi plot() trên cặp đã sắp và dùng dòng in cho sẵn để báo số tiền sớm nhất.",
+          "Dùng `order(dates)` để lấy thứ tự sắp ngày từ sớm đến muộn, rồi xếp số tiền theo đúng thứ tự đó. Dùng `plot()` để vẽ biểu đồ. Giữ dòng in cuối để xem số tiền của ngày đầu tiên.",
         ],
       } satisfies Record<typeof kind, Text>
     )[kind],

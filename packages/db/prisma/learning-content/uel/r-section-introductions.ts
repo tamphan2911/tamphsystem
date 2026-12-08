@@ -2,24 +2,6 @@ import { bilingual } from "../economics-sessions";
 import type { ModuleMaterial, Outline, Text } from "./types";
 
 const outcomes: Record<string, readonly Text[]> = {
-  "r-basics": [
-    [
-      "Store account inputs in named R objects and compute interest, fees, and a closing balance.",
-      "Lưu đầu vào tài khoản vào các đối tượng R có tên và tính lãi, phí và số dư cuối kỳ.",
-    ],
-    [
-      "Import a small CSV, preserve leading zeros in account IDs, and count missing balances.",
-      "Đọc CSV nhỏ, giữ số 0 đầu mã tài khoản và đếm số dư bị thiếu.",
-    ],
-    [
-      "Use pnorm() and qnorm() to distinguish a probability from a threshold in a deposit-growth model.",
-      "Dùng pnorm() và qnorm() để phân biệt xác suất và ngưỡng trong mô hình tăng trưởng tiền gửi.",
-    ],
-    [
-      "Sort dated deposit totals, plot missing days as gaps, and reconcile the final desk report from R output.",
-      "Sắp tổng tiền gửi theo ngày, vẽ ngày thiếu thành khoảng trống và đối soát báo cáo cuối bằng kết quả R.",
-    ],
-  ],
   "r-structures": [
     [
       "Choose a vector, matrix, or data frame based on the types and labels you need to preserve.",
@@ -162,39 +144,81 @@ const outcomes: Record<string, readonly Text[]> = {
   ],
 };
 
+function foundationsIntroduction() {
+  const [content, contentVi] = [
+    `## Topics covered
+
+- **R basics.** Assign values, name objects, and compare results.
+- **Savings balances.** Calculate interest and the closing balance, then compare fee policies.
+- **CSV data.** Preserve account IDs and distinguish missing balances from zero.
+- **Probability and quantiles.** Use \`pnorm()\` and \`qnorm()\` to analyze weekly deposit growth.
+- **Daily plots.** Sort observations by date, summarize recorded deposits, and show gaps.
+
+## The Riverbank case
+
+You're helping the savings team at Riverbank, a fictional bank, review its deposit records. Start with account 0012. It opens with 100 thousand VND, earns 6% for one period, and pays a fee of 2 thousand VND at the end of the period. The same case gives you a CSV export of closing balances, a model for weekly growth, and a daily deposit file with one missing amount.
+
+## Learning outcomes
+
+- Write an R script that shows how interest and fees affect the account balance.
+- Read a CSV and report the sum of known balances alongside the number of missing values.
+- Find a probability or a growth threshold under a normal model and explain what the result means.
+- Plot a dated series without filling gaps, and use R output to support a short reconciliation note.
+
+## Practice in R
+
+The exercises supply the sample data. Select **Run code** to inspect the output and **Check solution** to submit it. Unless a task says otherwise, monetary amounts are in thousand VND.`,
+    `## Nội dung phần học
+
+- **Làm quen với R:** đặt tên, gán giá trị và so sánh kết quả.
+- **Tính số dư tiết kiệm:** tính lãi, trừ phí và so sánh các mức phí.
+- **Đọc tệp CSV:** giữ số 0 ở đầu mã tài khoản và phân biệt số dư bằng 0 với số dư chưa có dữ liệu.
+- **Xác suất và phân vị:** tìm xác suất hoặc ngưỡng tăng trưởng tiền gửi bằng \`pnorm()\` và \`qnorm()\`.
+- **Biểu đồ theo ngày:** sắp xếp số liệu theo thời gian, tính thống kê tóm tắt và thể hiện ngày thiếu dữ liệu.
+
+## Tình huống Riverbank
+
+Bạn hỗ trợ bộ phận tiết kiệm của ngân hàng giả định Riverbank rà soát số liệu tiền gửi. Công việc bắt đầu từ sao kê tài khoản 0012: đầu kỳ có 100 nghìn đồng, lãi suất 6% cho một kỳ và phí 2 nghìn đồng thu cuối kỳ.
+
+Sau khi đối chiếu số dư trên sao kê, bạn sẽ kiểm tra tệp CSV của bộ phận, phân tích khả năng tiền gửi tăng chậm trong tuần và vẽ biểu đồ cho một bảng số liệu còn thiếu một ngày. Cuối phần, bạn dùng kết quả từ R để viết một bản đối soát ngắn.
+
+## Sau phần này, bạn có thể
+
+- Viết đoạn mã R tính tiền lãi và số dư sau phí, đồng thời chỉ ra khoản nào làm số dư thay đổi.
+- Đọc tệp CSV đúng kiểu dữ liệu, tính tổng các số dư đã biết và đếm số tài khoản chưa có số liệu.
+- Tìm xác suất hoặc ngưỡng tăng trưởng theo giả định phân phối chuẩn và diễn giải kết quả.
+- Vẽ biểu đồ theo ngày, giữ khoảng trống cho ngày thiếu dữ liệu và dùng số liệu từ R để giải thích kết luận.
+
+## Thực hành trong R
+
+Mỗi bài có sẵn dữ liệu mẫu. Chọn **Chạy mã** để xem kết quả, sau đó chọn **Kiểm thử bài làm** khi đã sẵn sàng nộp. Các khoản tiền tính bằng nghìn đồng, trừ khi đề bài ghi đơn vị khác.`,
+  ] as const;
+  return {
+    type: "LESSON_INTRODUCTION" as const,
+    title: "Introduction: R foundations",
+    titleVi: "Bắt đầu với R",
+    content,
+    contentVi,
+    estimatedMinutes: 7,
+  };
+}
+
 export function rSectionIntroduction(
   outline: Outline,
   material: ModuleMaterial,
   index: number,
 ) {
   const [key, title, scope] = outline.chapters[index]!;
+  if (key === "r-basics") return foundationsIntroduction();
   const [scenario, task, evidence] = material.case;
   const objectives = outcomes[key];
   if (!objectives) throw new Error(`Missing R section outcomes for ${key}`);
-  const first = key === "r-basics";
   const [content, contentVi] = bilingual((lang) =>
     [
-      first
-        ? lang
-          ? "Bạn là học viên tại bộ phận tiết kiệm của ngân hàng Riverbank giả định. Nhóm cần đối soát tài khoản 0012 và chuẩn bị một báo cáo tiền gửi có thể chạy lại bằng R. Tài khoản bắt đầu với 100 nghìn đồng, lãi suất 6% cho một kỳ và phí cuối kỳ 2 nghìn đồng. Mã tài khoản, tệp số dư, dự báo tăng trưởng và chuỗi tiền gửi theo ngày đều thuộc hồ sơ này."
-          : "You are a trainee on Riverbank's fictional savings desk. The team needs to reconcile account 0012 and prepare a deposit report others can reproduce in R. Account 0012 opens with 100 thousand VND, earns 6% for one period, and pays a 2-thousand-VND fee. The account IDs, balance extract, deposit-growth forecast, and dated deposit totals all belong to this case."
-        : scenario[lang],
-      `## ${lang ? "Bạn sẽ làm gì?" : "What you will do"}\n\n${
-        first
-          ? lang
-            ? "Trước hết, tính số dư sau lãi và phí, rồi thử các mức phí khác. Sau đó, đọc bảng CSV mà không làm mất số 0 đầu mã. Dùng một mô hình chuẩn đơn giản để khảo sát tăng trưởng tiền gửi tuần và vẽ biểu đồ tổng tiền gửi ngày có một ngày thiếu. Cuối phần, kết hợp đầu ra R thành bản đối soát ngắn."
-            : "Start by calculating the closing balance, then compare fee scenarios. Import the CSV without losing the leading zeros. Use a simple normal model for weekly deposit growth and chart daily deposits with one missing day. Finish by combining the R output into a short reconciliation."
-          : `${scope[lang]}\n\n${task[lang]}\n\n${evidence[lang]}`
-      }`,
+      scenario[lang],
+      `## ${lang ? "Bạn sẽ làm gì?" : "What you will do"}\n\n${scope[lang]}\n\n${task[lang]}\n\n${evidence[lang]}`,
       `## ${lang ? "Kết quả học tập" : "Learning outcomes"}\n\n${objectives.map((goal) => "- " + goal[lang]).join("\n")}`,
-      first
-        ? lang
-          ? "## Dữ liệu và cách làm\n\nCác bài cung cấp dữ liệu mẫu ngay trong mã R. Dùng nút **Chạy mã** để xem đầu ra và **Kiểm thử mã** để nộp kết quả. Giữ tiền theo đơn vị nghìn đồng; giữ số liệu tỷ lệ theo thang đo đã ghi trong từng bài."
-          : "## Data and workflow\n\nLessons include the sample data in the R code. Use **Run code** to inspect the output and **Check solution** to submit it. Keep monetary values in thousand VND and follow the rate scale specified in each task."
-        : "",
-    ]
-      .filter(Boolean)
-      .join("\n\n"),
+    ].join("\n\n"),
   );
   return {
     type: "LESSON_INTRODUCTION" as const,
@@ -202,6 +226,6 @@ export function rSectionIntroduction(
     titleVi: `Giới thiệu: ${title[1]}`,
     content,
     contentVi,
-    estimatedMinutes: first ? 7 : 5,
+    estimatedMinutes: 5,
   };
 }

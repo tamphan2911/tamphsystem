@@ -33,44 +33,44 @@ ${balanceCode}
 - This model applies one period of simple interest and deducts a fixed fee afterward.
 - When the fee equals interest, the balance is unchanged. A larger fee produces a net loss.
 - Round for display at the end. Keep the intermediate amounts available to reconcile small differences.`,
-    `Bạn đã lưu đầu vào của tài khoản 0012 tại Riverbank. Giờ nhóm cần đối soát sao kê cuối kỳ. Hãy theo dõi tiền lãi, số dư trước phí và số dư sau phí. Ba đại lượng cũng giúp kiểm tra liệu phí cao hơn có làm số dư cuối thấp hơn đầu kỳ hay không.
+    `Ở buổi trước, tài khoản 0012 có 106 nghìn đồng sau khi cộng lãi. Sao kê Riverbank còn ghi một khoản phí cuối kỳ. Để kiểm tra số dư trên sao kê, bạn cần tách riêng tiền lãi và tiền phí. Khi đó, nếu số dư cuối kỳ thấp hơn số dư đầu kỳ, bạn có thể chỉ ra khoản chênh lệch đến từ đâu.
 
-## Tính số dư từ các khoản phát sinh
+## Tính lãi trước, trừ phí sau
 
-Bắt đầu với số dư được hưởng lãi. Đổi lãi suất phần trăm sang dạng thập phân rồi nhân với số dư đầu kỳ. Cộng lãi để ra số dư trước phí, sau đó trừ phí để ra số dư ròng. Cuối cùng, so số dư ròng với số dư đầu kỳ để xác định lãi hoặc lỗ thực tế. Mọi khoản tiền phải dùng cùng một đơn vị.
+Đổi lãi suất sang dạng thập phân rồi nhân với số dư đầu kỳ để tính tiền lãi. Cộng khoản lãi vào số dư đầu kỳ để có **số dư trước phí**. Sau khi trừ phí, bạn có **số dư cuối kỳ**. Lấy số dư cuối kỳ trừ số dư đầu kỳ để biết tài khoản thực tăng hay giảm bao nhiêu. Trong ví dụ này, mọi khoản tiền đều tính bằng nghìn đồng.
 
 ## Ví dụ có lời giải
 
-Dùng số dư đầu kỳ 100 nghìn đồng, lãi suất 6% trong một kỳ và phí cuối kỳ 2 nghìn đồng.
+Tài khoản 0012 có 100 nghìn đồng đầu kỳ, hưởng lãi suất 6% và chịu phí 2 nghìn đồng vào cuối kỳ.
 
 > **Đối soát số dư**
 >
 > Tiền lãi = 100 × 0,06 = 6\\
 > Số dư trước phí = 100 + 6 = 106\\
-> Số dư ròng = 106 − 2 = 104\\
-> Thay đổi ròng = 104 − 100 = **+4 nghìn đồng**
+> Số dư cuối kỳ = 106 − 2 = 104\\
+> Mức tăng sau phí = 104 − 100 = **4 nghìn đồng**
 
 ${balanceCode}
 
-\`c()\` gom bốn kết quả trên một dòng theo thứ tự đã chỉ định. Số cuối là **mức thay đổi** ròng, còn số thứ ba là **số dư** ròng. Nếu chỉ tăng phí thêm 2, tiền lãi và số dư trước phí vẫn là 6 và 106. Số dư ròng mới là 102 và khoản tăng giảm xuống còn 2.
+Hàm \`c()\` gom bốn kết quả vào một vectơ; \`print()\` in chúng theo thứ tự đã viết. Số thứ ba, **104**, là số dư cuối kỳ. Số cuối, **4**, cho biết tài khoản tăng bao nhiêu so với đầu kỳ. Nếu phí tăng từ 2 lên 4 nghìn đồng, tiền lãi vẫn là 6 và số dư trước phí vẫn là 106. Khi đó, số dư cuối kỳ còn 102 và tài khoản chỉ tăng 2 nghìn đồng.
 
 ## Ghi chú
 
-- Mô hình tính lãi đơn một kỳ rồi mới trừ phí cố định.
-- Nếu phí bằng tiền lãi, số dư giữ nguyên. Nếu phí cao hơn tiền lãi, số dư giảm ròng.
-- Làm tròn ở bước trình bày cuối cùng. Giữ kết quả trung gian để đối soát sai lệch nhỏ.`,
+- Bài này tính lãi một lần trên số dư đầu kỳ và trừ phí cố định vào cuối kỳ.
+- Nếu phí bằng tiền lãi, số dư cuối kỳ bằng số dư đầu kỳ. Phí cao hơn tiền lãi thì số dư giảm.
+- Chỉ làm tròn khi trình bày. Giữ số chưa làm tròn để đối chiếu nếu kết quả lệch nhẹ.`,
   ],
   [
     "1. Use 180 thousand VND opening balance, a one-period rate of 5%, and a fee of 12 thousand VND.\n2. Change the inputs in the script and use R to print interest, gross balance, net balance, and net change.\n3. Write one sentence explaining whether the original capital was preserved.",
-    "1. Dùng số dư đầu kỳ 180 nghìn đồng, lãi suất một kỳ 5% và phí 12 nghìn đồng.\n2. Đổi đầu vào rồi dùng R in tiền lãi, số dư trước phí, số dư ròng và thay đổi ròng.\n3. Viết một câu giải thích vốn ban đầu có được bảo toàn không.",
+    "1. Đổi số dư đầu kỳ thành 180 nghìn đồng, lãi suất thành 5% và phí thành 12 nghìn đồng.\n2. Chạy mã R để in tiền lãi, số dư trước phí, số dư cuối kỳ và chênh lệch so với đầu kỳ.\n3. Dựa vào số cuối cùng, cho biết tài khoản còn đủ số tiền gốc không và giải thích vì sao.",
   ],
   [
     "Keep the principal and rate fixed. Determine the largest fee that leaves the original capital intact. Enter that fee in the script and verify that the net change is zero.",
-    "Giữ nguyên vốn và lãi suất. Tìm mức phí lớn nhất vẫn giữ được vốn ban đầu. Nhập mức phí đó và kiểm tra thay đổi ròng bằng 0.",
+    "Giữ nguyên số dư đầu kỳ và lãi suất. Tìm mức phí cao nhất để số dư cuối kỳ vẫn bằng số dư đầu kỳ. Thay mức phí trong mã rồi kiểm tra xem chênh lệch có bằng 0 không.",
   ],
   [
     "### Compare interest with the fee\n\nThe interest is 9, gross is 189, and net is **177 thousand VND**. The net change is **−3** because the fee exceeds interest by 3. The largest fee that preserves capital is **9 thousand VND**. With that fee, 189 − 9 returns the opening balance of 180.",
-    "### So sánh tiền lãi với phí\n\nTiền lãi là 9, số dư trước phí là 189 và số dư ròng là **177 nghìn đồng**. Thay đổi ròng là **−3** vì phí cao hơn lãi 3. Phí lớn nhất để bảo toàn vốn là **9 nghìn đồng**. Với mức phí đó, 189 − 9 cho đúng số dư ban đầu 180.",
+    "### Tiền phí đã làm số dư thay đổi thế nào?\n\nTiền lãi là 9 nghìn đồng nên số dư trước phí là 189 nghìn đồng. Trừ 12 nghìn đồng tiền phí thì còn **177 nghìn đồng**, thấp hơn đầu kỳ 3 nghìn đồng.\n\nMức phí cao nhất để giữ nguyên tiền gốc là **9 nghìn đồng**, đúng bằng tiền lãi. Chạy lại với mức phí này, R cho số dư cuối kỳ là 180 nghìn đồng và chênh lệch bằng 0.",
   ],
 );
 
@@ -105,42 +105,42 @@ The last line handles display. \`round(answer, 4)\` rounds to at most four decim
 - Use the names given in an exercise template. In your own scripts, choose more descriptive names than a, b, and c.
 - Keep the fee outside the parentheses. It is an amount of money, while the growth factor has no monetary unit.
 - With this template, use \`b <- 6\` for 6%. Using 0.06 with \`b / 100\` converts the rate twice.`,
-    `Người rà soát tại Riverbank nhận một biểu thức R tính số dư cuối của tài khoản 0012. Để kiểm tra, hãy lần theo các đại lượng trung gian đã dùng. Bài này nối các bước đã đặt tên với biểu thức rút gọn, rồi chỉ ra vì sao dùng sai thang lãi suất lại làm đổi kết quả.
+    `Trong báo cáo Riverbank, bạn gặp một dòng mã gộp toàn bộ phép tính số dư của tài khoản 0012. Bạn đã làm từng bước ở buổi trước, nên có thể đọc dòng này theo cùng thứ tự: đổi lãi suất, tính số dư trước phí rồi trừ phí. Cách đọc đó cũng giúp tìm lỗi khi ai đó nhập lãi suất ở dạng thập phân vào chỗ đang cần số phần trăm.
 
-## Đọc đầu vào và lần theo phép tính
+## R tính theo thứ tự nào?
 
-Trong mã mẫu, \`a\` là số dư đầu kỳ tính bằng nghìn đồng, \`b\` là lãi suất theo thang phần trăm và \`c\` là phí tính bằng nghìn đồng. Biểu thức chia \`b\` cho 100 rồi cộng 1 trước khi nhân. Phép trừ thực hiện sau phép nhân. Cuối cùng, phép gán lưu kết quả số dưới tên bắt buộc là \`answer\`.
+Trong mã mẫu, \`a\` là số dư đầu kỳ, \`b\` là lãi suất ghi theo phần trăm và \`c\` là phí. Hai khoản tiền đều tính bằng nghìn đồng. R tính biểu thức trong ngoặc trước: chia \`b\` cho 100 rồi cộng 1. Sau đó, R nhân với số dư đầu kỳ, trừ phí và gán kết quả cho \`answer\`.
 
 ## Ví dụ có lời giải
 
 > **Lần theo biểu thức**
 >
-> Đổi lãi suất = 6 ÷ 100 = 0,06\\
-> Hệ số tăng trưởng = 1 + 0,06 = 1,06\\
+> Lãi suất dạng thập phân = 6 ÷ 100 = 0,06\\
+> Hệ số sau khi tính lãi = 1 + 0,06 = 1,06\\
 > Số dư trước phí = 100 × 1,06 = 106\\
-> Giá trị lưu vào answer = 106 − 2 = **104**
+> Số dư cuối kỳ = 106 − 2 = **104 nghìn đồng**
 
 ${traceCode}
 
-Dòng cuối xử lý việc hiển thị. \`round(answer, 4)\` làm tròn kết quả in đến tối đa bốn chữ số thập phân. \`format()\` dùng dạng thập phân thông thường với dấu chấm và \`cat()\` in chuỗi cùng ký tự xuống dòng. Các lệnh đó giữ nguyên giá trị lưu trong \`answer\`. Khi làm bài, hãy giữ dòng in có sẵn để bộ kiểm tra so sánh đúng kết quả.
+Dòng cuối chỉ định cách in kết quả. \`round(answer, 4)\` làm tròn số dùng để in đến bốn chữ số thập phân. \`format()\` chuyển số đó thành văn bản với dấu chấm thập phân, còn \`cat()\` in văn bản rồi xuống dòng. Không có phép gán mới cho \`answer\`, nên giá trị đã lưu trong \`answer\` vẫn giữ nguyên. Khi kiểm thử, giữ dòng in có sẵn để kết quả đúng định dạng.
 
 ## Ghi chú
 
-- Dùng đúng tên biến trong mã mẫu. Trong mã riêng, hãy chọn tên dễ hiểu hơn a, b và c.
-- Giữ phép trừ phí ngoài ngoặc. Phí là số tiền, còn hệ số tăng trưởng không có đơn vị tiền.
-- Với mã mẫu này, nhập \`b <- 6\` cho lãi suất 6%. Nhập 0,06 rồi vẫn dùng \`b / 100\` sẽ quy đổi hai lần.`,
+- Trong bài này, giữ tên biến như mã mẫu. Với mã viết riêng, nên chọn tên cho biết biến chứa số dư, lãi suất hay phí.
+- Trừ phí sau khi đã tính số dư có lãi. Phí là một khoản tiền, còn \`1 + b / 100\` là một hệ số.
+- Nhập \`b <- 6\` cho lãi suất 6%. Nếu nhập \`b <- 0.06\`, phép chia cho 100 trong công thức sẽ làm lãi suất nhỏ đi thêm 100 lần.`,
   ],
   [
     "1. Keep a = 100 and b = 6. Change only c from 2 to 4.\n2. Write down the rate, growth factor, gross balance, and predicted answer before running the script.\n3. Run all lines and explain which calculation is affected by the fee change.",
-    "1. Giữ a = 100 và b = 6. Chỉ đổi c từ 2 thành 4.\n2. Ghi lãi suất đã đổi, hệ số tăng trưởng, số dư trước phí và kết quả dự kiến trước khi chạy mã.\n3. Chạy mọi dòng và giải thích bước nào chịu tác động của việc đổi phí.",
+    "1. Giữ `a` bằng 100 và `b` bằng 6. Chỉ tăng phí `c` từ 2 lên 4 nghìn đồng.\n2. Chạy lại mã. Đối chiếu lãi suất dạng thập phân, hệ số sau khi tính lãi và số dư trước phí với ví dụ.\n3. Cho biết bước nào thay đổi và vì sao số dư cuối kỳ giảm.",
   ],
   [
     "Reset c to 2. Someone replaces b = 6 with b = 0.06 and keeps the formula. Write the rate the formula actually uses and predict the printed balance. Fix the input so the script follows the exercise convention.",
-    "Đặt lại c bằng 2. Một người thay b = 6 bằng b = 0,06 và giữ công thức. Ghi lãi suất thực sự được dùng và dự đoán số dư in ra. Sửa đầu vào để tuân theo quy ước của bài.",
+    "Đưa phí `c` về 2. Thử nhập `b <- 0.06` mà giữ nguyên công thức. Chạy mã và ghi lại lãi suất mà phép tính thực sự dùng, cùng số dư R in ra. Sau đó sửa `b` để công thức tính đúng lãi suất 6%.",
   ],
   [
     "### Find the first step that differs\n\nWith a fee of 4, the rate is 0.06, the growth factor is 1.06, and gross is still 106. Only the subtraction changes, so the script prints **102**. With b = 0.06, the calculation uses 0.0006, giving gross 100.06 and net **98.06**. To use the original formula, restore b = 6.",
-    "### Tìm bước đầu tiên bị lệch\n\nVới phí 4, lãi suất là 0,06, hệ số là 1,06 và số dư trước phí vẫn là 106. Chỉ phép trừ thay đổi nên mã in **102**. Nếu b = 0,06, phép tính dùng 0,0006, cho số dư trước phí 100,06 và số dư ròng **98,06**. Để dùng công thức gốc, hãy đặt lại b = 6.",
+    "### Đối chiếu từng bước\n\nKhi phí tăng lên 4 nghìn đồng, lãi suất vẫn là 0,06 ở dạng thập phân, hệ số vẫn là 1,06 và số dư trước phí vẫn là 106 nghìn đồng. Chỉ bước trừ phí thay đổi, nên R in **102**.\n\nKhi nhập `b <- 0.06`, R còn chia tiếp cho 100 và dùng lãi suất 0,0006. Số dư trước phí là 100,06 nghìn đồng. Trừ phí 2 nghìn đồng thì còn **98,06 nghìn đồng**. Dùng lại `b <- 6` để khôi phục cách tính trong ví dụ.",
   ],
 );
 
