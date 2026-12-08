@@ -220,18 +220,20 @@ async function SessionFields({
               />
             </AdminField>
             <AdminField label={t("Self-check question")}>
-              <input
+              <textarea
                 name="completionPrompt"
                 className={adminInput}
+                rows={3}
                 maxLength={1200}
                 defaultValue={check?.prompt}
               />
             </AdminField>
             <AdminField label={t("Vietnamese self-check question")}>
-              <input
+              <textarea
                 name="completionPromptVi"
                 lang="vi"
                 className={adminInput}
+                rows={3}
                 maxLength={1200}
                 defaultValue={check?.promptVi}
               />
@@ -251,6 +253,25 @@ async function SessionFields({
                 className={adminInput}
                 rows={3}
                 defaultValue={check?.optionsVi?.join("\n")}
+              />
+            </AdminField>
+            <AdminField label={t("Correct answer explanation")}>
+              <textarea
+                name="completionExplanation"
+                className={adminInput}
+                rows={2}
+                maxLength={1200}
+                defaultValue={check?.explanation}
+              />
+            </AdminField>
+            <AdminField label={t("Vietnamese correct answer explanation")}>
+              <textarea
+                name="completionExplanationVi"
+                lang="vi"
+                className={adminInput}
+                rows={2}
+                maxLength={1200}
+                defaultValue={check?.explanationVi}
               />
             </AdminField>
           </div>

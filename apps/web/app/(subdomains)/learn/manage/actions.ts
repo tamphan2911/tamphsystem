@@ -496,10 +496,26 @@ export async function manageLearn(
         const promptVi = optional(form, "completionPromptVi");
         const optionsVi = lines(form, "completionOptionsVi");
         const correct = optional(form, "completionCorrect");
+        const explanation = optional(form, "completionExplanation");
+        const explanationVi = optional(form, "completionExplanationVi");
+        if (
+          [explanation, explanationVi].some(
+            (value) => (value?.length ?? 0) > 1200,
+          )
+        )
+          throw new Error(
+            "Self-check explanations must be at most 1,200 characters.",
+          );
         let completionCheck = null;
         if (
           (isReading(type) || isMedia(type)) &&
-          (prompt || options.length || promptVi || optionsVi.length || correct)
+          (prompt ||
+            options.length ||
+            promptVi ||
+            optionsVi.length ||
+            correct ||
+            explanation ||
+            explanationVi)
         ) {
           completionCheck = readCompletionCheck({
             prompt,
@@ -507,6 +523,8 @@ export async function manageLearn(
             correct: correct ? Number(correct) - 1 : -1,
             promptVi,
             optionsVi,
+            explanation,
+            explanationVi,
           });
           if (
             !completionCheck ||

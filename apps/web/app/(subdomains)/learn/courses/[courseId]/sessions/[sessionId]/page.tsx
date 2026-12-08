@@ -143,6 +143,11 @@ export default async function SessionPage({
   const title = localized(language, session.title, session.titleVi);
   const content = localized(language, session.content, session.contentVi);
   const duration = sessionDuration(session, language);
+  const readingClass =
+    session.type === "LESSON_TEXT" &&
+    session.moduleId === "financial-software-r-r-basics"
+      ? "learn-reading learn-foundations-reading"
+      : "learn-reading";
 
   return (
     <article className="min-w-0 space-y-5 pb-8">
@@ -212,7 +217,9 @@ export default async function SessionPage({
                   ? "Đối chiếu lời giải"
                   : "Check your reasoning"}
               </summary>
-              <div className="learn-reading border-t border-learn-border px-4 py-5 sm:px-6">
+              <div
+                className={`${readingClass} border-t border-learn-border px-4 py-5 sm:px-6`}
+              >
                 <LessonMarkdown language={language}>{part}</LessonMarkdown>
               </div>
             </details>
@@ -241,7 +248,7 @@ export default async function SessionPage({
         return (
           <div
             key={i}
-            className="learn-reading rounded-lg border border-learn-border bg-learn-panel px-4 py-5 sm:px-6"
+            className={`${readingClass} rounded-lg border border-learn-border bg-learn-panel px-4 py-5 sm:px-6`}
           >
             <LessonMarkdown language={language}>{part}</LessonMarkdown>
           </div>
@@ -288,13 +295,12 @@ export default async function SessionPage({
                 <FileText className="size-4" aria-hidden="true" />
                 {t(transcriptLabel)}
               </a>
-              {!completion && (
-                <SessionSelfCheck
-                  sessionId={sessionId}
-                  check={localizedCheck || undefined}
-                  nextHref={nextHref}
-                />
-              )}
+              <SessionSelfCheck
+                key={sessionId}
+                sessionId={sessionId}
+                check={localizedCheck || undefined}
+                completed={!!completion}
+              />
             </details>
           )}
         </>
@@ -346,11 +352,12 @@ export default async function SessionPage({
           </p>
         ))}
 
-      {!completion && isReading(session.type) && (resource || content) && (
+      {isReading(session.type) && (resource || content) && (
         <SessionSelfCheck
+          key={sessionId}
           sessionId={sessionId}
           check={localizedCheck || undefined}
-          nextHref={nextHref}
+          completed={!!completion}
         />
       )}
 

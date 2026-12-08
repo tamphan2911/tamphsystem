@@ -47,8 +47,10 @@ export function ReadingCodeBlock({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="learn-code-block">
-      <pre ref={block}>{children}</pre>
+    <div className="learn-code-block min-w-0">
+      <pre ref={block} className="min-w-0 overflow-x-auto">
+        {children}
+      </pre>
       <button
         type="button"
         aria-label={t("Copy code")}

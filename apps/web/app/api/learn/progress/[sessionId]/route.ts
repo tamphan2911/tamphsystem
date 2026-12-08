@@ -233,6 +233,10 @@ export async function POST(
           started,
           completedNow,
           passed,
+          ...(passed && {
+            explanation: check?.explanation,
+            explanationVi: check?.explanationVi,
+          }),
           playback,
           completion: completion
             ? {

@@ -18,6 +18,8 @@ export type CompletionCheck = {
   correct: number;
   promptVi?: string;
   optionsVi?: string[];
+  explanation?: string;
+  explanationVi?: string;
 };
 export type CodingTest = { input: string; expectedOutput: string };
 export type CompletionRecord = {
@@ -36,6 +38,8 @@ export type ProgressResponse = {
   completion: CompletionRecord | null;
   playback?: SavedPlayback;
   passed?: boolean;
+  explanation?: string;
+  explanationVi?: string;
 };
 
 export function isMedia(type: SessionType) {
@@ -141,8 +145,15 @@ const validOptions = (value: unknown): value is string[] =>
 
 export function readCompletionCheck(value: unknown): CompletionCheck | null {
   if (!value || typeof value !== "object") return null;
-  const { prompt, options, correct, promptVi, optionsVi } =
-    value as Partial<CompletionCheck>;
+  const {
+    prompt,
+    options,
+    correct,
+    promptVi,
+    optionsVi,
+    explanation,
+    explanationVi,
+  } = value as Partial<CompletionCheck>;
   if (
     typeof prompt !== "string" ||
     !prompt.trim() ||
@@ -163,6 +174,12 @@ export function readCompletionCheck(value: unknown): CompletionCheck | null {
       promptVi.length <= 1200 && { promptVi }),
     ...(validOptions(optionsVi) &&
       optionsVi.length === options.length && { optionsVi }),
+    ...(typeof explanation === "string" &&
+      explanation.trim() &&
+      explanation.length <= 1200 && { explanation }),
+    ...(typeof explanationVi === "string" &&
+      explanationVi.trim() &&
+      explanationVi.length <= 1200 && { explanationVi }),
   };
 }
 

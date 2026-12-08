@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { headers } from "next/headers";
+import "@fontsource-variable/inter";
 import "./globals.css";
 import { ThemeProvider } from "@/sites/shared/components/ThemeProvider";
 import { LearnLanguageProvider } from "@/sites/learn/components/LearnLanguageToggle";
