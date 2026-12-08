@@ -53,9 +53,15 @@ async function refreshProgress(
   completedAt: Date,
 ) {
   const [count, done] = await Promise.all([
-    tx.session.count({ where: { module: { courseId } } }),
+    tx.session.count({
+      where: { module: { courseId }, type: { not: "LESSON_EXPLORATION" } },
+    }),
     tx.sessionCompletion.count({
-      where: { userId, courseId, session: { module: { courseId } } },
+      where: {
+        userId,
+        courseId,
+        session: { module: { courseId }, type: { not: "LESSON_EXPLORATION" } },
+      },
     }),
   ]);
   const progressPercentage = count
@@ -67,7 +73,12 @@ async function refreshProgress(
     where: { userId, courseId },
     data: {
       progressPercentage,
-      completedAt: progressPercentage === 100 ? completedAt : null,
+      completedAt: progressPercentage === 100 ? undefined : null,
     },
   });
+  if (progressPercentage === 100)
+    await tx.enrollment.updateMany({
+      where: { userId, courseId, completedAt: null },
+      data: { completedAt },
+    });
 }

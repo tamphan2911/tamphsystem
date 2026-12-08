@@ -1,6 +1,7 @@
 import { prisma, type Prisma } from "@repo/db";
 import { auth } from "../../../../../auth";
 import {
+  isAcknowledgment,
   isMedia,
   isReading,
   maxTestCases,
@@ -141,7 +142,7 @@ export async function POST(
         const transcript =
           safeResourceUrl(session.transcriptUrl) ||
           safeResourceUrl(session.transcriptUrlVi);
-        const check = session.type === "LESSON_INTRODUCTION"
+        const check = isAcknowledgment(session.type)
           ? null
           : readCompletionCheck(session.completionCheck);
         const codingTests = sessionCodingTests(session);

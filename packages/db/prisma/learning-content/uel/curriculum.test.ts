@@ -12,6 +12,7 @@ import {
   type FrozenQuestion,
 } from "../../../../../apps/web/sites/learn/lib/exerciseRules";
 import {
+  isAcknowledgment,
   readCompletionCheck,
   parseCodingTests,
 } from "../../../../../apps/web/sites/learn/lib/completionRules";
@@ -19,6 +20,8 @@ import { studyLab } from "../studios";
 import { buildBank } from "./bank";
 import { buildUelCourse, completedUELCourses } from "./index";
 import { outlines } from "./outlines";
+import { financeRModules } from "./finance-r";
+import { readingFigure } from "../lesson-figures";
 
 function response({ kind, definition: def, matchIds }: FrozenQuestion) {
   switch (kind) {
@@ -94,6 +97,38 @@ test("the Weka lab's stated import checks match the downloadable dataset", () =>
   assert(rows.some(([lead]) => lead === "0"));
 });
 
+test("R foundations explorations follow their core practice without moving exams", () => {
+  const id = "financial-software-r";
+  const { modules } = buildUelCourse(id, financeRModules);
+  const first = modules[0]!.sessions;
+  const core = modules.map((module) => ({
+    ...module,
+    sessions: module.sessions.filter(({ type }) => type !== "LESSON_EXPLORATION"),
+  }));
+  assert.deepEqual(assessmentPlacement(modules), assessmentPlacement(core));
+  assert.equal(first.filter(({ type }) => type === "LESSON_EXPLORATION").length, 3);
+  for (const [anchor, key] of [
+    ["uel-finance-r-r-basics-lab", "explore-calculations"],
+    ["import-practice", "explore-file-formats"],
+    ["first-plots-practice", "explore-chart-types"],
+  ]) {
+    const index = first.findIndex((session) => session.key === anchor);
+    assert(index >= 0);
+    const extra = first[index + 1]!;
+    assert.equal(extra.key, key);
+    assert.equal(extra.type, "LESSON_EXPLORATION");
+    assert(!("completionTests" in extra));
+    assert(!("completionCheck" in extra));
+    assert("initialCode" in extra && extra.initialCode);
+    for (const content of [extra.content, extra.contentVi]) {
+      assert(content.includes(extra.initialCode));
+      assert.match(content, /https:\/\//);
+    }
+  }
+  assert(readingFigure("r-explore-expense-bars"));
+  assert(modules.slice(1).every(({ sessions }) => sessions.every(({ type }) => type !== "LESSON_EXPLORATION")));
+});
+
 for (const { id, materials } of completedUELCourses) {
   const { modules, sessionCount } = buildUelCourse(id, materials);
   const midterm = assessmentPlacement(modules)!;
@@ -134,7 +169,7 @@ for (const { id, materials } of completedUELCourses) {
         if (
           id === "financial-software-r" &&
           material.key === "r-basics" &&
-          session.type !== "LESSON_INTRODUCTION"
+          !isAcknowledgment(session.type)
         ) {
           assert(
             "completionTests" in session &&
@@ -145,7 +180,7 @@ for (const { id, materials } of completedUELCourses) {
         } else if (
           session.type !== "EXERCISE_CODING" &&
           session.type !== "LESSON_VIDEO" &&
-          session.type !== "LESSON_INTRODUCTION"
+          !isAcknowledgment(session.type)
         )
           assert(
             "completionCheck" in session &&

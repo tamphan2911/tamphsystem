@@ -97,6 +97,7 @@ export async function provisionRFinanceSections(tx: Prisma.TransactionClient) {
     const originalSessions = previous[index]!.sessions;
     for (const [order, session] of module.sessions.entries()) {
       if (index !== 0 && order !== 0) continue;
+      if (session.type === "LESSON_EXPLORATION") continue;
       const { key, ...next } = session;
       const id = `${module.id}-${key}`;
       const row = saved.get(id);

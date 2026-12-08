@@ -92,7 +92,7 @@ test("coding completion requires every expected result and no execution error", 
   ]);
 });
 
-test("embedded code checks stay separate from legacy coding outputs and introductions", () => {
+test("embedded code checks stay separate from legacy coding outputs and ungraded sessions", () => {
   const tests = [{ input: "", expectedOutput: "104" }];
   for (const type of [
     "LESSON_TEXT",
@@ -108,14 +108,11 @@ test("embedded code checks stay separate from legacy coding outputs and introduc
       }),
       tests,
     );
-  assert.deepEqual(
-    sessionCodingTests({
-      type: "LESSON_INTRODUCTION",
-      completionTests: tests,
-      expectedOutput: "104",
-    }),
-    [],
-  );
+  for (const type of ["LESSON_INTRODUCTION", "LESSON_EXPLORATION"] as const)
+    assert.deepEqual(
+      sessionCodingTests({ type, completionTests: tests, expectedOutput: "104" }),
+      [],
+    );
   assert.deepEqual(
     sessionCodingTests({
       type: "LESSON_TEXT",

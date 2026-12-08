@@ -46,9 +46,13 @@ export function isMedia(type: SessionType) {
   return type === "LESSON_VIDEO" || type === "LESSON_AUDIO";
 }
 
+export function isAcknowledgment(type: SessionType) {
+  return type === "LESSON_INTRODUCTION" || type === "LESSON_EXPLORATION";
+}
+
 export function isReading(type: SessionType) {
   return (
-    type === "LESSON_INTRODUCTION" ||
+    isAcknowledgment(type) ||
     type === "LESSON_TEXT" ||
     type === "LESSON_DOCUMENT" ||
     type === "LESSON_INTERACTIVE" ||
@@ -221,7 +225,7 @@ export function sessionCodingTests({
 }) {
   if (type === "EXERCISE_CODING")
     return readCodingTests(completionTests, expectedOutput);
-  if ((isReading(type) && type !== "LESSON_INTRODUCTION") || isMedia(type))
+  if ((isReading(type) && !isAcknowledgment(type)) || isMedia(type))
     return parseCodingTests(completionTests);
   return [];
 }

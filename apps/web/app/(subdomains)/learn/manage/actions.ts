@@ -33,6 +33,7 @@ import { safeResourceUrl } from "@/sites/learn/lib/resources";
 import { maxEstimatedMinutes } from "@/sites/learn/lib/sessionDuration";
 import {
   isMedia,
+  isAcknowledgment,
   isReading,
   maxTestOutput,
   parseCodingTests,
@@ -465,7 +466,7 @@ export async function manageLearn(
           throw new Error("Keep the final project session type.");
         const coding = type === "EXERCISE_CODING";
         const canCheck =
-          type !== "LESSON_INTRODUCTION" && (isReading(type) || isMedia(type));
+          !isAcknowledgment(type) && (isReading(type) || isMedia(type));
         const codingLanguage =
           string(form, "codingLanguage") === "r" ? "r" : "python";
         const expectedOutput = optional(form, "expectedOutput");

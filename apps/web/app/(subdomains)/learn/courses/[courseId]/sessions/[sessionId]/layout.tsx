@@ -7,6 +7,7 @@ import { auth } from "../../../../../../../auth";
 import { prisma } from "@repo/db";
 import { sessionTypes } from "@/sites/learn/lib/sessionTypes";
 import { SessionStatus } from "@/sites/learn/components/SessionStatus";
+import { CurriculumSidebar } from "@/sites/learn/components/CurriculumSidebar";
 
 export default async function LearningInterfaceLayout({
   params,
@@ -149,9 +150,7 @@ export default async function LearningInterfaceLayout({
         </summary>
         <div className="border-t border-learn-border">{curriculum}</div>
       </details>
-      <div className="hidden rounded-lg border border-learn-border bg-learn-panel lg:sticky lg:top-24 lg:block lg:max-h-[calc(100svh-7rem)] lg:overflow-y-auto">
-        {curriculum}
-      </div>
+      <CurriculumSidebar sessionId={sessionId}>{curriculum}</CurriculumSidebar>
       {children}
     </div>
   );

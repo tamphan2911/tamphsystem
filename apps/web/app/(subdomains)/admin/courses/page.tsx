@@ -12,6 +12,7 @@ import {
 
 const sessionTypes = [
   "LESSON_INTRODUCTION",
+  "LESSON_EXPLORATION",
   "LESSON_TEXT",
   "LESSON_VIDEO",
   "EXERCISE_QUIZ",

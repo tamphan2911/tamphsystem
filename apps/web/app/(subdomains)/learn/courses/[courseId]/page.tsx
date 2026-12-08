@@ -99,8 +99,10 @@ export default async function CourseDetailPage({
   const completed = new Set(completions.map(({ sessionId }) => sessionId));
   const started = new Set(progress.map(({ sessionId }) => sessionId));
   const sessions = course.modules.flatMap((module) => module.sessions);
+  const required = sessions.filter(({ type }) => type !== "LESSON_EXPLORATION");
+  const requiredDone = required.filter(({ id }) => completed.has(id)).length;
   const nextSession =
-    sessions.find((item) => !completed.has(item.id)) ?? sessions[0];
+    required.find((item) => !completed.has(item.id)) ?? sessions[0];
   const openModule =
     enrollment && nextSession
       ? course.modules.find((module) =>
@@ -187,9 +189,9 @@ export default async function CourseDetailPage({
                     href={`${courseHref}/sessions/${nextSession.id}`}
                     className={enrollButtonClass}
                   >
-                    {completed.size >= sessions.length
+                    {requiredDone >= required.length
                       ? t("Review course")
-                      : completed.size
+                      : requiredDone
                         ? t("Continue course")
                         : t("Start course")}
                     <ArrowRight aria-hidden="true" className="size-4" />
@@ -309,6 +311,7 @@ export default async function CourseDetailPage({
                               {item.year
                                 ? `${t(label)} · ${item.year}`
                                 : t(label)}
+                              {item.type === "LESSON_EXPLORATION" ? ` · ${t("Optional")}` : ""}
                             </span>
                             <time
                               dateTime={duration.dateTime}

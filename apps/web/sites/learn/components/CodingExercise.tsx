@@ -34,12 +34,14 @@ export function CodingExercise({
   language = "python",
   testInputs,
   quickCheck = false,
+  exploration = false,
 }: {
   sessionId: string;
   initialCode?: string;
   language?: "python" | "r";
   testInputs: string[];
   quickCheck?: boolean;
+  exploration?: boolean;
 }) {
   const t = useLearnTranslator();
   const router = useRouter();
@@ -67,6 +69,7 @@ export function CodingExercise({
   );
 
   function blockClipboard(event: SyntheticEvent, notice = clipboardNotice) {
+    if (exploration) return;
     event.preventDefault();
     event.stopPropagation();
     setEditorNotice(notice);
@@ -232,18 +235,18 @@ export function CodingExercise({
         }}
       >
         <Editor
-          height="22rem"
+          height={exploration ? "14rem" : "22rem"}
           language={language}
           theme={theme === "light" ? "vs" : "vs-dark"}
           value={code}
           onChange={(value) => setCode(value ?? "")}
           options={{
             ariaLabel: `${language} code editor`,
-            contextmenu: false,
-            dragAndDrop: false,
+            contextmenu: exploration,
+            dragAndDrop: exploration,
             minimap: { enabled: false },
             fontSize: 15,
-            padding: { top: 12, bottom: 60 },
+            padding: { top: 12, bottom: exploration ? 12 : 60 },
             scrollBeyondLastLine: false,
             wordWrap: "on",
           }}
@@ -302,7 +305,7 @@ export function CodingExercise({
               ? null
               : t(message || "Run your code to see its output."))}
         </pre>
-        {!testInputs.length && (
+        {!exploration && !testInputs.length && (
           <p className="mt-2 text-[14px] text-learn-muted">
             {t("Completion tests are not available yet.")}
           </p>

@@ -8,6 +8,7 @@ import { machineLearningModules } from "./machine-learning";
 import { moduleLessons } from "./lessons";
 import { outlineFor } from "./outlines";
 import { rFoundationsLesson } from "./r-foundations-section";
+import { rFoundationsExplorations } from "./r-foundations-explorations";
 import { rSectionIntroduction } from "./r-section-introductions";
 import type { ModuleMaterial, Outline } from "./types";
 
@@ -57,7 +58,15 @@ export function buildUelCourse(
       id: `${id}-${key}`,
       title: title[0],
       titleVi: title[1],
-      sessions,
+      sessions:
+        !legacy && id === "financial-software-r" && key === "r-basics"
+          ? sessions.flatMap((session) => [
+              session,
+              ...rFoundationsExplorations
+                .filter(({ anchor }) => anchor === session.key)
+                .map(({ session: extra }) => extra),
+            ])
+          : sessions,
       material,
     };
   });

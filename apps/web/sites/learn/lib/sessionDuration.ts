@@ -20,6 +20,7 @@ export function sessionDuration(
   const reading = Math.ceil(words / 120);
   const defaults: Record<SessionType, number> = {
     LESSON_INTRODUCTION: Math.max(3, reading + 1),
+    LESSON_EXPLORATION: Math.max(5, reading + 3),
     LESSON_TEXT: Math.max(
       3,
       reading + (session.content?.includes("```") ? 2 : 1),

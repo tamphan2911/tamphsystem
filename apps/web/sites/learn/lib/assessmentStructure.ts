@@ -23,6 +23,7 @@ type ModuleSequence = {
 function isInstructional(session: ModuleSequence["sessions"][number]) {
   return (
     !session.assessmentKind &&
+    session.type !== "LESSON_EXPLORATION" &&
     session.type !== "PROJECT" &&
     session.type !== "EXERCISE_QUIZ" &&
     session.type !== "EXERCISE_ESSAY"

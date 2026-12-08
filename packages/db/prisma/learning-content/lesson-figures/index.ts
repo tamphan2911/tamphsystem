@@ -1,6 +1,7 @@
 import { node, p, panel, value, type ReadingFigure } from "./model";
 import { readingSampleFigures } from "./reading-sample-figures";
 import { structuredReadingFigures } from "./structured-reading-figures";
+import { chartCosts } from "../uel/r-foundations-explorations";
 
 const periods = [1, 2, 3, 4, 5, 6, 7, 8];
 const trend = [100, 104, 108, 112, 116, 120, 124, 128];
@@ -19,6 +20,26 @@ const ordered = (values: readonly number[], tone = 0) => ({
 export const readingFigureCatalog = {
   ...readingSampleFigures,
   ...structuredReadingFigures,
+  "r-explore-expense-bars": {
+    kind: "plots",
+    title: p("Expenses by category", "Chi phí theo nhóm"),
+    caption: p(
+      "Food is the tallest bar at 42 thousand VND. Each bar starts at zero so the heights can be compared directly.",
+      "Ăn uống là nhóm chi nhiều nhất, ở mức 42 nghìn đồng. Các cột đều bắt đầu từ 0 để có thể so sánh chiều cao trực tiếp.",
+    ),
+    target: { id: "financial-software-r-r-basics-explore-chart-types" },
+    panels: [
+      panel(
+        [p("Category", "Nhóm chi"), p("Thousand VND", "Nghìn đồng")],
+        { rects: chartCosts.map(({ amount }, i) => [i - 0.3, i + 0.3, 0, amount, 0]) },
+        {
+          xDomain: [-0.5, 2.5],
+          yDomain: [0, 50],
+          xTicks: chartCosts.map(({ label }, i) => [i, label]),
+        },
+      ),
+    ],
+  },
   "python-fee-boundaries": {
     kind: "plots",
     title: p(

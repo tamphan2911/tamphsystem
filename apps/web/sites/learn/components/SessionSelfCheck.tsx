@@ -10,12 +10,12 @@ export function SessionSelfCheck({
   sessionId,
   check,
   completed,
-  introduction = false,
+  acknowledgment,
 }: {
   sessionId: string;
   check?: { prompt: string; options: string[] };
   completed: boolean;
-  introduction?: boolean;
+  acknowledgment?: "introduction" | "exploration";
 }) {
   const t = useLearnTranslator();
   const language = useLearnLanguage();
@@ -42,12 +42,14 @@ export function SessionSelfCheck({
         <CircleCheck className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
         <div className="min-w-0">
           <p className="font-semibold">
-            {t(check ? "Correct. Nicely done!" : "Session complete")}
+            {t(check ? "Correct. Nicely done!" : acknowledgment === "exploration" ? "Exploration read" : "Session complete")}
           </p>
           {explanation && (
             <p className="mt-1 text-[15px] leading-relaxed">{explanation}</p>
           )}
-          <p className="mt-1 text-sm">{t("Your progress has been saved.")}</p>
+          {acknowledgment !== "exploration" && (
+            <p className="mt-1 text-sm">{t("Your progress has been saved.")}</p>
+          )}
         </div>
       </div>
     );
@@ -55,7 +57,7 @@ export function SessionSelfCheck({
   if (completed) return null;
 
   async function finish() {
-    const submitted = introduction ? "self" : answer;
+    const submitted = acknowledgment ? "self" : answer;
     if (submitted === null || pending) return;
     setPending(true);
     setError("");
@@ -89,10 +91,10 @@ export function SessionSelfCheck({
         void finish();
       }}
     >
-      {!introduction && (
+      {!acknowledgment && (
         <h2 className="text-[16px] font-semibold">{t("Quick self-check")}</h2>
       )}
-      {!introduction &&
+      {!acknowledgment &&
         (check ? (
           <fieldset className="min-w-0 space-y-2" disabled={pending}>
             <legend className="mb-3 whitespace-pre-wrap break-words text-[15px] leading-relaxed">
@@ -138,17 +140,19 @@ export function SessionSelfCheck({
       )}
       <button
         type="submit"
-        disabled={pending || (!introduction && answer === null)}
+        disabled={pending || (!acknowledgment && answer === null)}
         className="learn-action learn-primary inline-flex min-h-11 items-center rounded-lg px-4 text-[14px] font-semibold disabled:opacity-60"
       >
         {t(
           pending
             ? "Saving..."
-            : introduction
+            : acknowledgment === "introduction"
               ? "Mark introduction complete"
-              : check
-                ? "Check answer"
-                : "Finish session",
+              : acknowledgment === "exploration"
+                ? "Mark as read"
+                : check
+                  ? "Check answer"
+                  : "Finish session",
         )}
       </button>
     </form>

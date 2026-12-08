@@ -125,7 +125,9 @@ export default async function SessionPage({
         ? "Open transcript (Vietnamese)"
         : "Open transcript";
   const intro = session.type === "LESSON_INTRODUCTION";
-  const check = intro ? null : readCompletionCheck(session.completionCheck);
+  const exploration = session.type === "LESSON_EXPLORATION";
+  const acknowledgment = intro ? "introduction" : exploration ? "exploration" : undefined;
+  const check = acknowledgment ? null : readCompletionCheck(session.completionCheck);
   const localizedCheck = check && {
     prompt:
       language === "vi" && check.promptVi && check.optionsVi
@@ -173,8 +175,7 @@ export default async function SessionPage({
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[15px] text-learn-muted">
             <span className="inline-flex items-center gap-2">
               <Icon aria-hidden="true" className="size-4 text-learn-accent" />{" "}
-              {t(label)}
-              {session.year ? ` · ${session.year}` : ""}
+              {`${t(label)}${exploration ? ` · ${t("Optional")}` : ""}${session.year ? ` · ${session.year}` : ""}`}
             </span>
             <time
               dateTime={duration.dateTime}
@@ -191,7 +192,7 @@ export default async function SessionPage({
             />
             {completion && (
               <span>
-                {t(intro ? "Introduction read" : completionMethods[completion.method])} ·{" "}
+                {t(intro ? "Introduction read" : exploration ? "Exploration read" : completionMethods[completion.method])} ·{" "}
                 <time dateTime={completion.completedAt.toISOString()}>
                   {new Intl.DateTimeFormat(language === "vi" ? "vi-VN" : "en", {
                     dateStyle: "medium",
@@ -328,14 +329,16 @@ export default async function SessionPage({
           )
         ))}
 
-      {(session.type === "EXERCISE_CODING" || !!codingTests.length) && (
+      {(session.type === "EXERCISE_CODING" || !!codingTests.length ||
+        (exploration && !!session.initialCode)) && (
         <CodingExercise
-          key={sessionId}
+          key={`editor-${sessionId}`}
           sessionId={sessionId}
           initialCode={session.initialCode ?? ""}
           language={session.codingLanguage === "r" ? "r" : "python"}
           testInputs={codingTests.map(({ input }) => input)}
-          quickCheck={session.type !== "EXERCISE_CODING"}
+          quickCheck={!exploration && session.type !== "EXERCISE_CODING"}
+          exploration={exploration}
         />
       )}
 
@@ -358,7 +361,7 @@ export default async function SessionPage({
           sessionId={sessionId}
           check={localizedCheck || undefined}
           completed={!!completion}
-          introduction={intro}
+          acknowledgment={acknowledgment}
         />
       )}
 
