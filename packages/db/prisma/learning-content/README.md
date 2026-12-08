@@ -60,6 +60,8 @@ In the bilingual preview, check that both answers start collapsed, figures and c
 
 Review depth as well as headings. A worked example must explain how the inputs lead to the result and why the result matters; a transfer solution must reason with its new inputs rather than repeat a definition or the procedure. When an instructor has changed a published reading, add the missing teaching passages around the saved content. Keep its wording, code, figures, references, and checks rather than rerunning the original lesson generator over it.
 
+For paired calculation and code-trace readings, teach the same verified reference result from two perspectives. In the calculation reading, explain the financial quantities and intermediate arithmetic. In the trace, map the code inputs to those quantities, predict the intermediate values or branch, and check the units of the printed result. Give each reading a distinct transfer question. Use module overviews for a separate case that connects the steps in the workflow.
+
 Use the separate [Use Cases authoring guide](USE-CASES.md) for topic pages, data release criteria, worked studies and replication instructions.
 
 ## Runnable reading examples

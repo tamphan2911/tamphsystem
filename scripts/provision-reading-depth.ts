@@ -13,6 +13,7 @@ import {
   modelDepth,
 } from "../packages/db/prisma/learning-content/reading-practice/depth-models";
 import { pythonDepth } from "../packages/db/prisma/learning-content/reading-practice/depth-python";
+import { rFinanceDepth } from "../packages/db/prisma/learning-content/reading-practice/depth-r";
 import {
   lessonVariationHeading,
   readingKey,
@@ -26,6 +27,7 @@ export const readingExpansions: Readonly<Record<string, ReadingExpansion>> = {
   ...pythonDepth,
   ...modelDepth,
   ...foundationsDepth,
+  ...rFinanceDepth,
 };
 
 export async function provisionReadingDepth(tx: Prisma.TransactionClient) {
