@@ -16,13 +16,19 @@ import {
   independentPractice,
   readingBody,
   readingHeadings,
+  readingLimitsHeading,
   readingSection,
   type Locale,
   type ReadingPractice,
 } from "./reading-structure";
+import { readingVariationLabels } from "./reading-variation-labels";
 import { readingSamples } from "./reading-samples";
 import { studyLabCatalog } from "./studios";
-import { studioReading, type Studio } from "./studios/model";
+import {
+  studioReading,
+  studioVariationHeading,
+  type Studio,
+} from "./studios/model";
 import { completedUELCourses } from "./uel";
 import { conceptReading, orientationReading } from "./uel/lessons";
 import { outlineFor } from "./uel/outlines";
@@ -312,6 +318,17 @@ function studioFor(key: string) {
   return (id ? studios.get(id) : undefined) ?? rStudio.get(key);
 }
 
+export function lessonVariationHeading(lesson: ReadingRow): Bilingual {
+  const label = readingVariationLabels[lesson.id];
+  if (label) return label;
+  const key = readingKey(lesson);
+  if (key === "python-data-science-welcome")
+    return readingVariationLabels.welcome!;
+  const studio = key ? studioFor(key) : undefined;
+  if (studio) return studioVariationHeading(studio);
+  return key && uel.has(key) ? readingLimitsHeading : readingHeadings.variation;
+}
+
 function lessonDrill(lesson: ReadingRow, key: string) {
   if (key.startsWith("microeconomics-"))
     return (microPractice as PracticeBank)[
@@ -366,6 +383,7 @@ const welcome: Bilingual = [
         "A shop records three order rows for customer IDs 21, 21, and 35. There are three orders, but only two distinct customers. Counting rows is appropriate for order volume, not for customer reach.",
       variation:
         "If one customer identifier is missing, the order can still count toward order volume. It cannot reliably establish a distinct customer until the ID is recovered.",
+      variationHeading: readingVariationLabels.welcome,
       practice: welcomePractice,
     },
     0,
@@ -380,6 +398,7 @@ const welcome: Bilingual = [
         "Cửa hàng ghi ba đơn hàng của các mã khách 21, 21 và 35. Có ba đơn nhưng chỉ hai khách khác nhau. Đếm dòng phù hợp đo lượng đơn, không phải số khách tiếp cận.",
       variation:
         "Nếu thiếu một mã khách, đơn đó vẫn tính vào tổng số đơn. Chưa thể xác nhận thêm khách riêng nếu chưa khôi phục mã.",
+      variationHeading: readingVariationLabels.welcome,
       practice: welcomePractice,
     },
     1,

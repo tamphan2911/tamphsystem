@@ -1,6 +1,10 @@
 import { bilingual, note, video } from "../economics-sessions";
 import { studioNumber, studioReading, studioSessions } from "../studios/model";
-import { readingBody, type Locale } from "../reading-structure";
+import {
+  readingBody,
+  readingLimitsHeading,
+  type Locale,
+} from "../reading-structure";
 import type { ModuleMaterial, Outline, Text, Topic } from "./types";
 
 export function conceptReading(
@@ -16,6 +20,7 @@ export function conceptReading(
       worked: topic.example[lang],
       visual,
       variation: topic.boundary[lang],
+      variationHeading: topic.boundaryHeading ?? readingLimitsHeading,
       practice: [
         bilingual((locale) =>
           [
@@ -57,6 +62,7 @@ export function orientationReading(
       method: topic.mechanism[lang],
       worked: topic.example[lang],
       variation: topic.boundary[lang],
+      variationHeading: topic.boundaryHeading ?? readingLimitsHeading,
       practice: [
         bilingual((locale) =>
           [scenario[locale], deliverable[locale]].join("\n\n"),

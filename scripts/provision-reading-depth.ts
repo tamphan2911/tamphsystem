@@ -13,7 +13,10 @@ import {
   modelDepth,
 } from "../packages/db/prisma/learning-content/reading-practice/depth-models";
 import { pythonDepth } from "../packages/db/prisma/learning-content/reading-practice/depth-python";
-import { readingKey } from "../packages/db/prisma/learning-content/structured-readings";
+import {
+  lessonVariationHeading,
+  readingKey,
+} from "../packages/db/prisma/learning-content/structured-readings";
 import {
   readingSelect,
   structuredReadingVersion,
@@ -62,12 +65,20 @@ export async function provisionReadingDepth(tx: Prisma.TransactionClient) {
     if (addition && !prior.has(v2)) {
       const preserveAs =
         ledger || row.id === editedErrorCostReading ? "worked" : "notes";
-      const content = expandReading(row.content ?? "", addition, 0, preserveAs);
+      const heading = lessonVariationHeading(row);
+      const content = expandReading(
+        row.content ?? "",
+        addition,
+        0,
+        preserveAs,
+        heading,
+      );
       const contentVi = expandReading(
         row.contentVi ?? "",
         addition,
         1,
         preserveAs,
+        heading,
       );
       const result = await tx.session.updateMany({
         where: {

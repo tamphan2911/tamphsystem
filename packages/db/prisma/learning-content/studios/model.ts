@@ -7,9 +7,12 @@ import {
 } from "./visuals";
 import {
   readingBody,
+  readingComparisonHeading,
+  readingComparisonPrefix,
   type Locale,
   type ReadingPractice,
 } from "../reading-structure";
+import { readingVariationLabels } from "../reading-variation-labels";
 
 type Inputs = readonly [number, number, number];
 type Scenario = readonly [Bilingual, Inputs];
@@ -122,6 +125,18 @@ function studioDataTable(
   ].join("\n");
 }
 
+export function studioVariationHeading(studio: Studio): Bilingual {
+  const custom = readingVariationLabels[studio.id];
+  if (custom) return custom;
+  const [, baseline] = studio.examples[0];
+  const [, alternate] = studio.examples[1];
+  const changed = studio.variables.filter(
+    (_, i) => baseline[i] !== alternate[i],
+  );
+  if (changed.length !== 1) return readingComparisonHeading;
+  return bilingual((lang) => readingComparisonPrefix[lang] + changed[0]![lang]);
+}
+
 export function studioReading(
   studio: Studio,
   lang: Locale,
@@ -179,6 +194,7 @@ export function studioReading(
           ? `Áp dụng cùng quy tắc cho tình huống thứ hai. Kết quả đổi từ **${value(reference, lang)}** sang **${value(comparison, lang)}**. Nếu nhiều đầu vào thay đổi, bảng chỉ cho thấy tác động gộp; muốn kiểm tra riêng từng đầu vào, hãy giữ nguyên các đầu vào còn lại.`
           : `Apply the same rule to the comparison case. The result goes from **${value(reference, lang)}** to **${value(comparison, lang)}**. If several inputs change, this is their combined effect. Hold the other inputs fixed to isolate any one of them.`,
       ),
+      variationHeading: studioVariationHeading(studio),
       practice,
       further,
     },

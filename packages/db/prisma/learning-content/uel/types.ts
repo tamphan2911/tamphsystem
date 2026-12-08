@@ -23,6 +23,7 @@ export type Topic = {
   mechanism: Text;
   example: Text;
   boundary: Text;
+  boundaryHeading?: Text;
   decision: Text;
   distractor: Text;
   transfer: Text;

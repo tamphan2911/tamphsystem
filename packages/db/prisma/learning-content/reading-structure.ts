@@ -14,9 +14,24 @@ export const readingHeadings = {
   concept: ["Concept and context", "Khái niệm và bối cảnh"],
   method: ["How it works", "Cơ chế và cách áp dụng"],
   worked: ["Worked example", "Ví dụ có lời giải"],
-  variation: ["What changes?", "Điều gì thay đổi?"],
+  variation: ["A different case", "Tình huống đối chiếu"],
   practice: ["Try it yourself", "Tự luyện tập"],
 } satisfies Record<string, Bilingual>;
+
+export const readingLimitsHeading: Bilingual = [
+  "Limits and exceptions",
+  "Giới hạn và ngoại lệ",
+];
+
+export const readingComparisonHeading: Bilingual = [
+  "Comparing the scenarios",
+  "So sánh các tình huống",
+];
+
+export const readingComparisonPrefix: Bilingual = [
+  "Scenario comparison: ",
+  "So sánh tình huống: ",
+];
 
 export function independentPractice(attempt: ReadingPractice, lang: Locale) {
   return [
@@ -34,6 +49,7 @@ export function readingBody(
     worked: string;
     visual?: string;
     variation: string;
+    variationHeading?: Bilingual;
     practice: ReadingPractice;
     further?: string;
   },
@@ -44,7 +60,11 @@ export function readingBody(
     parts.method && readingSection(readingHeadings.method, parts.method, lang),
     readingSection(readingHeadings.worked, parts.worked, lang),
     parts.visual,
-    readingSection(readingHeadings.variation, parts.variation, lang),
+    readingSection(
+      parts.variationHeading ?? readingHeadings.variation,
+      parts.variation,
+      lang,
+    ),
     independentPractice(parts.practice, lang),
     parts.further,
   ]

@@ -1,10 +1,14 @@
 import type { Bilingual } from "../../../../apps/web/sites/learn/lib/economicsModels";
 import {
   readingBody,
+  readingComparisonHeading,
+  readingComparisonPrefix,
   readingHeadings,
+  readingLimitsHeading,
   type Locale,
   type ReadingPractice,
 } from "./reading-structure";
+import { readingVariationLabels } from "./reading-variation-labels";
 
 export type ReadingExpansion = {
   concept: Bilingual;
@@ -43,6 +47,27 @@ const headings = [
   ],
   [/^## Try it yourself$/, /^## Tự luyện tập$/],
 ] as const;
+
+const variationTitles = ([0, 1] as const).map(
+  (lang) =>
+    new Set([
+      readingComparisonHeading[lang],
+      readingHeadings.variation[lang],
+      readingLimitsHeading[lang],
+      ...Object.values(readingVariationLabels).map((label) => label[lang]),
+    ]),
+);
+
+function isVariationHeading(line: string, lang: Locale, heading: Bilingual) {
+  if (!line.startsWith("## ")) return false;
+  const title = line.slice(3);
+  return (
+    headings[3][lang].test(line) ||
+    variationTitles[lang]!.has(title) ||
+    title === heading[lang] ||
+    title.startsWith(readingComparisonPrefix[lang])
+  );
+}
 
 export function readingProseLines(markdown: string) {
   let fence: string | undefined;
@@ -111,11 +136,16 @@ export function expandReading(
   content: ReadingExpansion,
   lang: Locale,
   preserveAs: "notes" | "worked" = "notes",
+  variationHeading: Bilingual = readingHeadings.variation,
 ) {
   const text = readingProseLines(markdown);
   const original = markdown.split("\n");
-  const indices = headings.map((labels) =>
-    text.findIndex((line) => labels[lang].test(line)),
+  const indices = headings.map((labels, section) =>
+    text.findIndex((line) =>
+      section === 3
+        ? isVariationHeading(line, lang, variationHeading)
+        : labels[lang].test(line),
+    ),
   );
   const present = indices.filter((index) => index >= 0);
   const practice = appendExistingPractice(markdown, content.practice, lang);
@@ -134,6 +164,7 @@ export function expandReading(
             ? markdown + "\n\n" + content.worked[lang]
             : content.worked[lang],
         variation: content.variation[lang],
+        variationHeading,
         practice: content.practice,
         further:
           preserveAs === "notes" && markdown.trim()
@@ -167,7 +198,9 @@ export function expandReading(
       indices[i]! >= 0
         ? content[section][lang]
         : "## " +
-          readingHeadings[section][lang] +
+          (section === "variation"
+            ? variationHeading
+            : readingHeadings[section])[lang] +
           "\n\n" +
           content[section][lang];
     insertions.set(insertAt, [...(insertions.get(insertAt) ?? []), passage]);

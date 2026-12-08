@@ -1,5 +1,9 @@
 import type { Bilingual } from "../../../../apps/web/sites/learn/lib/economicsModels";
 import { readingLink } from "./reading-guides";
+import {
+  multiplierComparison,
+  multiplierSetup,
+} from "./reading-variation-labels";
 
 type ReadingSample = {
   id: string;
@@ -145,7 +149,7 @@ Tại 20 bao, đường giới hạn ban đầu chỉ cho phép tối đa 15 gi�
     body: [
       `Firms increase planned investment by 20 million đồng. Why might output increase by more than 20 million? You will calculate the new equilibrium, explain the spending rounds behind it, and distinguish the initial spending change from the final output change.
 
-## What is changing?
+## ${multiplierSetup[0]}
 
 Let **Y** be real output and income, **E** planned expenditure, and **A** the part of planned expenditure that does not depend on current income. We call A **autonomous expenditure**. All three are measured in millions of đồng per period at fixed prices. The **marginal propensity to consume (MPC)**, written **c**, is the fraction of one additional unit of income that households spend on consumption.
 
@@ -169,7 +173,7 @@ The initial 20 becomes income for someone. They spend 0.75 × 20 = 15, which bec
 
 ::reading-figure macro-multiplier-crossings
 
-## What changes if households save more?
+## ${multiplierComparison[0]}
 
 In a separate economy with c = 0.50, the same 20-million increase has a multiplier of 2 and raises equilibrium output by 40 million. Compare the **changes** in output, not the two economies' starting levels. A smaller share spent in every round leads to smaller subsequent rounds. In a real economy, taxes, imports, price changes, or a monetary policy response can alter the result. The multiplier here is a conditional model, not a forecast.
 
@@ -188,7 +192,7 @@ A multiplier of 2.5 is not the new level or a 2.5% growth rate. It is the change
 Further reading: ${readingLink("macro-expenditure", 0)}`,
       `Các doanh nghiệp tăng đầu tư dự kiến thêm 20 triệu đồng. Vì sao sản lượng có thể tăng hơn 20 triệu? Bạn sẽ tính mức cân bằng mới, giải thích các vòng chi tiêu tạo ra kết quả đó và phân biệt thay đổi chi tiêu ban đầu với thay đổi sản lượng cuối cùng.
 
-## Đại lượng nào thay đổi?
+## ${multiplierSetup[1]}
 
 Gọi **Y** là sản lượng thực và thu nhập, **E** là chi tiêu dự kiến, còn **A** là phần chi tiêu dự kiến không phụ thuộc vào thu nhập hiện tại. Ta gọi A là **chi tiêu tự định**. Cả ba đều đo bằng triệu đồng mỗi kỳ theo mức giá cố định. **Khuynh hướng tiêu dùng cận biên** (*marginal propensity to consume*, **MPC**), ký hiệu **c**, là tỷ phần của một đơn vị thu nhập tăng thêm mà hộ gia đình dùng để tiêu dùng.
 
@@ -212,7 +216,7 @@ Khoản chi 20 ban đầu trở thành thu nhập của người khác. Họ chi
 
 ::reading-figure macro-multiplier-crossings
 
-## Nếu hộ gia đình tiết kiệm nhiều hơn thì sao?
+## ${multiplierComparison[1]}
 
 Trong một nền kinh tế khác có c = 0,50, cùng mức tăng 20 triệu cho số nhân bằng 2 và sản lượng cân bằng tăng 40 triệu. Hãy so **mức thay đổi** sản lượng, không so hai mức ban đầu. Tỷ phần chi thấp hơn ở mỗi vòng làm các vòng sau nhỏ hơn. Trong thực tế, thuế, nhập khẩu, biến động giá hoặc phản ứng chính sách tiền tệ có thể làm đổi kết quả. Số nhân ở đây là kết quả có điều kiện của mô hình, không phải dự báo.
 
