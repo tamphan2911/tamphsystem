@@ -132,3 +132,6 @@ Microeconomics: six original slider labs now connect their equations to a
 worked comparison and a new no-code case. Students interpret feasibility,
 surplus at a fixed price, budget constraints, shutdown, lost surplus, and
 excess labor supply. The existing graph controls and checks are unchanged.
+All ten concept workshops now include an independent comparison and a worked
+answer. Learners draw a graph or payoff table, change an assumption, or defend
+a decision from the numbers, rather than repeating the original example.
