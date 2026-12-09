@@ -3,8 +3,10 @@ import test from "node:test";
 import {
   continuousPlayedRange,
   mergePlayedRanges,
+  nextRequirement,
   parseCodingTests,
   passesCodingTests,
+  permitsPlaybackCompletion,
   playbackFraction,
   playbackThreshold,
   readCodingTests,
@@ -12,6 +14,16 @@ import {
   readPlayback,
   sessionCodingTests,
 } from "./completionRules";
+
+test("a media transcript check does not remove the playback completion path", () => {
+  const available = { type: "LESSON_VIDEO", hasCheck: true, hasCodingTests: false, hasMedia: true, hasTranscript: true } as const;
+  const requirement = nextRequirement(available);
+  assert.equal(requirement, "check");
+  assert.ok(permitsPlaybackCompletion(available.type, requirement));
+  assert.ok(permitsPlaybackCompletion("LESSON_AUDIO", "media"));
+  assert.equal(permitsPlaybackCompletion("LESSON_VIDEO", "timer"), false);
+  assert.equal(permitsPlaybackCompletion("LESSON_TEXT", "check"), false);
+});
 
 test("position and repeated playback do not earn extra coverage", () => {
   const progress = {

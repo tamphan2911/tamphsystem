@@ -70,6 +70,7 @@ export function SessionAdvance({
   required,
   qualified,
   completed,
+  playbackAlternative = false,
 }: {
   children: ReactNode;
   back: ReactNode;
@@ -80,6 +81,7 @@ export function SessionAdvance({
   required: number;
   qualified: boolean;
   completed: boolean;
+  playbackAlternative?: boolean;
 }) {
   const t = useLearnTranslator();
   const router = useRouter();
@@ -180,7 +182,11 @@ export function SessionAdvance({
   const canAdvance = completed || (mode === "timer" && (ready || qualified));
   async function advance() {
     if (!canAdvance) {
-      setMessage(gatedMessage[mode]);
+      setMessage(
+        playbackAlternative && mode === "check"
+          ? "Finish the playback or answer the quick self-check correctly to continue."
+          : gatedMessage[mode],
+      );
       return;
     }
     if (!completed && mode === "timer") {

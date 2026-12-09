@@ -4,6 +4,7 @@ import {
   isMedia,
   isReading,
   nextRequirement,
+  permitsPlaybackCompletion,
   requiredReadingSeconds,
   maxTestCases,
   maxTestOutput,
@@ -314,7 +315,7 @@ export async function POST(
             data: { playback: playback as Prisma.InputJsonValue },
           });
           if (
-            requirement === "media" &&
+            permitsPlaybackCompletion(session.type, requirement) &&
             playbackFraction(playback) >= playbackThreshold
           ) {
             completedNow = await recordSessionCompletion(

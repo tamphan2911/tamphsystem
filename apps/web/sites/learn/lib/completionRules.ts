@@ -98,6 +98,13 @@ export function requiredReadingSeconds(estimatedSeconds: number) {
   return Math.max(1, Math.ceil(estimatedSeconds / 2));
 }
 
+export function permitsPlaybackCompletion(
+  type: SessionType,
+  requirement: ReturnType<typeof nextRequirement>,
+) {
+  return isMedia(type) && (requirement === "media" || requirement === "check");
+}
+
 function finite(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value);
 }

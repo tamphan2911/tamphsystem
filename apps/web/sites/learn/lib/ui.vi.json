@@ -307,6 +307,7 @@
   "Could not copy the refresh prompt. Try again.": "Chưa sao chép được yêu cầu cập nhật. Hãy thử lại.",
   "Counts while this session is in focus. Reach half the estimated time to continue. Leaving early resets the timer.": "Chỉ tính khi bạn đang mở buổi học này. Cần đủ nửa thời lượng dự kiến để đi tiếp. Rời buổi học trước khi đủ thời gian sẽ tính lại từ đầu.",
   "Answer the quick self-check correctly to continue.": "Trả lời đúng câu tự kiểm tra để sang buổi tiếp theo.",
+  "Finish the playback or answer the quick self-check correctly to continue.": "Xem đủ thời lượng yêu cầu hoặc trả lời đúng câu tự kiểm tra để sang buổi tiếp theo.",
   "Keep this session open and in focus until the required time is reached.": "Tiếp tục học ở trang này đến khi đủ thời gian yêu cầu.",
   "Pass this assessment to continue.": "Đạt yêu cầu của bài đánh giá để đi tiếp.",
   "Pass the coding check to continue.": "Chạy mã và vượt qua kiểm tra để đi tiếp.",

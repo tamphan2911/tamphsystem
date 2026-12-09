@@ -166,5 +166,8 @@ nominal rates from realized purchasing power. Existing case data, checks, and
 progress are preserved. Ten short theory lessons now include an independent
 case and worked solution, including partial fiscal delivery, different lending
 contracts under an inflation surprise, and a peg defense that replaces domestic
-liquidity without replenishing foreign reserves. The recorded lesson audit is
-open.
+liquidity without replenishing foreign reserves. All seven recorded lessons
+have an original worked example and follow-up in both languages. Four link to
+the publisher's English transcript and allow either playback or a comprehension
+check for completion; three keep their original playback requirement. This
+does not close the audit of the whole course catalog.
