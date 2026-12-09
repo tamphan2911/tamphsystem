@@ -5,6 +5,9 @@ import modelsStock from "../packages/db/prisma/learning-content/uel/ml-inherited
 import regressionStock from "../packages/db/prisma/learning-content/uel/ml-inherited-regression-stock.json";
 import inheritedStock from "../packages/db/prisma/learning-content/uel/ml-inherited-stock.json";
 import { modelCaseWork } from "../packages/db/prisma/learning-content/uel/machine-learning-remaster";
+import { mlMemoUpdates } from "../packages/db/prisma/learning-content/uel/ml-section-memos";
+import studioStock from "../packages/db/prisma/learning-content/uel/ml-studio-stock.json";
+import { mlWalkthroughUpdates } from "../packages/db/prisma/learning-content/uel/ml-walkthroughs";
 import { mlTeachingUpdates } from "../packages/db/prisma/learning-content/uel/ml-teaching";
 import fingerprints from "../packages/db/prisma/learning-content/uel/ml-teaching-stock.json";
 import { lessonContentFingerprint } from "./lesson-content-fingerprint";
@@ -68,6 +71,13 @@ export async function provisionMlTeachingDepth(tx: Prisma.TransactionClient) {
       { id: bayesCase, ...worked },
     ],
   );
+  await reviseStock(
+    tx,
+    "machine-learning-studio-evidence-v1",
+    studioStock,
+    [...mlMemoUpdates(), ...mlWalkthroughUpdates()],
+    true,
+  );
 }
 
 async function reviseStock(
@@ -78,11 +88,12 @@ async function reviseStock(
     id: string;
     content: string;
     contentVi: string;
-    title: string;
-    titleVi: string;
+    title?: string;
+    titleVi?: string;
     estimatedMinutes: number;
     completionCheck?: Prisma.InputJsonValue;
   }>,
+  keepUnspecifiedCheck = false,
 ) {
   if (await tx.learnProvisioning.findUnique({ where: { key: marker } })) return;
   const saved = await tx.session.findMany({
@@ -108,7 +119,11 @@ async function reviseStock(
     if (!row || lessonContentFingerprint(row) !== baseline[id]) continue;
     await tx.session.update({
       where: { id },
-      data: { ...data, completionCheck: completionCheck ?? Prisma.DbNull },
+      data: {
+        ...data,
+        completionCheck:
+          completionCheck ?? (keepUnspecifiedCheck ? undefined : Prisma.DbNull),
+      },
     });
     changed++;
   }

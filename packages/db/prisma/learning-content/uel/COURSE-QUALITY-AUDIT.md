@@ -73,7 +73,10 @@ All ten timed assessments now rotate 1,584 new bilingual cases alongside the
 remaining code-debugging items. The bank checks execute output-tracing snippets,
 verify scoring and rotation, and preserve custom settings and saved attempts.
 The Bernoulli reference is assigned only to the lesson comparing text encodings.
-The final reading and end-to-end teaching path audit remains open.
+Each of the eight decision memos now supplies evidence, a Python deliverable,
+and a worked recommendation. The eight interactive labs now explain an actual
+controlled change, a third case, and what the resulting number cannot show;
+the controls and their completion checks stay in place.
 Data Mining: all nine sections now have a revised concept, worked example,
 and independent no-code practice sequence. The second pass covers order
 grain, grouped scatterplots, PCA, clustering, web coverage, and TF–IDF.
