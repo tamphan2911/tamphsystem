@@ -11,6 +11,8 @@ import {
   buildUelCourse,
   completedUELCourses,
 } from "../packages/db/prisma/learning-content/uel";
+import { appliedRSections } from "../packages/db/prisma/learning-content/uel/r-applied";
+import { appliedReview } from "../packages/db/prisma/learning-content/uel/r-applied/model";
 import {
   rFoundationsReview,
   rFoundationsReviewTitleVi,
@@ -30,6 +32,12 @@ import {
 
 type Tx = Prisma.TransactionClient;
 const rReviewByModule: Partial<Record<string, readonly [string, string]>> = {
+  ...Object.fromEntries(
+    appliedRSections.map((section) => [
+      `financial-software-r-${section.key}`,
+      appliedReview(section),
+    ]),
+  ),
   "financial-software-r-r-basics": rFoundationsReview,
   [rReturnsModuleId]: rReturnsReview,
   [rVisualizationModuleId]: rVisualizationReview,

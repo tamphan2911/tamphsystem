@@ -7,6 +7,13 @@ import { financePythonModules } from "./finance-python";
 import { machineLearningModules } from "./machine-learning";
 import { moduleLessons } from "./lessons";
 import { outlineFor } from "./outlines";
+import { appliedRByKey } from "./r-applied";
+import {
+  appliedBody,
+  appliedCoding,
+  appliedCompletion,
+  appliedSlug,
+} from "./r-applied/model";
 import { rFoundationsLesson } from "./r-foundations-section";
 import { rFoundationsExplorations } from "./r-foundations-explorations";
 import {
@@ -59,6 +66,45 @@ export function buildUelCourse(
             : [];
     const sessions = moduleLessons(outline, material, index).map((session) => {
       if (legacy || id !== "financial-software-r") return session;
+      const applied = appliedRByKey.get(key);
+      if (applied) {
+        const slug = appliedSlug(applied, session.key);
+        const lesson = applied.lessons[slug]!;
+        const content = appliedBody(applied, slug, 0);
+        const contentVi = appliedBody(applied, slug, 1);
+        const common = {
+          key: session.key,
+          type: session.type,
+          title: lesson.title[0],
+          titleVi: lesson.title[1],
+          estimatedMinutes:
+            lesson.minutes ?? (slug.endsWith("-concept") ? 19 : 21),
+        };
+        if (slug === "brief")
+          return {
+            key: session.key,
+            ...rSectionIntroduction(outline, material, index),
+            content,
+            contentVi,
+            estimatedMinutes: 12,
+          };
+        if (session.type === "LESSON_VIDEO")
+          return {
+            ...session,
+            ...common,
+            content: session.content + "\n\n" + content,
+            contentVi: session.contentVi + "\n\n" + contentVi,
+            estimatedMinutes: (session.estimatedMinutes ?? 10) + 12,
+          };
+        if (session.type === "EXERCISE_CODING")
+          return { ...common, ...appliedCoding(applied) };
+        return {
+          ...common,
+          content,
+          contentVi,
+          completionCheck: appliedCompletion(applied, slug),
+        };
+      }
       if (session.key === `${key}-brief`)
         return {
           key: session.key,

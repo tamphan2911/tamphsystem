@@ -8,11 +8,23 @@ import {
 } from "../packages/db/prisma/learning-content/reading-depth";
 import { rFinanceDepth } from "../packages/db/prisma/learning-content/reading-practice/depth-r";
 import {
+  readingHeadings,
+  readingLimitsHeading,
+} from "../packages/db/prisma/learning-content/reading-structure";
+import {
   lessonVariationHeading,
   structuredReading,
 } from "../packages/db/prisma/learning-content/structured-readings";
 import { buildUelCourse } from "../packages/db/prisma/learning-content/uel";
 import { financeRModules } from "../packages/db/prisma/learning-content/uel/finance-r";
+import {
+  appliedRByKey,
+  appliedRSections,
+} from "../packages/db/prisma/learning-content/uel/r-applied";
+import {
+  appliedReview,
+  appliedSupplement,
+} from "../packages/db/prisma/learning-content/uel/r-applied/model";
 import { rFoundationsReview } from "../packages/db/prisma/learning-content/uel/r-foundations-section";
 import {
   rReturnsModuleId,
@@ -112,6 +124,7 @@ export async function provisionRFinanceSections(tx: Prisma.TransactionClient) {
 
   for (const [index, module] of target.entries()) {
     if (
+      appliedRByKey.has(module.material.key) ||
       [rReturnsModuleId, rVisualizationModuleId, rSeriesModuleId].includes(
         module.id,
       )
@@ -262,6 +275,20 @@ export async function provisionRSeriesSection(tx: Prisma.TransactionClient) {
   });
 }
 
+export async function provisionRAppliedSections(tx: Prisma.TransactionClient) {
+  for (const section of appliedRSections) {
+    await provisionRiverbankSection(tx, {
+      moduleId: `${courseId}-${section.key}`,
+      briefKey: `${section.key}-brief`,
+      version: `r-applied-${section.key}-v1:`,
+      review: appliedReview(section),
+      label: section.key,
+      legacyHeadings: true,
+      supplement: (key, lang) => appliedSupplement(section, key, lang),
+    });
+  }
+}
+
 async function provisionRiverbankSection(
   tx: Prisma.TransactionClient,
   {
@@ -388,19 +415,25 @@ async function provisionRiverbankSection(
               ),
             );
             if (legacyHeadings) {
-              allowed.add(
-                fingerprint(
-                  content!.replace(
-                    `\n## ${heading[0]}\n`,
-                    "\n## What changes?\n",
+              for (const pair of [
+                heading,
+                readingLimitsHeading,
+                readingHeadings.variation,
+              ]) {
+                allowed.add(
+                  fingerprint(
+                    content!.replace(
+                      `\n## ${pair[0]}\n`,
+                      "\n## What changes?\n",
+                    ),
+                    contentVi!.replace(
+                      `\n## ${pair[1]}\n`,
+                      "\n## Điều gì thay đổi?\n",
+                    ),
+                    priorCheck,
                   ),
-                  contentVi!.replace(
-                    `\n## ${heading[1]}\n`,
-                    "\n## Điều gì thay đổi?\n",
-                  ),
-                  priorCheck,
-                ),
-              );
+                );
+              }
             }
           }
         }
@@ -477,7 +510,10 @@ async function provisionRiverbankSection(
                 Math.max(10, (previous.estimatedMinutes ?? 8) + 2))
               ? next.estimatedMinutes
               : row.estimatedMinutes,
-          completionCheck: Prisma.DbNull,
+          completionCheck:
+            "completionCheck" in next && next.completionCheck
+              ? next.completionCheck
+              : Prisma.DbNull,
           expectedOutput: null,
         },
       });
