@@ -1,7 +1,10 @@
 import { independentPractice } from "../reading-structure";
+import { miningTeachingData } from "./data-mining-teaching-data";
+import { miningTeachingModels } from "./data-mining-teaching-models";
+import { miningReadings } from "./data-mining-readings";
 import type { Text } from "./types";
 
-type Case = {
+export type MiningTeachingCase = {
   key: string;
   title: Text;
   question: Text;
@@ -16,7 +19,7 @@ type Case = {
 };
 const p = (en: string, vi: string): Text => [en, vi];
 
-export const miningTeaching: readonly Case[] = [
+export const miningTeaching: readonly MiningTeachingCase[] = [
   {
     key: "preparation-missing-outliers",
     title: p(
@@ -194,8 +197,11 @@ export const miningTeaching: readonly Case[] = [
   },
 ];
 
-export function miningTeachingUpdates() {
-  return miningTeaching.flatMap((lesson) => {
+export function miningTeachingUpdates(
+  cases = miningTeaching,
+  retainReadings = false,
+) {
+  return cases.flatMap((lesson) => {
     const body = (lang: 0 | 1, track: "concept" | "worked" | "practice") => {
       const links = lesson.files
         .map(
@@ -203,6 +209,18 @@ export function miningTeachingUpdates() {
             `- [${name[lang]}](/course-materials/practice/data-mining/${file})`,
         )
         .join("\n");
+      const reading =
+        retainReadings &&
+        (lesson.key === "text-weights"
+          ? ([
+              "Manning, Raghavan and Schütze, §6.2.2",
+              "https://www.cambridge.org/highereducation/books/introduction-to-information-retrieval/669D108D20F556C5C30957D63B5AB65C/scoring-term-weighting-and-the-vector-space-model/A070D07ACCDBF9934E8B5A4CE38E6258",
+              [
+                "Compare the effect of counting within a document with counting documents that contain the term.",
+                "Đối chiếu cách đếm số lần từ xuất hiện trong một tài liệu với cách đếm số tài liệu có từ đó.",
+              ],
+            ] as const)
+          : miningReadings[lesson.key + "-concept"]);
       if (track === "concept")
         return [
           lang ? "## Tình huống cần xử lý" : "## The decision",
@@ -211,6 +229,12 @@ export function miningTeachingUpdates() {
           lesson.explain[lang],
           lang ? "## Điều kiện để kết luận" : "## Limits on the conclusion",
           lesson.limitation[lang],
+          ...(reading
+            ? [
+                lang ? "## Đọc thêm (tiếng Anh)" : "## Related reading",
+                `[${reading[0]}](${reading[1]}). ${reading[2][lang]}`,
+              ]
+            : []),
         ].join("\n\n");
       if (track === "worked")
         return [
@@ -218,6 +242,13 @@ export function miningTeachingUpdates() {
           links,
           lang ? "## Làm trên bảng tính" : "## Reproduce this in a spreadsheet",
           ...lesson.steps.map((step, index) => `${index + 1}. ${step[lang]}`),
+          ...(lesson.key === "visualization-scatter"
+            ? [
+                lang
+                  ? "![Hai biểu đồ phân tán cùng thang đo: biểu đồ bên trái gộp mọi đợt, biểu đồ bên phải tách hai nhóm dịch vụ](/course-materials/code-output/data-mining-dispatch-scatter-vi.png)"
+                  : "![Two scatterplots on identical scales: pooled batches on the left and service groups on the right](/course-materials/code-output/data-mining-dispatch-scatter-en.png)",
+              ]
+            : []),
           lang
             ? "## Đối chiếu và diễn giải"
             : "## Check and interpret the result",
@@ -244,4 +275,11 @@ export function miningTeachingUpdates() {
       estimatedMinutes: track === "concept" ? 10 : 20,
     }));
   });
+}
+
+export function miningTeachingExtensionUpdates() {
+  return miningTeachingUpdates(
+    [...miningTeachingData, ...miningTeachingModels],
+    true,
+  );
 }

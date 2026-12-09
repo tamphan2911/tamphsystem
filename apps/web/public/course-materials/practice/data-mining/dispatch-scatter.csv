@@ -1,0 +1,7 @@
+batch,service,distance_km,dispatch_minutes
+R1,priority,2,38
+R2,priority,4,34
+R3,priority,6,30
+R4,standard,8,68
+R5,standard,10,64
+R6,standard,12,60

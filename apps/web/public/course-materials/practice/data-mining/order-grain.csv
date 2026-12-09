@@ -1,0 +1,9 @@
+order_id,channel,line_id,quantity,unit_price_thousand_vnd,returned_order
+A,web,A1,2,90,1
+A,web,A2,1,50,1
+A,web,A3,1,20,1
+B,web,B1,1,280,0
+C,app,C1,2,110,1
+D,app,D1,1,140,0
+D,app,D2,1,120,0
+E,app,E1,4,40,0

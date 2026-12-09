@@ -7,6 +7,7 @@ import { drawQuestions } from "../../../../../apps/web/sites/learn/lib/exerciseR
 import { buildBank } from "./bank";
 import { dataMiningModules } from "./data-mining";
 import { dataMiningBank } from "./data-mining-bank";
+import { miningEvidenceQuestion } from "./data-mining-evidence-questions";
 import { miningReadings } from "./data-mining-readings";
 import {
   dataMiningWorkshops,
@@ -119,7 +120,24 @@ test("all eleven bilingual banks fit ten non-repeating draws and preserve scope 
   ];
   for (const { id, kind, scope } of groups) {
     const old = buildBank(id, scope, kind);
-    const { blueprint, questions } = dataMiningBank(id, old.blueprint, scope);
+    const bank = dataMiningBank(id, old.blueprint, scope);
+    const { blueprint } = bank;
+    let evidenceCount = 0;
+    const questions = bank.questions.map((question) => {
+      const index = Number(question.id.split("-").at(-1));
+      const evidence = miningEvidenceQuestion(question, index);
+      if (!evidence) return question;
+      evidenceCount++;
+      assert.equal(question.difficulty, "HARD");
+      assert.equal(question.kind, "SINGLE_CHOICE");
+      assert.deepEqual(
+        evidence.definition.correct,
+        evidence.definitionVi.correct,
+      );
+      assert.notEqual(evidence.prompt, evidence.promptVi);
+      return { ...question, ...evidence };
+    });
+    assert.equal(evidenceCount, 2 * scope.length, id);
     assert.equal(
       blueprint.reduce((n, rule) => n + rule.points * rule.count, 0),
       old.blueprint.reduce((n, rule) => n + rule.points * rule.count, 0),

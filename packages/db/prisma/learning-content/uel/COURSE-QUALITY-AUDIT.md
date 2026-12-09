@@ -58,9 +58,12 @@ Machine Learning: one core teaching sequence per section now separates the
 concept, worked arithmetic, and a new independent coding task with an original
 bilingual worksheet. This covers 24 lessons across eight sections. Review the
 other inherited lessons and timed bank coverage before closing the course.
-Data Mining: first three sequences cover missing data, threshold selection,
-and later-cohort validation. These nine lessons include original CSVs,
-spreadsheet instructions with intermediate checks, and documented Weka
-results. Continue with the other six sections, inherited sessions and
-timed-bank transfer. Introduction to Python in Finance, Microeconomics and
-Macroeconomics I remain open.
+Data Mining: all nine sections now have a revised concept, worked example,
+and independent no-code practice sequence. The second pass covers order
+grain, grouped scatterplots, PCA, clustering, web coverage, and TF–IDF.
+Six new datasets and bilingual reference plots support those tasks.
+All eleven timed banks now include fresh evidence questions for the
+sections they assess; instructor-edited questions and existing attempts
+are retained. The inherited lessons outside these sequences and the remaining
+legacy bank items still require an editorial pass. Introduction to Python
+in Finance, Microeconomics and Macroeconomics I remain open.

@@ -1,0 +1,13 @@
+session_id,channel,export_available,completed_within_7_days
+W01,web,yes,1
+W02,web,yes,0
+W03,web,yes,1
+W04,web,yes,0
+W05,web,yes,0
+W06,web,yes,1
+A01,app,yes,1
+A02,app,yes,0
+A03,app,no,
+A04,app,no,
+A05,app,no,
+A06,app,no,

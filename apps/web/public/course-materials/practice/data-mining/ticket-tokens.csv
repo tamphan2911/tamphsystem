@@ -1,0 +1,7 @@
+document,split,tokens
+T01,train,late late help
+T02,train,late refund help
+T03,train,refund help
+T04,train,password help
+Q01,query,refund refund password help
+Q02,query,late late chargeback help
