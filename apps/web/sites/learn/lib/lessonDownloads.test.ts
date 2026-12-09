@@ -24,3 +24,11 @@ test("the R finance chart paths are public assets, separate from download links"
     assert(!isLessonPracticeFigure(path), path);
   }
 });
+
+test("course notebook and script links download only from the practice path", () => {
+  const directory = "/course-materials/practice/large-scale-data-analytics/";
+  assert(isLessonPracticeFile(directory + "dispatch-exploration.ipynb"));
+  assert(isLessonPracticeFile(directory + "dispatch-audit.py"));
+  assert(!isLessonPracticeFile(directory + "dispatch-audit.py/extra"));
+  assert(!isLessonPracticeFile("/other/dispatch-audit.py"));
+});

@@ -3,6 +3,7 @@ import { readingHandoff } from "./dataframe-handoff";
 import { handoffCoding } from "./handoff-coding";
 import { readingJoin } from "./joins";
 import { readingMeasurementBias } from "./measurement-bias";
+import { readingNotebook } from "./notebook-lab";
 import { readingPairs } from "./paired-exploration";
 import { routeCoding } from "./route-coding";
 import { sqlCoding } from "./sql-coding";
@@ -83,6 +84,10 @@ export const analyticsAnalysis = [
             "Audit unequal coverage and choose a sampling frame",
             "Đối chiếu mức độ có số đo giữa các nhóm và chọn danh sách lấy mẫu",
           ),
+          b(
+            "Investigate a weekly reporting anomaly in a notebook",
+            "Dùng notebook điều tra một tuần có số liệu bất thường",
+          ),
         ],
         b(
           "Dispatch wants the same figures from SQL and DataFrame pipelines. Its new question about distance and delivery time uses only shipments with both values, so the report must also show who was left out.",
@@ -97,6 +102,7 @@ export const analyticsAnalysis = [
       sqlCoding,
       readingPairs,
       readingMeasurementBias,
+      readingNotebook,
     ],
   },
 ] as const;

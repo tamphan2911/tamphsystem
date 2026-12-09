@@ -24,7 +24,7 @@ test("the current midterm follows joins and the final covers the full draft", ()
     analyticsExamPlacement.midtermModuleId,
     "large-scale-data-analytics-dataframe-transforms",
   );
-  assert.equal(analyticsExamPlacement.midtermPercent, 70);
+  assert.equal(analyticsExamPlacement.midtermPercent, 66);
   assert.equal(
     analyticsExamPlacement.finalModuleId,
     "large-scale-data-analytics-reproducible-report",

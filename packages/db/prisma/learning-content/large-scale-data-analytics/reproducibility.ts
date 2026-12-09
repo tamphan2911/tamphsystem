@@ -9,6 +9,7 @@ import {
   sectionBrief,
 } from "./contract";
 import { reportCode, reportOutput } from "./report-code";
+import { readingNotebookToScript } from "./notebook-lab";
 import { reconcileCoding } from "./reconcile-coding";
 
 export const readingReport = note(
@@ -108,6 +109,10 @@ export const analyticsReport = {
           "Separate a change in evidence from a change in performance",
           "Phân biệt thay đổi trong bằng chứng với thay đổi hiệu suất",
         ),
+        b(
+          "Rerun notebook logic from a fresh command-line process",
+          "Chạy lại logic notebook từ một tiến trình dòng lệnh mới",
+        ),
       ],
       b(
         "Two teams must reproduce a hub report before using it to decide what to investigate.",
@@ -120,5 +125,6 @@ export const analyticsReport = {
     ),
     readingReport,
     reconcileCoding,
+    readingNotebookToScript,
   ],
 } as const;

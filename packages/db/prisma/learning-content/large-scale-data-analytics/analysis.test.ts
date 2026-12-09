@@ -74,6 +74,10 @@ test("transformation and exploration lessons have verified outcomes and exact fi
     ["sql-and-dataframe-parity", ["shipments.csv"]],
     ["explore-the-paired-sample", ["routes.csv", "shipments.csv"]],
     ["profile-transform-and-verify-export", ["shipments.csv"]],
+    [
+      "notebook-check-scan-coverage",
+      ["dispatch-audit.py", "dispatch-exploration.ipynb", "dispatch-weeks.csv"],
+    ],
   ]);
   for (const { key, lessons } of analyticsAnalysis) {
     assert.equal(lessons[0].type, "LESSON_INTRODUCTION");
@@ -102,7 +106,10 @@ test("transformation and exploration lessons have verified outcomes and exact fi
       }
       assert.equal(
         fences(lesson.content).length,
-        downloads.has(lesson.key) ? 1 : 0,
+        downloads.has(lesson.key) &&
+          lesson.key !== "notebook-check-scan-coverage"
+          ? 1
+          : 0,
       );
       for (const code of fences(lesson.content))
         assert(verifiedLessonOutcome("python", code), lesson.key);
