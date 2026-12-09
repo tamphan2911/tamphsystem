@@ -59,6 +59,7 @@ import {
 import { provisionRFoundationsVi } from "./provision-r-foundations-vi";
 import { provisionRSectionExplorations } from "./provision-r-foundations-explorations";
 import { provisionRStandaloneLessons } from "./provision-r-standalone-lessons";
+import { provisionRLessonAids } from "./provision-r-lesson-aids";
 import { provisionReadingHeadings } from "./provision-reading-headings";
 import { provisionUELCourses } from "./provision-uel-courses";
 import { provisionGradingTrial } from "./provision-grading-trial";
@@ -597,6 +598,7 @@ async function main() {
       await provisionReadingDepth(tx);
       await provisionReadingHeadings(tx);
       await provisionRStandaloneLessons(tx);
+      await provisionRLessonAids(tx);
       for (const courseId of [
         ...(macroCreated ? [macroeconomics.id] : []),
         ...(researchCreated ? [researchMethods.id] : []),

@@ -1,9 +1,10 @@
 import { prisma, type Prisma } from "@repo/db";
 import { auth } from "../../../../../auth";
 import {
-  isAcknowledgment,
   isMedia,
   isReading,
+  nextRequirement,
+  requiredReadingSeconds,
   maxTestCases,
   maxTestOutput,
   mergePlayedRanges,
@@ -22,15 +23,40 @@ import {
 } from "@/sites/learn/lib/progress";
 import { safeResourceUrl } from "@/sites/learn/lib/resources";
 import { sessionMedia } from "@/sites/learn/lib/sessionMedia";
+import { sessionDuration } from "@/sites/learn/lib/sessionDuration";
+import {
+  canQualifyReading,
+  openReadingTicket,
+} from "@/sites/learn/lib/readingTicket";
 
 function commandFrom(body: unknown): ProgressCommand | null {
   if (!body || typeof body !== "object" || !("action" in body)) return null;
   if (body.action === "start") return { action: "start" };
+  if (body.action === "reading-open") return { action: "reading-open" };
+  if (body.action === "reading-ready" || body.action === "reading-next") {
+    if (
+      "ticket" in body &&
+      (typeof body.ticket !== "string" || body.ticket.length > 100)
+    )
+      return null;
+    if (
+      "seconds" in body &&
+      (typeof body.seconds !== "number" ||
+        !Number.isInteger(body.seconds) ||
+        body.seconds < 0)
+    )
+      return null;
+    return {
+      action: body.action,
+      ticket: "ticket" in body ? (body.ticket as string) : undefined,
+      seconds: "seconds" in body ? (body.seconds as number) : undefined,
+    };
+  }
   if (
     body.action === "check" &&
     "answer" in body &&
-    (body.answer === "self" ||
-      (typeof body.answer === "number" && Number.isInteger(body.answer)))
+    typeof body.answer === "number" &&
+    Number.isInteger(body.answer)
   ) {
     return { action: "check", answer: body.answer };
   }
@@ -105,6 +131,7 @@ export async function POST(
             completionCheck: true,
             completionTests: true,
             expectedOutput: true,
+            estimatedMinutes: true,
             content: true,
             contentVi: true,
             transcriptUrl: true,
@@ -142,32 +169,97 @@ export async function POST(
         const transcript =
           safeResourceUrl(session.transcriptUrl) ||
           safeResourceUrl(session.transcriptUrlVi);
-        const check = isAcknowledgment(session.type)
-          ? null
-          : readCompletionCheck(session.completionCheck);
+        const check = readCompletionCheck(session.completionCheck);
         const codingTests = sessionCodingTests(session);
+        const requirement = nextRequirement({
+          type: session.type,
+          hasCheck: !!check,
+          hasCodingTests: !!codingTests.length,
+          hasMedia: !!sessionMedia(session),
+          hasTranscript: !!transcript,
+        });
         const started = await recordSessionStarted(tx, userId, sessionId);
         let completedNow = false;
         let passed: boolean | undefined;
         let playback: ProgressResponse["playback"];
 
-        if (command.action === "check") {
+        if (
+          command.action === "reading-open" ||
+          command.action === "reading-ready" ||
+          command.action === "reading-next"
+        ) {
+          if (requirement !== "timer")
+            throw new ProgressError(
+              "This session has a different completion requirement.",
+              409,
+            );
+          const secret = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET;
+          const ticketScope = [userId, sessionId];
+          if (command.action === "reading-open") {
+            if (!secret)
+              throw new ProgressError("Reading timer is unavailable.", 503);
+            return {
+              started,
+              completedNow: false,
+              completion: null,
+              readingTicket: openReadingTicket(secret, ticketScope, Date.now()),
+            };
+          }
+          const row = await tx.learnSessionProgress.findUniqueOrThrow({
+            where: { userId_sessionId: scope },
+            select: { readingSeconds: true },
+          });
+          const required = requiredReadingSeconds(
+            sessionDuration(session, "en").seconds,
+          );
+          if (row.readingSeconds < required) {
+            if (
+              !secret ||
+              !command.ticket ||
+              !canQualifyReading(
+                secret,
+                ticketScope,
+                command.ticket,
+                Date.now(),
+                command.seconds ?? 0,
+                required,
+              )
+            )
+              throw new ProgressError(
+                "More active reading time is needed.",
+                409,
+              );
+            await tx.learnSessionProgress.updateMany({
+              where: { ...scope, readingSeconds: { lt: required } },
+              data: { readingSeconds: required },
+            });
+          }
+          if (command.action === "reading-next")
+            completedNow = await recordSessionCompletion(
+              tx,
+              userId,
+              courseId,
+              sessionId,
+              "READING_TIME",
+            );
+        } else if (command.action === "check") {
           if (codingTests.length)
-            throw new ProgressError("Run the coding check to complete this session.", 409);
-          const hasReading =
-            isReading(session.type) &&
-            (session.content ||
-              session.contentVi ||
-              safeResourceUrl(session.resourceUrl));
-          if (!hasReading && !(isMedia(session.type) && transcript)) {
+            throw new ProgressError(
+              "Run the coding check to complete this session.",
+              409,
+            );
+          const hasReading = isReading(session.type);
+          if (
+            !check ||
+            requirement !== "check" ||
+            (!hasReading && !(isMedia(session.type) && transcript))
+          ) {
             throw new ProgressError(
               "A self-check is not available for this session.",
               409,
             );
           }
-          passed = check
-            ? command.answer === check.correct
-            : command.answer === "self";
+          passed = command.answer === check.correct;
           if (passed)
             completedNow = await recordSessionCompletion(
               tx,
@@ -178,11 +270,11 @@ export async function POST(
             );
         } else if (command.action === "coding") {
           if (!codingTests.length)
-            throw new ProgressError("A coding check is not available for this session.", 409);
-          passed = passesCodingTests(
-            codingTests,
-            command.outputs,
-          );
+            throw new ProgressError(
+              "A coding check is not available for this session.",
+              409,
+            );
+          passed = passesCodingTests(codingTests, command.outputs);
           if (passed)
             completedNow = await recordSessionCompletion(
               tx,
@@ -221,7 +313,10 @@ export async function POST(
             where: { userId_sessionId: scope },
             data: { playback: playback as Prisma.InputJsonValue },
           });
-          if (playbackFraction(playback) >= playbackThreshold) {
+          if (
+            requirement === "media" &&
+            playbackFraction(playback) >= playbackThreshold
+          ) {
             completedNow = await recordSessionCompletion(
               tx,
               userId,

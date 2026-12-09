@@ -14,6 +14,7 @@ test("shows an estimate in both languages and prefers the authored estimate", ()
     sessionDuration({ ...session, estimatedMinutes: 75 }, "vi"),
     {
       dateTime: "PT4500S",
+      seconds: 4500,
       label: "Khoảng 1 giờ 15 phút",
     },
   );
@@ -31,6 +32,7 @@ test("a timed exercise shows its configured limit, including seconds", () => {
     ),
     {
       dateTime: "PT735S",
+      seconds: 735,
       label: "12 min 15 sec limit",
     },
   );

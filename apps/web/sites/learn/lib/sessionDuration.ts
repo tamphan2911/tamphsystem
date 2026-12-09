@@ -47,6 +47,7 @@ export function sessionDuration(
     .filter(Boolean)
     .join(" ");
   return {
+    seconds,
     dateTime: `PT${seconds}S`,
     label:
       language === "vi"

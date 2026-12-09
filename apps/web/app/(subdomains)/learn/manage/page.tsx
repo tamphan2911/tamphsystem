@@ -2,6 +2,8 @@ import { localized, translator } from "@/sites/learn/lib/language";
 import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 import Link from "next/link";
 import { ArrowRight, Plus, Search, X } from "lucide-react";
+import { marketFreshness, marketRefreshPrompt } from "@repo/db/prisma/learning-content/market-snapshots";
+import { MarketDataBadge } from "@/sites/learn/components/MarketDataBadge";
 import { prisma } from "@repo/db";
 import { courseIcons, getCourseIcon } from "@/sites/learn/lib/courseIcons";
 import { requireLearnAdmin } from "@/sites/learn/lib/adminAccess";
@@ -224,6 +226,7 @@ export default async function ManageCoursesPage({
               const title = localized(language, course.title, course.titleVi);
               const Icon = getCourseIcon(course.learnIcon, course.title);
               const href = `/manage/courses/${course.id}`;
+              const market = marketFreshness(course.id);
               return (
                 <tr key={course.id} className="hover:bg-learn-hover">
                   <th
@@ -242,6 +245,13 @@ export default async function ManageCoursesPage({
                         {title}
                       </span>
                     </Link>
+                    <div className="mt-1.5 sm:pl-6">
+                      <MarketDataBadge
+                        stale={market?.stale}
+                        date={market?.asOf}
+                        prompt={market?.stale ? marketRefreshPrompt(course.id, title, market) : undefined}
+                      />
+                    </div>
                   </th>
                   <td className="px-2 py-2.5 sm:px-3">
                     <AdminBadge

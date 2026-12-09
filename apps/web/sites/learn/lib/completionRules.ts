@@ -29,7 +29,13 @@ export type CompletionRecord = {
 
 export type ProgressCommand =
   | { action: "start" }
-  | { action: "check"; answer: number | "self" }
+  | { action: "check"; answer: number }
+  | { action: "reading-open" }
+  | {
+      action: "reading-ready" | "reading-next";
+      ticket?: string;
+      seconds?: number;
+    }
   | ({ action: "playback" } & SavedPlayback)
   | { action: "coding"; outputs: (string | null)[] };
 export type ProgressResponse = {
@@ -40,6 +46,7 @@ export type ProgressResponse = {
   passed?: boolean;
   explanation?: string;
   explanationVi?: string;
+  readingTicket?: string;
 };
 
 export function isMedia(type: SessionType) {
@@ -58,6 +65,37 @@ export function isReading(type: SessionType) {
     type === "LESSON_INTERACTIVE" ||
     type === "LESSON_WORKSHOP"
   );
+}
+
+export function nextRequirement({
+  type,
+  hasCheck,
+  hasCodingTests,
+  hasMedia,
+  hasTranscript,
+}: {
+  type: SessionType;
+  hasCheck: boolean;
+  hasCodingTests: boolean;
+  hasMedia: boolean;
+  hasTranscript: boolean;
+}): "check" | "timer" | "assessment" | "coding" | "media" {
+  if (
+    type === "PROJECT" ||
+    type === "EXERCISE_QUIZ" ||
+    type === "EXERCISE_ESSAY"
+  )
+    return "assessment";
+  if (hasCodingTests || type === "EXERCISE_CODING") return "coding";
+  if (isMedia(type)) {
+    if (hasTranscript && hasCheck) return "check";
+    return !hasMedia && hasTranscript ? "timer" : "media";
+  }
+  return hasCheck ? "check" : "timer";
+}
+
+export function requiredReadingSeconds(estimatedSeconds: number) {
+  return Math.max(1, Math.ceil(estimatedSeconds / 2));
 }
 
 function finite(value: unknown): value is number {

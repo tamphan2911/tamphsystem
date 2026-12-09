@@ -3,7 +3,7 @@ import { sessionDuration } from "@/sites/learn/lib/sessionDuration";
 import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowRight, Clock3, Download, FileText } from "lucide-react";
+import { Clock3, Download, FileText } from "lucide-react";
 import { prisma } from "@repo/db";
 import { auth } from "../../../../../../../auth";
 import { CodingExercise } from "@/sites/learn/components/CodingExercise";
@@ -14,6 +14,7 @@ import { ResearchMixLab } from "@/sites/learn/components/ResearchMixLab";
 import { StudioLab } from "@/sites/learn/components/StudioLab";
 import { studyLab } from "@repo/db/prisma/learning-content/studios";
 import { readingFigure } from "@repo/db/prisma/learning-content/lesson-figures";
+import { rMarketExample, rMarketFigure } from "@repo/db/prisma/learning-content/uel/r-market-examples";
 import { economicsModelKey } from "@/sites/learn/lib/economicsModels";
 import { TimedExercise } from "@/sites/learn/components/TimedExercise";
 import { StudentProject } from "@/sites/learn/components/StudentProject";
@@ -25,6 +26,8 @@ import { readingBlocks } from "@/sites/learn/lib/readingBlocks";
 import {
   isMedia,
   isReading,
+  nextRequirement,
+  requiredReadingSeconds,
   sessionCodingTests,
   readCompletionCheck,
   readPlayback,
@@ -37,11 +40,9 @@ import {
   completionMethods,
 } from "@/sites/learn/components/SessionStatus";
 import { LearnMediaPlayer } from "@/sites/learn/components/LearnMediaPlayer";
+import { ActiveSessionTime, SessionAdvance } from "@/sites/learn/components/SessionAdvance";
 
 export const dynamic = "force-dynamic";
-
-const primary =
-  "learn-action learn-primary inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-[14px] font-semibold";
 
 export default async function SessionPage({
   params,
@@ -104,7 +105,7 @@ export default async function SessionPage({
   const [progress, completion] = await Promise.all([
     prisma.learnSessionProgress.findUnique({
       where: scope,
-      select: { startedAt: true, playback: true },
+      select: { startedAt: true, playback: true, readingSeconds: true },
     }),
     prisma.sessionCompletion.findUnique({
       where: scope,
@@ -126,8 +127,7 @@ export default async function SessionPage({
         : "Open transcript";
   const intro = session.type === "LESSON_INTRODUCTION";
   const exploration = session.type === "LESSON_EXPLORATION";
-  const acknowledgment = intro ? "introduction" : exploration ? "exploration" : undefined;
-  const check = acknowledgment ? null : readCompletionCheck(session.completionCheck);
+  const check = readCompletionCheck(session.completionCheck);
   const localizedCheck = check && {
     prompt:
       language === "vi" && check.promptVi && check.optionsVi
@@ -147,13 +147,25 @@ export default async function SessionPage({
   const content = localized(language, session.content, session.contentVi);
   const duration = sessionDuration(session, language);
   const codingTests = sessionCodingTests(session);
+  const mode = nextRequirement({
+    type: session.type,
+    hasCheck: !!check,
+    hasCodingTests: !!codingTests.length,
+    hasMedia: !!media,
+    hasTranscript: !!(transcriptEn || transcriptVi),
+  });
+  const required = requiredReadingSeconds(duration.seconds);
   const readingClass = ["financial-software-r-r-basics", "financial-software-r-r-structures"].includes(session.moduleId)
     ? "learn-reading learn-foundations-reading px-3 sm:px-4"
     : "learn-reading px-4 sm:px-6";
 
   return (
     <article className="min-w-0 space-y-5 pb-8">
-      {!timed && !progress && !completion && (
+      <SessionAdvance key={sessionId} sessionId={sessionId} mode={mode}
+        required={required} qualified={(progress?.readingSeconds ?? 0) >= required}
+        completed={!!completion} href={nextHref} courseHref={courseHref}
+        back={<Link href={courseHref} className="learn-action text-[14px] font-semibold text-learn-muted hover:text-learn-accent">{t("Back to course")}</Link>}>
+      {!timed && mode !== "timer" && !progress && !completion && (
         <SessionStart sessionId={sessionId} />
       )}
       <header className="border-b border-learn-border pb-5">
@@ -183,6 +195,7 @@ export default async function SessionPage({
             >
               <Clock3 aria-hidden="true" className="size-4" /> {duration.label}
             </time>
+            <ActiveSessionTime />
           </div>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-learn-muted">
             <SessionStatus
@@ -227,6 +240,16 @@ export default async function SessionPage({
           );
         }
         if (kind === "directive") {
+          const marketKey = /^::r-market-example ([a-z-]+)$/.exec(part)?.[1];
+          const market = marketKey && rMarketExample(marketKey, language === "vi" ? 1 : 0);
+          if (market) return (
+            <div key={i} className="space-y-5">
+              <div className={`${readingClass} rounded-lg border border-learn-border bg-learn-panel py-5`}>
+                <LessonMarkdown language={language}>{market}</LessonMarkdown>
+              </div>
+              {marketKey === "chart" && <ReadingFigure data={rMarketFigure()} lang={language === "vi" ? 1 : 0} />}
+            </div>
+          );
           if (part === "::research-mix") return <ResearchMixLab key={i} />;
           const key = /^::economics-lab ([a-z-]+)$/.exec(part)?.[1];
           if (key && economicsModelKey(key))
@@ -296,11 +319,11 @@ export default async function SessionPage({
                 <FileText className="size-4" aria-hidden="true" />
                 {t(transcriptLabel)}
               </a>
-              {!codingTests.length && (
+              {mode === "check" && localizedCheck && (
                 <SessionSelfCheck
                   key={sessionId}
                   sessionId={sessionId}
-                  check={localizedCheck || undefined}
+                  check={localizedCheck}
                   completed={!!completion}
                 />
               )}
@@ -355,30 +378,16 @@ export default async function SessionPage({
           </p>
         ))}
 
-      {isReading(session.type) && !codingTests.length && (resource || content) && (
+      {isReading(session.type) && mode === "check" && localizedCheck && (
         <SessionSelfCheck
           key={sessionId}
           sessionId={sessionId}
-          check={localizedCheck || undefined}
+          check={localizedCheck}
           completed={!!completion}
-          acknowledgment={acknowledgment}
         />
       )}
 
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-learn-border pt-5">
-        <Link
-          href={courseHref}
-          className="learn-action text-[14px] font-semibold text-learn-muted hover:text-learn-accent"
-        >
-          {t("Back to course")}
-        </Link>
-        {nextHref && (
-          <Link href={nextHref} className={primary}>
-            {t("Next session") + " "}
-            <ArrowRight aria-hidden="true" className="size-4" />
-          </Link>
-        )}
-      </footer>
+      </SessionAdvance>
     </article>
   );
 }

@@ -19,6 +19,7 @@ export const completionMethods: Record<LearnCompletionMethod, string> = {
   GRADED_PROJECT: "Project passed",
   LEGACY: "Previously completed",
   READING_CHECK: "Reading self-check",
+  READING_TIME: "Active study time",
   TRANSCRIPT_CHECK: "Transcript self-check",
   PLAYBACK: "Playback completed",
   CODING_TESTS: "Coding tests passed",

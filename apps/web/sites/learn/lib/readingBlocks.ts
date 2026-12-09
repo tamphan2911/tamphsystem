@@ -1,7 +1,7 @@
 type ReadingBlock = { kind: "text" | "answer" | "directive"; content: string };
 
 const directive =
-  /^::(?:economics-lab [a-z-]+|research-mix|study-lab [a-z0-9-]+|reading-figure [a-z0-9-]+)$/;
+  /^::(?:economics-lab [a-z-]+|research-mix|study-lab [a-z0-9-]+|reading-figure [a-z0-9-]+|r-market-example [a-z-]+)$/;
 
 export function readingBlocks(markdown: string | null | undefined) {
   const blocks: ReadingBlock[] = [];

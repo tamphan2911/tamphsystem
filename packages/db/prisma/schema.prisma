@@ -369,6 +369,7 @@ model SessionCompletion {
 enum LearnCompletionMethod {
   LEGACY
   READING_CHECK
+  READING_TIME
   TRANSCRIPT_CHECK
   PLAYBACK
   CODING_TESTS
@@ -438,6 +439,7 @@ model LearnSessionProgress {
   sessionId String
   startedAt DateTime @default(now())
   playback  Json?
+  readingSeconds Int @default(0)
   user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
   session   Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
 
