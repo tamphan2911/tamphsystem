@@ -18,7 +18,7 @@ tracks the rest.
 | 4     | Microeconomics                    | Remastered: 10 applied section cases, 28 timed banks, focused PDFs |
 | 5     | Macroeconomics I                  | Remastered: eight policy cases, 26 timed banks, synthesis           |
 | 6     | Macroeconomics II                 | Live: eight sections, 40 lessons, 10 timed banks and policy memo     |
-| 7     | Large-Scale Data Analytics        | Syllabus map only                                                    |
+| 7     | Large-Scale Data Analytics        | Textbook verified; pandas/Spark teaching fixture tested              |
 | 8     | Crowdfunding and Crowd Markets    | Syllabus map only                                                    |
 | 9     | Business Analysis                 | Syllabus map only                                                    |
 | 10    | FinTech Entrepreneurship          | Syllabus map only                                                    |
@@ -112,3 +112,9 @@ preserves already earned completions.
 | Growth, productivity, and convergence | [§9.4](https://books.core-econ.org/the-economy/macroeconomics/09-uneven-development-04-capital-accumulation-growth-rate.html), §§9.3–9.8; MIT OCW Lectures 4–7 | Decompose output growth, compare level and growth effects in a discrete Solow model, and explain conditional rather than automatic convergence. |
 
 Final deliverable: a policy memo using an original quarterly dataset. Compare a demand slowdown with an external cost shock, reconcile household, banking, and fiscal evidence, and defend a policy path with a sensitivity check. Publish only after each section has bilingual concept lessons, a worked case, independent practice, relevant reading, and validated rotating assessments. The source map is not a published course.
+
+## Large-Scale Data Analytics
+
+The [course source map](large-scale-data-analytics/README.md) records the
+verified Drive textbook, chapter coverage, local runtime, and the first
+tested pandas/Spark exercise. The course is not published.

@@ -1315,6 +1315,15 @@
     "output": "310",
     "runtime": "Python 3.12.16"
   },
+  "b73e6a9f3e9a4b4922b07784458b1a3d4c7b35bc9c27f961d37247239686e546": {
+    "kind": "console",
+    "note": [
+      "A missing scan still counts as a shipment but not as a measured arrival. Two known arrivals meet the promise at each hub, out of three measured.",
+      "Vận đơn thiếu dấu quét vẫn thuộc tổng số, nhưng không tính là đơn có số đo. Ở mỗi điểm trung chuyển, hai trong ba đơn có số đo đáp ứng thời gian cam kết."
+    ],
+    "output": "hub,all_rows,measured,on_time,missing,rate\nNORTH,4,3,2,1,0.6667\nSOUTH,4,3,2,1,0.6667",
+    "runtime": "Python 3.12.10, pandas 2.2.3"
+  },
   "b9fcc3d5ae683182dbf5ca724a2d89fd2d4fa57752bc809fcd1a1ed418cba0b7": {
     "kind": "console",
     "note": [
