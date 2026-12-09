@@ -163,6 +163,14 @@ test(
         ),
         "NA",
       );
+      if (key === "r-structures") {
+        const incomplete = solution.replace("1 + x / 100", "1 + x[1:2] / 100");
+        assert.notEqual(incomplete, solution);
+        const partialOutputs = completionTests.map(({ input }) =>
+          run(`test_data <- ${JSON.stringify(input)}\n${incomplete}`),
+        );
+        assert.ok(!passesCodingTests(completionTests, partialOutputs));
+      }
     }
   },
 );

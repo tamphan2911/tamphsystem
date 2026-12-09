@@ -432,11 +432,16 @@ export function rFinanceReview(sessionId: string, previous: Rule[]) {
     const scope = key as keyof typeof bugs;
     const errors = bugs[scope];
     const hard = rule.difficulty === "HARD";
+    // Keep the published assessment variants stable when coding tests change.
+    const rows =
+      scope === "r-structures"
+        ? [plan.cases[0]!, [5, 4, 0], plan.cases[2]!]
+        : plan.cases;
     const all = errors.flatMap(([incorrect, reason], bug) =>
       errors.flatMap(([, otherReason], other) =>
         (hard ? other === bug : other <= bug)
           ? []
-          : [...plan.cases, ...reviewCases[scope]].map((row, scenario) => {
+          : [...rows, ...reviewCases[scope]].map((row, scenario) => {
               const third =
                 (other + 1) % errors.length === bug
                   ? (other + 2) % errors.length

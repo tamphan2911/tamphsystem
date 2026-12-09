@@ -50,8 +50,25 @@ function assessmentInstructions(body: string, lang: 0 | 1) {
 }
 
 export async function provisionRFinanceRemaster(tx: Prisma.TransactionClient) {
-  if (await tx.learnProvisioning.findUnique({ where: { key: version } }))
+  if (await tx.learnProvisioning.findUnique({ where: { key: version } })) {
+    const tests = rFinanceCodeTests("r-structures")!;
+    // Upgrade only the unmodified first release, wherever it was installed.
+    const previous = tests.completionTests.map((test) =>
+      test.input === "5,4,-5"
+        ? { input: "5,4,0", expectedOutput: "9.2" }
+        : test,
+    );
+    await tx.session.updateMany({
+      where: {
+        moduleId: `${rFinanceCourseId}-r-structures`,
+        type: "EXERCISE_CODING",
+        initialCode: tests.initialCode,
+        completionTests: { equals: previous },
+      },
+      data: { completionTests: tests.completionTests },
+    });
     return;
+  }
   if (
     !(await tx.course.findUnique({
       where: { id: rFinanceCourseId },
