@@ -83,7 +83,7 @@ print([summarize(channels[channel]) for channel in sorted(channels)])`;
     );
     assert.deepEqual(
       plans
-        .filter((item) => item[field].includes("Ch2_Statistical_Learning.pdf"))
+        .filter((item) => item[field].includes("ISLP_website.pdf#page=39"))
         .map(({ id }) => id),
       ["machine-learning-learning-generalization-concept"],
     );

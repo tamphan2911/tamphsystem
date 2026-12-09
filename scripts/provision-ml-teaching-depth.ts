@@ -6,6 +6,7 @@ import fingerprints from "../packages/db/prisma/learning-content/uel/ml-teaching
 import { lessonContentFingerprint } from "./lesson-content-fingerprint";
 
 export async function provisionMlTeachingDepth(tx: Prisma.TransactionClient) {
+  const inherited = mlInheritedUpdates();
   await reviseStock(
     tx,
     "machine-learning-instruction-workbooks-v2",
@@ -16,7 +17,17 @@ export async function provisionMlTeachingDepth(tx: Prisma.TransactionClient) {
     tx,
     "machine-learning-inherited-learning-v1",
     inheritedStock,
-    mlInheritedUpdates(),
+    inherited,
+  );
+  const generalizationId = "machine-learning-learning-generalization-concept";
+  await reviseStock(
+    tx,
+    "machine-learning-generalization-reading-v1",
+    {
+      [generalizationId]:
+        "347076bb1e7025f6b1aaef7c02c9d67e40c6c5b8577ba0380d82b3b070e534d4",
+    },
+    inherited.filter(({ id }) => id === generalizationId),
   );
 }
 

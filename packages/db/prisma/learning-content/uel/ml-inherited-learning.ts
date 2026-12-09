@@ -184,8 +184,8 @@ export const mlInheritedLearning = {
       ),
     ],
     reading: {
-      title: "ISL Chapter 2 slides, Figure 2.9",
-      url: "https://hastie.su.domains/ISLR2/Slides/Ch2_Statistical_Learning.pdf#page=24",
+      title: "An Introduction to Statistical Learning with Python, Figure 2.9",
+      url: "https://websites.umich.edu/yuekai/datasci415/assets/pdf/ISLP_website.pdf#page=39",
       use: p(
         "Compare the gray training and red test curves. Could the model with the smallest training error have a larger test error? The figure uses MSE (squared errors), not the MAE used here.",
         "So đường sai số huấn luyện màu xám với đường sai số kiểm tra màu đỏ. Mô hình có sai số huấn luyện nhỏ nhất có thể sai nhiều hơn trên tập kiểm tra không? Hình dùng MSE (sai số bình phương), không dùng MAE như ví dụ ở đây.",
