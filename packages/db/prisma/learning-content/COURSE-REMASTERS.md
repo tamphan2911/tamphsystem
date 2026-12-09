@@ -15,7 +15,7 @@ do not require external syllabi.
 | 3     | Data Mining                       | Remastered: nine no-code workshops, eleven timed banks, synthesis    |
 | 4     | Microeconomics                    | Remastered: 10 applied section cases, 28 timed banks, focused PDFs |
 | 5     | Macroeconomics I                  | Remastered: eight policy cases, 26 timed banks, synthesis           |
-| 6     | Macroeconomics II                 | New course                                                           |
+| 6     | Macroeconomics II                 | Textbook and sequence selected; not published                        |
 | 7     | Large-Scale Data Analytics        | Syllabus map only                                                    |
 | 8     | Crowdfunding and Crowd Markets    | Syllabus map only                                                    |
 | 9     | Business Analysis                 | Syllabus map only                                                    |
@@ -63,3 +63,22 @@ Main text: David Shapiro, Daniel MacDonald, and Steven A. Greenlaw, [Principles 
 Each section starts with a new introduction and works through a synthetic case, with clear units and treatment of assumptions in both languages. The final synthesis distinguishes a spending shock from a supply constraint, uses the fixed-price fiscal calculation only as a benchmark, and checks currency exposure. Revised assessment choices include model setup, calculation, interpretation, and the limits of causal claims; existing short practice assessments as well as formal exams were updated.
 
 Audit: checked the worked figures, the original excerpt contents and exact placements, and 520 database draws across the 26 stock banks. The stock rollout has 171 sessions and preserves the previous 154 session IDs, assessment placement, timing, and points. Running it again is a no-op. A second rehearsal preserved an in-progress attempt, two dated completions, edited teaching text, and a custom question bank.
+
+## Macroeconomics II
+
+Primary text: CORE Econ, [The Economy 2.0: Macroeconomics](https://books.core-econ.org/the-economy/macroeconomics/0-3-contents.html). The synced `UEL/Ebook` collection and accessible Drive search produced no suitable intermediate textbook copy. The CORE web edition is readable without a purchase; keep readings as links to the precise section. Use [MIT OCW 14.05 lecture notes](https://ocw.mit.edu/courses/14-05-intermediate-macroeconomics-fall-2025/resources/lecture-notes/) for growth accounting and formal model extensions, not as a second required textbook. The [Carlin and Soskice second edition](https://www.oup.com.au/books/higher-education/economics-finance/9780198838661) provides an instructor reference for the three-equation model, monetary implementation, and debt dynamics.
+
+Proposed level: Intermediate. Prerequisites are Macroeconomics I, introductory microeconomics, and algebra. Spreadsheet-ready data are provided for investigation, but coding is not required. Sections follow the main text from the labor market through demand, inflation and policy, financial markets, the open economy, crises, and growth. Recall material from Macroeconomics I in short opening checks rather than reteaching entire sections.
+
+| Section | Main reading | Required applied work |
+| --- | --- | --- |
+| Wage setting, price setting, and employment | [§1.8](https://books.core-econ.org/the-economy/macroeconomics/01-supply-side-macroeconomy-08-ws-ps-equilibrium.html), with Unit 2 on institutions | Find an equilibrium from intersecting schedules; distinguish a change in productivity from a change in markups. |
+| Household consumption and private investment | [§3.9](https://books.core-econ.org/the-economy/macroeconomics/03-aggregate-demand-09-smooth-consumption.html), §§3.10–3.12 | Compare permanent and temporary income shocks under an explicit borrowing limit; connect the household result to aggregate spending. |
+| Inflation dynamics and monetary reaction | §§4.5–4.9 and §§5.9–5.10 | Trace demand and cost shocks in a lagged model; test how different expectations change the speed and cost of returning inflation to target. |
+| Fiscal policy, debt, and timing | [§5.6](https://books.core-econ.org/the-economy/macroeconomics/05-macroeconomic-policy-06-governments-and-fluctuations.html), §§5.7–5.8; Carlin and Soskice, chapter 7 as instructor reference | Reconcile a primary balance with a debt-to-GDP path and compare scenarios under different interest-growth gaps. |
+| Central banks, credit, and leverage | [§6.6](https://books.core-econ.org/the-economy/macroeconomics/06-financial-sector-06-introducing-central-bank.html), §§6.7–6.10 | Reconcile balance sheets after a policy operation and a lending shock; distinguish liquidity from capital. |
+| Open-economy policy | [§7.9](https://books.core-econ.org/the-economy/macroeconomics/07-macroeconomic-policy-global-economy-09-global-capital-mobility-interest-rates.html), §§7.2 and 7.8 | Compare a float and a peg during the same external shock; state the quote, settlement dates, and capital-mobility assumptions. |
+| Financial cycles and crisis response | [§8.9](https://books.core-econ.org/the-economy/macroeconomics/08-financial-environmental-crises-09-vulnerabilities-of-banks.html), §§8.5–8.10 | Trace a collateral haircut through two linked balance sheets and compare a liquidity backstop with recapitalization. |
+| Growth, productivity, and convergence | [§9.4](https://books.core-econ.org/the-economy/macroeconomics/09-uneven-development-04-capital-accumulation-growth-rate.html), §§9.3–9.8; MIT OCW Lectures 4–7 | Decompose output growth, compare level and growth effects in a discrete Solow model, and explain conditional rather than automatic convergence. |
+
+Final deliverable: a policy memo using an original quarterly dataset. Compare a demand slowdown with an external cost shock, reconcile household, banking, and fiscal evidence, and defend a policy path with a sensitivity check. Publish only after each section has bilingual concept lessons, a worked case, independent practice, relevant reading, and validated rotating assessments. The source map is not a published course.
