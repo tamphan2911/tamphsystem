@@ -22,6 +22,7 @@ import { joinCode, joinOutput } from "./joins";
 import { pairedCode, pairedOutput } from "./paired-exploration";
 import { routeCoding } from "./route-coding";
 import { sqlCoding, sqlStarter } from "./sql-coding";
+import { readinessStarter, sqlReadiness } from "./sql-readiness";
 import { sqlReportCode, sqlReportOutput } from "./sql-report";
 
 const python = process.env.COURSE_ANALYTICS_PYTHON;
@@ -165,6 +166,31 @@ test(
     assert.equal(await execute(sqlStarter, ""), "NO SHIPMENTS");
     assert.equal(await execute(sqlSolution, ""), "EAST,express:3,2,1");
     assert.equal(await execute(routeSolution, ""), "EAST:1,1,0,1,1");
+    assert.equal(await execute(readinessStarter, ""), "");
+    const readiness = readinessStarter.replace(
+      "SELECT hub, 0, 0 FROM manifest WHERE 1 = 0",
+      "SELECT m.hub, COUNT(*), COUNT(s.elapsed_hours) FROM manifest m LEFT JOIN scans s ON m.id = s.id GROUP BY m.hub ORDER BY m.hub",
+    );
+    assert.equal(await execute(readiness, ""), "EAST:3,2\nWEST:1,0");
+    assert.equal(
+      await execute(readiness.replace("LEFT JOIN", "JOIN"), ""),
+      "EAST:2,2",
+    );
+    assert.equal(
+      await execute(
+        readiness.replace("COUNT(s.elapsed_hours)", "COUNT(*)"),
+        "",
+      ),
+      "EAST:3,3\nWEST:1,1",
+    );
+    assert.equal(
+      await execute(
+        readiness.replace("('004',8);", "('004',8), ('003',12);"),
+        "",
+      ),
+      "EAST:3,2\nWEST:1,1",
+    );
+    assert.equal(sqlReadiness.type, "LESSON_EXPLORATION");
   },
 );
 

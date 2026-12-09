@@ -1,0 +1,432 @@
+import { b } from "./contract";
+import {
+  both,
+  codePrompt,
+  one,
+  type Bank,
+  type ChoiceFamily,
+  type Pair,
+} from "./review-builder";
+
+const samples = [
+  ["BAY", "express", 2, 28],
+  ["CANAL", "standard", 3, 35],
+  ["COAST", "express", 4, 41],
+  ["DELTA", "standard", 5, 62],
+  ["PORT", "express", 6, 79],
+] as const;
+type Sample = (typeof samples)[number];
+const family = (
+  key: string,
+  build: (x: Sample) => ReturnType<typeof one>,
+): ChoiceFamily => ({ key, cases: samples.map(build) });
+
+export const joinBank: Bank = {
+  easy: [
+    family("key", ([hub, service]) =>
+      one(
+        b(
+          `The reference distinguishes express from standard at ${hub}. A shipment uses ${service}. Which key should it use to look up its route?`,
+          `Bảng tra ở ${hub} phân biệt express với standard. Một đơn dùng dịch vụ ${service}. Nên dùng khóa nào để tìm tuyến của đơn?`,
+        ),
+        b("(hub, service).", "(điểm trung chuyển, dịch vụ)."),
+        b("Hub alone.", "Chỉ điểm trung chuyển."),
+        b(
+          "Shipment ID, which the lookup does not store.",
+          "Mã vận đơn, dù bảng tra không có trường này.",
+        ),
+        b("Measured duration alone.", "Chỉ thời gian thực tế."),
+      ),
+    ),
+    family("left", ([hub, service, n]) =>
+      one(
+        codePrompt(
+          b(
+            `There are ${n} ${service} shipments at ${hub} and no matching route. What happens to those shipments?`,
+            `Có ${n} đơn ${service} ở ${hub} nhưng không có tuyến khớp. Các đơn đó ra sao?`,
+          ),
+          'result = shipments.join(routes, ["hub", "service"], "left")',
+        ),
+        b(
+          "They remain, with missing columns from the route table.",
+          "Các đơn vẫn còn; cột lấy từ bảng tuyến để thiếu.",
+        ),
+        b("They disappear from the output.", "Các đơn biến mất khỏi kết quả."),
+        b(
+          "Each is duplicated by every unused route.",
+          "Mỗi đơn bị nhân lên theo mọi tuyến không dùng.",
+        ),
+        b(
+          "They receive a distance of zero.",
+          "Các đơn được gán quãng đường bằng 0.",
+        ),
+      ),
+    ),
+    family("anti", ([hub, service]) =>
+      one(
+        codePrompt(
+          b(
+            `The route table has a row for (${hub}, ${service}), but its distance is blank. Does that key appear in the anti join result?`,
+            `Bảng tuyến có dòng (${hub}, ${service}) nhưng bỏ trống quãng đường. Khóa đó có xuất hiện trong kết quả nối loại trừ không?`,
+          ),
+          'unmatched = shipments.join(routes, ["hub", "service"], "left_anti")',
+        ),
+        b(
+          "No, a reference row with the key exists.",
+          "Không, vì bảng tra có dòng mang khóa này.",
+        ),
+        b(
+          "Yes, because any blank value means there is no route row.",
+          "Có, vì bất kỳ ô trống nào cũng nghĩa là không có dòng tuyến.",
+        ),
+        b(
+          "Yes, but it is relabeled as a WEST route.",
+          "Có, nhưng được đổi thành tuyến WEST.",
+        ),
+        b(
+          "It appears exactly once for every nonblank route distance.",
+          "Nó xuất hiện một lần cho mỗi quãng đường không trống.",
+        ),
+      ),
+    ),
+    family("scope", ([hub, service, , km]) =>
+      one(
+        b(
+          `No manifest shipment uses the ${km} km ${service} route at ${hub}. Should the route row itself add one shipment to a manifest-first left join?`,
+          `Không đơn nào trong danh sách dùng tuyến ${service} dài ${km} km tại ${hub}. Riêng dòng tuyến đó có làm tăng một đơn khi nối trái từ danh sách điều phối không?`,
+        ),
+        b(
+          "No, the route table only supplies attributes to manifest shipments.",
+          "Không, bảng tuyến chỉ bổ sung thông tin cho các đơn trong danh sách.",
+        ),
+        b(
+          "Yes, every reference route is a shipment.",
+          "Có, mỗi tuyến trong bảng tra là một vận đơn.",
+        ),
+        b(
+          "Yes, because nonzero distances count as shipments.",
+          "Có, vì quãng đường khác 0 được tính là vận đơn.",
+        ),
+        b(
+          "No, because left joins drop all route distances.",
+          "Không, vì nối trái bỏ mọi quãng đường.",
+        ),
+      ),
+    ),
+  ],
+  medium: [
+    family("counts", ([hub, service, n]) =>
+      both(
+        codePrompt(
+          b(
+            `All ${n} ${service} shipments at ${hub} match a route with a blank distance. Choose two correct counts.`,
+            `Cả ${n} đơn ${service} tại ${hub} đều khớp tuyến nhưng quãng đường bỏ trống. Chọn hai số đếm đúng.`,
+          ),
+          'matched = F.count("route_found")  # true on a match\nknown_distance = F.count("route_km")',
+        ),
+        b(`matched is ${n}.`, `matched bằng ${n}.`),
+        b("known_distance is 0.", "known_distance bằng 0."),
+        b("matched is 0.", "matched bằng 0."),
+        b(`known_distance is ${n}.`, `known_distance bằng ${n}.`),
+      ),
+    ),
+    family("fanout", ([hub, service, n, km]) =>
+      both(
+        b(
+          `For ${hub} ${service}, there are ${n} shipments but two reference rows, at ${km} and ${km + 20} km. A left join uses both keys without validation. What happens? Choose two.`,
+          `Ở ${hub} có ${n} đơn ${service} nhưng bảng tra có hai dòng quãng đường ${km} km và ${km + 20} km. Nối trái theo cả hai trường mà không kiểm tra khóa. Chọn hai nhận định đúng.`,
+        ),
+        b(
+          `Those shipments produce ${n * 2} joined rows.`,
+          `Các đơn đó tạo ${n * 2} dòng sau khi nối.`,
+        ),
+        b(
+          "The one-row-per-shipment grain is lost.",
+          "Không còn bảo đảm mỗi vận đơn một dòng.",
+        ),
+        b(
+          "A composite key guarantees uniqueness on the reference side.",
+          "Khóa ghép tự bảo đảm phía bảng tra không trùng.",
+        ),
+        b(
+          "A left join automatically averages conflicting distances.",
+          "Nối trái tự lấy trung bình hai quãng đường khác nhau.",
+        ),
+      ),
+    ),
+    family("missed-key", ([hub, service, n]) =>
+      both(
+        b(
+          `An inner join drops ${n} ${hub} ${service} shipments that lack a route. The report should cover the whole manifest. Choose two appropriate replacements.`,
+          `Nối trong bỏ ${n} đơn ${service} ở ${hub} vì thiếu tuyến. Báo cáo cần bao quát cả danh sách. Chọn hai cách sửa phù hợp.`,
+        ),
+        b(
+          "Use a left join for the manifest summary.",
+          "Dùng nối trái để tổng hợp danh sách điều phối.",
+        ),
+        b(
+          "Use a left anti join separately to list the unmatched lookup keys.",
+          "Dùng nối loại trừ bên trái riêng để liệt kê khóa không khớp.",
+        ),
+        b(
+          "Use only the intersecting keys to define all dispatched orders.",
+          "Chỉ dùng các khóa giao nhau để định nghĩa toàn bộ đơn đã điều phối.",
+        ),
+        b(
+          "Impute the lost rows as confirmed late.",
+          "Coi các đơn đã mất khỏi bảng là giao trễ đã xác nhận.",
+        ),
+      ),
+    ),
+    family("prior-validation", ([hub, service, , km]) =>
+      both(
+        b(
+          `The route table lists (${hub}, ${service}, ${km}) twice. Even though both distances agree, what two checks belong before releasing a report?`,
+          `Bảng tra ghi hai lần dòng (${hub}, ${service}, ${km}). Dù quãng đường giống nhau, cần hai kiểm tra nào trước khi công bố báo cáo?`,
+        ),
+        b(
+          "Check duplicate composite keys in the reference.",
+          "Kiểm tra khóa ghép bị lặp trong bảng tra.",
+        ),
+        b(
+          "Reconcile joined row count with manifest row count after addressing the key issue.",
+          "Sau khi xử lý lỗi khóa, đối chiếu số dòng đã nối với số dòng trong danh sách.",
+        ),
+        b(
+          "Use row order to decide which duplicate is valid, without a documented rule.",
+          "Dùng thứ tự dòng để tự chọn bản ghi đúng mà không có quy tắc.",
+        ),
+        b(
+          "Drop every shipment with any repeated attribute.",
+          "Bỏ mọi đơn có bất kỳ thuộc tính nào lặp lại.",
+        ),
+      ),
+    ),
+  ],
+  hard: [
+    family("where", ([hub, service, n]) =>
+      both(
+        codePrompt(
+          b(
+            `The route reference has no ${hub} ${service} row; there are ${n} such manifest shipments. Select two effects of this code.`,
+            `Bảng tuyến không có dòng ${hub} ${service}, nhưng danh sách có ${n} đơn như vậy. Chọn hai nhận định đúng về đoạn mã.`,
+          ),
+          "SELECT m.shipment_id\nFROM manifest m LEFT JOIN routes r\n  ON m.hub = r.hub AND m.service = r.service\nWHERE r.route_km > 0",
+          "sql",
+        ),
+        b(
+          "The WHERE clause drops the unmatched shipments.",
+          "Mệnh đề WHERE loại các đơn không khớp.",
+        ),
+        b(
+          "It also drops matched route rows whose distance is null.",
+          "Điều kiện này cũng loại các đơn khớp tuyến nhưng thiếu quãng đường.",
+        ),
+        b(
+          "The left join guarantees all manifest IDs survive the subsequent WHERE.",
+          "Nối trái bảo đảm mọi mã sống sót sau điều kiện WHERE.",
+        ),
+        b(
+          "It converts missing distances to positive distances before filtering.",
+          "Nó đổi quãng đường thiếu thành quãng đường dương trước khi lọc.",
+        ),
+      ),
+    ),
+    family("coarse", ([hub, service, n]) =>
+      both(
+        codePrompt(
+          b(
+            `${hub} has two services in routes and ${n} ${service} shipments. Which two changes or checks address the grain error?`,
+            `Bảng tuyến có hai dịch vụ ở ${hub} và có ${n} đơn ${service}. Hai cách sửa hoặc kiểm tra nào xử lý nguy cơ nhân dòng?`,
+          ),
+          'joined = shipments.join(routes, ["hub"], "left")',
+        ),
+        b("Join on both hub and service.", "Nối theo cả điểm và dịch vụ."),
+        b(
+          "Check one route row per non-null composite key.",
+          "Kiểm tra mỗi khóa ghép không thiếu chỉ có một dòng tuyến.",
+        ),
+        b(
+          "Group after the join and assume repeated rows cancel.",
+          "Nhóm sau khi nối rồi giả định các dòng lặp tự triệt tiêu.",
+        ),
+        b(
+          "Replace missing routes with duplicate rows for the same hub.",
+          "Dùng các dòng trùng của cùng điểm để thay tuyến thiếu.",
+        ),
+      ),
+    ),
+    family("versions", ([hub, service, , km]) =>
+      both(
+        b(
+          `The ${hub} ${service} route changed from ${km} to ${km + 15} km at noon. The extract stores both versions and orders from before and after noon. Choose two ways to keep the history without fanning out the shipments.`,
+          `Tuyến ${hub} ${service} đổi từ ${km} thành ${km + 15} km lúc giữa trưa. Bản trích có cả hai phiên bản và các đơn trước lẫn sau mốc đó. Chọn hai cách giữ lịch sử mà không làm một đơn khớp nhiều dòng.`,
+        ),
+        b(
+          "Use shipment time with documented route effective periods.",
+          "Dùng thời điểm vận đơn và khoảng hiệu lực tuyến đã quy định.",
+        ),
+        b(
+          "Check that at most one effective route matches each shipment.",
+          "Kiểm tra mỗi đơn khớp tối đa một tuyến có hiệu lực.",
+        ),
+        b(
+          "Use the newest route for every historical shipment without saying so.",
+          "Dùng tuyến mới nhất cho mọi đơn cũ mà không ghi rõ.",
+        ),
+        b(
+          "Keep both versions matched to every shipment.",
+          "Cho mọi đơn khớp cả hai phiên bản.",
+        ),
+      ),
+    ),
+    family("balanced-errors", ([hub, service, n]) =>
+      both(
+        b(
+          `The joined table has the same size as the manifest: ${n} ${hub} ${service} shipments went missing in an inner join, and other IDs gained ${n} extra rows. What two checks reveal the problem?`,
+          `Bảng nối có số dòng bằng danh sách: nối trong làm mất ${n} đơn ${service} tại ${hub}, nhưng các mã khác sinh thêm ${n} dòng. Hai kiểm tra nào phát hiện lỗi này?`,
+        ),
+        b(
+          "Compare the manifest and output ID sets for missing shipments.",
+          "So tập mã của danh sách và kết quả để tìm đơn bị mất.",
+        ),
+        b(
+          "Count output rows by shipment ID and look for repeats.",
+          "Đếm số dòng theo mã vận đơn trong kết quả để tìm mã lặp.",
+        ),
+        b(
+          "Compare only the grand row totals again.",
+          "Chỉ so lại tổng số dòng.",
+        ),
+        b(
+          "Inspect the routing distance average but ignore key coverage.",
+          "Xem quãng đường trung bình mà bỏ qua mức độ khớp khóa.",
+        ),
+      ),
+    ),
+  ],
+  match: [
+    [
+      b(
+        "Both hub and service are present in the join condition.",
+        "Điều kiện nối có cả điểm và dịch vụ.",
+      ),
+      b(
+        "The lookup uses the full business key.",
+        "Phép tra dùng đủ khóa nghiệp vụ.",
+      ),
+    ],
+    [
+      b(
+        "A left join finds no route for an order.",
+        "Nối trái không tìm thấy tuyến cho một đơn.",
+      ),
+      b(
+        "The shipment remains but has null lookup attributes.",
+        "Vận đơn vẫn còn, các thuộc tính tra cứu bị thiếu.",
+      ),
+    ],
+    [
+      b(
+        "The route exists with null kilometers.",
+        "Tuyến có trong bảng nhưng thiếu số kilômét.",
+      ),
+      b(
+        "A match flag can be true even though distance is absent.",
+        "Cờ khớp vẫn có thể đúng dù thiếu quãng đường.",
+      ),
+    ],
+    [
+      b(
+        "A left anti join returns a manifest key.",
+        "Nối loại trừ bên trái trả về một khóa trong danh sách.",
+      ),
+      b(
+        "No right-side key satisfied the join condition.",
+        "Không có khóa bên phải thỏa điều kiện nối.",
+      ),
+    ],
+    [
+      b(
+        "The output contains two records with the same shipment ID.",
+        "Kết quả có hai dòng cùng mã vận đơn.",
+      ),
+      b(
+        "The desired one-row-per-shipment grain is not met.",
+        "Kết quả không đạt yêu cầu mỗi đơn một dòng.",
+      ),
+    ],
+    [
+      b(
+        "The reference has a route no shipment uses.",
+        "Bảng tra có tuyến không đơn nào dùng.",
+      ),
+      b(
+        "It does not add a row to a manifest-first left report.",
+        "Tuyến không làm tăng số dòng nếu báo cáo nối trái từ danh sách.",
+      ),
+    ],
+  ],
+  diagnose: [
+    [
+      b(
+        "Only joining on hub duplicates shipments across services.",
+        "Chỉ nối theo điểm làm một đơn khớp nhiều dịch vụ.",
+      ),
+      b(
+        "Use the hub-and-service composite key.",
+        "Dùng khóa ghép gồm điểm và dịch vụ.",
+      ),
+    ],
+    [
+      b(
+        "Duplicate route keys exist even after adding service to the join.",
+        "Khóa tuyến vẫn trùng dù điều kiện nối đã thêm dịch vụ.",
+      ),
+      b(
+        "Validate or resolve reference duplicates by a documented business rule.",
+        "Kiểm tra hoặc xử lý khóa trùng theo quy tắc nghiệp vụ có ghi rõ.",
+      ),
+    ],
+    [
+      b(
+        "Missing routes and known routes with blank distances share one count.",
+        "Không tìm thấy tuyến và có tuyến nhưng thiếu quãng đường bị gộp chung.",
+      ),
+      b(
+        "Track route existence independently of distance availability.",
+        "Ghi riêng trạng thái tìm thấy tuyến và trạng thái có quãng đường.",
+      ),
+    ],
+    [
+      b(
+        "IDs without routes vanish after a WHERE on right-side distance.",
+        "Mã không có tuyến biến mất sau WHERE theo quãng đường bên phải.",
+      ),
+      b(
+        "Keep route availability as a flag in the coverage report instead of filtering those orders out.",
+        "Trong báo cáo độ bao phủ, giữ cờ trạng thái tuyến thay vì lọc bỏ các đơn đó.",
+      ),
+    ],
+    [
+      b(
+        "Rows still total correctly even though some orders vanished and others repeat.",
+        "Tổng số dòng vẫn đúng dù mất một số đơn và lặp các đơn khác.",
+      ),
+      b(
+        "Verify both ID set coverage and per-ID multiplicity.",
+        "Kiểm tra cả tập mã còn đủ và số dòng theo từng mã.",
+      ),
+    ],
+    [
+      b(
+        "One business key legitimately refers to different routes over time.",
+        "Một khóa nghiệp vụ tương ứng với các tuyến khác nhau qua thời gian.",
+      ),
+      b(
+        "Compare effective periods against the shipment timestamp.",
+        "Đối chiếu ngày giờ vận đơn với khoảng hiệu lực của tuyến.",
+      ),
+    ],
+  ] satisfies Pair[],
+};

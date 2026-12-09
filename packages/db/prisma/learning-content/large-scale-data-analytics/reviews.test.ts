@@ -17,8 +17,132 @@ import { rehypeLearnCode } from "../../../../../apps/web/sites/learn/lib/rehypeL
 import { analyticsReview, analyticsReviewBanks } from "./reviews";
 import { baselineBank } from "./baseline-review";
 import { distributedBank } from "./distributed-review";
+import { analyticsOpening } from "./opening";
+import { analyticsAnalysis } from "./analysis";
+import { analyticsReport } from "./reproducibility";
+import { joinBank } from "./join-review";
+import { sqlBank } from "./sql-review";
 
 const python = process.env.COURSE_ANALYTICS_PYTHON;
+test("every drafted section has its own timed review", () => {
+  const keys = [...analyticsOpening, ...analyticsAnalysis, analyticsReport].map(
+    ({ key }) => key,
+  );
+  assert.deepEqual(Object.keys(analyticsReviewBanks), keys);
+  const reviewQuestions = keys.flatMap((key) =>
+    analyticsReview(key).questions.map(({ id }) => id),
+  );
+  assert.equal(new Set(reviewQuestions).size, 600);
+});
+
+test(
+  "SQL traces reproduce NULL handling, conditional counts and post-join filtering",
+  { skip: !python },
+  () => {
+    type Trace = [
+      query: string,
+      sql: string,
+      params: (string | number | null)[][],
+      expected: unknown[][],
+    ];
+    const traces: Trace[] = [];
+    const query = (prompt: string) =>
+      prompt.split("\x60\x60\x60sql\n")[1]!.split("\x60\x60\x60")[0]!;
+    for (const { prompt } of sqlBank.easy.find(({ key }) => key === "count")!
+      .cases) {
+      const statement = query(prompt[0]);
+      const [, hub, service] =
+        statement.match(/hub = '([^']+)' AND service = '([^']+)'/) ?? [];
+      traces.push([
+        statement,
+        "INSERT INTO shipments VALUES (?, ?, ?)",
+        [
+          [hub!, service!, 0],
+          [hub!, service!, 9],
+          [hub!, service!, null],
+        ],
+        [[2]],
+      ]);
+    }
+    for (const { prompt } of sqlBank.medium.find(
+      ({ key }) => key === "conditional-count",
+    )!.cases) {
+      const statement = query(prompt[0]);
+      const [, threshold, hub] =
+        statement.match(/elapsed_hours <= (\d+)[\s\S]+hub = '([^']+)'/) ?? [];
+      const entries: Trace[2] = [
+        [hub!, "x", +threshold!],
+        [hub!, "x", +threshold! + 1],
+        [hub!, "x", null],
+      ];
+      traces.push([
+        statement,
+        "INSERT INTO shipments VALUES (?, ?, ?)",
+        entries,
+        [[3]],
+      ]);
+      traces.push([
+        statement.replace("COUNT(CASE", "SUM(CASE"),
+        "INSERT INTO shipments VALUES (?, ?, ?)",
+        entries,
+        [[1]],
+      ]);
+    }
+    for (const { prompt } of sqlBank.hard.find(
+      ({ key }) => key === "where-before-group",
+    )!.cases) {
+      const statement = query(prompt[0]);
+      traces.push([
+        statement,
+        "INSERT INTO shipments VALUES (?, ?, ?)",
+        [
+          ["C", "none", null],
+          ["C", "x", null],
+          ["C", "x", 4],
+        ],
+        [["C", "x", 1]],
+      ]);
+    }
+    for (const { prompt } of joinBank.hard.find(({ key }) => key === "where")!
+      .cases) {
+      traces.push([
+        query(prompt[0]),
+        "INSERT INTO manifest VALUES (?, ?, ?)",
+        [
+          ["001", "B", "none"],
+          ["002", "B", "blank"],
+          ["003", "B", "known"],
+        ],
+        [["003"]],
+      ]);
+    }
+    const observed = execFileSync(
+      python!,
+      [
+        "-c",
+        `import json, sqlite3, sys
+results = []
+for statement, insert, rows, expected in json.load(sys.stdin):
+    with sqlite3.connect(":memory:") as db:
+        db.executescript("""
+          CREATE TABLE shipments(hub TEXT, service TEXT, elapsed_hours INT);
+          CREATE TABLE manifest(shipment_id TEXT, hub TEXT, service TEXT);
+          CREATE TABLE routes(hub TEXT, service TEXT, route_km INT);
+          INSERT INTO routes VALUES ('B', 'blank', NULL), ('B', 'known', 25);
+        """)
+        db.executemany(insert, rows)
+        results.append(db.execute(statement).fetchall())
+print(json.dumps(results))`,
+      ],
+      { input: JSON.stringify(traces), encoding: "utf8" },
+    );
+    assert.deepEqual(
+      JSON.parse(observed),
+      traces.map((trace) => trace[3]),
+    );
+  },
+);
+
 test(
   "the baseline and partition-rate code traces reproduce their grading assumptions",
   { skip: !python },
@@ -91,7 +215,7 @@ for (const key of Object.keys(
       [20, 20, 20, 20, 20],
     );
 
-    let pythonPrompts = 0;
+    let codePrompts = 0;
     for (const {
       kind,
       prompt,
@@ -103,7 +227,7 @@ for (const key of Object.keys(
       assert.notEqual(prompt, promptVi);
       const englishCode = prompt.split("\x60\x60\x60").slice(1, 2);
       assert.deepEqual(englishCode, promptVi.split("\x60\x60\x60").slice(1, 2));
-      if (englishCode.length) pythonPrompts++;
+      if (englishCode.length) codePrompts++;
       assert(definitionVi);
       if (kind === "MATCHING") {
         for (const localized of [definition, definitionVi]) {
@@ -130,9 +254,9 @@ for (const key of Object.keys(
         }
       }
     }
-    assert(pythonPrompts >= 15);
+    assert(codePrompts >= 15);
     const sample = questions.find(({ prompt }) =>
-      prompt.includes("\x60\x60\x60python"),
+      /\x60\x60\x60(?:python|sql)/.test(prompt),
     )!;
     for (const body of [sample.prompt, sample.promptVi!]) {
       const html = renderToStaticMarkup(
@@ -141,7 +265,8 @@ for (const key of Object.keys(
           rehypePlugins: [rehypeLearnCode],
         }),
       );
-      assert.match(html, /language-python/);
+      assert.match(html, /language-(?:python|sql)/);
+      assert.match(html, /class="token /);
     }
 
     const previous = new Set<string>();

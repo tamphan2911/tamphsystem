@@ -32,11 +32,17 @@ export const both = (
   second: Text,
   ...wrong: Text[]
 ): Choice => ({ prompt, correct: [first, second], wrong });
-export const codePrompt = (prompt: Text, code: string) =>
-  b(
-    prompt[0] + "\n\n" + pythonFence(code),
-    prompt[1] + "\n\n" + pythonFence(code),
-  );
+export const codePrompt = (
+  prompt: Text,
+  code: string,
+  language: "python" | "sql" = "python",
+) => {
+  const fenced =
+    language === "python"
+      ? pythonFence(code)
+      : "\x60\x60\x60sql\n" + code + "\n\x60\x60\x60";
+  return b(prompt[0] + "\n\n" + fenced, prompt[1] + "\n\n" + fenced);
+};
 
 function choices(
   families: readonly ChoiceFamily[],

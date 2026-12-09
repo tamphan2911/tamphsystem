@@ -41,8 +41,7 @@ const checks = [
   { rows: [], expectedOutput: "NO SHIPMENTS" },
 ] as const;
 
-export const sqlStarter = `import json
-import sys
+export const loadSqlite = `import sys
 
 if sys.platform == "emscripten":
     from js import Object
@@ -55,7 +54,10 @@ if sys.platform == "emscripten":
         await loadPackage("sqlite3", options)
     finally:
         progress.destroy()
-import sqlite3
+import sqlite3`;
+
+export const sqlStarter = `import json
+${loadSqlite}
 
 line = sys.stdin.readline()
 rows = json.loads(line) if line.strip() else [

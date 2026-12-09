@@ -108,8 +108,8 @@ export const readingJoin = note(
           "Thiếu quãng đường không có nghĩa là không tìm thấy tuyến",
         ),
         variation: b(
-          "Add SOUTH,standard with a blank distance. SOUTH now has four matched shipments but still only two available distances. Replacing the match count with COUNT(route_km) would incorrectly report two missing routes. If the business stores versions of each route, use effective dates and validate the intended rule rather than dropping duplicates arbitrarily.",
-          "Thêm dòng SOUTH,standard nhưng để trống quãng đường. SOUTH có bốn đơn khớp tuyến, song vẫn chỉ hai đơn có quãng đường. Dùng COUNT(route_km) thay số khớp sẽ báo sai là hai đơn không có tuyến. Nếu bảng tuyến lưu nhiều phiên bản, hãy dùng ngày hiệu lực và kiểm tra đúng quy tắc thay vì xóa trùng tùy ý.",
+          "Add SOUTH,standard with a blank distance. SOUTH now has four matched shipments but still only two available distances. Replacing the match count with COUNT(route_km) would incorrectly report two missing routes. A filter such as WHERE route_km > 0 after the join also drops both unmatched orders and matched orders with unknown distance; that result cannot stand in for the whole manifest. If routes have several versions, use the shipment timestamp and the version's effective period; check that at most one version can match each order. Even a correct grand total can hide missing and duplicate IDs, so check both coverage and rows per shipment.",
+          "Thêm dòng SOUTH,standard nhưng để trống quãng đường. SOUTH có bốn đơn khớp tuyến, song vẫn chỉ hai đơn có quãng đường. Dùng COUNT(route_km) thay số khớp sẽ báo sai là hai đơn không có tuyến. Điều kiện như WHERE route_km > 0 sau khi nối còn loại cả đơn không khớp lẫn đơn khớp nhưng thiếu quãng đường; kết quả đó không thay được danh sách đầy đủ. Nếu có nhiều phiên bản tuyến, dùng thời điểm vận đơn và khoảng hiệu lực của từng phiên bản; kiểm tra mỗi đơn khớp tối đa một phiên bản. Ngay cả tổng số đúng cũng có thể che mất mã vắng mặt hoặc bị lặp, nên cần kiểm tra cả độ bao phủ và số dòng theo mã.",
         )[lang],
         practice: [
           b(

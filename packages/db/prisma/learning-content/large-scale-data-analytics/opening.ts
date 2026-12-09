@@ -7,6 +7,7 @@ import { readingIngestion } from "./ingestion";
 import { partialsCoding, readingPartials } from "./partials";
 import { shipmentCoding } from "./shipments-coding";
 import { readingStorage } from "./storage";
+import { sqlReadiness } from "./sql-readiness";
 
 export const analyticsOpening = [
   {
@@ -43,6 +44,7 @@ export const analyticsOpening = [
       ),
       shipmentBaseline,
       readingCoverage,
+      sqlReadiness,
       shipmentCoding,
     ],
   },

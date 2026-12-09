@@ -18,7 +18,13 @@ export function rehypeLearnCode() {
             .toLowerCase()
             .replace(/^language-/, ""),
         )
-        .find((name) => name === "python" || name === "py" || name === "r");
+        .find(
+          (name) =>
+            name === "python" ||
+            name === "py" ||
+            name === "r" ||
+            name === "sql",
+        );
       if (!language || !code.children.every((child) => child.type === "text"))
         return;
 
