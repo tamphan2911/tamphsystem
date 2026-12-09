@@ -63,6 +63,7 @@ import { provisionRLessonAids } from "./provision-r-lesson-aids";
 import { provisionRTeachingFormat } from "./provision-r-teaching-format";
 import { provisionRFinanceRemaster } from "./provision-r-finance-remaster";
 import { provisionPythonFinancePractice } from "./provision-python-finance-practice";
+import { provisionBeginnerPythonRemaster } from "./provision-beginner-python-remaster";
 import { provisionReadingHeadings } from "./provision-reading-headings";
 import { provisionUELCourses } from "./provision-uel-courses";
 import { provisionGradingTrial } from "./provision-grading-trial";
@@ -605,6 +606,7 @@ async function main() {
       await provisionRTeachingFormat(tx);
       await provisionRFinanceRemaster(tx);
       await provisionPythonFinancePractice(tx);
+      await provisionBeginnerPythonRemaster(tx);
       for (const courseId of [
         ...(macroCreated ? [macroeconomics.id] : []),
         ...(researchCreated ? [researchMethods.id] : []),

@@ -18,6 +18,7 @@ import {
 import { CourseArtwork } from "@/sites/learn/components/CourseArtwork";
 import { CourseProgress } from "@/sites/learn/components/CourseProgress";
 import { TextbookExcerpts } from "@/sites/learn/components/TextbookExcerpts";
+import { beginnerPythonTextbook } from "@repo/db/prisma/learning-content/python-finance-lessons/remaster-cases";
 import {
   rFinanceManualBook,
   rFinanceManualReadings,
@@ -145,7 +146,9 @@ export default async function CourseDetailPage({
       ? rFinanceTextbook
       : course.id === pythonFinanceCourseId
         ? pythonFinanceReadingBook
-        : null;
+        : course.id === "introduction-to-python-in-finance"
+          ? beginnerPythonTextbook
+          : null;
   const hasOverviewRow =
     !!overview || supportMaterials.length > 0 || !!mainTextbook;
 
@@ -305,6 +308,9 @@ export default async function CourseDetailPage({
                 </h2>
                 <p className="mt-1.5 text-[14px] leading-6 text-learn-muted">
                   {mainTextbook.author}. <cite>{mainTextbook.title}</cite>.{" "}
+                  {"edition" in mainTextbook && (
+                    <>{mainTextbook.edition[language === "vi" ? 1 : 0]}. </>
+                  )}
                   <a
                     href={mainTextbook.url}
                     className="learn-action rounded-sm text-learn-accent hover:underline"
