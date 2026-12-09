@@ -106,7 +106,8 @@ export function CodingExercise({
         new Worker("/learn-runtime/runner.js", { type: "module" });
       worker.current = runner;
       const outputs: (string | null)[] = [];
-      for (const stdin of check ? testInputs : [input]) {
+      const runInput = language === "r" ? (testInputs[0] ?? "") : input;
+      for (const stdin of check ? testInputs : [runInput]) {
         const { text, hasError, images } = await new Promise<{
           text: string;
           hasError: boolean;

@@ -61,6 +61,7 @@ import { provisionRSectionExplorations } from "./provision-r-foundations-explora
 import { provisionRStandaloneLessons } from "./provision-r-standalone-lessons";
 import { provisionRLessonAids } from "./provision-r-lesson-aids";
 import { provisionRTeachingFormat } from "./provision-r-teaching-format";
+import { provisionRFinanceRemaster } from "./provision-r-finance-remaster";
 import { provisionReadingHeadings } from "./provision-reading-headings";
 import { provisionUELCourses } from "./provision-uel-courses";
 import { provisionGradingTrial } from "./provision-grading-trial";
@@ -601,6 +602,7 @@ async function main() {
       await provisionRStandaloneLessons(tx);
       await provisionRLessonAids(tx);
       await provisionRTeachingFormat(tx);
+      await provisionRFinanceRemaster(tx);
       for (const courseId of [
         ...(macroCreated ? [macroeconomics.id] : []),
         ...(researchCreated ? [researchMethods.id] : []),

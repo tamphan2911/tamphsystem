@@ -21,6 +21,10 @@ import { TextbookExcerpts } from "@/sites/learn/components/TextbookExcerpts";
 import { auth } from "../../../../../auth";
 import { prisma } from "@repo/db";
 import {
+  rFinanceCourseId,
+  rFinanceTextbook,
+} from "@repo/db/prisma/learning-content/uel/r-finance-remaster";
+import {
   pythonFinanceCourseId,
   pythonFinanceReadingBook,
   pythonFinanceReadings,
@@ -130,7 +134,9 @@ export default async function CourseDetailPage({
           course.modules.some(({ id }) => id === moduleId),
         )
       : [];
-  const hasOverviewRow = !!overview || supportMaterials.length > 0;
+  const mainTextbook = course.id === rFinanceCourseId ? rFinanceTextbook : null;
+  const hasOverviewRow =
+    !!overview || supportMaterials.length > 0 || !!mainTextbook;
 
   return (
     <div className="mx-auto max-w-[72rem] pb-14 pt-6 sm:pt-10">
@@ -267,12 +273,36 @@ export default async function CourseDetailPage({
                 aria-labelledby="course-overview"
                 className="border-t border-learn-border pt-5"
               >
-                <h2 id="course-overview" className="mb-4 text-[24px] font-semibold">
+                <h2
+                  id="course-overview"
+                  className="mb-4 text-[24px] font-semibold"
+                >
                   {t("Course overview")}
                 </h2>
                 <div className="learn-reading [&_h3]:text-[17px] [&_li+li]:mt-1.5">
                   <Markdown>{overview}</Markdown>
                 </div>
+              </section>
+            )}
+            {mainTextbook && (
+              <section
+                aria-labelledby="main-textbook"
+                className="border-t border-learn-border pt-4"
+              >
+                <h2 id="main-textbook" className="text-[17px] font-semibold">
+                  {language === "vi" ? "Giáo trình chính" : "Main textbook"}
+                </h2>
+                <p className="mt-1.5 text-[14px] leading-6 text-learn-muted">
+                  {mainTextbook.author}. <cite>{mainTextbook.title}</cite>.{" "}
+                  <a
+                    href={mainTextbook.url}
+                    className="learn-action rounded-sm text-learn-accent hover:underline"
+                  >
+                    {language === "vi"
+                      ? "Đọc sách trực tuyến (tiếng Anh)"
+                      : "Read the book online (English)"}
+                  </a>
+                </p>
               </section>
             )}
             <TextbookExcerpts
@@ -356,7 +386,9 @@ export default async function CourseDetailPage({
                               {item.year
                                 ? `${t(label)} · ${item.year}`
                                 : t(label)}
-                              {item.type === "LESSON_EXPLORATION" ? ` · ${t("Optional")}` : ""}
+                              {item.type === "LESSON_EXPLORATION"
+                                ? ` · ${t("Optional")}`
+                                : ""}
                             </span>
                             <time
                               dateTime={duration.dateTime}

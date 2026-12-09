@@ -43,6 +43,7 @@ self.onmessage = async ({ data: { language, code, input, showPlots } }) => {
       const shelter = await new runtime.Shelter();
       try {
         const env = await shelter.evalR("new.env(parent = globalenv())");
+        if (input) await env.bind("test_data", input);
         const result = await shelter.captureR(code, {
           env,
           withAutoprint: true,
