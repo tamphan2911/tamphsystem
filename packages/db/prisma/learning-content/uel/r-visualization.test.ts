@@ -8,7 +8,11 @@ import { financeRModules } from "./finance-r";
 import { buildUelCourse } from "./index";
 import { vizExamples, vizFiles } from "./r-visualization-examples";
 import { vizLessons } from "./r-visualization-lessons";
-import { rVisualizationModuleId } from "./r-visualization-section";
+import {
+  rVisualizationModuleId,
+  rVisualizationReadings,
+  rVisualizationReadingsForSession,
+} from "./r-visualization-section";
 import { vizWorkshops } from "./r-visualization-workshops";
 
 const publicDir = resolve("apps/web/public");
@@ -48,6 +52,17 @@ test("R visualization retains lesson identities and includes standalone bilingua
         seen.add(path);
       }
     }
+    const readings = rVisualizationReadingsForSession(
+      `${rVisualizationModuleId}-${session.key}`,
+    );
+    if (session.key === "r-charts-brief") {
+      assert.deepEqual(readings, rVisualizationReadings);
+    } else {
+      assert.deepEqual(
+        readings.map(({ href }) => href).sort(),
+        assets(session.content).filter((path) => path.endsWith(".pdf")).sort(),
+      );
+    }
     if (session.type === "LESSON_INTRODUCTION") continue;
     const spec = specs[session.key]!;
     const example = vizExamples[spec.example];
@@ -75,6 +90,11 @@ test("R visualization retains lesson identities and includes standalone bilingua
     ]);
   }
   assert.equal(seen.size, 4);
+  assert.deepEqual(new Set(rVisualizationReadings.map(({ href }) => href)), seen);
+  assert.deepEqual(
+    rVisualizationReadingsForSession(`${rVisualizationModuleId}-section-review-v1`),
+    [],
+  );
 });
 
 test(

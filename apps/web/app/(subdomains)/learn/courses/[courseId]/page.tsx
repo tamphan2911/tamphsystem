@@ -17,8 +17,13 @@ import {
 } from "lucide-react";
 import { CourseArtwork } from "@/sites/learn/components/CourseArtwork";
 import { CourseProgress } from "@/sites/learn/components/CourseProgress";
+import { TextbookExcerpts } from "@/sites/learn/components/TextbookExcerpts";
 import { auth } from "../../../../../auth";
 import { prisma } from "@repo/db";
+import {
+  rVisualizationModuleId,
+  rVisualizationReadings,
+} from "@repo/db/prisma/learning-content/uel/r-visualization-section";
 import { sessionTypes } from "@/sites/learn/lib/sessionTypes";
 import { assessmentLabels } from "@/sites/learn/lib/assessmentStructure";
 import { SessionStatus } from "@/sites/learn/components/SessionStatus";
@@ -220,6 +225,12 @@ export default async function CourseDetailPage({
                   {t("You can preview the curriculum below.") + " "}
                 </p>
               </>
+            )}
+            {course.modules.some(({ id }) => id === rVisualizationModuleId) && (
+              <TextbookExcerpts
+                language={language}
+                readings={rVisualizationReadings}
+              />
             )}
           </div>
         </aside>

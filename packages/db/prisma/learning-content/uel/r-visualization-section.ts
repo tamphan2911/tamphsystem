@@ -8,11 +8,32 @@ import {
   vizExamples,
 } from "./r-visualization-examples";
 import { vizLessons } from "./r-visualization-lessons";
-import { vizRecipe, vizReferences, vizTopics } from "./r-visualization-topics";
+import {
+  vizReading,
+  vizReadingTopics,
+  vizRecipe,
+  vizReferences,
+  vizTopics,
+} from "./r-visualization-topics";
 import { vizWorkshops } from "./r-visualization-workshops";
 import type { Text } from "./types";
 
 export const rVisualizationModuleId = "financial-software-r-r-charts";
+
+const visualizationSessions = { ...vizWorkshops, ...vizLessons };
+
+export const rVisualizationReadings = vizReadingTopics.map(vizReading);
+
+export function rVisualizationReadingsForSession(sessionId: string) {
+  const prefix = `${rVisualizationModuleId}-`;
+  if (!sessionId.startsWith(prefix)) return [];
+  const key = sessionId.slice(prefix.length);
+  if (key === "r-charts-brief" || key === "r-charts-decision-memo") {
+    return rVisualizationReadings;
+  }
+  if (!Object.hasOwn(visualizationSessions, key)) return [];
+  return [vizReading(visualizationSessions[key]!.topic)];
+}
 
 export const rVisualizationReview: Text = [
   "This timed review uses new inputs. Rehearse choosing a display, calculating its underlying quantity, and interpreting units. Review histogram boundaries and observed-day counts, common-date price indices, date-matched returns and what association does not prove, and denominators for group rates. Enter the requested quantity and round only at the end.",
@@ -82,7 +103,7 @@ const figureText: Record<string, Text> = {
 };
 
 export function rVisualizationLesson(key: string) {
-  const entry = vizLessons[key] ?? vizWorkshops[key];
+  const entry = visualizationSessions[key];
   if (!entry) throw new Error(`Missing R visualization lesson: ${key}`);
   const { definition, method } = vizTopics[entry.topic];
   const example = vizExamples[entry.example];
@@ -121,9 +142,7 @@ export function rVisualizationLesson(key: string) {
         further: memo
           ? readingSection(
               ["Reading references", "Tài liệu đọc"],
-              (Object.keys(vizTopics) as (keyof typeof vizTopics)[])
-                .map((topic) => vizRecipe(topic, lang))
-                .join("\n"),
+              vizReadingTopics.map((topic) => vizRecipe(topic, lang)).join("\n"),
               lang,
             )
           : vizReferences(entry.topic, lang),

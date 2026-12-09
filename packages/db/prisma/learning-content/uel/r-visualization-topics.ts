@@ -80,10 +80,21 @@ export const vizTopics = {
 
 export type VizTopic = keyof typeof vizTopics;
 
-export function vizRecipe(topic: VizTopic, lang: 0 | 1) {
+export function vizReading(topic: VizTopic) {
   const [slug, recipe, label] = vizTopics[topic].reference;
-  const source = `https://r-graphics.org/RECIPE-QUICK-${slug.toUpperCase()}.html`;
-  return `- Winston Chang, *R Graphics Cookbook*, 2nd ed., §${recipe} (${label[lang]}). [${lang ? "Tải trích đoạn PDF (tiếng Anh)" : "Download the PDF excerpt (English)"}](/course-materials/further-reading/r-graphics-${slug}.pdf). [Source](${source})`;
+  return {
+    recipe,
+    label,
+    href: `/course-materials/further-reading/r-graphics-${slug}.pdf`,
+    source: `https://r-graphics.org/RECIPE-QUICK-${slug.toUpperCase()}.html`,
+  };
+}
+
+export const vizReadingTopics = Object.keys(vizTopics) as VizTopic[];
+
+export function vizRecipe(topic: VizTopic, lang: 0 | 1) {
+  const { recipe, label, href, source } = vizReading(topic);
+  return `- Winston Chang, *R Graphics Cookbook*, 2nd ed., §${recipe} (${label[lang]}). [${lang ? "Tải trích đoạn PDF (tiếng Anh)" : "Download the PDF excerpt (English)"}](${href}). [Source](${source})`;
 }
 
 export function vizReferences(topic: VizTopic, lang: 0 | 1) {

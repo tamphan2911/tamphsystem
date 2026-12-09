@@ -8,6 +8,7 @@ import { prisma } from "@repo/db";
 import { auth } from "../../../../../../../auth";
 import { CodingExercise } from "@/sites/learn/components/CodingExercise";
 import { LessonMarkdown } from "@/sites/learn/components/LessonMarkdown";
+import { TextbookExcerpts } from "@/sites/learn/components/TextbookExcerpts";
 import { ReadingFigure } from "@/sites/learn/components/ReadingFigure";
 import { EconomicsLab } from "@/sites/learn/components/EconomicsLab";
 import { ResearchMixLab } from "@/sites/learn/components/ResearchMixLab";
@@ -15,6 +16,7 @@ import { StudioLab } from "@/sites/learn/components/StudioLab";
 import { studyLab } from "@repo/db/prisma/learning-content/studios";
 import { readingFigure } from "@repo/db/prisma/learning-content/lesson-figures";
 import { rMarketExample, rMarketFigure } from "@repo/db/prisma/learning-content/uel/r-market-examples";
+import { rVisualizationReadingsForSession } from "@repo/db/prisma/learning-content/uel/r-visualization-section";
 import { economicsModelKey } from "@/sites/learn/lib/economicsModels";
 import { TimedExercise } from "@/sites/learn/components/TimedExercise";
 import { StudentProject } from "@/sites/learn/components/StudentProject";
@@ -218,6 +220,11 @@ export default async function SessionPage({
           </div>
         </div>
       </header>
+
+      <TextbookExcerpts
+        language={language}
+        readings={rVisualizationReadingsForSession(session.id)}
+      />
 
       {readingBlocks(content).map(({ kind, content: part }, i) => {
         if (kind === "answer") {
