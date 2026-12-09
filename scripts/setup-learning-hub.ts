@@ -83,6 +83,7 @@ import { provisionMicroeconomicsWorkshopPractice } from "./provision-microeconom
 import { provisionMicroeconomicsStudioInterpretation } from "./provision-microeconomics-studio-interpretation";
 import { provisionMacroeconomicsRemaster } from "./provision-macroeconomics-remaster";
 import { provisionMacroeconomicsGraphWalkthroughs } from "./provision-macroeconomics-graph-walkthroughs";
+import { provisionMacroeconomicsPolicyReasoning } from "./provision-macroeconomics-policy-reasoning";
 import { provisionReadingHeadings } from "./provision-reading-headings";
 import { provisionUELCourses } from "./provision-uel-courses";
 import { provisionGradingTrial } from "./provision-grading-trial";
@@ -645,6 +646,7 @@ async function main() {
       await provisionMicroeconomicsBankDistractors(tx);
       await provisionMacroeconomicsRemaster(tx);
       await provisionMacroeconomicsGraphWalkthroughs(tx);
+      await provisionMacroeconomicsPolicyReasoning(tx);
       for (const courseId of [
         ...(macroCreated ? [macroeconomics.id] : []),
         ...(researchCreated ? [researchMethods.id] : []),

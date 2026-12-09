@@ -149,4 +149,10 @@ comparison, and a new case with a worked answer. They distinguish price levels
 from inflation, inventory surprises from equilibrium changes, model interest
 rates from policy implementation, and floating exchange rates from reserve
 intervention. The related OpenStax readings remain assigned to their original
-lessons. The work on the remaining course material and assessment audit is open.
+lessons. The 26 timed banks now include four different hard reasoning case
+families per chapter. For example, the measurement bank assesses the labor
+force denominator, GDP double counting, and the difference between household
+prices and the prices of domestic output. The 594 updated questions retain
+their IDs and slots, so the ten-attempt rotation still applies. Timing, points,
+instructor-edited questions, and saved attempts are unchanged. The remaining
+inherited lesson and assessment review is open.

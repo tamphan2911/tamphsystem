@@ -13,6 +13,7 @@ import { microBlueprint } from "../microeconomics";
 import { buildMacroeconomics, macroAssessmentData } from "./index";
 import { macroPolicyBank } from "./policy-bank";
 import { macroPolicyCases, localizedNumber } from "./policy-bank-cases";
+import { macroReasoningRevisions } from "./policy-reasoning-revisions";
 import {
   macroBrief,
   macroIntroduction,
@@ -41,7 +42,8 @@ test("all chapters have independent entry points, worked evidence, and fresh bil
         lesson.contentVi.includes("::reading-answer"),
     );
     const check = readCompletionCheck(lesson.completionCheck);
-    assert(check?.prompt.includes(policyBriefs[key].inputs[0]), key);
+    assert(check, key);
+    assert(check.prompt.includes(policyBriefs[key].inputs[0]), key);
     assert(check.promptVi?.includes(policyBriefs[key].inputs[1]), key);
   }
   assert(readCompletionCheck(macroSynthesis.completionCheck));
@@ -137,7 +139,7 @@ test("all 13 licensed excerpts appear only once and the two IS–LM variants hav
   }
 });
 
-test("all 26 banks preserve scope and points across 20 rolling attempts each", () => {
+test("all 26 revised banks preserve scope and points across 20 rolling attempts each", () => {
   const modules = chapters.map(({ key }, i) => {
     const { terms, applied } = macroAssessmentData(key, i);
     return {
@@ -181,8 +183,30 @@ test("all 26 banks preserve scope and points across 20 rolling attempts each", (
     })),
   );
   assert.equal(exams.length + practice.length, 26);
+  let revisedCount = 0;
   for (const { key, id, blueprint, questions } of [...exams, ...practice]) {
     const revised = macroPolicyBank(id, blueprint, key, questions);
+    const changes = new Map(
+      macroReasoningRevisions(id, revised.rules, key).map((r) => [
+        r.stock.id,
+        r,
+      ]),
+    );
+    assert.ok(changes.size >= 18, id);
+    for (const [questionId, { stock, data }] of changes) {
+      assert.deepEqual(
+        stock,
+        revised.questions.find((q) => q.id === questionId),
+      );
+      assert.equal(stock.kind, "SINGLE_CHOICE");
+      assert.equal(stock.difficulty, "HARD");
+      assert.notEqual(data.prompt, stock.prompt);
+    }
+    revisedCount += changes.size;
+    const pool = revised.questions.map((q) => ({
+      ...q,
+      ...changes.get(q.id)?.data,
+    }));
     assert.deepEqual(
       revised.rules.map(({ kind: _, ...r }) => r),
       blueprint.map(({ kind: _, ...r }) => r),
@@ -194,7 +218,7 @@ test("all 26 banks preserve scope and points across 20 rolling attempts each", (
       revised.questions.length,
       id,
     );
-    for (const q of revised.questions) {
+    for (const q of pool) {
       assert(q.promptVi && q.definitionVi, q.id);
       assert.deepEqual(q.definition.correct, q.definitionVi.correct, q.id);
       assert.equal(
@@ -211,11 +235,8 @@ test("all 26 banks preserve scope and points across 20 rolling attempts each", (
     const history: string[][] = [];
     for (let i = 0; i < 20; i++) {
       const recent = new Set(history.slice(-9).flat());
-      const draw = drawQuestions(
-        revised.rules,
-        revised.questions,
-        recent,
-        (items) => (i % 2 ? items.reverse() : items),
+      const draw = drawQuestions(revised.rules, pool, recent, (items) =>
+        i % 2 ? items.reverse() : items,
       );
       const answers: Answers = Object.fromEntries(
         draw.map((q) => [
@@ -236,4 +257,5 @@ test("all 26 banks preserve scope and points across 20 rolling attempts each", (
       history.push(draw.map((q) => q.id));
     }
   }
+  assert.equal(revisedCount, 594);
 });

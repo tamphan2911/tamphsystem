@@ -12,22 +12,27 @@ import { macroVietnamese } from "./wording";
 
 const locales = [0, 1] as const;
 
-export function macroPolicyBank(
+export const macroPolicySeed = (
   sessionId: string,
-  blueprint: Rule[],
+  difficulty: Rule["difficulty"],
+  variant: number,
+) =>
+  variant +
+  1 +
+  (difficulty === "HARD" ? 53 : difficulty === "MEDIUM" ? 27 : 0) +
+  (sessionId.endsWith("checkpoint")
+    ? 6
+    : sessionId.endsWith("practice")
+      ? 15
+      : 0);
+
+export function macroPolicyItems(
+  sessionId: string,
+  rules: readonly Rule[],
   section: MacroChapterKey,
-  stock: readonly BankQuestion[],
 ) {
-  const rules = blueprint.map((rule) =>
-    rule.kind === "SHORT_ANSWER"
-      ? { ...rule, kind: "SINGLE_CHOICE" as const }
-      : rule,
-  );
   const questions: BankQuestion[] = [];
   const drawSlots = new Map(rules.map((rule) => [slotKey(rule), rule]));
-  const original = new Map(
-    rules.map((rule, index) => [slotKey(blueprint[index]!), rule]),
-  );
   for (const [slot, rule] of drawSlots) {
     const key = (rule.poolKey?.replace(/^macroeconomics-1-/, "") ??
       section) as MacroChapterKey;
@@ -36,19 +41,7 @@ export function macroPolicyBank(
       throw new Error("Unrecognized Macroeconomics I question pool " + key);
     if (rule.kind === "MATCHING") continue;
     for (let variant = 0; variant < 24; variant++) {
-      const seed =
-        variant +
-        1 +
-        (rule.difficulty === "HARD"
-          ? 53
-          : rule.difficulty === "MEDIUM"
-            ? 27
-            : 0) +
-        (sessionId.endsWith("checkpoint")
-          ? 6
-          : sessionId.endsWith("practice")
-            ? 15
-            : 0);
+      const seed = macroPolicySeed(sessionId, rule.difficulty, variant);
       const item = pilot(seed);
       const hard = rule.difficulty === "HARD";
       const multi = rule.kind === "MULTIPLE_CHOICE";
@@ -109,6 +102,24 @@ export function macroPolicyBank(
       });
     }
   }
+  return questions;
+}
+
+export function macroPolicyBank(
+  sessionId: string,
+  blueprint: Rule[],
+  section: MacroChapterKey,
+  stock: readonly BankQuestion[],
+) {
+  const rules = blueprint.map((rule) =>
+    rule.kind === "SHORT_ANSWER"
+      ? { ...rule, kind: "SINGLE_CHOICE" as const }
+      : rule,
+  );
+  const questions = macroPolicyItems(sessionId, rules, section);
+  const original = new Map(
+    rules.map((rule, index) => [slotKey(blueprint[index]!), rule]),
+  );
   for (const question of stock) {
     const rule = original.get(slotKey(question));
     if (!rule) continue;
