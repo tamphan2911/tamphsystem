@@ -122,5 +122,8 @@ Old completion records and instructor-edited starters and grading suites are
 unchanged. The desktop Tkinter capstone now supplies two starter files,
 an acceptance CSV, and runnable headless tests for parsing, exact rounding,
 and recovery after an invalid input. The submission still goes through the
-instructor rather than automatic grading. The remaining introductory Python
-media review, Microeconomics, and Macroeconomics I remain open.
+instructor rather than automatic grading. All seven videos have a runnable
+bilingual example; four MIT lectures now link to official English transcripts
+and offer a lesson-specific check when a learner cannot play the video. The
+three Harvard lessons retain their transcript checks. Microeconomics and
+Macroeconomics I remain open.

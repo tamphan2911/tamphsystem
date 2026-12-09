@@ -68,6 +68,7 @@ import { provisionBeginnerPythonEvidence } from "./provision-beginner-python-evi
 import { provisionBeginnerPythonCapstone } from "./provision-beginner-python-capstone";
 import { provisionBeginnerPythonLanguage } from "./provision-beginner-python-language";
 import { provisionBeginnerPythonLegacyPractice } from "./provision-beginner-python-legacy-practice";
+import { provisionBeginnerPythonMedia } from "./provision-beginner-python-media";
 import { provisionBeginnerPythonWalkthroughs } from "./provision-beginner-python-walkthroughs";
 import { provisionBeginnerReconciliation } from "./provision-beginner-python-reconciliation";
 import { provisionMachineLearningRemaster } from "./provision-machine-learning-remaster";
@@ -626,6 +627,7 @@ async function main() {
       await provisionBeginnerPythonLanguage(tx);
       await provisionBeginnerPythonLegacyPractice(tx);
       await provisionBeginnerPythonCapstone(tx);
+      await provisionBeginnerPythonMedia(tx);
       await provisionMachineLearningRemaster(tx);
       await provisionMlTeachingDepth(tx);
       await provisionMlEvidenceBank(tx);
