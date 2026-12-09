@@ -115,6 +115,9 @@ existing completion, instructor-authored content, and edited tests. Eight legacy
 overviews and 17 inherited lessons have clearer Vietnamese instructions and
 accurate Python terminology. The CSV lesson in both languages now distinguishes
 missing or duplicate headers from bad records in executable code. Each of the
-eight linked readings has a task tied to the worked example. The remaining
-introductory Python practice and media review, Microeconomics, and Macroeconomics I
-remain open.
+eight linked readings has a task tied to the worked example. The 17 inherited
+fixed-output exercises now keep their original sample but grade four or five
+inputs each, including boundaries, malformed data, and different sequences.
+Old completion records and instructor-edited starters and grading suites are
+unchanged. The remaining introductory Python media and capstone review,
+Microeconomics, and Macroeconomics I remain open.
