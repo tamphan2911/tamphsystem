@@ -1,10 +1,12 @@
 import { independentPractice } from "../reading-structure";
+import { mlInheritedBayes } from "./ml-inherited-bayes";
 import {
   mlInheritedLearning,
   type MlInheritedCase,
 } from "./ml-inherited-learning";
 import { mlInheritedLinear } from "./ml-inherited-linear";
 import { mlInheritedLogistic } from "./ml-inherited-logistic";
+import { mlInheritedNeighbors } from "./ml-inherited-neighbors";
 import { mlFence } from "./machine-learning-remaster";
 
 const tracks = ["concept", "worked", "practice"] as const;
@@ -12,6 +14,8 @@ export const mlInheritedSections = {
   learning: mlInheritedLearning,
   linear: mlInheritedLinear,
   logistic: mlInheritedLogistic,
+  neighbors: mlInheritedNeighbors,
+  bayes: mlInheritedBayes,
 };
 
 export function mlInheritedUpdates(

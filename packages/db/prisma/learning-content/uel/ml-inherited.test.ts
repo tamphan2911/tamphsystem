@@ -5,9 +5,12 @@ import { dirname } from "node:path";
 import { test } from "node:test";
 import { readCompletionCheck } from "../../../../../apps/web/sites/learn/lib/completionRules";
 import { mlInheritedSections, mlInheritedUpdates } from "./ml-inherited";
+import { mlInheritedBayes } from "./ml-inherited-bayes";
+import classifiersStock from "./ml-inherited-classifiers-stock.json";
 import { mlInheritedLearning } from "./ml-inherited-learning";
 import { mlInheritedLinear } from "./ml-inherited-linear";
 import { mlInheritedLogistic } from "./ml-inherited-logistic";
+import { mlInheritedNeighbors } from "./ml-inherited-neighbors";
 import regressionStock from "./ml-inherited-regression-stock.json";
 import stock from "./ml-inherited-stock.json";
 
@@ -16,12 +19,19 @@ const regressionPlans = [
   ...mlInheritedUpdates("linear"),
   ...mlInheritedUpdates("logistic"),
 ];
+const classifiersPlans = [
+  ...mlInheritedUpdates("neighbors"),
+  ...mlInheritedUpdates("bayes"),
+];
+const allPlans = [...plans, ...regressionPlans, ...classifiersPlans];
 const codeBlock = /^\x60{3}python\n([\s\S]+?)\n\x60{3}$/m;
 const csv = "/course-materials/practice/machine-learning/channel-reviews.csv";
 const deliveryCsv =
   "/course-materials/practice/machine-learning/delivery-expenses.csv";
 const reviewCsv =
   "/course-materials/practice/machine-learning/review-capacity.csv";
+const probabilityCsv =
+  "/course-materials/practice/machine-learning/probability-baseline.csv";
 const localFile = (path: string) =>
   fileURLToPath(
     new URL("../../../../../apps/web/public" + path, import.meta.url),
@@ -36,20 +46,24 @@ function python(source: string, args: string[] = [], cwd?: string) {
   });
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stderr);
-  return result.stdout.trim();
+  return result.stdout.replaceAll("\r\n", "\n").trim();
 }
 
-test("inherited lessons retain 27 stable paths and execute worked and fresh cases", () => {
+test("inherited lessons retain stable paths and execute worked and fresh cases", () => {
   assert.deepEqual(plans.map(({ id }) => id).sort(), Object.keys(stock).sort());
   assert.deepEqual(
     regressionPlans.map(({ id }) => id).sort(),
     Object.keys(regressionStock).sort(),
   );
+  assert.deepEqual(
+    classifiersPlans.map(({ id }) => id).sort(),
+    Object.keys(classifiersStock).sort(),
+  );
   for (const [section, cases] of Object.entries(mlInheritedSections)) {
     for (const [key, lesson] of Object.entries(cases)) {
       const [concept, worked, practice] = ["concept", "worked", "practice"].map(
         (track) =>
-          [...plans, ...regressionPlans].find(
+          allPlans.find(
             ({ id }) => id === `machine-learning-${section}-${key}-${track}`,
           )!,
       );
@@ -71,12 +85,38 @@ test("inherited lessons retain 27 stable paths and execute worked and fresh case
         python(codeBlock.exec(worked.content)![1]!),
         lesson.sampleOutput,
       );
-      assert.equal(
-        python(`${lesson.code}\nprint(${lesson.alternate})`),
-        lesson.expected,
-      );
+      if (!("practiceCode" in lesson)) {
+        assert.equal(
+          python(`${lesson.code}\nprint(${lesson.alternate})`),
+          lesson.expected,
+        );
+      }
     }
   }
+});
+
+test("neighbor and Bayes cases distinguish policy, evidence and metric changes", () => {
+  assert.equal(
+    python(`${mlInheritedNeighbors["example-based"].code}
+train = [('A',2,0), ('B',3,1), ('C',6,1), ('D',9,0)]
+assert neighbors_report(train, 6, 3, 3) == neighbors_report(train[::-1], 6, 3, 3)
+assert neighbors_report(train[:2], 4, 3, 3)[2] is None
+print(neighbors_report(train, 6, 3, 2)[2])`),
+    "None",
+  );
+  assert.equal(
+    python(`${mlInheritedNeighbors.vote.code}
+count, weighted = vote_report([(0, 0), (0, 1), (3, 1)])
+assert count[1] == 1 and weighted[1] is None
+print(weighted[0])`),
+    "0.5",
+  );
+  assert.equal(
+    python(`${mlInheritedBayes.comparison.code}
+candidate, baseline = ${mlInheritedBayes.comparison.alternate}
+print(candidate[0] > baseline[0] and candidate[1] > baseline[1])`),
+    "True",
+  );
 });
 
 test("the assigned CSV reproduces coverage without converting missing outcomes to zero", () => {
@@ -109,7 +149,7 @@ print([summarize(channels[channel]) for channel in sorted(channels)])`;
   }
 });
 
-test("two regression downloads are correctly assigned and reproduce the Python answers", () => {
+test("practice downloads are correctly assigned and reproduce the Python answers", () => {
   for (const [lesson, id, path] of [
     [
       mlInheritedLinear.line,
@@ -121,13 +161,16 @@ test("two regression downloads are correctly assigned and reproduce the Python a
       "machine-learning-logistic-risk-review-practice",
       reviewCsv,
     ],
+    [
+      mlInheritedBayes.comparison,
+      "machine-learning-bayes-comparison-practice",
+      probabilityCsv,
+    ],
   ] as const) {
-    const practice = regressionPlans.find((row) => row.id === id)!;
+    const practice = allPlans.find((row) => row.id === id)!;
     for (const field of ["content", "contentVi"] as const) {
       assert.deepEqual(
-        regressionPlans
-          .filter((row) => row[field].includes(path))
-          .map(({ id }) => id),
+        allPlans.filter((row) => row[field].includes(path)).map(({ id }) => id),
         [id],
       );
       assert.equal(

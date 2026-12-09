@@ -62,8 +62,11 @@ construction, outcome coverage, and generalization. These cases run in Python;
 the outcome-coverage practice uses a downloadable synthetic cohort. Six more
 topics (18 lessons) cover regression residuals, rolling forecasts, market
 exposure, odds, separation, and capacity-aware review. The Python exercises
-include a future-data leakage check and two lesson-specific CSVs. The remaining
-15 inherited topics and the timed banks still need the same editorial pass.
+include a future-data leakage check and two lesson-specific CSVs. Six further
+topics (18 lessons) cover neighbor coverage, voting, frozen k selection,
+conditional independence, text encodings, and comparison with a held-out
+probability baseline using a downloadable cohort. Nine inherited topics and
+the timed banks still need the same editorial pass.
 Data Mining: all nine sections now have a revised concept, worked example,
 and independent no-code practice sequence. The second pass covers order
 grain, grouped scatterplots, PCA, clustering, web coverage, and TF–IDF.
