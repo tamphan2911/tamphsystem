@@ -1,5 +1,10 @@
 import { supplementalReading } from "./reading-enrichment";
-import { microGuides, readingLink, type ReadingFile } from "./reading-guides";
+import { readingLink, type ReadingFile } from "./reading-guides";
+import {
+  microReadingFocus,
+  microResources,
+  type MicroFile,
+} from "./microeconomics/resource-plan";
 import { firms } from "./microeconomics/firms";
 import { households } from "./microeconomics/households";
 import { structures } from "./microeconomics/structures";
@@ -11,11 +16,7 @@ const microReferences = new Map(
     reference,
   ]),
 );
-const microBySession = new Map(
-  microGuides.flatMap(({ anchor, reading }) =>
-    reading ? [[anchor, reading] as const] : [],
-  ),
-);
+const microLinks = Object.keys(microReadingFocus) as MicroFile[];
 const stockedReadings = (lang: 0 | 1, family: "micro" | "macro") =>
   Object.keys(materials.files)
     .filter((file) => file.startsWith(`${family}-`))
@@ -29,13 +30,42 @@ export function economicsReadingForSession(
 ) {
   if (family === "macro")
     return supplementalReading(family, section, key, undefined, lang);
-  const file =
-    key === "price-elasticity" && section === "markets"
-      ? "micro-elasticity"
-      : microBySession.get(key);
+  const file = microResources[`${section}-${key}`];
   return file
-    ? `${lang ? "Đọc thêm" : "Further reading"}: ${readingLink(file, lang)}`
+    ? `${lang ? "Đọc thêm" : "Further reading"}: ${readingLink(file, lang)} ${microReadingFocus[file][lang]}`
     : "";
+}
+
+function auditedMicroReading(
+  body: string,
+  section: string,
+  key: string,
+  lang: 0 | 1,
+) {
+  const lead = lang ? "Đọc thêm" : "Further reading";
+  const knownLinks = new Set(
+    microLinks.flatMap((file) => {
+      const link = readingLink(file, lang);
+      return [
+        link,
+        "- " + link,
+        lead + ": " + link,
+        lead + ": " + link + " " + microReadingFocus[file][lang],
+      ];
+    }),
+  );
+  const chapter = microReferences.get(section);
+  const chapterLink = chapter && `${lead}: [${chapter[0]}](${chapter[1]}).`;
+  const retained = body
+    .split(/\r?\n/)
+    .filter((line) => {
+      const trimmed = line.trim();
+      return trimmed !== chapterLink && !knownLinks.has(trimmed);
+    })
+    .join("\n")
+    .trim();
+  const assignment = economicsReadingForSession("micro", section, key, lang);
+  return [retained, assignment].filter(Boolean).join("\n\n");
 }
 
 export function withAuditedEconomicsReading(
@@ -60,14 +90,13 @@ export function withAuditedEconomicsReading(
     return body;
   const section = moduleId.slice(courseId.length + 1);
   const key = sessionId.slice(moduleId.length + 1);
+  if (family === "micro") return auditedMicroReading(body, section, key, lang);
   if (key === "source-guide") return body;
 
   const lead = lang ? "Đọc thêm" : "Further reading";
   const watch = lang
     ? "Xem hoặc đọc bản chép lời"
     : "Watch or read the transcript";
-  const chapter = microReferences.get(section);
-  const oldChapterLink = chapter && `${lead}: [${chapter[0]}](${chapter[1]}).`;
   const oldMacroLink = `${lead}: [OpenStax, Principles of Macroeconomics 3e](https://openstax.org/details/books/principles-macroeconomics-3e).`;
   const oldStockLinks = new Set(
     stockedReadings(lang, family).map((link) => `${lead}: ${link}`),
@@ -77,12 +106,10 @@ export function withAuditedEconomicsReading(
   const retained = paragraphs.filter((line, i) => {
     if (i % 2 || !line.trim()) return true;
     line = line.trim();
-    if (family === "micro" && line === oldChapterLink) return false;
-    if (family === "macro" && line === oldMacroLink) return false;
+    if (line === oldMacroLink) return false;
     return !(
       oldStockLinks.has(line) ||
-      (family === "macro" &&
-        section === "islm" &&
+      (section === "islm" &&
         line.startsWith(`${watch}: [MIT OpenCourseWare,`) &&
         line.endsWith("/1402-sp23-lecture-5-v2_mp4/)."))
     );

@@ -7,7 +7,7 @@ Work in order. Before publishing each course, check syllabus coverage, exact tex
 | 1     | Introduction to Python in Finance | First remaster: 8 sections, 24 new sessions, 26 default timed banks  |
 | 2     | Machine Learning                  | Remastered: 8 model cases and submissions, 10 timed banks, synthesis |
 | 3     | Data Mining                       | Remastered: nine no-code workshops, eleven timed banks, synthesis    |
-| 4     | Microeconomics                    | Pending                                                              |
+| 4     | Microeconomics                    | Remastered: 10 applied section cases, 28 timed banks, focused PDFs |
 | 5     | Macroeconomics I                  | Pending                                                              |
 | 6     | Macroeconomics II                 | New course                                                           |
 | 7     | Large-Scale Data Analytics        | Syllabus map only                                                    |
@@ -41,3 +41,11 @@ Main text: Ian H. Witten, Eibe Frank, Mark A. Hall, and Christopher J. Pal, [Dat
 All nine sections go from a concrete online-order question to a spreadsheet or Weka workshop, followed by an independent check. The synthesis asks whether a returns model fits a two-order review limit. The nine old calculation slots keep their URLs and now lead to no-code workshops; the nine old Python traces and the notebook are optional. The four practice files are synthetic.
 
 Audit: verified the Weka missing-value filter, feature ranking, J48 and ZeroR against the supplied files; checked every new workshop in both languages and 220 timed draws against a populated test database. Confirmed 13 purpose-specific bilingual reading placements, no Python in the required path, unchanged assessment timing and placement, and an idempotent rollout. Rehearsed retention of an existing attempt, two dated completions, edited content and a custom bank; optional activity is excluded from progress calculations.
+
+## Microeconomics
+
+Main text: David Shapiro, Daniel MacDonald, and Steven A. Greenlaw, [Principles of Microeconomics 3e](https://www.loc.gov/resource/gdcebookspublic.2021387736/) (OpenStax, 2022). Checked the original ECO1001 outline in Drive. The published course retains all nine syllabus chapters, including household choice, both production horizons, monopoly and oligopoly, and the markets for labor, capital, and land. The earlier Library of Congress edition is the CC BY 4.0 source for the existing excerpts; the current publisher web edition is linked, not copied.
+
+The campus lunch cases give inputs, intermediate calculations, a change to the assumptions, and a fresh check in both languages. The synthesis gives the supply and demand equations, compares policies at the same buyer price, and converts hundreds of meals to actual meals to compute a weekly public outlay. The related external-cost lesson separates resource cost from transfers. Revised stock wording uses consistent Vietnamese terms and does not replace instructor edits. Exact text-to-PDF placements follow the concepts at §§2.2, 3.1, 5.1, 7.2, 7.3, 8.2, 9.2, 10.2, 12.1, 14.1 and Appendix B. General introductions and timed assessments carry no assigned excerpts; compatible legacy duplicates are removed on display.
+
+Audit: inspected every excerpt and exercised 20 draws per bank, including all short practice banks, section reviews, midterm and final. Verified the points, exam positions, difficulty mix and timing, and tested the main calculations independently. On local PostgreSQL, all 159 prior session IDs, a frozen attempt, completion dates, a customized question and edited lesson text were preserved. The stock upgrade has 179 sessions and is idempotent.

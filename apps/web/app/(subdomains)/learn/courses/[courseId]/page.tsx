@@ -21,6 +21,7 @@ import { TextbookExcerpts } from "@/sites/learn/components/TextbookExcerpts";
 import { beginnerPythonTextbook } from "@repo/db/prisma/learning-content/python-finance-lessons/remaster-cases";
 import { machineLearningTextbook } from "@repo/db/prisma/learning-content/uel/machine-learning-remaster-types";
 import { dataMiningTextbook } from "@repo/db/prisma/learning-content/uel/data-mining-workshops";
+import { microeconomicsTextbook } from "@repo/db/prisma/learning-content/microeconomics/campus-cases";
 import {
   rFinanceManualBook,
   rFinanceManualReadings,
@@ -154,7 +155,9 @@ export default async function CourseDetailPage({
             ? machineLearningTextbook
             : course.id === "data-mining"
               ? dataMiningTextbook
-              : null;
+              : course.id === "microeconomics"
+                ? microeconomicsTextbook
+                : null;
   const hasOverviewRow =
     !!overview || supportMaterials.length > 0 || !!mainTextbook;
 
