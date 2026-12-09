@@ -67,6 +67,7 @@ import { provisionBeginnerPythonRemaster } from "./provision-beginner-python-rem
 import { provisionMachineLearningRemaster } from "./provision-machine-learning-remaster";
 import { provisionDataMiningRemaster } from "./provision-data-mining-remaster";
 import { provisionMicroeconomicsRemaster } from "./provision-microeconomics-remaster";
+import { provisionMacroeconomicsRemaster } from "./provision-macroeconomics-remaster";
 import { provisionReadingHeadings } from "./provision-reading-headings";
 import { provisionUELCourses } from "./provision-uel-courses";
 import { provisionGradingTrial } from "./provision-grading-trial";
@@ -613,6 +614,7 @@ async function main() {
       await provisionMachineLearningRemaster(tx);
       await provisionDataMiningRemaster(tx);
       await provisionMicroeconomicsRemaster(tx);
+      await provisionMacroeconomicsRemaster(tx);
       for (const courseId of [
         ...(macroCreated ? [macroeconomics.id] : []),
         ...(researchCreated ? [researchMethods.id] : []),

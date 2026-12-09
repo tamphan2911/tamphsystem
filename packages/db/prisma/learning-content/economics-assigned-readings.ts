@@ -1,5 +1,6 @@
 import { supplementalReading } from "./reading-enrichment";
-import { readingLink, type ReadingFile } from "./reading-guides";
+import { readingLink } from "./reading-guides";
+import { auditedMacroBody } from "./macroeconomics/resource-plan";
 import {
   microReadingFocus,
   microResources,
@@ -8,7 +9,6 @@ import {
 import { firms } from "./microeconomics/firms";
 import { households } from "./microeconomics/households";
 import { structures } from "./microeconomics/structures";
-import materials from "./reading-materials.json";
 
 const microReferences = new Map(
   [...households, ...firms, ...structures].map(({ key, reference }) => [
@@ -17,10 +17,6 @@ const microReferences = new Map(
   ]),
 );
 const microLinks = Object.keys(microReadingFocus) as MicroFile[];
-const stockedReadings = (lang: 0 | 1, family: "micro" | "macro") =>
-  Object.keys(materials.files)
-    .filter((file) => file.startsWith(`${family}-`))
-    .map((file) => readingLink(file as ReadingFile, lang));
 
 export function economicsReadingForSession(
   family: "micro" | "macro",
@@ -91,29 +87,7 @@ export function withAuditedEconomicsReading(
   const section = moduleId.slice(courseId.length + 1);
   const key = sessionId.slice(moduleId.length + 1);
   if (family === "micro") return auditedMicroReading(body, section, key, lang);
-  if (key === "source-guide") return body;
-
-  const lead = lang ? "Đọc thêm" : "Further reading";
-  const watch = lang
-    ? "Xem hoặc đọc bản chép lời"
-    : "Watch or read the transcript";
-  const oldMacroLink = `${lead}: [OpenStax, Principles of Macroeconomics 3e](https://openstax.org/details/books/principles-macroeconomics-3e).`;
-  const oldStockLinks = new Set(
-    stockedReadings(lang, family).map((link) => `${lead}: ${link}`),
-  );
-  const assignment = economicsReadingForSession(family, section, key, lang);
-  const paragraphs = body.split(/(\r?\n[\t ]*\r?\n)/);
-  const retained = paragraphs.filter((line, i) => {
-    if (i % 2 || !line.trim()) return true;
-    line = line.trim();
-    if (line === oldMacroLink) return false;
-    return !(
-      oldStockLinks.has(line) ||
-      (section === "islm" &&
-        line.startsWith(`${watch}: [MIT OpenCourseWare,`) &&
-        line.endsWith("/1402-sp23-lecture-5-v2_mp4/)."))
-    );
-  });
-  if (retained.length === paragraphs.length) return body;
-  return [retained.join("").trim(), assignment].filter(Boolean).join("\n\n");
+  return key === "source-guide"
+    ? body
+    : auditedMacroBody(body, section, key, lang);
 }

@@ -8,7 +8,7 @@ Work in order. Before publishing each course, check syllabus coverage, exact tex
 | 2     | Machine Learning                  | Remastered: 8 model cases and submissions, 10 timed banks, synthesis |
 | 3     | Data Mining                       | Remastered: nine no-code workshops, eleven timed banks, synthesis    |
 | 4     | Microeconomics                    | Remastered: 10 applied section cases, 28 timed banks, focused PDFs |
-| 5     | Macroeconomics I                  | Pending                                                              |
+| 5     | Macroeconomics I                  | Remastered: eight policy cases, 26 timed banks, synthesis           |
 | 6     | Macroeconomics II                 | New course                                                           |
 | 7     | Large-Scale Data Analytics        | Syllabus map only                                                    |
 | 8     | Crowdfunding and Crowd Markets    | Syllabus map only                                                    |
@@ -49,3 +49,11 @@ Main text: David Shapiro, Daniel MacDonald, and Steven A. Greenlaw, [Principles 
 The campus lunch cases give inputs, intermediate calculations, a change to the assumptions, and a fresh check in both languages. The synthesis gives the supply and demand equations, compares policies at the same buyer price, and converts hundreds of meals to actual meals to compute a weekly public outlay. The related external-cost lesson separates resource cost from transfers. Revised stock wording uses consistent Vietnamese terms and does not replace instructor edits. Exact text-to-PDF placements follow the concepts at §§2.2, 3.1, 5.1, 7.2, 7.3, 8.2, 9.2, 10.2, 12.1, 14.1 and Appendix B. General introductions and timed assessments carry no assigned excerpts; compatible legacy duplicates are removed on display.
 
 Audit: inspected every excerpt and exercised 20 draws per bank, including all short practice banks, section reviews, midterm and final. Verified the points, exam positions, difficulty mix and timing, and tested the main calculations independently. On local PostgreSQL, all 159 prior session IDs, a frozen attempt, completion dates, a customized question and edited lesson text were preserved. The stock upgrade has 179 sessions and is idempotent.
+
+## Macroeconomics I
+
+Main text: David Shapiro, Daniel MacDonald, and Steven A. Greenlaw, [Principles of Macroeconomics 3e](https://www.loc.gov/resource/gdcebookspublic.2021387735/) (OpenStax, 2022). The supplied syllabus was checked in Drive. The 13 readings are Foundation §§11.2–11.4; measurement §§6.1–6.2, 8.1 and 9.1–9.2; expenditure Appendix B; fiscal §17.5 within its excerpt; money §§14.1–14.4 and 15.3–15.4; inflation §12.3; and open economy §§10.4, 16.1–16.2 and 20.1. Each PDF is assigned once, to the lesson with a task it supports. The duplicate price-index excerpt no longer appears in the inflation overview. MIT's fixed-real-balances graph and later policy-rate lecture are placed on different sessions; an original banking case links to the Bank of England's guide to deposit creation.
+
+Each section starts with a new introduction and works through a synthetic case, with clear units and treatment of assumptions in both languages. The final synthesis distinguishes a spending shock from a supply constraint, uses the fixed-price fiscal calculation only as a benchmark, and checks currency exposure. Revised assessment choices include model setup, calculation, interpretation, and the limits of causal claims; existing short practice assessments as well as formal exams were updated.
+
+Audit: checked the worked figures, the original excerpt contents and exact placements, and 520 database draws across the 26 stock banks. The stock rollout has 171 sessions and preserves the previous 154 session IDs, assessment placement, timing, and points. Running it again is a no-op. A second rehearsal preserved an in-progress attempt, two dated completions, edited teaching text, and a custom question bank.
