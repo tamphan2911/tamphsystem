@@ -143,3 +143,10 @@ Their ten paired practice lessons change an assumption and include a worked
 solution. They cover issues such as affordability versus preference, output
 sold versus output produced, and a monetary transfer versus social damage.
 Existing interactive data, completion checks, and progress are preserved.
+
+Macroeconomics I: nine slider labs now include a prediction, a worked graph
+comparison, and a new case with a worked answer. They distinguish price levels
+from inflation, inventory surprises from equilibrium changes, model interest
+rates from policy implementation, and floating exchange rates from reserve
+intervention. The related OpenStax readings remain assigned to their original
+lessons. The work on the remaining course material and assessment audit is open.
