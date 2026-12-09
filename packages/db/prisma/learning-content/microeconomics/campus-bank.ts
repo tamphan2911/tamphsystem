@@ -33,15 +33,28 @@ function choose(item: AppliedCase, numeric: boolean, offset: number) {
           "Không thể so kết quả vì mọi số liệu đều dùng cùng một đơn vị.",
         ),
       ];
-  return labels.map(
-    (lang): Definition => ({
-      options: [0, 1, 2].map((i) => options[(i + offset) % 3]![lang]),
-      correct: [(3 - offset) % 3],
-    }),
-  );
+  return labels.map((lang): Definition => ({
+    options: [0, 1, 2].map((i) => options[(i + offset) % 3]![lang]),
+    correct: [(3 - offset) % 3],
+  }));
 }
 
 export function campusBank(
+  sessionId: string,
+  previous: Rule[],
+  section: CampusSection,
+  underlying: readonly BankQuestion[],
+) {
+  const bank = campusQuestions(sessionId, previous, section, underlying);
+  if (
+    !hasRotationCapacity(bank.blueprint, bank.questions) ||
+    !isProgressive(bank.blueprint)
+  )
+    throw new Error("Incomplete microeconomics bank: " + sessionId);
+  return bank;
+}
+
+export function campusQuestions(
   sessionId: string,
   previous: Rule[],
   section: CampusSection,
@@ -231,8 +244,6 @@ export function campusBank(
       }),
     );
   }
-  if (!hasRotationCapacity(blueprint, questions) || !isProgressive(blueprint))
-    throw new Error("Incomplete microeconomics bank: " + sessionId);
   return { blueprint, questions };
 }
 

@@ -135,3 +135,6 @@ excess labor supply. The existing graph controls and checks are unchanged.
 All ten concept workshops now include an independent comparison and a worked
 answer. Learners draw a graph or payoff table, change an assumption, or defend
 a decision from the numbers, rather than repeating the original example.
+The 864 hard questions that used one generic wrong answer now offer a
+misconception specific to their case, without altering answer keys, difficulty,
+assessment timing, or saved attempts.
