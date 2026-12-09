@@ -15,6 +15,7 @@ import {
   rReturnsLesson,
 } from "./r-returns-section";
 import { rSectionIntroduction } from "./r-section-introductions";
+import { rSeriesIntroduction, rSeriesLesson } from "./r-series-section";
 import {
   rVisualizationIntroduction,
   rVisualizationLesson,
@@ -65,7 +66,9 @@ export function buildUelCourse(
             ? rReturnsIntroduction
             : key === "r-charts"
               ? rVisualizationIntroduction
-              : rSectionIntroduction(outline, material, index)),
+              : key === "r-series"
+                ? rSeriesIntroduction
+                : rSectionIntroduction(outline, material, index)),
         };
       if (key === "r-structures")
         return {
@@ -78,6 +81,12 @@ export function buildUelCourse(
           key: session.key,
           type: session.type,
           ...rVisualizationLesson(session.key),
+        };
+      if (key === "r-series")
+        return {
+          key: session.key,
+          type: session.type,
+          ...rSeriesLesson(session.key),
         };
       if (key !== "r-basics") return session;
       return {

@@ -20,6 +20,11 @@ import {
 } from "../packages/db/prisma/learning-content/uel/r-returns-section";
 import { rSectionIntroduction } from "../packages/db/prisma/learning-content/uel/r-section-introductions";
 import {
+  rSeriesModuleId,
+  rSeriesReview,
+  rSeriesSupplement,
+} from "../packages/db/prisma/learning-content/uel/r-series-section";
+import {
   rVisualizationModuleId,
   rVisualizationReview,
 } from "../packages/db/prisma/learning-content/uel/r-visualization-section";
@@ -106,7 +111,11 @@ export async function provisionRFinanceSections(tx: Prisma.TransactionClient) {
   });
 
   for (const [index, module] of target.entries()) {
-    if ([rReturnsModuleId, rVisualizationModuleId].includes(module.id))
+    if (
+      [rReturnsModuleId, rVisualizationModuleId, rSeriesModuleId].includes(
+        module.id,
+      )
+    )
       continue;
     const originalSessions = previous[index]!.sessions;
     for (const [order, session] of module.sessions.entries()) {
@@ -235,6 +244,21 @@ export async function provisionRVisualizationSection(
     version: "r-visualization-riverbank-v1:",
     review: rVisualizationReview,
     label: "R visualization",
+    stockFigure: ["hist-concept", "finance-r-histogram"],
+    legacyHeadings: true,
+  });
+}
+
+export async function provisionRSeriesSection(tx: Prisma.TransactionClient) {
+  return provisionRiverbankSection(tx, {
+    moduleId: rSeriesModuleId,
+    briefKey: "r-series-brief",
+    version: "r-series-riverbank-v1:",
+    review: rSeriesReview,
+    label: "R time-series regression",
+    stockFigure: ["time-index-concept", "finance-r-missing-period"],
+    legacyHeadings: true,
+    supplement: rSeriesSupplement,
   });
 }
 
@@ -246,12 +270,18 @@ async function provisionRiverbankSection(
     version,
     review,
     label,
+    stockFigure,
+    legacyHeadings,
+    supplement,
   }: {
     moduleId: string;
     briefKey: string;
     version: string;
     review: Text;
     label: string;
+    stockFigure?: readonly [sessionKey: string, figureKey: string];
+    legacyHeadings?: boolean;
+    supplement?: (key: string, lang: 0 | 1) => string;
   },
 ) {
   const [rows, markers] = await Promise.all([
@@ -274,6 +304,13 @@ async function provisionRiverbankSection(
   const previousIntro = rSectionIntroduction(outline, before.material, index);
   const updatedKeys: { key: string }[] = [];
   let kept = 0;
+  let supplemented = 0;
+  const mark = (id: string) =>
+    updatedKeys.push(
+      ...[version, structuredReadingVersion, readingDepthVersion].map(
+        (prefix) => ({ key: prefix + id }),
+      ),
+    );
 
   for (const { key, ...next } of after.sessions) {
     if (next.type === "LESSON_EXPLORATION") continue;
@@ -310,18 +347,12 @@ async function provisionRiverbankSection(
           },
         };
         const sources = [source];
-        if (moduleId === rVisualizationModuleId && key === "hist-concept") {
-          // The first rollout attached the stock histogram before structuring the prose.
+        if (stockFigure?.[0] === key) {
+          // Older releases inserted their stock figure before structuring the prose.
           sources.push({
             ...source,
-            content: insertReadingFigure(
-              source.content,
-              "finance-r-histogram",
-            )!,
-            contentVi: insertReadingFigure(
-              source.contentVi,
-              "finance-r-histogram",
-            )!,
+            content: insertReadingFigure(source.content, stockFigure[1])!,
+            contentVi: insertReadingFigure(source.contentVi, stockFigure[1])!,
           });
         }
         const depth = rFinanceDepth[id];
@@ -356,7 +387,7 @@ async function provisionRiverbankSection(
                 priorCheck,
               ),
             );
-            if (moduleId === rVisualizationModuleId) {
+            if (legacyHeadings) {
               allowed.add(
                 fingerprint(
                   content!.replace(
@@ -395,6 +426,26 @@ async function provisionRiverbankSection(
           ),
         )
       ) {
+        if (supplement && row.content?.trim() && row.contentVi?.trim()) {
+          // Append the new worked example without touching the saved text or checks.
+          const result = await tx.session.updateMany({
+            where: {
+              id,
+              type: row.type,
+              content: row.content,
+              contentVi: row.contentVi,
+            },
+            data: {
+              content: `${row.content}\n\n${supplement(key, 0)}`,
+              contentVi: `${row.contentVi}\n\n${supplement(key, 1)}`,
+            },
+          });
+          if (result.count) {
+            mark(id);
+            supplemented++;
+          }
+          continue;
+        }
         console.warn(`${label}: kept edited session ${id}`);
         kept++;
         continue;
@@ -432,11 +483,7 @@ async function provisionRiverbankSection(
       });
       if (!result.count) continue;
     }
-    updatedKeys.push(
-      ...[version, structuredReadingVersion, readingDepthVersion].map(
-        (prefix) => ({ key: prefix + id }),
-      ),
-    );
+    mark(id);
   }
   if (updatedKeys.length)
     await tx.learnProvisioning.createMany({
@@ -453,7 +500,11 @@ async function provisionRiverbankSection(
     },
     data: { content: review[0], contentVi: review[1] },
   });
-  const revisedCount = updatedKeys.length / 3;
+  const revisedCount = updatedKeys.length / 3 - supplemented;
+  if (supplemented)
+    console.info(
+      `${label}: added standalone examples to ${supplemented} edited sessions without replacing saved content.`,
+    );
   if (revisedCount || kept)
     console.info(
       `${label}: ${revisedCount} prepared; ${kept} instructor sessions kept intact.`,

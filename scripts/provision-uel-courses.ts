@@ -20,11 +20,21 @@ import {
   rReturnsReview,
 } from "../packages/db/prisma/learning-content/uel/r-returns-section";
 import {
+  rSeriesModuleId,
+  rSeriesReview,
+} from "../packages/db/prisma/learning-content/uel/r-series-section";
+import {
   rVisualizationModuleId,
   rVisualizationReview,
 } from "../packages/db/prisma/learning-content/uel/r-visualization-section";
 
 type Tx = Prisma.TransactionClient;
+const rReviewByModule: Partial<Record<string, readonly [string, string]>> = {
+  "financial-software-r-r-basics": rFoundationsReview,
+  [rReturnsModuleId]: rReturnsReview,
+  [rVisualizationModuleId]: rVisualizationReview,
+  [rSeriesModuleId]: rSeriesReview,
+};
 
 export async function provisionUELCourses(tx: Tx, authorId?: string) {
   if (!authorId) return;
@@ -97,16 +107,11 @@ export async function provisionUELCourses(tx: Tx, authorId?: string) {
         const titleVi = foundationsReview
           ? rFoundationsReviewTitleVi
           : defaultTitleVi;
-        const content = foundationsReview
-          ? { content: rFoundationsReview[0], contentVi: rFoundationsReview[1] }
-          : sessionId === `${rReturnsModuleId}-section-review-v1`
-            ? { content: rReturnsReview[0], contentVi: rReturnsReview[1] }
-            : sessionId === `${rVisualizationModuleId}-section-review-v1`
-              ? {
-                  content: rVisualizationReview[0],
-                  contentVi: rVisualizationReview[1],
-                }
-              : assessmentContent(scope, kind, placement!.midtermPercent);
+        const review =
+          kind === "SECTION_REVIEW" ? rReviewByModule[module.id] : undefined;
+        const content = review
+          ? { content: review[0], contentVi: review[1] }
+          : assessmentContent(scope, kind, placement!.midtermPercent);
         await tx.session.create({
           data: {
             id: sessionId,
