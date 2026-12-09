@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
 import { mlInheritedUpdates } from "../packages/db/prisma/learning-content/uel/ml-inherited";
 import classifiersStock from "../packages/db/prisma/learning-content/uel/ml-inherited-classifiers-stock.json";
+import modelsStock from "../packages/db/prisma/learning-content/uel/ml-inherited-models-stock.json";
 import regressionStock from "../packages/db/prisma/learning-content/uel/ml-inherited-regression-stock.json";
 import inheritedStock from "../packages/db/prisma/learning-content/uel/ml-inherited-stock.json";
 import { mlTeachingUpdates } from "../packages/db/prisma/learning-content/uel/ml-teaching";
@@ -43,6 +44,11 @@ export async function provisionMlTeachingDepth(tx: Prisma.TransactionClient) {
     classifiersStock,
     [...mlInheritedUpdates("neighbors"), ...mlInheritedUpdates("bayes")],
   );
+  await reviseStock(tx, "machine-learning-inherited-models-v1", modelsStock, [
+    ...mlInheritedUpdates("svm"),
+    ...mlInheritedUpdates("trees"),
+    ...mlInheritedUpdates("ensembles"),
+  ]);
 }
 
 async function reviseStock(

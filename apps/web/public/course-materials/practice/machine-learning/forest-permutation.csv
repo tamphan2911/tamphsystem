@@ -1,0 +1,5 @@
+case_id,flag_a,flag_b,flag_c,event
+A,0,0,1,0
+B,1,1,0,1
+C,0,0,0,0
+D,1,1,1,1

@@ -7,10 +7,14 @@ import { readCompletionCheck } from "../../../../../apps/web/sites/learn/lib/com
 import { mlInheritedSections, mlInheritedUpdates } from "./ml-inherited";
 import { mlInheritedBayes } from "./ml-inherited-bayes";
 import classifiersStock from "./ml-inherited-classifiers-stock.json";
+import { mlInheritedEnsembles } from "./ml-inherited-ensembles";
 import { mlInheritedLearning } from "./ml-inherited-learning";
 import { mlInheritedLinear } from "./ml-inherited-linear";
 import { mlInheritedLogistic } from "./ml-inherited-logistic";
+import modelsStock from "./ml-inherited-models-stock.json";
 import { mlInheritedNeighbors } from "./ml-inherited-neighbors";
+import { mlInheritedSvm } from "./ml-inherited-svm";
+import { mlInheritedTrees } from "./ml-inherited-trees";
 import regressionStock from "./ml-inherited-regression-stock.json";
 import stock from "./ml-inherited-stock.json";
 
@@ -23,7 +27,17 @@ const classifiersPlans = [
   ...mlInheritedUpdates("neighbors"),
   ...mlInheritedUpdates("bayes"),
 ];
-const allPlans = [...plans, ...regressionPlans, ...classifiersPlans];
+const modelPlans = [
+  ...mlInheritedUpdates("svm"),
+  ...mlInheritedUpdates("trees"),
+  ...mlInheritedUpdates("ensembles"),
+];
+const allPlans = [
+  ...plans,
+  ...regressionPlans,
+  ...classifiersPlans,
+  ...modelPlans,
+];
 const codeBlock = /^\x60{3}python\n([\s\S]+?)\n\x60{3}$/m;
 const csv = "/course-materials/practice/machine-learning/channel-reviews.csv";
 const deliveryCsv =
@@ -59,6 +73,11 @@ test("inherited lessons retain stable paths and execute worked and fresh cases",
     classifiersPlans.map(({ id }) => id).sort(),
     Object.keys(classifiersStock).sort(),
   );
+  assert.deepEqual(
+    modelPlans.map(({ id }) => id).sort(),
+    Object.keys(modelsStock).sort(),
+  );
+  assert.equal(allPlans.length, 72);
   for (const [section, cases] of Object.entries(mlInheritedSections)) {
     for (const [key, lesson] of Object.entries(cases)) {
       const [concept, worked, practice] = ["concept", "worked", "practice"].map(
@@ -166,6 +185,16 @@ test("practice downloads are correctly assigned and reproduce the Python answers
       "machine-learning-bayes-comparison-practice",
       probabilityCsv,
     ],
+    [
+      mlInheritedTrees["tree-interpretation"],
+      "machine-learning-trees-tree-interpretation-practice",
+      "/course-materials/practice/machine-learning/tree-leaf-audit.csv",
+    ],
+    [
+      mlInheritedEnsembles.importance,
+      "machine-learning-ensembles-importance-practice",
+      "/course-materials/practice/machine-learning/forest-permutation.csv",
+    ],
   ] as const) {
     const practice = allPlans.find((row) => row.id === id)!;
     for (const field of ["content", "contentVi"] as const) {
@@ -187,6 +216,28 @@ test("practice downloads are correctly assigned and reproduce the Python answers
       lesson.expected,
     );
   }
+});
+
+test("model comparisons expose a reversal, a pruning tie, and hidden dependence", () => {
+  assert.equal(
+    python(`${mlInheritedSvm["soft-margin"].code}
+data = [(-2,-1),(0.5,1),(2,1)]
+assert margin_report(data, 1, 0, 0.5)[1] < margin_report(data, 2, 0, 0.5)[1]
+print(margin_report(data, 1, 0, 4)[1] > margin_report(data, 2, 0, 4)[1])`),
+    "True",
+  );
+  assert.equal(
+    python(`${mlInheritedTrees.pruning.code}
+rows = [('wide',5,0.06,0.26),('middle',3,0.10,0.19),('small',2,0.14,0.19)]
+print(prune_report(rows[::-1], [0.02,0.04]))`),
+    mlInheritedTrees.pruning.expected,
+  );
+  assert.equal(
+    python(`${mlInheritedEnsembles.importance.code}
+rows = [(0,0,0,0),(1,1,1,1),(0,0,0,0),(1,1,1,1)]
+print(permutation_drops(rows, [2,3,0,1], [(0,), (1,), (0,1)]))`),
+    "(100.0, [0.0, 0.0, 0.0])",
+  );
 });
 
 test("time-order and asymmetric cost examples distinguish alternative decision rules", () => {

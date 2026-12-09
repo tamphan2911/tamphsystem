@@ -65,8 +65,11 @@ exposure, odds, separation, and capacity-aware review. The Python exercises
 include a future-data leakage check and two lesson-specific CSVs. Six further
 topics (18 lessons) cover neighbor coverage, voting, frozen k selection,
 conditional independence, text encodings, and comparison with a held-out
-probability baseline using a downloadable cohort. Nine inherited topics and
-the timed banks still need the same editorial pass.
+probability baseline using a downloadable cohort. The final nine inherited
+topics (27 lessons) cover margins, kernels, probability evaluation, regression
+splits, pruning, leaf audits, bootstrap voting, random feature selection, and
+joint permutation. Both new CSVs are assigned to the practice that uses them.
+The timed banks and the final course-wide checks remain open.
 Data Mining: all nine sections now have a revised concept, worked example,
 and independent no-code practice sequence. The second pass covers order
 grain, grouped scatterplots, PCA, clustering, web coverage, and TF–IDF.
