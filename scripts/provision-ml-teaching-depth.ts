@@ -1,14 +1,40 @@
 import { Prisma } from "@prisma/client";
+import { mlInheritedUpdates } from "../packages/db/prisma/learning-content/uel/ml-inherited";
+import inheritedStock from "../packages/db/prisma/learning-content/uel/ml-inherited-stock.json";
 import { mlTeachingUpdates } from "../packages/db/prisma/learning-content/uel/ml-teaching";
 import fingerprints from "../packages/db/prisma/learning-content/uel/ml-teaching-stock.json";
 import { lessonContentFingerprint } from "./lesson-content-fingerprint";
 
-const marker = "machine-learning-instruction-workbooks-v2";
-const baseline: Readonly<Record<string, string>> = fingerprints;
-
 export async function provisionMlTeachingDepth(tx: Prisma.TransactionClient) {
+  await reviseStock(
+    tx,
+    "machine-learning-instruction-workbooks-v2",
+    fingerprints,
+    mlTeachingUpdates(),
+  );
+  await reviseStock(
+    tx,
+    "machine-learning-inherited-learning-v1",
+    inheritedStock,
+    mlInheritedUpdates(),
+  );
+}
+
+async function reviseStock(
+  tx: Prisma.TransactionClient,
+  marker: string,
+  baseline: Readonly<Record<string, string>>,
+  plans: Array<{
+    id: string;
+    content: string;
+    contentVi: string;
+    title: string;
+    titleVi: string;
+    estimatedMinutes: number;
+    completionCheck?: Prisma.InputJsonValue;
+  }>,
+) {
   if (await tx.learnProvisioning.findUnique({ where: { key: marker } })) return;
-  const plans = mlTeachingUpdates();
   const saved = await tx.session.findMany({
     where: {
       id: { in: plans.map(({ id }) => id) },

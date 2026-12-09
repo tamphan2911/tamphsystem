@@ -56,8 +56,11 @@ from the assumptions. No timed assessment was replaced in this first pass.
 
 Machine Learning: one core teaching sequence per section now separates the
 concept, worked arithmetic, and a new independent coding task with an original
-bilingual worksheet. This covers 24 lessons across eight sections. Review the
-other inherited lessons and timed bank coverage before closing the course.
+bilingual worksheet. This covers 24 lessons across eight sections. The
+foundations section now has nine more rewritten lessons distinguishing target
+construction, outcome coverage, and generalization. These cases run in Python;
+the outcome-coverage practice uses a downloadable synthetic cohort. The other
+21 inherited topics and the timed banks still need the same editorial pass.
 Data Mining: all nine sections now have a revised concept, worked example,
 and independent no-code practice sequence. The second pass covers order
 grain, grouped scatterplots, PCA, clustering, web coverage, and TF–IDF.
