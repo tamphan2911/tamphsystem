@@ -6,7 +6,7 @@ Work in order. Before publishing each course, check syllabus coverage, exact tex
 | ----- | --------------------------------- | -------------------------------------------------------------------- |
 | 1     | Introduction to Python in Finance | First remaster: 8 sections, 24 new sessions, 26 default timed banks  |
 | 2     | Machine Learning                  | Remastered: 8 model cases and submissions, 10 timed banks, synthesis |
-| 3     | Data Mining                       | Next; no coding prerequisite                                         |
+| 3     | Data Mining                       | Remastered: nine no-code workshops, eleven timed banks, synthesis    |
 | 4     | Microeconomics                    | Pending                                                              |
 | 5     | Macroeconomics I                  | Pending                                                              |
 | 6     | Macroeconomics II                 | New course                                                           |
@@ -33,3 +33,11 @@ Main text: Gareth James, Daniela Witten, Trevor Hastie, Robert Tibshirani, and J
 The eight-section syllabus is still represented. The new synthetic credit-analysis case follows the model workflow from prediction-time labels and an OLS baseline through logistic thresholds, scaled nearest-neighbor votes, smoothed Bayes, SVM margins, weighted Gini and out-of-bag predictions. Each section has a five-input Python submission. The local synthesis uses a class-prior baseline, logistic regression and a random forest; it separates model choice, threshold choice, and test evaluation.
 
 Audit: ran the eight reference implementations, checked four incorrect implementations per section, and ran the nine existing local notebooks plus the synthesis. Verified 20 draws per assessment, including section reviews, midterm and final. Rehearsed on a populated test database, retaining old URLs, a frozen attempt, completion dates, an edited coding exercise, and a customized bank. Running the rollout again did not change the result.
+
+## Data Mining
+
+Main text: Ian H. Witten, Eibe Frank, Mark A. Hall, and Christopher J. Pal, [Data Mining: Practical Machine Learning Tools and Techniques](https://www.sciencedirect.com/science/book/9780128042915), fourth edition (2017). Checked the UEL outline and the PDF in Drive. Assign §§1.4, 2.3, 4.8, 5.1, 5.8 and 8.3 where learners use those ideas. Link to precise sections of the authors' Weka appendix, the W3C provenance recommendation and Stanford's information retrieval book where they support individual tasks. Removed five old orientation assignments, including four Python references; assigned the relevant W3C section to the export workshop. Retained the K-means and confusion-matrix videos with their own focused lessons. No publisher pages or student records are hosted.
+
+All nine sections go from a concrete online-order question to a spreadsheet or Weka workshop, followed by an independent check. The synthesis asks whether a returns model fits a two-order review limit. The nine old calculation slots keep their URLs and now lead to no-code workshops; the nine old Python traces and the notebook are optional. The four practice files are synthetic.
+
+Audit: verified the Weka missing-value filter, feature ranking, J48 and ZeroR against the supplied files; checked every new workshop in both languages and 220 timed draws against a populated test database. Confirmed 13 purpose-specific bilingual reading placements, no Python in the required path, unchanged assessment timing and placement, and an idempotent rollout. Rehearsed retention of an existing attempt, two dated completions, edited content and a custom bank; optional activity is excluded from progress calculations.

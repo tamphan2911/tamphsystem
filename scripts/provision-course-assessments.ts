@@ -202,13 +202,16 @@ export async function provisionCourseAssessments(tx: Tx) {
 }
 
 export async function recalculateProvisionedProgress(tx: Tx, courseId: string) {
-  const total = await tx.session.count({ where: { module: { courseId } } });
+  const total = await tx.session.count({
+    where: { module: { courseId }, type: { not: "LESSON_EXPLORATION" } },
+  });
   if (!total) return;
   await tx.$executeRaw`
       WITH progress AS (
-        SELECT e."id", COUNT(s."sessionId") AS completed
+        SELECT e."id", COUNT(required."id") AS completed
         FROM "Enrollment" AS e
         LEFT JOIN "SessionCompletion" AS s ON s."userId" = e."userId" AND s."courseId" = e."courseId"
+        LEFT JOIN "Session" AS required ON required."id" = s."sessionId" AND required."type" <> 'LESSON_EXPLORATION'
         WHERE e."courseId" = ${courseId}
         GROUP BY e."id"
       )

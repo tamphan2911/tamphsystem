@@ -1,0 +1,7 @@
+event_id,session_id,channel,event_type,days_since_entry
+E1,S1,Web,eligible,0
+E2,S2,Web,eligible,0
+E3,S3,Web,eligible,0
+C9,S1,Web,complete,1
+C9,S1,Web,complete,1
+C10,S3,Web,complete,5

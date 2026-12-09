@@ -1,0 +1,16 @@
+@relation teaching_orders
+
+@attribute basket_thousand_vnd numeric
+@attribute distance_km numeric
+@attribute oversized {no,yes}
+@attribute returned {no,yes}
+
+@data
+220,5,yes,yes
+190,8,yes,no
+260,12,yes,no
+310,6,no,yes
+200,4,no,no
+270,8,no,no
+200,11,no,no
+160,6,no,no

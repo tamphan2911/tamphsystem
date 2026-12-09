@@ -20,6 +20,7 @@ import { CourseProgress } from "@/sites/learn/components/CourseProgress";
 import { TextbookExcerpts } from "@/sites/learn/components/TextbookExcerpts";
 import { beginnerPythonTextbook } from "@repo/db/prisma/learning-content/python-finance-lessons/remaster-cases";
 import { machineLearningTextbook } from "@repo/db/prisma/learning-content/uel/machine-learning-remaster-types";
+import { dataMiningTextbook } from "@repo/db/prisma/learning-content/uel/data-mining-workshops";
 import {
   rFinanceManualBook,
   rFinanceManualReadings,
@@ -151,7 +152,9 @@ export default async function CourseDetailPage({
           ? beginnerPythonTextbook
           : course.id === "machine-learning"
             ? machineLearningTextbook
-            : null;
+            : course.id === "data-mining"
+              ? dataMiningTextbook
+              : null;
   const hasOverviewRow =
     !!overview || supportMaterials.length > 0 || !!mainTextbook;
 

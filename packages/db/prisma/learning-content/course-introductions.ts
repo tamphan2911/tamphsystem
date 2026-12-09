@@ -191,8 +191,8 @@ export const courseIntroductions = {
       ],
     ],
     preparation: [
-      "Basic statistics, familiarity with tables, and introductory Python are recommended. Some notebook examples require local packages.",
-      "Nên biết thống kê cơ bản, đọc bảng dữ liệu và Python nhập môn. Một số ví dụ notebook cần cài thư viện trên máy.",
+      "You should be comfortable reading tables and using basic descriptive statistics. Required practice uses a spreadsheet and Weka Explorer; no programming is required. The Python notebook is optional.",
+      "Bạn nên biết đọc bảng số liệu và nắm thống kê mô tả cơ bản. Bài thực hành bắt buộc dùng bảng tính và Weka Explorer, không cần lập trình. Notebook Python là phần tự chọn.",
     ],
   },
   "financial-software-r": {

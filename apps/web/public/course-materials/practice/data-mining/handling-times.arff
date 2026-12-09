@@ -1,0 +1,11 @@
+@relation handling_times
+
+@attribute handling_minutes numeric
+
+@data
+0
+4
+6
+10
+60
+?
