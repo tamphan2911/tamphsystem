@@ -10,6 +10,10 @@ import {
   localizeResultPrompt,
 } from "../apps/web/sites/learn/lib/resultChoices";
 import { formatRMathText } from "../packages/db/prisma/learning-content/uel/r-math";
+import {
+  refineDerivativeEquations,
+  replaceDerivativeReferences,
+} from "../packages/db/prisma/learning-content/uel/r-derivative-references";
 import { rPrerequisite } from "../packages/db/prisma/learning-content/uel/r-prerequisites";
 
 const courseId = "financial-software-r";
@@ -118,7 +122,11 @@ export function formatRSessionBody(
   preface: boolean,
 ) {
   if (!content) return content;
-  const body = formatRMarkdown(content);
+  const body = formatRMarkdown(
+    moduleId === "financial-software-r-r-derivatives"
+      ? refineDerivativeEquations(replaceDerivativeReferences(content))
+      : content,
+  );
   if (
     !preface ||
     /^#{1,3}\s+(?:Before you start|Kiến thức cần nắm trước)\s*$/im.test(body)

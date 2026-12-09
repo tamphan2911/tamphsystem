@@ -1,5 +1,6 @@
 import { appliedRByKey } from "./r-applied";
 import { appliedSlug } from "./r-applied/model";
+import { futuresGuide, vn30Specifications } from "./r-derivative-references";
 import type { Text } from "./types";
 
 type Reference = { name: Text; url: string; vietnamese?: boolean };
@@ -50,14 +51,14 @@ const regression = ref(
   "https://www.statlearning.com/resources-second-edition",
 );
 const futures = ref(
-  "CME: what a futures contract is",
-  "CME: hợp đồng tương lai là gì",
-  "https://www.cmegroup.com/education/courses/introduction-to-futures/definition-of-a-futures-contract",
+  "CFTC: futures and daily settlement",
+  "CFTC: hợp đồng tương lai và thanh toán hằng ngày",
+  futuresGuide,
 );
 const vnFutures = ref(
-  "HNX: VN30 futures contract specifications",
-  "HNX: mẫu hợp đồng tương lai chỉ số VN30",
-  "https://www.vpdt.hnx.vn/vi-vn/huong-dan/chi-tiet-thu-tuc-36-65.html",
+  "VSDC: VN30 futures contract specifications",
+  "VSDC: mẫu hợp đồng tương lai chỉ số VN30",
+  vn30Specifications,
   true,
 );
 const options = ref(
@@ -65,12 +66,6 @@ const options = ref(
   "Options Industry Council: kiến thức cơ bản về quyền chọn",
   "https://www.optionseducation.org/optionsoverview/options-basics",
 );
-const settlement = ref(
-  "CME: daily settlement",
-  "CME: thanh toán hằng ngày theo giá thị trường",
-  "https://www.cmegroup.com/education/courses/introduction-to-futures/mark-to-market",
-);
-
 type Primer = { text: Text; reading: Reference[] };
 const primer = (en: string, vi: string, ...reading: Reference[]): Primer => ({
   text: [en, vi],
@@ -176,7 +171,6 @@ const primers: Record<string, Primer> = {
     "Hợp đồng tương lai là nghĩa vụ được sở giao dịch chuẩn hóa, dựa trên tài sản hoặc chỉ số cơ sở. Bên mua có lãi khi giá thanh toán tăng, bên bán có lãi khi giá giảm. Hệ số nhân đổi số điểm biến động thành tiền mỗi hợp đồng. Ký quỹ là tài sản bảo đảm, không phải mức lỗ tối đa.",
     vnFutures,
     futures,
-    settlement,
   ),
   payoff: primer(
     "A call gives its buyer the right to buy at the strike; a put gives the right to sell at the strike. A European option is exercisable only at expiry. With strike 100 and expiry price 107, a long call pays 7 per unit; after a premium of 3, nominal profit is 4.",

@@ -1,4 +1,5 @@
 import { check } from "../r-returns-examples";
+import { futuresGuide } from "../r-derivative-references";
 import { stats, work as w, type AppliedSection } from "./model";
 
 const contract = (id: number) => `case_id <- "D0${id}"`;
@@ -57,10 +58,7 @@ export const derivatives: AppliedSection = {
         "The hedge can be imperfect because spot and futures do not move one-for-one, multipliers are discrete, and margin cash flows can precede physical delivery. Initial margin is not the maximum possible loss.",
         "Phòng hộ có thể không hoàn hảo vì giao ngay và tương lai không đổi giống hệt, số hợp đồng rời rạc và dòng tiền ký quỹ có thể đến trước giao hàng. Ký quỹ ban đầu không phải mức lỗ tối đa.",
       ],
-      source: [
-        "CME Group: Daily mark-to-market",
-        "https://www.cmegroup.com/education/courses/introduction-to-futures/mark-to-market",
-      ],
+      source: ["CFTC: Futures and daily settlement", futuresGuide],
       code: `${row}
 dF <- z$fut_close - z$fut_open
 dS <- z$expiry_spot - z$spot

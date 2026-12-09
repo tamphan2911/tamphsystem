@@ -16,6 +16,10 @@ import {
 } from "../../../../../packages/db/prisma/learning-content/uel";
 import { appliedCompletion } from "../../../../../packages/db/prisma/learning-content/uel/r-applied/model";
 import { derivatives } from "../../../../../packages/db/prisma/learning-content/uel/r-applied/derivatives";
+import {
+  futuresGuide,
+  vn30Specifications,
+} from "../../../../../packages/db/prisma/learning-content/uel/r-derivative-references";
 import { learnMathRemark } from "./learnMath";
 import { formatResultChoice } from "./resultChoices";
 
@@ -102,6 +106,32 @@ test("gives derivatives lessons distinct readable prerequisites while preserving
     formatRSessionBody(en, moduleId, moduleId + "-futures-worked", 0, true),
     en,
   );
+});
+
+test("upgrades published derivatives references and typesets the Monte Carlo standard error", () => {
+  const oldHnx =
+    "https://www.vpdt.hnx.vn/vi-vn/huong-dan/chi-tiet-thu-tuc-36-65.html";
+  const oldCme =
+    "https://www.cmegroup.com/education/courses/introduction-to-futures/";
+  const saved =
+    `## Kiến thức cần nắm trước\n\n[HNX: mẫu hợp đồng tương lai chỉ số VN30](${oldHnx}) · ` +
+    `[CME: hợp đồng tương lai là gì](${oldCme}definition-of-a-futures-contract) (tiếng Anh) · ` +
+    `[CME: thanh toán hằng ngày theo giá thị trường](${oldCme}mark-to-market) (tiếng Anh)\n\n` +
+    "Sai số chuẩn Monte Carlo là độ lệch chuẩn mẫu của dòng tiền chiết khấu chia √số mẫu.\n\nInstructor note.";
+  const id = moduleId + "-monte-concept";
+  const updated = formatRSessionBody(saved, moduleId, id, 1, true)!;
+  assert(
+    updated.includes(
+      `[VSDC: mẫu hợp đồng tương lai chỉ số VN30](${vn30Specifications})`,
+    ),
+  );
+  assert.equal(updated.split(futuresGuide).length, 2);
+  assert(updated.includes(String.raw`$$\frac{s}{\sqrt{N}}$$`));
+  assert(!updated.includes("√số mẫu"));
+  assert(!updated.includes(oldHnx));
+  assert(!updated.includes(oldCme));
+  assert(updated.endsWith("Instructor note."));
+  assert.equal(formatRSessionBody(updated, moduleId, id, 1, true), updated);
 });
 
 test("all revised canonical R formulas render in KaTeX and leave code blocks unchanged", () => {
