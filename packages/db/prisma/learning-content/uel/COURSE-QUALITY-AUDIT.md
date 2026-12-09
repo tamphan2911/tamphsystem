@@ -138,3 +138,8 @@ a decision from the numbers, rather than repeating the original example.
 The 864 hard questions that used one generic wrong answer now offer a
 misconception specific to their case, without altering answer keys, difficulty,
 assessment timing, or saved attempts.
+Ten scenario studios now ask students to predict and explain a specific result.
+Their ten paired practice lessons change an assumption and include a worked
+solution. They cover issues such as affordability versus preference, output
+sold versus output produced, and a monetary transfer versus social damage.
+Existing interactive data, completion checks, and progress are preserved.
