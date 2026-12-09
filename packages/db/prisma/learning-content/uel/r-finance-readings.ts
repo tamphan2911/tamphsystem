@@ -311,73 +311,33 @@ const manualTopics: Record<
   Record<string, readonly ManualId[]>
 > = {
   "r-basics": {
-    objects: ["vectors"],
-    import: ["reading-tables", "missing-values"],
-    probability: ["probability"],
-    "first-plots": ["plots"],
-    "course-work": ["functions"],
+    "objects-worked": ["vectors"],
+    "import-worked": ["reading-tables", "missing-values"],
+    "probability-worked": ["probability"],
+    "first-plots-worked": ["plots"],
   },
   "r-structures": {
-    containers: ["arrays"],
-    "different-types": ["missing-values", "reading-tables"],
-    returns: ["vectors"],
-    "course-work": ["vectors"],
+    "containers-worked": ["arrays"],
+    "different-types-worked": ["missing-values"],
   },
-  "r-charts": {
-    hist: ["plots"],
-    paths: ["plots"],
-    scatter: ["plots"],
-    comparisons: ["plots"],
-    "course-work": ["plots"],
-  },
-  "r-series": {
-    "time-index": ["missing-values", "plots"],
-    serial: ["vectors"],
-    "course-work": ["vectors"],
-  },
-  "r-risk": {
-    filters: ["missing-values"],
-    var: ["probability"],
-    realized: ["vectors"],
-    controls: ["probability"],
-    "course-work": ["probability"],
-  },
+  "r-charts": {},
+  "r-series": {},
+  "r-risk": {},
   "r-pricing": {
-    excess: ["vectors"],
-    factors: ["linear-models"],
-    alpha: ["linear-models"],
-    windows: ["linear-models"],
-    "course-work": ["linear-models"],
+    "alpha-worked": ["linear-models"],
   },
   "r-volatility": {
-    regimes: ["plots"],
-    "portfolio-var": ["matrix-products"],
-    "variance-update": ["functions"],
-    "course-work": ["functions"],
+    "portfolio-var-worked": ["matrix-products"],
   },
   "r-portfolios": {
-    covariance: ["matrix-products"],
-    frontier: ["matrix-products"],
-    tangency: ["matrix-products"],
-    "course-work": ["matrix-products"],
+    "covariance-worked": ["matrix-products"],
   },
   "r-derivatives": {
-    payoff: ["functions"],
-    monte: ["probability"],
-    "course-work": ["functions"],
+    "payoff-worked": ["functions"],
   },
-  "r-indicators": {
-    signals: ["vectors"],
-    average: ["vectors"],
-    bands: ["plots"],
-    "course-work": ["vectors"],
-  },
+  "r-indicators": {},
   "r-ml": {
-    targets: ["missing-values"],
-    "simple-fit": ["linear-models"],
-    predictors: ["linear-models"],
-    validation: ["linear-models"],
-    "course-work": ["linear-models"],
+    "simple-fit-worked": ["linear-models"],
   },
 };
 
@@ -391,28 +351,18 @@ function sessionTopic(moduleId: string, sessionId: string) {
     : prefix;
   if (!sessionId.startsWith(sessionPrefix)) return;
   const key = sessionId.slice(sessionPrefix.length);
-  const topic =
-    key === "brief" || key === `${module}-brief`
-      ? "intro"
-      : /(?:^|-)(?:decision-memo|r-code|r-trace)$/.test(key) ||
-          key.startsWith(`uel-finance-r-${module}-`)
-        ? "course-work"
-        : key.replace(/-(?:concept|worked|practice)$/, "");
-  return { module, topic };
+  return { module, key };
 }
 
 export function rFinanceSupportForSession(moduleId: string, sessionId: string) {
   const place = sessionTopic(moduleId, sessionId);
   if (!place) return { main: [], other: [], excerpts: [] };
-  const { module, topic } = place;
+  const { module, key } = place;
   const matches = (item: Reading) =>
-    topic === "intro" || item.topics.includes(topic);
+    item.topics.some((topic) => key === `${topic}-concept`);
   const other: Partial<Record<keyof typeof assigned, readonly Reading[]>> =
     supplemental;
-  const ids =
-    topic === "intro"
-      ? Object.values(manualTopics[module]).flat()
-      : (manualTopics[module][topic] ?? []);
+  const ids = manualTopics[module][key] ?? [];
   return {
     main: assigned[module].filter(matches),
     other: (other[module] ?? []).filter(matches),

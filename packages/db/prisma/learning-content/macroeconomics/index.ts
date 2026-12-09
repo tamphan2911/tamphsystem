@@ -2,6 +2,7 @@ import type { Bilingual } from "../../../../../apps/web/sites/learn/lib/economic
 import { bilingual, calculationClinic, note } from "../economics-sessions";
 import type { SolutionStyle } from "../worked-solutions";
 import { buildEconomicsQuiz } from "../microeconomics";
+import { economicsReadingForSession } from "../economics-assigned-readings";
 import { macroLabs, macroVideos } from "./activities";
 import { macroCalculations, type MacroChapterKey } from "./calculations";
 import { macroFoundations } from "./foundations";
@@ -22,7 +23,6 @@ export const macroeconomics = {
 };
 
 const chapters = [...macroFoundations, ...macroPolicy, ...macroOutcomes];
-const ref = "https://openstax.org/details/books/principles-macroeconomics-3e";
 
 export function buildMacroeconomics(style: SolutionStyle = "worked") {
   return chapters.map((chapter, i) => {
@@ -41,8 +41,10 @@ export function buildMacroeconomics(style: SolutionStyle = "worked") {
               explanation[lang],
               lang ? "## Ví dụ từng bước" : "## Worked example",
               example[lang],
-              `${lang ? "Đọc thêm" : "Further reading"}: [OpenStax, Principles of Macroeconomics 3e](${ref}).`,
-            ].join("\n\n"),
+              economicsReadingForSession("macro", key, id, lang),
+            ]
+              .filter(Boolean)
+              .join("\n\n"),
           ),
           check,
           choices,

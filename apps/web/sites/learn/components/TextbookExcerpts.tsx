@@ -102,7 +102,7 @@ export function TextbookExcerpts({
                   aria-label={`${sourceLabel}: ${label[index]}`}
                   className="learn-action inline-flex min-h-9 items-center rounded-sm text-learn-muted hover:text-learn-accent hover:underline"
                 >
-                  {vi ? "Nguồn" : "Source"}
+                  Source
                 </a>
               </div>
             </li>

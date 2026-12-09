@@ -22,7 +22,7 @@
     {
       "id": "functions",
       "module": "python",
-      "topics": ["loops"],
+      "sessions": [],
       "label": ["Python: Defining functions", "Python: Viết hàm với def"],
       "source": "https://docs.python.org/3.12/tutorial/controlflow.html#defining-functions",
       "file": "tutorial.pdf",
@@ -32,7 +32,7 @@
     {
       "id": "decimal",
       "module": "python",
-      "topics": ["money-types"],
+      "sessions": ["money-types-practice"],
       "label": ["Python: Decimal arithmetic", "Python: Tính tiền bằng Decimal"],
       "source": "https://docs.python.org/3.12/library/decimal.html#quick-start-tutorial",
       "file": "library.pdf",
@@ -42,7 +42,7 @@
     {
       "id": "dictionaries",
       "module": "collections",
-      "topics": ["structured", "nested"],
+      "sessions": ["collections-source-contract"],
       "label": [
         "Python: Dictionaries",
         "Python: Lưu và tra cứu dữ liệu theo khóa bằng dict"
@@ -55,7 +55,7 @@
     {
       "id": "broadcasting",
       "module": "numpy",
-      "topics": ["ndarray", "axes", "vector-returns"],
+      "sessions": ["axes-worked", "numpy-array-lab"],
       "label": [
         "NumPy: Broadcasting rules",
         "NumPy: Quy tắc tính giữa các mảng khác kích thước"
@@ -66,7 +66,7 @@
     {
       "id": "merge-keys",
       "module": "pandas",
-      "topics": ["load-join"],
+      "sessions": ["pandas-table-lab"],
       "label": [
         "pandas: Checking merge keys",
         "pandas: Kiểm tra khóa trùng khi ghép bảng"
@@ -77,7 +77,7 @@
     {
       "id": "line-plot",
       "module": "plots",
-      "topics": ["figure-axes"],
+      "sessions": ["plots-visual-lab"],
       "label": [
         "Matplotlib: A first line plot",
         "Matplotlib: Vẽ biểu đồ đường đầu tiên"
@@ -88,7 +88,7 @@
     {
       "id": "resampling",
       "module": "series",
-      "topics": ["calendar"],
+      "sessions": [],
       "label": [
         "pandas: Resampling basics",
         "pandas: Đổi tần suất chuỗi thời gian"
@@ -99,7 +99,7 @@
     {
       "id": "group-transform",
       "module": "panels",
-      "topics": ["pooled-fixed"],
+      "sessions": ["pooled-fixed-practice"],
       "label": [
         "pandas: Built-in group transformations",
         "pandas: Biến đổi dữ liệu theo từng nhóm"
@@ -110,7 +110,7 @@
     {
       "id": "standard-deviation",
       "module": "volatility",
-      "topics": ["garch", "monte-carlo"],
+      "sessions": ["volatility-gbm-lab"],
       "label": [
         "NumPy: Standard deviation with numpy.std",
         "NumPy: Tính độ lệch chuẩn bằng numpy.std"
@@ -121,7 +121,7 @@
     {
       "id": "time-series-split",
       "module": "python-ml",
-      "topics": ["walk-forward"],
+      "sessions": ["python-ml-rolling-regression"],
       "label": [
         "scikit-learn: TimeSeriesSplit",
         "scikit-learn: Chia tập huấn luyện và kiểm tra theo thời gian"

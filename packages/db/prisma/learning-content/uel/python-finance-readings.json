@@ -12,17 +12,7 @@
         "en": "Run a trade calculation from a clean environment",
         "vi": "Chạy lại phép tính giao dịch trong môi trường sạch"
       },
-      "sessions": [
-        "python-brief",
-        "environment-concept",
-        "environment-worked",
-        "environment-practice",
-        "money-types-concept",
-        "money-types-worked",
-        "money-types-practice",
-        "uel-finance-python-python-reading",
-        "uel-finance-python-python-trace"
-      ],
+      "sessions": ["environment-worked"],
       "references": [
         {
           "title": "Shell or Notebook?",
@@ -38,13 +28,7 @@
         "en": "Keep account IDs and missing balances when reading CSV",
         "vi": "Giữ nguyên mã tài khoản và ô trống khi đọc CSV"
       },
-      "sessions": [
-        "collections-brief",
-        "structured-concept",
-        "structured-worked",
-        "structured-practice",
-        "nested-practice"
-      ],
+      "sessions": ["structured-practice"],
       "references": [
         {
           "title": "Understanding Data Types in Python",
@@ -60,17 +44,7 @@
         "en": "Calculate returns with NumPy masks",
         "vi": "Tính tỷ suất sinh lợi bằng mặt nạ NumPy"
       },
-      "sessions": [
-        "numpy-brief",
-        "ndarray-concept",
-        "ndarray-worked",
-        "ndarray-practice",
-        "axes-practice",
-        "numpy-array-lab",
-        "vector-returns-concept",
-        "vector-returns-worked",
-        "vector-returns-practice"
-      ],
+      "sessions": ["vector-returns-practice"],
       "references": [
         {
           "title": "The Basics of NumPy Arrays",
@@ -91,16 +65,7 @@
         "en": "Audit a pandas join before totaling exposure",
         "vi": "Kiểm tra phép nối pandas trước khi cộng dư nợ"
       },
-      "sessions": [
-        "pandas-brief",
-        "load-join-concept",
-        "load-join-worked",
-        "load-join-practice",
-        "nulls-concept",
-        "nulls-worked",
-        "nulls-practice",
-        "pandas-table-lab"
-      ],
+      "sessions": ["load-join-practice"],
       "references": [
         {
           "title": "Combining Datasets: Merge and Join",
@@ -121,17 +86,7 @@
         "en": "Check a return histogram against the data",
         "vi": "Đối chiếu histogram tỷ suất với dữ liệu"
       },
-      "sessions": [
-        "plots-brief",
-        "figure-axes-concept",
-        "figure-axes-worked",
-        "figure-axes-practice",
-        "tails-concept",
-        "tails-worked",
-        "tails-practice",
-        "scatter-plot-practice",
-        "plots-visual-lab"
-      ],
+      "sessions": ["tails-practice"],
       "references": [
         {
           "title": "Histograms, Binnings, and Density",
@@ -147,14 +102,7 @@
         "en": "Summarize monthly cash flows and balances",
         "vi": "Tổng hợp dòng tiền và số dư theo tháng"
       },
-      "sessions": [
-        "series-brief",
-        "calendar-concept",
-        "calendar-worked",
-        "calendar-practice",
-        "series-forecast-lab",
-        "npv-practice"
-      ],
+      "sessions": ["calendar-worked"],
       "references": [
         {
           "title": "Resampling, Shifting, and Windowing",
@@ -170,14 +118,7 @@
         "en": "Calculate changes relative to each asset's own average",
         "vi": "So lợi suất với trung bình của từng tài sản"
       },
-      "sessions": [
-        "panels-brief",
-        "capm-practice",
-        "pooled-fixed-concept",
-        "pooled-fixed-worked",
-        "pooled-fixed-practice",
-        "panels-panel-estimators"
-      ],
+      "sessions": [],
       "references": [
         {
           "title": "Aggregation and Grouping",
@@ -193,14 +134,7 @@
         "en": "Check variance updates and simulated price breaches",
         "vi": "Cập nhật phương sai và đếm kịch bản giá dưới ngưỡng"
       },
-      "sessions": [
-        "volatility-brief",
-        "garch-practice",
-        "monte-carlo-concept",
-        "monte-carlo-worked",
-        "monte-carlo-practice",
-        "volatility-gbm-lab"
-      ],
+      "sessions": ["monte-carlo-practice"],
       "references": [
         {
           "title": "Comparisons, Masks, and Boolean Logic",
@@ -216,19 +150,7 @@
         "en": "Compare a forecast with a baseline in time order",
         "vi": "So sánh dự báo với đối chứng theo trình tự thời gian"
       },
-      "sessions": [
-        "python-ml-brief",
-        "targets-concept",
-        "targets-worked",
-        "targets-practice",
-        "linear-model-concept",
-        "linear-model-worked",
-        "linear-model-practice",
-        "walk-forward-concept",
-        "walk-forward-worked",
-        "walk-forward-practice",
-        "python-ml-rolling-regression"
-      ],
+      "sessions": ["walk-forward-practice"],
       "references": [
         {
           "title": "Hyperparameters and Model Validation",

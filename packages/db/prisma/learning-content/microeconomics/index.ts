@@ -25,6 +25,7 @@ import {
   type Case,
 } from "./calculations";
 import { workedSteps, type SolutionStyle } from "../worked-solutions";
+import { economicsReadingForSession } from "../economics-assigned-readings";
 import { getFigureText } from "./figures";
 import { firms } from "./firms";
 import { households } from "./households";
@@ -130,10 +131,6 @@ function answers(value: number) {
       ]),
     ),
   ];
-}
-
-function reference(link: readonly [string, string], lang: 0 | 1) {
-  return `${lang ? "Đọc thêm" : "Further reading"}: [${link[0]}](${link[1]}).`;
 }
 
 function figureEmbed(id: string, lang: 0 | 1) {
@@ -456,8 +453,10 @@ export function buildMicroeconomics(
               item.worked[lang],
               lang ? "## Tự áp dụng" : "## Try a variation",
               item.practice[lang],
-              reference(chapter.reference, lang),
-            ].join("\n\n"),
+              economicsReadingForSession("micro", chapter.key, item.key, lang),
+            ]
+              .filter(Boolean)
+              .join("\n\n"),
           ),
           item.figure ? 10 : 8,
           item.check.question,

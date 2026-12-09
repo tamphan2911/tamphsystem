@@ -267,19 +267,18 @@ export function vocabulary(
 }
 
 const macroReferences: Readonly<Record<string, ReadingFile>> = {
-  overview: "macro-ad-as",
-  measurement: "macro-output",
+  "overview-aggregate-curves": "macro-ad-as",
+  "measurement-gdp": "macro-output",
   "measurement-prices": "macro-prices",
   "measurement-jobs": "macro-jobs",
-  expenditure: "macro-expenditure",
-  fiscal: "macro-fiscal",
-  money: "macro-banks",
+  "expenditure-inventories": "macro-expenditure",
+  "fiscal-stabilizers": "macro-fiscal",
+  "money-banks": "macro-banks",
   "money-definitions": "macro-money",
   "money-transmission": "macro-monetary",
-  inflation: "macro-prices",
-  "inflation-unemployment-types": "macro-jobs",
+  "inflation-inflation-types": "macro-prices",
   "inflation-expectations": "macro-phillips",
-  open: "macro-rates",
+  "open-exchange-rates": "macro-rates",
   "open-trade": "macro-trade",
   "open-balance-of-payments": "macro-saving",
 };
@@ -292,11 +291,11 @@ export function supplementalReading(
   lang: 0 | 1,
 ) {
   const lead = lang ? "Đọc thêm" : "Further reading";
-  if (family === "macro" && section === "islm")
+  if (family === "macro" && section === "islm" && key === "is")
     return `${lang ? "Xem hoặc đọc bản chép lời" : "Watch or read the transcript"}: [MIT OpenCourseWare, ${lang ? "Bài giảng mở: mô hình IS–LM (tiếng Anh)" : "open lecture: the IS–LM model"}](https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/resources/1402-sp23-lecture-5-v2_mp4/).`;
   const file =
     family === "macro"
-      ? (macroReferences[`${section}-${key}`] ?? macroReferences[section])
+      ? macroReferences[`${section}-${key}`]
       : key === "price-elasticity"
         ? "micro-elasticity"
         : resource;

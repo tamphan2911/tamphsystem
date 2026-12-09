@@ -9,6 +9,7 @@ import { auth } from "../../../../../../../auth";
 import { CodingExercise } from "@/sites/learn/components/CodingExercise";
 import { LessonMarkdown } from "@/sites/learn/components/LessonMarkdown";
 import { TextbookExcerpts } from "@/sites/learn/components/TextbookExcerpts";
+import { withAuditedEconomicsReading } from "@repo/db/prisma/learning-content/economics-assigned-readings";
 import {
   rFinanceManualBook,
   rFinanceOnlineBook,
@@ -34,6 +35,8 @@ import { rMarketExample, rMarketFigure } from "@repo/db/prisma/learning-content/
 import {
   rVisualizationReadingBook,
   rVisualizationReadingsForSession,
+  rVisualizationModuleId,
+  withoutLegacyVisualizationReferences,
 } from "@repo/db/prisma/learning-content/uel/r-visualization-section";
 import { economicsModelKey } from "@/sites/learn/lib/economicsModels";
 import { TimedExercise } from "@/sites/learn/components/TimedExercise";
@@ -164,7 +167,11 @@ export default async function SessionPage({
     ? assessmentLabels[session.assessmentKind]
     : typeLabel;
   const title = localized(language, session.title, session.titleVi);
-  const content = localized(language, session.content, session.contentVi);
+  const lang = language === "vi" ? 1 : 0;
+  const rawContent = localized(language, session.content, session.contentVi);
+  const content = session.moduleId === rVisualizationModuleId && rawContent
+    ? withoutLegacyVisualizationReferences(rawContent, lang)
+    : withAuditedEconomicsReading(courseId, session.moduleId, session.id, rawContent, lang);
   const duration = sessionDuration(session, language);
   const codingTests = sessionCodingTests(session);
   const mode = nextRequirement({

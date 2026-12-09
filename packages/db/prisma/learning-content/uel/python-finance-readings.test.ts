@@ -43,12 +43,7 @@ test("Python practice PDFs are available from their assigned bilingual sessions"
     pythonFinanceReadingsForSession("unrelated", "unrelated-session"),
     [],
   );
-  for (const { material } of modules) {
-    assert.ok(
-      pythonTextbookForSession(material.key, `${material.key}-brief`).length,
-    );
-  }
-  const links = pythonTextbookForSession("pandas", "nulls-practice");
+  const links = pythonTextbookForSession("pandas", "nulls-concept");
   assert.equal(links.length, 1);
   assert.match(
     links[0]!.source,
@@ -65,22 +60,22 @@ test("documentation excerpts cover all Python modules and map to their intended 
   const publicDir = new URL("../../../../../apps/web/public/", import.meta.url);
   const files = new Set(pythonFinanceExcerpts.map(({ href }) => href));
   assert.equal(files.size, 10);
-  const linked = new Set<string>();
-  for (const { material, sessions } of modules) {
-    const key = material.key;
-    const overview = pythonFinanceExcerptsForSession(key, `${key}-brief`);
-    assert.ok(overview.length, key);
-    assert.deepEqual(pythonFinanceExcerptsForSession(key, "brief"), overview);
-    for (const { key: session } of sessions) {
-      if (session === `${key}-brief`) continue;
-      for (const { href } of pythonFinanceExcerptsForSession(key, session)) {
-        const bytes = readFileSync(new URL(`.${href}`, publicDir));
-        assert.equal(bytes.subarray(0, 5).toString(), "%PDF-", href);
-        linked.add(href);
-      }
+  for (const entry of pythonFinanceExcerpts) {
+    const bytes = readFileSync(new URL(`.${entry.href}`, publicDir));
+    assert.equal(bytes.subarray(0, 5).toString(), "%PDF-", entry.href);
+    const module = modules.find(
+      ({ material }) => material.key === entry.module,
+    )!;
+    for (const key of entry.sessions) {
+      assert.ok(
+        module.sessions.some((session) => session.key === key),
+        key,
+      );
+      assert.ok(
+        pythonFinanceExcerptsForSession(entry.module, key).includes(entry),
+      );
     }
   }
-  assert.deepEqual(linked, files);
   assert.deepEqual(
     pythonFinanceExcerptsForSession("pandas", "nulls-practice"),
     [],
@@ -94,5 +89,49 @@ test("documentation excerpts cover all Python modules and map to their intended 
   assert.deepEqual(
     pythonFinanceExcerptsForSession("pandas", "section-review-v1"),
     [],
+  );
+});
+
+test("Python does not repeat library readings on orientations or unrelated sessions", () => {
+  const { modules } = buildUelCourse(
+    pythonFinanceCourseId,
+    financePythonModules,
+  );
+  const none = (module: string, key: string) => {
+    const id = `${pythonFinanceCourseId}-${module}`;
+    assert.deepEqual(
+      pythonFinanceReadingsForSession(id, `${id}-${key}`),
+      [],
+      key,
+    );
+    assert.deepEqual(pythonFinanceExcerptsForSession(module, key), [], key);
+    assert.deepEqual(pythonTextbookForSession(module, key), [], key);
+  };
+  for (const { material } of modules) {
+    none(material.key, `${material.key}-brief`);
+    none(material.key, `${material.key}-decision-memo`);
+    none(material.key, "section-review-v1");
+  }
+  for (const [module, key] of [
+    ["series", "npv-practice"],
+    ["series", "series-forecast-lab"],
+    ["plots", "scatter-plot-practice"],
+    ["panels", "capm-practice"],
+    ["volatility", "garch-practice"],
+    ["python-ml", "targets-practice"],
+  ] as const)
+    none(module, key);
+  assert.deepEqual(
+    pythonFinanceExcerptsForSession(
+      "python-ml",
+      "python-ml-rolling-regression",
+    ).map(({ id }) => id),
+    ["time-series-split"],
+  );
+  assert.deepEqual(
+    pythonFinanceExcerptsForSession("pandas", "pandas-table-lab").map(
+      ({ id }) => id,
+    ),
+    ["merge-keys"],
   );
 });

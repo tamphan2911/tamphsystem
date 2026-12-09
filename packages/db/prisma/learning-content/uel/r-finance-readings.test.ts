@@ -9,7 +9,7 @@ import {
   rFinanceSupportForSession,
 } from "./r-finance-readings";
 
-test("the licensed manual downloads map to real R sessions in all sections", () => {
+test("each licensed manual download has a matching worked lesson and no blanket placement", () => {
   const { modules } = buildUelCourse(rFinanceCourseId, financeRModules);
   const publicDir = new URL("../../../../../apps/web/public/", import.meta.url);
   const links = new Set(rFinanceManualReadings.map(({ href }) => href));
@@ -20,8 +20,7 @@ test("the licensed manual downloads map to real R sessions in all sections", () 
       id,
       `${id}-${material.key}-brief`,
     );
-    assert.ok(summary.excerpts.length, id);
-    assert.ok(summary.main.length || summary.other.length, id);
+    assert.deepEqual(summary, { main: [], other: [], excerpts: [] }, id);
     for (const { key } of sessions) {
       const current = rFinanceSupportForSession(id, `${id}-${key}`);
       assert.deepEqual(
@@ -50,7 +49,7 @@ test("session resources are targeted and distinguish the main book from other so
   const derivatives = `${rFinanceCourseId}-r-derivatives`;
   const options = rFinanceSupportForSession(
     derivatives,
-    `${derivatives}-payoff-practice`,
+    `${derivatives}-payoff-concept`,
   );
   assert.equal(options.main.length, 0);
   assert.match(
@@ -58,9 +57,17 @@ test("session resources are targeted and distinguish the main book from other so
     /^https:\/\/www.optionseducation.org\//,
   );
   assert.deepEqual(
-    options.excerpts.map(({ id }) => id),
+    rFinanceSupportForSession(
+      derivatives,
+      `${derivatives}-payoff-worked`,
+    ).excerpts.map(({ id }) => id),
     ["functions"],
   );
+  assert.deepEqual(rFinanceSupportForSession(id, `${id}-r-basics-r-code`), {
+    main: [],
+    other: [],
+    excerpts: [],
+  });
   assert.deepEqual(rFinanceSupportForSession(id, `${id}-section-review-v1`), {
     main: [],
     other: [],

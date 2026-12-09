@@ -35,11 +35,24 @@ export function rVisualizationReadingsForSession(sessionId: string) {
   const prefix = `${rVisualizationModuleId}-`;
   if (!sessionId.startsWith(prefix)) return [];
   const key = sessionId.slice(prefix.length);
-  if (key === "r-charts-brief" || key === "r-charts-decision-memo") {
-    return rVisualizationReadings;
-  }
-  if (!Object.hasOwn(visualizationSessions, key)) return [];
+  if (!key.endsWith("-worked") || !Object.hasOwn(visualizationSessions, key))
+    return [];
   return [vizReading(visualizationSessions[key]!.topic)];
+}
+
+export function withoutLegacyVisualizationReferences(
+  body: string,
+  lang: 0 | 1,
+) {
+  const memoReferences = readingSection(
+    ["Reading references", "Tài liệu đọc"],
+    vizReadingTopics.map((topic) => vizRecipe(topic, lang)).join("\n"),
+    lang,
+  );
+  return [
+    memoReferences,
+    ...vizReadingTopics.map((topic) => vizReferences(topic, lang)),
+  ].reduce((content, block) => content.replace(block, "").trim(), body);
 }
 
 export const rVisualizationReview: Text = [
@@ -69,7 +82,7 @@ The committee wants to compare relative performance, see how frequently losses c
 - ${vizDownload("prices", 0)}: seven dates with two adjusted prices in thousand VND per unit.
 - ${vizDownload("breaches", 0)}: monitored days and limit breaches for two desks over two months.
 
-These three teaching datasets are synthetic. NA means “unobserved”, not zero. The examples work in base R on your computer; each session identifies the exact download, units and commands. Browser checks have their own inputs. The selected English cookbook readings are optional and also introduce ggplot2.`,
+These three teaching datasets are synthetic. NA means “unobserved”, not zero. The examples work in base R on your computer; each session identifies the exact download, units and commands. Browser checks have their own inputs. The optional English cookbook excerpts show ggplot2 alternatives; they are available on the course overview and beside the relevant worked examples.`,
   contentVi: `## Yêu cầu báo cáo của Riverbank
 
 Hội đồng muốn so hiệu quả tương đối, xem tần suất lỗ chạm ngưỡng và hiểu mối liên hệ của danh mục với chuẩn so sánh. Bộ phận giám sát cũng muốn so ngày vượt hạn mức giữa các nhóm có số ngày theo dõi khác nhau. Bạn sẽ vẽ biểu đồ cho từng câu hỏi, đối chiếu số liệu bằng R và nêu rõ điều hình không chứng minh được.
@@ -87,7 +100,7 @@ Hội đồng muốn so hiệu quả tương đối, xem tần suất lỗ chạ
 - ${vizDownload("prices", 1)}: bảy ngày có hai giá đã điều chỉnh, đơn vị nghìn đồng mỗi đơn vị tài sản.
 - ${vizDownload("breaches", 1)}: ngày theo dõi và ngày vượt hạn mức của hai bộ phận trong hai tháng.
 
-Ba tệp là dữ liệu giảng dạy giả lập. NA nghĩa là “chưa quan sát”, không phải 0. Ví dụ chạy bằng R cơ bản trên máy; từng bài có tệp, đơn vị và lệnh đầy đủ. Ô kiểm tra trên web có dữ liệu riêng. Trích đoạn sách tiếng Anh là phần đọc thêm, có giới thiệu ggplot2.`,
+Ba tệp dùng dữ liệu giả lập. NA nghĩa là “chưa quan sát”, không phải 0. Ví dụ chạy bằng R cơ bản trên máy; mỗi bài có đủ tệp, đơn vị và lệnh cần dùng. Bài kiểm tra trên web dùng dữ liệu riêng. Bạn có thể xem cách vẽ bằng ggplot2 trong các trích đoạn tiếng Anh ở trang khóa học hoặc ở bài ví dụ tương ứng.`,
 };
 
 const figureText: Record<string, Text> = {
@@ -146,13 +159,6 @@ export function rVisualizationLesson(key: string) {
             : entry.task,
           entry.solution,
         ],
-        further: memo
-          ? readingSection(
-              ["Reading references", "Tài liệu đọc"],
-              vizReadingTopics.map((topic) => vizRecipe(topic, lang)).join("\n"),
-              lang,
-            )
-          : vizReferences(entry.topic, lang),
       },
       lang,
     ),

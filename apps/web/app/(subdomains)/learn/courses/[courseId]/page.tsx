@@ -31,7 +31,6 @@ import {
 import {
   pythonFinanceCourseId,
   pythonFinanceExcerptBook,
-  pythonFinanceExcerptHeading,
   pythonFinanceExcerpts,
   pythonFinanceReadingBook,
   pythonFinanceReadings,
@@ -328,7 +327,10 @@ export default async function CourseDetailPage({
                 language={language}
                 readings={pythonFinanceExcerpts}
                 headingId="python-docs-excerpts"
-                headingText={pythonFinanceExcerptHeading}
+                headingText={[
+                  "Documentation excerpts",
+                  "Trích đoạn tài liệu hướng dẫn",
+                ]}
               />
             )}
             {course.id === rFinanceCourseId && (
@@ -338,8 +340,8 @@ export default async function CourseDetailPage({
                 readings={rFinanceManualReadings}
                 headingId="r-manual-excerpts"
                 headingText={[
-                  "Assigned R manual excerpts",
-                  "Trích đoạn hướng dẫn R theo bài học",
+                  "R manual excerpts",
+                  "Trích đoạn tài liệu hướng dẫn R",
                 ]}
               />
             )}

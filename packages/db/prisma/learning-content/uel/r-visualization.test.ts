@@ -12,7 +12,9 @@ import {
   rVisualizationModuleId,
   rVisualizationReadings,
   rVisualizationReadingsForSession,
+  withoutLegacyVisualizationReferences,
 } from "./r-visualization-section";
+import { vizReferences } from "./r-visualization-topics";
 import { vizWorkshops } from "./r-visualization-workshops";
 
 const publicDir = resolve("apps/web/public");
@@ -47,21 +49,23 @@ test("R visualization retains lesson identities and includes standalone bilingua
       const file = resolve(publicDir, `.${path}`);
       const size = statSync(file).size;
       assert(size > 0 && size < 325_000, path);
-      if (path.endsWith(".pdf")) {
-        assert.equal(readFileSync(file).subarray(0, 5).toString(), "%PDF-");
-        seen.add(path);
-      }
+      assert(
+        !path.endsWith(".pdf"),
+        "avoid repeating the reading in the lesson body",
+      );
     }
     const readings = rVisualizationReadingsForSession(
       `${rVisualizationModuleId}-${session.key}`,
     );
-    if (session.key === "r-charts-brief") {
-      assert.deepEqual(readings, rVisualizationReadings);
-    } else {
-      assert.deepEqual(
-        readings.map(({ href }) => href).sort(),
-        assets(session.content).filter((path) => path.endsWith(".pdf")).sort(),
+    assert.equal(readings.length, session.key.endsWith("-worked") ? 1 : 0);
+    for (const { href } of readings) {
+      assert.equal(
+        readFileSync(resolve(publicDir, `.${href}`))
+          .subarray(0, 5)
+          .toString(),
+        "%PDF-",
       );
+      seen.add(href);
     }
     if (session.type === "LESSON_INTRODUCTION") continue;
     const spec = specs[session.key]!;
@@ -73,10 +77,6 @@ test("R visualization retains lesson identities and includes standalone bilingua
     );
     assert(session.content.includes(example.output));
     assert(session.contentVi.includes(example.output));
-    assert(
-      session.content.includes("[Source](") &&
-        session.contentVi.includes("[Source]("),
-    );
     for (const body of [session.content, session.contentVi]) {
       assert.equal(
         readingBlocks(body).filter(({ kind }) => kind === "answer").length,
@@ -90,11 +90,25 @@ test("R visualization retains lesson identities and includes standalone bilingua
     ]);
   }
   assert.equal(seen.size, 4);
-  assert.deepEqual(new Set(rVisualizationReadings.map(({ href }) => href)), seen);
   assert.deepEqual(
-    rVisualizationReadingsForSession(`${rVisualizationModuleId}-section-review-v1`),
+    new Set(rVisualizationReadings.map(({ href }) => href)),
+    seen,
+  );
+  assert.deepEqual(
+    rVisualizationReadingsForSession(
+      `${rVisualizationModuleId}-section-review-v1`,
+    ),
     [],
   );
+  for (const lang of [0, 1] as const) {
+    assert.equal(
+      withoutLegacyVisualizationReferences(
+        `Test\n\n${vizReferences("hist", lang)}\n\nKeep this paragraph.`,
+        lang,
+      ),
+      "Test\n\n\n\nKeep this paragraph.",
+    );
+  }
 });
 
 test(
@@ -105,13 +119,13 @@ test(
   },
   () => {
     function run(code: string) {
-      return execFileSync(
-        "Rscript",
-        ["--vanilla", "-e", `pdf(file = NULL)\n${code}`],
-        { cwd: practiceDir, encoding: "utf8" },
-      )
+      return execFileSync("Rscript", ["--vanilla", "-"], {
+        cwd: practiceDir,
+        encoding: "utf8",
+        input: `pdf(file = NULL)\n${code}\n`,
+      })
         .trim()
-        .replace(/ +\n/g, "\n");
+        .replace(/ *\r?\n/g, "\n");
     }
     for (const [key, example] of Object.entries(vizExamples))
       assert.equal(run(example.code), example.output, key);
