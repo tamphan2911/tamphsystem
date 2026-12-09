@@ -105,6 +105,11 @@ blank amounts, and malformed records. Both Python solutions reproduce their
 totals and rejection logs using the assigned files. All 26 stock timed banks
 now include output traces and questions that distinguish a faulty function
 from the stated rule on new inputs (3,325 revised items). Timing, scoring,
-bilingual options, and the original coding submissions are unchanged. The
-rest of the introductory Python audit, Microeconomics, and Macroeconomics I
-remain open.
+bilingual options, and the original coding submissions are unchanged. Nine
+interactive walkthroughs now reproduce each comparison in Python and explain
+the intermediate results. Their nine guided practices ask for code with new
+inputs and include runnable solutions behind the answer reveal. Each paired
+submission keeps the original starter and three tests but adds two cases
+that catch errors the original tests did not. The local rehearsal preserves
+existing completion, instructor-authored content, and edited tests. The rest
+of the introductory Python audit, Microeconomics, and Macroeconomics I remain open.
