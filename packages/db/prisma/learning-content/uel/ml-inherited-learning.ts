@@ -15,6 +15,7 @@ export type MlInheritedCase = {
   alternate: string;
   expected: string;
   answer: Text;
+  practiceCode?: string;
   checks: readonly [Text, Text, Text];
   reading?: { title: string; url: string; use: Text };
 };

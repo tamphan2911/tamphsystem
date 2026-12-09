@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { mlInheritedUpdates } from "../packages/db/prisma/learning-content/uel/ml-inherited";
+import regressionStock from "../packages/db/prisma/learning-content/uel/ml-inherited-regression-stock.json";
 import inheritedStock from "../packages/db/prisma/learning-content/uel/ml-inherited-stock.json";
 import { mlTeachingUpdates } from "../packages/db/prisma/learning-content/uel/ml-teaching";
 import fingerprints from "../packages/db/prisma/learning-content/uel/ml-teaching-stock.json";
@@ -28,6 +29,12 @@ export async function provisionMlTeachingDepth(tx: Prisma.TransactionClient) {
         "347076bb1e7025f6b1aaef7c02c9d67e40c6c5b8577ba0380d82b3b070e534d4",
     },
     inherited.filter(({ id }) => id === generalizationId),
+  );
+  await reviseStock(
+    tx,
+    "machine-learning-inherited-regression-v1",
+    regressionStock,
+    [...mlInheritedUpdates("linear"), ...mlInheritedUpdates("logistic")],
   );
 }
 

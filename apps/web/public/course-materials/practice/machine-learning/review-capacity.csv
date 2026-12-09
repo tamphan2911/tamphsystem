@@ -1,0 +1,7 @@
+case_id,probability,confirmed
+A,0.82,0
+B,0.76,1
+C,0.66,0
+D,0.60,1
+E,0.32,0
+F,0.18,1
