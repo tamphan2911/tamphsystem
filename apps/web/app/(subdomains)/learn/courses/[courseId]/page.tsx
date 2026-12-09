@@ -134,7 +134,12 @@ export default async function CourseDetailPage({
           course.modules.some(({ id }) => id === moduleId),
         )
       : [];
-  const mainTextbook = course.id === rFinanceCourseId ? rFinanceTextbook : null;
+  const mainTextbook =
+    course.id === rFinanceCourseId
+      ? rFinanceTextbook
+      : course.id === pythonFinanceCourseId
+        ? pythonFinanceReadingBook
+        : null;
   const hasOverviewRow =
     !!overview || supportMaterials.length > 0 || !!mainTextbook;
 

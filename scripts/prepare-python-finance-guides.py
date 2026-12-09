@@ -49,6 +49,76 @@ class Example:
 
 
 EXAMPLES = {
+    "collections": Example(
+        case=(
+            "The reporting team receives three account rows. One balance is blank and one is a confirmed zero. Amounts are in VND.",
+            "Nhóm lập báo cáo nhận ba dòng tài khoản. Một tài khoản chưa có số dư, một tài khoản có số dư bằng 0 đã được xác nhận. Các khoản tiền tính bằng đồng.",
+        ),
+        method=(
+            "DictReader leaves account codes as text. Convert only the populated balances to integers. The reported total covers two of the three accounts.",
+            "DictReader giữ mã tài khoản ở dạng chuỗi. Chỉ đổi những ô có số dư sang kiểu số nguyên. Tổng trên báo cáo hiện mới bao gồm hai trong ba tài khoản.",
+        ),
+        practice=(
+            "Fill the blank balance for 0045 with 17, then rerun. The count should become 3 and the total 121 VND. Confirm the IDs still have four digits.",
+            "Điền 17 vào số dư của mã 0045, rồi chạy lại. Kết quả phải có 3 tài khoản và tổng là 121 đồng. Kiểm tra các mã vẫn có đủ bốn chữ số.",
+        ),
+        dependencies="",
+        code="""from csv import DictReader
+from io import StringIO
+
+csv_text = "account_id,balance\\n0012,104\\n0045,\\n0007,0"
+rows = list(DictReader(StringIO(csv_text)))
+known = [int(row["balance"]) for row in rows if row["balance"]]
+print("IDs:", *[row["account_id"] for row in rows])
+print("Known / total:", len(known), sum(known))""",
+        output="IDs: 0012 0045 0007\nKnown / total: 2 104",
+    ),
+    "panels": Example(
+        case=(
+            "A report lists returns for assets A and B in two periods. Keep the row order and compare each row with the average of its own asset. Returns are in percent.",
+            "Báo cáo ghi lợi suất của hai tài sản A và B trong hai kỳ. Giữ nguyên thứ tự dòng và so lợi suất từng dòng với trung bình của chính tài sản đó. Lợi suất tính theo phần trăm.",
+        ),
+        method=(
+            "groupby computes one mean per asset; transform aligns those means to the original rows. Asset B's second return is 1 percentage point below its own mean of 9%.",
+            "groupby chia dòng theo mã tài sản. transform đưa trung bình của từng nhóm về đúng dòng ban đầu. Lợi suất kỳ sau của B thấp hơn mức trung bình 9% đúng 1 điểm phần trăm.",
+        ),
+        practice=(
+            "Add an asset C with one observation. Its deviation must be zero. Confirm that adding C changes neither A nor B.",
+            "Thêm tài sản C chỉ có một quan sát. Chênh lệch của C phải bằng 0. Kiểm tra kết quả của A và B không đổi.",
+        ),
+        dependencies="pandas",
+        code="""import pandas as pd
+
+data = pd.DataFrame({
+    "asset": ["A", "B", "A", "B"], "return_pct": [2, 10, 6, 8]
+})
+mean = data.groupby("asset")["return_pct"].transform("mean")
+deviation = data["return_pct"] - mean
+print("Deviation (pp):", *(f"{value:.1f}" for value in deviation))""",
+        output="Deviation (pp): -2.0 1.0 2.0 -1.0",
+    ),
+    "volatility": Example(
+        case=(
+            "The risk desk compares two equal-size forecast errors and checks four simulated prices against a threshold of 95 thousand VND.",
+            "Nhóm quản lý rủi ro so sánh hai sai số có cùng độ lớn và kiểm tra bốn giá cuối kỳ mô phỏng với ngưỡng 95 nghìn đồng.",
+        ),
+        method=(
+            "Squaring makes the variance contribution the same for errors of −2 and +2 percentage points. The strict price rule excludes a price exactly at 95.",
+            "Bình phương làm cho sai số −2 và +2 điểm phần trăm đóng góp như nhau vào phương sai. Khi đếm giá dưới ngưỡng, không tính giá đúng 95.",
+        ),
+        practice=(
+            "Replace the price of 95 with 94. Three of four simulations now fall below the threshold. Separately try a shock of zero and explain why the variance can still be positive.",
+            "Đổi giá 95 thành 94. Khi đó có ba trong bốn kịch bản xuống dưới ngưỡng. Sau đó thử sai số bằng 0 và giải thích vì sao phương sai vẫn có thể dương.",
+        ),
+        dependencies="",
+        code="""errors = [-2, 2]
+variance = [0.2 + 0.1 * error**2 + 0.8 * 4 for error in errors]
+prices = [92, 95, 96, 89]
+count = sum(price < 95 for price in prices)
+print("Next variance (pp squared):", *(f"{v:.1f}" for v in variance))
+print("Below threshold:", count, "of", len(prices))""",
+        output="Next variance (pp squared): 3.8 3.8\nBelow threshold: 2 of 4",
+    ),
     "workflow": Example(
         case=(
             "A trading desk sells 40 shares at 25,000 VND each. It pays 0.25% of gross proceeds plus 1,200 VND. Reproduce the net amount in a fresh interpreter or notebook kernel.",
@@ -355,6 +425,8 @@ def main():
         folder = Path(temp)
         for guide in MANIFEST["guides"]:
             slug = guide["slug"]
+            if sys.argv[1:] and slug not in sys.argv[1:]:
+                continue
             example = EXAMPLES[slug]
             run = subprocess.run(
                 [sys.executable, "-c", example.code],

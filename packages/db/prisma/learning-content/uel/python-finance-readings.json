@@ -24,7 +24,33 @@
         "uel-finance-python-python-trace"
       ],
       "references": [
-        { "title": "Shell or Notebook?", "pages": "2-3", "path": "01.00-ipython-beyond-normal-python.html#Shell-or-Notebook?" }
+        {
+          "title": "Shell or Notebook?",
+          "pages": "2-3",
+          "path": "01.00-ipython-beyond-normal-python.html#Shell-or-Notebook?"
+        }
+      ]
+    },
+    {
+      "slug": "collections",
+      "module": "collections",
+      "title": {
+        "en": "Keep account IDs and missing balances when reading CSV",
+        "vi": "Giữ nguyên mã tài khoản và ô trống khi đọc CSV"
+      },
+      "sessions": [
+        "collections-brief",
+        "structured-concept",
+        "structured-worked",
+        "structured-practice",
+        "nested-practice"
+      ],
+      "references": [
+        {
+          "title": "Understanding Data Types in Python",
+          "pages": "34-41",
+          "path": "02.01-understanding-data-types.html"
+        }
       ]
     },
     {
@@ -39,14 +65,23 @@
         "ndarray-concept",
         "ndarray-worked",
         "ndarray-practice",
+        "axes-practice",
         "numpy-array-lab",
         "vector-returns-concept",
         "vector-returns-worked",
         "vector-returns-practice"
       ],
       "references": [
-        { "title": "The Basics of NumPy Arrays", "pages": "42-49", "path": "02.02-the-basics-of-numpy-arrays.html" },
-        { "title": "Comparisons, Masks, and Boolean Logic", "pages": "70-77", "path": "02.06-boolean-arrays-and-masks.html" }
+        {
+          "title": "The Basics of NumPy Arrays",
+          "pages": "42-49",
+          "path": "02.02-the-basics-of-numpy-arrays.html"
+        },
+        {
+          "title": "Comparisons, Masks, and Boolean Logic",
+          "pages": "70-77",
+          "path": "02.06-boolean-arrays-and-masks.html"
+        }
       ]
     },
     {
@@ -67,8 +102,16 @@
         "pandas-table-lab"
       ],
       "references": [
-        { "title": "Combining Datasets: Merge and Join", "pages": "146-157", "path": "03.07-merge-and-join.html" },
-        { "title": "Handling Missing Data", "pages": "119-127", "path": "03.04-missing-values.html" }
+        {
+          "title": "Combining Datasets: Merge and Join",
+          "pages": "146-157",
+          "path": "03.07-merge-and-join.html"
+        },
+        {
+          "title": "Handling Missing Data",
+          "pages": "119-127",
+          "path": "03.04-missing-values.html"
+        }
       ]
     },
     {
@@ -86,10 +129,15 @@
         "tails-concept",
         "tails-worked",
         "tails-practice",
+        "scatter-plot-practice",
         "plots-visual-lab"
       ],
       "references": [
-        { "title": "Histograms, Binnings, and Density", "pages": "245-248", "path": "04.05-histograms-and-binnings.html" }
+        {
+          "title": "Histograms, Binnings, and Density",
+          "pages": "245-248",
+          "path": "04.05-histograms-and-binnings.html"
+        }
       ]
     },
     {
@@ -104,10 +152,61 @@
         "calendar-concept",
         "calendar-worked",
         "calendar-practice",
-        "series-forecast-lab"
+        "series-forecast-lab",
+        "npv-practice"
       ],
       "references": [
-        { "title": "Resampling, Shifting, and Windowing", "pages": "196-201", "path": "03.11-working-with-time-series.html#Resampling,-Shifting,-and-Windowing" }
+        {
+          "title": "Resampling, Shifting, and Windowing",
+          "pages": "196-201",
+          "path": "03.11-working-with-time-series.html#Resampling,-Shifting,-and-Windowing"
+        }
+      ]
+    },
+    {
+      "slug": "panels",
+      "module": "panels",
+      "title": {
+        "en": "Calculate changes relative to each asset's own average",
+        "vi": "So lợi suất với trung bình của từng tài sản"
+      },
+      "sessions": [
+        "panels-brief",
+        "capm-practice",
+        "pooled-fixed-concept",
+        "pooled-fixed-worked",
+        "pooled-fixed-practice",
+        "panels-panel-estimators"
+      ],
+      "references": [
+        {
+          "title": "Aggregation and Grouping",
+          "pages": "158-169",
+          "path": "03.08-aggregation-and-grouping.html"
+        }
+      ]
+    },
+    {
+      "slug": "volatility",
+      "module": "volatility",
+      "title": {
+        "en": "Check variance updates and simulated price breaches",
+        "vi": "Cập nhật phương sai và đếm kịch bản giá dưới ngưỡng"
+      },
+      "sessions": [
+        "volatility-brief",
+        "garch-practice",
+        "monte-carlo-concept",
+        "monte-carlo-worked",
+        "monte-carlo-practice",
+        "volatility-gbm-lab"
+      ],
+      "references": [
+        {
+          "title": "Comparisons, Masks, and Boolean Logic",
+          "pages": "70-77",
+          "path": "02.06-boolean-arrays-and-masks.html"
+        }
       ]
     },
     {
@@ -131,7 +230,11 @@
         "python-ml-rolling-regression"
       ],
       "references": [
-        { "title": "Hyperparameters and Model Validation", "pages": "359-374", "path": "05.03-hyperparameters-and-model-validation.html" }
+        {
+          "title": "Hyperparameters and Model Validation",
+          "pages": "359-374",
+          "path": "05.03-hyperparameters-and-model-validation.html"
+        }
       ]
     }
   ]

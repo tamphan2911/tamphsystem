@@ -19,7 +19,9 @@ import {
   pythonFinanceCourseId,
   pythonFinanceReadingBook,
   pythonFinanceReadingsForSession,
+  pythonTextbookForSession,
 } from "@repo/db/prisma/learning-content/uel/python-finance-readings";
+import { pythonPracticePackages, pythonPracticeSession } from "@repo/db/prisma/learning-content/uel/python-finance-practice";
 import { rMarketExample, rMarketFigure } from "@repo/db/prisma/learning-content/uel/r-market-examples";
 import {
   rVisualizationReadingBook,
@@ -166,6 +168,13 @@ export default async function SessionPage({
   });
   const required = requiredReadingSeconds(duration.seconds);
   const isPythonFinance = courseId === pythonFinanceCourseId;
+  const pythonModule = session.moduleId.slice(pythonFinanceCourseId.length + 1);
+  const pythonKey = sessionId.startsWith(`${session.moduleId}-`)
+    ? sessionId.slice(session.moduleId.length + 1)
+    : sessionId.slice(pythonFinanceCourseId.length + 1);
+  const pythonPractice = isPythonFinance && session.initialCode?.includes("print(json.dumps(normalize(solve(data))")
+    ? pythonPracticeSession(pythonModule, pythonKey)
+    : undefined;
   const supportingReadings = isPythonFinance
     ? pythonFinanceReadingsForSession(session.moduleId, session.id)
     : rVisualizationReadingsForSession(session.id);
@@ -238,6 +247,13 @@ export default async function SessionPage({
         language={language}
         readings={supportingReadings}
       />
+      {isPythonFinance && (
+        <TextbookExcerpts
+          book={{ ...pythonFinanceReadingBook, kind: "online" }}
+          readings={pythonTextbookForSession(pythonModule, pythonKey)}
+          language={language}
+        />
+      )}
 
       {readingBlocks(content).map(({ kind, content: part }, i) => {
         if (kind === "answer") {
@@ -380,6 +396,7 @@ export default async function SessionPage({
           initialCode={session.initialCode ?? ""}
           language={session.codingLanguage === "r" ? "r" : "python"}
           testInputs={codingTests.map(({ input }) => input)}
+          pythonPractice={pythonPractice && { packages: pythonPracticePackages(pythonPractice) }}
           quickCheck={!exploration && session.type !== "EXERCISE_CODING"}
           exploration={exploration}
         />

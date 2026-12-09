@@ -40,6 +40,7 @@ export function CodingExercise({
   initialCode = "",
   language = "python",
   testInputs,
+  pythonPractice,
   quickCheck = false,
   exploration = false,
 }: {
@@ -47,6 +48,7 @@ export function CodingExercise({
   initialCode?: string;
   language?: "python" | "r";
   testInputs: string[];
+  pythonPractice?: { packages: readonly ("numpy" | "pandas")[] };
   quickCheck?: boolean;
   exploration?: boolean;
 }) {
@@ -54,7 +56,9 @@ export function CodingExercise({
   const router = useRouter();
   const theme = useLearnTheme();
   const [code, setCode] = useState(initialCode);
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState(() =>
+    pythonPractice ? (testInputs[0] ?? "") : "",
+  );
   const [output, setOutput] = useState("");
   const [plots, setPlots] = useState<Blob[]>([]);
   const [result, setResult] = useState<ConsoleResult | null>(null);
@@ -128,6 +132,7 @@ export function CodingExercise({
             language,
             code,
             input: stdin,
+            pythonPackages: pythonPractice?.packages,
             showPlots: language === "r",
           });
         });

@@ -6,7 +6,7 @@ type Bilingual = readonly [string, string];
 type Reading = {
   recipe?: string;
   label: Bilingual;
-  href: string;
+  href?: string;
   source: string;
 };
 
@@ -16,7 +16,7 @@ export function TextbookExcerpts({
   language,
 }: {
   book: {
-    kind: "excerpt" | "guide";
+    kind: "excerpt" | "guide" | "online";
     author: string;
     title: string;
     details: Bilingual;
@@ -28,10 +28,20 @@ export function TextbookExcerpts({
   const vi = language === "vi";
   const index = vi ? 1 : 0;
   const guide = book.kind === "guide";
-  const id = guide ? "support-materials" : "textbook-excerpts";
-  const heading = guide
-    ? ["Support materials", "Tài liệu hỗ trợ"][index]
-    : ["Textbook excerpts", "Trích đoạn giáo trình"][index];
+  const online = book.kind === "online";
+  const id = online
+    ? "assigned-textbook"
+    : guide
+      ? "support-materials"
+      : "textbook-excerpts";
+  const heading = online
+    ? [
+        "Assigned textbook reading (English)",
+        "Phần đọc trong giáo trình (tiếng Anh)",
+      ][index]
+    : guide
+      ? ["Support materials", "Tài liệu hỗ trợ"][index]
+      : ["Textbook excerpts", "Trích đoạn giáo trình"][index];
   const downloadLabel = guide
     ? ["Download practice PDF", "Tải PDF thực hành"][index]
     : ["Download PDF (English)", "Tải PDF (tiếng Anh)"][index];
@@ -42,7 +52,10 @@ export function TextbookExcerpts({
         {heading}
       </h2>
       <p className="mt-1.5 text-[13px] leading-5 text-learn-muted">
-        {guide && (vi ? "Đọc thêm từ " : "Companion reading from ")}
+        {guide &&
+          (vi
+            ? "Bài thực hành do Learning Hub biên soạn. Đọc kèm giáo trình của "
+            : "Original Learning Hub practice guides. Read alongside ")}
         {book.author}, <cite>{book.title}</cite>, {book.details[index]}
       </p>
       <ul
@@ -55,18 +68,23 @@ export function TextbookExcerpts({
         {readings.map(({ recipe, label, href, source }) => {
           const title = recipe ? `${recipe} ${label[index]}` : label[index];
           return (
-            <li key={href} className="py-2">
+            <li key={href ?? source} className="py-2">
               <p className="text-[14px] font-medium leading-5">{title}</p>
               <div className="flex flex-wrap items-center gap-x-3 text-[13px]">
-                <a
-                  href={href}
-                  download
-                  aria-label={`${downloadLabel}: ${title}`}
-                  className="learn-action inline-flex min-h-9 items-center gap-1.5 rounded-sm font-medium text-learn-accent hover:underline"
-                >
-                  <Download aria-hidden="true" className="size-3.5 shrink-0" />
-                  {downloadLabel}
-                </a>
+                {href && (
+                  <a
+                    href={href}
+                    download
+                    aria-label={`${downloadLabel}: ${title}`}
+                    className="learn-action inline-flex min-h-9 items-center gap-1.5 rounded-sm font-medium text-learn-accent hover:underline"
+                  >
+                    <Download
+                      aria-hidden="true"
+                      className="size-3.5 shrink-0"
+                    />
+                    {downloadLabel}
+                  </a>
+                )}
                 <a
                   href={source}
                   lang="en"

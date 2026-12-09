@@ -3,7 +3,9 @@ const rBase = "https://webr.r-wasm.org/v0.4.2/";
 const outputLimit = 24_000;
 let runtime;
 
-self.onmessage = async ({ data: { language, code, input, showPlots } }) => {
+self.onmessage = async ({
+  data: { language, code, input, showPlots, pythonPackages },
+}) => {
   let text = "";
   let hasError = false;
   const images = [];
@@ -21,6 +23,7 @@ self.onmessage = async ({ data: { language, code, input, showPlots } }) => {
       runtime.setStdout({ batched: write });
       runtime.setStderr({ batched: write });
       runtime.setStdin({ stdin: () => lines.shift() });
+      if (pythonPackages?.length) await runtime.loadPackage(pythonPackages);
       const globals = runtime.toPy({});
       try {
         const result = await runtime.runPythonAsync(code, { globals });
