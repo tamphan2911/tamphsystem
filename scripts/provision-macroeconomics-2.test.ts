@@ -55,14 +55,14 @@ test(
             },
           });
           assert.equal(draft.isPublished, false);
-          assert.equal(draft.modules.length, 6);
+          assert.equal(draft.modules.length, 7);
           assert.ok(draft.modules.every((m) => m.sessions.length === 5));
           await assert.rejects(
             validateCourseAssessments(tx, courseId),
             /midterm, and final exam/,
           );
           const newModule = draft.modules.find((m) =>
-            m.id.endsWith("-open-economy"),
+            m.id.endsWith("-crisis"),
           )!;
           await tx.module.delete({ where: { id: newModule.id } });
           assert.equal(
@@ -70,10 +70,10 @@ test(
             false,
           );
           await tx.learnProvisioning.delete({
-            where: { key: macroTwoDraftMarker("open-economy") },
+            where: { key: macroTwoDraftMarker("crisis") },
           });
           const custom = await tx.module.create({
-            data: { courseId, order: 6, title: "Instructor notes" },
+            data: { courseId, order: 7, title: "Instructor notes" },
           });
           const original = draft.modules.filter((m) => m.id !== newModule.id);
           const lesson = original
@@ -134,7 +134,7 @@ test(
               },
             },
           });
-          assert.equal(upgraded.order, 7);
+          assert.equal(upgraded.order, 8);
           assert.equal(upgraded.sessions.length, 5);
           assert.equal(
             upgraded.sessions.find((s) => s.assessmentKind === "SECTION_REVIEW")

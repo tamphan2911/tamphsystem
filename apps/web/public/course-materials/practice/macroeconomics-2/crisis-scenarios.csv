@@ -1,0 +1,6 @@
+scenario,collateral_market_value,haircut,maturing_funding,available_cash,unpledged_sale_price_per_book_unit,opening_equity,official_loan,new_equity_cash
+baseline,100,0.20,80,5,0.75,8,0,0
+haircut,100,0.35,80,5,0.75,8,0,0
+liquidity-backstop,100,0.35,80,5,0.75,8,10,0
+cash-equity,100,0.35,80,5,0.75,8,0,10
+mark-down-and-haircut,90,0.35,80,5,0.75,-2,0,0
