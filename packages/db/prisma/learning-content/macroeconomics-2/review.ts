@@ -2,10 +2,11 @@ import type { BankQuestion } from "../../../../../apps/web/sites/learn/lib/exerc
 import { composeAssessment, conceptual } from "../assessment-banks";
 import { macroTwoId, t } from "./model";
 import type { Bilingual } from "../../../../../apps/web/sites/learn/lib/economicsModels";
+import { inflationReview } from "./inflation-review";
 
-type Card = { term: Bilingual; meaning: Bilingual };
+export type Card = { term: Bilingual; meaning: Bilingual };
 type Choice = { prompt: Bilingual; correct: Bilingual[]; wrong: Bilingual[] };
-type Case = (seed: number) => Choice;
+export type Case = (seed: number) => Choice;
 
 const card = (term: Bilingual, meaning: Bilingual): Card => ({ term, meaning });
 const choose = (
@@ -868,18 +869,21 @@ const demandReview = {
   hard: Case[];
 };
 
-export function openingReview(module: "labor" | "demand") {
+const reviews = {
+  labor: {
+    easy: laborEasy,
+    medium: laborMedium,
+    hard: laborHard,
+    cards: laborCards,
+    transfer: laborTransfer,
+  },
+  demand: demandReview,
+  inflation: inflationReview,
+};
+
+export function macroTwoReview(module: keyof typeof reviews) {
   const id = `${macroTwoId}-${module}`;
-  const bank =
-    module === "labor"
-      ? {
-          easy: laborEasy,
-          medium: laborMedium,
-          hard: laborHard,
-          cards: laborCards,
-          transfer: laborTransfer,
-        }
-      : demandReview;
+  const bank = reviews[module];
   return composeAssessment(
     `${id}-review`,
     [

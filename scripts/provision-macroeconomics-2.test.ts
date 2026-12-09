@@ -3,7 +3,10 @@ import { test } from "node:test";
 import { PrismaClient } from "@prisma/client";
 import { validateCourseAssessments } from "../apps/web/sites/learn/lib/assessmentStructure";
 import { macroTwoCourse } from "../packages/db/prisma/learning-content/macroeconomics-2";
-import { provisionMacroeconomicsTwoDraft } from "./provision-macroeconomics-2";
+import {
+  macroTwoInflationMarker,
+  provisionMacroeconomicsTwoDraft,
+} from "./provision-macroeconomics-2";
 
 const url = process.env.LEARN_DRAFT_TEST_DATABASE_URL;
 
@@ -52,16 +55,31 @@ test(
             },
           });
           assert.equal(draft.isPublished, false);
-          assert.equal(draft.modules.length, 2);
+          assert.equal(draft.modules.length, 3);
           assert.ok(draft.modules.every((m) => m.sessions.length === 5));
           await assert.rejects(
             validateCourseAssessments(tx, courseId),
             /midterm, and final exam/,
           );
-          const lesson = draft.modules
+          const newModule = draft.modules.find((m) =>
+            m.id.endsWith("-inflation"),
+          )!;
+          await tx.module.delete({ where: { id: newModule.id } });
+          assert.equal(
+            await provisionMacroeconomicsTwoDraft(tx, author.id),
+            false,
+          );
+          await tx.learnProvisioning.delete({
+            where: { key: macroTwoInflationMarker },
+          });
+          const custom = await tx.module.create({
+            data: { courseId, order: 3, title: "Instructor notes" },
+          });
+          const original = draft.modules.filter((m) => m.id !== newModule.id);
+          const lesson = original
             .flatMap((m) => m.sessions)
             .find((s) => s.type === "LESSON_TEXT")!;
-          const review = draft.modules
+          const review = original
             .flatMap((m) => m.sessions)
             .find((s) => s.learnExercise)!;
           const complete = await tx.sessionCompletion.create({
@@ -94,6 +112,38 @@ test(
           });
           assert.equal(
             await provisionMacroeconomicsTwoDraft(tx, author.id),
+            true,
+          );
+          assert.equal(
+            await provisionMacroeconomicsTwoDraft(tx, author.id),
+            false,
+          );
+          assert.deepEqual(
+            await tx.module.findUnique({ where: { id: custom.id } }),
+            custom,
+          );
+          const upgraded = await tx.module.findUniqueOrThrow({
+            where: { id: newModule.id },
+            include: {
+              sessions: {
+                include: {
+                  learnBank: {
+                    include: { _count: { select: { questions: true } } },
+                  },
+                },
+              },
+            },
+          });
+          assert.equal(upgraded.order, 4);
+          assert.equal(upgraded.sessions.length, 5);
+          assert.equal(
+            upgraded.sessions.find((s) => s.assessmentKind === "SECTION_REVIEW")
+              ?.learnBank?._count.questions,
+            168,
+          );
+          assert.equal(
+            (await tx.course.findUniqueOrThrow({ where: { id: courseId } }))
+              .isPublished,
             false,
           );
           assert.equal(

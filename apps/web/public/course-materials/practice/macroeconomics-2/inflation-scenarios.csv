@@ -1,0 +1,13 @@
+scenario,quarter,demand_gap_pct,cost_contribution_pp,expectations_persistence,policy_reaction
+cost-slow,1,0,1,0.8,0.8
+cost-slow,2,0,0,0.8,0.8
+cost-slow,3,0,0,0.8,0.8
+cost-slow,4,0,0,0.8,0.8
+demand-only,1,2,0,0.8,0.8
+demand-only,2,1,0,0.8,0.8
+demand-only,3,0,0,0.8,0.8
+demand-only,4,0,0,0.8,0.8
+cost-anchored,1,0,1,0.2,0.4
+cost-anchored,2,0,0,0.2,0.4
+cost-anchored,3,0,0,0.2,0.4
+cost-anchored,4,0,0,0.2,0.4

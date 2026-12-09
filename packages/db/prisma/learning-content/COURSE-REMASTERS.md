@@ -17,7 +17,7 @@ tracks the rest.
 | 3     | Data Mining                       | Remastered: nine no-code workshops, eleven timed banks, synthesis    |
 | 4     | Microeconomics                    | Remastered: 10 applied section cases, 28 timed banks, focused PDFs |
 | 5     | Macroeconomics I                  | Remastered: eight policy cases, 26 timed banks, synthesis           |
-| 6     | Macroeconomics II                 | First two sections implemented and tested as a draft                |
+| 6     | Macroeconomics II                 | First three sections implemented and tested as a draft              |
 | 7     | Large-Scale Data Analytics        | Syllabus map only                                                    |
 | 8     | Crowdfunding and Crowd Markets    | Syllabus map only                                                    |
 | 9     | Business Analysis                 | Syllabus map only                                                    |
@@ -76,7 +76,10 @@ Draft progress: wage and price setting and private demand have eight bilingual
 lessons, two adjustable graphs, seven focused textbook links, two original
 spreadsheet datasets, and two reviews with 168 question variants each. The
 opening audit covers both languages, worked results, file downloads, completion
-checks, answer privacy, scoring, and 23 rotating draws per bank. Keep the course
+checks, answer privacy, scoring, and 23 rotating draws per bank. The inflation
+section adds four lessons, a quarterly scenario dataset, and a review with
+168 variants covering both the source of inflation and the cost of reducing it.
+Keep the course
 unpublished until all eight sections, the remaining assessments, and the
 policy memo are complete and audited together.
 
