@@ -1,0 +1,26 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  isLessonPracticeFigure,
+  isLessonPracticeFile,
+} from "./lessonDownloads";
+
+test("the R finance chart paths are public assets, separate from download links", () => {
+  const directory = "/course-materials/practice/r-finance/";
+  for (const name of ["series-forecast-errors.png", "viz-paths.png"]) {
+    assert(isLessonPracticeFigure(directory + name));
+    assert(!isLessonPracticeFile(directory + name));
+  }
+  assert(isLessonPracticeFile(directory + "riverbank-series-balances.csv"));
+  assert(!isLessonPracticeFigure(directory + "riverbank-series-balances.csv"));
+  for (const path of [
+    directory + "other.png",
+    directory + "series-report.svg",
+    directory + "series/forecast-errors.png",
+    directory + "series-forecast-errors.png/anything",
+    "/courses/financial-software-r/sessions/viz-paths.png",
+    "/course-materials/practice/python-finance/viz-paths.png",
+  ]) {
+    assert(!isLessonPracticeFigure(path), path);
+  }
+});

@@ -1,6 +1,12 @@
 const practiceFile =
   /^\/course-materials\/practice\/[a-z0-9-]+\/[a-z0-9-]+\.(?:arff|csv|json|jsonl|parquet|rds|tsv|txt|xls|xlsx)$/;
+const rFinanceFigure =
+  /^\/course-materials\/practice\/r-finance\/(?:series|viz)-[a-z0-9-]+\.png$/;
 
 export function isLessonPracticeFile(path?: string) {
   return !!path && practiceFile.test(path);
+}
+
+export function isLessonPracticeFigure(path: string) {
+  return rFinanceFigure.test(path);
 }
