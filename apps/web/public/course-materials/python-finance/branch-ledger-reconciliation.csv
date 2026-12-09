@@ -1,0 +1,16 @@
+id,memo,amount_cents
+TX-001,"Transfer, opening",20000
+TX-002,Card settlement,-4500
+TX-003,Pending confirmation,
+TX-004,Zero-dollar authorization,0
+TX-002,Repeated export,-4500
+TX-005,Awaiting correction,unknown
+TX-005,Confirmed correction,1200
+,Missing transaction ID,700
+TX-006,Reimbursement,3300
+TX-007,"Refund, partial",-250
+TX-008,Duplicate value with its own ID,3300
+TX-009,Truncated record
+TX-010,Unexpected extra field,100,extra
+TX-011,Fractional cents,19.5
+TX-012,Underscore in numeric field,1_000

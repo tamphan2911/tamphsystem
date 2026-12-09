@@ -97,5 +97,10 @@ and corrected two Weka PDF page targets. The 408 matching items now pair
 independent cases with specific results; the 384 multi-select items use two
 separately supported statements and plausible incorrect alternatives. The
 bank audit checks scoring in both formats, rotation, and retention of
-instructor edits and existing attempts. Introduction to Python in Finance,
-Microeconomics and Macroeconomics I remain open.
+instructor edits and existing attempts.
+
+Introduction to Python in Finance: the CSV sequence now starts with the clean
+ledger and moves to a realistic export with duplicate IDs, corrected rows,
+blank amounts, and malformed records. Both Python solutions reproduce their
+totals and rejection logs using the assigned files. The rest of the introductory
+Python audit, Microeconomics, and Macroeconomics I remain open.
