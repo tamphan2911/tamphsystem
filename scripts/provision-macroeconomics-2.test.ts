@@ -6,6 +6,7 @@ import { macroTwoCourse } from "../packages/db/prisma/learning-content/macroecon
 import {
   macroTwoDraftMarker,
   provisionMacroeconomicsTwoAssessments,
+  provisionMacroeconomicsTwoIntroductions,
   provisionMacroeconomicsTwoDraft,
   releaseMacroeconomicsTwo,
 } from "./provision-macroeconomics-2";
@@ -219,6 +220,74 @@ test(
             await releaseMacroeconomicsTwo(tx),
             false,
             "Honor an instructor's later unpublish action",
+          );
+          const learner = await tx.user.create({
+            data: {
+              email: "macro-2-introduction-fixture@example.test",
+              passwordHash: "not-a-login-hash",
+            },
+          });
+          const date = new Date("2026-12-09T12:00:00Z");
+          const before = await tx.session.findMany({
+            where: { module: { courseId } },
+            select: { id: true, order: true },
+          });
+          await tx.enrollment.create({
+            data: {
+              userId: learner.id,
+              courseId,
+              completedAt: date,
+              progressPercentage: 100,
+            },
+          });
+          await tx.sessionCompletion.createMany({
+            data: before.map(({ id: sessionId }) => ({
+              userId: learner.id,
+              courseId,
+              sessionId,
+              completedAt: date,
+            })),
+          });
+          assert.equal(await provisionMacroeconomicsTwoIntroductions(tx), true);
+          assert.equal(
+            await provisionMacroeconomicsTwoIntroductions(tx),
+            false,
+          );
+          const after = await tx.session.findMany({
+            where: { id: { in: before.map(({ id }) => id) } },
+            select: { id: true, order: true },
+          });
+          assert.deepEqual(
+            new Map(after.map((row) => [row.id, row.order])),
+            new Map(before.map((row) => [row.id, row.order])),
+          );
+          const intros = await tx.session.findMany({
+            where: { module: { courseId }, type: "LESSON_INTRODUCTION" },
+          });
+          assert.equal(intros.length, 8);
+          assert.ok(
+            intros.every(
+              (intro) =>
+                intro.order === 0 &&
+                intro.content?.includes("## Topics covered") &&
+                intro.contentVi?.includes("## Nội dung chương"),
+            ),
+          );
+          const enrollment = await tx.enrollment.findUniqueOrThrow({
+            where: { userId_courseId: { userId: learner.id, courseId } },
+          });
+          assert.equal(enrollment.progressPercentage, 100);
+          assert.equal(enrollment.completedAt?.getTime(), date.getTime());
+          assert.equal(
+            await tx.sessionCompletion.count({
+              where: { courseId, userId: learner.id },
+            }),
+            51,
+          );
+          assert.equal(
+            (await tx.course.findUniqueOrThrow({ where: { id: courseId } }))
+              .isPublished,
+            false,
           );
           throw new Rollback();
         }),

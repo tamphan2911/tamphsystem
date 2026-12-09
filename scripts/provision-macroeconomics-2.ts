@@ -18,6 +18,7 @@ import {
 } from "../packages/db/prisma/learning-content/macroeconomics-2/review";
 import { macroTwoCapstone } from "../packages/db/prisma/learning-content/macroeconomics-2/capstone";
 import { recalculateProvisionedProgress } from "./provision-course-assessments";
+import { macroTwoBriefs } from "../packages/db/prisma/learning-content/macroeconomics-2/introductions";
 
 const moduleId = (key: string) => `${macroTwoCourse.id}-${key}`;
 export const macroTwoDraftMarker = (key: string) =>
@@ -270,4 +271,81 @@ export async function releaseMacroeconomicsTwo(tx: Prisma.TransactionClient) {
   });
   await tx.learnProvisioning.create({ data: { key: releaseMarker } });
   return true;
+}
+
+export async function provisionMacroeconomicsTwoIntroductions(
+  tx: Prisma.TransactionClient,
+) {
+  const id = macroTwoCourse.id;
+  const marker = macroTwoDraftMarker("section-introductions");
+  if (
+    !(await tx.learnProvisioning.findUnique({
+      where: { key: releaseMarker },
+    })) ||
+    (await tx.learnProvisioning.findUnique({ where: { key: marker } }))
+  )
+    return false;
+  const modules = await courseSequence(tx, id);
+  const expected = macroTwoDraft.map(({ key }) => moduleId(key));
+  if (
+    modules.length !== expected.length ||
+    modules.some((m, i) => m.id !== expected[i])
+  )
+    return false;
+  await validateCourseAssessments(tx, id);
+  const completed = await tx.enrollment.findMany({
+    where: { courseId: id, progressPercentage: 100 },
+    select: { userId: true, completedAt: true },
+  });
+  const additions: string[] = [];
+  for (const [index, module] of modules.entries()) {
+    if (module.sessions.some((s) => s.type === "LESSON_INTRODUCTION")) continue;
+    const { key, lessons } = macroTwoDraft[index]!;
+    const [context, outcome] = macroTwoBriefs[key];
+    const introId = module.id + "-introduction";
+    const body = (lang: 0 | 1) =>
+      [
+        lang ? "## Nội dung chương" : "## Topics covered",
+        ...lessons.map(
+          (lesson) => "- " + (lang ? lesson.titleVi : lesson.title),
+        ),
+        lang ? "## Tình huống" : "## Case",
+        context[lang],
+        lang ? "## Kết quả cần đạt" : "## What you will do",
+        outcome[lang],
+      ].join("\n\n");
+    await tx.session.create({
+      data: {
+        id: introId,
+        moduleId: module.id,
+        order: (module.sessions[0]?.order ?? 1) - 1,
+        title: "Section introduction: " + module.title,
+        titleVi: "Giới thiệu chương: " + (module.titleVi ?? module.title),
+        content: body(0),
+        contentVi: body(1),
+        type: "LESSON_INTRODUCTION",
+        estimatedMinutes: 6,
+      },
+    });
+    additions.push(introId);
+  }
+  if (additions.length) {
+    // The added orientation must not revoke a previously earned course completion.
+    await tx.sessionCompletion.createMany({
+      data: completed.flatMap(({ userId, completedAt }) =>
+        additions.map((sessionId) => ({
+          userId,
+          sessionId,
+          courseId: id,
+          method: "LEGACY",
+          ...(completedAt && { completedAt }),
+        })),
+      ),
+      skipDuplicates: true,
+    });
+    await recalculateProvisionedProgress(tx, id);
+    await validateCourseAssessments(tx, id);
+  }
+  await tx.learnProvisioning.create({ data: { key: marker } });
+  return !!additions.length;
 }

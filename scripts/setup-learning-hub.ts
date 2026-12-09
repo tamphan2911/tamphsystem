@@ -88,7 +88,7 @@ import { provisionMacroeconomicsWorkshopTransfer } from "./provision-macroeconom
 import { provisionMacroeconomicsStudioInterpretation } from "./provision-macroeconomics-studio-interpretation";
 import { provisionMacroeconomicsTheoryPractice } from "./provision-macroeconomics-theory-practice";
 import { provisionMacroeconomicsMediaPractice } from "./provision-macroeconomics-media-practice";
-import { provisionMacroeconomicsTwoAssessments, provisionMacroeconomicsTwoDraft, releaseMacroeconomicsTwo } from "./provision-macroeconomics-2";
+import { provisionMacroeconomicsTwoAssessments, provisionMacroeconomicsTwoDraft, provisionMacroeconomicsTwoIntroductions, releaseMacroeconomicsTwo } from "./provision-macroeconomics-2";
 import { provisionReadingHeadings } from "./provision-reading-headings";
 import { provisionUELCourses } from "./provision-uel-courses";
 import { provisionGradingTrial } from "./provision-grading-trial";
@@ -659,6 +659,7 @@ async function main() {
       await provisionMacroeconomicsTwoDraft(tx, author?.id);
       await provisionMacroeconomicsTwoAssessments(tx);
       await releaseMacroeconomicsTwo(tx);
+      await provisionMacroeconomicsTwoIntroductions(tx);
       for (const courseId of [
         ...(macroCreated ? [macroeconomics.id] : []),
         ...(researchCreated ? [researchMethods.id] : []),

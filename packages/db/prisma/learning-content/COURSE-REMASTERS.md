@@ -17,7 +17,7 @@ tracks the rest.
 | 3     | Data Mining                       | Remastered: nine no-code workshops, eleven timed banks, synthesis    |
 | 4     | Microeconomics                    | Remastered: 10 applied section cases, 28 timed banks, focused PDFs |
 | 5     | Macroeconomics I                  | Remastered: eight policy cases, 26 timed banks, synthesis           |
-| 6     | Macroeconomics II                 | Release: eight sections, 32 lessons, 10 timed banks and policy memo  |
+| 6     | Macroeconomics II                 | Live: eight sections, 40 lessons, 10 timed banks and policy memo     |
 | 7     | Large-Scale Data Analytics        | Syllabus map only                                                    |
 | 8     | Crowdfunding and Crowd Markets    | Syllabus map only                                                    |
 | 9     | Business Analysis                 | Syllabus map only                                                    |
@@ -96,6 +96,9 @@ routes, and assessment placement and rotation. The local learner audit
 covered all 43 routes in both languages, both exam modes, and the memo's
 upload and download. The database rehearsal preserves existing instructor
 edits, dates, and frozen attempts; a later instructor unpublish is respected.
+Eight bilingual section introductions add the case, ordered topics and expected
+outcomes without changing existing lesson order. The follow-up rollout also
+preserves already earned completions.
 
 | Section | Main reading | Required applied work |
 | --- | --- | --- |
