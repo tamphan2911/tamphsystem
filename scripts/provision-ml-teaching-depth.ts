@@ -4,17 +4,19 @@ import classifiersStock from "../packages/db/prisma/learning-content/uel/ml-inhe
 import modelsStock from "../packages/db/prisma/learning-content/uel/ml-inherited-models-stock.json";
 import regressionStock from "../packages/db/prisma/learning-content/uel/ml-inherited-regression-stock.json";
 import inheritedStock from "../packages/db/prisma/learning-content/uel/ml-inherited-stock.json";
+import { modelCaseWork } from "../packages/db/prisma/learning-content/uel/machine-learning-remaster";
 import { mlTeachingUpdates } from "../packages/db/prisma/learning-content/uel/ml-teaching";
 import fingerprints from "../packages/db/prisma/learning-content/uel/ml-teaching-stock.json";
 import { lessonContentFingerprint } from "./lesson-content-fingerprint";
 
 export async function provisionMlTeachingDepth(tx: Prisma.TransactionClient) {
   const inherited = mlInheritedUpdates();
+  const teaching = mlTeachingUpdates();
   await reviseStock(
     tx,
     "machine-learning-instruction-workbooks-v2",
     fingerprints,
-    mlTeachingUpdates(),
+    teaching,
   );
   await reviseStock(
     tx,
@@ -49,6 +51,23 @@ export async function provisionMlTeachingDepth(tx: Prisma.TransactionClient) {
     ...mlInheritedUpdates("trees"),
     ...mlInheritedUpdates("ensembles"),
   ]);
+  const bayesConcept = "machine-learning-bayes-bayes-rule-concept";
+  const bayesCase = "machine-learning-bayes-model-case-v1";
+  const { type: _type, ...worked } = modelCaseWork("bayes").worked;
+  await reviseStock(
+    tx,
+    "machine-learning-bayes-reading-audit-v1",
+    {
+      [bayesConcept]:
+        "2953047ac55fa2e1bb88519f4dc15561c0d6e5e9fd2ed9d282a2542eed244345",
+      [bayesCase]:
+        "54b4aa897c555b052983214669c31997966680429b19f985e164871d7eb3eb22",
+    },
+    [
+      ...teaching.filter(({ id }) => id === bayesConcept),
+      { id: bayesCase, ...worked },
+    ],
+  );
 }
 
 async function reviseStock(

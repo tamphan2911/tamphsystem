@@ -164,7 +164,11 @@ export function modelCaseWork(key: ModelCaseKey) {
         ],
         lang,
       ),
-      `${plan.reading[0][lang]} ${lang ? "(tiếng Anh)" : "(English)"}. [Source](${plan.reading[1]})`,
+      ...(key === "bayes"
+        ? []
+        : [
+            `${plan.reading[0][lang]} ${lang ? "(tiếng Anh)" : "(English)"}. [Source](${plan.reading[1]})`,
+          ]),
     ].join("\n\n");
   const submit = (lang: 0 | 1) =>
     [

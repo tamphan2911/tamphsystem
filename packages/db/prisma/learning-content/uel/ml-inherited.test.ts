@@ -15,6 +15,8 @@ import modelsStock from "./ml-inherited-models-stock.json";
 import { mlInheritedNeighbors } from "./ml-inherited-neighbors";
 import { mlInheritedSvm } from "./ml-inherited-svm";
 import { mlInheritedTrees } from "./ml-inherited-trees";
+import { mlTeachingUpdates } from "./ml-teaching";
+import { modelCaseWork } from "./machine-learning-remaster";
 import regressionStock from "./ml-inherited-regression-stock.json";
 import stock from "./ml-inherited-stock.json";
 
@@ -46,6 +48,25 @@ const reviewCsv =
   "/course-materials/practice/machine-learning/review-capacity.csv";
 const probabilityCsv =
   "/course-materials/practice/machine-learning/probability-baseline.csv";
+
+test("the Bernoulli reading is assigned exactly once, where learners compare encodings", () => {
+  const bodies = [
+    ...allPlans,
+    ...mlTeachingUpdates(),
+    {
+      id: "machine-learning-bayes-model-case-v1",
+      ...modelCaseWork("bayes").worked,
+    },
+  ];
+  for (const lang of ["content", "contentVi"] as const) {
+    assert.deepEqual(
+      bodies
+        .filter((row) => row[lang].includes("#bernoulli-naive-bayes"))
+        .map(({ id }) => id),
+      ["machine-learning-bayes-variants-concept"],
+    );
+  }
+});
 const localFile = (path: string) =>
   fileURLToPath(
     new URL("../../../../../apps/web/public" + path, import.meta.url),

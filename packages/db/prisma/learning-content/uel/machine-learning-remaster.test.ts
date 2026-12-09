@@ -74,10 +74,8 @@ print(json.dumps(outputs))`;
       !intro.content.includes("[Source]") &&
         !intro.contentVi.includes("[Source]"),
     );
-    assert(
-      worked.content.includes(plan.reading[1]) &&
-        worked.contentVi.includes(plan.reading[1]),
-    );
+    assert.equal(worked.content.includes(plan.reading[1]), key !== "bayes");
+    assert.equal(worked.contentVi.includes(plan.reading[1]), key !== "bayes");
     assert(
       !submit.content.includes("[Source]") &&
         !submit.contentVi.includes("[Source]"),

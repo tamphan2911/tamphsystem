@@ -86,14 +86,6 @@ export const mlTeachingSecond = {
         ),
       ],
     },
-    source: [
-      "scikit-learn: Bernoulli Naive Bayes",
-      "https://scikit-learn.org/stable/modules/naive_bayes.html#bernoulli-naive-bayes",
-      p(
-        "Find how Bernoulli and multinomial models treat a feature that did not occur.",
-        "Đối chiếu cách Bernoulli và multinomial xử lý dấu hiệu không xuất hiện.",
-      ),
-    ],
   },
   svm: {
     concept: "margin",
