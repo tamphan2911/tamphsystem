@@ -30,8 +30,11 @@ test("the bilingual beginner units have identical code and tested reusable solut
   for (const key of beginnerPythonModules) {
     const [intro, worked, submit] = beginnerPythonLedger(key);
     assert.equal(intro?.type, "LESSON_INTRODUCTION", key);
-    assert.match(worked!.content!, /\[Source\]\(https:\/\//);
-    assert.doesNotMatch(submit!.content!, /\[Source\]/);
+    assert.match(
+      worked!.content!,
+      /## Apply the reading\n\n\[[^\]]+\]\(https:\/\//,
+    );
+    assert.doesNotMatch(submit!.content!, /## Apply the reading/);
     assert.equal(
       worked!.content!.match(/\x60{3}python[\s\S]+?\x60{3}/)?.[0],
       worked!.contentVi!.match(/\x60{3}python[\s\S]+?\x60{3}/)?.[0],

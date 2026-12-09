@@ -1,5 +1,6 @@
 import { independentPractice } from "../reading-structure";
-import { ledgerCases, py4eRoot, type LedgerKey } from "./remaster-cases";
+import { ledgerCases, type LedgerKey } from "./remaster-cases";
+import { ledgerReadingNote } from "./ledger-reading-notes";
 import { output, py, type Lesson } from "./shared";
 
 export const beginnerPythonCourseId = "introduction-to-python-in-finance";
@@ -33,9 +34,6 @@ export function beginnerPythonLedger(key: LedgerKey): Lesson[] {
   const plan = ledgerCases[key];
   const [sample, sampleOutput] = plan.cases[0];
   const [variation, variationOutput] = plan.cases[1];
-  const reference = new URL(plan.reading[1], py4eRoot).href;
-  const reading = (lang: 0 | 1) =>
-    `${plan.reading[0][lang]} ${lang ? "(tiếng Anh)" : "(English)"}. [Source](${reference})`;
   const lesson = (
     role: (typeof ledgerRoles)[number],
     type: Lesson["type"],
@@ -97,7 +95,7 @@ export function beginnerPythonLedger(key: LedgerKey): Lesson[] {
           ],
           lang,
         ),
-        reading(lang),
+        ledgerReadingNote(key, lang),
       ].join("\n\n"),
     ),
     {

@@ -111,5 +111,10 @@ the intermediate results. Their nine guided practices ask for code with new
 inputs and include runnable solutions behind the answer reveal. Each paired
 submission keeps the original starter and three tests but adds two cases
 that catch errors the original tests did not. The local rehearsal preserves
-existing completion, instructor-authored content, and edited tests. The rest
-of the introductory Python audit, Microeconomics, and Macroeconomics I remain open.
+existing completion, instructor-authored content, and edited tests. Eight legacy
+overviews and 17 inherited lessons have clearer Vietnamese instructions and
+accurate Python terminology. The CSV lesson in both languages now distinguishes
+missing or duplicate headers from bad records in executable code. Each of the
+eight linked readings has a task tied to the worked example. The remaining
+introductory Python practice and media review, Microeconomics, and Macroeconomics I
+remain open.
