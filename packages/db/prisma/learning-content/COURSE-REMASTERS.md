@@ -2,11 +2,13 @@
 
 Work in order. Before publishing each course, check syllabus coverage, exact textbook locations, both languages, examples, code or noncoding practice, all timed banks, and preservation of enrolled work. Keep original course and session URLs. Do not publish a syllabus stub.
 
-**Current priority:** complete the open [teaching-quality audit](uel/COURSE-QUALITY-AUDIT.md)
-before launching new courses. Follow the [textbook-led expansion backlog](COURSE-EXPANSION.md)
-after remediation. The new Econometrics I replaces the standalone Econometrics
-backlog item; Econometrics II is a distinct course. The 17 expansion courses
-do not require external syllabi.
+**Active batch:** close the five [teaching-quality audits](uel/COURSE-QUALITY-AUDIT.md),
+then deliver Macroeconomics II, the remaining syllabus backlog, and all 17
+[textbook-led expansion courses](COURSE-EXPANSION.md). The new Econometrics I
+replaces the standalone Econometrics backlog item; Econometrics II is a distinct
+course. The 17 expansion courses follow their primary texts without requiring
+external syllabi. The table below tracks the earlier batch; the expansion plan
+tracks the rest.
 
 | Order | Course                            | State                                                                |
 | ----- | --------------------------------- | -------------------------------------------------------------------- |

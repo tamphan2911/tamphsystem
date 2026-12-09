@@ -1,5 +1,15 @@
 # Textbook-led Learn expansion
 
+## Active Batch Scope
+
+Completion means delivering the five re-audits, Macroeconomics II, the
+remaining syllabus backlog, **and all 17 courses below**. Count Econometrics I
+once, in place of the previous Econometrics backlog item. Build Econometrics II
+as its own course. The established syllabus is a coverage check for the old
+backlog only; new courses follow the verified primary text. Check Drive first,
+then use publisher, author, or open course sources for any gaps. A curriculum
+map or textbook selection is not a completed course.
+
 All 17 courses below are queued, not live. Levels are the requested catalog levels.
 Use the primary text's progression to sequence the material. These courses do
 not require a separate source syllabus. Do not publish a shell before lessons,
