@@ -5,6 +5,7 @@ import type { Bilingual } from "../../../../../apps/web/sites/learn/lib/economic
 import { inflationReview } from "./inflation-review";
 import { fiscalReview } from "./fiscal-review";
 import { bankingReview } from "./banking-review";
+import { openEconomyReview } from "./open-economy-review";
 
 export type Card = { term: Bilingual; meaning: Bilingual };
 type Choice = { prompt: Bilingual; correct: Bilingual[]; wrong: Bilingual[] };
@@ -883,6 +884,7 @@ const reviews = {
   inflation: inflationReview,
   fiscal: fiscalReview,
   banking: bankingReview,
+  "open-economy": openEconomyReview,
 };
 
 export function macroTwoReview(module: keyof typeof reviews) {

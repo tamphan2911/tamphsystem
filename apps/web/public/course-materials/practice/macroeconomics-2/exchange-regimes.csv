@@ -1,0 +1,9 @@
+case,period,regime,foreign_rate_pct,domestic_rate_pct,peg_spot
+float-hold,1,float,4.5,3,
+float-hold,2,float,4.5,3,
+peg-hold,1,peg,4.5,3,25
+peg-hold,2,peg,4.5,3,25
+peg-match,1,peg,4.5,4.5,25
+peg-match,2,peg,4.5,4.5,25
+peg-partial,1,peg,4.5,3.75,25
+peg-partial,2,peg,4.5,3.75,25
