@@ -1,5 +1,9 @@
 # Turborepo starter
 
+## Learning Hub
+
+Start with the [Learning Hub handoff](apps/web/sites/learn/README.md), then read the [course and session authoring rules](packages/db/prisma/learning-content/README.md) and [Use Cases rules](packages/db/prisma/learning-content/USE-CASES.md). These are the shared source of truth when continuing from a different computer or chat.
+
 This Turborepo starter is maintained by the Turborepo core team.
 
 ## Using this example

@@ -10,6 +10,10 @@ import { ChevronDown, Clock3, RotateCcw } from "lucide-react";
 import { ExercisePrompt } from "./ExercisePrompt";
 import { LearnMathText } from "./LearnMathText";
 import { formatResultChoice } from "../lib/resultChoices";
+import {
+  derivativesReviewDisplay,
+  derivativesReviewSession,
+} from "../lib/derivativesReviewDisplay";
 import type { AttemptCommand, ExerciseState } from "../lib/attemptStore";
 import { displayedWrittenFeedback } from "../lib/gradingRules";
 import {
@@ -454,42 +458,54 @@ export function TimedExercise({
       {state.active && (
         <>
           <div className="grid gap-4">
-            {state.active.questions.map((question, index) => (
-              <fieldset
-                key={question.id}
-                disabled={busy || remaining === 0}
-                className="min-w-0 rounded-lg border border-learn-border bg-learn-panel p-4 text-[15px] sm:p-5"
-              >
-                <legend className="px-2 text-[13px] text-learn-muted">
-                  {t("Question") + " "}
-                  {index + 1} · {t(kindLabels[question.kind])}
-                </legend>
-                <ExercisePrompt
-                  prompt={question.prompt}
-                  translation={
-                    language === "vi" ? question.vi?.prompt : undefined
-                  }
-                />
-                <QuestionField
-                  orderedResults={orderedResults}
-                  question={
-                    language === "vi" && question.vi
-                      ? { ...question, ...question.vi }
-                      : question
-                  }
-                  disabled={remaining === 0}
-                  value={answers[question.id]}
-                  change={(answer) => {
-                    pending.current.set(question.id, answer);
-                    setAnswers((previous) => ({
-                      ...previous,
-                      [question.id]: answer,
-                    }));
-                    setSaveStatus("Saving answers...");
-                  }}
-                />
-              </fieldset>
-            ))}
+            {state.active.questions.map((question, index) => {
+              const localized =
+                language === "vi" && question.vi
+                  ? { ...question, ...question.vi }
+                  : question;
+              const display =
+                sessionId === derivativesReviewSession
+                  ? derivativesReviewDisplay(localized)
+                  : localized;
+              return (
+                <fieldset
+                  key={question.id}
+                  disabled={busy || remaining === 0}
+                  className="min-w-0 rounded-lg border border-learn-border bg-learn-panel p-4 text-[15px] sm:p-5"
+                >
+                  <legend className="px-2 text-[13px] text-learn-muted">
+                    {t("Question") + " "}
+                    {index + 1} · {t(kindLabels[question.kind])}
+                  </legend>
+                  <ExercisePrompt
+                    prompt={
+                      language === "vi" && question.vi
+                        ? question.prompt
+                        : display.prompt
+                    }
+                    translation={
+                      language === "vi" && question.vi
+                        ? display.prompt
+                        : undefined
+                    }
+                  />
+                  <QuestionField
+                    orderedResults={orderedResults}
+                    question={display}
+                    disabled={remaining === 0}
+                    value={answers[question.id]}
+                    change={(answer) => {
+                      pending.current.set(question.id, answer);
+                      setAnswers((previous) => ({
+                        ...previous,
+                        [question.id]: answer,
+                      }));
+                      setSaveStatus("Saving answers...");
+                    }}
+                  />
+                </fieldset>
+              );
+            })}
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p role="status" className="text-[13px] text-learn-muted">
