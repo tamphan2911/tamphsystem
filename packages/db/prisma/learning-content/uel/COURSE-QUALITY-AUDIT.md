@@ -163,5 +163,8 @@ include worked comparisons, and their paired practice sessions check what
 changes under a revised assumption. Examples distinguish output gaps from
 growth, the actual change in inventories from the surprise against plan, and
 nominal rates from realized purchasing power. Existing case data, checks, and
-progress are preserved. Review of the remaining theory and recorded lessons
-is open.
+progress are preserved. Ten short theory lessons now include an independent
+case and worked solution, including partial fiscal delivery, different lending
+contracts under an inflation surprise, and a peg defense that replaces domestic
+liquidity without replenishing foreign reserves. The recorded lesson audit is
+open.
