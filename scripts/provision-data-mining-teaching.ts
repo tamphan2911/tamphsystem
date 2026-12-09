@@ -15,6 +15,8 @@ import {
 } from "../packages/db/prisma/learning-content/uel/data-mining-teaching";
 import fingerprints from "../packages/db/prisma/learning-content/uel/data-mining-teaching-stock.json";
 import extensionFingerprints from "../packages/db/prisma/learning-content/uel/data-mining-teaching-extension-stock.json";
+import inheritedFingerprints from "../packages/db/prisma/learning-content/uel/data-mining-inherited-stock.json";
+import { miningInheritedUpdates } from "../packages/db/prisma/learning-content/uel/data-mining-inherited";
 import { lessonContentFingerprint } from "./lesson-content-fingerprint";
 
 const marker = "data-mining-spreadsheet-weka-teaching-v2";
@@ -31,6 +33,12 @@ export async function provisionDataMiningTeaching(
     miningTeachingExtensionUpdates(),
   );
   await updateEvidenceQuestions(tx);
+  await updateStock(
+    tx,
+    "data-mining-inherited-casework-v1",
+    inheritedFingerprints,
+    miningInheritedUpdates(),
+  );
 }
 
 async function updateEvidenceQuestions(tx: Prisma.TransactionClient) {

@@ -64,6 +64,8 @@ grain, grouped scatterplots, PCA, clustering, web coverage, and TF–IDF.
 Six new datasets and bilingual reference plots support those tasks.
 All eleven timed banks now include fresh evidence questions for the
 sections they assess; instructor-edited questions and existing attempts
-are retained. The inherited lessons outside these sequences and the remaining
-legacy bank items still require an editorial pass. Introduction to Python
-in Finance, Microeconomics and Macroeconomics I remain open.
+are retained. The 27 remaining topic sequences now use concrete worked cases
+and distinct student tasks with conditional conclusions and checked answers
+(81 existing lessons). Course-level walkthroughs and remaining timed-bank
+items are still open. Introduction to Python in Finance, Microeconomics and
+Macroeconomics I remain open.
