@@ -74,6 +74,9 @@ to freeze a threshold on validation, then check it on a different cohort.
 Across the eleven timed banks, 384 stock topic-recognition questions are
 replaced with decisions from concrete inputs, without changing difficulty,
 points or rotation. The link check replaced two inaccessible reading links
-and corrected two Weka PDF page targets. Review the older
-matching/multi-select variants before closing the audit. Introduction to Python in
-Finance, Microeconomics and Macroeconomics I remain open.
+and corrected two Weka PDF page targets. The 408 matching items now pair
+independent cases with specific results; the 384 multi-select items use two
+separately supported statements and plausible incorrect alternatives. The
+bank audit checks scoring in both formats, rotation, and retention of
+instructor edits and existing attempts. Introduction to Python in Finance,
+Microeconomics and Macroeconomics I remain open.

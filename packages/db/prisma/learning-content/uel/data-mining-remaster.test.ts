@@ -3,11 +3,15 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { assessmentPlacement } from "../../../../../apps/web/sites/learn/lib/assessmentStructure";
 import { readCompletionCheck } from "../../../../../apps/web/sites/learn/lib/completionRules";
-import { drawQuestions } from "../../../../../apps/web/sites/learn/lib/exerciseRules";
+import {
+  drawQuestions,
+  scoreAttempt,
+} from "../../../../../apps/web/sites/learn/lib/exerciseRules";
 import { buildBank } from "./bank";
 import { dataMiningModules } from "./data-mining";
 import { dataMiningBank } from "./data-mining-bank";
 import { miningEvidenceQuestion } from "./data-mining-evidence-questions";
+import { miningCompositeQuestion } from "./data-mining-composite-questions";
 import {
   miningAppliedQuestion,
   miningRecognitionPrompt,
@@ -122,6 +126,7 @@ test("all eleven bilingual banks fit ten non-repeating draws and preserve scope 
     },
     { id: "data-mining-final-v1", kind: "FINAL" as const, scope: modules },
   ];
+  const compositeCounts = { matching: 0, multi: 0 };
   for (const { id, kind, scope } of groups) {
     const old = buildBank(id, scope, kind);
     const bank = dataMiningBank(id, old.blueprint, scope);
@@ -129,6 +134,57 @@ test("all eleven bilingual banks fit ten non-repeating draws and preserve scope 
     let evidenceCount = 0;
     let appliedCount = 0;
     const questions = bank.questions.map((question) => {
+      const composite = miningCompositeQuestion(question);
+      if (composite) {
+        assert.notEqual(composite.prompt, question.prompt);
+        assert.notEqual(composite.prompt, composite.promptVi);
+        if (question.kind === "MATCHING") {
+          compositeCounts.matching++;
+          assert.equal(composite.definition.pairs?.length, 3);
+          assert.equal(composite.definitionVi.pairs?.length, 3);
+        } else {
+          compositeCounts.multi++;
+          assert.equal(new Set(composite.definition.options).size, 4);
+          assert.equal(new Set(composite.definitionVi.options).size, 4);
+          assert.equal(composite.definition.correct?.length, 2);
+          assert.deepEqual(
+            composite.definition.correct,
+            composite.definitionVi.correct,
+          );
+        }
+        const revised = { ...question, ...composite };
+        const rule = blueprint.find(
+          (r) =>
+            r.kind === revised.kind &&
+            r.difficulty === revised.difficulty &&
+            r.poolKey === revised.poolKey,
+        )!;
+        const [frozen] = drawQuestions(
+          [{ ...rule, count: 1 }],
+          [revised],
+          new Set(),
+          (x) => x.reverse(),
+        );
+        assert.ok(frozen);
+        const answer =
+          revised.kind === "MATCHING"
+            ? Object.fromEntries(frozen.matchIds.map((value, i) => [i, value]))
+            : frozen.definition.correct!.map(String).reverse();
+        const wrong =
+          revised.kind === "MATCHING"
+            ? Object.fromEntries(
+                frozen.matchIds.map((_, i) => [
+                  i,
+                  frozen.matchIds[(i + 1) % 3],
+                ]),
+              )
+            : [0, 1, 2, 3]
+                .filter((i) => !frozen.definition.correct!.includes(i))
+                .map(String);
+        assert.equal(scoreAttempt([frozen], { [frozen.id]: answer }), 10);
+        assert.equal(scoreAttempt([frozen], { [frozen.id]: wrong }), 0);
+        return revised;
+      }
       const index = Number(question.id.split("-").at(-1));
       const evidence = miningEvidenceQuestion(question, index);
       if (!evidence) {
@@ -211,4 +267,5 @@ test("all eleven bilingual banks fit ten non-repeating draws and preserve scope 
       history.push(draw.map(({ id }) => id));
     }
   }
+  assert.deepEqual(compositeCounts, { matching: 408, multi: 384 });
 });

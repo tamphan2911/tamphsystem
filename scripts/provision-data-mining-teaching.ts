@@ -8,6 +8,7 @@ import { buildBank } from "../packages/db/prisma/learning-content/uel/bank";
 import { dataMiningModules } from "../packages/db/prisma/learning-content/uel/data-mining";
 import { dataMiningBank } from "../packages/db/prisma/learning-content/uel/data-mining-bank";
 import { miningAppliedQuestion } from "../packages/db/prisma/learning-content/uel/data-mining-applied-questions";
+import { miningCompositeQuestion } from "../packages/db/prisma/learning-content/uel/data-mining-composite-questions";
 import type { BankQuestion } from "../apps/web/sites/learn/lib/exerciseRules";
 import { miningEvidenceQuestion } from "../packages/db/prisma/learning-content/uel/data-mining-evidence-questions";
 import { buildUelCourse } from "../packages/db/prisma/learning-content/uel";
@@ -70,6 +71,11 @@ export async function provisionDataMiningTeaching(
     miningAppliedQuestion,
   );
   await provisionDataMiningReadingAudit(tx);
+  await updateEvidenceQuestions(
+    tx,
+    "data-mining-composite-casework-v1",
+    miningCompositeQuestion,
+  );
 }
 
 type QuestionRevision = Pick<
