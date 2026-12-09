@@ -1,0 +1,236 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import {
+  copyFileSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { test } from "node:test";
+import {
+  parseCodingTests,
+  passesCodingTests,
+} from "../../../../../apps/web/sites/learn/lib/completionRules";
+import { verifiedLessonOutcome } from "../../../../../apps/web/sites/learn/lib/lessonCodeOutcomes";
+import { isLessonPracticeFile } from "../../../../../apps/web/sites/learn/lib/lessonDownloads";
+import { analyticsAnalysis } from "./analysis";
+import { joinCode, joinOutput } from "./joins";
+import { pairedCode, pairedOutput } from "./paired-exploration";
+import { routeCoding } from "./route-coding";
+import { sqlCoding, sqlStarter } from "./sql-coding";
+import { sqlReportCode, sqlReportOutput } from "./sql-report";
+
+const python = process.env.COURSE_ANALYTICS_PYTHON;
+const pyodideDir = process.env.COURSE_ANALYTICS_PYODIDE;
+const spark = Boolean(python && process.env.COURSE_ANALYTICS_SPARK === "1");
+const files = new URL(
+  "../../../../../apps/web/public/course-materials/practice/large-scale-data-analytics/",
+  import.meta.url,
+);
+
+const routeSolution = `${routeCoding.initialCode}
+from collections import defaultdict
+
+routes = {}
+for hub, service, km in data["routes"]:
+    if (hub, service) in routes:
+        print("DUPLICATE ROUTE")
+        break
+    routes[hub, service] = km
+else:
+    counts = defaultdict(lambda: [0,0,0,0,0])
+    for sid, hub, service, promise, actual in data["shipments"]:
+        key = (hub, service)
+        counter = counts[hub]
+        counter[0] += 1
+        counter[1] += key in routes
+        counter[2] += routes.get(key) is not None
+        counter[3] += actual is not None
+        counter[4] += actual is not None and actual <= promise
+    for hub, values in sorted(counts.items()):
+        print(hub + ":" + ",".join(map(str, values)))
+    if not counts:
+        print("NO SHIPMENTS")`;
+
+const query = `SELECT hub, service, COUNT(*), COUNT(elapsed_hours),
+           SUM(CASE WHEN elapsed_hours <= promised_hours THEN 1 ELSE 0 END)
+    FROM shipments
+    GROUP BY hub, service
+    ORDER BY hub, service`;
+const sqlSolution = sqlStarter.replace(
+  "SELECT hub, service, 0, 0, 0 FROM shipments WHERE 1 = 0",
+  query,
+);
+
+test("transformation and exploration lessons have verified outcomes and exact fixture links", () => {
+  const downloads = new Map([
+    ["protect-shipment-grain", ["routes.csv", "shipments.csv"]],
+    ["sql-and-dataframe-parity", ["shipments.csv"]],
+    ["explore-the-paired-sample", ["routes.csv", "shipments.csv"]],
+  ]);
+  for (const { lessons } of analyticsAnalysis) {
+    assert.equal(lessons[0].type, "LESSON_INTRODUCTION");
+    assert.equal(
+      lessons.filter((lesson) => lesson.type === "EXERCISE_CODING").length,
+      1,
+    );
+    for (const lesson of lessons) {
+      const fences = (body: string) =>
+        Array.from(
+          body.matchAll(/\x60\x60\x60python\n([\s\S]*?)\n\x60\x60\x60/g),
+          ([, code]) => code!,
+        );
+      assert.notEqual(lesson.content, lesson.contentVi);
+      assert.deepEqual(fences(lesson.content), fences(lesson.contentVi));
+      for (const body of [lesson.content, lesson.contentVi]) {
+        const references = Array.from(
+          body.matchAll(/\]\((\/course-materials\/practice\/[^)]+)\)/g),
+          ([, url]) => url!,
+        );
+        assert(references.every(isLessonPracticeFile));
+        assert.deepEqual(
+          references.map((url) => url.split("/").at(-1)).sort(),
+          downloads.get(lesson.key) ?? [],
+        );
+      }
+      assert.equal(
+        fences(lesson.content).length,
+        downloads.has(lesson.key) ? 1 : 0,
+      );
+      for (const code of fences(lesson.content))
+        assert(verifiedLessonOutcome("python", code), lesson.key);
+    }
+  }
+  for (const exercise of [routeCoding, sqlCoding]) {
+    assert.equal(parseCodingTests(exercise.completionTests).length, 5);
+  }
+});
+
+test(
+  "the same Pyodide runtime as the editor executes SQL and checks both submissions",
+  { skip: !pyodideDir },
+  async () => {
+    const { loadPyodide } = await import(
+      pathToFileURL(join(pyodideDir!, "pyodide.mjs")).href
+    );
+    const runtime = await loadPyodide({ indexURL: pyodideDir });
+    async function execute(code: string, input: string) {
+      const lines = input.split(/\r?\n/);
+      const output: string[] = [];
+      runtime.setStdin({ stdin: () => lines.shift() });
+      runtime.setStdout({ batched: (line: string) => output.push(line) });
+      const globals = runtime.toPy({});
+      try {
+        const result = await runtime.runPythonAsync(code, { globals });
+        assert.equal(result, undefined);
+        return output.join("\n");
+      } finally {
+        globals.destroy();
+      }
+    }
+    for (const [exercise, correct, wrong] of [
+      [
+        sqlCoding,
+        sqlSolution,
+        sqlSolution.replace("COUNT(elapsed_hours)", "COUNT(*)"),
+      ],
+      [
+        routeCoding,
+        routeSolution,
+        routeSolution.replace(
+          "counter[1] += key in routes",
+          "counter[1] += routes.get(key) is not None",
+        ),
+      ],
+    ] as const) {
+      const tests = parseCodingTests(exercise.completionTests);
+      const correctOutputs = [];
+      const wrongOutputs = [];
+      for (const { input } of tests) {
+        correctOutputs.push(await execute(correct, input));
+        wrongOutputs.push(await execute(wrong, input));
+      }
+      assert.deepEqual(
+        correctOutputs,
+        tests.map(({ expectedOutput }) => expectedOutput),
+        exercise.key,
+      );
+      assert(passesCodingTests(tests, correctOutputs), exercise.key);
+      assert(!passesCodingTests(tests, wrongOutputs), exercise.key);
+    }
+    assert.equal(await execute(sqlStarter, ""), "NO SHIPMENTS");
+    assert.equal(await execute(sqlSolution, ""), "EAST,express:3,2,1");
+    assert.equal(await execute(routeSolution, ""), "EAST:1,1,0,1,1");
+  },
+);
+
+test(
+  "Spark reproduces the join, SQL and paired results and rejects duplicate keys",
+  { skip: !spark },
+  () => {
+    const cwd = mkdtempSync(join(tmpdir(), "analytics-joins-"));
+    try {
+      for (const fixture of ["shipments.csv", "routes.csv"])
+        copyFileSync(new URL(fixture, files), join(cwd, fixture));
+      const env = {
+        ...process.env,
+        PYTHONUTF8: "1",
+        SPARK_LOCAL_IP: "127.0.0.1",
+        PYSPARK_PYTHON: python,
+      };
+      const run = (code: string) =>
+        execFileSync(python!, ["-c", code], {
+          cwd,
+          env,
+          encoding: "utf8",
+          stdio: ["pipe", "pipe", "pipe"],
+          timeout: 90_000,
+        })
+          .replace(/\r+\n/g, "\n")
+          .split("\n")
+          .filter((line) => line && !line.startsWith("SUCCESS: "))
+          .join("\n");
+
+      assert.equal(run(joinCode), joinOutput);
+      assert.equal(run(sqlReportCode), sqlReportOutput);
+      assert.equal(run(pairedCode), pairedOutput);
+
+      const routes = join(cwd, "routes.csv");
+      const original = readFileSync(routes, "utf8").trimEnd();
+      writeFileSync(routes, original + "\nSOUTH,standard,\n");
+      assert.equal(run(joinCode), "NORTH:4,4,4\nSOUTH:4,4,2");
+      writeFileSync(routes, original + "\nNORTH,express,120\n");
+      assert.throws(
+        () => run(joinCode),
+        /routes must have one row per non-null hub and service/,
+      );
+
+      const shipments = join(cwd, "shipments.csv");
+      const data = readFileSync(shipments, "utf8");
+      assert(data.includes("001,NORTH,express,24,22"));
+      writeFileSync(routes, original + "\n");
+      writeFileSync(shipments, data.trimEnd() + "\n001,NORTH,express,24,22\n");
+      assert.throws(
+        () => run(joinCode),
+        /shipments must have one row per non-null shipment ID/,
+      );
+      writeFileSync(
+        shipments,
+        data.replace("001,NORTH,express,24,22", "001,NORTH,express,24,"),
+      );
+      assert.equal(
+        run(sqlReportCode),
+        sqlReportOutput.replace(
+          "NORTH,express:2,1,1/1",
+          "NORTH,express:2,0,NA",
+        ),
+      );
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+    }
+  },
+);

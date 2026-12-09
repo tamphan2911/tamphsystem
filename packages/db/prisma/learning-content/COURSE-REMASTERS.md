@@ -116,5 +116,7 @@ Final deliverable: a policy memo using an original quarterly dataset. Compare a 
 ## Large-Scale Data Analytics
 
 The [course source map](large-scale-data-analytics/README.md) records the
-verified Drive textbook, chapter coverage, local runtime, and the first
-tested pandas/Spark exercise. The course is not published.
+verified Drive textbook, chapter coverage, and local and browser runtimes.
+Five sections now have draft lessons and tested practice, including a query
+that runs in SQLite and a separate Spark SQL lab. The course is not published;
+the remaining teaching, report, project, and timed banks are still required.

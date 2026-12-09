@@ -1,0 +1,94 @@
+import { b, sectionBrief } from "./contract";
+import { readingJoin } from "./joins";
+import { readingMeasurementBias } from "./measurement-bias";
+import { readingPairs } from "./paired-exploration";
+import { routeCoding } from "./route-coding";
+import { sqlCoding } from "./sql-coding";
+import { readingSqlReport } from "./sql-report";
+
+export const analyticsAnalysis = [
+  {
+    key: "dataframe-transforms",
+    title: b(
+      "Transformations and reliable joins",
+      "Biến đổi dữ liệu và nối bảng không đếm trùng",
+    ),
+    lessons: [
+      sectionBrief(
+        b(
+          "Before adding route information",
+          "Trước khi bổ sung thông tin tuyến",
+        ),
+        [
+          b(
+            "Shipment grain, composite keys and reference uniqueness",
+            "Mỗi vận đơn một dòng, khóa ghép và khóa không trùng trong bảng tra",
+          ),
+          b(
+            "Keeping unmatched rows and finding their keys",
+            "Giữ các dòng không khớp và tìm khóa của chúng",
+          ),
+          b(
+            "Matched routes versus measured distances",
+            "Phân biệt tuyến đã khớp với tuyến có quãng đường",
+          ),
+        ],
+        b(
+          "The dispatch team has shipment counts but wants distance by route. A duplicated reference key can inflate the report, while an inner join can hide exactly the orders with missing reference data.",
+          "Nhóm điều phối đã có số đếm vận đơn nhưng muốn biết quãng đường theo tuyến. Khóa trùng ở bảng tra có thể làm tổng phình lên; nối trong lại có thể che mất chính những đơn thiếu thông tin tuyến.",
+        ),
+        b(
+          "Check both input and output grain, use a left join and an anti join for different purposes, and write an audit whose counts remain correct on a different dataset.",
+          "Kiểm tra đơn vị của mỗi dòng trước và sau khi nối, dùng nối trái và nối loại trừ cho hai mục đích khác nhau, rồi viết chương trình đối chiếu vẫn đúng với dữ liệu mới.",
+        ),
+      ),
+      readingJoin,
+      routeCoding,
+    ],
+  },
+  {
+    key: "sql-and-exploration",
+    title: b(
+      "Spark SQL and exploratory analysis",
+      "Spark SQL và phân tích khám phá",
+    ),
+    lessons: [
+      sectionBrief(
+        b(
+          "Can two reports agree for the right reasons?",
+          "Hai báo cáo có khớp đúng từng chỉ tiêu?",
+        ),
+        [
+          b(
+            "Group by hub and service without losing unmeasured shipments",
+            "Nhóm theo điểm và dịch vụ mà không bỏ đơn thiếu số đo",
+          ),
+          b(
+            "Compare SQL with DataFrame output",
+            "Đối chiếu kết quả SQL với DataFrame",
+          ),
+          b(
+            "Separate reporting coverage from measured association",
+            "Tách mức độ có dữ liệu khỏi mối liên hệ tính trên số đo",
+          ),
+          b(
+            "Audit unequal coverage and choose a sampling frame",
+            "Đối chiếu mức độ có số đo giữa các nhóm và chọn danh sách lấy mẫu",
+          ),
+        ],
+        b(
+          "Dispatch wants the same figures from SQL and DataFrame pipelines. Its new question about distance and delivery time uses only shipments with both values, so the report must also show who was left out.",
+          "Nhóm điều phối cần SQL và DataFrame cho cùng số liệu. Câu hỏi mới về quãng đường và thời gian chỉ dùng các đơn có đủ hai trường, nên báo cáo cũng phải chỉ rõ dữ liệu nào không được dùng.",
+        ),
+        b(
+          "Write a grouped query, test both implementations on the same input, and explain a coefficient using its paired count rather than a causal claim.",
+          "Viết truy vấn phân nhóm, chạy hai cách trên cùng đầu vào và giải thích hệ số kèm số đơn đủ dữ liệu, không suy thành quan hệ nhân quả.",
+        ),
+      ),
+      readingSqlReport,
+      sqlCoding,
+      readingPairs,
+      readingMeasurementBias,
+    ],
+  },
+] as const;
