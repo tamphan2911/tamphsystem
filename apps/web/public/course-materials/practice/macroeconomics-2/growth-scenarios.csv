@@ -1,0 +1,5 @@
+economy,initial_capital_per_worker,saving_rate,depreciation_rate,productivity,years
+lower-start,16,0.25,0.05,1,10
+higher-start,36,0.25,0.05,1,10
+lower-productivity,16,0.25,0.05,0.8,10
+higher-saving,16,0.30,0.05,1,10

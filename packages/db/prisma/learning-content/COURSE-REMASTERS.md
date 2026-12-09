@@ -17,7 +17,7 @@ tracks the rest.
 | 3     | Data Mining                       | Remastered: nine no-code workshops, eleven timed banks, synthesis    |
 | 4     | Microeconomics                    | Remastered: 10 applied section cases, 28 timed banks, focused PDFs |
 | 5     | Macroeconomics I                  | Remastered: eight policy cases, 26 timed banks, synthesis           |
-| 6     | Macroeconomics II                 | First seven sections implemented and tested as a draft              |
+| 6     | Macroeconomics II                 | Eight draft sections complete; exams and policy memo pending         |
 | 7     | Large-Scale Data Analytics        | Syllabus map only                                                    |
 | 8     | Crowdfunding and Crowd Markets    | Syllabus map only                                                    |
 | 9     | Business Analysis                 | Syllabus map only                                                    |
@@ -87,8 +87,10 @@ The open-economy section adds four lessons, a reserve-defense worksheet,
 and a review separating exact return parity from an illustrative FX market.
 The crisis section adds four lessons, a collateral and funding worksheet,
 and a review separating forced-sale losses, emergency funding, and equity.
-Keep the course unpublished until all eight sections, the remaining
-assessments, and the policy memo are complete and audited together.
+The growth section adds four lessons, a ten-year spreadsheet comparison, and a
+review separating input contributions, transitions, and conditional convergence.
+Keep the course unpublished until the midterm, final, and policy memo are
+complete and the full course is audited together.
 
 | Section | Main reading | Required applied work |
 | --- | --- | --- |
