@@ -64,6 +64,7 @@ import { provisionRTeachingFormat } from "./provision-r-teaching-format";
 import { provisionRFinanceRemaster } from "./provision-r-finance-remaster";
 import { provisionPythonFinancePractice } from "./provision-python-finance-practice";
 import { provisionBeginnerPythonRemaster } from "./provision-beginner-python-remaster";
+import { provisionBeginnerPythonEvidence } from "./provision-beginner-python-evidence";
 import { provisionBeginnerReconciliation } from "./provision-beginner-python-reconciliation";
 import { provisionMachineLearningRemaster } from "./provision-machine-learning-remaster";
 import { provisionMlTeachingDepth } from "./provision-ml-teaching-depth";
@@ -615,6 +616,7 @@ async function main() {
       await provisionRFinanceRemaster(tx);
       await provisionPythonFinancePractice(tx);
       await provisionBeginnerPythonRemaster(tx);
+      await provisionBeginnerPythonEvidence(tx);
       await provisionBeginnerReconciliation(tx);
       await provisionMachineLearningRemaster(tx);
       await provisionMlTeachingDepth(tx);

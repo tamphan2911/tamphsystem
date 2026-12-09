@@ -102,5 +102,9 @@ instructor edits and existing attempts.
 Introduction to Python in Finance: the CSV sequence now starts with the clean
 ledger and moves to a realistic export with duplicate IDs, corrected rows,
 blank amounts, and malformed records. Both Python solutions reproduce their
-totals and rejection logs using the assigned files. The rest of the introductory
-Python audit, Microeconomics, and Macroeconomics I remain open.
+totals and rejection logs using the assigned files. All 26 stock timed banks
+now include output traces and questions that distinguish a faulty function
+from the stated rule on new inputs (3,325 revised items). Timing, scoring,
+bilingual options, and the original coding submissions are unchanged. The
+rest of the introductory Python audit, Microeconomics, and Macroeconomics I
+remain open.
