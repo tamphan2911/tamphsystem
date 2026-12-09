@@ -65,6 +65,7 @@ import { provisionRFinanceRemaster } from "./provision-r-finance-remaster";
 import { provisionPythonFinancePractice } from "./provision-python-finance-practice";
 import { provisionBeginnerPythonRemaster } from "./provision-beginner-python-remaster";
 import { provisionBeginnerPythonEvidence } from "./provision-beginner-python-evidence";
+import { provisionBeginnerPythonCapstone } from "./provision-beginner-python-capstone";
 import { provisionBeginnerPythonLanguage } from "./provision-beginner-python-language";
 import { provisionBeginnerPythonLegacyPractice } from "./provision-beginner-python-legacy-practice";
 import { provisionBeginnerPythonWalkthroughs } from "./provision-beginner-python-walkthroughs";
@@ -624,6 +625,7 @@ async function main() {
       await provisionBeginnerPythonWalkthroughs(tx);
       await provisionBeginnerPythonLanguage(tx);
       await provisionBeginnerPythonLegacyPractice(tx);
+      await provisionBeginnerPythonCapstone(tx);
       await provisionMachineLearningRemaster(tx);
       await provisionMlTeachingDepth(tx);
       await provisionMlEvidenceBank(tx);

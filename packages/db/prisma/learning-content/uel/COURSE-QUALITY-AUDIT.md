@@ -119,5 +119,8 @@ eight linked readings has a task tied to the worked example. The 17 inherited
 fixed-output exercises now keep their original sample but grade four or five
 inputs each, including boundaries, malformed data, and different sequences.
 Old completion records and instructor-edited starters and grading suites are
-unchanged. The remaining introductory Python media and capstone review,
-Microeconomics, and Macroeconomics I remain open.
+unchanged. The desktop Tkinter capstone now supplies two starter files,
+an acceptance CSV, and runnable headless tests for parsing, exact rounding,
+and recovery after an invalid input. The submission still goes through the
+instructor rather than automatic grading. The remaining introductory Python
+media review, Microeconomics, and Macroeconomics I remain open.
