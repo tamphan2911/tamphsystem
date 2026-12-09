@@ -2,6 +2,12 @@
 
 Work in order. Before publishing each course, check syllabus coverage, exact textbook locations, both languages, examples, code or noncoding practice, all timed banks, and preservation of enrolled work. Keep original course and session URLs. Do not publish a syllabus stub.
 
+**Current priority:** complete the open [teaching-quality audit](uel/COURSE-QUALITY-AUDIT.md)
+before launching new courses. Follow the [textbook-led expansion backlog](COURSE-EXPANSION.md)
+after remediation. The new Econometrics I replaces the standalone Econometrics
+backlog item; Econometrics II is a distinct course. The 17 expansion courses
+do not require external syllabi.
+
 | Order | Course                            | State                                                                |
 | ----- | --------------------------------- | -------------------------------------------------------------------- |
 | 1     | Introduction to Python in Finance | First remaster: 8 sections, 24 new sessions, 26 default timed banks  |
@@ -15,7 +21,7 @@ Work in order. Before publishing each course, check syllabus coverage, exact tex
 | 9     | Business Analysis                 | Syllabus map only                                                    |
 | 10    | FinTech Entrepreneurship          | Syllabus map only                                                    |
 | 11    | Web Design and Security           | Syllabus map only; defensive teaching                                |
-| 12    | Econometrics                      | Syllabus map only                                                    |
+| 12    | Econometrics I                    | Existing Econometrics outline; merge into the textbook-led sequence  |
 | 13    | Business Information Systems      | Syllabus map only                                                    |
 
 ## Introduction to Python in Finance
