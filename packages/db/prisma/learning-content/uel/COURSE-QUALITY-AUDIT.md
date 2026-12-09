@@ -158,5 +158,10 @@ instructor-edited questions, and saved attempts are unchanged. The 16 original
 concept workshops now let learners attempt the original and a second case
 before revealing either worked solution. The new cases ask learners to explain
 the implications of a changed assumption, such as a different CPI weighting,
-partial loan repayment, or a delay in settlement. The remaining inherited
-lesson review is open.
+partial loan repayment, or a delay in settlement. Sixteen scenario labs now
+include worked comparisons, and their paired practice sessions check what
+changes under a revised assumption. Examples distinguish output gaps from
+growth, the actual change in inventories from the surprise against plan, and
+nominal rates from realized purchasing power. Existing case data, checks, and
+progress are preserved. Review of the remaining theory and recorded lessons
+is open.
