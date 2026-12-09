@@ -1,0 +1,285 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import {
+  copyFileSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import {
+  parseCodingTests,
+  passesCodingTests,
+} from "../../../../../apps/web/sites/learn/lib/completionRules";
+import { verifiedLessonOutcome } from "../../../../../apps/web/sites/learn/lib/lessonCodeOutcomes";
+import { planCode, planOutput } from "./architecture";
+import { baselineCode, baselineOutput } from "./baseline";
+import { coverageCode, coverageFigure } from "./coverage";
+import { ingestionCode, ingestionOutput } from "./ingestion";
+import { scanCoding } from "./ingestion-coding";
+import { analyticsOpening } from "./opening";
+import { partialsCoding } from "./partials";
+import { shipmentCoding } from "./shipments-coding";
+import { parquetCode, parquetOutput } from "./storage";
+
+const publicDir = new URL("../../../../../apps/web/public/", import.meta.url);
+const python = process.env.COURSE_ANALYTICS_PYTHON;
+const spark = Boolean(python && process.env.COURSE_ANALYTICS_SPARK === "1");
+const fixtures = ["shipments.csv", "shipment-scans.jsonl"];
+
+function withFixtures(check: (cwd: string) => void) {
+  const cwd = mkdtempSync(join(tmpdir(), "course-analytics-"));
+  try {
+    for (const fixture of fixtures) {
+      copyFileSync(
+        new URL(
+          "course-materials/practice/large-scale-data-analytics/" + fixture,
+          publicDir,
+        ),
+        join(cwd, fixture),
+      );
+    }
+    check(cwd);
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+}
+
+function run(code: string, cwd: string, input?: string) {
+  return execFileSync(python!, ["-c", code], {
+    cwd,
+    input,
+    encoding: "utf8",
+    env: {
+      ...process.env,
+      PYTHONUTF8: "1",
+      PYSPARK_PYTHON: python,
+      SPARK_LOCAL_IP: "127.0.0.1",
+    },
+    stdio: ["pipe", "pipe", "pipe"],
+    timeout: 90_000,
+  })
+    .replace(/\r+\n/g, "\n")
+    .trimEnd();
+}
+
+const solutions = [
+  `import csv, sys
+from collections import defaultdict
+buckets = defaultdict(lambda: [0,0,0,0])
+for r in csv.DictReader(sys.stdin):
+    a = buckets[r["hub"]]
+    a[0] += 1
+    if r["elapsed_hours"] == "":
+        a[3] += 1
+    else:
+        a[1] += 1
+        a[2] += int(r["elapsed_hours"]) <= int(r["promised_hours"])
+for k, counts in sorted(buckets.items()):
+    print(k + ":" + ",".join(map(str, counts)))
+if not buckets:
+    print("NO SHIPMENTS")`,
+  `import csv, sys
+from collections import defaultdict
+buckets = defaultdict(lambda: [0,0,0])
+for r in csv.DictReader(sys.stdin):
+    for i, k in enumerate(["on_time", "measured", "total"]):
+        buckets[r["hub"]][i] += int(r[k])
+for k, (n, d, t) in sorted(buckets.items()):
+    on_time = f"{n}/{d}" if d else "NA"
+    print(f"{k}:{on_time},{d}/{t}")
+if not buckets:
+    print("NO PARTIALS")`,
+  `import json, sys
+from collections import Counter
+buckets = Counter()
+for line in sys.stdin:
+    if not line.strip():
+        continue
+    r = json.loads(line)
+    scan = r.get("scan") or {}
+    status, hours = scan.get("status"), scan.get("hours")
+    if r.get("shipment_id") is None:
+        key = "missing_id"
+    elif r.get("hub") is None:
+        key = "missing_hub"
+    elif status not in {"delivered", "in_transit"}:
+        key = "unknown_status"
+    elif hours is not None and hours < 0:
+        key = "negative_hours"
+    elif status == "delivered" and hours is None:
+        key = "missing_delivered_hours"
+    else:
+        key = "accepted"
+    buckets[key] += 1
+for k, count in sorted(buckets.items()):
+    print(f"{k}:{count}")
+if not buckets:
+    print("NO EVENTS")`,
+];
+
+const exercises = [shipmentCoding, partialsCoding, scanCoding];
+
+test("opening has unique bilingual sessions with verified code and relevant downloads", () => {
+  const links = new Map([
+    [
+      "/course-materials/practice/large-scale-data-analytics/shipments.csv",
+      [
+        "counts-before-scaling",
+        "chart-coverage-and-delivery",
+        "explain-before-running",
+        "project-columns-prune-partitions",
+      ],
+    ],
+    [
+      "/course-materials/practice/large-scale-data-analytics/shipment-scans.jsonl",
+      ["classify-nested-scan-records"],
+    ],
+  ]);
+  const scores = new Set<string>();
+  let snippets = 0;
+  for (const { key, lessons } of analyticsOpening) {
+    assert.equal(lessons[0].type, "LESSON_INTRODUCTION");
+    assert.equal(lessons.at(-1)?.type, "EXERCISE_CODING");
+    for (const lesson of lessons) {
+      const id = key + ":" + lesson.key;
+      assert(!scores.has(id));
+      scores.add(id);
+      assert(lesson.content && lesson.contentVi);
+      assert.notEqual(lesson.content, lesson.contentVi);
+      for (const [file, keys] of links) {
+        for (const localized of [lesson.content, lesson.contentVi]) {
+          assert.equal(localized.includes(file), keys.includes(lesson.key), id);
+        }
+      }
+      const fences = (body: string) =>
+        Array.from(
+          body.matchAll(/\x60\x60\x60python\n([\s\S]*?)\n\x60\x60\x60/g),
+          ([, code]) => code!,
+        );
+      const shown = fences(lesson.content);
+      assert.deepEqual(shown, fences(lesson.contentVi), id);
+      for (const code of shown) {
+        snippets++;
+        assert(verifiedLessonOutcome("python", code), id);
+      }
+    }
+  }
+  assert.equal(snippets, 5);
+  for (const exercise of exercises) {
+    const tests = parseCodingTests(exercise.completionTests);
+    assert.equal(tests.length, 5);
+    assert.equal(new Set(tests.map(({ input }) => input)).size, 5);
+    assert(
+      !passesCodingTests(
+        tests,
+        tests.map(() => tests[0]!.expectedOutput),
+      ),
+    );
+  }
+});
+
+test(
+  "browser test inputs pass the reference but reject common errors",
+  { skip: !python },
+  () => {
+    const wrong = [
+      solutions[0]!.replace("<=", "<"),
+      solutions[1]!.replace("] += int", "] = int"),
+      solutions[2]!.replace("hours is None:", "not hours:"),
+    ];
+    withFixtures((cwd) => {
+      for (const [index, exercise] of exercises.entries()) {
+        const tests = parseCodingTests(exercise.completionTests);
+        assert(
+          passesCodingTests(
+            tests,
+            tests.map(({ input }) => run(solutions[index]!, cwd, input)),
+          ),
+        );
+        assert(
+          !passesCodingTests(
+            tests,
+            tests.map(({ input }) => run(wrong[index]!, cwd, input)),
+          ),
+        );
+      }
+    });
+  },
+);
+
+test(
+  "pandas, Parquet and the chart match their documented results",
+  { skip: !python },
+  () => {
+    withFixtures((cwd) => {
+      assert.equal(run(baselineCode, cwd), baselineOutput);
+      assert.equal(run(parquetCode, cwd), parquetOutput);
+      assert.equal(
+        run(parquetCode.replaceAll('"SOUTH"', '"NORTH"'), cwd),
+        "NORTH_fragments:1\n001:22\n002:49\n005:48\n008:missing",
+      );
+      assert.equal(run(coverageCode, cwd), "");
+      const image = readFileSync(join(cwd, "hub-coverage.png"));
+      const published = readFileSync(
+        new URL("course-materials/code-output/" + coverageFigure, publicDir),
+      );
+      assert.equal(image.readUInt32BE(0), 0x89504e47);
+      assert.deepEqual(image.subarray(16, 24), published.subarray(16, 24));
+      const csv = join(cwd, "shipments.csv");
+      writeFileSync(
+        csv,
+        readFileSync(csv, "utf8").trimEnd() +
+          "\n101,WEST,standard,12,\n102,WEST,standard,12,\n",
+      );
+      const probe = coverageCode.replace(
+        'fig.savefig("hub-coverage.png", dpi=160)',
+        "print([label.get_text() for label in axes[0].texts])\nprint([label.get_text() for label in axes[1].texts])",
+      );
+      assert.equal(
+        run(probe, cwd),
+        "['3/4', '3/4', '0/2']\n['2/3', '2/3', 'N/A']",
+      );
+    });
+  },
+);
+
+test(
+  "Spark executes the plan and ingestion lessons with their documented outputs",
+  { skip: !spark },
+  () => {
+    withFixtures((cwd) => {
+      const plan = run(planCode, cwd);
+      assert.match(plan, /Exchange hashpartitioning\(hub/);
+      const report = (stdout: string) =>
+        stdout
+          .split("\n")
+          .filter((line) => /^[A-Za-z_]+:\d+$/.test(line))
+          .join("\n");
+      assert.equal(report(plan), planOutput);
+      const late = planCode.replace(
+        'F.col("elapsed_hours").isNotNull()',
+        'F.col("elapsed_hours") > F.col("promised_hours")',
+      );
+      assert.equal(report(run(late, cwd)), "NORTH:1\nSOUTH:1");
+      assert.equal(report(run(ingestionCode, cwd)), ingestionOutput);
+      const scans = join(cwd, "shipment-scans.jsonl");
+      const changed = readFileSync(scans, "utf8")
+        .split("\n")
+        .map((line) =>
+          line.includes('"004"')
+            ? line.replace('"in_transit"', '"delivered"')
+            : line,
+        )
+        .join("\n");
+      writeFileSync(scans, changed);
+      assert.equal(
+        report(run(ingestionCode, cwd)),
+        "accepted:7\nmissing_delivered_hours:2\nnegative_hours:1",
+      );
+    });
+  },
+);

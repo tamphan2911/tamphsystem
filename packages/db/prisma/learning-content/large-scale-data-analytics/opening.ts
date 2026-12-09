@@ -1,0 +1,126 @@
+import { readingPlan } from "./architecture";
+import { shipmentBaseline } from "./baseline";
+import { b, sectionBrief } from "./contract";
+import { readingCoverage } from "./coverage";
+import { scanCoding } from "./ingestion-coding";
+import { readingIngestion } from "./ingestion";
+import { partialsCoding, readingPartials } from "./partials";
+import { shipmentCoding } from "./shipments-coding";
+import { readingStorage } from "./storage";
+
+export const analyticsOpening = [
+  {
+    key: "trustworthy-baseline",
+    title: b(
+      "A trustworthy local baseline",
+      "Đối chiếu kết quả trên dữ liệu nhỏ",
+    ),
+    lessons: [
+      sectionBrief(
+        b("What counts as on time?", "Thế nào là giao đúng hẹn?"),
+        [
+          b(
+            "One row per shipment and an ID that keeps its leading zeros",
+            "Mỗi vận đơn một dòng; mã giữ nguyên số 0 ở đầu",
+          ),
+          b(
+            "Missing duration, measurement coverage and on-time rate",
+            "Thời gian bị thiếu, mức độ có số đo và tỷ lệ đúng hẹn",
+          ),
+          b(
+            "Two charts with separate denominators",
+            "Hai biểu đồ với hai mẫu số khác nhau",
+          ),
+        ],
+        b(
+          "A courier needs a hub report that distinguishes delayed orders from unmeasured orders.",
+          "Đơn vị vận chuyển cần báo cáo từng điểm, tách đơn giao trễ khỏi đơn chưa có số đo.",
+        ),
+        b(
+          "Use a typed CSV to produce and chart a baseline, then write your own report for new inputs.",
+          "Dùng CSV có kiểu dữ liệu rõ ràng để lập và vẽ báo cáo đối chiếu, rồi tự viết chương trình cho dữ liệu mới.",
+        ),
+      ),
+      shipmentBaseline,
+      readingCoverage,
+      shipmentCoding,
+    ],
+  },
+  {
+    key: "local-and-distributed",
+    title: b(
+      "From a local report to a Spark plan",
+      "Từ báo cáo cục bộ đến kế hoạch chạy Spark",
+    ),
+    lessons: [
+      sectionBrief(
+        b("Where does the grouping happen?", "Dữ liệu được gom nhóm ở đâu?"),
+        [
+          b(
+            "Driver, executor and partition responsibilities",
+            "Vai trò của driver, tiến trình thực thi và phân vùng",
+          ),
+          b(
+            "From a deferred plan to an Exchange and an action",
+            "Từ kế hoạch chưa chạy đến bước trao đổi dữ liệu và lệnh thực thi",
+          ),
+          b(
+            "Merging counts rather than averaging rates",
+            "Gộp số đếm thay vì lấy trung bình tỷ lệ",
+          ),
+        ],
+        b(
+          "The small report works locally. The same rules must hold when one hub's rows are spread across partitions.",
+          "Báo cáo nhỏ chạy được trên máy. Khi các dòng của cùng một điểm nằm rải ở nhiều phân vùng, quy tắc tính vẫn phải giữ nguyên.",
+        ),
+        b(
+          "Locate the redistribution in a physical plan, then code a merger that preserves the right denominators.",
+          "Xác định bước phân lại dữ liệu trong kế hoạch vật lý, rồi viết mã gộp kết quả mà vẫn giữ đúng mẫu số.",
+        ),
+      ),
+      readingPlan,
+      readingPartials,
+      partialsCoding,
+    ],
+  },
+  {
+    key: "ingestion-and-storage",
+    title: b(
+      "Reliable ingestion and columnar storage",
+      "Kiểm tra dữ liệu đầu vào và lưu theo cột",
+    ),
+    lessons: [
+      sectionBrief(
+        b(
+          "Know what you accept and what you read",
+          "Biết dòng nào được nhận, phần nào cần đọc",
+        ),
+        [
+          b(
+            "Nested event fields and an explicit JSON schema",
+            "Trường lồng trong sự kiện và lược đồ JSON khai báo trước",
+          ),
+          b(
+            "The first test failure as an auditable rejection reason",
+            "Lấy lỗi đầu tiên làm lý do loại có thể đối chiếu",
+          ),
+          b(
+            "Column selection and partition pruning in Parquet",
+            "Chọn cột và bỏ qua phân vùng khi đọc Parquet",
+          ),
+        ],
+        b(
+          "The source sends a typed scan record, but its contents can still be inconsistent. The reporting team needs both a reason count and an efficient way to read one hub's shipments.",
+          "Nguồn gửi bản ghi quét đúng kiểu nhưng nội dung vẫn có thể mâu thuẫn. Nhóm báo cáo cần đếm từng lý do loại và chỉ đọc phần vận đơn của điểm đang xem.",
+        ),
+        b(
+          "Classify records without erasing missing values. Inspect which files and columns a Parquet query needs, then write a classifier for new event inputs.",
+          "Phân loại bản ghi mà không xóa dấu vết thiếu dữ liệu. Kiểm tra truy vấn Parquet cần tệp và cột nào, rồi tự viết chương trình phân loại sự kiện mới.",
+        ),
+      ),
+      readingIngestion,
+      readingStorage,
+      scanCoding,
+    ],
+  },
+] as const;

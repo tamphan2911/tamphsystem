@@ -1,4 +1,40 @@
 {
+  "f5894dc9136d83378d3bf48de4bf577f2fffa263b99aaa5ff5e775e1762f6008": {
+    "kind": "console",
+    "note": [
+      "One file fragment matches SOUTH in this fixture. Projection returns only shipment ID and elapsed hours.",
+      "Với bộ dữ liệu này, chỉ một phần tệp khớp SOUTH. Kết quả chỉ có mã vận đơn và thời gian thực tế."
+    ],
+    "output": "SOUTH_fragments:1\n003:24\n004:missing\n006:30\n007:40",
+    "runtime": "Python 3.12.10 · pandas 2.2.3 · PyArrow 17.0.0"
+  },
+  "89490685fd183c188c75c1eb231616ad6eb6168fe17f5754cdccc36ab849bc79": {
+    "kind": "console",
+    "note": [
+      "The three groups cover all ten input lines. Acceptance checks the event, not whether the shipment arrived on time.",
+      "Ba nhóm cộng lại đủ mười dòng đầu vào. Nhận bản ghi là kiểm tra dữ liệu sự kiện, không phải xác nhận giao đúng hẹn."
+    ],
+    "output": "accepted:8\nmissing_delivered_hours:1\nnegative_hours:1",
+    "runtime": "Python 3.12.10 · PySpark 3.5.10 · Java 17"
+  },
+  "c82e0198ebf055661bee97fc558015259412831b261df0d63d1a71b652051f72": {
+    "kind": "visual",
+    "note": [
+      "Each hub has 75% measurement coverage and about 67% on time among the measured shipments. The fractions show why these are different rates.",
+      "Ở mỗi điểm, 75% vận đơn có số đo và khoảng 67% số đơn có số đo giao đúng hẹn. Hai phân số cho thấy mẫu số khác nhau."
+    ],
+    "figures": ["large-scale-shipment-coverage.png"],
+    "runtime": "Python 3.12.10 · pandas 2.2.3 · seaborn 0.13.2 · Matplotlib 3.11.2"
+  },
+  "c9ee18b281ed41f4a2cc30bd59b21871647855fed9651f6358f11ce560c5276e": {
+    "kind": "console",
+    "note": [
+      "The physical plan above these rows includes a hash Exchange by hub. Operator IDs and the rest of the plan can vary by configuration.",
+      "Kế hoạch vật lý in trước hai dòng này có bước Exchange phân theo mã điểm trung chuyển. Mã toán tử và phần còn lại của kế hoạch có thể đổi tùy cấu hình."
+    ],
+    "output": "NORTH:3\nSOUTH:3",
+    "runtime": "Python 3.12.10 · PySpark 3.5.10 · Java 17"
+  },
   "01682d42dfcd20e5956c565097b420ce504be9df1ca68ab7744d63c06035877e": {
     "kind": "console",
     "note": [
