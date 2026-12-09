@@ -1,4 +1,13 @@
 {
+  "5367ce93f9c7a860c4c4a2e1275d93e65f131b68ba20d9ae873f88e06b9905c1": {
+    "kind": "console",
+    "note": [
+      "The maximum raw partition load changes from 720 to 236 on this fixture, while totals by hub remain equal. This is not a runtime benchmark.",
+      "Trên bộ dữ liệu này, phân vùng lớn nhất giảm từ 720 xuống 236 dòng, còn số đếm theo điểm giữ nguyên. Đây không phải phép đo tốc độ chạy."
+    ],
+    "output": "hub-only:0,0,0,0,0,0,80,720\nhub+bucket:10,11,90,97,99,101,156,236\nCENTRAL:720,576,264\nEAST:40,32,13\nWEST:40,32,15",
+    "runtime": "Python 3.12.10 · PySpark 3.5.10 · Java 17"
+  },
   "8df7f9d13c5c82a0bd66016333f43c9ce6957e83cd89f9b23e0cbc7ef9eb66a4": {
     "kind": "console",
     "note": [

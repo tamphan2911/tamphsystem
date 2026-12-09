@@ -25,19 +25,19 @@ The exploratory notebook uses `dispatch-weeks.csv`, a separate synthetic manifes
 
 The course is not registered in the catalog. The first section has an optional browser-only SQL diagnostic covering a left join, grouping and null-aware counts. `reviews.ts` assembles one timed review for each of the six sections. Each has 100 eligible questions spanning code reading, interpretation, and diagnosis, with the same scoring key in both languages.
 
-`exams.ts` uses the site placement rule on the current draft. It puts the 12-question, 32-minute midterm after the DataFrame joins section (66% of instructional sessions) and the 18-question, 48-minute final after reproducible reporting. The midterm and final use different prompts and matching sets from each other and the section reviews. Both support ten non-repeating attempts and exclude calculator-only short-answer items. Recheck placement against the expanded outline before provisioning.
+`exams.ts` uses the site placement rule on the current draft. It puts the 12-question, 32-minute midterm after the DataFrame joins section (69% of instructional sessions) and the 18-question, 48-minute final after reproducible reporting. The midterm and final use different prompts and matching sets from each other and the section reviews. Both support ten non-repeating attempts and exclude calculator-only short-answer items. Recheck placement against the expanded outline before provisioning.
 
 ## Before release
 
 | Syllabus objective                | Existing coverage and remaining gap                                                                                                                                                                                        |
 | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Python stack and visual summaries | The local baseline covers typed CSV, grouping, exports and a coverage chart. The notebook runs from a fresh kernel, uses time order to diagnose a reporting anomaly, and compares appropriate visuals for other questions. |
-| Distributed execution and storage | Draft lessons distinguish HDFS storage blocks, Spark tasks and Parquet row groups. The text intake lab verifies format vs. business-rule failures separately from JSON Lines. Add more transfer practice before release.   |
+| Distributed execution and storage | HDFS, Spark, Parquet and raw-text handling have worked and transfer cases. The skew lab measures partition loads and verifies equivalent merged counts; browser code checks cover a new raw log and partition summaries.   |
 | DataFrame transformations         | Typed reads, a cardinality-checked join, and profiling, signed gap calculation, and typed read-back of a bounded CSV summary are runnable. The graded gap exercise checks measured zero, cancellation, and missingness.    |
 | Missingness, correlation and EDA  | Paired counts, conditional rates and unequal coverage are taught. The four-week notebook shows how a small denominator can mislead, and samples across the measured and unmeasured groups.                                 |
 | Repeatable reporting              | The Spark report verifies clean reruns; a shared notebook and CLI check fresh outputs, stable samples, input fingerprints and schema drift. The project asks for independently reproducible evidence.                      |
 
-The current drafts do not meet the planned full-course depth. Add substantive practice in the gaps above, recheck the timed exam boundaries, compare each assigned source with the lesson objective, and run the database and live release gates before publishing.
+The current drafts do not meet the planned full-course depth. Keep expanding the focused practice by objective, verify resources against the actual lessons, and run the database and live release gates before publishing. The skew lab's largest partition fell from 720 to 236 rows in the recorded fixture; this is a distribution check, not a speed benchmark.
 
 ## Authoring checks
 

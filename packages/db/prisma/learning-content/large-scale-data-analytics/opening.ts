@@ -7,7 +7,10 @@ import { scanCoding } from "./ingestion-coding";
 import { readingIngestion } from "./ingestion";
 import { partialsCoding, readingPartials } from "./partials";
 import { readingRawText } from "./raw-text";
+import { rawTextCoding } from "./raw-text-coding";
 import { shipmentCoding } from "./shipments-coding";
+import { skewCoding } from "./skew-coding";
+import { readingSkew } from "./skew-workshop";
 import { readingStorage } from "./storage";
 import { sqlReadiness } from "./sql-readiness";
 
@@ -76,6 +79,10 @@ export const analyticsOpening = [
             "Merging counts rather than averaging rates",
             "Gộp số đếm thay vì lấy trung bình tỷ lệ",
           ),
+          b(
+            "Diagnose partition skew and verify a two-stage aggregate",
+            "Tìm phân vùng bị dồn dữ liệu và đối chiếu phép tổng hợp hai bước",
+          ),
         ],
         b(
           "The small report works locally. The same rules must hold when one hub's rows are spread across partitions.",
@@ -90,6 +97,8 @@ export const analyticsOpening = [
       readingPlan,
       readingPartials,
       partialsCoding,
+      readingSkew,
+      skewCoding,
     ],
   },
   {
@@ -133,6 +142,7 @@ export const analyticsOpening = [
       ),
       readingIngestion,
       readingRawText,
+      rawTextCoding,
       readingStorage,
       scanCoding,
     ],

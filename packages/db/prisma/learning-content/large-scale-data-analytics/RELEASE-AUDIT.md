@@ -1,0 +1,32 @@
+# Large-Scale Data Analytics release audit
+
+Status: unpublished. This records draft evidence and missing work; it is not a release sign-off.
+
+## Materials and assessments
+
+| What was checked                | Evidence and release decision                                                                                                                                                                                                                                                                                                                       |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Primary text                    | Perrin, _Spark in Action_, second edition, ISBN 9781617295522. The Drive copy identified in the [course map](README.md) is for internal reference. Use the chapter and section assignments in the map; do not distribute that copy as a course download.                                                                                            |
+| Local input                     | The baseline, chart, Spark plan, Parquet and DataFrame export labs each use the synthetic shipment CSV. The joins and paired analysis also use the synthetic route lookup; the final report additionally uses the scan snapshot. Keep each link with the code that reads it.                                                                        |
+| Text and distributed processing | The scan intake lesson uses the JSON Lines fixture; the raw-text lesson uses the separate scanner console fixture. The skew lab generates rows in Spark, and the HDFS lesson has no local dependency. Do not attach the earlier CSV to either of those lessons.                                                                                     |
+| Notebook and capstone           | The notebook uses the four-week manifest and shared Python file. The script handoff does not require the notebook. The capstone uses three dedicated inputs and has an instructor rubric. Do not substitute the worked-report inputs.                                                                                                               |
+| External reading                | Spark DataFrame explain, text/JSON/CSV/Parquet, SQL joins and null semantics, correlation, and performance tuning are task-specific. Hadoop storage architecture is relevant only to the storage comparison. pandas grouping and NBClient are relevant to notebook authoring and reproducibility. No external login is required for a core example. |
+| Timed reviews                   | Six section reviews have separate 10-attempt pools. The midterm currently follows the fourth section; the final covers all six. Recalculate placement and assess new outcomes when adding instructional sessions.                                                                                                                                   |
+| Database and live access        | Prior analytics static assets deploy, but the public course route returns 404. The course is not in the catalog. A curriculum record, production publication, and a progress-preserving release rehearsal still need verification.                                                                                                                  |
+
+## Instructional depth to build
+
+The current draft has 32 instructional sessions, plus one optional SQL diagnostic, eight timed assessments and the capstone. The repository's full-course plan calls for at least 150 substantive sessions. The following counts are planning targets, not a claim that these sessions exist. Count a session only after its objective, examples, practice, and checks have been audited.
+
+| Section                   | Draft instructional sessions | Planning target | Next substantive practice                                                                                                                                               |
+| ------------------------- | ---------------------------: | --------------: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Local baseline            |                            4 |              22 | Stress-test CSV types and date windows; choose plots for comparisons, distributions and time trends; reconcile counted and missing cohorts.                             |
+| Distributed execution     |                            7 |              25 | Compare physical plans as keys and partition counts change; trace actions and repeated work; distinguish storage layout from shuffle decisions.                         |
+| Ingestion and storage     |                            6 |              26 | Evaluate schema drift across batches; reconcile rejects and replayed records; contrast projection with filters; test storage layouts on realistic query patterns.       |
+| DataFrame transformations |                            5 |              26 | Practice unique and temporal joins, null-safe domain checks, invariants, grouped windows, and output contracts on independent manifests.                                |
+| SQL and exploration       |                            6 |              27 | Build query parity tests across multiple grains; investigate missingness with coverage panels, paired observations, and competing explanations; plan a follow-up audit. |
+| Reproducible reporting    |                            4 |              24 | Compare clean runs under corrected extracts and shifted assumptions; package evidence and document versioned deliveries; prepare for the independent capstone.          |
+
+Provisioning must not use the planning target as evidence of implemented lessons.
+
+Before publishing, verify both languages on the actual student route, execute every worked example, grade plausible correct and wrong submissions, and preview timed draws. Rehearse publishing on a database with existing Learn attempts and completion records. Inspect the course route and only its assigned downloads on the live site after deployment.
