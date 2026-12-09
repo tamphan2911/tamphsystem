@@ -3,6 +3,7 @@ import { composeAssessment, conceptual } from "../assessment-banks";
 import { macroTwoId, t } from "./model";
 import type { Bilingual } from "../../../../../apps/web/sites/learn/lib/economicsModels";
 import { inflationReview } from "./inflation-review";
+import { fiscalReview } from "./fiscal-review";
 
 export type Card = { term: Bilingual; meaning: Bilingual };
 type Choice = { prompt: Bilingual; correct: Bilingual[]; wrong: Bilingual[] };
@@ -879,6 +880,7 @@ const reviews = {
   },
   demand: demandReview,
   inflation: inflationReview,
+  fiscal: fiscalReview,
 };
 
 export function macroTwoReview(module: keyof typeof reviews) {

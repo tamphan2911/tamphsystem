@@ -1,0 +1,7 @@
+scenario,year,nominal_interest_rate,nominal_gdp_growth,primary_balance_pct_gdp,other_flows_pct_gdp
+baseline,1,0.05,0.05,-1,0
+baseline,2,0.05,0.08,0,0
+slow-growth,1,0.05,0.01,0,0
+slow-growth,2,0.05,0.02,1.4,0
+other-flows,1,0.05,0.05,-1,0
+other-flows,2,0.05,0.08,0,1.5

@@ -10,9 +10,8 @@ import {
 } from "../../../../../apps/web/sites/learn/lib/exerciseRules";
 import { economicsModels } from "../../../../../apps/web/sites/learn/lib/economicsModels";
 import { isLessonPracticeFile } from "../../../../../apps/web/sites/learn/lib/lessonDownloads";
-import { macroTwoOpening } from "./index";
+import { macroTwoDraft, macroTwoOpening } from "./index";
 import { macroTwoReview } from "./review";
-import { macroTwoInflation } from "./inflation";
 
 const materials = new URL(
   "../../../../../apps/web/public/course-materials/practice/macroeconomics-2/",
@@ -152,7 +151,7 @@ test("household data measure first-round spending and the graph respects the bor
   }
 });
 
-for (const { key } of [...macroTwoOpening, macroTwoInflation]) {
+for (const { key } of macroTwoDraft) {
   test(`${key} review draws complete graded bilingual attempts without recent repeats`, () => {
     const { blueprint, questions, seconds } = macroTwoReview(key);
     assert.ok(validRules(blueprint));

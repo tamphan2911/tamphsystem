@@ -23,7 +23,10 @@ export function macroTwoLesson(input: {
   variationTitle: Bilingual;
   practice: ReadingPractice;
   check: Check;
-  reading?: { path: string; label: string; task: Bilingual };
+  reading?: ({ path: string } | { url: string }) & {
+    label: string;
+    task: Bilingual;
+  };
   lab?: NonNullable<Parameters<typeof note>[5]>["lab"];
   workshop?: boolean;
   minutes: number;
@@ -59,7 +62,7 @@ export function macroTwoLesson(input: {
           visual: lab ? `::economics-lab ${lab}` : undefined,
           further:
             reading &&
-            `${lang ? "Bài đọc (tiếng Anh)" : "Assigned reading"}: [CORE Econ, ${reading.label}](${core + reading.path}). ${reading.task[lang]}`,
+            `${lang ? "Bài đọc (tiếng Anh)" : "Assigned reading"}: [${"path" in reading ? "CORE Econ, " : ""}${reading.label}](${"path" in reading ? core + reading.path : reading.url}). ${reading.task[lang]}`,
         },
         lang,
       ),

@@ -8,7 +8,11 @@ import {
 import { macroTwoReview } from "../packages/db/prisma/learning-content/macroeconomics-2/review";
 
 const moduleId = (key: string) => `${macroTwoCourse.id}-${key}`;
-export const macroTwoInflationMarker = "macroeconomics-2-draft-inflation-v1";
+export const macroTwoDraftMarker = (key: string) =>
+  `macroeconomics-2-draft-${key}-v1`;
+const draftAdditions = macroTwoDraft.filter(
+  ({ key }) => !macroTwoOpening.some((module) => module.key === key),
+);
 function moduleRow(
   { key, title, lessons }: (typeof macroTwoDraft)[number],
   order: number,
@@ -91,27 +95,36 @@ export async function provisionMacroeconomicsTwoDraft(
         },
       },
     });
-    await tx.learnProvisioning.create({
-      data: { key: macroTwoInflationMarker },
+    await tx.learnProvisioning.createMany({
+      data: draftAdditions.map(({ key }) => ({
+        key: macroTwoDraftMarker(key),
+      })),
+      skipDuplicates: true,
     });
     return true;
   }
   if (saved.isPublished) return false;
-  if (
-    await tx.learnProvisioning.findUnique({
-      where: { key: macroTwoInflationMarker },
-    })
-  )
-    return false;
   const ids = new Set(saved.modules.map(({ id }) => id));
   if (!macroTwoOpening.every(({ key }) => ids.has(moduleId(key)))) return false;
-  const added = macroTwoDraft.filter(({ key }) => !ids.has(moduleId(key)));
-  const last = Math.max(...saved.modules.map(({ order }) => order));
-  for (const [i, module] of added.entries()) {
-    await tx.module.create({
-      data: { ...moduleRow(module, last + i + 1), courseId: macroTwoCourse.id },
-    });
+  const provisioned = await tx.learnProvisioning.findMany({
+    where: {
+      key: { in: draftAdditions.map(({ key }) => macroTwoDraftMarker(key)) },
+    },
+    select: { key: true },
+  });
+  const seen = new Set(provisioned.map(({ key }) => key));
+  let order = Math.max(...saved.modules.map((module) => module.order));
+  let added = false;
+  for (const module of draftAdditions) {
+    const marker = macroTwoDraftMarker(module.key);
+    if (seen.has(marker)) continue;
+    if (!ids.has(moduleId(module.key))) {
+      await tx.module.create({
+        data: { ...moduleRow(module, ++order), courseId: macroTwoCourse.id },
+      });
+      added = true;
+    }
+    await tx.learnProvisioning.create({ data: { key: marker } });
   }
-  await tx.learnProvisioning.create({ data: { key: macroTwoInflationMarker } });
-  return added.length > 0;
+  return added;
 }

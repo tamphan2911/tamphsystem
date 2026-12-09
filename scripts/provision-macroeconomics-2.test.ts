@@ -4,7 +4,7 @@ import { PrismaClient } from "@prisma/client";
 import { validateCourseAssessments } from "../apps/web/sites/learn/lib/assessmentStructure";
 import { macroTwoCourse } from "../packages/db/prisma/learning-content/macroeconomics-2";
 import {
-  macroTwoInflationMarker,
+  macroTwoDraftMarker,
   provisionMacroeconomicsTwoDraft,
 } from "./provision-macroeconomics-2";
 
@@ -55,14 +55,14 @@ test(
             },
           });
           assert.equal(draft.isPublished, false);
-          assert.equal(draft.modules.length, 3);
+          assert.equal(draft.modules.length, 4);
           assert.ok(draft.modules.every((m) => m.sessions.length === 5));
           await assert.rejects(
             validateCourseAssessments(tx, courseId),
             /midterm, and final exam/,
           );
           const newModule = draft.modules.find((m) =>
-            m.id.endsWith("-inflation"),
+            m.id.endsWith("-fiscal"),
           )!;
           await tx.module.delete({ where: { id: newModule.id } });
           assert.equal(
@@ -70,10 +70,10 @@ test(
             false,
           );
           await tx.learnProvisioning.delete({
-            where: { key: macroTwoInflationMarker },
+            where: { key: macroTwoDraftMarker("fiscal") },
           });
           const custom = await tx.module.create({
-            data: { courseId, order: 3, title: "Instructor notes" },
+            data: { courseId, order: 4, title: "Instructor notes" },
           });
           const original = draft.modules.filter((m) => m.id !== newModule.id);
           const lesson = original
@@ -134,7 +134,7 @@ test(
               },
             },
           });
-          assert.equal(upgraded.order, 4);
+          assert.equal(upgraded.order, 5);
           assert.equal(upgraded.sessions.length, 5);
           assert.equal(
             upgraded.sessions.find((s) => s.assessmentKind === "SECTION_REVIEW")
