@@ -87,7 +87,7 @@ test("the Weka lab's stated import checks match the downloadable dataset", () =>
   );
   const rows = data
     .trim()
-    .split("\n")
+    .split(/\r?\n/)
     .map((row) => row.split(","));
   assert.equal(rows.length, 20);
   assert.equal(rows.filter(([lead]) => lead === "?").length, 2);

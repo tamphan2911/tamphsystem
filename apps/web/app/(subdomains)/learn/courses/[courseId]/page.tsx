@@ -19,6 +19,7 @@ import { CourseArtwork } from "@/sites/learn/components/CourseArtwork";
 import { CourseProgress } from "@/sites/learn/components/CourseProgress";
 import { TextbookExcerpts } from "@/sites/learn/components/TextbookExcerpts";
 import { beginnerPythonTextbook } from "@repo/db/prisma/learning-content/python-finance-lessons/remaster-cases";
+import { machineLearningTextbook } from "@repo/db/prisma/learning-content/uel/machine-learning-remaster-types";
 import {
   rFinanceManualBook,
   rFinanceManualReadings,
@@ -148,7 +149,9 @@ export default async function CourseDetailPage({
         ? pythonFinanceReadingBook
         : course.id === "introduction-to-python-in-finance"
           ? beginnerPythonTextbook
-          : null;
+          : course.id === "machine-learning"
+            ? machineLearningTextbook
+            : null;
   const hasOverviewRow =
     !!overview || supportMaterials.length > 0 || !!mainTextbook;
 
