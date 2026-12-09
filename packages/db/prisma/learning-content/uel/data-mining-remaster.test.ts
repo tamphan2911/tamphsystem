@@ -8,6 +8,10 @@ import { buildBank } from "./bank";
 import { dataMiningModules } from "./data-mining";
 import { dataMiningBank } from "./data-mining-bank";
 import { miningEvidenceQuestion } from "./data-mining-evidence-questions";
+import {
+  miningAppliedQuestion,
+  miningRecognitionPrompt,
+} from "./data-mining-applied-questions";
 import { miningReadings } from "./data-mining-readings";
 import {
   dataMiningWorkshops,
@@ -123,10 +127,22 @@ test("all eleven bilingual banks fit ten non-repeating draws and preserve scope 
     const bank = dataMiningBank(id, old.blueprint, scope);
     const { blueprint } = bank;
     let evidenceCount = 0;
+    let appliedCount = 0;
     const questions = bank.questions.map((question) => {
       const index = Number(question.id.split("-").at(-1));
       const evidence = miningEvidenceQuestion(question, index);
-      if (!evidence) return question;
+      if (!evidence) {
+        const applied = miningAppliedQuestion(question);
+        if (!applied) return question;
+        appliedCount++;
+        assert.deepEqual(
+          applied.definition.correct,
+          applied.definitionVi.correct,
+        );
+        assert.equal(new Set(applied.definition.options).size, 3);
+        assert.equal(new Set(applied.definitionVi.options).size, 3);
+        return { ...question, ...applied };
+      }
       evidenceCount++;
       assert.equal(question.difficulty, "HARD");
       assert.equal(question.kind, "SINGLE_CHOICE");
@@ -138,6 +154,24 @@ test("all eleven bilingual banks fit ten non-repeating draws and preserve scope 
       return { ...question, ...evidence };
     });
     assert.equal(evidenceCount, 2 * scope.length, id);
+    assert.equal(appliedCount, 16 * scope.length, id);
+    assert.ok(
+      !questions.some(({ prompt }) => prompt.includes(miningRecognitionPrompt)),
+    );
+    for (const { id: poolKey } of scope) {
+      for (const difficulty of ["EASY", "MEDIUM"]) {
+        const prompts = questions.filter(
+          (q) =>
+            q.poolKey === poolKey &&
+            q.difficulty === difficulty &&
+            q.kind === "SINGLE_CHOICE",
+        );
+        assert.equal(
+          new Set(prompts.map(({ prompt }) => prompt)).size,
+          prompts.length,
+        );
+      }
+    }
     assert.equal(
       blueprint.reduce((n, rule) => n + rule.points * rule.count, 0),
       old.blueprint.reduce((n, rule) => n + rule.points * rule.count, 0),

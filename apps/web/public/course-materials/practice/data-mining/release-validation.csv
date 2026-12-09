@@ -1,0 +1,13 @@
+order_id,channel,score,returned_within_14_days
+M01,web,0.94,1
+M02,app,0.88,0
+M03,app,0.79,1
+M04,web,0.72,1
+M05,app,0.67,0
+M06,web,0.63,0
+M07,app,0.58,1
+M08,web,0.55,0
+M09,app,0.43,0
+M10,web,0.35,1
+M11,app,0.20,0
+M12,web,0.08,0

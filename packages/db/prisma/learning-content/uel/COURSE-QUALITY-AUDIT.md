@@ -68,6 +68,12 @@ are retained. The 27 remaining topic sequences now use concrete worked cases
 and distinct student tasks with conditional conclusions and checked answers
 (81 existing lessons). All nine section decision memos now supply concrete
 inputs, request a student artifact, and hide the worked recommendation until
-learners choose to reveal it. Course-level walkthroughs and remaining
-timed-bank items are still open. Introduction to Python in Finance,
-Microeconomics and Macroeconomics I remain open.
+learners choose to reveal it. Nine interactive walkthroughs now explain
+the differences in their inputs and results; the synthesis asks learners
+to freeze a threshold on validation, then check it on a different cohort.
+Across the eleven timed banks, 384 stock topic-recognition questions are
+replaced with decisions from concrete inputs, without changing difficulty,
+points or rotation. The link check replaced two inaccessible reading links
+and corrected two Weka PDF page targets. Review the older
+matching/multi-select variants before closing the audit. Introduction to Python in
+Finance, Microeconomics and Macroeconomics I remain open.

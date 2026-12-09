@@ -7,6 +7,8 @@ import {
 import { buildBank } from "../packages/db/prisma/learning-content/uel/bank";
 import { dataMiningModules } from "../packages/db/prisma/learning-content/uel/data-mining";
 import { dataMiningBank } from "../packages/db/prisma/learning-content/uel/data-mining-bank";
+import { miningAppliedQuestion } from "../packages/db/prisma/learning-content/uel/data-mining-applied-questions";
+import type { BankQuestion } from "../apps/web/sites/learn/lib/exerciseRules";
 import { miningEvidenceQuestion } from "../packages/db/prisma/learning-content/uel/data-mining-evidence-questions";
 import { buildUelCourse } from "../packages/db/prisma/learning-content/uel";
 import {
@@ -19,7 +21,10 @@ import inheritedFingerprints from "../packages/db/prisma/learning-content/uel/da
 import memoFingerprints from "../packages/db/prisma/learning-content/uel/data-mining-decision-memos-stock.json";
 import { miningDecisionMemoUpdates } from "../packages/db/prisma/learning-content/uel/data-mining-decision-memos";
 import { miningInheritedUpdates } from "../packages/db/prisma/learning-content/uel/data-mining-inherited";
+import { miningWalkthroughUpdates } from "../packages/db/prisma/learning-content/uel/data-mining-walkthroughs";
+import walkthroughFingerprints from "../packages/db/prisma/learning-content/uel/data-mining-walkthroughs-stock.json";
 import { lessonContentFingerprint } from "./lesson-content-fingerprint";
+import { provisionDataMiningReadingAudit } from "./provision-data-mining-reading-audit";
 
 const marker = "data-mining-spreadsheet-weka-teaching-v2";
 const baseline: Readonly<Record<string, string>> = fingerprints;
@@ -34,7 +39,12 @@ export async function provisionDataMiningTeaching(
     extensionFingerprints,
     miningTeachingExtensionUpdates(),
   );
-  await updateEvidenceQuestions(tx);
+  await updateEvidenceQuestions(
+    tx,
+    "data-mining-evidence-questions-v1",
+    (stock) =>
+      miningEvidenceQuestion(stock, Number(stock.id.split("-").at(-1))),
+  );
   await updateStock(
     tx,
     "data-mining-inherited-casework-v1",
@@ -47,10 +57,30 @@ export async function provisionDataMiningTeaching(
     memoFingerprints,
     miningDecisionMemoUpdates(),
   );
+  await updateStock(
+    tx,
+    "data-mining-walkthroughs-v1",
+    walkthroughFingerprints,
+    miningWalkthroughUpdates(),
+    true,
+  );
+  await updateEvidenceQuestions(
+    tx,
+    "data-mining-applied-recognition-v1",
+    miningAppliedQuestion,
+  );
+  await provisionDataMiningReadingAudit(tx);
 }
 
-async function updateEvidenceQuestions(tx: Prisma.TransactionClient) {
-  const marker = "data-mining-evidence-questions-v1";
+type QuestionRevision = Pick<
+  BankQuestion,
+  "prompt" | "promptVi" | "definition" | "definitionVi"
+>;
+async function updateEvidenceQuestions(
+  tx: Prisma.TransactionClient,
+  marker: string,
+  revise: (stock: BankQuestion) => QuestionRevision | undefined,
+) {
   if (await tx.learnProvisioning.findUnique({ where: { key: marker } })) return;
   const courseId = "data-mining";
   const { modules } = buildUelCourse(courseId, dataMiningModules);
@@ -89,29 +119,22 @@ async function updateEvidenceQuestions(tx: Prisma.TransactionClient) {
     if (!isDeepStrictEqual(current.blueprint, learnExercise.blueprint))
       continue;
     const evidence = current.questions.flatMap((stock) => {
-      const index = Number(stock.id.split("-").at(-1));
-      const data = miningEvidenceQuestion(stock, index);
+      const data = revise(stock);
       return data ? [{ stock, data }] : [];
     });
-    const rows = await tx.learnBankQuestion.findMany({
-      where: {
-        bankId: learnBank.id,
-        id: { in: evidence.map(({ stock }) => stock.id) },
-      },
-    });
-    const byId = new Map(rows.map((row) => [row.id, row]));
-    for (const { stock, data } of evidence) {
-      const row = byId.get(stock.id);
-      if (
-        !row ||
-        !Object.entries(stock).every(([key, value]) =>
-          isDeepStrictEqual(row[key as keyof typeof row], value),
-        )
-      )
-        continue;
-      await tx.learnBankQuestion.update({ where: { id: stock.id }, data });
-      count++;
-    }
+    if (!evidence.length) continue;
+    // Compare the full original question at write time to preserve instructor edits.
+    count += await tx.$executeRaw`
+      UPDATE "LearnBankQuestion" AS q
+      SET prompt = e.data->>'prompt', "promptVi" = e.data->>'promptVi',
+          definition = e.data->'definition', "definitionVi" = e.data->'definitionVi'
+      FROM jsonb_to_recordset(${JSON.stringify(evidence)}::jsonb) AS e(stock jsonb, data jsonb)
+      WHERE q."bankId" = ${learnBank.id} AND q.id = e.stock->>'id'
+        AND q.kind::text = e.stock->>'kind' AND q.difficulty::text = e.stock->>'difficulty'
+        AND q."poolKey" IS NOT DISTINCT FROM (e.stock->>'poolKey')
+        AND q.prompt = e.stock->>'prompt' AND q."promptVi" IS NOT DISTINCT FROM (e.stock->>'promptVi')
+        AND q.definition = e.stock->'definition' AND q."definitionVi" = e.stock->'definitionVi'
+    `;
   }
   await validateCourseAssessments(tx, courseId);
   await tx.learnProvisioning.create({ data: { key: marker } });
@@ -124,7 +147,16 @@ async function updateStock(
   tx: Prisma.TransactionClient,
   marker: string,
   baseline: Readonly<Record<string, string>>,
-  plans: ReturnType<typeof miningTeachingUpdates>,
+  plans: readonly {
+    id: string;
+    content: string;
+    contentVi: string;
+    estimatedMinutes: number;
+    title?: string;
+    titleVi?: string;
+    completionCheck?: Prisma.InputJsonObject;
+  }[],
+  retainUnspecifiedCheck = false,
 ) {
   if (await tx.learnProvisioning.findUnique({ where: { key: marker } })) return;
   const saved = await tx.session.findMany({
@@ -145,12 +177,17 @@ async function updateStock(
   if (!saved.length) return;
   const rows = new Map(saved.map((row) => [row.id, row]));
   let changed = 0;
-  for (const { id, ...data } of plans) {
+  for (const { id, completionCheck, ...data } of plans) {
     const row = rows.get(id);
     if (!row || lessonContentFingerprint(row) !== baseline[id]) continue;
     await tx.session.update({
       where: { id },
-      data: { ...data, completionCheck: Prisma.DbNull },
+      data: {
+        ...data,
+        completionCheck:
+          completionCheck ??
+          (retainUnspecifiedCheck ? undefined : Prisma.DbNull),
+      },
     });
     changed++;
   }
