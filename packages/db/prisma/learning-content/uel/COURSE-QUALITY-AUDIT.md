@@ -69,7 +69,10 @@ probability baseline using a downloadable cohort. The final nine inherited
 topics (27 lessons) cover margins, kernels, probability evaluation, regression
 splits, pruning, leaf audits, bootstrap voting, random feature selection, and
 joint permutation. Both new CSVs are assigned to the practice that uses them.
-The timed banks and the final course-wide checks remain open.
+All ten timed assessments now rotate 1,584 new bilingual cases alongside the
+remaining code-debugging items. The bank checks execute output-tracing snippets,
+verify scoring and rotation, and preserve custom settings and saved attempts.
+The final reading and end-to-end teaching path audit remains open.
 Data Mining: all nine sections now have a revised concept, worked example,
 and independent no-code practice sequence. The second pass covers order
 grain, grouped scatterplots, PCA, clustering, web coverage, and TF–IDF.

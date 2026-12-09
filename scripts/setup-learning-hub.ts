@@ -66,6 +66,7 @@ import { provisionPythonFinancePractice } from "./provision-python-finance-pract
 import { provisionBeginnerPythonRemaster } from "./provision-beginner-python-remaster";
 import { provisionMachineLearningRemaster } from "./provision-machine-learning-remaster";
 import { provisionMlTeachingDepth } from "./provision-ml-teaching-depth";
+import { provisionMlEvidenceBank } from "./provision-ml-evidence-bank";
 import { provisionDataMiningTeaching } from "./provision-data-mining-teaching";
 import { provisionDataMiningRemaster } from "./provision-data-mining-remaster";
 import { provisionMicroeconomicsRemaster } from "./provision-microeconomics-remaster";
@@ -615,6 +616,7 @@ async function main() {
       await provisionBeginnerPythonRemaster(tx);
       await provisionMachineLearningRemaster(tx);
       await provisionMlTeachingDepth(tx);
+      await provisionMlEvidenceBank(tx);
       await provisionDataMiningRemaster(tx);
       await provisionDataMiningTeaching(tx);
       await provisionMicroeconomicsRemaster(tx);
