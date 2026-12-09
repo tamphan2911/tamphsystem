@@ -1,4 +1,22 @@
 {
+  "8df7f9d13c5c82a0bd66016333f43c9ce6957e83cd89f9b23e0cbc7ef9eb66a4": {
+    "kind": "console",
+    "note": [
+      "Two lines fail the text format. Three other lines parse but fail a business rule. The accepted group includes an in-transit record and a delivered zero-hour record.",
+      "Hai dòng sai mẫu văn bản. Ba dòng khác đọc được nhưng sai quy tắc nghiệp vụ. Nhóm được nhận có cả bản ghi đang đi và đơn đã giao với số đo bằng 0."
+    ],
+    "output": "accepted:5\nmissing_delivery_hours:1\nnegative_hours:1\nnot_a_scan:2\nunknown_status:1\nnegative_hours | SCAN id=009 hub=NORTH status=DELIVERED hours=-3\nmissing_delivery_hours | SCAN id=010 hub=SOUTH status=DELIVERED hours=NA",
+    "runtime": "Python 3.12.10 · PySpark 3.5.10 · Java 17"
+  },
+  "d29d2f12bc34c6816e1e973af355c32d8f5b943df9a2bcb447f1c955ffacbbd2": {
+    "kind": "console",
+    "note": [
+      "The input has eight distinct IDs and six measured durations. The four printed group rows are read back from the saved CSV; the signed sum is in hours.",
+      "Đầu vào có tám mã không trùng và sáu thời gian có số đo. Bốn dòng nhóm được đọc lại từ CSV; tổng chênh lệch có dấu tính bằng giờ."
+    ],
+    "output": "input:8,8,6\nNORTH,express:2,1,0,-2\nNORTH,standard:2,2,1,1\nSOUTH,express:2,2,1,6\nSOUTH,standard:2,1,0,-8",
+    "runtime": "Python 3.12.10 · PySpark 3.5.10 · Java 17"
+  },
   "d6a64480f567beeb7ffb68785e31caa0c5f586e4e8ad4b155a3e98a6ad54ac05": {
     "kind": "console",
     "note": [

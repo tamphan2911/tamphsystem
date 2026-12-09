@@ -138,6 +138,10 @@ test("opening has unique bilingual sessions with verified code and relevant down
       "/course-materials/practice/large-scale-data-analytics/shipment-scans.jsonl",
       ["classify-nested-scan-records"],
     ],
+    [
+      "/course-materials/practice/large-scale-data-analytics/scanner-console.txt",
+      ["parse-scanner-console"],
+    ],
   ]);
   const scores = new Set<string>();
   let snippets = 0;
@@ -168,7 +172,7 @@ test("opening has unique bilingual sessions with verified code and relevant down
       }
     }
   }
-  assert.equal(snippets, 5);
+  assert.equal(snippets, 6);
   for (const exercise of exercises) {
     const tests = parseCodingTests(exercise.completionTests);
     assert.equal(tests.length, 5);

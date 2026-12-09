@@ -2,9 +2,11 @@ import { readingPlan } from "./architecture";
 import { shipmentBaseline } from "./baseline";
 import { b, sectionBrief } from "./contract";
 import { readingCoverage } from "./coverage";
+import { readingHdfs } from "./hdfs-storage";
 import { scanCoding } from "./ingestion-coding";
 import { readingIngestion } from "./ingestion";
 import { partialsCoding, readingPartials } from "./partials";
+import { readingRawText } from "./raw-text";
 import { shipmentCoding } from "./shipments-coding";
 import { readingStorage } from "./storage";
 import { sqlReadiness } from "./sql-readiness";
@@ -59,6 +61,10 @@ export const analyticsOpening = [
         b("Where does the grouping happen?", "Dữ liệu được gom nhóm ở đâu?"),
         [
           b(
+            "Hadoop storage blocks versus Spark execution partitions",
+            "Khối lưu trữ Hadoop khác phân vùng thực thi Spark thế nào",
+          ),
+          b(
             "Driver, executor and partition responsibilities",
             "Vai trò của driver, tiến trình thực thi và phân vùng",
           ),
@@ -80,6 +86,7 @@ export const analyticsOpening = [
           "Xác định bước phân lại dữ liệu trong kế hoạch vật lý, rồi viết mã gộp kết quả mà vẫn giữ đúng mẫu số.",
         ),
       ),
+      readingHdfs,
       readingPlan,
       readingPartials,
       partialsCoding,
@@ -107,6 +114,10 @@ export const analyticsOpening = [
             "Lấy lỗi đầu tiên làm lý do loại có thể đối chiếu",
           ),
           b(
+            "Extract typed fields from a raw scanner log",
+            "Tách và khai báo kiểu trường từ nhật ký máy quét",
+          ),
+          b(
             "Column selection and partition pruning in Parquet",
             "Chọn cột và bỏ qua phân vùng khi đọc Parquet",
           ),
@@ -121,6 +132,7 @@ export const analyticsOpening = [
         ),
       ),
       readingIngestion,
+      readingRawText,
       readingStorage,
       scanCoding,
     ],

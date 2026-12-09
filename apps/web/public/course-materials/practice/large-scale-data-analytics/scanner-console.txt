@@ -1,0 +1,10 @@
+SCAN id=001 hub=NORTH status=DELIVERED hours=22
+SCAN id=002 hub=NORTH status=DELIVERED hours=49
+SCAN id=003 hub=SOUTH status=DELIVERED hours=24
+SCAN id=004 hub=SOUTH status=IN_TRANSIT hours=NA
+SCAN id=009 hub=NORTH status=DELIVERED hours=-3
+SCAN id=010 hub=SOUTH status=DELIVERED hours=NA
+SCAN id=011 hub=EAST status=UNKNOWN hours=3
+WARN connection reset before next scan
+SCAN id=012 hub=SOUTH status=DELIVERED hours=clock-error
+SCAN id=000 hub=NORTH status=DELIVERED hours=0

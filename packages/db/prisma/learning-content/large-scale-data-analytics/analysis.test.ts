@@ -18,6 +18,7 @@ import {
 import { verifiedLessonOutcome } from "../../../../../apps/web/sites/learn/lib/lessonCodeOutcomes";
 import { isLessonPracticeFile } from "../../../../../apps/web/sites/learn/lib/lessonDownloads";
 import { analyticsAnalysis } from "./analysis";
+import { handoffCoding } from "./handoff-coding";
 import { joinCode, joinOutput } from "./joins";
 import { pairedCode, pairedOutput } from "./paired-exploration";
 import { routeCoding } from "./route-coding";
@@ -72,12 +73,13 @@ test("transformation and exploration lessons have verified outcomes and exact fi
     ["protect-shipment-grain", ["routes.csv", "shipments.csv"]],
     ["sql-and-dataframe-parity", ["shipments.csv"]],
     ["explore-the-paired-sample", ["routes.csv", "shipments.csv"]],
+    ["profile-transform-and-verify-export", ["shipments.csv"]],
   ]);
-  for (const { lessons } of analyticsAnalysis) {
+  for (const { key, lessons } of analyticsAnalysis) {
     assert.equal(lessons[0].type, "LESSON_INTRODUCTION");
     assert.equal(
       lessons.filter((lesson) => lesson.type === "EXERCISE_CODING").length,
-      1,
+      key === "dataframe-transforms" ? 2 : 1,
     );
     for (const lesson of lessons) {
       const fences = (body: string) =>
@@ -106,7 +108,7 @@ test("transformation and exploration lessons have verified outcomes and exact fi
         assert(verifiedLessonOutcome("python", code), lesson.key);
     }
   }
-  for (const exercise of [routeCoding, sqlCoding]) {
+  for (const exercise of [routeCoding, sqlCoding, handoffCoding]) {
     assert.equal(parseCodingTests(exercise.completionTests).length, 5);
   }
 });

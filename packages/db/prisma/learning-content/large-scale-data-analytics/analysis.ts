@@ -1,4 +1,6 @@
 import { b, sectionBrief } from "./contract";
+import { readingHandoff } from "./dataframe-handoff";
+import { handoffCoding } from "./handoff-coding";
 import { readingJoin } from "./joins";
 import { readingMeasurementBias } from "./measurement-bias";
 import { readingPairs } from "./paired-exploration";
@@ -32,6 +34,10 @@ export const analyticsAnalysis = [
             "Matched routes versus measured distances",
             "Phân biệt tuyến đã khớp với tuyến có quãng đường",
           ),
+          b(
+            "Input profiling, signed delivery gaps and verified exports",
+            "Kiểm tra đầu vào, tính chênh lệch giao hàng có dấu và đọc lại tệp xuất",
+          ),
         ],
         b(
           "The dispatch team has shipment counts but wants distance by route. A duplicated reference key can inflate the report, while an inner join can hide exactly the orders with missing reference data.",
@@ -44,6 +50,8 @@ export const analyticsAnalysis = [
       ),
       readingJoin,
       routeCoding,
+      readingHandoff,
+      handoffCoding,
     ],
   },
   {
