@@ -891,24 +891,36 @@ const reviews = {
   growth: growthReview,
 };
 
-export function macroTwoReview(module: keyof typeof reviews) {
+export type MacroTwoKey = keyof typeof reviews;
+
+function macroTwoBank(module: MacroTwoKey) {
   const id = `${macroTwoId}-${module}`;
   const bank = reviews[module];
-  return composeAssessment(
-    `${id}-review`,
-    [
-      {
-        id,
-        hardKind: "MULTIPLE_CHOICE",
-        questions: [
-          ...choices(bank.easy, "EASY"),
-          ...choices(bank.medium, "MEDIUM"),
-          ...choices(bank.hard, "HARD"),
-          ...matching(bank.cards, "MEDIUM"),
-          ...matching(bank.transfer, "HARD"),
-        ],
-      },
+  return {
+    id,
+    hardKind: "MULTIPLE_CHOICE" as const,
+    questions: [
+      ...choices(bank.easy, "EASY"),
+      ...choices(bank.medium, "MEDIUM"),
+      ...choices(bank.hard, "HARD"),
+      ...matching(bank.cards, "MEDIUM"),
+      ...matching(bank.transfer, "HARD"),
     ],
-    "SECTION_REVIEW",
+  };
+}
+
+export function macroTwoReview(module: MacroTwoKey) {
+  const bank = macroTwoBank(module);
+  return composeAssessment(`${bank.id}-review`, [bank], "SECTION_REVIEW");
+}
+
+export function macroTwoExam(
+  kind: "MIDTERM" | "FINAL",
+  scope: readonly MacroTwoKey[],
+) {
+  return composeAssessment(
+    `${macroTwoId}-${kind.toLowerCase()}`,
+    scope.map(macroTwoBank),
+    kind,
   );
 }

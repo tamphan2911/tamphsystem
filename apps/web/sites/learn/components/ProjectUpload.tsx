@@ -3,7 +3,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Upload } from "lucide-react";
-import { projectFileSlots, projectUploadError } from "../lib/projectRules";
+import { projectSlotsFor, projectUploadErrorFor } from "../lib/projectRules";
 import { useLearnTranslator } from "./LearnLanguageToggle";
 
 export function ProjectUpload({
@@ -14,6 +14,8 @@ export function ProjectUpload({
   revision: boolean;
 }) {
   const t = useLearnTranslator();
+  const projectFileSlots = projectSlotsFor(sessionId);
+  const projectUploadError = projectUploadErrorFor(sessionId);
   const router = useRouter();
   const busy = useRef(false);
   const [pending, setPending] = useState(false);

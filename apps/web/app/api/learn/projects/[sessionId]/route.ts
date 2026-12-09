@@ -2,8 +2,8 @@ import { prisma, type Prisma } from "@repo/db";
 import { auth } from "../../../../../auth";
 import {
   projectFileMatches,
-  projectFileSlots,
-  projectUploadError,
+  projectSlotsFor,
+  projectUploadErrorFor,
 } from "@/sites/learn/lib/projectRules";
 import {
   ProjectProblem,
@@ -14,17 +14,18 @@ import {
 export const runtime = "nodejs";
 
 const megabyte = 1024 * 1024;
-const maxBody = projectFileSlots.reduce(
-  (sum, slot) => sum + slot.maxMB * megabyte,
-  64 * 1024,
-);
-
-async function readUploads(request: Request) {
+async function readUploads(request: Request, sessionId: string) {
+  const slots = projectSlotsFor(sessionId);
+  const error = projectUploadErrorFor(sessionId);
+  const maxBody = slots.reduce(
+    (sum, slot) => sum + slot.maxMB * megabyte,
+    64 * 1024,
+  );
   const type = request.headers.get("content-type");
   if (!request.body || !type?.startsWith("multipart/form-data;"))
-    throw new ProjectProblem(projectUploadError, 400);
+    throw new ProjectProblem(error, 400);
   if (Number(request.headers.get("content-length")) > maxBody)
-    throw new ProjectProblem(projectUploadError, 413);
+    throw new ProjectProblem(error, 413);
   const reader = request.body.getReader();
   const chunks: Uint8Array[] = [];
   let total = 0;
@@ -35,7 +36,7 @@ async function readUploads(request: Request) {
       total += value.byteLength;
       if (total > maxBody) {
         await reader.cancel();
-        throw new ProjectProblem(projectUploadError, 413);
+        throw new ProjectProblem(error, 413);
       }
       chunks.push(value);
     }
@@ -49,10 +50,10 @@ async function readUploads(request: Request) {
       headers: { "content-type": type },
     }).formData();
   } catch {
-    throw new ProjectProblem(projectUploadError, 400);
+    throw new ProjectProblem(error, 400);
   }
   return Promise.all(
-    projectFileSlots.map(
+    slots.map(
       async ({
         kind,
         maxMB,
@@ -67,10 +68,10 @@ async function readUploads(request: Request) {
           upload.size > maxMB * megabyte ||
           !upload.name.toLowerCase().endsWith(`.${extension}`)
         )
-          throw new ProjectProblem(projectUploadError, 400);
+          throw new ProjectProblem(error, 400);
         const data = Buffer.from(await upload.arrayBuffer());
         if (!projectFileMatches(extension, data))
-          throw new ProjectProblem(projectUploadError, 400);
+          throw new ProjectProblem(error, 400);
         const filename = upload.name
           .normalize("NFC")
           .replace(/[\p{Cc}\p{Cf}\/\\]/gu, "")
@@ -110,7 +111,7 @@ export async function POST(
       { status: 403 },
     );
   try {
-    const files = await readUploads(request);
+    const files = await readUploads(request, sessionId);
     await prisma.$transaction(
       (tx) => submitProject(tx, sessionId, userId, files),
       { timeout: 20000 },

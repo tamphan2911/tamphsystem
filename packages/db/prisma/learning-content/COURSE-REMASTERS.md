@@ -17,7 +17,7 @@ tracks the rest.
 | 3     | Data Mining                       | Remastered: nine no-code workshops, eleven timed banks, synthesis    |
 | 4     | Microeconomics                    | Remastered: 10 applied section cases, 28 timed banks, focused PDFs |
 | 5     | Macroeconomics I                  | Remastered: eight policy cases, 26 timed banks, synthesis           |
-| 6     | Macroeconomics II                 | Eight draft sections complete; exams and policy memo pending         |
+| 6     | Macroeconomics II                 | Release: eight sections, 32 lessons, 10 timed banks and policy memo  |
 | 7     | Large-Scale Data Analytics        | Syllabus map only                                                    |
 | 8     | Crowdfunding and Crowd Markets    | Syllabus map only                                                    |
 | 9     | Business Analysis                 | Syllabus map only                                                    |
@@ -89,8 +89,13 @@ The crisis section adds four lessons, a collateral and funding worksheet,
 and a review separating forced-sale losses, emergency funding, and equity.
 The growth section adds four lessons, a ten-year spreadsheet comparison, and a
 review separating input contributions, transitions, and conditional convergence.
-Keep the course unpublished until the midterm, final, and policy memo are
-complete and the full course is audited together.
+The midterm follows six sections (75% of lessons) and the final covers all
+eight. The capstone uses four quarters of original data and two PDF uploads
+graded by an instructor. The release checks all required lessons, workbook
+routes, and assessment placement and rotation. The local learner audit
+covered all 43 routes in both languages, both exam modes, and the memo's
+upload and download. The database rehearsal preserves existing instructor
+edits, dates, and frozen attempts; a later instructor unpublish is respected.
 
 | Section | Main reading | Required applied work |
 | --- | --- | --- |

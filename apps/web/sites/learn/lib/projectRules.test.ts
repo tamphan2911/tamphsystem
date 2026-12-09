@@ -10,6 +10,9 @@ import {
   projectScore,
   projectVersionState,
   readProjectScores,
+  policyMemoSessionId,
+  projectSlotsFor,
+  projectRubricFor,
 } from "./projectRules";
 import { gradeProject, submitProject } from "./projectStore";
 
@@ -21,6 +24,29 @@ const below = {
   references: 1.5,
 };
 const pass = { ...below, question: 2 };
+
+test("the policy memo uses two PDF artifacts and a subject rubric without changing the standard project", () => {
+  assert.deepEqual(
+    projectSlotsFor(policyMemoSessionId).map((slot) => [
+      slot.label,
+      slot.extension,
+    ]),
+    [
+      ["Policy memo", "pdf"],
+      ["Calculation appendix", "pdf"],
+    ],
+  );
+  assert.deepEqual(
+    projectSlotsFor("research-methods-project"),
+    projectFileSlots,
+  );
+  assert.equal(projectRubricFor(policyMemoSessionId).length, 5);
+  assert.equal(
+    projectRubricFor(policyMemoSessionId)[0]?.label,
+    "Calculations and chart",
+  );
+  assert.equal(projectScore(pass), 7);
+});
 
 test("the final project rubric requires all five criteria and sums half points", () => {
   assert.equal(projectScore(pass), 7);
@@ -72,6 +98,91 @@ test("project uploads allow normal PDFs, quoted CSV queries, and RIS; reject uns
 });
 
 const database = process.env.LEARN_TEST_DATABASE_URL;
+
+test(
+  "policy memo keeps instructor grading out of the automatic research queue",
+  { skip: !database },
+  async () => {
+    const db = new PrismaClient({ datasourceUrl: database });
+    class Rollback extends Error {}
+    try {
+      await assert.rejects(
+        db.$transaction(async (tx) => {
+          const token = randomUUID();
+          const [userId, graderId] = ["student", "teacher"].map(
+            (role) => `${role}-${token}`,
+          ) as [string, string];
+          await tx.user.createMany({
+            data: [userId, graderId].map((id) => ({
+              id,
+              email: id + "@example.invalid",
+              passwordHash: "not-a-login",
+            })),
+          });
+          const course = await tx.course.create({
+            data: {
+              title: "Policy memo fixture",
+              authorId: graderId,
+              isPublished: true,
+              enrollments: { create: { userId } },
+              modules: {
+                create: {
+                  title: "Fixture",
+                  order: 1,
+                  sessions: {
+                    create: {
+                      id: policyMemoSessionId,
+                      title: "Memo",
+                      order: 1,
+                      type: "PROJECT",
+                    },
+                  },
+                },
+              },
+            },
+          });
+          const files = projectSlotsFor(policyMemoSessionId).map(
+            ({ kind }) => ({
+              kind,
+              filename: kind + ".pdf",
+              data: Buffer.from("%PDF-1.4\n%%EOF\n"),
+            }),
+          );
+          const first = await submitProject(
+            tx,
+            policyMemoSessionId,
+            userId,
+            files,
+          );
+          const row = await tx.learnProjectSubmission.findUniqueOrThrow({
+            where: { id: first.id },
+            include: { files: true, gradingJob: true },
+          });
+          assert.equal(row.files.length, 2);
+          assert.equal(row.gradingJob, null);
+          await gradeProject(
+            tx,
+            row.id,
+            graderId,
+            pass,
+            "Evidence and units reconcile.",
+          );
+          const milestone = await tx.sessionCompletion.findUniqueOrThrow({
+            where: {
+              userId_sessionId: { userId, sessionId: policyMemoSessionId },
+            },
+          });
+          assert.equal(milestone.courseId, course.id);
+          assert.equal(milestone.method, "GRADED_PROJECT");
+          throw new Rollback();
+        }),
+        Rollback,
+      );
+    } finally {
+      await db.$disconnect();
+    }
+  },
+);
 
 test(
   "versioned projects preserve grading history and complete only on a passing grade",

@@ -1,15 +1,17 @@
 import {
-  projectFileSlots,
-  projectRubric,
+  projectSlotsFor,
+  projectRubricFor,
   readProjectScores,
 } from "../lib/projectRules";
 import { translator, type LearnLanguage } from "../lib/language";
 import { Download } from "lucide-react";
 
 export function ProjectRubric({
+  sessionId,
   language,
   scores,
 }: {
+  sessionId: string;
   language: LearnLanguage;
   scores?: unknown;
 }) {
@@ -17,7 +19,7 @@ export function ProjectRubric({
   const parsed = readProjectScores(scores);
   return (
     <dl className="divide-y divide-learn-border border-y border-learn-border">
-      {projectRubric.map(({ key, label, detail }) => (
+      {projectRubricFor(sessionId).map(({ key, label, detail }) => (
         <div
           key={key}
           className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 py-3"
@@ -47,7 +49,7 @@ export function ProjectDownloads({
   const t = translator(language);
   return (
     <ul className="space-y-2 text-sm">
-      {projectFileSlots.flatMap((slot) => {
+      {projectSlotsFor(sessionId).flatMap((slot) => {
         const file = files.find((item) => item.kind === slot.kind);
         return file
           ? [

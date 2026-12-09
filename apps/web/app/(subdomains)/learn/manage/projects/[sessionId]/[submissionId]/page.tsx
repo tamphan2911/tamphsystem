@@ -9,7 +9,7 @@ import {
   ProjectRubric,
 } from "@/sites/learn/components/ProjectRubric";
 import {
-  projectRubric,
+  projectRubricFor,
   projectScoreLevels,
   projectVersionState,
   readProjectScores,
@@ -31,6 +31,7 @@ export default async function GradeSubmission({
     getLearnLanguage(),
   ]);
   const t = translator(language);
+  const projectRubric = projectRubricFor(sessionId);
   const item = await prisma.learnProjectSubmission.findFirst({
     where: { id: submissionId, sessionId, session: { type: "PROJECT" } },
     select: {
@@ -100,7 +101,11 @@ export default async function GradeSubmission({
         </h2>
         {item.gradedAt && (
           <>
-            <ProjectRubric language={language} scores={item.rubric} />
+            <ProjectRubric
+              sessionId={sessionId}
+              language={language}
+              scores={item.rubric}
+            />
             <p className="text-sm text-learn-muted">
               {t(
                 item.graderId

@@ -73,6 +73,64 @@ export const projectPassedError = "This project has already been passed.";
 export const projectGradeError =
   "Score all five criteria and enter feedback of at most 4000 characters.";
 
+export const policyMemoSessionId = "macroeconomics-2-policy-memo";
+export const isPolicyMemo = (sessionId: string) =>
+  sessionId === policyMemoSessionId;
+const policyMemoSlots = [
+  { kind: "PROPOSAL", label: "Policy memo", extension: "pdf", maxMB: 8 },
+  {
+    kind: "LITERATURE_REVIEW",
+    label: "Calculation appendix",
+    extension: "pdf",
+    maxMB: 4,
+  },
+] as const;
+const policyMemoRubric = [
+  {
+    key: "question",
+    label: "Calculations and chart",
+    detail:
+      "Show reproducible calculations, correct units and the quarter-by-quarter comparison.",
+  },
+  {
+    key: "literature",
+    label: "Competing explanations",
+    detail:
+      "Compare the demand and cost accounts and name evidence that could rule one out.",
+  },
+  {
+    key: "methods",
+    label: "Banking and fiscal evidence",
+    detail:
+      "Use the balance sheets and budget entries without mistaking stocks for flows.",
+  },
+  {
+    key: "search",
+    label: "Policy recommendation",
+    detail:
+      "Defend an action and explain why you reject one realistic alternative.",
+  },
+  {
+    key: "references",
+    label: "Sensitivity and limitations",
+    detail:
+      "Recalculate under a changed input and state when the decision would change.",
+  },
+] as const satisfies readonly {
+  key: ProjectRubricKey;
+  label: string;
+  detail: string;
+}[];
+
+export const projectSlotsFor = (sessionId: string) =>
+  isPolicyMemo(sessionId) ? policyMemoSlots : projectFileSlots;
+export const projectRubricFor = (sessionId: string) =>
+  isPolicyMemo(sessionId) ? policyMemoRubric : projectRubric;
+export const projectUploadErrorFor = (sessionId: string) =>
+  isPolicyMemo(sessionId)
+    ? "Upload the policy memo and calculation appendix as PDFs within the listed limits."
+    : projectUploadError;
+
 export type ProjectRubricKey = (typeof projectRubric)[number]["key"];
 export type ProjectScores = Record<ProjectRubricKey, number>;
 

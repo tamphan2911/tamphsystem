@@ -5,7 +5,7 @@ import { ProjectDownloads, ProjectRubric } from "./ProjectRubric";
 import { ProjectUpload } from "./ProjectUpload";
 import { GradeRefresh } from "./GradeRefresh";
 import { readFeedback } from "../lib/gradingRules";
-import { projectRubric } from "../lib/projectRules";
+import { isPolicyMemo, projectRubricFor } from "../lib/projectRules";
 
 export async function StudentProject({
   sessionId,
@@ -60,10 +60,12 @@ export async function StudentProject({
         </p>
         <p className="text-sm text-learn-muted">
           {t(
-            "AI grading starts 30 minutes after submission. OpenAI evaluates the submitted files; remove personal or confidential data that the rubric does not require.",
+            isPolicyMemo(sessionId)
+              ? "An instructor grades this project. Submit the memo and calculation appendix as separate PDFs."
+              : "AI grading starts 30 minutes after submission. OpenAI evaluates the submitted files; remove personal or confidential data that the rubric does not require.",
           )}
         </p>
-        <ProjectRubric language={language} />
+        <ProjectRubric sessionId={sessionId} language={language} />
       </section>
       <section className="space-y-3 border-t border-learn-border pt-4">
         <div className="flex flex-wrap items-baseline gap-3">
@@ -131,6 +133,7 @@ export async function StudentProject({
                           </time>
                         </p>
                         <ProjectRubric
+                          sessionId={sessionId}
                           language={language}
                           scores={item.rubric}
                         />
@@ -146,29 +149,31 @@ export async function StudentProject({
                           typeof item.criterionFeedback === "object" &&
                           !Array.isArray(item.criterionFeedback) && (
                             <dl className="space-y-3 border-t border-learn-border pt-3 text-sm">
-                              {projectRubric.map(({ key, label }) => {
-                                const value = readFeedback(
-                                  (
-                                    item.criterionFeedback as Record<
-                                      string,
-                                      unknown
-                                    >
-                                  )[key],
-                                  1800,
-                                );
-                                return (
-                                  value && (
-                                    <div key={key}>
-                                      <dt className="font-semibold">
-                                        {t(label)}
-                                      </dt>
-                                      <dd className="mt-1 whitespace-pre-wrap break-words text-learn-muted">
-                                        {value[language]}
-                                      </dd>
-                                    </div>
-                                  )
-                                );
-                              })}
+                              {projectRubricFor(sessionId).map(
+                                ({ key, label }) => {
+                                  const value = readFeedback(
+                                    (
+                                      item.criterionFeedback as Record<
+                                        string,
+                                        unknown
+                                      >
+                                    )[key],
+                                    1800,
+                                  );
+                                  return (
+                                    value && (
+                                      <div key={key}>
+                                        <dt className="font-semibold">
+                                          {t(label)}
+                                        </dt>
+                                        <dd className="mt-1 whitespace-pre-wrap break-words text-learn-muted">
+                                          {value[language]}
+                                        </dd>
+                                      </div>
+                                    )
+                                  );
+                                },
+                              )}
                             </dl>
                           )}
                       </>

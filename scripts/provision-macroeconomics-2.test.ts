@@ -5,7 +5,9 @@ import { validateCourseAssessments } from "../apps/web/sites/learn/lib/assessmen
 import { macroTwoCourse } from "../packages/db/prisma/learning-content/macroeconomics-2";
 import {
   macroTwoDraftMarker,
+  provisionMacroeconomicsTwoAssessments,
   provisionMacroeconomicsTwoDraft,
+  releaseMacroeconomicsTwo,
 } from "./provision-macroeconomics-2";
 
 const url = process.env.LEARN_DRAFT_TEST_DATABASE_URL;
@@ -61,6 +63,7 @@ test(
             validateCourseAssessments(tx, courseId),
             /midterm, and final exam/,
           );
+          assert.equal(await releaseMacroeconomicsTwo(tx), false);
           const newModule = draft.modules.find((m) =>
             m.id.endsWith("-growth"),
           )!;
@@ -170,6 +173,52 @@ test(
               where: { id: attempt.id },
             }),
             attempt,
+          );
+          assert.equal(
+            await provisionMacroeconomicsTwoAssessments(tx),
+            false,
+            "Do not insert exams into custom module order",
+          );
+          await tx.module.delete({ where: { id: custom.id } });
+          assert.equal(await provisionMacroeconomicsTwoAssessments(tx), true);
+          assert.equal(await provisionMacroeconomicsTwoAssessments(tx), false);
+          await validateCourseAssessments(tx, courseId);
+          assert.equal(
+            await tx.session.count({ where: { module: { courseId } } }),
+            43,
+          );
+          assert.equal(
+            (await tx.course.findUniqueOrThrow({ where: { id: courseId } }))
+              .isPublished,
+            false,
+          );
+          const [midterm, final, project] = await Promise.all(
+            ["midterm", "final", "policy-memo"].map((suffix) =>
+              tx.session.findUniqueOrThrow({
+                where: { id: `${courseId}-${suffix}` },
+              }),
+            ),
+          );
+          assert.equal(midterm!.moduleId, courseId + "-open-economy");
+          assert.equal(final!.moduleId, courseId + "-growth");
+          assert.equal(project!.moduleId, final!.moduleId);
+          assert.equal(project!.order, final!.order + 1);
+          assert.equal(await releaseMacroeconomicsTwo(tx), true);
+          const published = await tx.course.findUniqueOrThrow({
+            where: { id: courseId },
+            include: { enrollmentCodes: true },
+          });
+          assert.ok(published.isPublished);
+          assert.equal(published.enrollmentCodes.length, 1);
+          assert.equal(await releaseMacroeconomicsTwo(tx), false);
+          await tx.course.update({
+            where: { id: courseId },
+            data: { isPublished: false },
+          });
+          assert.equal(
+            await releaseMacroeconomicsTwo(tx),
+            false,
+            "Honor an instructor's later unpublish action",
           );
           throw new Rollback();
         }),
