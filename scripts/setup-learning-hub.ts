@@ -77,6 +77,7 @@ import { provisionMlEvidenceBank } from "./provision-ml-evidence-bank";
 import { provisionDataMiningTeaching } from "./provision-data-mining-teaching";
 import { provisionDataMiningRemaster } from "./provision-data-mining-remaster";
 import { provisionMicroeconomicsRemaster } from "./provision-microeconomics-remaster";
+import { provisionMicroeconomicsGraphWalkthroughs } from "./provision-microeconomics-graph-walkthroughs";
 import { provisionMacroeconomicsRemaster } from "./provision-macroeconomics-remaster";
 import { provisionReadingHeadings } from "./provision-reading-headings";
 import { provisionUELCourses } from "./provision-uel-courses";
@@ -634,6 +635,7 @@ async function main() {
       await provisionDataMiningRemaster(tx);
       await provisionDataMiningTeaching(tx);
       await provisionMicroeconomicsRemaster(tx);
+      await provisionMicroeconomicsGraphWalkthroughs(tx);
       await provisionMacroeconomicsRemaster(tx);
       for (const courseId of [
         ...(macroCreated ? [macroeconomics.id] : []),

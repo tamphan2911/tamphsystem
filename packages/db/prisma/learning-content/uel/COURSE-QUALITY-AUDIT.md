@@ -127,3 +127,8 @@ bilingual example; four MIT lectures now link to official English transcripts
 and offer a lesson-specific check when a learner cannot play the video. The
 three Harvard lessons retain their transcript checks. Microeconomics and
 Macroeconomics I remain open.
+
+Microeconomics: six original slider labs now connect their equations to a
+worked comparison and a new no-code case. Students interpret feasibility,
+surplus at a fixed price, budget constraints, shutdown, lost surplus, and
+excess labor supply. The existing graph controls and checks are unchanged.
