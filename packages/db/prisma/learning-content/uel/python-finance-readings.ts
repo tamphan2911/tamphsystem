@@ -1,4 +1,5 @@
 import manifest from "./python-finance-readings.json";
+import docs from "./python-finance-excerpts.json";
 
 export const pythonFinanceCourseId = "financial-software-python";
 
@@ -9,6 +10,51 @@ export const pythonFinanceReadingBook = {
   url: manifest.book.url,
   details: ["1st ed.", "ấn bản 1"],
 } as const;
+
+export const pythonFinanceExcerptBook = {
+  kind: "excerpt",
+  author: "Python, NumPy, pandas, Matplotlib & scikit-learn",
+  title: "Official documentation",
+  details: [
+    "Sources and licenses in each PDF",
+    "mỗi PDF đều ghi nguồn và giấy phép",
+  ],
+} as const;
+
+export const pythonFinanceExcerptHeading = [
+  "Documentation excerpts by lesson",
+  "Trích đoạn tài liệu hướng dẫn theo bài học",
+] as const;
+
+export const pythonFinanceExcerpts = docs.excerpts.map((entry) => ({
+  id: entry.id,
+  module: entry.module,
+  topics: entry.topics,
+  label: [entry.label[0]!, entry.label[1]!] as const,
+  href: `/course-materials/further-reading/python-docs-${entry.id}.pdf`,
+  source: entry.source,
+}));
+
+function matchesTopic(moduleKey: string, sessionKey: string, topic: string) {
+  return (
+    sessionKey === "brief" ||
+    sessionKey === `${moduleKey}-brief` ||
+    ["concept", "worked", "practice"].some(
+      (suffix) => sessionKey === `${topic}-${suffix}`,
+    )
+  );
+}
+
+export function pythonFinanceExcerptsForSession(
+  moduleKey: string,
+  sessionKey: string,
+) {
+  return pythonFinanceExcerpts.filter(
+    ({ module, topics }) =>
+      module === moduleKey &&
+      topics.some((topic) => matchesTopic(moduleKey, sessionKey, topic)),
+  );
+}
 
 export const pythonFinanceReadings = manifest.guides.map((guide) => ({
   moduleId: `${pythonFinanceCourseId}-${guide.module}`,
@@ -205,13 +251,7 @@ export function pythonTextbookForSession(
   if (!Object.hasOwn(books, moduleKey)) return [];
   const entries = books[moduleKey as keyof typeof books];
   return entries
-    .filter(
-      ([topic]) =>
-        sessionKey === `${moduleKey}-brief` ||
-        ["concept", "worked", "practice"].some(
-          (suffix) => sessionKey === `${topic}-${suffix}`,
-        ),
-    )
+    .filter(([topic]) => matchesTopic(moduleKey, sessionKey, topic))
     .map(([, en, vi, path]) => ({
       label: [en, vi] as const,
       source: new URL(path, manifest.book.url).href,

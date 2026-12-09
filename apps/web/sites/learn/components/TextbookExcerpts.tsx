@@ -14,6 +14,8 @@ export function TextbookExcerpts({
   book,
   readings,
   language,
+  headingId,
+  headingText,
 }: {
   book: {
     kind: "excerpt" | "guide" | "online";
@@ -23,28 +25,35 @@ export function TextbookExcerpts({
   };
   readings: readonly Reading[];
   language: LearnLanguage;
+  headingId?: string;
+  headingText?: Bilingual;
 }) {
   if (!readings.length) return null;
   const vi = language === "vi";
   const index = vi ? 1 : 0;
   const guide = book.kind === "guide";
   const online = book.kind === "online";
-  const id = online
-    ? "assigned-textbook"
-    : guide
-      ? "support-materials"
-      : "textbook-excerpts";
-  const heading = online
-    ? [
-        "Assigned textbook reading (English)",
-        "Phần đọc trong giáo trình (tiếng Anh)",
-      ][index]
-    : guide
-      ? ["Support materials", "Tài liệu hỗ trợ"][index]
-      : ["Textbook excerpts", "Trích đoạn giáo trình"][index];
+  const id =
+    headingId ??
+    (online
+      ? "assigned-textbook"
+      : guide
+        ? "support-materials"
+        : "textbook-excerpts");
+  const heading =
+    headingText?.[index] ??
+    (online
+      ? [
+          "Assigned textbook reading (English)",
+          "Phần đọc trong giáo trình (tiếng Anh)",
+        ][index]
+      : guide
+        ? ["Support materials", "Tài liệu hỗ trợ"][index]
+        : ["Textbook excerpts", "Trích đoạn giáo trình"][index]);
   const downloadLabel = guide
     ? ["Download practice PDF", "Tải PDF thực hành"][index]
     : ["Download PDF (English)", "Tải PDF (tiếng Anh)"][index];
+  const sourceLabel = vi ? "Nguồn (tiếng Anh)" : "Source (English)";
 
   return (
     <section aria-labelledby={id} className="border-t border-learn-border pt-4">
@@ -90,10 +99,10 @@ export function TextbookExcerpts({
                   lang="en"
                   target="_blank"
                   rel="noreferrer"
-                  aria-label={`Source (English): ${label[0]}`}
+                  aria-label={`${sourceLabel}: ${label[index]}`}
                   className="learn-action inline-flex min-h-9 items-center rounded-sm text-learn-muted hover:text-learn-accent hover:underline"
                 >
-                  Source
+                  {vi ? "Nguồn" : "Source"}
                 </a>
               </div>
             </li>

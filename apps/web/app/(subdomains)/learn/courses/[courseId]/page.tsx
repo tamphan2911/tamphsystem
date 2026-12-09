@@ -18,6 +18,10 @@ import {
 import { CourseArtwork } from "@/sites/learn/components/CourseArtwork";
 import { CourseProgress } from "@/sites/learn/components/CourseProgress";
 import { TextbookExcerpts } from "@/sites/learn/components/TextbookExcerpts";
+import {
+  rFinanceManualBook,
+  rFinanceManualReadings,
+} from "@repo/db/prisma/learning-content/uel/r-finance-readings";
 import { auth } from "../../../../../auth";
 import { prisma } from "@repo/db";
 import {
@@ -26,6 +30,9 @@ import {
 } from "@repo/db/prisma/learning-content/uel/r-finance-remaster";
 import {
   pythonFinanceCourseId,
+  pythonFinanceExcerptBook,
+  pythonFinanceExcerptHeading,
+  pythonFinanceExcerpts,
   pythonFinanceReadingBook,
   pythonFinanceReadings,
 } from "@repo/db/prisma/learning-content/uel/python-finance-readings";
@@ -315,6 +322,27 @@ export default async function CourseDetailPage({
               language={language}
               readings={supportMaterials}
             />
+            {course.id === pythonFinanceCourseId && (
+              <TextbookExcerpts
+                book={pythonFinanceExcerptBook}
+                language={language}
+                readings={pythonFinanceExcerpts}
+                headingId="python-docs-excerpts"
+                headingText={pythonFinanceExcerptHeading}
+              />
+            )}
+            {course.id === rFinanceCourseId && (
+              <TextbookExcerpts
+                book={rFinanceManualBook}
+                language={language}
+                readings={rFinanceManualReadings}
+                headingId="r-manual-excerpts"
+                headingText={[
+                  "Assigned R manual excerpts",
+                  "Trích đoạn hướng dẫn R theo bài học",
+                ]}
+              />
+            )}
           </div>
         )}
         <section

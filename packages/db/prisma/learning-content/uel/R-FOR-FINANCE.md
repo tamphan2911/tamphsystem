@@ -2,6 +2,10 @@
 
 Main textbook: Eric Zivot, [Introduction to Computational Finance and Financial Econometrics with R](https://bookdown.org/compfinezbook/introFinRbook/), online revision dated 25 February 2022. Start with interest and returns, then examine return data and its time ordering, estimate risk and exposure, and use those estimates to compare portfolios. Use the existing syllabus to check coverage.
 
+Session cards assign exact sections of Zivot's online draft. The new downloadable excerpts come from [An Introduction to R](https://cran.r-project.org/doc/manuals/r-release/R-intro.html), version 4.5.3. Its original copyright and permission page is included in every selection. The four existing Winston Chang recipes remain available in the visualization section. Keep the sources distinct: the R manual supports syntax, and Zivot is the main finance textbook.
+
+The [lesson-to-reading map](r-finance-readings.ts) governs the session cards. The [excerpt manifest](r-finance-excerpts.json) and [PDF builder](../../../../../scripts/prepare-r-finance-excerpts.py) identify exact boundaries and regenerate the nine downloads.
+
 | Section                             | Assigned reading and why                                                                                                                                                                                                      |
 | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | R foundations                       | [1.1 Time value of money](https://bookdown.org/compfinezbook/introFinRbook/Return-Calculations.html). Start with one interest period and reconcile the balance in R.                                                          |
@@ -10,7 +14,7 @@ Main textbook: Eric Zivot, [Introduction to Computational Finance and Financial 
 | Time series                         | [Chapter 4](https://bookdown.org/compfinezbook/introFinRbook/Time-Series-Concepts.html). Sort the dates, build a lag, and then discuss dependence and prediction.                                                             |
 | Risk                                | [Chapter 5 and section 11.2](https://bookdown.org/compfinezbook/introFinRbook/Introduction-to-Portfolio-Theory.html). Describe losses before estimating a threshold.                                                          |
 | Asset pricing                       | [Chapter 16](https://bookdown.org/compfinezbook/introFinRbook/Single-Index-Model.html). Separate raw and excess returns before estimating market exposure.                                                                    |
-| Volatility and portfolios           | [Chapter 12](https://bookdown.org/compfinezbook/introFinRbook/Portfolio-Theory-with-Matrix-Algebra.html). Separate variances, covariance, and the risk of the combined position. Keep conditional volatility as an extension. |
+| Volatility and portfolios           | [Chapter 10](https://bookdown.org/compfinezbook/introFinRbook/GARCH-Model.html) for conditional variance and [Chapter 12](https://bookdown.org/compfinezbook/introFinRbook/Portfolio-Theory-with-Matrix-Algebra.html) for covariance and portfolio risk. |
 | Derivatives, indicators, prediction | Course extensions. Use existing topic-specific references. Chapter 4 motivates time ordering for signals and forecasts; it does not teach a full derivatives or machine-learning course.                                      |
 
 ## Vietnamese editorial standard

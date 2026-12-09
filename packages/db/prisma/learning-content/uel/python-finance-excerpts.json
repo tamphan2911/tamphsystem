@@ -1,0 +1,133 @@
+{
+  "pythonVersion": "3.12.11",
+  "collections": {
+    "numpy": {
+      "name": "NumPy 2.2",
+      "license": "https://raw.githubusercontent.com/numpy/numpy/v2.2.5/LICENSE.txt"
+    },
+    "pandas": {
+      "name": "pandas 2.2",
+      "license": "https://raw.githubusercontent.com/pandas-dev/pandas/v2.2.3/LICENSE"
+    },
+    "matplotlib": {
+      "name": "Matplotlib 3.10.3",
+      "license": "https://raw.githubusercontent.com/matplotlib/matplotlib/v3.10.3/LICENSE/LICENSE"
+    },
+    "sklearn": {
+      "name": "scikit-learn 1.6",
+      "license": "https://raw.githubusercontent.com/scikit-learn/scikit-learn/1.6.1/COPYING"
+    }
+  },
+  "excerpts": [
+    {
+      "id": "functions",
+      "module": "python",
+      "topics": ["loops"],
+      "label": ["Python: Defining functions", "Python: Viết hàm với def"],
+      "source": "https://docs.python.org/3.12/tutorial/controlflow.html#defining-functions",
+      "file": "tutorial.pdf",
+      "start": [29, "4.8 Defining Functions"],
+      "end": [31, "4.9 More on Defining Functions"]
+    },
+    {
+      "id": "decimal",
+      "module": "python",
+      "topics": ["money-types"],
+      "label": ["Python: Decimal arithmetic", "Python: Tính tiền bằng Decimal"],
+      "source": "https://docs.python.org/3.12/library/decimal.html#quick-start-tutorial",
+      "file": "library.pdf",
+      "start": [365, "9.4.1 Quick-start Tutorial"],
+      "end": [368, "9.4.2 Decimal objects"]
+    },
+    {
+      "id": "dictionaries",
+      "module": "collections",
+      "topics": ["structured", "nested"],
+      "label": [
+        "Python: Dictionaries",
+        "Python: Lưu và tra cứu dữ liệu theo khóa bằng dict"
+      ],
+      "source": "https://docs.python.org/3.12/tutorial/datastructures.html#dictionaries",
+      "file": "tutorial.pdf",
+      "start": [45, "5.5 Dictionaries"],
+      "end": [46, "5.6 Looping Techniques"]
+    },
+    {
+      "id": "broadcasting",
+      "module": "numpy",
+      "topics": ["ndarray", "axes", "vector-returns"],
+      "label": [
+        "NumPy: Broadcasting rules",
+        "NumPy: Quy tắc tính giữa các mảng khác kích thước"
+      ],
+      "source": "https://numpy.org/doc/2.2/user/basics.broadcasting.html#general-broadcasting-rules",
+      "collection": "numpy"
+    },
+    {
+      "id": "merge-keys",
+      "module": "pandas",
+      "topics": ["load-join"],
+      "label": [
+        "pandas: Checking merge keys",
+        "pandas: Kiểm tra khóa trùng khi ghép bảng"
+      ],
+      "source": "https://pandas.pydata.org/pandas-docs/version/2.2/user_guide/merging.html#merge-key-uniqueness",
+      "collection": "pandas"
+    },
+    {
+      "id": "line-plot",
+      "module": "plots",
+      "topics": ["figure-axes"],
+      "label": [
+        "Matplotlib: A first line plot",
+        "Matplotlib: Vẽ biểu đồ đường đầu tiên"
+      ],
+      "source": "https://matplotlib.org/3.10.3/users/explain/quick_start.html#a-simple-example",
+      "collection": "matplotlib"
+    },
+    {
+      "id": "resampling",
+      "module": "series",
+      "topics": ["calendar"],
+      "label": [
+        "pandas: Resampling basics",
+        "pandas: Đổi tần suất chuỗi thời gian"
+      ],
+      "source": "https://pandas.pydata.org/pandas-docs/version/2.2/user_guide/timeseries.html#basics",
+      "collection": "pandas"
+    },
+    {
+      "id": "group-transform",
+      "module": "panels",
+      "topics": ["pooled-fixed"],
+      "label": [
+        "pandas: Built-in group transformations",
+        "pandas: Biến đổi dữ liệu theo từng nhóm"
+      ],
+      "source": "https://pandas.pydata.org/pandas-docs/version/2.2/user_guide/groupby.html#built-in-transformation-methods",
+      "collection": "pandas"
+    },
+    {
+      "id": "standard-deviation",
+      "module": "volatility",
+      "topics": ["garch", "monte-carlo"],
+      "label": [
+        "NumPy: Standard deviation with numpy.std",
+        "NumPy: Tính độ lệch chuẩn bằng numpy.std"
+      ],
+      "source": "https://numpy.org/doc/2.2/reference/generated/numpy.std.html#numpy-std",
+      "collection": "numpy"
+    },
+    {
+      "id": "time-series-split",
+      "module": "python-ml",
+      "topics": ["walk-forward"],
+      "label": [
+        "scikit-learn: TimeSeriesSplit",
+        "scikit-learn: Chia tập huấn luyện và kiểm tra theo thời gian"
+      ],
+      "source": "https://scikit-learn.org/1.6/modules/cross_validation.html#time-series-split",
+      "collection": "sklearn"
+    }
+  ]
+}

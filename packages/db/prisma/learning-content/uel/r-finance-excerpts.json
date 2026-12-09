@@ -1,0 +1,90 @@
+{
+  "version": "4.5.3",
+  "source": "https://cran.r-project.org/doc/manuals/r-release/R-intro.html",
+  "excerpts": [
+    {
+      "id": "vectors",
+      "label": [
+        "§§2.1–2.2: Vectors, assignment and arithmetic",
+        "Mục 2.1–2.2: Vectơ, phép gán và phép tính"
+      ],
+      "anchor": "Vectors-and-assignment",
+      "start": [13, "2.1 Vectors and assignment"],
+      "end": [14, "2.3 Generating regular sequences"]
+    },
+    {
+      "id": "missing-values",
+      "label": [
+        "§§2.5–2.6: Missing values and character vectors",
+        "Mục 2.5–2.6: Giá trị thiếu và vectơ ký tự"
+      ],
+      "anchor": "Missing-values",
+      "start": [15, "2.5 Missing values"],
+      "end": [16, "2.7 Index vectors"]
+    },
+    {
+      "id": "arrays",
+      "label": [
+        "§§5.1–5.2: Arrays and indexing",
+        "Mục 5.1–5.2: Mảng và cách lấy phần tử"
+      ],
+      "anchor": "Arrays",
+      "start": [24, "5.1 Arrays"],
+      "end": [25, "5.3 Index matrices"]
+    },
+    {
+      "id": "matrix-products",
+      "label": [
+        "§5.7.1: Matrix multiplication",
+        "Mục 5.7.1: Phép nhân ma trận"
+      ],
+      "anchor": "Matrix-multiplication",
+      "start": [28, "5.7.1 Matrix multiplication"],
+      "end": [28, "5.7.2 Linear equations"]
+    },
+    {
+      "id": "reading-tables",
+      "label": ["§7.1: Read tabular data", "Mục 7.1: Đọc dữ liệu dạng bảng"],
+      "anchor": "The-read_002etable_0028_0029-function",
+      "start": [36, "7.1 The read.table"],
+      "end": [37, "7.2 The scan"]
+    },
+    {
+      "id": "probability",
+      "label": [
+        "§8.1: R functions for probabilities and quantiles",
+        "Mục 8.1: Hàm R để tính xác suất và phân vị"
+      ],
+      "anchor": "R-as-a-set-of-statistical-tables",
+      "start": [39, "8.1 R as a set"],
+      "end": [40, "8.2 Examining"]
+    },
+    {
+      "id": "functions",
+      "label": ["§10.1: Write an R function", "Mục 10.1: Viết hàm R"],
+      "anchor": "Simple-examples",
+      "start": [47, "10.1 Simple examples"],
+      "end": [48, "10.2 Defining"]
+    },
+    {
+      "id": "linear-models",
+      "label": [
+        "§§11.1–11.3: Formulas, linear models and model output",
+        "Mục 11.1–11.3: Công thức, mô hình tuyến tính và kết quả"
+      ],
+      "anchor": "Defining-statistical-models_003b-formulae",
+      "start": [56, "11.1 Defining statistical models"],
+      "end": [60, "11.4 Analysis of variance"]
+    },
+    {
+      "id": "plots",
+      "label": [
+        "§12.1: Choose a plot and label it",
+        "Mục 12.1: Chọn biểu đồ và ghi nhãn"
+      ],
+      "anchor": "High_002dlevel-plotting-commands",
+      "start": [68, "12.1 High-level plotting"],
+      "end": [71, "12.2 Low-level plotting"]
+    }
+  ]
+}

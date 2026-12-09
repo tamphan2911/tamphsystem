@@ -9,6 +9,11 @@ import { auth } from "../../../../../../../auth";
 import { CodingExercise } from "@/sites/learn/components/CodingExercise";
 import { LessonMarkdown } from "@/sites/learn/components/LessonMarkdown";
 import { TextbookExcerpts } from "@/sites/learn/components/TextbookExcerpts";
+import {
+  rFinanceManualBook,
+  rFinanceOnlineBook,
+  rFinanceSupportForSession,
+} from "@repo/db/prisma/learning-content/uel/r-finance-readings";
 import { ReadingFigure } from "@/sites/learn/components/ReadingFigure";
 import { EconomicsLab } from "@/sites/learn/components/EconomicsLab";
 import { ResearchMixLab } from "@/sites/learn/components/ResearchMixLab";
@@ -17,6 +22,9 @@ import { studyLab } from "@repo/db/prisma/learning-content/studios";
 import { readingFigure } from "@repo/db/prisma/learning-content/lesson-figures";
 import {
   pythonFinanceCourseId,
+  pythonFinanceExcerptBook,
+  pythonFinanceExcerptHeading,
+  pythonFinanceExcerptsForSession,
   pythonFinanceReadingBook,
   pythonFinanceReadingsForSession,
   pythonTextbookForSession,
@@ -178,6 +186,7 @@ export default async function SessionPage({
   const supportingReadings = isPythonFinance
     ? pythonFinanceReadingsForSession(session.moduleId, session.id)
     : rVisualizationReadingsForSession(session.id);
+  const rSupport = rFinanceSupportForSession(session.moduleId, session.id);
   const readingClass = ["financial-software-r-r-basics", "financial-software-r-r-structures"].includes(session.moduleId)
     ? "learn-reading learn-foundations-reading px-3 sm:px-4"
     : "learn-reading px-4 sm:px-6";
@@ -248,11 +257,44 @@ export default async function SessionPage({
         readings={supportingReadings}
       />
       {isPythonFinance && (
-        <TextbookExcerpts
-          book={{ ...pythonFinanceReadingBook, kind: "online" }}
-          readings={pythonTextbookForSession(pythonModule, pythonKey)}
-          language={language}
-        />
+        <>
+          <TextbookExcerpts
+            book={{ ...pythonFinanceReadingBook, kind: "online" }}
+            readings={pythonTextbookForSession(pythonModule, pythonKey)}
+            language={language}
+          />
+          <TextbookExcerpts
+            book={pythonFinanceExcerptBook}
+            readings={pythonFinanceExcerptsForSession(pythonModule, pythonKey)}
+            language={language}
+            headingId="python-docs-excerpts"
+            headingText={pythonFinanceExcerptHeading}
+          />
+        </>
+      )}
+      <TextbookExcerpts
+        book={rFinanceOnlineBook}
+        readings={rSupport.main}
+        language={language}
+      />
+      <TextbookExcerpts
+        book={rFinanceManualBook}
+        readings={rSupport.excerpts}
+        language={language}
+        headingId="r-manual-excerpts"
+        headingText={["Assigned R manual excerpts", "Trích đoạn hướng dẫn R theo bài học"]}
+      />
+      {rSupport.other.length > 0 && (
+        <section aria-labelledby="r-companion-reading" className="border-t border-learn-border pt-4">
+          <h2 id="r-companion-reading" className="text-[17px] font-semibold">
+            {language === "vi" ? "Đọc thêm (tiếng Anh)" : "Further reading (English)"}
+          </h2>
+          <ul className="mt-2 space-y-2 text-[14px]">
+            {rSupport.other.map(({ label, source }) => (
+              <li key={source}><a href={source} target="_blank" rel="noreferrer" className="learn-action text-learn-accent hover:underline">{label[language === "vi" ? 1 : 0]}</a></li>
+            ))}
+          </ul>
+        </section>
       )}
 
       {readingBlocks(content).map(({ kind, content: part }, i) => {
