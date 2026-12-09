@@ -1,0 +1,138 @@
+{
+  "book": {
+    "author": "Jake VanderPlas",
+    "title": "Python Data Science Handbook",
+    "url": "https://jakevdp.github.io/PythonDataScienceHandbook/"
+  },
+  "guides": [
+    {
+      "slug": "workflow",
+      "module": "python",
+      "title": {
+        "en": "Run a trade calculation from a clean environment",
+        "vi": "Chạy lại phép tính giao dịch trong môi trường sạch"
+      },
+      "sessions": [
+        "python-brief",
+        "environment-concept",
+        "environment-worked",
+        "environment-practice",
+        "money-types-concept",
+        "money-types-worked",
+        "money-types-practice",
+        "uel-finance-python-python-reading",
+        "uel-finance-python-python-trace"
+      ],
+      "references": [
+        { "title": "Shell or Notebook?", "pages": "2-3", "path": "01.00-ipython-beyond-normal-python.html#Shell-or-Notebook?" }
+      ]
+    },
+    {
+      "slug": "numpy",
+      "module": "numpy",
+      "title": {
+        "en": "Calculate returns with NumPy masks",
+        "vi": "Tính tỷ suất sinh lợi bằng mặt nạ NumPy"
+      },
+      "sessions": [
+        "numpy-brief",
+        "ndarray-concept",
+        "ndarray-worked",
+        "ndarray-practice",
+        "numpy-array-lab",
+        "vector-returns-concept",
+        "vector-returns-worked",
+        "vector-returns-practice"
+      ],
+      "references": [
+        { "title": "The Basics of NumPy Arrays", "pages": "42-49", "path": "02.02-the-basics-of-numpy-arrays.html" },
+        { "title": "Comparisons, Masks, and Boolean Logic", "pages": "70-77", "path": "02.06-boolean-arrays-and-masks.html" }
+      ]
+    },
+    {
+      "slug": "pandas",
+      "module": "pandas",
+      "title": {
+        "en": "Audit a pandas join before totaling exposure",
+        "vi": "Kiểm tra phép nối pandas trước khi cộng dư nợ"
+      },
+      "sessions": [
+        "pandas-brief",
+        "load-join-concept",
+        "load-join-worked",
+        "load-join-practice",
+        "nulls-concept",
+        "nulls-worked",
+        "nulls-practice",
+        "pandas-table-lab"
+      ],
+      "references": [
+        { "title": "Combining Datasets: Merge and Join", "pages": "146-157", "path": "03.07-merge-and-join.html" },
+        { "title": "Handling Missing Data", "pages": "119-127", "path": "03.04-missing-values.html" }
+      ]
+    },
+    {
+      "slug": "visualization",
+      "module": "plots",
+      "title": {
+        "en": "Check a return histogram against the data",
+        "vi": "Đối chiếu histogram tỷ suất với dữ liệu"
+      },
+      "sessions": [
+        "plots-brief",
+        "figure-axes-concept",
+        "figure-axes-worked",
+        "figure-axes-practice",
+        "tails-concept",
+        "tails-worked",
+        "tails-practice",
+        "plots-visual-lab"
+      ],
+      "references": [
+        { "title": "Histograms, Binnings, and Density", "pages": "245-248", "path": "04.05-histograms-and-binnings.html" }
+      ]
+    },
+    {
+      "slug": "time-series",
+      "module": "series",
+      "title": {
+        "en": "Summarize monthly cash flows and balances",
+        "vi": "Tổng hợp dòng tiền và số dư theo tháng"
+      },
+      "sessions": [
+        "series-brief",
+        "calendar-concept",
+        "calendar-worked",
+        "calendar-practice",
+        "series-forecast-lab"
+      ],
+      "references": [
+        { "title": "Resampling, Shifting, and Windowing", "pages": "196-201", "path": "03.11-working-with-time-series.html#Resampling,-Shifting,-and-Windowing" }
+      ]
+    },
+    {
+      "slug": "model-validation",
+      "module": "python-ml",
+      "title": {
+        "en": "Compare a forecast with a baseline in time order",
+        "vi": "So sánh dự báo với đối chứng theo trình tự thời gian"
+      },
+      "sessions": [
+        "python-ml-brief",
+        "targets-concept",
+        "targets-worked",
+        "targets-practice",
+        "linear-model-concept",
+        "linear-model-worked",
+        "linear-model-practice",
+        "walk-forward-concept",
+        "walk-forward-worked",
+        "walk-forward-practice",
+        "python-ml-rolling-regression"
+      ],
+      "references": [
+        { "title": "Hyperparameters and Model Validation", "pages": "359-374", "path": "05.03-hyperparameters-and-model-validation.html" }
+      ]
+    }
+  ]
+}

@@ -21,7 +21,13 @@ import { TextbookExcerpts } from "@/sites/learn/components/TextbookExcerpts";
 import { auth } from "../../../../../auth";
 import { prisma } from "@repo/db";
 import {
+  pythonFinanceCourseId,
+  pythonFinanceReadingBook,
+  pythonFinanceReadings,
+} from "@repo/db/prisma/learning-content/uel/python-finance-readings";
+import {
   rVisualizationModuleId,
+  rVisualizationReadingBook,
   rVisualizationReadings,
 } from "@repo/db/prisma/learning-content/uel/r-visualization-section";
 import { sessionTypes } from "@/sites/learn/lib/sessionTypes";
@@ -118,6 +124,13 @@ export default async function CourseDetailPage({
   const { summary, overview } = splitCourseDescription(
     localized(language, course.description, course.descriptionVi),
   );
+  const supportMaterials =
+    course.id === pythonFinanceCourseId
+      ? pythonFinanceReadings.filter(({ moduleId }) =>
+          course.modules.some(({ id }) => id === moduleId),
+        )
+      : [];
+  const hasOverviewRow = !!overview || supportMaterials.length > 0;
 
   return (
     <div className="mx-auto max-w-[72rem] pb-14 pt-6 sm:pt-10">
@@ -166,19 +179,30 @@ export default async function CourseDetailPage({
               {t(sessions.length === 1 ? "session" : "sessions")}
             </span>
           </div>
-          {overview && (
-            <a
-              href="#curriculum"
-              className="learn-action mt-4 inline-flex min-h-9 items-center gap-2 rounded-md text-[14px] font-medium text-learn-accent hover:underline"
-            >
-              {t("Curriculum")}
-              <ChevronDown aria-hidden="true" className="size-4" />
-            </a>
+          {hasOverviewRow && (
+            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1">
+              <a
+                href="#curriculum"
+                className="learn-action inline-flex min-h-9 items-center gap-2 rounded-md text-[14px] font-medium text-learn-accent hover:underline"
+              >
+                {t("Curriculum")}
+                <ChevronDown aria-hidden="true" className="size-4" />
+              </a>
+              {supportMaterials.length > 0 && (
+                <a
+                  href="#support-materials"
+                  className="learn-action inline-flex min-h-9 items-center gap-2 rounded-md text-[14px] font-medium text-learn-accent hover:underline"
+                >
+                  {language === "vi" ? "Tài liệu hỗ trợ" : "Support materials"}
+                  <ChevronDown aria-hidden="true" className="size-4" />
+                </a>
+              )}
+            </div>
           )}
         </header>
 
         <aside
-          className={`rounded-lg border border-learn-border bg-learn-panel lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1 ${overview ? "lg:row-span-3" : "lg:row-span-2"}`}
+          className={`rounded-lg border border-learn-border bg-learn-panel lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1 ${hasOverviewRow ? "lg:row-span-3" : "lg:row-span-2"}`}
         >
           <CourseArtwork
             icon={course.learnIcon}
@@ -228,6 +252,7 @@ export default async function CourseDetailPage({
             )}
             {course.modules.some(({ id }) => id === rVisualizationModuleId) && (
               <TextbookExcerpts
+                book={rVisualizationReadingBook}
                 language={language}
                 readings={rVisualizationReadings}
               />
@@ -235,22 +260,31 @@ export default async function CourseDetailPage({
           </div>
         </aside>
 
-        {overview && (
-          <section
-            aria-labelledby="course-overview"
-            className="min-w-0 border-t border-learn-border pt-5 lg:col-start-1 lg:row-start-2"
-          >
-            <h2 id="course-overview" className="mb-4 text-[24px] font-semibold">
-              {t("Course overview")}
-            </h2>
-            <div className="learn-reading [&_h3]:text-[17px] [&_li+li]:mt-1.5">
-              <Markdown>{overview}</Markdown>
-            </div>
-          </section>
+        {hasOverviewRow && (
+          <div className="min-w-0 space-y-6 lg:col-start-1 lg:row-start-2">
+            {overview && (
+              <section
+                aria-labelledby="course-overview"
+                className="border-t border-learn-border pt-5"
+              >
+                <h2 id="course-overview" className="mb-4 text-[24px] font-semibold">
+                  {t("Course overview")}
+                </h2>
+                <div className="learn-reading [&_h3]:text-[17px] [&_li+li]:mt-1.5">
+                  <Markdown>{overview}</Markdown>
+                </div>
+              </section>
+            )}
+            <TextbookExcerpts
+              book={pythonFinanceReadingBook}
+              language={language}
+              readings={supportMaterials}
+            />
+          </div>
         )}
         <section
           aria-labelledby="curriculum"
-          className={`min-w-0 space-y-3 lg:col-start-1 ${overview ? "lg:row-start-3" : "lg:row-start-2"}`}
+          className={`min-w-0 space-y-3 lg:col-start-1 ${hasOverviewRow ? "lg:row-start-3" : "lg:row-start-2"}`}
         >
           <div className="flex flex-wrap items-baseline justify-between gap-2 border-t border-learn-border pb-2 pt-5">
             <h2

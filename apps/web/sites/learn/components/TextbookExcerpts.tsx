@@ -1,32 +1,59 @@
 import { Download } from "lucide-react";
-import type { vizReading } from "@repo/db/prisma/learning-content/uel/r-visualization-topics";
 import type { LearnLanguage } from "../lib/language";
 
+type Bilingual = readonly [string, string];
+
+type Reading = {
+  recipe?: string;
+  label: Bilingual;
+  href: string;
+  source: string;
+};
+
 export function TextbookExcerpts({
+  book,
   readings,
   language,
 }: {
-  readings: readonly ReturnType<typeof vizReading>[];
+  book: {
+    kind: "excerpt" | "guide";
+    author: string;
+    title: string;
+    details: Bilingual;
+  };
+  readings: readonly Reading[];
   language: LearnLanguage;
 }) {
   if (!readings.length) return null;
   const vi = language === "vi";
-  const downloadLabel = vi ? "Tải PDF (tiếng Anh)" : "Download PDF (English)";
+  const index = vi ? 1 : 0;
+  const guide = book.kind === "guide";
+  const id = guide ? "support-materials" : "textbook-excerpts";
+  const heading = guide
+    ? ["Support materials", "Tài liệu hỗ trợ"][index]
+    : ["Textbook excerpts", "Trích đoạn giáo trình"][index];
+  const downloadLabel = guide
+    ? ["Download practice PDF", "Tải PDF thực hành"][index]
+    : ["Download PDF (English)", "Tải PDF (tiếng Anh)"][index];
 
   return (
-    <section
-      aria-labelledby="textbook-excerpts"
-      className="border-t border-learn-border pt-4"
-    >
-      <h2 id="textbook-excerpts" className="text-[17px] font-semibold">
-        {vi ? "Trích đoạn giáo trình" : "Textbook excerpts"}
+    <section aria-labelledby={id} className="border-t border-learn-border pt-4">
+      <h2 id={id} className="scroll-mt-24 text-[17px] font-semibold">
+        {heading}
       </h2>
       <p className="mt-1.5 text-[13px] leading-5 text-learn-muted">
-        Winston Chang, <cite>R Graphics Cookbook</cite>, {vi ? "ấn bản 2" : "2nd ed."} · CC BY 4.0
+        {guide && (vi ? "Đọc thêm từ " : "Companion reading from ")}
+        {book.author}, <cite>{book.title}</cite>, {book.details[index]}
       </p>
-      <ul className="mt-2 divide-y divide-learn-border">
+      <ul
+        className={
+          guide && readings.length > 1
+            ? "mt-2 grid gap-x-5 sm:grid-cols-2 [&>li]:border-t [&>li]:border-learn-border"
+            : "mt-2 divide-y divide-learn-border"
+        }
+      >
         {readings.map(({ recipe, label, href, source }) => {
-          const title = `${recipe} ${label[vi ? 1 : 0]}`;
+          const title = recipe ? `${recipe} ${label[index]}` : label[index];
           return (
             <li key={href} className="py-2">
               <p className="text-[14px] font-medium leading-5">{title}</p>
@@ -45,7 +72,7 @@ export function TextbookExcerpts({
                   lang="en"
                   target="_blank"
                   rel="noreferrer"
-                  aria-label={`Source: ${label[0]}`}
+                  aria-label={`Source (English): ${label[0]}`}
                   className="learn-action inline-flex min-h-9 items-center rounded-sm text-learn-muted hover:text-learn-accent hover:underline"
                 >
                   Source

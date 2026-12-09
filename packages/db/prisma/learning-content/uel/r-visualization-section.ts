@@ -20,6 +20,13 @@ import type { Text } from "./types";
 
 export const rVisualizationModuleId = "financial-software-r-r-charts";
 
+export const rVisualizationReadingBook = {
+  kind: "excerpt",
+  author: "Winston Chang",
+  title: "R Graphics Cookbook",
+  details: ["2nd ed. · CC BY 4.0", "ấn bản 2 · CC BY 4.0"],
+} as const;
+
 const visualizationSessions = { ...vizWorkshops, ...vizLessons };
 
 export const rVisualizationReadings = vizReadingTopics.map(vizReading);

@@ -15,8 +15,16 @@ import { ResearchMixLab } from "@/sites/learn/components/ResearchMixLab";
 import { StudioLab } from "@/sites/learn/components/StudioLab";
 import { studyLab } from "@repo/db/prisma/learning-content/studios";
 import { readingFigure } from "@repo/db/prisma/learning-content/lesson-figures";
+import {
+  pythonFinanceCourseId,
+  pythonFinanceReadingBook,
+  pythonFinanceReadingsForSession,
+} from "@repo/db/prisma/learning-content/uel/python-finance-readings";
 import { rMarketExample, rMarketFigure } from "@repo/db/prisma/learning-content/uel/r-market-examples";
-import { rVisualizationReadingsForSession } from "@repo/db/prisma/learning-content/uel/r-visualization-section";
+import {
+  rVisualizationReadingBook,
+  rVisualizationReadingsForSession,
+} from "@repo/db/prisma/learning-content/uel/r-visualization-section";
 import { economicsModelKey } from "@/sites/learn/lib/economicsModels";
 import { TimedExercise } from "@/sites/learn/components/TimedExercise";
 import { StudentProject } from "@/sites/learn/components/StudentProject";
@@ -157,6 +165,10 @@ export default async function SessionPage({
     hasTranscript: !!(transcriptEn || transcriptVi),
   });
   const required = requiredReadingSeconds(duration.seconds);
+  const isPythonFinance = courseId === pythonFinanceCourseId;
+  const supportingReadings = isPythonFinance
+    ? pythonFinanceReadingsForSession(session.moduleId, session.id)
+    : rVisualizationReadingsForSession(session.id);
   const readingClass = ["financial-software-r-r-basics", "financial-software-r-r-structures"].includes(session.moduleId)
     ? "learn-reading learn-foundations-reading px-3 sm:px-4"
     : "learn-reading px-4 sm:px-6";
@@ -222,8 +234,9 @@ export default async function SessionPage({
       </header>
 
       <TextbookExcerpts
+        book={isPythonFinance ? pythonFinanceReadingBook : rVisualizationReadingBook}
         language={language}
-        readings={rVisualizationReadingsForSession(session.id)}
+        readings={supportingReadings}
       />
 
       {readingBlocks(content).map(({ kind, content: part }, i) => {
