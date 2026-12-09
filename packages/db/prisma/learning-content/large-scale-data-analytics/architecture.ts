@@ -67,10 +67,16 @@ export const readingPlan = note(
           "One large partition does not prove there is no shuffle",
           "Một phân vùng lớn không có nghĩa là không còn trao đổi dữ liệu",
         ),
-        variation: b(
-          "A plan can contain an Exchange even when the example starts from one small input file. File count, input partitions, and shuffle partitions describe different stages. Inspect where the data is redistributed. Never rank cluster settings by timing this eight-row sample.",
-          "Kế hoạch vẫn có thể có bước Exchange dù ban đầu chỉ đọc một tệp nhỏ. Số tệp, số phân vùng đầu vào và số phân vùng khi trao đổi dữ liệu nói về các giai đoạn khác nhau. Hãy xem dữ liệu được phân lại ở đâu. Không dùng thời gian chạy tám dòng để xếp hạng cấu hình cụm.",
-        )[lang],
+        variation: [
+          b(
+            "A plan can contain an Exchange even when the example starts from one small input file. File count, input partitions, and shuffle partitions describe different stages. Inspect where the data is redistributed. Never rank cluster settings by timing this eight-row sample.",
+            "Kế hoạch vẫn có thể có bước Exchange dù ban đầu chỉ đọc một tệp nhỏ. Số tệp, số phân vùng đầu vào và số phân vùng khi trao đổi dữ liệu nói về các giai đoạn khác nhau. Hãy xem dữ liệu được phân lại ở đâu. Không dùng thời gian chạy tám dòng để xếp hạng cấu hình cụm.",
+          )[lang],
+          b(
+            "In a larger job, check whether rows or partial results are distributed unevenly. For example, if a task receives 8,000 of the 10,000 records exchanged and takes much longer than its peers, compare the input per task and check key frequencies before changing the configuration. One heavily used key can send disproportionate work to a single task. Low average task time can hide that bottleneck. In a workload that writes a large detailed result, keep the output in distributed storage and collect only aggregates sized for the driver.",
+            "Với công việc lớn hơn, hãy xem các dòng hoặc kết quả tạm có được chia đều không. Chẳng hạn, nếu một tác vụ nhận 8.000 trong 10.000 bản ghi trao đổi và chạy lâu hơn hẳn các tác vụ khác, hãy so lượng dữ liệu từng tác vụ nhận rồi kiểm tra tần suất các khóa trước khi đổi cấu hình. Một khóa xuất hiện quá nhiều có thể dồn công việc về một tác vụ. Thời gian trung bình thấp có thể che mất chỗ nghẽn đó. Nếu cần kết quả chi tiết lớn, ghi kết quả vào kho phân tán và chỉ lấy về driver bảng tổng hợp đủ nhỏ.",
+          )[lang],
+        ].join("\n\n"),
         practice: [
           b(
             "Change the filter to select measured shipments with elapsed hours strictly above promised hours. Rerun the report. How do the counts and the need to group change?",

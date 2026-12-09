@@ -73,8 +73,8 @@ export const readingIngestion = note(
           "Một bản ghi có thể sai nhiều quy tắc",
         ),
         variation: b(
-          "If a record has an unknown status and negative hours, this report assigns unknown_status. Reversing rule order changes the reason counts but should not change which records are accepted. Decide whether your next report needs a first reason or a separate count per rule.",
-          "Nếu trạng thái không hợp lệ và số giờ âm, báo cáo này gán unknown_status. Đảo thứ tự quy tắc có thể làm đổi số đếm theo lý do, nhưng không làm đổi danh sách bản ghi được nhận. Hãy xác định báo cáo sau cần một lý do đầu tiên hay thống kê riêng từng lỗi.",
+          "If a record has an unknown status and negative hours, this report assigns unknown_status. Reversing rule order changes the reason counts but should not change which records are accepted. A null status needs its own isNull check: negating a comparison against null does not turn it into true. In Spark, a filter keeps only true, so a missing status can slip past a rejection filter that checks only for values outside the list.",
+          "Nếu trạng thái không hợp lệ và số giờ âm, báo cáo này gán unknown_status. Đảo thứ tự quy tắc có thể làm đổi số đếm theo lý do, nhưng không làm đổi danh sách bản ghi được nhận. Trạng thái null cần kiểm tra riêng bằng isNull: phủ định một phép so có kết quả null không biến kết quả thành true. Bộ lọc Spark chỉ giữ dòng cho kết quả true, nên có thể bỏ sót trạng thái thiếu nếu chỉ lọc những giá trị nằm ngoài danh sách.",
         )[lang],
         practice: [
           b(
