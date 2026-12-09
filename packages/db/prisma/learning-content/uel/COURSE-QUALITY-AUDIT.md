@@ -154,5 +154,9 @@ families per chapter. For example, the measurement bank assesses the labor
 force denominator, GDP double counting, and the difference between household
 prices and the prices of domestic output. The 594 updated questions retain
 their IDs and slots, so the ten-attempt rotation still applies. Timing, points,
-instructor-edited questions, and saved attempts are unchanged. The remaining
-inherited lesson and assessment review is open.
+instructor-edited questions, and saved attempts are unchanged. The 16 original
+concept workshops now let learners attempt the original and a second case
+before revealing either worked solution. The new cases ask learners to explain
+the implications of a changed assumption, such as a different CPI weighting,
+partial loan repayment, or a delay in settlement. The remaining inherited
+lesson review is open.
