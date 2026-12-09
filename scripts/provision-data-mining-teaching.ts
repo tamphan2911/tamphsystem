@@ -16,6 +16,8 @@ import {
 import fingerprints from "../packages/db/prisma/learning-content/uel/data-mining-teaching-stock.json";
 import extensionFingerprints from "../packages/db/prisma/learning-content/uel/data-mining-teaching-extension-stock.json";
 import inheritedFingerprints from "../packages/db/prisma/learning-content/uel/data-mining-inherited-stock.json";
+import memoFingerprints from "../packages/db/prisma/learning-content/uel/data-mining-decision-memos-stock.json";
+import { miningDecisionMemoUpdates } from "../packages/db/prisma/learning-content/uel/data-mining-decision-memos";
 import { miningInheritedUpdates } from "../packages/db/prisma/learning-content/uel/data-mining-inherited";
 import { lessonContentFingerprint } from "./lesson-content-fingerprint";
 
@@ -38,6 +40,12 @@ export async function provisionDataMiningTeaching(
     "data-mining-inherited-casework-v1",
     inheritedFingerprints,
     miningInheritedUpdates(),
+  );
+  await updateStock(
+    tx,
+    "data-mining-decision-memos-v1",
+    memoFingerprints,
+    miningDecisionMemoUpdates(),
   );
 }
 

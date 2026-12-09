@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { miningInheritedUpdates } from "./data-mining-inherited";
+import { miningDecisionMemoUpdates } from "./data-mining-decision-memos";
+import memoStock from "./data-mining-decision-memos-stock.json";
 import stock from "./data-mining-inherited-stock.json";
 import { miningReadings } from "./data-mining-readings";
 import {
@@ -19,6 +21,40 @@ const evidence = (
   track: "worked" | "practice",
   expected: RegExp,
 ) => assert.match(lookup(key, track).content, expected);
+
+test("nine section memos provide bilingual inputs and an independently checkable answer", () => {
+  const rows = miningDecisionMemoUpdates();
+  assert.equal(rows.length, 9);
+  assert.deepEqual(
+    rows.map(({ id }) => id).sort(),
+    Object.keys(memoStock).sort(),
+  );
+  for (const { content, contentVi } of rows) {
+    assert.match(content, /## Case file[\s\S]+::reading-answer/);
+    assert.match(contentVi, /## Hồ sơ tình huống[\s\S]+::reading-answer/);
+  }
+  const fees = [0, 5000, 4000, 6000, 500000];
+  assert.equal(
+    fees.reduce((a, b) => a + b),
+    515000,
+  );
+  assert.equal(fees.reduce((a, b) => a + b) / fees.length, 103000);
+  assert.match(
+    rows.find((r) => r.id.includes("-preparation-"))!.content,
+    /515,000 VND, observed mean 103,000/,
+  );
+  const cost = (alerts: number, tp: number) => alerts - tp + (20 - tp) * 3;
+  assert.deepEqual([cost(30, 15), cost(20, 12), cost(0, 0)], [30, 32, 60]);
+  assert.match(
+    rows.find((r) => r.id.includes("-evaluation-"))!.content,
+    /cost 32 and workload 20/,
+  );
+  assert.equal((34 + 8) / 50, 0.84);
+  assert.match(
+    rows.find((r) => r.id.includes("-text-"))!.content,
+    /42\/50=84%/,
+  );
+});
 
 test("all inherited topic paths have distinct work and all original readings remain assigned once", () => {
   assert.deepEqual(

@@ -66,6 +66,8 @@ All eleven timed banks now include fresh evidence questions for the
 sections they assess; instructor-edited questions and existing attempts
 are retained. The 27 remaining topic sequences now use concrete worked cases
 and distinct student tasks with conditional conclusions and checked answers
-(81 existing lessons). Course-level walkthroughs and remaining timed-bank
-items are still open. Introduction to Python in Finance, Microeconomics and
-Macroeconomics I remain open.
+(81 existing lessons). All nine section decision memos now supply concrete
+inputs, request a student artifact, and hide the worked recommendation until
+learners choose to reveal it. Course-level walkthroughs and remaining
+timed-bank items are still open. Introduction to Python in Finance,
+Microeconomics and Macroeconomics I remain open.
