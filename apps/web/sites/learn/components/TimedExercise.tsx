@@ -8,6 +8,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronDown, Clock3, RotateCcw } from "lucide-react";
 import { ExercisePrompt } from "./ExercisePrompt";
+import { LearnMathText } from "./LearnMathText";
+import { formatResultChoice } from "../lib/resultChoices";
 import type { AttemptCommand, ExerciseState } from "../lib/attemptStore";
 import { displayedWrittenFeedback } from "../lib/gradingRules";
 import {
@@ -36,11 +38,13 @@ function QuestionField({
   value,
   change,
   disabled,
+  orderedResults,
 }: {
   question: PublicQuestion;
   value?: Answer;
   change: (value: Answer) => void;
   disabled: boolean;
+  orderedResults: boolean;
 }) {
   const t = useLearnTranslator();
   if (question.kind === "MATCHING") {
@@ -63,7 +67,7 @@ function QuestionField({
                     {index + 1}.
                   </span>
                   <span className="min-w-0 whitespace-pre-line break-words">
-                    {label}
+                    <LearnMathText text={label} inline />
                   </span>
                 </span>
                 <span className="relative min-w-0">
@@ -83,7 +87,9 @@ function QuestionField({
                         key={id}
                         disabled={current !== id && taken.has(id)}
                       >
-                        {text}
+                        {orderedResults
+                          ? formatResultChoice(text, question.prompt)
+                          : text}
                       </option>
                     ))}
                   </select>
@@ -128,7 +134,16 @@ function QuestionField({
                   )
                 }
               />
-              <span className="min-w-0 break-words">{option}</span>
+              <span className="min-w-0 break-words tabular-nums">
+                <LearnMathText
+                  inline
+                  text={
+                    orderedResults
+                      ? formatResultChoice(option, question.prompt)
+                      : option
+                  }
+                />
+              </span>
             </label>
           );
         })}
@@ -160,9 +175,11 @@ function QuestionField({
 export function TimedExercise({
   sessionId,
   initial,
+  orderedResults = false,
 }: {
   sessionId: string;
   initial: ExerciseState;
+  orderedResults?: boolean;
 }) {
   const t = useLearnTranslator();
   const language = useLearnLanguage();
@@ -454,6 +471,7 @@ export function TimedExercise({
                   }
                 />
                 <QuestionField
+                  orderedResults={orderedResults}
                   question={
                     language === "vi" && question.vi
                       ? { ...question, ...question.vi }

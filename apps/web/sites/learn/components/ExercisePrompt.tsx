@@ -1,8 +1,7 @@
 import { memo, type ReactNode } from "react";
 import { splitExercisePrompt } from "../lib/exercisePrompt";
 import { highlightLearnCode, type HighlightedCode } from "../lib/learnSyntax";
-import Markdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+import { LearnMathText } from "./LearnMathText";
 
 function renderToken(
   node: HighlightedCode["children"][number],
@@ -40,24 +39,13 @@ export const ExercisePrompt = memo(function ExercisePrompt({
     <div className="mb-4 grid min-w-0 gap-3">
       {parts.map((part, index) => {
         if (part.kind === "text") {
-          if (/^\|\s*(Session|Phiên)\s*\|/m.test(part.text))
+          if (
+            /^\|\s*(Session|Phiên)\s*\|/m.test(part.text) ||
+            part.text.includes("$$")
+          )
             return (
               <div key={index} className="learn-reading min-w-0">
-                <Markdown
-                  skipHtml
-                  remarkPlugins={[remarkGfm]}
-                  allowedElements={[
-                    "p",
-                    "table",
-                    "thead",
-                    "tbody",
-                    "tr",
-                    "th",
-                    "td",
-                  ]}
-                >
-                  {part.text}
-                </Markdown>
+                <LearnMathText text={part.text} table />
               </div>
             );
           return (

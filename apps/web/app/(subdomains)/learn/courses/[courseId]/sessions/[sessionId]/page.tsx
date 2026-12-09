@@ -368,6 +368,7 @@ export default async function SessionPage({
       {timed &&
         (exercise ? (
           <TimedExercise
+            orderedResults={courseId === "financial-software-r"}
             key={sessionId}
             sessionId={sessionId}
             initial={exercise}

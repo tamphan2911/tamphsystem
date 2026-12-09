@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { CircleCheck } from "lucide-react";
 import { useLearnLanguage, useLearnTranslator } from "./LearnLanguageToggle";
 import { saveProgress } from "../lib/progressClient";
+import { LearnMathText } from "./LearnMathText";
 
 export function SessionSelfCheck({
   sessionId,
@@ -41,7 +42,9 @@ export function SessionSelfCheck({
         <div className="min-w-0">
           <p className="font-semibold">{t("Correct. Nicely done!")}</p>
           {explanation && (
-            <p className="mt-1 text-[15px] leading-relaxed">{explanation}</p>
+            <div className="mt-1 text-[15px] leading-relaxed">
+              <LearnMathText text={explanation} />
+            </div>
           )}
           <p className="mt-1 text-sm">{t("Your progress has been saved.")}</p>
         </div>
@@ -88,7 +91,7 @@ export function SessionSelfCheck({
       <h2 className="text-[16px] font-semibold">{t("Quick self-check")}</h2>
       <fieldset className="min-w-0 space-y-2" disabled={pending}>
         <legend className="mb-3 whitespace-pre-wrap break-words text-[15px] leading-relaxed">
-          {check.prompt}
+          <LearnMathText text={check.prompt} inline />
         </legend>
         {check.options.map((option, index) => (
           <label
@@ -105,7 +108,9 @@ export function SessionSelfCheck({
                 setError("");
               }}
             />
-            <span className="min-w-0 break-words">{option}</span>
+            <span className="min-w-0 break-words tabular-nums">
+              <LearnMathText text={option} inline />
+            </span>
           </label>
         ))}
       </fieldset>

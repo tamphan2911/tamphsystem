@@ -11,6 +11,7 @@ import {
 } from "../lib/lessonCodeOutcomes";
 import { rehypeLearnCode } from "../lib/rehypeLearnCode";
 import { isLessonPracticeFile } from "../lib/lessonDownloads";
+import { learnMathRehype, learnMathRemark } from "../lib/learnMath";
 
 export function LessonMarkdown({
   children,
@@ -22,8 +23,8 @@ export function LessonMarkdown({
   return (
     <Markdown
       skipHtml
-      remarkPlugins={[[remarkGfm, { singleTilde: false }]]}
-      rehypePlugins={[rehypeLessonOutcomes, rehypeLearnCode]}
+      remarkPlugins={[[remarkGfm, { singleTilde: false }], learnMathRemark]}
+      rehypePlugins={[learnMathRehype, rehypeLessonOutcomes, rehypeLearnCode]}
       components={{
         a: ({ href, title, children }) => {
           if (

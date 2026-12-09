@@ -4,6 +4,7 @@ import { codingInstructions, type RCheck } from "../r-foundations-coding";
 import { rExample } from "../r-foundations-format";
 import type { Text } from "../types";
 import outputs from "./outcomes.json";
+import { formatResultChoice, localizeResultPrompt } from "../../../../../../apps/web/sites/learn/lib/resultChoices";
 
 export const practicePath = "/course-materials/practice/r-finance";
 export const figuresPath = "/course-materials/code-output/r-finance";
@@ -258,10 +259,12 @@ export function appliedCompletion(section: AppliedSection, slug: string) {
   const earlier = worked
     .find((line) => line.startsWith(label + ": "))!
     .slice(i + 2);
-  const options = answer === 0 ? [value, earlier] : [earlier, value];
+  const choices = answer === 0 ? [value, earlier] : [earlier, value];
+  const prompt = `After applying the transfer settings, what does R print for “${label}”?`;
+  const options = choices.map((choice) => formatResultChoice(choice, prompt));
   return {
-    prompt: `After applying the transfer settings, what does R print for “${label}”?`,
-    promptVi: `Sau khi dùng thiết lập vận dụng, R in gì cho “${label}”?`,
+    prompt,
+    promptVi: localizeResultPrompt(`Sau khi dùng thiết lập vận dụng, R in gì cho “${label}”?`),
     options,
     optionsVi: options,
     correct: answer,

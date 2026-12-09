@@ -159,6 +159,12 @@
 }
 
 .learn-theme .learn-reading > * + * { margin-top: 1rem; }
+.learn-site-root .katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.15em;
+}
 .learn-theme .learn-reading :is(h1, h2, h3) { font-weight: 600; line-height: 1.4; }
 .learn-theme .learn-reading h1 { font-size: 21px; }
 .learn-theme .learn-reading h2 { font-size: 18px; }

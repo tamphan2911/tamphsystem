@@ -5,6 +5,7 @@ import { auth } from "../../../auth";
 import { prisma } from "@repo/db";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import "katex/dist/katex.min.css";
 
 export default async function LearnLayout({
   children,
