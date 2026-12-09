@@ -21,7 +21,21 @@ This is an unpublished course in development. Check the existing UEL outline for
 
 `opening.ts`, `analysis.ts` and `reproducibility.ts` assemble six draft sections with bilingual introductions, guided practice and graded code. The worked report uses the three fixtures above and records evidence for a fresh rerun. The capstone uses only `project-manifest.csv` (shipment ID, hub, service and promised hours), `project-scans.jsonl` (one status and optional elapsed duration per scanned shipment), and `project-routes.csv` (lookup by hub and service; blank distance denotes a known route without a recorded distance). All three are independently authored synthetic data. An instructor scores the decision brief and reproducibility appendix.
 
-The course is not registered in the catalog. The first section has an optional browser-only SQL diagnostic covering a left join, grouping and null-aware counts. `reviews.ts` assembles one timed review for each of the six sections. Each has 100 eligible questions spanning code reading, interpretation, and diagnosis, with the same scoring key in both languages. Still needed: more practice for the syllabus objectives, separate cumulative exam banks, and the full release audit. The current drafts do not by themselves establish course coverage or readiness.
+The course is not registered in the catalog. The first section has an optional browser-only SQL diagnostic covering a left join, grouping and null-aware counts. `reviews.ts` assembles one timed review for each of the six sections. Each has 100 eligible questions spanning code reading, interpretation, and diagnosis, with the same scoring key in both languages.
+
+`exams.ts` uses the site placement rule on the current draft. It puts the 12-question, 32-minute midterm after the DataFrame joins section (65% of instructional sessions) and the 18-question, 48-minute final after reproducible reporting. The midterm and final use different prompts and matching sets from each other and the section reviews. Both support ten non-repeating attempts and exclude calculator-only short-answer items. Recheck placement against the expanded outline before provisioning.
+
+## Before release
+
+| Syllabus objective                | Existing coverage and remaining gap                                                                                                                                                                                             |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Python stack and visual summaries | The local baseline covers typed CSV, grouping, exported counts and a coverage chart. Add a repeatable notebook flow and cases that choose a chart by question, not just by output shape.                                        |
+| Distributed execution and storage | The Spark plan and Parquet labs cover task roles, a shuffle, projection and partition pruning. Explain the boundary between Hadoop storage and Spark execution; add a raw text intake case distinct from structured JSON Lines. |
+| DataFrame transformations         | Typed reads and a cardinality-checked join are runnable. Add independent labs for profiling input, deriving fields and writing a summary that another team can read back.                                                       |
+| Missingness, correlation and EDA  | Paired counts, conditional rates, unequal coverage and a manifest-first sample are taught. Add staged analysis on a larger data extract with a diagnostic visualization and a follow-up sampling decision.                      |
+| Repeatable reporting              | The worked Spark report verifies clean reruns; the project asks for independently reproducible evidence. Add notebook-to-script practice and auditing of schema or input revisions, before final grading.                       |
+
+The current drafts do not meet the planned full-course depth. Add substantive practice in the gaps above, recheck the timed exam boundaries, compare each assigned source with the lesson objective, and run the database and live release gates before publishing.
 
 ## Authoring checks
 

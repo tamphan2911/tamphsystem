@@ -1,0 +1,266 @@
+import { b } from "./contract";
+import { examBank, five, pair } from "./exam-design";
+import { both, codePrompt, one } from "./review-builder";
+
+export const finalIngestion = examBank(
+  [
+    five("fragment", (at, { hub }) =>
+      one(
+        codePrompt(
+          at(
+            "the same projection is used for all hubs. Why might this scan open fewer files?",
+            "danh sách cột đọc giống nhau ở mọi điểm. Vì sao lần quét này có thể mở ít tệp hơn?",
+          ),
+          `table = dataset.to_table(columns=["shipment_id"], filter=ds.field("hub") == "${hub}")`,
+        ),
+        b(
+          "The filter on the partition field can rule out entire folders.",
+          "Điều kiện trên trường phân vùng có thể loại cả thư mục.",
+        ),
+        b(
+          "Projecting shipment_id drops every row with a missing duration.",
+          "Chọn shipment_id làm mất mọi dòng thiếu thời gian.",
+        ),
+        b(
+          "Reading a column automatically assigns a shorter route.",
+          "Đọc một cột tự gán tuyến ngắn hơn.",
+        ),
+        b(
+          "A Parquet projection always skips all files.",
+          "Chọn cột Parquet luôn bỏ qua tất cả tệp.",
+        ),
+      ),
+    ),
+    five("valid-snapshot", (at, { deadline }) =>
+      one(
+        at(
+          `a row for a ${deadline}-hour service shows status delivered and elapsed hours are null. Which issue does this illustrate?`,
+          `một bản ghi cho dịch vụ ${deadline} giờ có trạng thái đã giao nhưng thời gian thực tế là null. Đây là vấn đề gì?`,
+        ),
+        b(
+          "The event can be read but does not meet the delivery measurement rule.",
+          "Đọc được bản ghi nhưng không đạt quy tắc đo thời gian giao.",
+        ),
+        b(
+          "Any JSON object with a null field is malformed.",
+          "Đối tượng JSON có trường null luôn sai cú pháp.",
+        ),
+        b(
+          "The record proves the order arrived in zero hours.",
+          "Bản ghi chứng minh đơn giao trong 0 giờ.",
+        ),
+        b(
+          "The planned route distance is necessarily missing.",
+          "Quãng đường dự kiến chắc chắn bị thiếu.",
+        ),
+      ),
+    ),
+  ],
+  [
+    pair(
+      "A JSON line parses but lacks delivered hours.",
+      "Dòng JSON đọc được nhưng thiếu thời gian khi đã giao.",
+      "Reject by a business rule, not a syntax rule.",
+      "Loại theo quy tắc nghiệp vụ, không phải quy tắc cú pháp.",
+    ),
+    pair(
+      "A preview requests a subset of the columns.",
+      "Bản xem trước chỉ cần một phần các cột.",
+      "Use projection to restrict returned fields.",
+      "Dùng phép chọn cột để giới hạn trường trả về.",
+    ),
+    pair(
+      "A report reads only one date partition.",
+      "Báo cáo chỉ đọc một phân vùng ngày.",
+      "Other date folders can be skipped when the filter rules them out.",
+      "Bỏ được thư mục ngày khác nếu không thỏa bộ lọc.",
+    ),
+    pair(
+      "A missing status makes a comparison non-true.",
+      "Trạng thái thiếu khiến phép so không cho kết quả true.",
+      "Test explicitly for a null status.",
+      "Kiểm tra riêng trạng thái null.",
+    ),
+    pair(
+      "One invalid event trips two checks.",
+      "Một bản ghi sai hai điều kiện.",
+      "A first-reason total counts it once.",
+      "Báo cáo lý do đầu tiên chỉ đếm bản ghi một lần.",
+    ),
+  ],
+  {
+    diagnose: [
+      pair(
+        "A weekly feed changes elapsed hours from integers to nested objects.",
+        "Nguồn tuần đổi số giờ từ số nguyên sang đối tượng lồng.",
+        "Audit the schema mismatch without converting incompatible values into outcomes.",
+        "Kiểm tra lệch lược đồ, không biến dữ liệu sai kiểu thành kết quả giao hàng.",
+      ),
+      pair(
+        "One file per order creates a huge listing.",
+        "Mỗi vận đơn một tệp khiến danh sách tệp quá lớn.",
+        "Choose a coarser partition key aligned with recurring filters.",
+        "Chọn khóa phân vùng ít giá trị hơn, phù hợp bộ lọc thường dùng.",
+      ),
+      pair(
+        "A comparison accidentally uses old rows from a prior output folder.",
+        "Phép so vô tình dùng dòng cũ từ thư mục kết quả trước.",
+        "Rerun into a fresh directory without appending output.",
+        "Chạy lại vào thư mục mới, không ghi nối kết quả.",
+      ),
+      pair(
+        "An invalid event and a valid pending event are both labeled late.",
+        "Bản ghi lỗi và bản ghi đang đi hợp lệ đều bị xếp trễ.",
+        "Separate data-quality states from observed performance.",
+        "Tách trạng thái chất lượng dữ liệu khỏi kết quả đã quan sát.",
+      ),
+      pair(
+        "Adding a projected field is reported as changing the qualifying rows.",
+        "Mở rộng danh sách cột nhưng báo rằng đổi các dòng thỏa điều kiện.",
+        "Hold the filter fixed and verify the same row keys.",
+        "Giữ nguyên bộ lọc và kiểm tra vẫn đúng tập khóa của các dòng.",
+      ),
+    ],
+  },
+);
+
+export const finalJoins = examBank(
+  [
+    five("preserve-ids", (at, { measured }) =>
+      one(
+        at(
+          `there are ${measured} orders with no distance reference. Which join preserves the orders in a shipment-first summary?`,
+          `có ${measured} đơn không tra được quãng đường. Phép nối nào giữ các đơn khi lập báo cáo từ danh sách vận đơn?`,
+        ),
+        b(
+          "A left join from the shipment list.",
+          "Nối trái từ danh sách vận đơn.",
+        ),
+        b(
+          "An inner join to the distance reference.",
+          "Nối trong với bảng tra quãng đường.",
+        ),
+        b(
+          "A left anti join used as the entire shipment report.",
+          "Dùng nối loại trừ bên trái làm toàn bộ báo cáo vận đơn.",
+        ),
+        b("A cross join with every route.", "Nối chéo với mọi tuyến."),
+      ),
+    ),
+    five("guard-key", (at, { hub }) =>
+      one(
+        codePrompt(
+          at(
+            "key_count contains a row with count = 2. What does it establish?",
+            "key_count có một dòng count = 2. Dòng đó cho thấy điều gì?",
+          ),
+          `ref = routes.where(F.col("hub") == "${hub}")\nkey_count = ref.groupBy("hub", "service").count()`,
+        ),
+        b(
+          "Two route rows share the same composite key.",
+          "Hai dòng tuyến có cùng khóa ghép.",
+        ),
+        b(
+          "Two unique shipment IDs arrived late.",
+          "Hai mã vận đơn khác nhau giao trễ.",
+        ),
+        b(
+          "There are no duplicate lookup keys.",
+          "Không có khóa trùng trong bảng tra.",
+        ),
+        b(
+          "Both routes must have measured elapsed hours.",
+          "Cả hai tuyến phải có số giờ thực tế.",
+        ),
+      ),
+    ),
+  ],
+  [
+    pair(
+      "The lookup matches all orders, but one distance is absent.",
+      "Bảng tra khớp mọi đơn nhưng thiếu một quãng đường.",
+      "The count of measured distances is below the match count.",
+      "Số đơn có quãng đường thấp hơn số đơn khớp.",
+    ),
+    pair(
+      "Two services at one hub have different references.",
+      "Một điểm có hai dịch vụ với thông tin tra cứu khác nhau.",
+      "Service needs to be part of the lookup key.",
+      "Dịch vụ cần là một phần của khóa tra.",
+    ),
+    pair(
+      "One reference version starts on the second dispatch day.",
+      "Một phiên bản tuyến bắt đầu hiệu lực vào ngày điều phối thứ hai.",
+      "Use the dispatch date to select the applicable version.",
+      "Dùng ngày điều phối để chọn phiên bản đúng.",
+    ),
+    pair(
+      "A manifest order is included in the left anti result.",
+      "Một đơn trong danh sách xuất hiện trong kết quả nối loại trừ.",
+      "No route met this order's join condition.",
+      "Không tuyến nào thỏa điều kiện nối của đơn.",
+    ),
+    pair(
+      "An unused route is present only in the lookup source.",
+      "Một tuyến không dùng chỉ có trong bảng tra.",
+      "It is not evidence of a dispatched parcel.",
+      "Không chứng minh có kiện hàng đã điều phối.",
+    ),
+  ],
+  {
+    choose: [
+      five("distinguish-errors", (at, { measured }) =>
+        both(
+          at(
+            `the joined output and manifest each have ${measured} rows, but at least one order matched multiple route rows. Which two checks could explain how totals nevertheless agree?`,
+            `kết quả nối và danh sách cùng có ${measured} dòng nhưng ít nhất một đơn khớp nhiều tuyến. Hai kiểm tra nào có thể giải thích vì sao tổng vẫn khớp?`,
+          ),
+          b(
+            "Compare output IDs against manifest IDs to look for drops.",
+            "So mã trong kết quả với danh sách để tìm đơn bị mất.",
+          ),
+          b(
+            "Check duplicate counts at the output shipment ID grain.",
+            "Đếm số dòng theo mã để kiểm tra đơn bị lặp trong kết quả.",
+          ),
+          b(
+            "Check only the average observed duration.",
+            "Chỉ kiểm tra thời gian thực tế trung bình.",
+          ),
+          b(
+            "Compare reporting dates while ignoring keys.",
+            "So ngày lập báo cáo mà không kiểm tra khóa.",
+          ),
+        ),
+      ),
+      five("join-metrics", (at, { hub }) =>
+        both(
+          codePrompt(
+            at(
+              "all manifest orders must remain in a coverage report. Which two modifications support this aim?",
+              "báo cáo độ bao phủ cần giữ mọi đơn trong danh sách. Hai cách sửa nào phục vụ mục tiêu này?",
+            ),
+            `SELECT m.shipment_id, r.route_km\nFROM manifest m LEFT JOIN routes r\n  ON m.hub=r.hub AND m.service=r.service\nWHERE m.hub='${hub}' AND r.route_km > 0`,
+            "sql",
+          ),
+          b(
+            "Keep the manifest hub restriction, but do not remove orders based on a right-side distance.",
+            "Giữ điều kiện về điểm của danh sách, nhưng không loại đơn theo quãng đường ở bảng bên phải.",
+          ),
+          b(
+            "Track route matches and available distances as separate quantities.",
+            "Đếm riêng số khớp tuyến và số có quãng đường.",
+          ),
+          b(
+            "Use only rows with positive distances as the complete dispatch denominator.",
+            "Chỉ dùng đơn có quãng đường dương làm toàn bộ mẫu số vận đơn.",
+          ),
+          b(
+            "Assume missing route matches have actual distance zero.",
+            "Giả định đơn không khớp tuyến thực tế đi 0 km.",
+          ),
+        ),
+      ),
+    ],
+  },
+);

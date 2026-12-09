@@ -117,7 +117,8 @@ Final deliverable: a policy memo using an original quarterly dataset. Compare a 
 
 The [course source map](large-scale-data-analytics/README.md) records the
 verified Drive textbook, chapter coverage, and local and browser runtimes.
-Six sections have draft lessons, including a query that runs in SQLite and
-a separate Spark SQL lab. The final project has dedicated synthetic input
-files and an instructor rubric. The course is not published; remaining
-teaching, timed banks, and the complete release audit are required.
+Six sections have draft lessons and timed reviews, including a query that
+runs in SQLite and a separate Spark SQL lab. The midterm and final have
+independent banks. The final project has dedicated synthetic input files
+and an instructor rubric. The course is not published; the remaining
+teaching and complete release audit are required.

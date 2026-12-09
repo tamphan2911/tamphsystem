@@ -1,0 +1,274 @@
+import { b } from "./contract";
+import { examBank, five, pair } from "./exam-design";
+import { both, codePrompt, one } from "./review-builder";
+
+export const finalBaseline = examBank(
+  [
+    five("state-vs-duration", (at, { measured }) =>
+      one(
+        at(
+          `one extract has ${measured} rows that represent scans, not unique dispatches. What is an appropriate first step before comparing shipment coverage?`,
+          `một bản trích có ${measured} dòng lượt quét, không phải các vận đơn riêng. Nên làm gì trước khi so tỷ lệ có số đo?`,
+        ),
+        b(
+          "Reconcile scan records to a unique list of dispatched shipments.",
+          "Đối chiếu lượt quét với danh sách không trùng của các đơn đã điều phối.",
+        ),
+        b(
+          "Rename the scan count as the dispatch count.",
+          "Đổi tên số lượt quét thành số đơn điều phối.",
+        ),
+        b(
+          "Discard the identifiers and group by scan status.",
+          "Bỏ mã rồi nhóm theo trạng thái quét.",
+        ),
+        b(
+          "Use the number of routes as the shipment denominator.",
+          "Lấy số tuyến làm mẫu số vận đơn.",
+        ),
+      ),
+    ),
+    five("caption", (at, { measured }) =>
+      one(
+        at(
+          `the chart reports ${measured - 1} on time out of ${measured} measured. What is the most precise caption?`,
+          `biểu đồ ghi ${measured - 1} đơn đúng hẹn trong ${measured} đơn có số đo. Chú thích nào chính xác nhất?`,
+        ),
+        b(
+          "Confirmed on time among shipments with an elapsed measurement.",
+          "Tỷ lệ xác nhận đúng hẹn trong nhóm vận đơn có thời gian thực tế.",
+        ),
+        b(
+          "True on-time performance for every dispatch.",
+          "Tỷ lệ đúng hẹn thực của mọi đơn đã điều phối.",
+        ),
+        b(
+          "The fraction of rows with a non-null route.",
+          "Tỷ lệ các dòng có tuyến không null.",
+        ),
+        b(
+          "The percentage of recipients who saw a delivery notice.",
+          "Tỷ lệ người nhận đã xem thông báo giao hàng.",
+        ),
+      ),
+    ),
+  ],
+  [
+    pair(
+      "The import keeps IDs “002” and “2” distinct.",
+      "Bước nhập giữ “002” và “2” thành hai mã.",
+      "The reader preserves identifier strings.",
+      "Trình đọc giữ định dạng chuỗi của mã.",
+    ),
+    pair(
+      "A new order has no measured duration.",
+      "Một đơn mới chưa có thời gian thực tế.",
+      "Include it in the shipment total, not the measured count.",
+      "Tính vào tổng số đơn nhưng không tính vào số có số đo.",
+    ),
+    pair(
+      "A measured duration is just above the promise.",
+      "Số giờ thực tế lớn hơn cam kết một chút.",
+      "It could be classified as confirmed late.",
+      "Có thể xác nhận đơn giao trễ.",
+    ),
+    pair(
+      "The delivered parcel arrived at its promised time.",
+      "Kiện hàng đến đúng bằng thời gian cam kết.",
+      "It qualifies as on time under the inclusive rule.",
+      "Được tính đúng hẹn theo điều kiện có dấu bằng.",
+    ),
+    pair(
+      "A hub percentage is undefined because every duration is missing.",
+      "Tỷ lệ của điểm không xác định vì thiếu mọi thời gian.",
+      "The observed on-time denominator is zero.",
+      "Mẫu số đúng hẹn trong nhóm có số đo bằng 0.",
+    ),
+  ],
+  {
+    choose: [
+      five("qualified-groups", (at, { measured }) =>
+        both(
+          at(
+            `adding ${measured} unmeasured shipments changes the coverage rate. Which two statements keep the delivery comparison valid?`,
+            `thêm ${measured} đơn thiếu thời gian làm đổi tỷ lệ có số đo. Hai nhận định nào giữ đúng cách so kết quả giao hàng?`,
+          ),
+          b(
+            "The new shipments affect the denominator of coverage.",
+            "Các đơn mới làm đổi mẫu số của tỷ lệ có số đo.",
+          ),
+          b(
+            "The observed on-time fraction alone says nothing about these unmeasured shipments.",
+            "Tỷ lệ đúng hẹn trong nhóm có số đo không cho biết kết quả của các đơn mới.",
+          ),
+          b(
+            "All added orders count as confirmed late.",
+            "Mọi đơn mới đều được xác nhận giao trễ.",
+          ),
+          b(
+            "The measured count must increase by the added number of orders.",
+            "Số đơn có số đo phải tăng bằng số đơn mới.",
+          ),
+        ),
+      ),
+      five("mean-of-rates", (at, { measured }) =>
+        both(
+          codePrompt(
+            at(
+              "one team sends a summary built this way. Which two inputs should replace the stored percentages?",
+              "một nhóm gửi kết quả theo đoạn mã dưới đây. Nên giữ hai đầu vào nào thay cho các phần trăm đã tính?",
+            ),
+            `rates_by_hub = [1 / ${measured}, 1 / 1]\ncompany_rate = sum(rates_by_hub) / len(rates_by_hub)`,
+          ),
+          b(
+            "The on-time count from each hub.",
+            "Số đơn đúng hẹn tại mỗi điểm.",
+          ),
+          b(
+            "The measured count from each hub.",
+            "Số đơn có số đo tại mỗi điểm.",
+          ),
+          b("The count of hub names only.", "Chỉ số lượng tên điểm."),
+          b(
+            "The number of files retrieved by each analyst.",
+            "Số tệp mỗi người phân tích lấy về.",
+          ),
+        ),
+      ),
+    ],
+  },
+);
+
+export const finalDistributed = examBank(
+  [
+    five("bounded-summary", (at, { measured }) =>
+      one(
+        at(
+          `a notebook is expected to inspect only ${measured} grouped rows. Which operation should precede collect()?`,
+          `notebook chỉ cần xem ${measured} dòng tổng hợp. Nên làm gì trước collect()?`,
+        ),
+        b(
+          "Aggregate and limit the result to the requested reporting grain.",
+          "Tổng hợp để chỉ còn mức chi tiết báo cáo cần.",
+        ),
+        b(
+          "Collect all raw rows to verify that the grouped result fits.",
+          "Lấy mọi dòng thô về để xem kết quả tổng hợp có vừa bộ nhớ không.",
+        ),
+        b(
+          "Attach an extra copy of the source to the output.",
+          "Gắn thêm một bản sao bảng nguồn vào kết quả.",
+        ),
+        b(
+          "Increase the number of columns in every shipment row.",
+          "Tăng số cột ở mọi dòng vận đơn.",
+        ),
+      ),
+    ),
+    five("exchange-plan", (at, { measured }) =>
+      one(
+        at(
+          `one input file leads to a plan with ${measured} shuffle partitions. What does the plan describe?`,
+          `đọc một tệp nhưng kế hoạch có ${measured} phân vùng trao đổi. Kế hoạch đang mô tả điều gì?`,
+        ),
+        b(
+          "The planned redistribution of work, not the number of source files.",
+          "Cách phân lại công việc dự kiến, không phải số tệp đầu vào.",
+        ),
+        b(
+          "Exactly as many input files as shuffle partitions.",
+          "Số tệp đầu vào bằng đúng số phân vùng trao đổi.",
+        ),
+        b(
+          "Exactly the number of Java processes on each worker.",
+          "Đúng số tiến trình Java trên mỗi máy thực thi.",
+        ),
+        b(
+          "A measured network rate for every partition.",
+          "Tốc độ mạng đã đo ở từng phân vùng.",
+        ),
+      ),
+    ),
+  ],
+  [
+    pair(
+      "A terminal count returns a result.",
+      "Lệnh đếm cuối trả về kết quả.",
+      "The applicable upstream plan has been evaluated.",
+      "Các bước trước đó cần cho kết quả đã được thực thi.",
+    ),
+    pair(
+      "The group has contributions from separate partitions.",
+      "Một nhóm nhận dữ liệu từ nhiều phân vùng.",
+      "Partial counts for the key must be combined.",
+      "Phải gộp các số đếm tạm có cùng khóa.",
+    ),
+    pair(
+      "The final output is detailed rather than aggregated.",
+      "Kết quả cuối giữ ở mức chi tiết thay vì tổng hợp.",
+      "Prefer writing it to storage over collecting it to one process.",
+      "Ưu tiên ghi vào kho thay vì lấy hết về một tiến trình.",
+    ),
+    pair(
+      "All rows from a dominant key flow to one task.",
+      "Mọi dòng của khóa chiếm đa số dồn vào một tác vụ.",
+      "Inspect skew before concluding that the cluster is uniformly slow.",
+      "Kiểm tra lệch phân bố trước khi kết luận cả cụm đều chạy chậm.",
+    ),
+    pair(
+      "A local run confirms equality with a baseline.",
+      "Chạy cục bộ cho kết quả bằng bảng đối chiếu.",
+      "This verifies logic on the tested input, not network cost.",
+      "Kết quả xác nhận logic trên đầu vào đã thử, không đo chi phí mạng.",
+    ),
+  ],
+  {
+    choose: [
+      five("partition-timing", (at, { measured }) =>
+        both(
+          at(
+            `one task processes ${measured * 5}% of intermediate records and dominates elapsed time. Which two observations help investigate?`,
+            `một tác vụ xử lý ${measured * 5}% số bản ghi trung gian và chiếm phần lớn thời gian chạy. Hai thông tin nào giúp điều tra?`,
+          ),
+          b(
+            "The frequency of the grouping keys in the input.",
+            "Tần suất các khóa nhóm trong đầu vào.",
+          ),
+          b(
+            "Input size and duration for individual tasks.",
+            "Kích thước đầu vào và thời gian từng tác vụ.",
+          ),
+          b("Just the number of chart panels.", "Chỉ số khung biểu đồ."),
+          b(
+            "Only the average across all tasks, ignoring the largest one.",
+            "Chỉ dùng thời gian trung bình và bỏ qua tác vụ lớn nhất.",
+          ),
+        ),
+      ),
+      five("sufficient-counts", (at, { measured }) =>
+        both(
+          at(
+            `a partial with ${measured} measured orders and 3 on time merges with a second partial containing 4 orders with no durations. No other rows exist. Choose two correct combined ratios.`,
+            `một phần có ${measured} đơn đo được, 3 đơn đúng hẹn; phần kia có 4 đơn đều thiếu thời gian. Không có dòng nào khác. Chọn hai tỷ lệ gộp đúng.`,
+          ),
+          b(
+            `On time among measured: 3/${measured}.`,
+            `Đúng hẹn trong nhóm có số đo: 3/${measured}.`,
+          ),
+          b(
+            `Measurement coverage: ${measured}/${measured + 4}.`,
+            `Tỷ lệ có số đo: ${measured}/${measured + 4}.`,
+          ),
+          b(
+            `On time among measured: 3/${measured + 4}.`,
+            `Đúng hẹn trong nhóm có số đo: 3/${measured + 4}.`,
+          ),
+          b(
+            `Measurement coverage: 3/${measured}.`,
+            `Tỷ lệ có số đo: 3/${measured}.`,
+          ),
+        ),
+      ),
+    ],
+  },
+);
