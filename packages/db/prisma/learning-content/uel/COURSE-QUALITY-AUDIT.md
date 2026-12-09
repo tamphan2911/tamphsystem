@@ -21,6 +21,17 @@ Existing bank and code checks proved particular submissions can be scored.
 They did not establish depth, transfer, or the reading experience in either
 language. Do not mark the full-course audit complete on that basis.
 
+The introductory Python and Machine Learning timed banks mostly rotate
+inputs around the same small functions and bug types. The executable labs
+are worth keeping, but add new-context questions that require choosing a
+method, interpreting output, or finding a failure not already named in
+the prompt. Data Mining's current bank mainly rotates short concept and
+workshop scenarios; add file-based and chart-reading cases with enough
+evidence to justify a decision. The economics banks already include
+contextual cases, but numerical distractors alone do not check graph
+reasoning, choice of denominator, or whether a policy conclusion follows
+from the assumptions. No timed assessment was replaced in this first pass.
+
 ## Guide for each course
 
 - Read the learner path in Vietnamese and English, including inherited sessions,
@@ -47,4 +58,9 @@ Machine Learning: one core teaching sequence per section now separates the
 concept, worked arithmetic, and a new independent coding task with an original
 bilingual worksheet. This covers 24 lessons across eight sections. Review the
 other inherited lessons and timed bank coverage before closing the course.
-Data Mining and the other three courses remain open.
+Data Mining: first three sequences cover missing data, threshold selection,
+and later-cohort validation. These nine lessons include original CSVs,
+spreadsheet instructions with intermediate checks, and documented Weka
+results. Continue with the other six sections, inherited sessions and
+timed-bank transfer. Introduction to Python in Finance, Microeconomics and
+Macroeconomics I remain open.

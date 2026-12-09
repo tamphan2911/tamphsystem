@@ -1,0 +1,17 @@
+order_id,zone,return_score,returned
+B01,near,0.90,1
+B02,far,0.84,0
+B03,far,0.76,1
+B04,near,0.71,0
+B05,far,0.70,1
+B06,near,0.61,1
+B07,far,0.60,0
+B08,near,0.59,0
+B09,near,0.50,0
+B10,far,0.38,0
+B11,near,0.35,0
+B12,far,0.30,0
+B13,near,0.29,0
+B14,far,0.23,1
+B15,near,0.15,0
+B16,far,0.10,0

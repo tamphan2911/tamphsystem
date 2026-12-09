@@ -66,6 +66,7 @@ import { provisionPythonFinancePractice } from "./provision-python-finance-pract
 import { provisionBeginnerPythonRemaster } from "./provision-beginner-python-remaster";
 import { provisionMachineLearningRemaster } from "./provision-machine-learning-remaster";
 import { provisionMlTeachingDepth } from "./provision-ml-teaching-depth";
+import { provisionDataMiningTeaching } from "./provision-data-mining-teaching";
 import { provisionDataMiningRemaster } from "./provision-data-mining-remaster";
 import { provisionMicroeconomicsRemaster } from "./provision-microeconomics-remaster";
 import { provisionMacroeconomicsRemaster } from "./provision-macroeconomics-remaster";
@@ -615,6 +616,7 @@ async function main() {
       await provisionMachineLearningRemaster(tx);
       await provisionMlTeachingDepth(tx);
       await provisionDataMiningRemaster(tx);
+      await provisionDataMiningTeaching(tx);
       await provisionMicroeconomicsRemaster(tx);
       await provisionMacroeconomicsRemaster(tx);
       for (const courseId of [
