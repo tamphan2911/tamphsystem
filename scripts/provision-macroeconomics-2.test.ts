@@ -1,0 +1,132 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { PrismaClient } from "@prisma/client";
+import { validateCourseAssessments } from "../apps/web/sites/learn/lib/assessmentStructure";
+import { macroTwoCourse } from "../packages/db/prisma/learning-content/macroeconomics-2";
+import { provisionMacroeconomicsTwoDraft } from "./provision-macroeconomics-2";
+
+const url = process.env.LEARN_DRAFT_TEST_DATABASE_URL;
+
+test(
+  "creates a clean draft, rejects publication, and preserves edits, progress and attempts",
+  { skip: !url },
+  async () => {
+    assert.ok(
+      url && new URL(url).hostname === "127.0.0.1",
+      "Use local PostgreSQL",
+    );
+    const client = new PrismaClient({ datasourceUrl: url });
+    class Rollback extends Error {}
+    try {
+      await assert.rejects(
+        client.$transaction(async (tx) => {
+          const email = "macroeconomics-2-provision-audit@example.test";
+          const author = await tx.user.create({
+            data: {
+              email,
+              passwordHash: "not-a-login-hash",
+              name: "Course audit author",
+            },
+          });
+          const { id: courseId } = macroTwoCourse;
+          assert.equal(
+            await tx.course.count({ where: { id: courseId } }),
+            0,
+            "Use a scratch database or drop the old draft test fixture",
+          );
+          assert.equal(await provisionMacroeconomicsTwoDraft(tx), false);
+          assert.equal(
+            await provisionMacroeconomicsTwoDraft(tx, author.id),
+            true,
+          );
+          const draft = await tx.course.findUniqueOrThrow({
+            where: { id: courseId },
+            include: {
+              modules: {
+                include: {
+                  sessions: {
+                    include: { learnExercise: true, learnBank: true },
+                  },
+                },
+              },
+            },
+          });
+          assert.equal(draft.isPublished, false);
+          assert.equal(draft.modules.length, 2);
+          assert.ok(draft.modules.every((m) => m.sessions.length === 5));
+          await assert.rejects(
+            validateCourseAssessments(tx, courseId),
+            /midterm, and final exam/,
+          );
+          const lesson = draft.modules
+            .flatMap((m) => m.sessions)
+            .find((s) => s.type === "LESSON_TEXT")!;
+          const review = draft.modules
+            .flatMap((m) => m.sessions)
+            .find((s) => s.learnExercise)!;
+          const complete = await tx.sessionCompletion.create({
+            data: {
+              userId: author.id,
+              courseId,
+              sessionId: lesson.id,
+              method: "READING_CHECK",
+            },
+          });
+          const question = await tx.learnBankQuestion.findFirstOrThrow({
+            where: { bankId: review.learnBank!.id },
+          });
+          const attempt = await tx.learnExerciseAttempt.create({
+            data: {
+              userId: author.id,
+              exerciseId: review.learnExercise!.id,
+              deadlineAt: new Date(Date.now() + 120_000),
+              questions: [{ id: question.id, prompt: question.prompt }],
+              answers: {},
+            },
+          });
+          await tx.session.update({
+            where: { id: lesson.id },
+            data: { contentVi: "Nội dung giảng viên đã chỉnh." },
+          });
+          await tx.learnBankQuestion.update({
+            where: { id: question.id },
+            data: { prompt: "Instructor-edited question" },
+          });
+          assert.equal(
+            await provisionMacroeconomicsTwoDraft(tx, author.id),
+            false,
+          );
+          assert.equal(
+            (await tx.session.findUniqueOrThrow({ where: { id: lesson.id } }))
+              .contentVi,
+            "Nội dung giảng viên đã chỉnh.",
+          );
+          assert.equal(
+            (
+              await tx.learnBankQuestion.findUniqueOrThrow({
+                where: { id: question.id },
+              })
+            ).prompt,
+            "Instructor-edited question",
+          );
+          assert.deepEqual(
+            await tx.sessionCompletion.findUnique({
+              where: { id: complete.id },
+            }),
+            complete,
+          );
+          assert.deepEqual(
+            await tx.learnExerciseAttempt.findUnique({
+              where: { id: attempt.id },
+            }),
+            attempt,
+          );
+          throw new Rollback();
+        }),
+        Rollback,
+      );
+    } finally {
+      await client.$disconnect();
+    }
+  },
+);

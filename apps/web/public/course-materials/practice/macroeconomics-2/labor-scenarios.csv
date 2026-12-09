@@ -1,0 +1,6 @@
+scenario,labor_force,productivity,cost_markup,ws_intercept,ws_slope
+baseline,100,9,0.25,3,0.06
+productivity-only,100,9.6,0.25,3,0.06
+two-shocks,100,9.6,0.25,4.2,0.06
+higher-markup,100,9,0.50,3,0.06
+outside-option,100,9,0.25,3.6,0.06

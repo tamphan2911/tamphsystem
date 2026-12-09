@@ -17,7 +17,7 @@ tracks the rest.
 | 3     | Data Mining                       | Remastered: nine no-code workshops, eleven timed banks, synthesis    |
 | 4     | Microeconomics                    | Remastered: 10 applied section cases, 28 timed banks, focused PDFs |
 | 5     | Macroeconomics I                  | Remastered: eight policy cases, 26 timed banks, synthesis           |
-| 6     | Macroeconomics II                 | Textbook and sequence selected; not published                        |
+| 6     | Macroeconomics II                 | First two sections implemented and tested as a draft                |
 | 7     | Large-Scale Data Analytics        | Syllabus map only                                                    |
 | 8     | Crowdfunding and Crowd Markets    | Syllabus map only                                                    |
 | 9     | Business Analysis                 | Syllabus map only                                                    |
@@ -71,6 +71,14 @@ Audit: checked the worked figures, the original excerpt contents and exact place
 Primary text: CORE Econ, [The Economy 2.0: Macroeconomics](https://books.core-econ.org/the-economy/macroeconomics/0-3-contents.html). The synced `UEL/Ebook` collection and accessible Drive search produced no suitable intermediate textbook copy. The CORE web edition is readable without a purchase; keep readings as links to the precise section. Use [MIT OCW 14.05 lecture notes](https://ocw.mit.edu/courses/14-05-intermediate-macroeconomics-fall-2025/resources/lecture-notes/) for growth accounting and formal model extensions, not as a second required textbook. The [Carlin and Soskice second edition](https://www.oup.com.au/books/higher-education/economics-finance/9780198838661) provides an instructor reference for the three-equation model, monetary implementation, and debt dynamics.
 
 Proposed level: Intermediate. Prerequisites are Macroeconomics I, introductory microeconomics, and algebra. Spreadsheet-ready data are provided for investigation, but coding is not required. Sections follow the main text from the labor market through demand, inflation and policy, financial markets, the open economy, crises, and growth. Recall material from Macroeconomics I in short opening checks rather than reteaching entire sections.
+
+Draft progress: wage and price setting and private demand have eight bilingual
+lessons, two adjustable graphs, seven focused textbook links, two original
+spreadsheet datasets, and two reviews with 168 question variants each. The
+opening audit covers both languages, worked results, file downloads, completion
+checks, answer privacy, scoring, and 23 rotating draws per bank. Keep the course
+unpublished until all eight sections, the remaining assessments, and the
+policy memo are complete and audited together.
 
 | Section | Main reading | Required applied work |
 | --- | --- | --- |

@@ -1,0 +1,9 @@
+scenario,household,current_income,next_income,borrowing_limit,current_transfer
+baseline,L,30,90,10,0
+baseline,U,30,90,50,0
+all-to-limited,L,30,90,10,12
+all-to-limited,U,30,90,50,0
+all-to-unlimited,L,30,90,10,0
+all-to-unlimited,U,30,90,50,12
+split,L,30,90,10,6
+split,U,30,90,50,6

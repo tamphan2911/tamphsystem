@@ -318,6 +318,61 @@ export const economicsModels = {
       [["Foreign currency supply", "Cung ngoại tệ"], 25, 0.5],
     ],
   ),
+  "macro-two-wage-price": lines(
+    {
+      title: [
+        "Wage setting and price setting",
+        "Mô hình xác lập lương và định giá",
+      ],
+      axes: [
+        [
+          "Employed (labor force = 100)",
+          "Có việc làm (lực lượng lao động = 100)",
+        ],
+        ["Real wage", "Tiền lương thực"],
+      ],
+      range: [105, 11],
+      control: [
+        "Markup on unit labor cost (%)",
+        "Tỷ lệ cộng thêm vào chi phí lao động đơn vị (%)",
+      ],
+      slider: [0, 50, 25, 5],
+    },
+    (markup) => [
+      [["Wage setting (WS)", "Xác lập lương (WS)"], 3, 0.06],
+      [["Price setting (PS)", "Định giá (PS)"], 9 / (1 + markup / 100), 0],
+    ],
+  ),
+  "macro-two-consumption": {
+    title: [
+      "Consumption with a borrowing limit",
+      "Tiêu dùng khi khoản vay bị giới hạn",
+    ],
+    axes: [
+      ["Consumption now", "Tiêu dùng kỳ này"],
+      ["Consumption next period", "Tiêu dùng kỳ sau"],
+    ],
+    range: [125, 125],
+    control: ["Maximum borrowing", "Mức vay tối đa"],
+    slider: [0, 40, 15, 5],
+    sample: (limit) => {
+      const maximum = 30 + limit;
+      const now = Math.min(60, maximum);
+      return {
+        curves: [[["Two-period budget", "Ngân sách hai kỳ"], 120, -1]],
+        vertical: [
+          ["Maximum consumption now", "Tiêu dùng kỳ này tối đa"],
+          maximum,
+        ],
+        point: [now, 120 - now],
+        values: [
+          [["Chosen consumption now", "Tiêu dùng kỳ này"], now],
+          [["Chosen consumption next period", "Tiêu dùng kỳ sau"], 120 - now],
+          [["Amount borrowed", "Khoản thực vay"], now - 30],
+        ],
+      };
+    },
+  },
 } satisfies Record<string, EconomicsModel>;
 
 export type EconomicsModelKey = keyof typeof economicsModels;
