@@ -3,6 +3,7 @@ import { macroTwoLabor } from "./labor";
 import { macroTwoId } from "./model";
 import { macroTwoInflation } from "./inflation";
 import { macroTwoFiscal } from "./fiscal";
+import { macroTwoBanking } from "./banking";
 
 export const macroTwoCourse = {
   id: macroTwoId,
@@ -20,4 +21,5 @@ export const macroTwoDraft = [
   ...macroTwoOpening,
   macroTwoInflation,
   macroTwoFiscal,
+  macroTwoBanking,
 ] as const;

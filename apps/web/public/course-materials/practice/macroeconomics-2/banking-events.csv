@@ -1,0 +1,6 @@
+step,event,bank,amount
+1,originate,A,12
+2,transfer,A,9
+3,central-bank-loan,A,10
+4,writedown,A,6
+5,repay,A,4

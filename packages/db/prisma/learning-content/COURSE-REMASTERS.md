@@ -17,7 +17,7 @@ tracks the rest.
 | 3     | Data Mining                       | Remastered: nine no-code workshops, eleven timed banks, synthesis    |
 | 4     | Microeconomics                    | Remastered: 10 applied section cases, 28 timed banks, focused PDFs |
 | 5     | Macroeconomics I                  | Remastered: eight policy cases, 26 timed banks, synthesis           |
-| 6     | Macroeconomics II                 | First four sections implemented and tested as a draft               |
+| 6     | Macroeconomics II                 | First five sections implemented and tested as a draft               |
 | 7     | Large-Scale Data Analytics        | Syllabus map only                                                    |
 | 8     | Crowdfunding and Crowd Markets    | Syllabus map only                                                    |
 | 9     | Business Analysis                 | Syllabus map only                                                    |
@@ -81,6 +81,8 @@ section adds four lessons, a quarterly scenario dataset, and a review with
 168 variants covering both the source of inflation and the cost of reducing it.
 The fiscal section adds four lessons, a two-year debt reconciliation dataset,
 and a review on automatic stabilizers, timing, and the interest-growth gap.
+The banking section adds four lessons, a two-bank settlement worksheet, and
+a review on deposits, reserves, leverage, credit losses, and capital.
 Keep the course
 unpublished until all eight sections, the remaining assessments, and the
 policy memo are complete and audited together.
