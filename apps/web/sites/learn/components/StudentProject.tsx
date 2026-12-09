@@ -1,11 +1,15 @@
 import { prisma } from "@repo/db";
 import { translator, type LearnLanguage } from "../lib/language";
-import { projectPassScore, projectVersionState } from "../lib/projectRules";
+import {
+  projectInstructionsFor,
+  projectPassScore,
+  projectRubricFor,
+  projectVersionState,
+} from "../lib/projectRules";
 import { ProjectDownloads, ProjectRubric } from "./ProjectRubric";
 import { ProjectUpload } from "./ProjectUpload";
 import { GradeRefresh } from "./GradeRefresh";
 import { readFeedback } from "../lib/gradingRules";
-import { isPolicyMemo, projectRubricFor } from "../lib/projectRules";
 
 export async function StudentProject({
   sessionId,
@@ -59,11 +63,7 @@ export async function StudentProject({
           )}
         </p>
         <p className="text-sm text-learn-muted">
-          {t(
-            isPolicyMemo(sessionId)
-              ? "An instructor grades this project. Submit the memo and calculation appendix as separate PDFs."
-              : "AI grading starts 30 minutes after submission. OpenAI evaluates the submitted files; remove personal or confidential data that the rubric does not require.",
-          )}
+          {t(projectInstructionsFor(sessionId))}
         </p>
         <ProjectRubric sessionId={sessionId} language={language} />
       </section>

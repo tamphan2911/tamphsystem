@@ -6,7 +6,7 @@ import {
   projectPendingError,
   projectScore,
   readProjectScores,
-  isPolicyMemo,
+  requiresProjectInstructor,
 } from "./projectRules";
 import {
   clearGradedCompletion,
@@ -70,7 +70,7 @@ export async function submitProject(
       version: (latest?.version ?? 0) + 1,
       submittedAt,
       files: { create: files },
-      ...(!isPolicyMemo(sessionId) && {
+      ...(!requiresProjectInstructor(sessionId) && {
         gradingJob: { create: gradingDue(submittedAt) },
       }),
     },

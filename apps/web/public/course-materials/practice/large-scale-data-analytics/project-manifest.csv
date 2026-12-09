@@ -1,0 +1,13 @@
+shipment_id,hub,service,promised_hours
+0901,DELTA,express,8
+0902,DELTA,express,8
+0903,DELTA,standard,24
+0904,DELTA,standard,24
+0905,COAST,express,8
+0906,COAST,express,8
+0907,COAST,standard,24
+0908,COAST,standard,24
+0909,COAST,standard,24
+0910,DELTA,express,8
+0911,DELTA,standard,24
+0912,COAST,express,8

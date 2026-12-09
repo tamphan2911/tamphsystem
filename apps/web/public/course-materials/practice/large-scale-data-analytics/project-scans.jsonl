@@ -1,0 +1,12 @@
+{"shipment_id":"0901","hub":"DELTA","scan":{"status":"delivered","hours":8}}
+{"shipment_id":"0902","hub":"DELTA","scan":{"status":"delivered","hours":6}}
+{"shipment_id":"0903","hub":"DELTA","scan":{"status":"delivered","hours":27}}
+{"shipment_id":"0904","hub":"DELTA","scan":{"status":"in_transit"}}
+{"shipment_id":"0905","hub":"COAST","scan":{"status":"delivered","hours":0}}
+{"shipment_id":"0906","hub":"COAST","scan":{"status":"delivered","hours":10}}
+{"shipment_id":"0907","hub":"DELTA","scan":{"status":"delivered","hours":23}}
+{"shipment_id":"0908","hub":"COAST","scan":{"status":"delivered"}}
+{"shipment_id":"0910","hub":"DELTA","scan":{"status":"delivered","hours":9}}
+{"shipment_id":"0911","hub":"DELTA","scan":{"status":"delivered","hours":22}}
+{"shipment_id":"0912","hub":"COAST","scan":{"status":"in_transit"}}
+{"shipment_id":"0999","hub":"COAST","scan":{"status":"delivered","hours":5}}

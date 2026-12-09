@@ -1,4 +1,13 @@
 {
+  "d6a64480f567beeb7ffb68785e31caa0c5f586e4e8ad4b155a3e98a6ad54ac05": {
+    "kind": "console",
+    "note": [
+      "The report covers eight manifest shipments. The two scan-only IDs are outside that population and recorded separately.",
+      "Báo cáo gồm tám đơn thuộc danh sách điều phối. Hai mã chỉ có ở nguồn quét nằm ngoài phạm vi và được ghi riêng."
+    ],
+    "output": "hub,orders,measured,on_time,pending,no_scan,invalid,conflict,no_route\nNORTH,4,3,2,1,0,0,0,0\nSOUTH,4,3,2,1,0,0,0,2\nscan_only:2",
+    "runtime": "Python 3.12.10 · PySpark 3.5.10 · Java 17"
+  },
   "7c6db59bc09a7e72b9ed003ca553d2415f5b03ede88a84a3cea79ce281062275": {
     "kind": "console",
     "note": [

@@ -74,8 +74,7 @@ export const projectGradeError =
   "Score all five criteria and enter feedback of at most 4000 characters.";
 
 export const policyMemoSessionId = "macroeconomics-2-policy-memo";
-export const isPolicyMemo = (sessionId: string) =>
-  sessionId === policyMemoSessionId;
+export const analyticsProjectSessionId = "large-scale-data-analytics-report";
 const policyMemoSlots = [
   { kind: "PROPOSAL", label: "Policy memo", extension: "pdf", maxMB: 8 },
   {
@@ -122,17 +121,105 @@ const policyMemoRubric = [
   detail: string;
 }[];
 
-export const projectSlotsFor = (sessionId: string) =>
-  isPolicyMemo(sessionId) ? policyMemoSlots : projectFileSlots;
-export const projectRubricFor = (sessionId: string) =>
-  isPolicyMemo(sessionId) ? policyMemoRubric : projectRubric;
-export const projectUploadErrorFor = (sessionId: string) =>
-  isPolicyMemo(sessionId)
-    ? "Upload the policy memo and calculation appendix as PDFs within the listed limits."
-    : projectUploadError;
-
 export type ProjectRubricKey = (typeof projectRubric)[number]["key"];
 export type ProjectScores = Record<ProjectRubricKey, number>;
+
+const analyticsSlots = [
+  { kind: "PROPOSAL", label: "Decision brief", extension: "pdf", maxMB: 8 },
+  {
+    kind: "LITERATURE_REVIEW",
+    label: "Reproduction appendix",
+    extension: "pdf",
+    maxMB: 4,
+  },
+] as const;
+const analyticsRubric = [
+  {
+    key: "question",
+    label: "Inputs and reconciliation",
+    detail:
+      "Validate keys and reconcile manifest, scan and route counts without dropping unmeasured shipments.",
+  },
+  {
+    key: "literature",
+    label: "Metrics and coverage",
+    detail:
+      "Show the populations behind the rates, a labeled visual, and an explicit missingness audit.",
+  },
+  {
+    key: "methods",
+    label: "Runnable Spark workflow",
+    detail:
+      "Provide copyable code, versioned inputs, and evidence of an equivalent clean rerun.",
+  },
+  {
+    key: "search",
+    label: "Operational decision",
+    detail:
+      "Prioritize an investigation, justify it with the evidence, and state a credible alternative.",
+  },
+  {
+    key: "references",
+    label: "Change check and limitations",
+    detail:
+      "Show which metrics change after a controlled input edit and what still cannot be concluded.",
+  },
+] as const satisfies readonly {
+  key: ProjectRubricKey;
+  label: string;
+  detail: string;
+}[];
+
+function instructorProject(sessionId: string) {
+  switch (sessionId) {
+    case policyMemoSessionId:
+      return {
+        slots: policyMemoSlots,
+        rubric: policyMemoRubric,
+        filenames: ["policy-memo", "calculation-appendix"],
+        uploadError:
+          "Upload the policy memo and calculation appendix as PDFs within the listed limits.",
+        instructions:
+          "An instructor grades this project. Submit the memo and calculation appendix as separate PDFs.",
+      };
+    case analyticsProjectSessionId:
+      return {
+        slots: analyticsSlots,
+        rubric: analyticsRubric,
+        filenames: ["decision-brief", "reproduction-appendix"],
+        uploadError:
+          "Upload the decision brief and reproduction appendix as PDFs within the listed limits.",
+        instructions:
+          "An instructor grades this project. Submit the decision brief and reproduction appendix as separate PDFs.",
+      };
+  }
+}
+
+export const requiresProjectInstructor = (sessionId: string) =>
+  !!instructorProject(sessionId);
+export const projectSlotsFor = (sessionId: string) =>
+  instructorProject(sessionId)?.slots ?? projectFileSlots;
+export const projectRubricFor = (sessionId: string) =>
+  instructorProject(sessionId)?.rubric ?? projectRubric;
+export const projectUploadErrorFor = (sessionId: string) =>
+  instructorProject(sessionId)?.uploadError ?? projectUploadError;
+export const projectInstructionsFor = (sessionId: string) =>
+  instructorProject(sessionId)?.instructions ??
+  "AI grading starts 30 minutes after submission. OpenAI evaluates the submitted files; remove personal or confidential data that the rubric does not require.";
+
+export function projectDownloadName(
+  sessionId: string,
+  kind: LearnProjectFileKind,
+) {
+  const instructor = instructorProject(sessionId);
+  const slots = instructor?.slots ?? projectFileSlots;
+  const index = slots.findIndex((slot) => slot.kind === kind);
+  const slot = slots[index];
+  if (!slot) return null;
+  const basename =
+    instructor?.filenames[index] ?? kind.toLowerCase().replaceAll("_", "-");
+  return `${basename}.${slot.extension}`;
+}
 
 export function readProjectScores(value: unknown): ProjectScores | null {
   if (!value || typeof value !== "object") return null;

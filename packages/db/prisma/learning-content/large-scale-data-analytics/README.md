@@ -19,7 +19,9 @@ This is an unpublished course in development. Check the existing UEL outline for
 
 `shipment-scans.jsonl` extends this case: eight synthetic operational records plus two intentionally invalid records for the ingestion lesson. `routes.csv` is a synthetic lookup, one row per (hub, service) with planned distance in kilometers. It intentionally omits SOUTH standard and contains one unused WEST route. A missing route and a known route with no distance are distinct cases. The browser exercises provide their own CSV or JSON input and do not require any of these downloads.
 
-`opening.ts` and `analysis.ts` assemble the first five sections, with bilingual introductions, guided practice and graded code. The course is not registered in the catalog. Still needed: the reproducible report, project, a SQL diagnostic, additional practice for the syllabus objectives, timed assessment banks and the full release audit.
+`opening.ts`, `analysis.ts` and `reproducibility.ts` assemble six draft sections with bilingual introductions, guided practice and graded code. The worked report uses the three fixtures above and records evidence for a fresh rerun. The capstone uses only `project-manifest.csv` (shipment ID, hub, service and promised hours), `project-scans.jsonl` (one status and optional elapsed duration per scanned shipment), and `project-routes.csv` (lookup by hub and service; blank distance denotes a known route without a recorded distance). All three are independently authored synthetic data. An instructor scores the decision brief and reproducibility appendix.
+
+The course is not registered in the catalog. Still needed: a SQL diagnostic, more practice for the syllabus objectives, separate timed review and exam banks, and the full release audit. The current drafts do not by themselves establish course coverage or readiness.
 
 ## Authoring checks
 

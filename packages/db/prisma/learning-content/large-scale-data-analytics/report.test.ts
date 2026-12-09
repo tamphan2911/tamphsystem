@@ -1,0 +1,316 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import {
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import { verifiedLessonOutcome } from "../../../../../apps/web/sites/learn/lib/lessonCodeOutcomes";
+import { isLessonPracticeFile } from "../../../../../apps/web/sites/learn/lib/lessonDownloads";
+import { projectSlotsFor } from "../../../../../apps/web/sites/learn/lib/projectRules";
+import {
+  parseCodingTests,
+  passesCodingTests,
+} from "../../../../../apps/web/sites/learn/lib/completionRules";
+import { analyticsCapstone } from "./capstone";
+import { readingReport } from "./reproducibility";
+import { reportCode, reportOutput } from "./report-code";
+import { reconcileCoding } from "./reconcile-coding";
+
+const python = process.env.COURSE_ANALYTICS_PYTHON;
+const spark = Boolean(python && process.env.COURSE_ANALYTICS_SPARK === "1");
+const files = new URL(
+  "../../../../../apps/web/public/course-materials/practice/large-scale-data-analytics/",
+  import.meta.url,
+);
+const demo = ["shipments.csv", "shipment-scans.jsonl", "routes.csv"];
+const project = [
+  "project-manifest.csv",
+  "project-scans.jsonl",
+  "project-routes.csv",
+];
+
+const reconciliationSolution = `${reconcileCoding.initialCode}
+from collections import defaultdict
+
+def main():
+    manifest = {row[0]: row[1:] for row in data["manifest"]}
+    scans = {row[0]: row[1:] for row in data["scans"]}
+    if len(manifest) != len(data["manifest"]):
+        print("DUPLICATE MANIFEST")
+        return
+    if len(scans) != len(data["scans"]):
+        print("DUPLICATE SCAN")
+        return
+    totals = defaultdict(lambda: [0] * 7)
+    for ident, (hub, promise) in manifest.items():
+        current = totals[hub]
+        current[0] += 1
+        if ident not in scans:
+            current[4] += 1
+            continue
+        scan_hub, status, hours = scans[ident]
+        if (status not in ("delivered", "in_transit")
+                or (hours is not None and hours < 0)
+                or (status == "delivered" and hours is None)):
+            current[5] += 1
+        elif scan_hub != hub:
+            current[6] += 1
+        elif status == "in_transit":
+            current[3] += 1
+        else:
+            current[1] += 1
+            current[2] += hours <= promise
+    for hub, values in sorted(totals.items()):
+        print(hub + ":" + ",".join(map(str, values)))
+    print("SCAN_ONLY:" + (",".join(sorted(scans.keys() - manifest.keys())) or "NONE"))
+
+main()`;
+
+test(
+  "the reconciliation exercise requires code that distinguishes absent, invalid and conflicting scans",
+  { skip: !python },
+  () => {
+    const cases = parseCodingTests(reconcileCoding.completionTests);
+    assert.equal(cases.length, 5);
+    const run = (code: string, input: string) =>
+      execFileSync(python!, ["-c", code], {
+        input,
+        encoding: "utf8",
+      })
+        .replace(/\r+\n/g, "\n")
+        .trimEnd();
+    assert.equal(
+      run(reconciliationSolution, ""),
+      "NORTH:1,1,1,0,0,0,0\nSCAN_ONLY:099",
+    );
+    assert(
+      passesCodingTests(
+        cases,
+        cases.map(({ input }) => run(reconciliationSolution, input)),
+      ),
+    );
+    for (const wrong of [
+      reconciliationSolution.replace("hours <= promise", "hours < promise"),
+      reconciliationSolution.replace("scan_hub != hub", "False"),
+      reconciliationSolution.replace(
+        "sorted(scans.keys() - manifest.keys())",
+        "sorted(scans.keys())",
+      ),
+    ])
+      assert(
+        !passesCodingTests(
+          cases,
+          cases.map(({ input }) => run(wrong, input)),
+        ),
+      );
+  },
+);
+
+test("report and capstone link only to the inputs for their own case in both languages", () => {
+  for (const [lesson, names] of [
+    [readingReport, demo],
+    [analyticsCapstone, project],
+  ] as const) {
+    for (const body of [lesson.content, lesson.contentVi]) {
+      const links = Array.from(
+        body.matchAll(/\]\((\/course-materials\/practice\/[^)]+)\)/g),
+        ([, url]) => url!,
+      );
+      assert(links.every(isLessonPracticeFile));
+      const assets = links.map((url) => url.split("/").at(-1)!).sort();
+      assert.deepEqual(assets, [...names].sort());
+      for (const name of assets)
+        assert(readFileSync(new URL(name, files)).length > 0, name);
+    }
+  }
+  assert.equal(
+    verifiedLessonOutcome("python", reportCode)?.output,
+    reportOutput,
+  );
+  assert.equal(projectSlotsFor(analyticsCapstone.id).length, 2);
+});
+
+test(
+  "verified report reconciles states, preserves bytes on a rerun and responds to a conflict",
+  { skip: !spark },
+  () => {
+    const root = mkdtempSync(join(tmpdir(), "analytics-report-"));
+    function directory(name: string, inputs = demo) {
+      const cwd = join(root, name);
+      mkdirSync(cwd);
+      for (const file of inputs)
+        copyFileSync(new URL(file, files), join(cwd, file));
+      return cwd;
+    }
+    function run(cwd: string, code = reportCode) {
+      return execFileSync(python!, ["-c", code], {
+        cwd,
+        env: {
+          ...process.env,
+          PYTHONUTF8: "1",
+          SPARK_LOCAL_IP: "127.0.0.1",
+          PYSPARK_PYTHON: python,
+        },
+        encoding: "utf8",
+        stdio: ["pipe", "pipe", "pipe"],
+        timeout: 90_000,
+      })
+        .replace(/\r+\n/g, "\n")
+        .split("\n")
+        .filter((line) => line && !line.startsWith("SUCCESS: "))
+        .join("\n");
+    }
+    const output = (cwd: string, filename: string) =>
+      readFileSync(join(cwd, "report-output", filename));
+    try {
+      const first = directory("first");
+      const second = directory("second");
+      assert.equal(run(first), reportOutput);
+      assert.equal(run(second), reportOutput);
+      for (const name of ["by-hub.csv", "run.json"]) {
+        assert(output(first, name).equals(output(second, name)), name);
+      }
+      const log = JSON.parse(output(first, "run.json").toString("utf8"));
+      for (const name of demo) {
+        const expected = createHash("sha256")
+          .update(readFileSync(join(first, name)))
+          .digest("hex");
+        assert.equal(log.inputs[name], expected);
+      }
+      assert.deepEqual(log.scan_only, { invalid: 2 });
+      assert.equal(log.spark, "3.5.10");
+
+      const conflict = directory("conflict");
+      const scans = join(conflict, demo[1]!);
+      const content = readFileSync(scans, "utf8");
+      writeFileSync(
+        scans,
+        content.replace(/"shipment_id":"003"[^\n]*/, (line) =>
+          line.replace('"SOUTH"', '"NORTH"'),
+        ),
+      );
+      assert.equal(
+        run(conflict),
+        reportOutput.replace("SOUTH,4,3,2,1,0,0,0,2", "SOUTH,4,2,1,1,0,0,1,2"),
+      );
+      assert.notDeepEqual(
+        JSON.parse(output(conflict, "run.json").toString("utf8")).inputs,
+        log.inputs,
+      );
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  },
+);
+
+test("independent capstone data checks distinct missingness states and the requested correction", () => {
+  const routes = readFileSync(new URL(project[2]!, files), "utf8")
+    .trimEnd()
+    .split(/\r?\n/)
+    .slice(1)
+    .map((line) => line.split(",") as [string, string, string]);
+  const manifest = readFileSync(new URL(project[0]!, files), "utf8")
+    .trimEnd()
+    .split(/\r?\n/)
+    .slice(1)
+    .map((line) => line.split(",") as [string, string, string, string]);
+  type Scan = {
+    shipment_id: string;
+    hub: string;
+    scan: { status: string; hours?: number };
+  };
+  const scans: Scan[] = readFileSync(new URL(project[1]!, files), "utf8")
+    .trimEnd()
+    .split(/\r?\n/)
+    .map((line) => JSON.parse(line));
+  assert.equal(new Set(manifest.map(([id]) => id)).size, 12);
+  assert.deepEqual(
+    scans
+      .filter(({ shipment_id }) => !manifest.some(([id]) => id === shipment_id))
+      .map(({ shipment_id }) => shipment_id),
+    ["0999"],
+  );
+  function summarize(events: Scan[]) {
+    return Object.fromEntries(
+      ["COAST", "DELTA"].map((hub) => {
+        const counts = {
+          total: 0,
+          measured: 0,
+          onTime: 0,
+          pending: 0,
+          absent: 0,
+          invalid: 0,
+          conflict: 0,
+          noRoute: 0,
+          blankDistance: 0,
+        };
+        for (const [id, origin, service, promised] of manifest) {
+          if (hub !== origin) continue;
+          counts.total++;
+          const route = routes.find(([h, s]) => h === hub && s === service);
+          if (!route) counts.noRoute++;
+          else if (!route[2]) counts.blankDistance++;
+          const event = events.find(({ shipment_id }) => shipment_id === id);
+          const status = event?.scan.status;
+          const hours = event?.scan.hours;
+          if (!event) counts.absent++;
+          else if (
+            (status !== "delivered" && status !== "in_transit") ||
+            (hours ?? 0) < 0 ||
+            (status === "delivered" && hours == null)
+          )
+            counts.invalid++;
+          else if (event.hub !== hub) counts.conflict++;
+          else if (status === "in_transit") counts.pending++;
+          else {
+            counts.measured++;
+            if (hours! <= Number(promised)) counts.onTime++;
+          }
+        }
+        return [hub, counts];
+      }),
+    );
+  }
+  const base = summarize(scans);
+  assert.deepEqual(base, {
+    COAST: {
+      total: 6,
+      measured: 2,
+      onTime: 1,
+      pending: 1,
+      absent: 1,
+      invalid: 1,
+      conflict: 1,
+      noRoute: 3,
+      blankDistance: 0,
+    },
+    DELTA: {
+      total: 6,
+      measured: 5,
+      onTime: 3,
+      pending: 1,
+      absent: 0,
+      invalid: 0,
+      conflict: 0,
+      noRoute: 0,
+      blankDistance: 3,
+    },
+  });
+  const fixed = summarize(
+    scans.map((event) =>
+      event.shipment_id === "0907" ? { ...event, hub: "COAST" } : event,
+    ),
+  );
+  assert.deepEqual(fixed, {
+    ...base,
+    COAST: { ...base.COAST, measured: 3, onTime: 2, conflict: 0 },
+  });
+});

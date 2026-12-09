@@ -15,6 +15,13 @@ import {
   projectRubricFor,
 } from "./projectRules";
 import { gradeProject, submitProject } from "./projectStore";
+import {
+  analyticsProjectSessionId,
+  projectDownloadName,
+  projectInstructionsFor,
+  requiresProjectInstructor,
+} from "./projectRules";
+import vi from "./ui.vi.json";
 
 const below = {
   question: 1,
@@ -69,6 +76,53 @@ test("the final project rubric requires all five criteria and sums half points",
   );
 });
 
+test("analytics uses its localized instructor rubric and exactly two PDF slots", () => {
+  assert.equal(requiresProjectInstructor(analyticsProjectSessionId), true);
+  assert.equal(requiresProjectInstructor(policyMemoSessionId), true);
+  assert.equal(requiresProjectInstructor("research-methods-project"), false);
+  assert.deepEqual(
+    projectSlotsFor(analyticsProjectSessionId).map(({ label, extension }) => [
+      label,
+      extension,
+    ]),
+    [
+      ["Decision brief", "pdf"],
+      ["Reproduction appendix", "pdf"],
+    ],
+  );
+  assert.equal(
+    projectDownloadName(analyticsProjectSessionId, "PROPOSAL"),
+    "decision-brief.pdf",
+  );
+  assert.equal(
+    projectDownloadName(analyticsProjectSessionId, "LITERATURE_REVIEW"),
+    "reproduction-appendix.pdf",
+  );
+  assert.equal(
+    projectDownloadName(analyticsProjectSessionId, "REFERENCES"),
+    null,
+  );
+  assert.equal(
+    projectDownloadName(policyMemoSessionId, "LITERATURE_REVIEW"),
+    "calculation-appendix.pdf",
+  );
+  assert.equal(
+    projectDownloadName("research-methods-project", "SEARCH_LOG"),
+    "search-log.csv",
+  );
+  const rubric = projectRubricFor(analyticsProjectSessionId);
+  assert.deepEqual(
+    rubric.map(({ key }) => key),
+    Object.keys(pass),
+  );
+  for (const phrase of [
+    ...rubric.flatMap(({ label, detail }) => [label, detail]),
+    ...projectSlotsFor(analyticsProjectSessionId).map(({ label }) => label),
+    projectInstructionsFor(analyticsProjectSessionId),
+  ])
+    assert(Object.hasOwn(vi, phrase), phrase);
+});
+
 test("project uploads allow normal PDFs, quoted CSV queries, and RIS; reject unsupported content", () => {
   const bytes = (content: string) => new TextEncoder().encode(content);
   assert.ok(projectFileMatches("pdf", bytes("%PDF-1.7\nexample\n%%EOF\n")));
@@ -99,90 +153,84 @@ test("project uploads allow normal PDFs, quoted CSV queries, and RIS; reject uns
 
 const database = process.env.LEARN_TEST_DATABASE_URL;
 
-test(
-  "policy memo keeps instructor grading out of the automatic research queue",
-  { skip: !database },
-  async () => {
-    const db = new PrismaClient({ datasourceUrl: database });
-    class Rollback extends Error {}
-    try {
-      await assert.rejects(
-        db.$transaction(async (tx) => {
-          const token = randomUUID();
-          const [userId, graderId] = ["student", "teacher"].map(
-            (role) => `${role}-${token}`,
-          ) as [string, string];
-          await tx.user.createMany({
-            data: [userId, graderId].map((id) => ({
-              id,
-              email: id + "@example.invalid",
-              passwordHash: "not-a-login",
-            })),
-          });
-          const course = await tx.course.create({
-            data: {
-              title: "Policy memo fixture",
-              authorId: graderId,
-              isPublished: true,
-              enrollments: { create: { userId } },
-              modules: {
-                create: {
-                  title: "Fixture",
-                  order: 1,
-                  sessions: {
-                    create: {
-                      id: policyMemoSessionId,
-                      title: "Memo",
-                      order: 1,
-                      type: "PROJECT",
+for (const sessionId of [policyMemoSessionId, analyticsProjectSessionId])
+  test(
+    `${sessionId} is graded by an instructor and completes on a passing score`,
+    { skip: !database },
+    async () => {
+      const db = new PrismaClient({ datasourceUrl: database });
+      class Rollback extends Error {}
+      try {
+        await assert.rejects(
+          db.$transaction(async (tx) => {
+            const token = randomUUID();
+            const [userId, graderId] = ["student", "teacher"].map(
+              (role) => `${role}-${token}`,
+            ) as [string, string];
+            await tx.user.createMany({
+              data: [userId, graderId].map((id) => ({
+                id,
+                email: id + "@example.invalid",
+                passwordHash: "not-a-login",
+              })),
+            });
+            const course = await tx.course.create({
+              data: {
+                title: "Instructor project fixture",
+                authorId: graderId,
+                isPublished: true,
+                enrollments: { create: { userId } },
+                modules: {
+                  create: {
+                    title: "Fixture",
+                    order: 1,
+                    sessions: {
+                      create: {
+                        id: sessionId,
+                        title: "Project",
+                        order: 1,
+                        type: "PROJECT",
+                      },
                     },
                   },
                 },
               },
-            },
-          });
-          const files = projectSlotsFor(policyMemoSessionId).map(
-            ({ kind }) => ({
+            });
+            const files = projectSlotsFor(sessionId).map(({ kind }) => ({
               kind,
               filename: kind + ".pdf",
               data: Buffer.from("%PDF-1.4\n%%EOF\n"),
-            }),
-          );
-          const first = await submitProject(
-            tx,
-            policyMemoSessionId,
-            userId,
-            files,
-          );
-          const row = await tx.learnProjectSubmission.findUniqueOrThrow({
-            where: { id: first.id },
-            include: { files: true, gradingJob: true },
-          });
-          assert.equal(row.files.length, 2);
-          assert.equal(row.gradingJob, null);
-          await gradeProject(
-            tx,
-            row.id,
-            graderId,
-            pass,
-            "Evidence and units reconcile.",
-          );
-          const milestone = await tx.sessionCompletion.findUniqueOrThrow({
-            where: {
-              userId_sessionId: { userId, sessionId: policyMemoSessionId },
-            },
-          });
-          assert.equal(milestone.courseId, course.id);
-          assert.equal(milestone.method, "GRADED_PROJECT");
-          throw new Rollback();
-        }),
-        Rollback,
-      );
-    } finally {
-      await db.$disconnect();
-    }
-  },
-);
+            }));
+            const first = await submitProject(tx, sessionId, userId, files);
+            const row = await tx.learnProjectSubmission.findUniqueOrThrow({
+              where: { id: first.id },
+              include: { files: true, gradingJob: true },
+            });
+            assert.equal(row.files.length, 2);
+            assert.equal(row.gradingJob, null);
+            await gradeProject(
+              tx,
+              row.id,
+              graderId,
+              pass,
+              "Evidence and units reconcile.",
+            );
+            const milestone = await tx.sessionCompletion.findUniqueOrThrow({
+              where: {
+                userId_sessionId: { userId, sessionId },
+              },
+            });
+            assert.equal(milestone.courseId, course.id);
+            assert.equal(milestone.method, "GRADED_PROJECT");
+            throw new Rollback();
+          }),
+          Rollback,
+        );
+      } finally {
+        await db.$disconnect();
+      }
+    },
+  );
 
 test(
   "versioned projects preserve grading history and complete only on a passing grade",
