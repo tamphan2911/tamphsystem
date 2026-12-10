@@ -3,6 +3,7 @@ import { canvas } from "./canvas";
 import { canvasDesign } from "./canvas-design";
 import { canvasWorkshop } from "./canvas-workshop";
 import { capital } from "./capital";
+import { commitmentLimits } from "./commitment-limits";
 import { competition } from "./competition";
 import { credit } from "./credit";
 import { capacity, concentration } from "./credit-decisions";
@@ -22,6 +23,7 @@ import { mixAndCapacity } from "./mix-and-capacity";
 import { fintechCourseId } from "./model";
 import { monitoring } from "./monitoring";
 import { opportunity } from "./opportunity";
+import { originationEvidence } from "./origination-evidence";
 import { paymentAdjustments } from "./payment-adjustments";
 import { partnerContracts } from "./partner-contracts";
 import { partnerExit } from "./partner-exit";
@@ -37,6 +39,7 @@ import { sectors } from "./sectors";
 import { statusMovement } from "./status-movement";
 import { throughput } from "./throughput";
 import { underwritingPolicy } from "./underwriting-policy";
+import { underwritingWorkshop } from "./underwriting-workshop";
 
 const authored = {
   ecosystem: [
@@ -72,7 +75,15 @@ const authored = {
     ...runway,
   ],
   funding: [...capital, ...funding, ...investmentTerms, ...pitchEvidence],
-  underwriting: [capacity, ...underwritingPolicy, ...credit],
+  underwriting: [
+    originationEvidence[0]!,
+    capacity,
+    originationEvidence[1]!,
+    ...underwritingPolicy,
+    commitmentLimits,
+    ...credit,
+    underwritingWorkshop,
+  ],
   risk: [
     riskTriggers[0]!,
     ...monitoring,

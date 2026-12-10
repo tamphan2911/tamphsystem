@@ -40,6 +40,10 @@ import { ecosystemRoles } from "./ecosystem-roles";
 import { ecosystemAccess } from "./ecosystem-access";
 import { paymentAdjustments } from "./payment-adjustments";
 import { competitionReview } from "./competition-review";
+import { underwritingReview } from "./underwriting-review";
+import { underwritingWorkshop } from "./underwriting-workshop";
+import { originationEvidence } from "./origination-evidence";
+import { commitmentLimits } from "./commitment-limits";
 import { partnerContracts } from "./partner-contracts";
 import { partnerExit } from "./partner-exit";
 import { competition } from "./competition";
@@ -296,6 +300,7 @@ test("draft reviews keep bilingual answers aligned without reusing quick-check p
   for (const [pool, count] of [
     [ecosystemReview, 100],
     [competitionReview, 100],
+    [underwritingReview, 100],
     [canvasReview, 100],
     [fundingReviewDraft, 21],
     [riskReviewDraft, 21],
@@ -645,6 +650,7 @@ for (const pool of [
   discoveryReview,
   ecosystemReview,
   competitionReview,
+  underwritingReview,
 ])
   test(`${pool.id} supports ten disjoint timed draws with bilingual scoring`, () => {
     const { blueprint, questions, seconds } = composeAssessment(
@@ -1118,4 +1124,89 @@ test("the capstone's financing and portfolio cases independently reproduce the i
     gates: [false, false, true],
   });
   assert.match(key, /87\.5%[^\n]+28\.6%[^\n]+37\.5%[^\n]+47%/);
+});
+
+test("origination fixture distinguishes hard blocks, equality and a documented change", () => {
+  const rows = fixtureRows("origination-cases.csv");
+  type Route =
+    "permission" | "evidence" | "schedule" | "capacity" | "amount" | "review";
+  const route = (row: string[], revised?: number): Route => {
+    const [, weeks, permission, stress, essential, previous, next, request] =
+      row;
+    if (permission !== "yes") return "permission";
+    if (Number(weeks) < 4) return "evidence";
+    const proposed = revised ?? Number(next);
+    const due = Number(previous) + proposed;
+    if (!due || proposed <= 0) return "schedule";
+    const available = Number(stress) - Number(essential);
+    if (available * 5 < due * 6) return "capacity";
+    if (Number(request) > 18_000_000) return "amount";
+    return "review";
+  };
+  assert.ok(rows.every((row) => row.length === 8));
+  assert.equal(new Set(rows.map(([id]) => id)).size, rows.length);
+  assert.deepEqual(
+    rows.map((row) => route(row)),
+    [
+      "review",
+      "evidence",
+      "permission",
+      "capacity",
+      "amount",
+      "review",
+      "schedule",
+    ],
+  );
+  const changed = rows.find(([id]) => id === "U04")!;
+  assert.equal(route(changed, 2_400_000), "review");
+  assert.equal(route(changed), "capacity");
+  const href = `${fintechPractice}/origination-cases.csv`;
+  for (const text of [
+    underwritingWorkshop.content,
+    underwritingWorkshop.contentVi,
+  ]) {
+    const blocks = readingBlocks(text);
+    const solution =
+      blocks.find(({ kind }) => kind === "answer")?.content ?? "";
+    assert.match(
+      solution,
+      /U01:[^\n]+U02:[^\n]+U03:[^\n]+U04:[^\n]+U05:[^\n]+U06:[^\n]+U07:/,
+    );
+    assert.match(solution, /1[.,]20[^\n]+1[.,]22/);
+    assert.ok(
+      blocks.some(
+        ({ kind, content }) => kind === "text" && content.includes(href),
+      ),
+    );
+    assert.ok(!solution.includes(href));
+  }
+  assert.deepEqual(
+    lessons
+      .filter(({ content }) => content.includes(href))
+      .map(({ key }) => key),
+    [underwritingWorkshop.key],
+  );
+});
+
+test("repayment examples distinguish cash sources, total cost and connected commitments", () => {
+  assert.equal(71 - 53, 18);
+  assert.equal(18 - (8 + 11), -1);
+  assert.match(
+    originationEvidence[0]!.contentVi,
+    /71 − 53 = 18 triệu đồng[^\n]+thiếu 1 triệu/,
+  );
+  assert.deepEqual(
+    [(13 / (4 + 7.5)).toFixed(2), (13 / (4 + 6.2)).toFixed(2)],
+    ["1.13", "1.27"],
+  );
+  assert.equal((4 * 6.2 - 3 * 7.5).toFixed(1), "2.3");
+  assert.match(
+    originationEvidence[1]!.contentVi,
+    /1,13[^\n]+1,27[^\n]+2,3 triệu/,
+  );
+  const connected = (72 + 18 + 30) / (300 + 30 + 30);
+  const separate = (72 + 18) / (300 + 30 + 30);
+  assert.ok(connected > 0.32 && separate < 0.32);
+  assert.equal(separate, 0.25);
+  assert.match(commitmentLimits.contentVi, /33,33…%[^\n]+25%, trong trần/);
 });
