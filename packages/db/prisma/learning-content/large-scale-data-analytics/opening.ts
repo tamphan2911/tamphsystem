@@ -15,6 +15,8 @@ import { incrementalCoding } from "./incremental-coding";
 import { readingIncremental } from "./incremental-load";
 import { scanCoding } from "./ingestion-coding";
 import { readingIngestion } from "./ingestion";
+import { layoutWorkloadCoding } from "./layout-workload-coding";
+import { readingLayoutWorkload } from "./layout-workload";
 import { partialsCoding, readingPartials } from "./partials";
 import { partitionOccupancyCoding } from "./partition-occupancy-coding";
 import { readingPartitionOccupancy } from "./partition-occupancy";
@@ -23,6 +25,7 @@ import { rawTextCoding } from "./raw-text-coding";
 import { replayCoding } from "./replay-coding";
 import { readingRevisionVisual } from "./revision-visual";
 import { shipmentCoding } from "./shipments-coding";
+import { readingShuffleWorkload } from "./shuffle-workload";
 import { skewCoding } from "./skew-coding";
 import { readingSkew } from "./skew-workshop";
 import { sourceReconciliationCoding } from "./source-reconciliation-coding";
@@ -121,6 +124,10 @@ export const analyticsOpening = [
             "Xem các lần chạy tác vụ và so số dòng với số byte",
           ),
           b(
+            "Measure the partial results or raw records written by a shuffle",
+            "Đo số kết quả tạm hoặc dòng thô được ghi để trao đổi",
+          ),
+          b(
             "Merging counts rather than averaging rates",
             "Gộp số đếm thay vì lấy trung bình tỷ lệ",
           ),
@@ -149,6 +156,7 @@ export const analyticsOpening = [
       readingTaskRetry,
       readingTaskBytes,
       taskAttemptCoding,
+      readingShuffleWorkload,
       readingPartials,
       partialsCoding,
       readingSkew,
@@ -192,6 +200,10 @@ export const analyticsOpening = [
             "Column selection and partition pruning in Parquet",
             "Chọn cột và bỏ qua phân vùng khi đọc Parquet",
           ),
+          b(
+            "Compare whole-file pruning for several query patterns",
+            "So số tệp có thể bỏ qua với nhiều kiểu truy vấn",
+          ),
         ],
         b(
           "The source sends a typed scan record, but its contents can still be inconsistent. The reporting team needs both a reason count and an efficient way to read one hub's shipments.",
@@ -210,6 +222,8 @@ export const analyticsOpening = [
       readingIncremental,
       incrementalCoding,
       readingStorage,
+      readingLayoutWorkload,
+      layoutWorkloadCoding,
       scanCoding,
     ],
   },

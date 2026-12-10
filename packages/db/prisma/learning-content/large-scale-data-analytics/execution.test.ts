@@ -12,6 +12,9 @@ import { adaptivePlanCode, adaptivePlanOutput } from "./adaptive-plan";
 import { executionAuditCoding } from "./execution-audit-coding";
 import { executionGrainCode, executionGrainOutput } from "./execution-grain";
 import { executionReuseCode, executionReuseOutput } from "./execution-reuse";
+import { layoutWorkloadCoding } from "./layout-workload-coding";
+import { layoutWorkloadCode, layoutWorkloadOutput } from "./layout-workload";
+import { shuffleWorkloadCode, shuffleWorkloadOutput } from "./shuffle-workload";
 import { taskAttemptCoding } from "./task-attempt-coding";
 import { taskBytesCode, taskBytesOutput } from "./task-bytes";
 import { taskRetryCode, taskRetryOutput } from "./task-retry";
@@ -50,6 +53,14 @@ test("the plan, reuse and partition labs have verified outcomes", () => {
     verifiedLessonOutcome("python", taskBytesCode)?.output,
     taskBytesOutput,
   );
+  assert.equal(
+    verifiedLessonOutcome("python", layoutWorkloadCode)?.output,
+    layoutWorkloadOutput,
+  );
+  assert.equal(
+    verifiedLessonOutcome("python", shuffleWorkloadCode)?.output,
+    shuffleWorkloadOutput,
+  );
 });
 
 function runSpark(code: string) {
@@ -76,6 +87,53 @@ function runSpark(code: string) {
     .filter((line) => line && !line.startsWith("SUCCESS: "))
     .join("\n");
 }
+
+test(
+  "partitioned Parquet layouts preserve projected rows and prune different files",
+  { skip: !python },
+  () => {
+    assert.equal(runSpark(layoutWorkloadCode), layoutWorkloadOutput);
+    const twoDays = layoutWorkloadCode.replace(
+      '("day", ds.field("day") == "2026-04-08")',
+      '("day", ds.field("day") >= "2026-04-08")',
+    );
+    const original = layoutWorkloadOutput.split("\n");
+    const expanded = runSpark(twoDays).split("\n");
+    assert.deepEqual(
+      expanded.filter((line) => line.startsWith("  day:")),
+      [3, 2, 6].map(
+        (candidate) => `  day:candidates=${candidate};rows=48;measured=36`,
+      ),
+    );
+    assert.deepEqual(
+      expanded.filter((line) => !line.startsWith("  day:")),
+      original.filter((line) => !line.startsWith("  day:")),
+    );
+  },
+);
+
+test(
+  "Spark reports different shuffle work for equal results with no observed disk spill",
+  { skip: !spark },
+  () => {
+    assert.equal(runSpark(shuffleWorkloadCode), shuffleWorkloadOutput);
+    const fewerInputPartitions = shuffleWorkloadCode.replace(
+      "range(240, numPartitions=4)",
+      "range(240, numPartitions=2)",
+    );
+    assert.equal(
+      runSpark(fewerInputPartitions),
+      shuffleWorkloadOutput.replace("direct:records=16", "direct:records=8"),
+    );
+    const source = Array.from({ length: 240 }, (_, id) => id);
+    const expected = Array.from({ length: 4 }, (_, hub) => {
+      const dispatches = source.filter((id) => id % 4 === hub);
+      const observed = dispatches.filter((id) => id % 5 !== 0);
+      return `${hub}=${dispatches.length},${observed.length},${observed.filter((id) => id % 11 <= 6).length}`;
+    }).join(";");
+    assert.equal(shuffleWorkloadOutput.split("\n").at(-1), expected);
+  },
+);
 
 test(
   "Spark changes partitions independently of report grain and preserves counts across grains",
@@ -264,6 +322,84 @@ async function browserRunner() {
     }
   };
 }
+
+test(
+  "the browser checker applies only shared keys and keeps the file budget and tie rules",
+  { skip: !pyodide },
+  async () => {
+    const run = await browserRunner();
+    const reference = `${layoutWorkloadCoding.initialCode}
+eligible = []
+for name, keys, files in data["layouts"]:
+    weighted = 0
+    for frequency, filters in data["queries"]:
+        candidates = sum(all(key not in filters or filters[key] == value
+                             for key, value in zip(keys, file)) for file in files)
+        weighted += frequency * candidates
+    n = len(files)
+    within = n <= data["limit"]
+    marker = "OK" if within else "OVER"
+    print(f"{name}:{n},{weighted},{marker}")
+    if within:
+        eligible.append((weighted, n, name))
+print("best:" + min(eligible, default=(0, 0, "none"))[2])`;
+    assert.equal(
+      await run(reference, ""),
+      "hub:2,2,OK\nflat:1,2,OK\nbest:flat",
+    );
+    const cases = parseCodingTests(layoutWorkloadCoding.completionTests);
+    assert.equal(cases.length, 5);
+    for (const [name, code, expected] of [
+      ["correct", reference, true],
+      [
+        "exclude when a key is missing from metadata",
+        reference.replace(
+          "all(key not in",
+          "set(filters) <= set(keys) and all(key not in",
+        ),
+        false,
+      ],
+      [
+        "ignore query frequency",
+        reference.replace("frequency * candidates", "candidates"),
+        false,
+      ],
+      [
+        "count unique partition paths instead of files",
+        reference.replace(
+          "for file in files)",
+          "for file in {tuple(file) for file in files})",
+        ),
+        false,
+      ],
+      [
+        "allow ineligible winner",
+        reference.replace("if within:", "if True:"),
+        false,
+      ],
+      [
+        "sort by name before number of files",
+        reference.replace(
+          "min(eligible, default=",
+          "min(eligible, key=lambda item: (item[0], item[2]), default=",
+        ),
+        false,
+      ],
+      [
+        "break a full tie by row order",
+        reference.replace(
+          "min(eligible, default=",
+          "min(eligible, key=lambda item: item[:2], default=",
+        ),
+        false,
+      ],
+    ] as const) {
+      const outputs = [];
+      for (const { input } of cases) outputs.push(await run(code, input));
+      assert.equal(passesCodingTests(cases, outputs), expected, name);
+    }
+  },
+);
 
 test(
   "Spark retries only the failing partition and retains the correct report",

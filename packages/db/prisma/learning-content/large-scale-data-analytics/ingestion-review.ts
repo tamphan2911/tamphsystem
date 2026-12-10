@@ -22,6 +22,27 @@ const family = (
 ): ChoiceFamily => ({ key, cases: runs.map(make) });
 
 const easy = [
+  family("layout-missing-predicate-key", ([hub, , , days]) =>
+    one(
+      b(
+        `A dataset has one file per day on each of ${days} days. The file paths do not contain a hub key. How many files can a directory-only filter for ${hub} rule out?`,
+        `Bộ dữ liệu có một tệp mỗi ngày, tổng cộng ${days} ngày. Đường dẫn không chứa mã điểm. Nếu chỉ xét thư mục, bộ lọc cho ${hub} loại được bao nhiêu tệp?`,
+      ),
+      b(
+        "None; the directory labels do not give a hub value.",
+        "Không tệp nào; nhãn thư mục không cho biết mã điểm.",
+      ),
+      b(
+        "All files; an unlisted key cannot match.",
+        "Mọi tệp; khóa không được liệt kê không thể khớp.",
+      ),
+      b(
+        "All except one, because a hub filter always selects one file.",
+        "Tất cả trừ một, vì lọc điểm luôn lấy đúng một tệp.",
+      ),
+      b("All except the most recent day.", "Tất cả trừ ngày mới nhất."),
+    ),
+  ),
   family("schema", ([hub, , id]) =>
     one(
       codePrompt(

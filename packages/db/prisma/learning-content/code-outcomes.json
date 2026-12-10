@@ -1988,6 +1988,24 @@
     "output": "read:rows=12,bytes=216\nread:rows=12,bytes=9720\nreport:large=12,small=12",
     "runtime": "Python 3.12.10, PySpark 3.5.10, Java 17"
   },
+  "16f18e206b1ec09826190ec382cef6107a124d942dacd48983d2003d39aa9071": {
+    "kind": "console",
+    "note": [
+      "The best directory layout depends on the filter. Identical results and candidate file counts do not guarantee identical bytes read.",
+      "Cách bố trí thư mục phù hợp phụ thuộc bộ lọc. Kết quả và số tệp đủ điều kiện giống nhau chưa bảo đảm số byte đọc như nhau."
+    ],
+    "output": "by_hub:files=3\n  north:candidates=1;rows=32;measured=24\n  day:candidates=3;rows=24;measured=18\n  both:candidates=1;rows=8;measured=6\nby_day:files=4\n  north:candidates=4;rows=32;measured=24\n  day:candidates=1;rows=24;measured=18\n  both:candidates=1;rows=8;measured=6\nby_hub_day:files=12\n  north:candidates=4;rows=32;measured=24\n  day:candidates=3;rows=24;measured=18\n  both:candidates=1;rows=8;measured=6",
+    "runtime": "Python 3.12.10, PyArrow 17.0.0"
+  },
+  "848b3a334df6cd579e0a54c566dbb56713fe9174a3dd6f14fcac90b3a1a9cf97": {
+    "kind": "console",
+    "note": [
+      "The direct plan shuffled partial counts, while repartitioning first shuffled raw rows. Neither run recorded disk spill.",
+      "Cách trực tiếp trao đổi số đếm tạm, còn cách phân lại trước trao đổi dòng thô. Cả hai không ghi nhận phần tràn ra đĩa."
+    ],
+    "output": "direct:records=16;wrote_bytes=True;disk_spill=False\nforced:records=240;wrote_bytes=True;disk_spill=False\nforced_shuffle_bytes:higher\n0=60,48,31;1=60,48,31;2=60,48,31;3=60,48,30",
+    "runtime": "Python 3.12.10, PySpark 3.5.10, Java 17"
+  },
   "fe902778cbb7b9c29439b810fd5e0a5ae250e83e2cc8bf37b45dd5a047f33c40": {
     "kind": "console",
     "note": [

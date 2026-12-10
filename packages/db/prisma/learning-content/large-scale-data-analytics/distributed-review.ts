@@ -20,6 +20,27 @@ const context = (hub: string, question: Text) =>
   b(`For ${hub}: ${question[0]}`, `Tại ${hub}: ${question[1]}`);
 
 const easy = [
+  family("shuffle-write-not-disk-spill", (hub, i) =>
+    one(
+      b(
+        `A local aggregation for ${hub} writes ${i + 12} shuffle records and records zero disk spill. What does this establish?`,
+        `Phép tổng hợp cục bộ tại ${hub} ghi ${i + 12} bản ghi trao đổi, nhưng chỉ số ghi tràn ra đĩa bằng 0. Có thể kết luận gì?`,
+      ),
+      b(
+        "It wrote shuffle data without recording disk spill.",
+        "Có ghi dữ liệu trao đổi nhưng không ghi nhận phần tràn ra đĩa.",
+      ),
+      b(
+        "No data crossed a shuffle boundary.",
+        "Không dữ liệu nào đi qua bước trao đổi.",
+      ),
+      b(
+        "Every shuffle byte necessarily stayed in memory.",
+        "Mọi byte trao đổi chắc chắn luôn nằm trong bộ nhớ.",
+      ),
+      b("It read that many source files.", "Đã đọc đúng chừng đó tệp nguồn."),
+    ),
+  ),
   family("successful-retry-not-a-new-partition", (hub, i) =>
     one(
       b(

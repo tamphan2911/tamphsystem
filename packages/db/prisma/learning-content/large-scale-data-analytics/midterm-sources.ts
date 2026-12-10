@@ -64,10 +64,10 @@ export const midtermIngestion = examBank(
       "Lược đồ cho phép thiếu nên vẫn đọc được; quy tắc nghiệp vụ vẫn phải kiểm tra trạng thái.",
     ),
     pair(
-      "The reader projects only shipment ID.",
-      "Trình đọc chỉ chọn mã vận đơn.",
-      "The query returns one requested column.",
-      "Truy vấn trả về đúng một cột được yêu cầu.",
+      "The same filter picks one file in two layouts, but the files have different sizes.",
+      "Cùng bộ lọc chọn một tệp ở mỗi cách bố trí, nhưng kích thước hai tệp khác nhau.",
+      "Inspect file and scan metrics before comparing the reading cost.",
+      "Xem kích thước tệp và chỉ số đọc trước khi so chi phí.",
     ),
     pair(
       "The time field has a value of zero.",
