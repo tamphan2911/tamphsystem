@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowRight, CircleCheck, Timer } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   createContext,
@@ -70,6 +71,7 @@ export function SessionAdvance({
   required,
   qualified,
   completed,
+  optional = false,
   playbackAlternative = false,
 }: {
   children: ReactNode;
@@ -81,6 +83,7 @@ export function SessionAdvance({
   required: number;
   qualified: boolean;
   completed: boolean;
+  optional?: boolean;
   playbackAlternative?: boolean;
 }) {
   const t = useLearnTranslator();
@@ -214,6 +217,14 @@ export function SessionAdvance({
       <footer className="border-t border-learn-border pt-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           {back}
+          {optional && href && !completed && (
+            <Link
+              href={href}
+              className="learn-action ml-auto text-[14px] font-semibold text-learn-muted hover:text-learn-accent"
+            >
+              {t("Skip optional session")}
+            </Link>
+          )}
           {(href || !completed) && (
             <button
               type="button"

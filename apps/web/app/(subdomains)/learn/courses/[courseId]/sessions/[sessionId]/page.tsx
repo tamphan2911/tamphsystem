@@ -212,7 +212,7 @@ export default async function SessionPage({
     <article className="min-w-0 space-y-5 pb-8">
       <SessionAdvance key={sessionId} sessionId={sessionId} mode={mode}
         required={required} qualified={(progress?.readingSeconds ?? 0) >= required}
-        completed={!!completion} playbackAlternative={!!media && mode === "check"} href={nextHref} courseHref={courseHref}
+        completed={!!completion} optional={exploration} playbackAlternative={!!media && mode === "check"} href={nextHref} courseHref={courseHref}
         back={<Link href={courseHref} className="learn-action text-[14px] font-semibold text-learn-muted hover:text-learn-accent">{t("Back to course")}</Link>}>
       {!timed && mode !== "timer" && !progress && !completion && (
         <SessionStart sessionId={sessionId} />
