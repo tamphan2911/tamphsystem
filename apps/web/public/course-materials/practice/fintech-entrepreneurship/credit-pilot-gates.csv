@@ -1,0 +1,12 @@
+loan_id,cohort,days_since_origination,dependency_group,exposure_vnd,verified_status
+L01,first,30,platform,21000000,on_time
+L02,first,30,platform,17000000,late
+L03,first,30,platform,16000000,unresolved
+L04,first,30,independent,18000000,on_time
+L05,first,30,independent,13000000,on_time
+L06,first,30,independent,10000000,on_time
+L07,first,30,independent,9000000,on_time
+L08,first,30,independent,8000000,unresolved
+L09,next,20,platform,18000000,not_mature
+L10,next,20,independent,15000000,not_mature
+L11,next,20,independent,10000000,not_mature

@@ -16,10 +16,14 @@ import { investmentTerms } from "./investment-terms";
 import { fintechCourseId } from "./model";
 import { monitoring } from "./monitoring";
 import { opportunity } from "./opportunity";
+import { pilotControls } from "./pilot-controls";
 import { pitchEvidence } from "./pitch-evidence";
 import { runway } from "./runway";
+import { riskTriggers } from "./risk-triggers";
 import { segments } from "./segments";
 import { sectors } from "./sectors";
+import { statusMovement } from "./status-movement";
+import { underwritingPolicy } from "./underwriting-policy";
 
 const authored = {
   ecosystem: [...ecosystem, ...sectors, ...opportunity],
@@ -28,8 +32,15 @@ const authored = {
   canvas: [...canvasDesign, ...canvas, ...experiments, canvasWorkshop],
   economics: [...economics, ...runway],
   funding: [...capital, ...funding, ...investmentTerms, ...pitchEvidence],
-  underwriting: [capacity, ...credit],
-  risk: [...monitoring, concentration],
+  underwriting: [capacity, ...underwritingPolicy, ...credit],
+  risk: [
+    riskTriggers[0]!,
+    ...monitoring,
+    statusMovement,
+    concentration,
+    ...riskTriggers.slice(1),
+    pilotControls,
+  ],
 };
 
 // This is the editorial order, not a publishable curriculum.

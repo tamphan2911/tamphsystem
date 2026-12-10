@@ -22,6 +22,11 @@ import { economics } from "./economics";
 import { monitoring } from "./monitoring";
 import { investmentTerms } from "./investment-terms";
 import { pitchEvidence } from "./pitch-evidence";
+import { pilotControls } from "./pilot-controls";
+import { statusMovement } from "./status-movement";
+import { riskReviewDraft } from "./risk-review";
+import { riskTriggers } from "./risk-triggers";
+import { underwritingPolicy } from "./underwriting-policy";
 import { ecosystemReviewDraft } from "./ecosystem-review";
 import { competitionReviewDraft } from "./competition-review";
 import { competition } from "./competition";
@@ -71,6 +76,7 @@ test("draft reviews keep bilingual answers aligned without reusing quick-check p
     [competitionReviewDraft, 17],
     [canvasReview, 100],
     [fundingReviewDraft, 21],
+    [riskReviewDraft, 21],
   ] as const) {
     assert.equal(pool.questions.length, count);
     assert.equal(new Set(pool.questions.map(({ id }) => id)).size, count);
@@ -550,5 +556,124 @@ test("draft funding questions are not provisionable as a timed review yet", () =
         "SECTION_REVIEW",
       ),
     /Incomplete assessment bank/,
+  );
+});
+
+test("origination separates incomplete data, capacity failure and the approval route", () => {
+  const cases = [
+    [3, 1.38, 14],
+    [4, 1.12, 12],
+    [4, 1.26, 17],
+    [4, 1.3, 21],
+  ] as const;
+  assert.deepEqual(
+    cases.map(([weeks, dscr, amount]) =>
+      weeks < 4
+        ? "incomplete"
+        : dscr < 1.2
+          ? "capacity"
+          : amount > 18
+            ? "limit"
+            : "review",
+    ),
+    ["incomplete", "capacity", "review", "limit"],
+  );
+  const answer = readingBlocks(underwritingPolicy[0]!.contentVi).find(
+    ({ kind }) => kind === "answer",
+  );
+  assert.match(
+    answer?.content ?? "",
+    /A chờ[^\n]+B không đạt[^\n]+C đạt[^\n]+D vượt trần/,
+  );
+  assert.equal((9 / 20 - 2 / 20) * 100, 35);
+  assert.match(
+    underwritingPolicy[1]!.contentVi,
+    /10% so với 45%, chênh 35 điểm phần trăm/,
+  );
+});
+
+test("monitoring computes arrears and stress separately from account treatment", () => {
+  const appliedToFirst = Math.min(2, 3);
+  const appliedToSecond = 3 - appliedToFirst;
+  assert.deepEqual([3 - appliedToSecond, 22 - 20], [2, 2]);
+  assert.match(
+    riskTriggers[0]!.contentVi,
+    /còn thiếu 2 triệu đồng và quá hạn 2 ngày/,
+  );
+  const base = [60 * 0.03 * 0.3, 140 * 0.02 * 0.4];
+  const stress = [60 * 0.08 * 0.5, 140 * 0.03 * 0.4];
+  const [first, second] = stress.map((amount, index) => amount - base[index]!);
+  assert.deepEqual(
+    [base[0]! + base[1]!, stress[0]! + stress[1]!, first!, second!].map(
+      (value) => value.toFixed(2),
+    ),
+    ["1.66", "4.08", "1.86", "0.56"],
+  );
+  assert.match(
+    riskTriggers[1]!.contentVi,
+    /1,66 triệu[^\n]+4,08 triệu[^\n]+1,86 triệu[^\n]+0,56 triệu/,
+  );
+  assert.match(
+    riskTriggers[2]!.contentVi,
+    /phải trả 6 triệu[^\n]+chỉ có 5 triệu/,
+  );
+});
+
+test("loan transitions preserve original counts and keep exits distinct from cures", () => {
+  const late = [2, 3, 1, 0];
+  const current = [7, 2, 0, 1];
+  const lateAtStart = late.reduce((total, n) => total + n, 0);
+  const currentAtStart = current.reduce((total, n) => total + n, 0);
+  const lateAtEnd = late[1]! + current[1]!;
+  assert.deepEqual(
+    [lateAtStart, currentAtStart, lateAtEnd, lateAtEnd + late[2]!],
+    [6, 10, 5, 6],
+  );
+  assert.equal(current[1]! / currentAtStart, 0.2);
+  assert.equal(((100 * late[0]!) / lateAtStart).toFixed(1), "33.3");
+  assert.match(statusMovement.contentVi, /2\/6 ≈ 33,3%[^\n]+2\/10 = 20%/);
+});
+
+test("the pilot workshop measures data coverage and portfolio concentration on different populations", () => {
+  const rows = fixtureRows("credit-pilot-gates.csv");
+  assert.equal(new Set(rows.map(([id]) => id)).size, rows.length);
+  const day30 = rows.filter(
+    (row) => row[1] === "first" && Number(row[2]) === 30,
+  );
+  const verified = day30.filter(
+    (row) => row[5] === "late" || row[5] === "on_time",
+  );
+  const late = verified.filter((row) => row[5] === "late").length;
+  const total = rows.reduce((sum, row) => sum + Number(row[4]), 0);
+  const platform = rows
+    .filter((row) => row[3] === "platform")
+    .reduce((sum, row) => sum + Number(row[4]), 0);
+  assert.deepEqual(
+    [day30.length, verified.length, late, total, platform],
+    [8, 6, 1, 155_000_000, 72_000_000],
+  );
+  const coverage = verified.length / day30.length;
+  const observedLate = late / verified.length;
+  const lower = late / day30.length;
+  const upper = (late + day30.length - verified.length) / day30.length;
+  assert.deepEqual([coverage, lower, upper], [0.75, 0.125, 0.375]);
+  assert.deepEqual(
+    [coverage < 0.85, observedLate > 0.2, platform / total > 0.4],
+    [true, false, true],
+  );
+  const file = `${fintechPractice}/credit-pilot-gates.csv`;
+  for (const body of [pilotControls.content, pilotControls.contentVi]) {
+    const solution = readingBlocks(body).find(({ kind }) => kind === "answer");
+    assert.ok(solution && !solution.content.includes(file));
+    assert.match(
+      solution.content,
+      /75%[^\n]+16[.,]7%[^\n]+12[.,]5%[^\n]+37[.,]5%[^\n]+46[.,]5%/,
+    );
+  }
+  assert.deepEqual(
+    lessons
+      .filter(({ content }) => content.includes(file))
+      .map(({ key }) => key),
+    [pilotControls.key],
   );
 });
