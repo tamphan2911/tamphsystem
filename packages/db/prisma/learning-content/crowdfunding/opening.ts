@@ -1,6 +1,14 @@
 import { readingCampaignCash } from "./campaign-cash";
 import { readingClaims } from "./claims";
 import { readingFundingTrigger } from "./funding-trigger";
+import { readingLaunchBreakEven } from "./launch-break-even";
+import { readingLaunchMilestones } from "./launch-milestones";
+import { readingLaunchModelFit } from "./launch-model-fit";
+import { readingLaunchReplacements } from "./launch-replacements";
+import { readingLaunchReservationWorkshop } from "./launch-reservation-workshop";
+import { readingLaunchRestricted } from "./launch-restricted";
+import { readingLaunchShipping } from "./launch-shipping";
+import { readingLaunchTierCapacity } from "./launch-tier-capacity";
 import { readingLaunchWorkshop } from "./launch-workshop";
 import { crowdIntroduction, t } from "./model";
 import { readingSettlementLedger } from "./settlement-ledger";
@@ -10,6 +18,10 @@ const topics = [
   t(
     "Distinguish a reward, a donation, a loan and an ownership stake",
     "Phân biệt phần thưởng, khoản ủng hộ, khoản vay và cổ phần",
+  ),
+  t(
+    "Choose a promise and check restrictions on the use of funds",
+    "Chọn cam kết phù hợp và kiểm tra tiền được phép dùng vào đâu",
   ),
   t(
     "Read the collection threshold and close-time pledge total",
@@ -24,12 +36,16 @@ const topics = [
     "Đối chiếu hoàn tiền và chuyển tiền tại mốc chốt",
   ),
   t(
-    "Find the lowest running cash balance before payout",
-    "Tìm số dư tiền thấp nhất trước khi nền tảng chuyển tiền",
+    "Use the payment calendar to measure cash gaps before releases",
+    "Dùng lịch thu chi để đo tiền thiếu trước mỗi đợt chuyển",
   ),
   t(
-    "Build and stress-test a launch budget in a worksheet",
-    "Lập và thử độ nhạy của ngân sách trên bảng tính",
+    "Test order quantities, shipping and replacements against the launch budget",
+    "So số lượng, chi phí giao và đổi hàng với ngân sách triển khai",
+  ),
+  t(
+    "Build two launch worksheets and compare the decisions",
+    "Lập hai bảng tính triển khai và so các quyết định",
   ),
 ];
 
@@ -56,10 +72,18 @@ export const crowdOpening = {
       ),
     }),
     readingClaims,
+    readingLaunchModelFit,
+    readingLaunchRestricted,
     readingFundingTrigger,
     readingCampaignCash,
     readingSettlementLedger,
     readingTiming,
+    readingLaunchMilestones,
+    readingLaunchBreakEven,
+    readingLaunchTierCapacity,
+    readingLaunchShipping,
+    readingLaunchReplacements,
+    readingLaunchReservationWorkshop,
     readingLaunchWorkshop,
   ],
 } as const;

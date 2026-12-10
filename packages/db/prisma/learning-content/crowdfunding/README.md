@@ -20,9 +20,27 @@ The UEL outline is a coverage checklist, not a required chapter order. Keep pred
 
 ## Opening section
 
-The draft has one introduction, five worked readings, and a spreadsheet workshop. It moves from contributor claims and collection thresholds to net cash, refund and payout reconciliation, working capital, and a launch recommendation. Only the worksheet workshop assigns the original synthetic workshop-campaigns.csv. The claims and campaign-cash readings direct learners to different questions in the Chapter 2 typology section; the other opening sessions need no external link. Each lesson is self-contained in both languages.
+Fifteen bilingual sessions start with contributor claims and model choice,
+then apply restrictions, collection thresholds, net cash and time cutoffs.
+New worked readings compare a break-even goal with the production ceiling,
+derive a cap for each reward mix, isolate shipping geography, and budget for
+replacements as an obligation without new sales. The staged release example
+distinguishes a positive closing balance from a timing gap. Chapter 2 supports
+the promises and governing model choice, and Chapter 6's post-campaign
+discussion supports the reward capacity decision.
 
-The 32-minute opening review draws ten questions from 105 bilingual items. Tests verify the worksheet calculations, cutoff accounting, ten non-repeating review draws, and link isolation. No enrollment or published course record is created. Expand the opening outcomes and build the remaining sections, independent capstone, and separate midterm and final banks before release.
+Two worksheets use different inputs and decisions. The original
+workshop-campaigns.csv traces pledged, collected, and available cash under
+fee and failed-payment scenarios. The new production-reservation-tiers.csv
+has one row per tier, number of kits and proposed orders, and price and
+shipping in thousand VND per order. It is synthetic and has no missing
+values. Learners compare two feasible mixes and recheck costs at fixed
+capacity. Each CSV is linked solely to the workshop that needs it.
+
+The 32-minute opening review draws ten questions from 115 bilingual items,
+including the permitted-use gap and capacity versus funding distinction.
+Tests reproduce the worksheet and reading calculations, cutoff accounting,
+and ten non-repeating review draws.
 
 ## Marketplace participation and matching
 
@@ -83,7 +101,7 @@ submits two PDFs, checks no AI grading job is scheduled, and records completion
 after an instructor passes the project. The capstone is not yet provisioned
 in the catalog.
 
-The midterm follows the first three sections at 62% of the current teaching
+The midterm follows the first three sections at 68% of the current teaching
 sequence; it draws nine questions from 90. The final draws 15 from 150 across
 all five sections. Recompute the placement and expand the banks as the
 sections grow. Separate scenarios distinguish the timed reviews, midterm and
@@ -92,11 +110,11 @@ public question payloads that omit the answers.
 
 ## Release readiness
 
-Local PostgreSQL provisioned 50 activity records: 42 teaching sessions, seven
-timed assessments and a project. The seven banks have 750 question records.
+Local PostgreSQL provisioned 58 activity records: 50 teaching sessions, seven
+timed assessments and a project. The seven banks have 760 question records.
 Rehearsing the draft a second time did not replace an instructor-created
 course, a Vietnamese lesson edit, a custom question, a frozen draft attempt,
-or existing enrollment and completion. Seven distinct original CSVs are
+or existing enrollment and completion. Eight distinct original CSVs are
 linked only where used, with the same targets in both languages.
 
 Public release remains gated by the authoring standard of at least 150

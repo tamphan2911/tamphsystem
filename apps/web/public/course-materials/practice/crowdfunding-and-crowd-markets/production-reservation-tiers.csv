@@ -1,0 +1,4 @@
+tier,kits_per_order,price_thousand_vnd,shipping_thousand_vnd,proposed_orders
+single,1,490,40,50
+pair,2,860,56,18
+triple,3,1240,70,6

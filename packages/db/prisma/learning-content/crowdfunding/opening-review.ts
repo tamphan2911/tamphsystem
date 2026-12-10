@@ -264,6 +264,85 @@ export const crowdOpeningBank = analyticsPool(
       ),
     ],
     hard: [
+      family("earmarked-cash-gap", ({ project, goal, paid, failed }) =>
+        both(
+          t(
+            project[0] +
+              " has " +
+              goal +
+              " million VND flexible and " +
+              (paid + failed) +
+              " million limited to training. Training costs " +
+              paid +
+              " million and tooling costs " +
+              (goal + failed) +
+              " million on the same day. No permission to move funds. Which two statements are true?",
+            project[1] +
+              " có " +
+              goal +
+              " triệu đồng dùng linh hoạt và " +
+              (paid + failed) +
+              " triệu chỉ dùng cho đào tạo. Cùng ngày phải chi " +
+              paid +
+              " triệu cho đào tạo và " +
+              (goal + failed) +
+              " triệu tiền khuôn. Chưa được đổi mục đích. Hai nhận định nào đúng?",
+          ),
+          t(
+            "Total cash equals the two bills.",
+            "Tổng tiền bằng đúng hai khoản phải trả.",
+          ),
+          t(
+            "Tooling still lacks " +
+              failed +
+              " million of money permitted for that use.",
+            "Vẫn thiếu " + failed + " triệu được phép dùng cho tiền khuôn.",
+          ),
+          t(
+            "Tooling is funded if the campaign records a single balance.",
+            "Nếu ghi một số dư chung thì đủ tiền khuôn.",
+          ),
+          t(
+            "Spending the training amount removes the restriction on the rest.",
+            "Chi xong tiền đào tạo thì phần còn lại tự hết hạn chế.",
+          ),
+        ),
+      ),
+      family("physical-capacity-vs-order-budget", ({ project, goal, paid }) =>
+        both(
+          t(
+            project[0] +
+              " can finish " +
+              goal +
+              " kits by the deadline. The draft offers " +
+              (goal - paid) +
+              " single orders and " +
+              paid +
+              " pair orders. The draft shows enough money to pay production costs. Which two statements are supported?",
+            project[1] +
+              " làm xong tối đa " +
+              goal +
+              " bộ trước hạn. Bản chào dự kiến " +
+              (goal - paid) +
+              " gói một bộ và " +
+              paid +
+              " gói hai bộ. Ngân sách dự kiến đủ trả chi phí sản xuất. Hai nhận định nào có căn cứ?",
+          ),
+          t("The mix has " + goal + " orders.", "Cơ cấu có " + goal + " đơn."),
+          t(
+            "It exceeds production capacity by " + paid + " kits.",
+            "Số bộ phải giao vượt năng lực " + paid + " bộ.",
+          ),
+          t(
+            "The funding surplus means every kit can be finished on time.",
+            "Dư tiền nghĩa là mọi bộ đều làm xong đúng hạn.",
+          ),
+          t(
+            "Subtract the number of pair orders from the single-order count to get kits promised.",
+            "Lấy số gói một bộ trừ số gói hai bộ để ra số bộ phải giao.",
+          ),
+        ),
+      ),
       family(
         "reconcile-refund-and-transfer",
         ({ project, goal, paid, failed }) =>
