@@ -78,19 +78,15 @@ The format-parity, independent-reference and negative-control labs embed distinc
 
 The decision-table and investigation labs use different embedded shift summaries. The first distinguishes undefined rates from measured zero and retains raw count pairs; the second applies predeclared thresholds and does not infer causes from the selected action. The browser exercise uses new policies and verifies threshold equality. The clean-room lab creates its own temporary files, including a same-named decoy, and launches a fresh process. None use capstone downloads.
 
-## Instructional depth to build
+The proof-arrival and hub-shift baseline labs use separate embedded inputs. The former accounts for different dispatch ages before comparing proof availability; the latter catches offsets hidden by the fleet total. The spill example uses synthetic task metrics and points to Spark's executor task metrics, not an unrelated lab file.
 
-The current draft has 142 instructional sessions, plus one optional SQL diagnostic, eight timed assessments and the capstone. The repository's full-course plan calls for at least 150 substantive sessions. The following counts are planning targets, not a claim that these sessions exist. Count a session only after its objective, examples, practice, and checks have been audited.
+Reporting rollup and recommendation sensitivity use separate inline data. The browser exercise uses independent rows and distinguishes missing versus zero groups. Only the route-flag rehearsal attaches project-rehearsal-flags.csv. The brief rehearsal is self-contained and does not reveal the capstone results.
 
-| Section                   | Draft instructional sessions | Planning target | Next substantive practice                                                                                                                |
-| ------------------------- | ---------------------------: | --------------: | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Local baseline            |                           20 |              22 | Diagnose how late-arriving evidence affects different groups, then reconcile a candidate report against an independent local baseline.   |
-| Distributed execution     |                           24 |              25 | Interpret task-level spill and distinguish pressure from high but expected shuffle traffic.                                              |
-| Ingestion and storage     |                           27 |              26 | Meets the planning count. During release review, check progression and the relevance of each assigned download.                          |
-| DataFrame transformations |                           26 |              26 | Meets the planning count. During release review, test both languages and verify ordering and assignment of practice links.               |
-| SQL and exploration       |                           27 |              27 | Meets the planning count. Verify that the final evidence and decision tasks work as standalone sessions in both languages.               |
-| Reproducible reporting    |                           18 |              24 | Compare competing evidence-based decisions, check reporting at different aggregation levels, and rehearse a complete project submission. |
+## Instructional coverage and release gates
 
-Provisioning must not use the planning target as evidence of implemented lessons.
+The draft has 150 instructional sessions: local baseline 22; distributed execution 25; ingestion and storage 27; DataFrame transformations 26; SQL and exploration 27; reproducible reporting 23. The optional SQL diagnostic, eight timed assessments and the graded capstone are separate.
 
-Before publishing, verify both languages on the actual student route, execute every worked example, grade plausible correct and wrong submissions, and preview timed draws. Rehearse publishing on a database with existing Learn attempts and completion records. Inspect the course route and only its assigned downloads on the live site after deployment.
+- Draft assembly checked: 160 stable session IDs across six modules, all eight timed assessments in sequence, and the instructor-graded capstone after the final. Both languages use the same link targets and all local assets exist. Checked 61 distinct external targets: the SQLite COUNT section uses a named anchor, and the Statistics Canada weighting page opened in browsing despite rejecting the direct automated request. The private provisioner is not called by deployment.
+- Review both languages on the student route; execute worked examples, grade plausible correct and wrong submissions, and preview timed draws.
+- Private draft rehearsal passed on local PostgreSQL 16 with existing Learn data. A rollback-only test created the draft, validated its assessments, and confirmed that reapplying it preserved an instructor edit, an existing completion, and an existing frozen attempt. Rehearse the actual publication step before enabling it in deployment.
+- Inspect the live catalog, both languages, assessment entry and assigned downloads after deployment. A successful site build is not evidence that the course is published.

@@ -1,4 +1,58 @@
 {
+  "cd3219beaa8c1034cd4a69b46925861ff8fed30abe7dd6f7aaf7518e647c6b2c": {
+    "kind": "console",
+    "note": [
+      "The twenty-minute cutoff excludes a recent night shipment, so the share changes without one more proof in the numerator.",
+      "Mốc hai mươi phút loại một đơn mới của ca đêm, nên tỷ lệ đổi dù tử số không có thêm bằng chứng."
+    ],
+    "output": "10 min day: 3/3 (1)\n10 min night: 1/3 (1/3)\n20 min day: 3/3 (1)\n20 min night: 1/2 (1/2)\nknown by extract: 5",
+    "runtime": "Python 3.12.10"
+  },
+  "4517b767815ba305590e59f0343adfaf9922d805e484143392373f3f16178975": {
+    "kind": "console",
+    "note": [
+      "The day and night shift errors offset in the fleet sum. Compare the complete set of hub-shift keys.",
+      "Hai lỗi ca ngày và ca đêm bù nhau ở tổng chung. Hãy so đủ các khóa điểm-ca."
+    ],
+    "output": "fleet counts agree: True\nN/day: expected=(1, 1, 1), report=(1, 1, 0)\nN/night: expected=(1, 1, 0), report=(1, 1, 1)",
+    "runtime": "Python 3.12.10"
+  },
+  "d8d8433448ad4b5ce9f019ca5440cdcd5926663855a99a965ad178c34dba293f": {
+    "kind": "console",
+    "note": [
+      "Task 2 has ordinary shuffle read but measurable disk spill. These task rows are synthetic.",
+      "Tác vụ 2 đọc sau trao đổi ở mức bình thường nhưng có ghi tạm ra đĩa. Các dòng tác vụ là dữ liệu giả lập."
+    ],
+    "output": "successful=4,median_read=212 MiB,median_time=1450 ms\ntask 0: read=200,disk_spill=0,time=1300,peer\ntask 1: read=224,disk_spill=0,time=1400,peer\ntask 2: read=208,disk_spill=96,time=5100,inspect-spill\ntask 3: read=216,disk_spill=0,time=1500,peer\nfailed attempts: 1",
+    "runtime": "Python 3.12.10"
+  },
+  "db74a2bce18ae3a864ff9881dabd1edf0380eb47680e1557db1033bb63577f5c": {
+    "kind": "console",
+    "note": [
+      "Either new late outcome triggers route review, without assigning any probability to that scenario.",
+      "Chỉ cần có một đơn vừa xác minh bị trễ thì chuyển sang kiểm tra tuyến. Bài không gán xác suất cho tình huống này."
+    ],
+    "output": "now: monitor\nnew on time 0: measured 14/16, on time 10/14, review-route\nnew on time 1: measured 14/16, on time 11/14, review-route\nnew on time 2: measured 14/16, on time 12/14, monitor",
+    "runtime": "Python 3.12.10"
+  },
+  "854bb3343ec2912938f82cf6891aec1af3a6ff7d5864fd5acca9139ba3ca7f16": {
+    "kind": "console",
+    "note": [
+      "The previously published summaries agree with the unfiltered detail. Express-only counts describe a different roster.",
+      "Các bản tổng hợp khớp với dữ liệu chi tiết chưa lọc. Chỉ tính dịch vụ nhanh là xét một phạm vi khác."
+    ],
+    "output": "same count rollups: True\nN coverage 2/5 on-time 5/8\nS coverage 1/2 on-time 3/5\nALL coverage 13/30 on-time 8/13\nexpress-only counts are full counts: False",
+    "runtime": "Python 3.12.10"
+  },
+  "0f6bbe816b0447be918b6f802acf195d0e94b9171841506c60f75572e707cdad": {
+    "kind": "console",
+    "note": [
+      "Two shipments have both problems. Seven issue mentions represent only five distinct shipments.",
+      "Hai vận đơn gặp cả hai vấn đề. Bảy lượt ghi vấn đề chỉ thuộc năm vận đơn khác nhau."
+    ],
+    "output": "dispatches: 6\nunmeasured: 3\nroute issue: 4\nboth: 2 [('blank_distance', 1), ('no_route', 1)]\neither: 5",
+    "runtime": "Python 3.12.10"
+  },
   "69f5b4ffcadfa8abce3ba5493657e78a628a7959a3d20c22c88c2c5e2a8405e0": {
     "kind": "console",
     "note": [

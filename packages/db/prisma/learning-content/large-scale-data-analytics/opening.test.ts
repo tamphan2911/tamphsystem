@@ -17,6 +17,11 @@ import {
 import { verifiedLessonOutcome } from "../../../../../apps/web/sites/learn/lib/lessonCodeOutcomes";
 import { planCode, planOutput } from "./architecture";
 import { baselineCode, baselineOutput } from "./baseline";
+import {
+  baselineGroupAuditCode,
+  baselineGroupAuditOutput,
+} from "./baseline-group-audit";
+import { baselineLagCode, baselineLagOutput } from "./baseline-lag";
 import { coverageCode, coverageFigure } from "./coverage";
 import {
   extractMembershipCode,
@@ -38,6 +43,7 @@ import {
 } from "./revised-fleet-evidence";
 import { shipmentCoding } from "./shipments-coding";
 import { parquetCode, parquetOutput } from "./storage";
+import { taskSpillCode, taskSpillOutput } from "./task-spill";
 import {
   verificationHandoffCode,
   verificationHandoffOutput,
@@ -250,7 +256,7 @@ test("opening has unique bilingual sessions with verified code and relevant down
       }
     }
   }
-  assert.equal(snippets, 43);
+  assert.equal(snippets, 46);
   for (const exercise of exercises) {
     const tests = parseCodingTests(exercise.completionTests);
     assert.equal(tests.length, 5);
@@ -263,6 +269,44 @@ test("opening has unique bilingual sessions with verified code and relevant down
     );
   }
 });
+
+test(
+  "Python verifies equal dispatch ages, hub-shift parity and independent spill metrics",
+  { skip: !python },
+  () => {
+    withFixtures((cwd) => {
+      assert.equal(run(baselineLagCode, cwd), baselineLagOutput);
+      assert.match(
+        run(
+          baselineLagCode.replace(
+            "for horizon in (10, 20):",
+            "for horizon in (21,):",
+          ),
+          cwd,
+        ),
+        /21 min night: 2\/2 \(1\)/,
+      );
+      assert.equal(run(baselineGroupAuditCode, cwd), baselineGroupAuditOutput);
+      assert.match(
+        run(baselineGroupAuditCode + "\ncompare(candidate[:-1])", cwd),
+        /S\/night: expected=\(1, 0, 0\), report=ABSENT/,
+      );
+      assert.throws(
+        () =>
+          run(
+            baselineGroupAuditCode + "\ncompare(candidate + candidate[:1])",
+            cwd,
+          ),
+        /duplicate hub-shift group/,
+      );
+      assert.equal(run(taskSpillCode, cwd), taskSpillOutput);
+      assert.match(
+        run(taskSpillCode.replace("208, 96, 5100", "208, 0, 5100"), cwd),
+        /task 2: read=208,disk_spill=0,time=5100,peer/,
+      );
+    });
+  },
+);
 
 test(
   "Python compares verification rules and checks fixed-roster fleet bounds",

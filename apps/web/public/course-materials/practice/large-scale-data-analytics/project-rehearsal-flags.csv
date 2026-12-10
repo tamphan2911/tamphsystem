@@ -1,0 +1,7 @@
+shipment_id,delivery_state,route_state
+M01,measured,matched
+M02,measured,no_route
+M03,conflict,no_route
+M04,no_scan,blank_distance
+M05,pending,matched
+M06,measured,blank_distance

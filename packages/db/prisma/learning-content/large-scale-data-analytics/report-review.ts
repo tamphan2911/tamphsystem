@@ -236,6 +236,30 @@ export const reportBank: Bank = {
     ),
   ],
   hard: [
+    family("add-counts-at-report-grain", ([hub, id]) =>
+      both(
+        b(
+          `Report ${id} at ${hub} displays one nonoverlapping row per service. One service has three dispatches but no measured outcomes. Which two actions make the hub summary correct?`,
+          `Báo cáo ${id} tại ${hub} có một dòng mỗi dịch vụ, không trùng đơn. Một dịch vụ có ba đơn nhưng không có số đo. Hai cách nào giúp tổng hợp đúng theo điểm?`,
+        ),
+        b(
+          "Include those three dispatches in the coverage denominator.",
+          "Tính ba đơn đó vào mẫu số của tỷ lệ có số đo.",
+        ),
+        b(
+          "Pool on-time and measured counts before computing the observed rate.",
+          "Cộng riêng số đúng hẹn và số có số đo rồi mới tính tỷ lệ quan sát.",
+        ),
+        b(
+          "Exclude the service from the manifest because its rate is undefined.",
+          "Bỏ dịch vụ khỏi danh sách vì chưa tính được tỷ lệ.",
+        ),
+        b(
+          "Use a simple average of service percentages with undefined rates treated as zero.",
+          "Lấy trung bình tỷ lệ dịch vụ và thay tỷ lệ không xác định bằng 0.",
+        ),
+      ),
+    ),
     family("observed-rate-does-not-rank-hubs", ([hub, id]) =>
       both(
         b(

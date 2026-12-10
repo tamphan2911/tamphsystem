@@ -506,6 +506,30 @@ const medium = [
 ];
 
 const hard = [
+  family("peer-task-disk-spill-diagnosis", (hub, i) =>
+    both(
+      b(
+        `For ${hub}, successful task ${i + 40} has ordinary shuffle read, a positive disk-spill metric and a much longer duration than its stage peers. Which two interpretations are justified?`,
+        `Tại ${hub}, tác vụ thành công ${i + 40} có lượng đọc sau trao đổi bình thường, chỉ số ghi tạm ra đĩa dương và chạy lâu hơn hẳn các tác vụ cùng giai đoạn. Hai nhận định nào có căn cứ?`,
+      ),
+      b(
+        "Inspect spill and the task timeline even without unusually high shuffle read.",
+        "Kiểm tra lượng ghi tạm và diễn biến tác vụ dù lượng đọc không cao bất thường.",
+      ),
+      b(
+        "The table alone does not identify the operation that caused the delay.",
+        "Chỉ bảng này chưa chỉ ra phép xử lý nào gây chậm.",
+      ),
+      b(
+        "All tasks with larger reads must have spilled more.",
+        "Tác vụ nào đọc nhiều hơn cũng phải ghi tạm nhiều hơn.",
+      ),
+      b(
+        "Include any failed attempts as successful peers when comparing durations.",
+        "Coi lượt lỗi như tác vụ thành công khi so thời gian.",
+      ),
+    ),
+  ),
   family("skew", (hub, i) =>
     both(
       context(

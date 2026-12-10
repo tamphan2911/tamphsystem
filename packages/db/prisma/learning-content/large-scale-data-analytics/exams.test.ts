@@ -24,7 +24,7 @@ test("the current midterm follows transformations and the final covers the full 
     analyticsExamPlacement.midtermModuleId,
     "large-scale-data-analytics-dataframe-transforms",
   );
-  assert.equal(analyticsExamPlacement.midtermPercent, 68);
+  assert.equal(analyticsExamPlacement.midtermPercent, 67);
   assert.equal(
     analyticsExamPlacement.finalModuleId,
     "large-scale-data-analytics-reproducible-report",
@@ -39,6 +39,18 @@ test("the current midterm follows transformations and the final covers the full 
   assert.deepEqual(
     scope("FINAL"),
     analyticsDraftSequence.map(({ id }) => id),
+  );
+});
+
+test("the full draft meets the instructional plan without counting the optional diagnostic", () => {
+  const counts = analyticsDraftSequence.map(
+    ({ sessions }) =>
+      sessions.filter(({ type }) => type !== "LESSON_EXPLORATION").length,
+  );
+  assert.deepEqual(counts, [22, 25, 27, 26, 27, 23]);
+  assert.equal(
+    counts.reduce((a, b) => a + b, 0),
+    150,
   );
 });
 

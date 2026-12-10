@@ -14,16 +14,21 @@ import { reconcileCoding } from "./reconcile-coding";
 import { publishVersionCoding } from "./publish-version-coding";
 import { readingPublishVersion } from "./publish-version";
 import { readingReportChangeAudit } from "./report-change-audit";
+import { readingReportActionSensitivity } from "./report-action-sensitivity";
 import { readingReportCleanRoom } from "./report-clean-room";
 import { readingReportDecisionRules } from "./report-decision-rules";
 import { readingReportDecisionTable } from "./report-decision-table";
 import { reportEvidenceCoding } from "./report-evidence-coding";
 import { readingReportFormatParity } from "./report-format-parity";
+import { readingReportFlagOverlap } from "./report-flag-overlap";
 import { reportHeadCoding } from "./report-head-coding";
 import { readingReportIndependentCheck } from "./report-independent-check";
 import { readingReportNegativeControls } from "./report-negative-controls";
 import { readingReportPublishCas } from "./report-publish-cas";
+import { readingReportProjectRehearsal } from "./report-project-rehearsal";
 import { readingReportRetention } from "./report-retention";
+import { reportRollupCoding } from "./report-rollup-coding";
+import { readingReportRollupParity } from "./report-rollup-parity";
 import { reportShiftCoding } from "./report-shift-coding";
 
 export const readingReport = note(
@@ -143,6 +148,10 @@ export const analyticsReport = {
           "Present evidence with its denominators, choose an investigation and rehearse a clean handoff",
           "Trình bày bằng chứng kèm mẫu số, chọn việc cần kiểm tra và diễn tập bàn giao",
         ),
+        b(
+          "Verify report rollups and state which findings would change the next action",
+          "Đối chiếu các cấp tổng hợp và nêu kết quả nào sẽ làm đổi việc cần làm tiếp",
+        ),
       ],
       b(
         "Two teams must reproduce a hub report before using it to decide what to investigate.",
@@ -167,8 +176,13 @@ export const analyticsReport = {
     readingReportNegativeControls,
     reportHeadCoding,
     readingReportDecisionTable,
+    readingReportRollupParity,
+    reportRollupCoding,
     readingReportDecisionRules,
+    readingReportActionSensitivity,
     reportShiftCoding,
+    readingReportFlagOverlap,
     readingReportCleanRoom,
+    readingReportProjectRehearsal,
   ],
 } as const;

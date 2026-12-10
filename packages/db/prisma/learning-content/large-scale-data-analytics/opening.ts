@@ -9,6 +9,8 @@ import { readingBoundedBackfill } from "./bounded-backfill";
 import { cohortCoding } from "./cohort-coding";
 import { readingCohortCutoff } from "./cohort-cutoff";
 import { shipmentBaseline } from "./baseline";
+import { readingBaselineGroupAudit } from "./baseline-group-audit";
+import { readingBaselineLag } from "./baseline-lag";
 import { b, sectionBrief } from "./contract";
 import { correctionLedgerCoding } from "./correction-ledger-coding";
 import { readingCorrectionLedger } from "./correction-ledger";
@@ -65,6 +67,7 @@ import { readingUnitContract } from "./unit-contract";
 import { taskAttemptCoding } from "./task-attempt-coding";
 import { readingTaskBytes } from "./task-bytes";
 import { readingTaskRetry } from "./task-retry";
+import { readingTaskSpill } from "./task-spill";
 import { readingVerificationHandoff } from "./verification-handoff";
 import { readingVerificationPolicy } from "./verification-policy";
 
@@ -111,6 +114,10 @@ export const analyticsOpening = [
             "Use revised evidence to reassess the decision and hand off a reproducible check",
             "Dùng bằng chứng đã cập nhật để xét lại kết luận và bàn giao bản kiểm tra có thể chạy lại",
           ),
+          b(
+            "Compare evidence arrival at equal dispatch ages and validate counts by hub and shift",
+            "So thời điểm có bằng chứng ở cùng khoảng chờ và kiểm tra số đếm theo từng điểm-ca",
+          ),
         ],
         b(
           "A courier needs a hub report that distinguishes delayed orders from unmeasured orders.",
@@ -140,6 +147,8 @@ export const analyticsOpening = [
       readingRevisedFleetEvidence,
       readingFollowupPriority,
       readingVerificationHandoff,
+      readingBaselineLag,
+      readingBaselineGroupAudit,
       followupPriorityCoding,
     ],
   },
@@ -174,8 +183,8 @@ export const analyticsOpening = [
             "So kế hoạch AQE trước và sau khi chạy, rồi đo số phân vùng có dữ liệu",
           ),
           b(
-            "Read task attempts and compare rows with bytes",
-            "Xem các lần chạy tác vụ và so số dòng với số byte",
+            "Read task attempts and separate scan volume, shuffle traffic and disk spill",
+            "Xem các lần chạy tác vụ và tách lượng đọc nguồn, lượng trao đổi và lượng ghi tạm",
           ),
           b(
             "Separate recomputation from local checkpointing",
@@ -222,6 +231,7 @@ export const analyticsOpening = [
       readingTaskRetry,
       readingLineageCheckpoint,
       readingTaskBytes,
+      readingTaskSpill,
       taskAttemptCoding,
       readingShuffleWorkload,
       readingPartials,

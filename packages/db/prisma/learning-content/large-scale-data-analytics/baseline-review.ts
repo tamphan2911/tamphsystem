@@ -317,6 +317,30 @@ const medium = [
 ];
 
 const hard = [
+  family("equal-age-coverage", ({ hub }) =>
+    both(
+      b(
+        `At ${hub}, dispatch A was sent 20 minutes before extraction; B was sent 6 minutes before. You measure proof within 10 minutes of dispatch. Which two treatments are correct?`,
+        `Tại ${hub}, đơn A được điều phối trước lúc trích 20 phút, đơn B trước 6 phút. Bạn đo việc có bằng chứng trong 10 phút kể từ lúc điều phối. Hai cách xử lý nào đúng?`,
+      ),
+      b(
+        "A belongs in the ten-minute denominator.",
+        "A thuộc mẫu số theo mốc mười phút.",
+      ),
+      b(
+        "B should be excluded from this fixed-age denominator.",
+        "Chưa đưa B vào mẫu số của mốc chờ cố định này.",
+      ),
+      b(
+        "Any proof for A visible at extraction met the ten-minute cutoff.",
+        "Bằng chứng của A có khi trích thì chắc chắn đã đến trong mười phút.",
+      ),
+      b(
+        "Count B as late if it has no proof yet.",
+        "Tính B là giao trễ nếu chưa có bằng chứng.",
+      ),
+    ),
+  ),
   family("followup-can-rule-out", ({ hub }) =>
     both(
       b(

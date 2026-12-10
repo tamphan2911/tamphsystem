@@ -25,6 +25,15 @@ import { analyticsReport, readingReport } from "./reproducibility";
 import { reportCode, reportOutput } from "./report-code";
 import { reconcileCoding } from "./reconcile-coding";
 import {
+  reportActionSensitivityCode,
+  reportActionSensitivityOutput,
+} from "./report-action-sensitivity";
+import {
+  readingReportFlagOverlap,
+  reportFlagOverlapCode,
+  reportFlagOverlapOutput,
+} from "./report-flag-overlap";
+import {
   reportChangeAuditCode,
   reportChangeAuditOutput,
 } from "./report-change-audit";
@@ -59,6 +68,11 @@ import {
   reportPublishCasOutput,
 } from "./report-publish-cas";
 import { reportRetentionCode, reportRetentionOutput } from "./report-retention";
+import { reportRollupCoding } from "./report-rollup-coding";
+import {
+  reportRollupParityCode,
+  reportRollupParityOutput,
+} from "./report-rollup-parity";
 import { reportShiftCoding } from "./report-shift-coding";
 
 const python = process.env.COURSE_ANALYTICS_PYTHON;
@@ -113,6 +127,16 @@ def main():
 main()`;
 
 const reportingChecks = [
+  [
+    "show-which-new-evidence-would-change-the-investigation",
+    reportActionSensitivityCode,
+    reportActionSensitivityOutput,
+  ],
+  [
+    "verify-detail-subtotal-and-fleet-report-counts",
+    reportRollupParityCode,
+    reportRollupParityOutput,
+  ],
   [
     "build-a-decision-table-with-visible-denominators",
     reportDecisionTableCode,
@@ -187,6 +211,20 @@ test(
         .trimEnd();
     for (const [, code, output] of reportingChecks)
       assert.equal(run(code), output);
+    assert.match(
+      run(
+        reportActionSensitivityCode + "\nprint(action(11, 2), action(10, 3))",
+      ),
+      /monitor review-route$/,
+    );
+    assert.match(
+      run(reportRollupParityCode.replace('"S": (10, 5, 3)', '"S": (7, 5, 3)')),
+      /same count rollups: False/,
+    );
+    assert.throws(
+      () => run(reportRollupParityCode + "\naggregate(detail + detail[:1])"),
+      /invalid detail grain/,
+    );
     assert.match(
       run(
         reportDecisionTableCode.replace(
@@ -422,6 +460,41 @@ for hub, total, timely, late in sorted(data["hubs"]):
       ),
     ])
       assert(!(await grade(wrong, reportShiftCoding.completionTests)));
+    const rollup =
+      reportRollupCoding.initialCode +
+      "\n" +
+      [
+        'expected = {"ALL": [0, 0, 0]}',
+        'for hub, _, *values in data["detail"]:',
+        '    for group in (hub, "ALL"):',
+        "        counts = expected.setdefault(group, [0, 0, 0])",
+        "        for i, value in enumerate(values):",
+        "            counts[i] += value",
+        'claimed = {hub: row for hub, *row in data["claimed"]}',
+        "def fmt(row):",
+        '    return "ABSENT" if row is None else ",".join(map(str, row))',
+        "changed = False",
+        "for hub in sorted(expected.keys() | claimed.keys()):",
+        "    left, right = expected.get(hub), claimed.get(hub)",
+        "    if left != right:",
+        '        print(f"{hub}:expected={fmt(left)};claimed={fmt(right)}")',
+        "        changed = True",
+        "if not changed:",
+        '    print("MATCH")',
+      ].join("\n");
+    assert(await grade(rollup, reportRollupCoding.completionTests));
+    for (const wrong of [
+      rollup.replace(
+        "expected.keys() | claimed.keys()",
+        "expected.keys() & claimed.keys()",
+      ),
+      rollup.replace(
+        "expected.get(hub), claimed.get(hub)",
+        "expected.get(hub, [0, 0, 0]), claimed.get(hub, [0, 0, 0])",
+      ),
+      rollup.replace("counts[i] += value", "counts[i] = value"),
+    ])
+      assert(!(await grade(wrong, reportRollupCoding.completionTests)));
   },
 );
 
@@ -468,6 +541,7 @@ test(
 test("report and capstone link only to the inputs for their own case in both languages", () => {
   for (const [lesson, names] of [
     [readingReport, demo],
+    [readingReportFlagOverlap, ["project-rehearsal-flags.csv"]],
     [analyticsCapstone, project],
   ] as const) {
     for (const body of [lesson.content, lesson.contentVi]) {
@@ -488,6 +562,53 @@ test("report and capstone link only to the inputs for their own case in both lan
   );
   assert.equal(projectSlotsFor(analyticsCapstone.id).length, 2);
 });
+
+test(
+  "only the overlap rehearsal uses its CSV and independently verifies route and delivery states",
+  { skip: !python },
+  () => {
+    const name = "project-rehearsal-flags.csv";
+    const cwd = mkdtempSync(join(tmpdir(), "analytics-flags-"));
+    try {
+      const fixture = readFileSync(new URL(name, files), "utf8");
+      const path = join(cwd, name);
+      writeFileSync(path, fixture);
+      const run = () =>
+        execFileSync(python!, ["-c", reportFlagOverlapCode], {
+          cwd,
+          encoding: "utf8",
+          stdio: ["ignore", "pipe", "pipe"],
+        })
+          .replace(/\r+\n/g, "\n")
+          .trimEnd();
+      assert.equal(run(), reportFlagOverlapOutput);
+      assert.equal(
+        verifiedLessonOutcome("python", reportFlagOverlapCode)?.output,
+        reportFlagOverlapOutput,
+      );
+      for (const lesson of analyticsReport.lessons) {
+        for (const body of [lesson.content, lesson.contentVi]) {
+          assert.equal(
+            body.includes(name),
+            lesson.key === readingReportFlagOverlap.key,
+          );
+        }
+      }
+      writeFileSync(
+        path,
+        fixture.replace("M03,conflict,no_route", "M03,conflict,matched"),
+      );
+      assert.match(
+        run(),
+        /route issue: 3\nboth: 1 \[\('blank_distance', 1\)\]\neither: 5/,
+      );
+      writeFileSync(path, fixture + "M03,pending,matched\n");
+      assert.throws(run, /invalid or duplicate shipment/);
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+    }
+  },
+);
 
 test(
   "verified report reconciles states, preserves bytes on a rerun and responds to a conflict",
