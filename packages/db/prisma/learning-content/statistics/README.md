@@ -1,7 +1,6 @@
 # Statistics
 
-Course ID: `statistics`. Level: Basic. This is an unpublished draft, not a
-catalog entry. A spreadsheet is useful for checking the original activities;
+Course ID: `statistics`. Level: Basic. A spreadsheet is useful for checking the original activities;
 no coding, paid account, or syllabus is required. The course explains
 statistical reasoning before formulas and uses quantitative exercises only
 when they strengthen interpretation.
@@ -224,15 +223,20 @@ through ten non-repeating draws, including scoring and answer privacy.
 
 ## Release
 
-Both workshop CSVs are kept in the draft source folder. Move them to
-`apps/web/public/course-materials/practice/statistics/` and verify the
-download routes when preparing the complete release.
+The deployment setup publishes a new course only after validating all eight
+chapters and ten timed assessments. It creates one default enrollment code.
+An existing course or release marker prevents the setup from overwriting
+instructor content, learner progress or attempts.
 
-The course builder is not connected to the deployment setup hook. It can
-prepare a private eight-chapter draft with all ten timed assessments and
-an optional, self-checked synthesis before the last section review. No
-public catalog entry or default enrollment code is created. The course
-sidebar maps all eight chapters to the assigned publisher PDF. Before
-release, publish the two original workshop files, audit the full learner
-sequence, and rehearse publishing, enrollment and progress before adding
-the deployment hook.
+The two original workshop CSVs live in
+`apps/web/public/course-materials/practice/statistics/`. The course
+sidebar links to all eight chapters of the assigned publisher PDF. The
+optional synthesis is self-checked and does not add a completion
+requirement.
+
+The release setup was run against a populated local PostgreSQL copy. The
+transactional checks verified enrollment-code use, progress, preservation
+of a saved attempt and an instructor edit, and idempotent setup. The
+loopback HTTP rehearsal checked both downloads byte for byte, test-account
+sign-in, the exam enrollment guard, a Vietnamese workshop with a collapsed
+solution, a complete final submission and a retry with a new draw.

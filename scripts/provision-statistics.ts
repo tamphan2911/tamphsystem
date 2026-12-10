@@ -6,6 +6,7 @@ import {
   courseSequence,
   validateCourseAssessments,
 } from "../apps/web/sites/learn/lib/assessmentStructure";
+import { createEnrollmentCode } from "../apps/web/sites/learn/lib/enrollmentCodes";
 import { statisticsCurriculum } from "../packages/db/prisma/learning-content/statistics/curriculum";
 import {
   statisticsExam,
@@ -16,6 +17,7 @@ import { statisticsCourseId as id } from "../packages/db/prisma/learning-content
 import { statisticsSynthesis } from "../packages/db/prisma/learning-content/statistics/synthesis";
 
 const moduleId = (key: string) => `${id}-${key}`;
+const marker = `${id}-release-v1`;
 
 export function buildStatisticsModules() {
   const modules = statisticsCurriculum.map(([chapter, review]) => ({
@@ -102,14 +104,19 @@ export function buildStatisticsModules() {
   });
 }
 
-// Leave the course private until the release hook and learner rehearsal are ready.
-export async function prepareStatisticsDraft(
+export async function provisionStatistics(
   tx: Prisma.TransactionClient,
   authorId?: string,
 ) {
   if (!authorId) return false;
   await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${"learn-provision:" + id}))`;
-  if (await tx.course.findUnique({ where: { id }, select: { id: true } }))
+  if (
+    (await tx.course.findUnique({ where: { id }, select: { id: true } })) ||
+    (await tx.learnProvisioning.findUnique({
+      where: { key: marker },
+      select: { key: true },
+    }))
+  )
     return false;
   const modules = buildStatisticsModules();
   const iconInUse = await tx.course.findUnique({
@@ -149,5 +156,18 @@ export async function prepareStatisticsDraft(
       "Stored Statistics sequence differs from the reviewed curriculum.",
     );
   }
+  await tx.course.update({
+    where: { id },
+    data: {
+      isPublished: true,
+      enrollmentCodes: {
+        create: {
+          code: createEnrollmentCode(),
+          label: "Default enrollment code",
+        },
+      },
+    },
+  });
+  await tx.learnProvisioning.create({ data: { key: marker } });
   return true;
 }

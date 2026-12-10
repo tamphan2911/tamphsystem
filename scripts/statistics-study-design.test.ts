@@ -67,7 +67,7 @@ test("statistics opening orders six bilingual foundations before the workshop an
 test("the booking worksheet reproduces waits, rate denominators and missing-outcome bounds", () => {
   const [header, ...lines] = readFileSync(
     new URL(
-      "../packages/db/prisma/learning-content/statistics/fixtures/workshop-booking-cohort.csv",
+      "../apps/web/public/course-materials/practice/statistics/workshop-booking-cohort.csv",
       import.meta.url,
     ),
     "utf8",
@@ -153,7 +153,7 @@ test("the booking worksheet reproduces waits, rate denominators and missing-outc
 test("the service times fixture verifies summary reversals, plotted counts, and conditional denominators", () => {
   const [header, ...rows] = readFileSync(
     new URL(
-      "../packages/db/prisma/learning-content/statistics/fixtures/workshop-service-times.csv",
+      "../apps/web/public/course-materials/practice/statistics/workshop-service-times.csv",
       import.meta.url,
     ),
     "utf8",

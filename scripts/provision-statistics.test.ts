@@ -6,10 +6,7 @@ import {
   validateCourseAssessments,
 } from "../apps/web/sites/learn/lib/assessmentStructure";
 import { courseReadings } from "../apps/web/sites/learn/lib/courseReadings";
-import {
-  createEnrollmentCode,
-  redeemEnrollmentCode,
-} from "../apps/web/sites/learn/lib/enrollmentCodes";
+import { redeemEnrollmentCode } from "../apps/web/sites/learn/lib/enrollmentCodes";
 import {
   drawQuestions,
   type BankQuestion,
@@ -18,7 +15,7 @@ import {
 import { recordSessionCompletion } from "../apps/web/sites/learn/lib/progress";
 import {
   buildStatisticsModules,
-  prepareStatisticsDraft,
+  provisionStatistics,
 } from "./provision-statistics";
 
 test("Statistics draft assembles lessons, practice, ten assessments and sidebar readings", () => {
@@ -67,12 +64,12 @@ test("Statistics draft assembles lessons, practice, ten assessments and sidebar 
 
 const url = process.env.STATISTICS_TEST_DATABASE_URL;
 test(
-  "local Statistics rehearsal preserves existing course text and writes a validated private draft",
+  "Statistics release preserves existing courses, attempts and progress and creates one enrollment code",
   { skip: !url },
   async () => {
     assert.equal(new URL(url!).hostname, "127.0.0.1");
     const db = new PrismaClient({ datasourceUrl: url });
-    const rollback = new Error("rollback Statistics draft rehearsal");
+    const rollback = new Error("rollback Statistics release rehearsal");
     try {
       await assert.rejects(
         db.$transaction(
@@ -93,20 +90,27 @@ test(
               authorId: author.id,
             };
             await tx.course.create({ data: existing });
-            assert.equal(await prepareStatisticsDraft(tx, author.id), false);
+            assert.equal(await provisionStatistics(tx, author.id), false);
             assert.equal(
               (await tx.course.findUnique({ where: { id: existing.id } }))
                 ?.title,
               existing.title,
             );
             await tx.course.delete({ where: { id: existing.id } });
-            assert.equal(await prepareStatisticsDraft(tx), false);
-            assert.equal(await prepareStatisticsDraft(tx, author.id), true);
-            assert.equal(await prepareStatisticsDraft(tx, author.id), false);
+            await tx.learnProvisioning.create({
+              data: { key: "statistics-release-v1" },
+            });
+            assert.equal(await provisionStatistics(tx, author.id), false);
+            await tx.learnProvisioning.delete({
+              where: { key: "statistics-release-v1" },
+            });
+            assert.equal(await provisionStatistics(tx), false);
+            assert.equal(await provisionStatistics(tx, author.id), true);
+            assert.equal(await provisionStatistics(tx, author.id), false);
             await validateCourseAssessments(tx, existing.id);
             assert.equal(
               await tx.course.count({ where: { isPublished: true } }),
-              published,
+              published + 1,
             );
             const saved = await tx.course.findUniqueOrThrow({
               where: { id: existing.id },
@@ -114,9 +118,9 @@ test(
                 _count: { select: { modules: true, enrollmentCodes: true } },
               },
             });
-            assert.equal(saved.isPublished, false);
+            assert.equal(saved.isPublished, true);
             assert.equal(saved._count.modules, 8);
-            assert.equal(saved._count.enrollmentCodes, 0);
+            assert.equal(saved._count.enrollmentCodes, 1);
             assert.equal(
               await tx.session.count({
                 where: {
@@ -133,18 +137,13 @@ test(
                 passwordHash: "not-a-login",
               },
             });
-            const code = createEnrollmentCode();
-            await assert.rejects(
-              redeemEnrollmentCode(tx, learner.id, saved.id, code),
-              /not available/,
-            );
-            await tx.course.update({
-              where: { id: saved.id },
-              data: {
-                isPublished: true,
-                enrollmentCodes: { create: { code, label: "Local rehearsal" } },
-              },
+            const { code } = await tx.learnEnrollmentCode.findFirstOrThrow({
+              where: { courseId: saved.id },
             });
+            await assert.rejects(
+              redeemEnrollmentCode(tx, learner.id, saved.id, "invalid"),
+              /invalid/,
+            );
             await redeemEnrollmentCode(tx, learner.id, saved.id, code);
             await redeemEnrollmentCode(tx, learner.id, saved.id, code);
             assert.equal(
@@ -230,7 +229,7 @@ test(
             );
             assert.equal((await findEnrollment()).progressPercentage, 100);
             assert.deepEqual((await findEnrollment()).completedAt, when);
-            assert.equal(await prepareStatisticsDraft(tx, author.id), false);
+            assert.equal(await provisionStatistics(tx, author.id), false);
             assert.deepEqual(
               await tx.learnExerciseAttempt.findUnique({
                 where: { id: attempt.id },
