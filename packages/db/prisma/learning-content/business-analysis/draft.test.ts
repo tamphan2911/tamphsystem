@@ -40,6 +40,7 @@ const cashDownload = baPractice + "/feasibility-cash-timetable.csv";
 const exposureDownload = baPractice + "/prototype-first-exposure.csv";
 const surveyDownload = baPractice + "/elicitation-survey-reach.csv";
 const shiftDownload = baPractice + "/enterprise-shift-workload.csv";
+const cutoverDownload = baPractice + "/change-exception-audit.csv";
 
 test("the draft teaches definitions and method before cases in both languages", () => {
   const modules = [
@@ -54,7 +55,7 @@ test("the draft teaches definitions and method before cases in both languages", 
   ];
   assert.deepEqual(
     modules.map(({ lessons }) => lessons.length),
-    [15, 21, 18, 16, 13, 17, 13, 15],
+    [15, 21, 18, 16, 17, 17, 13, 18],
   );
   for (const { lessons } of modules) {
     assert.equal(lessons[0].type, "LESSON_INTRODUCTION");
@@ -111,6 +112,9 @@ test("the draft teaches definitions and method before cases in both languages", 
                 surveyDownload,
               ],
               "audit-workload-and-guardrails-by-service-shift": [shiftDownload],
+              "audit-exception-expiry-and-old-case-integrity": [
+                cutoverDownload,
+              ],
             } as Record<string, string[]>
           )[lesson.key] ?? [],
         );
@@ -754,6 +758,75 @@ test("the shift worksheet reconciles role workload and shows the effect of reass
   assert.equal(online.need[1]! - (online.caps[1]! - 15), 7);
 });
 
+test("the cutover worksheet preserves final cases and tests the exact expiry", () => {
+  const [header, ...lines] = readFileSync(
+    new URL(
+      "../../../../../apps/web/public" + cutoverDownload,
+      import.meta.url,
+    ),
+    "utf8",
+  )
+    .trim()
+    .split(/\r?\n/);
+  assert.equal(
+    header,
+    "case_id,channel,receipt_time,prior_final,independent_initials,observed_route",
+  );
+  const rows = lines.map((row) => {
+    const [id, channel, time, final, initials, observed] = row.split(",");
+    return {
+      id,
+      channel,
+      time,
+      final: final === "1",
+      initials: Number(initials),
+      observed,
+    };
+  });
+  const classify = (row: (typeof rows)[number], cutoff = "16:00") => {
+    if (row.final) return "preserve";
+    if (!row.time) return "hold";
+    if (row.channel !== "counter" || row.time < "08:00" || row.time >= cutoff)
+      return "normal";
+    return row.initials >= 2 ? "paper" : "hold";
+  };
+  assert.deepEqual(
+    rows.map((row) => classify(row)),
+    [
+      "normal",
+      "paper",
+      "hold",
+      "normal",
+      "paper",
+      "normal",
+      "hold",
+      "preserve",
+    ],
+  );
+  assert.deepEqual(
+    rows.filter((row) => classify(row) !== row.observed).map(({ id }) => id),
+    ["X03", "X06", "X07", "X08"],
+  );
+  assert.deepEqual(
+    rows
+      .filter((row) => classify(row, "17:00") !== row.observed)
+      .map(({ id }) => id),
+    ["X03", "X07", "X08"],
+  );
+  assert.equal(classify({ ...rows[6]!, time: "15:00" }), "paper");
+});
+
+const addedReviewItems = new Map([
+  [professionReview, 3],
+  [enterpriseReview, 4],
+  [feasibilityReview, 7],
+  [planningReview, 5],
+  [changeControlReview, 4],
+  [elicitationReview, 5],
+  [prototypeReview, 3],
+  [validationReview, 3],
+]);
+
 for (const review of [
   professionReview,
   enterpriseReview,
@@ -766,18 +839,7 @@ for (const review of [
 ])
   test(`${review.name} rotates ten distinct bilingual draws`, () => {
     const { blueprint, questions, seconds } = review();
-    const additional =
-      review === feasibilityReview
-        ? 7
-        : review === planningReview
-          ? 5
-          : review === enterpriseReview
-            ? 4
-            : review === elicitationReview
-              ? 5
-              : review === prototypeReview || review === professionReview
-                ? 3
-                : 0;
+    const additional = addedReviewItems.get(review) ?? 0;
     assert.equal(questions.length, 100 + additional);
     assert.equal(seconds, 32 * 60);
     assert(isProgressive(blueprint));

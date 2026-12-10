@@ -7,6 +7,7 @@ import {
   type Text,
 } from "../large-scale-data-analytics/review-builder";
 import { baCourseId, t } from "./model";
+import { changeReleaseReview } from "./release-review";
 
 type Decision = readonly [Text, Text, Text, Text, Text];
 const cases: readonly Decision[] = [
@@ -597,6 +598,7 @@ export function changeControlReview() {
             ),
           },
           { key: "effective", cases: threshold },
+          { key: "release-and-exceptions", cases: changeReleaseReview },
         ],
         match: links,
         diagnose: remedies,

@@ -3,6 +3,8 @@ import { changeTrace } from "./change-trace";
 import { changeImpact } from "./change-impact";
 import { changeWorkshop } from "./change-workshop";
 import { changeCollisions } from "./change-collisions";
+import { changeDecisions } from "./change-decisions";
+import { changeCutoverWorkshop } from "./change-cutover-workshop";
 
 export const businessChangeControl = {
   key: "change-control",
@@ -157,6 +159,8 @@ export const businessChangeControl = {
     ...changeTrace,
     ...changeImpact,
     ...changeCollisions,
+    ...changeDecisions,
     ...changeWorkshop,
+    changeCutoverWorkshop,
   ],
 } as const;

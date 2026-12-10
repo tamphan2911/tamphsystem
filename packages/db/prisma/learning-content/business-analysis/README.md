@@ -2,8 +2,10 @@
 
 Status: in development. All eight modules have teaching sessions and a
 section review. The midterm, final, and instructor-graded capstone are
-implemented. The course currently has 128 teaching sessions. Do not
-provision this incomplete course.
+implemented. The course currently has 135 sessions: eight section
+introductions and 127 teaching or workshop sessions. The release check
+requires 150 teaching or workshop sessions, excluding the introductions.
+Do not provision this incomplete course.
 
 Primary textbook: Debra Paul, James Cadle, Malcolm Eva, Craig Rollason, and
 Jonathan Hunsley, [Business Analysis, fourth edition](https://www.oreilly.com/library/view/business-analysis-4th/9781780175126/),
@@ -30,17 +32,18 @@ with different, clearly bounded samples for different lessons.
 | Current operations and the target state | Ch. 3, strategic alignment; ch. 7, enterprise level, process hierarchy, and measurement; ch. 8, gap analysis and POPIT | Trace handoffs, identify a bottleneck, compare batch schedules, and distinguish first-pass success from eventual completion | 21 teaching sessions and the section review |
 | Feasibility, risk and quantitative reasoning | Ch. 9, assessing feasibility, investment appraisal, and structure of a business case; ch. 5, quantitative approaches | Compare options under risk, reconcile interim funding, and diagnose forecast errors before making a recommendation | 18 teaching sessions and the section review |
 | Planning requirements work | Ch. 4, the analysis service framework; ch. 6, role assignments; ch. 13, delivery lifecycles and roles | Decompose work, reconcile specialist capacity, protect approval cutoffs and qualify fallback evidence | 16 teaching sessions and the section review |
-| Requirements scope and change control | Ch. 12, managing requirements; ch. 11, requirements catalogues | Trace a baseline, resolve conflicts, reassess outstanding work, and plan a rollback without erasing business decisions | 13 teaching sessions and the section review |
+| Requirements scope and change control | Ch. 12, managing requirements; ch. 11, requirements catalogues | Trace a baseline, resolve conflicts, handle temporary exceptions and verify the release before closing a change | 17 teaching sessions and the section review |
 | Elicitation and evidence | Ch. 5, investigation techniques, quantitative approaches and applicability; ch. 10, requirements elicitation | Design non-leading questions, reconcile survey coverage, limit personal data and distinguish independent from derivative records | 17 teaching sessions and the section review |
 | Prototyping and existing systems | Ch. 5, scenarios and prototyping; ch. 8, formulating options and design thinking | Compare test orders, audit first exposure and check mandatory conditions before choosing the next test | 13 teaching sessions and the section review |
-| Model, verify and validate requirements | Ch. 11, modelling functional and data requirements and cross-checking models; ch. 12, requirements validation; ch. 13, deliverables | Link models to versioned tests; verify permissions, release boundaries, and documented sign-off | 15 teaching sessions and the section review |
+| Model, verify and validate requirements | Ch. 11, modelling functional and data requirements and cross-checking models; ch. 12, requirements validation; ch. 13, deliverables | Link models to versioned tests and verify permissions, regression, migration identity, release boundaries and sign-off | 18 teaching sessions and the section review |
 
 Before publication: complete at least 150 substantive sessions. Recheck
 bank coverage against the expanded sequence. Audit the capstone and the section
 sequencing and Vietnamese, the relevance
 of downloads and passages, and the scored assessment blueprint. Rehearse
 safe provisioning, enrollment, and the capstone workflow before enabling
-the production setup hook.
+the production setup hook. The draft builder may be exercised in a
+rollback-only local database transaction while content is incomplete.
 
 ## First Module Audit
 
@@ -112,8 +115,11 @@ priority and impact. Only the register workshop uses
 effective versions, follows all six descendants of the notice rule, and keeps
 the unrelated independent-approval rule and its test intact. Further lessons
 compare incompatible requests, recheck what still needs work when a baseline
-changes, and separate a deployment rollback from reversing a payment. Each of the
-two timed reviews supports ten full draws without repeating items.
+changes, and separate a deployment rollback from reversing a payment.
+Only the exception workshop assigns `change-exception-audit.csv`. Its
+reconciliation checks the inclusive start, exclusive expiry, missing time,
+and a prior final decision that must not be reinterpreted. Each of the two
+timed reviews supports ten full draws without repeating items.
 
 ## Elicitation Audit
 
@@ -161,6 +167,10 @@ results. The cutover walkthrough checks the exact boundary, the correct source
 clock and the holdings queue for records without a trustworthy receipt time.
 The final sign-off lesson distinguishes permission to run a limited trial
 from permission to release.
+The follow-on lessons separate confirmation, regression, and a blocked
+test. The migration example keeps totals constant while exposing a missing
+key and a duplicate. The section bank checks these distinctions with
+separate cases.
 
 ## Timed Exams
 

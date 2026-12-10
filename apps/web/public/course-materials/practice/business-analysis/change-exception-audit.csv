@@ -1,0 +1,9 @@
+case_id,channel,receipt_time,prior_final,independent_initials,observed_route
+X01,counter,07:59,0,0,normal
+X02,counter,08:00,0,2,paper
+X03,counter,12:30,0,1,paper
+X04,email,13:15,0,0,normal
+X05,counter,15:59,0,2,paper
+X06,counter,16:00,0,2,paper
+X07,counter,,0,2,normal
+X08,counter,10:30,1,2,normal

@@ -7,6 +7,7 @@ import {
   type Text,
 } from "../large-scale-data-analytics/review-builder";
 import { baCourseId, t } from "./model";
+import { validationReleaseReview } from "./release-review";
 
 type Case = readonly [Text, Text, Text, Text, Text];
 
@@ -540,6 +541,7 @@ export function validationReview() {
         hard: [
           { key: "audit", cases: multi(challenge) },
           { key: "version", cases: versionCases },
+          { key: "migration-and-regression", cases: validationReleaseReview },
         ],
         match: readings.slice(0, 6).map(([p, a]) => [p, a]),
         diagnose: diagnostics,
