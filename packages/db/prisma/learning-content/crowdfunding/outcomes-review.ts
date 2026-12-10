@@ -559,6 +559,78 @@ export function crowdOutcomesPool() {
           ),
         ),
       ),
+      family("decision-time-and-reconciled-feature", ({ name: [en, vi], n }) =>
+        both(
+          t(
+            en +
+              " evaluates a signal at noon. The only receipt visible then is " +
+              n +
+              " million VND. At 13:00 it is corrected down by 3, and another receipt worth 5 that happened at 11:30 is recorded for the first time. Both receipts happened before noon. Which two values are appropriate?",
+            vi +
+              " tính một biến lúc 12:00. Khoản thu duy nhất đã ghi lúc đó là " +
+              n +
+              " triệu đồng. Lúc 13:00 số này được sửa giảm 3; một khoản khác là 5 phát sinh lúc 11:30 cũng được nhập lần đầu. Cả hai sự kiện đều xảy ra trước 12:00. Hai giá trị nào dùng đúng mục đích?",
+          ),
+          t(
+            "Feature at noon: " + n + ".",
+            "Giá trị dùng lúc 12:00: " + n + ".",
+          ),
+          t(
+            "Later reconciliation of events through noon: " + (n + 2) + ".",
+            "Đối chiếu về sau cho sự kiện đến 12:00: " + (n + 2) + ".",
+          ),
+          t(
+            "Feature at noon: " + (n + 5) + ".",
+            "Giá trị dùng lúc 12:00: " + (n + 5) + ".",
+          ),
+          t(
+            "Later reconciliation of events through noon: " + (n - 3) + ".",
+            "Đối chiếu về sau cho sự kiện đến 12:00: " + (n - 3) + ".",
+          ),
+        ),
+      ),
+      family("district-weighting-target", ({ name: [en, vi], n }) =>
+        both(
+          t(
+            en +
+              " covers two districts with the same endpoint. In the first district " +
+              n +
+              " out of " +
+              n +
+              " campaigns reach the endpoint. In the other, " +
+              n +
+              " out of " +
+              4 * n +
+              " reach it. Which two summaries are correct?",
+            vi +
+              " gồm hai khu dùng cùng tiêu chí đạt. Khu đầu có " +
+              n +
+              " trên " +
+              n +
+              " chiến dịch đạt, khu kia có " +
+              n +
+              " trên " +
+              4 * n +
+              " đạt. Hai cách báo nào đúng?",
+          ),
+          t(
+            "Giving each district equal weight yields 62.5%.",
+            "Cho hai khu trọng số như nhau thì được 62,5%.",
+          ),
+          t(
+            "Pooling all campaigns gives a rate of 40%.",
+            "Gộp toàn bộ chiến dịch thì được 40%.",
+          ),
+          t(
+            "The rate across all campaigns is 62.5%.",
+            "Tỷ lệ trên toàn bộ chiến dịch là 62,5%.",
+          ),
+          t(
+            "Each district counts equally in the pooled calculation.",
+            "Khi gộp số chiến dịch, mỗi khu có trọng số ngang nhau.",
+          ),
+        ),
+      ),
     ],
     match: [
       pair(

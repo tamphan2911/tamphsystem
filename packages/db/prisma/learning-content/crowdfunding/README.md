@@ -143,10 +143,15 @@ non-repeating attempts, scoring and answer privacy.
 Drive contains the primary textbook in the course's shared reference folder.
 Use the publisher's open chapter links for learner access. The original UEL
 outline's analytics topics require performance measures, predictive and
-econometric models, applied network analysis, and alternative data. Sixteen
+econometric models, applied network analysis, and alternative data. Twenty-four
 sessions cover follow-up windows, coverage, case mix, missing outcomes,
 calibration and prevalence, shared-backer networks, and differences between
-assignment, adherence, and observed outcomes. Chapter 3 figures 3.1–3.2
+assignment, adherence, and observed outcomes. New cases reconstruct
+decision-time records and networks, compare equal-district with pooled
+rates and measure review burden separately by group. Learners distinguish
+cash collected per campaign from cash per successful campaign, interpret
+sampling uncertainty, and test a result fixed before a pilot began.
+Chapter 3 figures 3.1–3.2
 support the historical volume comparison. Outside readings are limited to
 the relevant confusion matrix, calibration and policy lessons. The
 calibration points and the same-language table show the exact band results.
@@ -157,9 +162,12 @@ separate budget decision. Each of its four complete synthetic rows represents
 one policy applied to one cohort, with shared denominators within each cohort,
 cost per contact in thousand VND and a stated staff capacity. Learners pick
 on validation, compare the untouched test and show how break-even depends
-on an assumed benefit, not realized savings. Each file is linked only in its
-own workshop. Tests reproduce the metrics, graph, network counts and budget
-ranking change. The timed review draws ten questions from 110 bilingual items.
+on an assumed benefit, not realized savings. In the separate rollout worksheet,
+rollout-evidence-by-organizer.csv, learners bound differences before and after
+verifying outcomes, check two preset thresholds, and state what earlier
+performance cannot establish. Each file is linked only in its own workshop.
+Tests reproduce the metrics, graph, network counts, budget ranking and
+rollout conditions. The timed review draws ten questions from 120 bilingual items.
 
 ## Capstone and cumulative assessment
 
@@ -173,7 +181,7 @@ submits two PDFs, checks no AI grading job is scheduled, and records completion
 after an instructor passes the project. The capstone is not yet provisioned
 in the catalog.
 
-The midterm follows the first three sections at 65% of the current teaching
+The midterm follows the first three sections at 61% of the current teaching
 sequence; it draws nine questions from 90. The final draws 15 from 150 across
 all five sections. Recompute the placement and expand the banks as the
 sections grow. Separate scenarios distinguish the timed reviews, midterm and
@@ -182,11 +190,11 @@ public question payloads that omit the answers.
 
 ## Release readiness
 
-Local PostgreSQL provisioned 122 activity records: 114 teaching sessions, seven
-timed assessments and a project. The seven banks have 840 question records.
+Local PostgreSQL provisioned 130 activity records: 122 teaching sessions, seven
+timed assessments and a project. The seven banks have 850 question records.
 Rehearsing the draft a second time did not replace an instructor-created
 course, a Vietnamese lesson edit, a custom question, a frozen draft attempt,
-or existing enrollment and completion. Sixteen distinct original CSVs are
+or existing enrollment and completion. Seventeen distinct original CSVs are
 linked only where used, with the same targets in both languages.
 
 Public release remains gated by the authoring standard of at least 150

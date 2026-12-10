@@ -5,6 +5,17 @@ import { readingOutcomesBudgetWorkshop } from "./outcomes-budget-workshop";
 import { readingOutcomesCalibration } from "./outcomes-calibration";
 import { readingOutcomesDrift } from "./outcomes-drift";
 import { readingOutcomesFollowup } from "./outcomes-followup";
+import {
+  readingDistrictWeights,
+  readingMetricUncertainty,
+  readingNetworkBeforeLaunch,
+  readingPreExposureCheck,
+} from "./outcomes-interpretation";
+import {
+  readingCampaignDollarOutcome,
+  readingDecisionTimeHistory,
+  readingReviewBurden,
+} from "./outcomes-measurement";
 import { readingOutcomesMetrics } from "./outcomes-metrics";
 import { readingOutcomesMissing } from "./outcomes-missing";
 import { readingOutcomesNetwork } from "./outcomes-network";
@@ -12,6 +23,7 @@ import { readingOutcomesNetworkProjection } from "./outcomes-network-projection"
 import { readingOutcomesPolicy } from "./outcomes-policy";
 import { readingOutcomesPrediction } from "./outcomes-prediction";
 import { readingOutcomesPrevalence } from "./outcomes-prevalence";
+import { readingRolloutEvidence } from "./outcomes-rollout-workshop";
 import { readingOutcomesValue } from "./outcomes-value";
 import { readingOutcomesWorkshop } from "./outcomes-workshop";
 
@@ -52,6 +64,10 @@ export const crowdOutcomes = {
           "Compare staffing costs and sensitivity without changing a frozen rule",
           "So chi phí và thử độ nhạy mà không đổi quy tắc đã chốt",
         ),
+        t(
+          "Test whether uncertain outcomes justify examining a rollout",
+          "Xem kết quả còn thiếu có cho phép cân nhắc triển khai rộng hay chưa",
+        ),
       ],
       context: t(
         "Foundry reports more money collected and proposes a new follow-up process. Operations, lending, and research teams each need different evidence. You will check whether the counts refer to the same observation window, what is missing, and when each input became available.",
@@ -63,19 +79,27 @@ export const crowdOutcomes = {
       ),
     }),
     readingOutcomesMetrics,
+    readingCampaignDollarOutcome,
     readingOutcomesFollowup,
     readingOutcomesDrift,
+    readingDistrictWeights,
     readingOutcomesMissing,
+    readingDecisionTimeHistory,
     readingOutcomesPrediction,
     readingOutcomesCalibration,
     readingOutcomesPrevalence,
+    readingReviewBurden,
     readingOutcomesNetwork,
     readingOutcomesNetworkProjection,
+    readingNetworkBeforeLaunch,
     readingOutcomesAlternative,
     readingOutcomesPolicy,
+    readingPreExposureCheck,
     readingOutcomesAssignment,
+    readingMetricUncertainty,
     readingOutcomesValue,
     readingOutcomesWorkshop,
     readingOutcomesBudgetWorkshop,
+    readingRolloutEvidence,
   ],
 } as const;
