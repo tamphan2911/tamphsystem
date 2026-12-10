@@ -26,6 +26,8 @@ import { extractMembershipCoding } from "./extract-membership-coding";
 import { readingExtractRateParity } from "./extract-rate-parity";
 import { readingFleetBounds } from "./fleet-bounds";
 import { fleetBoundsCoding } from "./fleet-bounds-coding";
+import { readingFollowupPriority } from "./followup-priority";
+import { followupPriorityCoding } from "./followup-priority-coding";
 import { readingHdfs } from "./hdfs-storage";
 import { incrementalCoding } from "./incremental-coding";
 import { readingIncremental } from "./incremental-load";
@@ -47,6 +49,7 @@ import { readingRawText } from "./raw-text";
 import { readingQuarantineReplay } from "./quarantine-replay";
 import { rawTextCoding } from "./raw-text-coding";
 import { replayCoding } from "./replay-coding";
+import { readingRevisedFleetEvidence } from "./revised-fleet-evidence";
 import { readingRevisionVisual } from "./revision-visual";
 import { rowGroupPruningCoding } from "./row-group-pruning-coding";
 import { readingRowGroupPruning } from "./row-group-pruning";
@@ -62,6 +65,7 @@ import { readingUnitContract } from "./unit-contract";
 import { taskAttemptCoding } from "./task-attempt-coding";
 import { readingTaskBytes } from "./task-bytes";
 import { readingTaskRetry } from "./task-retry";
+import { readingVerificationHandoff } from "./verification-handoff";
 import { readingVerificationPolicy } from "./verification-policy";
 
 export const analyticsOpening = [
@@ -103,6 +107,10 @@ export const analyticsOpening = [
             "Compare verification rules and bound fleet performance without imputing unknown outcomes",
             "So quy tắc xác minh và tính cận tỷ lệ toàn bộ mà không tự điền kết quả chưa rõ",
           ),
+          b(
+            "Use revised evidence to reassess the decision and hand off a reproducible check",
+            "Dùng bằng chứng đã cập nhật để xét lại kết luận và bàn giao bản kiểm tra có thể chạy lại",
+          ),
         ],
         b(
           "A courier needs a hub report that distinguishes delayed orders from unmeasured orders.",
@@ -129,6 +137,10 @@ export const analyticsOpening = [
       readingVerificationPolicy,
       readingFleetBounds,
       fleetBoundsCoding,
+      readingRevisedFleetEvidence,
+      readingFollowupPriority,
+      readingVerificationHandoff,
+      followupPriorityCoding,
     ],
   },
   {

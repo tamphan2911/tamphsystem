@@ -317,6 +317,54 @@ const medium = [
 ];
 
 const hard = [
+  family("followup-can-rule-out", ({ hub }) =>
+    both(
+      b(
+        `A fixed fleet needs 60 on-time shipments, with 56 confirmed. Three unknowns are at ${hub} and two elsewhere. Which two statements follow?`,
+        `Toàn bộ danh sách cố định cần 60 đơn đúng hẹn, đã xác nhận 56. Còn ba đơn chưa rõ ở ${hub} và hai ở nơi khác. Hai nhận định nào đúng?`,
+      ),
+      b(
+        `At least two unknowns at ${hub} must be on time, even if both others are on time.`,
+        `Ít nhất hai đơn chưa rõ ở ${hub} phải đúng hẹn, ngay cả khi cả hai đơn ở nơi khác đều đúng hẹn.`,
+      ),
+      b(
+        `Verifying all three at ${hub} as on time would not establish the fleet target.`,
+        `Xác nhận cả ba đơn ở ${hub} đúng hẹn vẫn chưa đủ để kết luận toàn bộ đã đạt.`,
+      ),
+      b(
+        `If two unknowns at ${hub} are confirmed late, the fleet target remains possible.`,
+        `Nếu xác nhận hai đơn chưa rõ ở ${hub} giao trễ, toàn bộ vẫn có thể đạt mục tiêu.`,
+      ),
+      b(
+        "All five unknowns can be recorded as late before verification.",
+        "Có thể ghi cả năm đơn chưa rõ là trễ trước khi xác minh.",
+      ),
+    ),
+  ),
+  family("rerun-with-reordered-input", ({ hub }) =>
+    both(
+      b(
+        `For ${hub}, two clean runs use the same script, target and rule. A teammate has reordered the CSV rows without changing any field values. Which two observations support a precise handoff?`,
+        `Hai lần chạy ở ${hub} dùng cùng mã, mục tiêu và quy tắc. Đồng nghiệp đổi thứ tự dòng CSV nhưng không sửa giá trị nào. Hai nhận xét nào giúp bàn giao chính xác?`,
+      ),
+      b(
+        "The exact input bytes are different, so this is not an exact-source match.",
+        "Nội dung tệp theo từng byte đã khác, nên đây không phải đúng bản nguồn cũ.",
+      ),
+      b(
+        "Counts based only on distinct shipment statuses can still agree.",
+        "Các số đếm chỉ dựa vào trạng thái của từng vận đơn vẫn có thể khớp.",
+      ),
+      b(
+        "Matching counts prove that the unchanged original file was used.",
+        "Số đếm khớp chứng minh đã dùng đúng tệp gốc chưa chỉnh sửa.",
+      ),
+      b(
+        "A different fingerprint proves at least one delivery status changed.",
+        "Mã băm khác chứng minh có ít nhất một đơn đổi trạng thái giao hàng.",
+      ),
+    ),
+  ),
   family("fixed-fleet-bounds-update", ({ hub }) =>
     both(
       b(

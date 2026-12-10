@@ -24,12 +24,24 @@ import {
 } from "./extract-membership";
 import { extractRateCode, extractRateOutput } from "./extract-rate-parity";
 import { fleetBoundsCode, fleetBoundsOutput } from "./fleet-bounds";
+import {
+  followupPriorityCode,
+  followupPriorityOutput,
+} from "./followup-priority";
 import { ingestionCode, ingestionOutput } from "./ingestion";
 import { scanCoding } from "./ingestion-coding";
 import { analyticsOpening } from "./opening";
 import { partialsCoding } from "./partials";
+import {
+  revisedFleetEvidenceCode,
+  revisedFleetEvidenceOutput,
+} from "./revised-fleet-evidence";
 import { shipmentCoding } from "./shipments-coding";
 import { parquetCode, parquetOutput } from "./storage";
+import {
+  verificationHandoffCode,
+  verificationHandoffOutput,
+} from "./verification-handoff";
 import {
   verificationPolicyCode,
   verificationPolicyOutput,
@@ -62,8 +74,8 @@ function withFixtures(check: (cwd: string) => void) {
   }
 }
 
-function run(code: string, cwd: string, input?: string) {
-  return execFileSync(python!, ["-c", code], {
+function run(code: string, cwd: string, input?: string, args: string[] = []) {
+  return execFileSync(python!, ["-c", code, ...args], {
     cwd,
     input,
     encoding: "utf8",
@@ -204,6 +216,10 @@ test("opening has unique bilingual sessions with verified code and relevant down
       "/course-materials/practice/large-scale-data-analytics/mixed-unit-feed.csv",
       ["classify-exact-units-before-rounding"],
     ],
+    [
+      "/course-materials/practice/large-scale-data-analytics/verification-handoff.csv",
+      ["hand-off-and-independently-rerun-a-local-verification-report"],
+    ],
   ]);
   const scores = new Set<string>();
   let snippets = 0;
@@ -234,7 +250,7 @@ test("opening has unique bilingual sessions with verified code and relevant down
       }
     }
   }
-  assert.equal(snippets, 40);
+  assert.equal(snippets, 43);
   for (const exercise of exercises) {
     const tests = parseCodingTests(exercise.completionTests);
     assert.equal(tests.length, 5);
@@ -294,6 +310,137 @@ test(
             "ALL:measured_rate=111/125,bounds=37/60..83/90",
             "ALL:measured_rate=111/145,bounds=37/60..73/90",
           ),
+      );
+    });
+  },
+);
+
+test(
+  "Python traces withdrawals and corrections and checks follow-up sensitivity",
+  { skip: !python },
+  () => {
+    withFixtures((cwd) => {
+      assert.equal(
+        run(revisedFleetEvidenceCode, cwd),
+        revisedFleetEvidenceOutput,
+      );
+      assert.equal(
+        run(
+          revisedFleetEvidenceCode.replace(
+            '("correction", {"02": "L"})',
+            '("correction", {"02": "?"})',
+          ),
+          cwd,
+        ),
+        revisedFleetEvidenceOutput.replace(
+          "correction:02:O->L;7/10..4/5 to 3/5..7/10;below",
+          "correction:02:O->?;7/10..4/5 to 3/5..4/5;unresolved",
+        ),
+      );
+      assert.throws(
+        () =>
+          run(revisedFleetEvidenceCode.replace('"09": "O"', '"11": "O"'), cwd),
+        /same nonempty roster/,
+      );
+      assert.equal(run(followupPriorityCode, cwd), followupPriorityOutput);
+      assert.equal(
+        run(
+          followupPriorityCode.replace(
+            "(4 * total + 4) // 5",
+            "(78 * total + 99) // 100",
+          ),
+          cwd,
+        ).split("\n")[1],
+        "A:unknown=6,minimum=2,if_all_late=below,if_all_on_time=meets",
+      );
+    });
+  },
+);
+
+test(
+  "Python independently reruns the local handoff and rejects invalid evidence",
+  { skip: !python },
+  () => {
+    withFixtures((cwd) => {
+      const source = "verification-handoff.csv";
+      copyFileSync(
+        new URL(
+          "course-materials/practice/large-scale-data-analytics/" + source,
+          publicDir,
+        ),
+        join(cwd, source),
+      );
+      const raw = readFileSync(join(cwd, source), "utf8");
+      const make = (input: string, output: string, denominator = "4") =>
+        run(verificationHandoffCode, cwd, undefined, [
+          input,
+          output,
+          "3",
+          denominator,
+        ]);
+      const first = "first/evidence.json";
+      const rerun = "rerun/evidence.json";
+      assert.equal(make(source, first), verificationHandoffOutput);
+      assert.equal(make(source, rerun), verificationHandoffOutput);
+      const original = readFileSync(join(cwd, first), "utf8");
+      assert.equal(readFileSync(join(cwd, rerun), "utf8"), original);
+      assert.throws(() => make(source, first), /FileExistsError/);
+      assert.equal(readFileSync(join(cwd, first), "utf8"), original);
+      const [header, ...rows] = raw.trimEnd().split(/\r?\n/);
+      writeFileSync(
+        join(cwd, "reordered.csv"),
+        [header, ...rows.reverse(), ""].join("\n"),
+      );
+      assert.equal(
+        make("reordered.csv", "reordered.json"),
+        verificationHandoffOutput,
+      );
+      const reordered = JSON.parse(
+        readFileSync(join(cwd, "reordered.json"), "utf8"),
+      );
+      const reference = JSON.parse(original);
+      assert.match(reference.input_sha256, /^[a-f0-9]{64}$/);
+      assert.notEqual(reference.input_sha256, reordered.input_sha256);
+      assert.deepEqual(reordered, {
+        ...reference,
+        input_sha256: reordered.input_sha256,
+      });
+      assert.deepEqual(reference.counts, {
+        total: 8,
+        on_time: 5,
+        late: 1,
+        unresolved: 2,
+      });
+
+      writeFileSync(
+        join(cwd, "corrected.csv"),
+        raw.replace("006,S,?", "006,S,O"),
+      );
+      assert.equal(
+        make("corrected.csv", "corrected.json"),
+        "8 shipments; bounds 3/4..7/8; meets",
+      );
+      const corrected = JSON.parse(
+        readFileSync(join(cwd, "corrected.json"), "utf8"),
+      );
+      assert.notEqual(reference.input_sha256, corrected.input_sha256);
+      writeFileSync(join(cwd, "distinct.csv"), raw + "1,N,L\n");
+      assert.equal(
+        make("distinct.csv", "distinct.json"),
+        "9 shipments; bounds 5/9..7/9; unresolved",
+      );
+      writeFileSync(join(cwd, "duplicate.csv"), raw + "001,N,L\n");
+      assert.throws(
+        () => make("duplicate.csv", "rejected/evidence.json"),
+        /duplicate shipment/,
+      );
+      assert.throws(
+        () => readFileSync(join(cwd, "rejected/evidence.json")),
+        /ENOENT/,
+      );
+      assert.throws(
+        () => make(source, "invalid-target.json", "0"),
+        /invalid target/,
       );
     });
   },

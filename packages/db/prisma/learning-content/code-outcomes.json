@@ -1,4 +1,32 @@
 {
+  "0052b910b616535ae85e67322a67da6d288dc250e3deffa18a97ca173a177168": {
+    "kind": "console",
+    "note": [
+      "The evidence changes from meets to unresolved to below, with every revision tied to the same ten shipment IDs.",
+      "Kết luận chuyển từ chắc đạt sang chưa rõ rồi đến không thể đạt. Mọi lần cập nhật đều dựa trên cùng mười mã vận đơn."
+    ],
+    "output": "verification:09:?->O;7/10..9/10 to 4/5..9/10;meets\nreopen-and-verify:01:O->?,10:?->L;4/5..9/10 to 7/10..4/5;unresolved\ncorrection:02:O->L;7/10..4/5 to 3/5..7/10;below",
+    "runtime": "Python 3.12.10"
+  },
+  "97d3da8f7c280d16b21d0ef2a650aec2a84de4aa8de1e05db885300199ceae3c": {
+    "kind": "console",
+    "note": [
+      "The extremes only resolve cases at one hub. All unknown shipments outside it stay unresolved in both scenarios.",
+      "Mỗi tình huống cực đoan chỉ xác minh các đơn tại một điểm. Các đơn chưa rõ ngoài điểm đó vẫn giữ nguyên trạng thái."
+    ],
+    "output": "fleet:100,minimum=80,known=72,unknown=10,status=unresolved\nA:unknown=6,minimum=4,if_all_late=below,if_all_on_time=unresolved\nB:unknown=3,minimum=1,if_all_late=below,if_all_on_time=unresolved\nC:unknown=1,minimum=0,if_all_late=unresolved,if_all_on_time=unresolved\nD:unknown=0,minimum=0,if_all_late=unresolved,if_all_on_time=unresolved",
+    "runtime": "Python 3.12.10"
+  },
+  "75b5f28d911b66f9c1b2364193bc718bc26f1ac87c11679ce3662a2fbfdf1aba": {
+    "kind": "console",
+    "note": [
+      "Run the script with the roster CSV, a fresh evidence file, and target arguments 3 4. The output JSON records the exact input fingerprint.",
+      "Chạy mã với CSV danh sách vận đơn, đường dẫn hồ sơ chưa tồn tại và hai tham số 3 4. Tệp JSON ghi mã băm của đúng dữ liệu đầu vào."
+    ],
+    "input": "verification-handoff.csv first/evidence.json 3 4",
+    "output": "8 shipments; bounds 5/8..7/8; unresolved",
+    "runtime": "Python 3.12.10"
+  },
   "ea93f938811bd4eb5781731d02b3e712de2f0bacb339ea41a46bf2c4d116fb5a": {
     "kind": "console",
     "note": [

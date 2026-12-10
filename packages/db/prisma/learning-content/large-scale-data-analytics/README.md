@@ -27,9 +27,11 @@ The source reconciliation lab uses `source-dispatches.csv`, `source-gate.csv` an
 
 `execution-batches.csv` is a separate synthetic input for the shuffle and cache labs. It records whole minutes and retains four dispatches with unknown elapsed time. The browser cache exercise has independent synthetic observations; it does not claim to get read counters from the Spark job tracker.
 
-The course is not registered in the catalog. The first section has an optional browser-only SQL diagnostic covering a left join, grouping and null-aware counts. `reviews.ts` assembles one timed review for each of the six sections. The pool sizes are 135 (baseline), 160 (distributed execution), 165 (ingestion), 155 (transformations), 170 (SQL), and 105 (reporting). The reviews cover code reading, interpretation, and diagnosis, with the same scoring key in both languages.
+`verification-handoff.csv` is used only to produce and check the local evidence JSON. It keeps shipment IDs as text and embeds three post-verification outcomes: on time, late and unresolved. The preceding revised-evidence lab and both follow-up exercises use embedded inputs, not this CSV.
 
-`exams.ts` uses the site placement rule on the current draft. It puts the 12-question, 32-minute midterm after DataFrame transformations (74% of instructional sessions) and the 18-question, 48-minute final after reproducible reporting. The midterm and final use different prompts and matching sets from each other and the section reviews. Both support ten non-repeating attempts and exclude calculator-only short-answer items. Recheck placement against the expanded outline before provisioning.
+The course is not registered in the catalog. The first section has an optional browser-only SQL diagnostic covering a left join, grouping and null-aware counts. `reviews.ts` assembles one timed review for each of the six sections. The pool sizes are 145 (baseline), 160 (distributed execution), 165 (ingestion), 155 (transformations), 170 (SQL), and 105 (reporting). The reviews cover code reading, interpretation, and diagnosis, with the same scoring key in both languages.
+
+`exams.ts` uses the site placement rule on the current draft. It puts the 12-question, 32-minute midterm after DataFrame transformations (75% of instructional sessions) and the 18-question, 48-minute final after reproducible reporting. The midterm and final use different prompts and matching sets from each other and the section reviews. Both support ten non-repeating attempts and exclude calculator-only short-answer items. Recheck placement against the expanded outline before provisioning.
 
 ## Before release
 

@@ -39,6 +39,7 @@ import { snapshotCode, snapshotOutput } from "./dock-snapshots";
 import { dockCode, dockOutput } from "./dock-validation";
 import { extractMembershipCoding } from "./extract-membership-coding";
 import { fleetBoundsCoding } from "./fleet-bounds-coding";
+import { followupPriorityCoding } from "./followup-priority-coding";
 import { followupCoding } from "./followup-coding";
 import { followupCode, followupOutput } from "./followup-sample";
 import { handoffCoding } from "./handoff-coding";
@@ -387,6 +388,31 @@ for row in sorted(hubs):
     report(*row)
 report("ALL", *(sum(row[i] for row in hubs) for i in (1, 2, 3)))`;
 
+const prioritySolution = `${followupPriorityCoding.initialCode}
+hubs = data["hubs"]
+num, den = data["target"]
+total = sum(row[1] for row in hubs)
+known = sum(row[2] for row in hubs)
+unknown = total - known - sum(row[3] for row in hubs)
+needed = (num * total + den - 1) // den
+
+def decide(on_time, remaining):
+    if on_time >= needed:
+        return "meets"
+    return "below" if on_time + remaining < needed else "unresolved"
+
+if total == 0:
+    print("ALL:needed=NA,status=unknown")
+else:
+    print(f"ALL:needed={needed},status={decide(known, unknown)}")
+    for hub, size, on, late in sorted(hubs):
+        here = size - on - late
+        outside = unknown - here
+        required = max(0, needed - known - outside)
+        minimum = required if required <= here else "NA"
+        print(f"{hub}:min_on_time={minimum},all_late={decide(known, outside)},"
+              f"all_on_time={decide(known + here, outside)}")`;
+
 const workloadSolution = alertWorkloadCoding.initialCode.replace(
   workloadPlaceholder,
   `
@@ -549,6 +575,19 @@ test(
       }
     }
     for (const [exercise, correct, wrong] of [
+      [
+        followupPriorityCoding,
+        prioritySolution,
+        prioritySolution.replace(
+          "(num * total + den - 1) // den",
+          "num * total // den",
+        ),
+      ],
+      [
+        followupPriorityCoding,
+        prioritySolution,
+        prioritySolution.replace("needed - known - outside", "needed - known"),
+      ],
       [
         fleetBoundsCoding,
         boundsSolution,

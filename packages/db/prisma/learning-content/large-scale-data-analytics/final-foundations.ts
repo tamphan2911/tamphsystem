@@ -79,6 +79,12 @@ export const finalBaseline = examBank(
       "Được tính đúng hẹn theo điều kiện có dấu bằng.",
     ),
     pair(
+      "A verified on-time status is withdrawn without changing the roster.",
+      "Rút lại xác nhận đúng hẹn của một đơn nhưng vẫn giữ nguyên danh sách.",
+      "The lower bound moves down; the upper bound stays unchanged.",
+      "Cận dưới giảm còn cận trên giữ nguyên.",
+    ),
+    pair(
       "A hub percentage is undefined because every duration is missing.",
       "Tỷ lệ của điểm không xác định vì thiếu mọi thời gian.",
       "The observed on-time denominator is zero.",
