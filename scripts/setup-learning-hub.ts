@@ -105,6 +105,7 @@ import {
   provisionDataMiningTextbookPath,
   provisionMacroTwoTextbookPath,
   provisionCoreTextbookPaths,
+  provisionBusinessAnalysisTextbookPath,
 } from "./provision-textbook-path";
 import { provisionAnalyticsFoundations } from "./provision-analytics-foundations";
 import { extendCrowdfundingDraft, provisionCrowdfundingDraft, releaseCrowdfundingCourse, renameCrowdfundingCourse } from "./provision-crowdfunding";
@@ -709,6 +710,7 @@ async function main() {
       await provisionCrowdfundingTextbook(tx);
       await provisionBusinessAnalysisDraft(tx, author?.id);
       await releaseBusinessAnalysisCourse(tx);
+      await provisionBusinessAnalysisTextbookPath(tx);
       await provisionFintechDraft(tx, author?.id);
       await releaseFintechCourse(tx);
       await provisionWebDesignDraft(tx, author?.id);

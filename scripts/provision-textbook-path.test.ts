@@ -25,7 +25,7 @@ import {
 const paths = Object.values(textbookPaths).flat();
 const laterMacro = [...macroPolicyDepth, ...macroOutcomesDepth];
 test("each textbook section has original bilingual theory sessions and independently disclosed answers", () => {
-  assert.equal(paths.length, 43);
+  assert.equal(paths.length, 51);
   for (const section of [...laterMacro, ...paths]) {
     assert.equal(new Set(section.coreKeys).size, section.coreKeys.length);
     assert.ok(section.concepts.length > 0);

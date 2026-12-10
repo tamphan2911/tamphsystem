@@ -44,6 +44,10 @@ import { miningModels } from "../packages/db/prisma/learning-content/textbook-pa
 import { miningApplications } from "../packages/db/prisma/learning-content/textbook-path/mining-applications";
 import { basicStatistics } from "../packages/db/prisma/learning-content/textbook-path/basic-data-statistics";
 import { basicModels } from "../packages/db/prisma/learning-content/textbook-path/basic-data-models";
+import { businessDraft } from "../packages/db/prisma/learning-content/business-analysis";
+import { businessTextbookFoundations } from "../packages/db/prisma/learning-content/business-analysis/textbook-foundations";
+import { businessTextbookDelivery } from "../packages/db/prisma/learning-content/business-analysis/textbook-delivery";
+import { businessTextbookValidation } from "../packages/db/prisma/learning-content/business-analysis/textbook-validation";
 import {
   miningIntroduction,
   type MiningSection,
@@ -57,6 +61,12 @@ import { recalculateProvisionedProgress } from "./provision-course-assessments";
 import { lessonContentFingerprint } from "./lesson-content-fingerprint";
 import { macroTwoStockIntroduction } from "./provision-macroeconomics-2";
 
+export const businessTextbookPath = [
+  ...businessTextbookFoundations,
+  ...businessTextbookDelivery,
+  ...businessTextbookValidation,
+];
+
 export const textbookPaths = {
   "macroeconomics-1": [...macroMeasurement, ...macroPolicy, ...macroOutcomes],
   microeconomics: [...microFoundations, ...microModels],
@@ -67,6 +77,7 @@ export const textbookPaths = {
   ],
   "data-mining": [...miningFoundations, ...miningModels, ...miningApplications],
   "basic-data-analysis": [...basicStatistics, ...basicModels],
+  "business-analysis": businessTextbookPath,
 };
 type Path = keyof typeof textbookPaths;
 type SavedModule = Awaited<ReturnType<typeof courseSequence>>[number];
@@ -79,6 +90,11 @@ function modulePlan(section: TextbookSection, module: SavedModule) {
   const review = module.sessions.find(
     (row) => row.assessmentKind === "SECTION_REVIEW",
   );
+  if (
+    section.moduleId.startsWith("business-analysis-") &&
+    module.sessions[0]?.id !== intro?.id
+  )
+    return null;
   if (
     intro?.type !==
       (section.inheritedBriefAsApplication
@@ -175,6 +191,7 @@ function replaceStockIntroduction(courseId: Path, section: TextbookSection) {
       return { content, contentVi };
     }
     case "basic-data-analysis":
+    case "business-analysis":
       return undefined;
   }
 }
@@ -206,7 +223,8 @@ async function rollOutPath(tx: Prisma.TransactionClient, courseId: Path) {
   if (
     (courseId === "macroeconomics-2" ||
       courseId === "data-mining" ||
-      courseId === "basic-data-analysis") &&
+      courseId === "basic-data-analysis" ||
+      courseId === "business-analysis") &&
     textbookPaths[courseId].map(({ moduleId }) => moduleId).join() !==
       modules.map(({ id }) => id).join()
   ) {
@@ -253,7 +271,31 @@ async function rollOutPath(tx: Prisma.TransactionClient, courseId: Path) {
     const { section, sequence, saved, intro, review, addedById, required } =
       plan;
     const stock = replaceStockIntroduction(courseId, section);
-    if (stock) {
+    if (courseId === "business-analysis") {
+      const previous = businessDraft.find(
+        ({ key }) => section.moduleId === courseId + "-" + key,
+      )?.lessons[0];
+      const chapter = businessTextbookPath.find(
+        ({ moduleId }) => moduleId === section.moduleId,
+      );
+      if (!previous || previous.key !== "introduction" || !chapter)
+        throw new Error("Missing Business Analysis chapter introduction.");
+      for (const [title, content, lang] of [
+        ["title", "content", 0],
+        ["titleVi", "contentVi", 1],
+      ] as const)
+        await tx.session.updateMany({
+          where: {
+            id: intro.id,
+            [title]: previous[title],
+            [content]: previous[content],
+          },
+          data: {
+            [title]: chapter.introTitle[lang],
+            [content]: textbookMap(chapter, lang),
+          },
+        });
+    } else if (stock) {
       await tx.session.updateMany({
         where: { id: intro.id, ...stock },
         data: {
@@ -321,7 +363,7 @@ export async function provisionTextbookPaths(tx: Prisma.TransactionClient) {
   );
   if (policy) {
     const id = macroeconomics.id;
-    const intro = courseIntroductions[id];
+    const intro = courseIntroductions["macroeconomics-1"];
     const oldIntro = { ...intro, coverage: macroPreviousCoverage };
     for (const [field, locale] of [
       ["description", 0],
@@ -785,4 +827,21 @@ export function provisionDataMiningTextbookPath(tx: Prisma.TransactionClient) {
 
 export function provisionBasicDataTextbookPath(tx: Prisma.TransactionClient) {
   return rollOutPath(tx, "basic-data-analysis");
+}
+
+export async function provisionBusinessAnalysisTextbookPath(
+  tx: Prisma.TransactionClient,
+) {
+  const courseId = "business-analysis";
+  if (
+    !(await tx.learnProvisioning.findUnique({
+      where: { key: courseId + "-release-v1" },
+    }))
+  )
+    return 0;
+  const course = await tx.course.findUnique({
+    where: { id: courseId },
+    select: { isPublished: true },
+  });
+  return course?.isPublished ? rollOutPath(tx, courseId) : 0;
 }

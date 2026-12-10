@@ -1,8 +1,8 @@
 # Business Analysis
 
-Status: release verified on local PostgreSQL and the local Learn app. The
-curriculum has 150 teaching/workshop sessions, eight introductions, eight
-section reviews, a midterm, a final, and an instructor-graded capstone.
+Status: [live course](https://learn.tamph.com/courses/business-analysis).
+The original release has 150 teaching/workshop sessions, eight introductions,
+eight section reviews, a midterm, a final, and an instructor-graded capstone.
 The production setup hook provisions and publishes only the expected
 versioned course, without modifying instructor-created courses.
 
@@ -53,6 +53,32 @@ to the stated chapters and tasks where used. The BPMN gateway PDF opens at
 PDF page 320 and the parallel example follows on pages 323–324. Both W3C
 pages were checked in the browser, where the keyboard and error criteria
 were readable; the command-line fetch was blocked.
+
+## Textbook Chapter Practice
+
+Each existing section now opens with its BCS chapter map and two standalone
+explanations before the worked material. A separate untimed practice set
+appears immediately before each timed review. It contains four original
+conceptual checks with collapsed solutions in English and Vietnamese. The
+new readings cite exact BCS 4e chapters and topics as optional references
+and assign the relevant pages of the free 2025 IIBA standard. Neither the
+theory nor the original practice requires an O'Reilly subscription.
+
+| Section | Concept path before the worked material |
+| --- | --- |
+| Needs and stakeholders | Need, value, solution and roles; authority versus impact (BCS 1, 4, 6, 10) |
+| Enterprise | Capability versus process; current state, target state and gaps (BCS 7–8) |
+| Feasibility | Mandatory screening, do-minimum baseline, incremental value and liquidity (BCS 9) |
+| Planning | Evidence deliverables and forecast effort; authority across delivery approaches (BCS 4, 13) |
+| Change control | Versions and approved baselines; impact, approval and adoption (BCS 11–12) |
+| Elicitation | Select evidence by question; confirm claims without erasing discrepancies (BCS 5, 10) |
+| Prototyping | Fidelity, observed behavior and what a shadow pilot can establish (BCS 5, 8, 11) |
+| Validation | Cross-check models; distinguish verification, validation, acceptance and outcomes (BCS 11–13) |
+
+The upgrade adds 16 required readings and eight optional practice sessions.
+The populated database rehearsal retains the original session URLs, all ten
+assessments and 1,277 bank items, a frozen attempt, and a Vietnamese
+instructor edit. New readings receive credit in already passed sections.
 
 ## First Module Audit
 
