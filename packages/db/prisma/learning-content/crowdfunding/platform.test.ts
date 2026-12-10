@@ -34,7 +34,7 @@ test("the platform draft keeps stable bilingual sessions and restricts the pilot
     { key: "platforms-and-matching", count: 17 },
     { key: "lending-and-investment", count: 18 },
     { key: "governance-and-controls", count: 16 },
-    { key: "outcomes-and-network-evidence", count: 8 },
+    { key: "outcomes-and-network-evidence", count: 16 },
   ]);
   assert(isLessonPracticeFile(pilotFile));
   const ids = new Set<string>();

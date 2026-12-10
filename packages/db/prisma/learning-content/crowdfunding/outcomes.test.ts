@@ -153,7 +153,7 @@ test("outcomes review rotates ten bilingual attempts and keeps student payloads 
     isProgressive(bank.blueprint) &&
       hasRotationCapacity(bank.blueprint, bank.questions),
   );
-  assert.equal(bank.questions.length, 100);
+  assert.equal(bank.questions.length, 110);
   assert.equal(bank.seconds, 1920);
   const others = new Set(
     crowdDraft

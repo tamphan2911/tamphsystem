@@ -1,10 +1,18 @@
 import { crowdIntroduction, t } from "./model";
 import { readingOutcomesAlternative } from "./outcomes-alternative";
+import { readingOutcomesAssignment } from "./outcomes-assignment";
+import { readingOutcomesBudgetWorkshop } from "./outcomes-budget-workshop";
+import { readingOutcomesCalibration } from "./outcomes-calibration";
+import { readingOutcomesDrift } from "./outcomes-drift";
+import { readingOutcomesFollowup } from "./outcomes-followup";
 import { readingOutcomesMetrics } from "./outcomes-metrics";
 import { readingOutcomesMissing } from "./outcomes-missing";
 import { readingOutcomesNetwork } from "./outcomes-network";
+import { readingOutcomesNetworkProjection } from "./outcomes-network-projection";
 import { readingOutcomesPolicy } from "./outcomes-policy";
 import { readingOutcomesPrediction } from "./outcomes-prediction";
+import { readingOutcomesPrevalence } from "./outcomes-prevalence";
+import { readingOutcomesValue } from "./outcomes-value";
 import { readingOutcomesWorkshop } from "./outcomes-workshop";
 
 export const crowdOutcomes = {
@@ -21,24 +29,28 @@ export const crowdOutcomes = {
       ),
       topics: [
         t(
-          "Use a distinct denominator for each outcome",
-          "Chọn đúng mẫu số cho từng chỉ tiêu",
+          "Align follow-up windows, denominators and changes in cohort mix",
+          "So cùng thời gian theo dõi, mẫu số và thay đổi cơ cấu nhóm",
         ),
         t(
           "Bound rates when repayment records are missing",
           "Tính giới hạn cho tỷ lệ khi thiếu hồ sơ trả nợ",
         ),
         t(
-          "Test a review rule under a fixed capacity",
-          "Kiểm tra quy tắc rà soát với số chỗ cố định",
+          "Check score calibration and test a review rule under fixed capacity",
+          "Kiểm tra xác suất dự báo và thử quy tắc rà soát với số chỗ cố định",
         ),
         t(
-          "Measure shared backers and check alternative data coverage",
-          "Đo mức trùng người góp và kiểm tra độ bao phủ của nguồn dữ liệu khác",
+          "Check shared-backer networks and alternative data coverage",
+          "Kiểm tra mạng người góp chung và độ bao phủ của nguồn dữ liệu khác",
         ),
         t(
           "Separate measured changes from a policy's causal effect",
           "Phân biệt thay đổi quan sát được với tác động của chính sách",
+        ),
+        t(
+          "Compare staffing costs and sensitivity without changing a frozen rule",
+          "So chi phí và thử độ nhạy mà không đổi quy tắc đã chốt",
         ),
       ],
       context: t(
@@ -51,11 +63,19 @@ export const crowdOutcomes = {
       ),
     }),
     readingOutcomesMetrics,
+    readingOutcomesFollowup,
+    readingOutcomesDrift,
     readingOutcomesMissing,
     readingOutcomesPrediction,
+    readingOutcomesCalibration,
+    readingOutcomesPrevalence,
     readingOutcomesNetwork,
+    readingOutcomesNetworkProjection,
     readingOutcomesAlternative,
     readingOutcomesPolicy,
+    readingOutcomesAssignment,
+    readingOutcomesValue,
     readingOutcomesWorkshop,
+    readingOutcomesBudgetWorkshop,
   ],
 } as const;

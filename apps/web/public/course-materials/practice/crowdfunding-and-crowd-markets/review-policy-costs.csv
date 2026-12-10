@@ -1,0 +1,5 @@
+cohort,policy,eligible_loans,verified_late,flagged,flagged_late,cost_per_contact_thousand_vnd,contact_capacity
+validation,baseline,100,24,24,13,40,36
+validation,new_score,100,24,36,18,40,36
+test,baseline,120,24,24,12,40,36
+test,new_score,120,24,36,15,40,36

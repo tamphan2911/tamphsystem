@@ -338,6 +338,74 @@ export function crowdOutcomesPool() {
       ),
     ],
     hard: [
+      family("effort-versus-value", ({ name: [en, vi], missing }) =>
+        both(
+          t(
+            en +
+              " compares two feasible rules. The new one contacts " +
+              missing * 2 +
+              " more people, of whom " +
+              missing +
+              " would otherwise pay late. Each contact costs 40 thousand VND; only contacts to borrowers who would otherwise pay late have an assumed benefit. These are retrospective targeting counts, with no contact actually made. Which two claims follow?",
+            vi +
+              " so hai quy tắc vừa năng lực. Quy tắc mới liên hệ thêm " +
+              missing * 2 +
+              " người, trong đó " +
+              missing +
+              " người vốn sẽ trả trễ. Mỗi lượt tốn 40 nghìn đồng; giả định chỉ liên hệ đúng người sẽ trễ mới có lợi ích. Số đếm tính lại từ hồ sơ cũ, chưa thực sự liên hệ. Hai nhận định nào đúng?",
+          ),
+          t(
+            "The extra cost is " + missing * 80 + " thousand VND.",
+            "Chi phí thêm là " + missing * 80 + " nghìn đồng.",
+          ),
+          t(
+            "Break-even versus the old rule requires an average benefit of 80 thousand per extra correctly targeted contact.",
+            "Muốn hòa vốn so với quy tắc cũ, lợi ích bình quân mỗi lượt liên hệ đúng tăng thêm phải đạt 80 nghìn.",
+          ),
+          t(
+            "The number of extra late loans proves an equal number were prevented.",
+            "Số khoản trễ được báo thêm chứng minh đã tránh đúng bằng đó khoản trễ.",
+          ),
+          t(
+            "The extra correctly targeted borrowers need no contacts or costs.",
+            "Những người trễ được báo thêm không cần liên hệ và không tốn chi phí.",
+          ),
+        ),
+      ),
+      family("assignment-and-adherence", ({ name: [en, vi], n, delivered }) =>
+        both(
+          t(
+            en +
+              " randomly assigns " +
+              n +
+              " borrowers to receive a reminder offer and the same number to no offer. All outcomes are observed. Only " +
+              delivered +
+              " of those offered open the reminder. Which two statements are appropriate for estimating the effect of offering?",
+            vi +
+              " phân ngẫu nhiên " +
+              n +
+              " người vào nhóm gửi lời nhắc và cùng số đó vào nhóm không gửi. Có đủ kết quả. Chỉ " +
+              delivered +
+              " người trong nhóm được gửi mở xem. Hai nhận định nào phù hợp khi ước tính tác động của việc gửi?",
+          ),
+          t(
+            "Keep those who did not open it in the offered group.",
+            "Giữ người không mở trong nhóm được gửi.",
+          ),
+          t(
+            "The contrast compares assigned groups, not the effect of opening the message itself.",
+            "Phép so giữa hai nhóm được phân, không đo riêng tác động của việc mở lời nhắc.",
+          ),
+          t(
+            "Move each non-opener to the control group.",
+            "Chuyển mọi người không mở sang nhóm đối chiếu.",
+          ),
+          t(
+            "Compare only people who opened it with every member of the control group and call that randomized.",
+            "Chỉ so người mở với cả nhóm đối chiếu rồi gọi phép so đó là ngẫu nhiên.",
+          ),
+        ),
+      ),
       family(
         "comparison-change",
         ({ name: [en, vi], start, end, otherStart, otherEnd }) => {

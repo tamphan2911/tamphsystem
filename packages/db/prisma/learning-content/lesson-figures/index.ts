@@ -20,6 +20,52 @@ const ordered = (values: readonly number[], tone = 0) => ({
 export const readingFigureCatalog = {
   ...readingSampleFigures,
   ...structuredReadingFigures,
+  "crowd-risk-calibration": {
+    kind: "plots",
+    title: p("Predicted and observed late-payment rates", "Tỷ lệ trả trễ: dự báo và quan sát"),
+    caption: p(
+      "The diagonal is equal predicted and observed frequency. The 10% band is above it; the 30% and 60% bands are below it. The points are separate groups of 40, 30 and 10 loans, not a fitted curve or a time series.",
+      "Đường chéo là nơi xác suất dự báo bằng tỷ lệ quan sát. Nhóm 10% ở trên đường; nhóm 30% và 60% ở dưới. Ba điểm là ba nhóm riêng gồm 40, 30 và 10 khoản, không phải đường mô hình hay dãy thời gian.",
+    ),
+    target: {
+      id: "crowdfunding-and-crowd-markets-outcomes-and-network-evidence-check-risk-probabilities-before-using-them-in-a-budget",
+    },
+    panels: [
+      panel(
+        [
+          p("Predicted late (%)", "Dự báo trễ (%)"),
+          p("Observed late (%)", "Quan sát trễ (%)"),
+        ],
+        {
+          lines: [
+            {
+              points: [
+                [0, 0],
+                [70, 70],
+              ],
+              tone: 0,
+            },
+          ],
+          points: [
+            { at: [10, 15], tone: 1 },
+            { at: [30, 20], tone: 1 },
+            { at: [60, 50], tone: 1 },
+          ],
+        },
+        {
+          xDomain: [0, 70],
+          yDomain: [0, 70],
+          equalUnits: true,
+          xTicks: [0, 10, 30, 60].map((i) => [i, value(String(i))]),
+          yTicks: [0, 15, 20, 50, 70].map((i) => [i, value(String(i))]),
+          legend: [
+            p("Equal rates", "Hai tỷ lệ bằng nhau"),
+            p("Observed band", "Nhóm quan sát"),
+          ],
+        },
+      ),
+    ],
+  },
   "crowd-underwriting-cash-timing": {
     kind: "plots",
     title: p(
