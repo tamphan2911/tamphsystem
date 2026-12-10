@@ -204,6 +204,33 @@ export const joinBank: Bank = {
     ),
   ],
   hard: [
+    family("outcome-availability", ([hub, service, n]) =>
+      both(
+        codePrompt(
+          b(
+            `For ${hub} ${service}, a historical order was dispatched at sequence ${n} and its delivery outcome was first available at sequence ${n + 4}. For the order at sequence ${n + 2}, which two statements are true?`,
+            `Tại ${hub} ${service}, một đơn trước được điều phối ở lượt ${n} và chỉ biết kết quả giao từ lượt ${n + 4}. Với đơn ở lượt ${n + 2}, hai nhận định nào đúng?`,
+          ),
+          "prior_three = Window.partitionBy('hub').orderBy('dispatch_seq').rowsBetween(-3, -1)",
+        ),
+        b(
+          "The earlier dispatch is in the previous-three-row window if the hub sequences are consecutive.",
+          "Nếu thứ tự trong điểm liên tiếp, đơn đó thuộc cửa sổ ba dòng trước.",
+        ),
+        b(
+          "Its outcome is not yet usable and must be excluded by an availability check.",
+          "Kết quả của đơn đó chưa dùng được và phải bị loại khi kiểm tra thời điểm có dữ liệu.",
+        ),
+        b(
+          "The ordered frame automatically excludes every outcome loaded later.",
+          "Cửa sổ đã sắp thứ tự tự loại mọi kết quả được nạp về sau.",
+        ),
+        b(
+          "Count the outcome because all recorded durations are known at every dispatch.",
+          "Cứ đếm kết quả vì mọi thời gian ghi trong tệp đã có ở mọi lượt điều phối.",
+        ),
+      ),
+    ),
     family("where", ([hub, service, n]) =>
       both(
         codePrompt(

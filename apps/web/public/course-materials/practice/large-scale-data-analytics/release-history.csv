@@ -1,0 +1,11 @@
+shipment_id,hub,dispatch_seq,promised_hours,elapsed_hours,known_before_seq
+0001,COAST,1,8,7,2
+0002,COAST,2,8,9,5
+0003,COAST,3,8,,
+0004,COAST,4,8,8,5
+0005,COAST,5,8,6,6
+0006,COAST,6,8,10,7
+0007,DELTA,1,12,11,2
+0008,DELTA,2,12,15,3
+0009,DELTA,3,12,12,4
+0010,DELTA,4,12,13,5

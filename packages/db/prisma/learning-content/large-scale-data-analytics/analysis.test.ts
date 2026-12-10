@@ -78,12 +78,17 @@ test("transformation and exploration lessons have verified outcomes and exact fi
       "notebook-check-scan-coverage",
       ["dispatch-audit.py", "dispatch-exploration.ipynb", "dispatch-weeks.csv"],
     ],
+    [
+      "match-the-route-effective-at-dispatch",
+      ["dated-dispatches.csv", "route-versions.csv"],
+    ],
+    ["use-only-outcomes-known-at-dispatch", ["release-history.csv"]],
   ]);
   for (const { key, lessons } of analyticsAnalysis) {
     assert.equal(lessons[0].type, "LESSON_INTRODUCTION");
     assert.equal(
       lessons.filter((lesson) => lesson.type === "EXERCISE_CODING").length,
-      key === "dataframe-transforms" ? 2 : 1,
+      key === "dataframe-transforms" ? 4 : 1,
     );
     for (const lesson of lessons) {
       const fences = (body: string) =>

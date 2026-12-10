@@ -1,4 +1,22 @@
 {
+  "3aacded58e584050badc63a4475bffcf3490d8c7f960de1644739d60f0963e8d": {
+    "kind": "console",
+    "note": [
+      "The noon dispatch uses only the newer version. Missing routes and a known version with missing distance remain distinct.",
+      "Đơn xuất phát đúng giữa trưa chỉ khớp phiên bản mới. Không có tuyến và có phiên bản nhưng thiếu quãng đường vẫn là hai trường hợp khác nhau."
+    ],
+    "output": "0001:d-ex-old,72\n0002:d-ex-new,86\n0003:d-ex-new,86\n0004:c-st-old,135\n0005:NO ROUTE,NA\n0006:c-st-new,140\n0007:NO ROUTE,NA\n0008:d-st-1,NA",
+    "runtime": "Python 3.12.10 · PySpark 3.5.10 · Java 17"
+  },
+  "480599833c4adecf84e258c9d4a0047f5704de3e8e11ee7b239a32f49381a6e3": {
+    "kind": "console",
+    "note": [
+      "Orders 0003 and 0004 have only one available outcome even though the completed dataset contains two measurements in their history.",
+      "Đơn 0003 và 0004 chỉ có một kết quả đã biết dù bản dữ liệu hoàn chỉnh chứa hai số đo trong lịch sử của mỗi đơn."
+    ],
+    "output": "0001:0,0,NA\n0002:1,1,1/1\n0003:2,1,1/1\n0004:2,1,1/1\n0005:2,2,1/2\n0006:2,2,2/2\n0007:0,0,NA\n0008:1,1,1/1\n0009:2,2,1/2\n0010:3,3,2/3",
+    "runtime": "Python 3.12.10 · PySpark 3.5.10 · Java 17"
+  },
   "5367ce93f9c7a860c4c4a2e1275d93e65f131b68ba20d9ae873f88e06b9905c1": {
     "kind": "console",
     "note": [

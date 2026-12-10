@@ -1,0 +1,7 @@
+hub,service,route_version,valid_from,valid_to,route_km
+DELTA,express,d-ex-old,2026-04-01T00:00:00Z,2026-04-01T12:00:00Z,72
+DELTA,express,d-ex-new,2026-04-01T12:00:00Z,,86
+COAST,standard,c-st-old,2026-04-01T00:00:00Z,2026-04-03T00:00:00Z,135
+COAST,standard,c-st-new,2026-04-04T00:00:00Z,,140
+DELTA,standard,d-st-1,2026-04-01T00:00:00Z,,
+WEST,express,w-ex-1,2026-04-01T00:00:00Z,,67

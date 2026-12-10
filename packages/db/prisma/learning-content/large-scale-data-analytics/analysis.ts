@@ -8,6 +8,10 @@ import { readingPairs } from "./paired-exploration";
 import { routeCoding } from "./route-coding";
 import { sqlCoding } from "./sql-coding";
 import { readingSqlReport } from "./sql-report";
+import { temporalCoding } from "./temporal-coding";
+import { readingTemporalJoin } from "./temporal-join";
+import { historyCoding } from "./window-coding";
+import { readingWindowHistory } from "./window-history";
 
 export const analyticsAnalysis = [
   {
@@ -36,6 +40,14 @@ export const analyticsAnalysis = [
             "Phân biệt tuyến đã khớp với tuyến có quãng đường",
           ),
           b(
+            "Select the route version effective at dispatch",
+            "Chọn phiên bản tuyến có hiệu lực lúc điều phối",
+          ),
+          b(
+            "Use only delivery outcomes available at the time of dispatch",
+            "Chỉ dùng kết quả giao hàng đã biết lúc điều phối",
+          ),
+          b(
             "Input profiling, signed delivery gaps and verified exports",
             "Kiểm tra đầu vào, tính chênh lệch giao hàng có dấu và đọc lại tệp xuất",
           ),
@@ -51,6 +63,10 @@ export const analyticsAnalysis = [
       ),
       readingJoin,
       routeCoding,
+      readingTemporalJoin,
+      temporalCoding,
+      readingWindowHistory,
+      historyCoding,
       readingHandoff,
       handoffCoding,
     ],
