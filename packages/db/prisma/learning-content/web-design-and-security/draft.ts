@@ -1,3 +1,6 @@
+import { cssFoundations, cssSources } from "./css-foundations";
+import { cssLayout } from "./css-layout";
+import { cssPractice, cssWorkshop } from "./css-workshop";
 import { designFoundations } from "./design-foundations";
 import { designArchitecture, designSources } from "./design-architecture";
 import { designRelease } from "./design-release";
@@ -77,4 +80,20 @@ export const htmlSection = {
   },
   lessons: [...htmlFoundations, ...htmlContent, ...htmlControls, htmlWorkshop],
   practice: htmlPractice,
+};
+
+export const cssSection = {
+  key: "css",
+  title: p("CSS and responsive layout", "CSS và bố cục đáp ứng"),
+  introduction: {
+    key: "css-introduction",
+    title: "Section introduction: CSS and responsive layout",
+    titleVi: "Giới thiệu chương: CSS và bố cục đáp ứng",
+    type: "LESSON_INTRODUCTION" as const,
+    estimatedMinutes: 5,
+    content: `Follow [Learning Web Design, Chapters 11–21](${cssSources.book}): rules, readable text, the box model, flow, Flexbox, Grid, responsive design, and optional motion and utilities. Reuse the local HTML directory without changing its core structure. Test the layout at the exact media-query boundary and verify that keyboard use still works.`,
+    contentVi: `Đọc theo trình tự [Learning Web Design, chương 11–21](${cssSources.book}) (tiếng Anh): quy tắc CSS, chữ dễ đọc, mô hình hộp, luồng bố cục, Flexbox, Grid, thiết kế đáp ứng, chuyển động tùy chọn và lớp tiện ích. Dùng lại danh mục HTML cục bộ và giữ nguyên cấu trúc chính. Thử ngay tại ngưỡng media query và kiểm bàn phím vẫn dùng được.`,
+  },
+  lessons: [...cssFoundations, ...cssLayout, cssWorkshop],
+  practice: cssPractice,
 };

@@ -23,6 +23,7 @@ import {
   hasRotationCapacity,
 } from "../apps/web/sites/learn/lib/exerciseRules";
 import {
+  cssSection,
   designSection,
   htmlSection,
   internetSection,
@@ -31,8 +32,13 @@ import { localDirectoryLab } from "../packages/db/prisma/learning-content/web-de
 import { internetReview } from "../packages/db/prisma/learning-content/web-design-and-security/internet-review";
 import { designReview } from "../packages/db/prisma/learning-content/web-design-and-security/design-review";
 import { htmlReview } from "../packages/db/prisma/learning-content/web-design-and-security/html-review";
+import { cssReview } from "../packages/db/prisma/learning-content/web-design-and-security/css-review";
 import { designWorkshop } from "../packages/db/prisma/learning-content/web-design-and-security/design-workshop";
 import { htmlWorkshop } from "../packages/db/prisma/learning-content/web-design-and-security/html-workshop";
+import {
+  cssStarter,
+  cssWorkshop,
+} from "../packages/db/prisma/learning-content/web-design-and-security/css-workshop";
 
 const folder = new URL(
   "../apps/web/public/course-materials/practice/web-design-and-security/",
@@ -43,6 +49,7 @@ for (const [name, build] of [
   ["Internet", internetReview],
   ["design and release", designReview],
   ["Semantic HTML", htmlReview],
+  ["CSS and responsive layout", cssReview],
 ] as const) {
   test(`the ${name} review supports ten fresh bilingual attempts`, () => {
     const { blueprint, questions } = build();
@@ -73,10 +80,13 @@ test("Internet foundations teach before examples and link localized source downl
   assert.equal(designSection.lessons.at(-1)?.key, designWorkshop.key);
   assert.equal(htmlSection.lessons.length, 10);
   assert.equal(htmlSection.lessons.at(-1)?.key, htmlWorkshop.key);
+  assert.equal(cssSection.lessons.length, 10);
+  assert.equal(cssSection.lessons.at(-1)?.key, cssWorkshop.key);
   for (const lesson of [
     ...internetSection.lessons,
     ...designSection.lessons,
     ...htmlSection.lessons,
+    ...cssSection.lessons,
   ]) {
     const check = readCompletionCheck(lesson.completionCheck);
     assert.ok(check?.explanation && check.explanationVi, lesson.key);
@@ -141,6 +151,8 @@ test("Internet foundations teach before examples and link localized source downl
     designSection.practice.contentVi,
     htmlSection.practice.content,
     htmlSection.practice.contentVi,
+    cssSection.practice.content,
+    cssSection.practice.contentVi,
   ])
     assert.equal(
       readingBlocks(body).filter((part) => part.kind === "answer").length,
@@ -228,6 +240,242 @@ async function localServer(dir: string) {
     throw error;
   }
 }
+
+test("CSS workshop attaches the localized starter, diagram and stylesheet in both languages", async () => {
+  for (const [locale, body] of [
+    ["en", cssWorkshop.content],
+    ["vi", cssWorkshop.contentVi],
+  ] as const) {
+    const paths = [
+      ...body.matchAll(/\]\((\/course-materials\/practice\/[^)]+)\)/g),
+    ].map((row) => row[1]!);
+    assert.deepEqual(
+      paths.map((path) => path.split("/").at(-1)),
+      [...cssStarter(locale)],
+    );
+    for (const path of paths) {
+      assert.ok(isLessonPracticeFile(path), path);
+      assert.ok(
+        (await readFile(new URL(path.split("/").at(-1)!, folder))).length > 0,
+      );
+    }
+    assert.match(body, /<link rel="stylesheet" href="directory\.css">/);
+    assert.match(body, /python -m http.server 8765 --bind 127\.0\.0\.1/);
+  }
+});
+
+function contrastRatio(left: string, right: string) {
+  const luminance = (color: string) => {
+    const channels = color.match(/\d+/g)?.map(Number);
+    assert.equal(channels?.length, 3, color);
+    return channels!.reduce((total, value, i) => {
+      const level = value / 255;
+      const linear =
+        level <= 0.04045 ? level / 12.92 : ((level + 0.055) / 1.055) ** 2.4;
+      return total + linear * [0.2126, 0.7152, 0.0722][i]!;
+    }, 0);
+  };
+  const a = luminance(left);
+  const b = luminance(right);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+test(
+  "responsive workshop tests both layouts, changed CSS and keyboard behavior in Chrome",
+  { skip: !playwrightPath || !browserPath },
+  async () => {
+    const { chromium } = createRequire(import.meta.url)(playwrightPath!);
+    const browser = await chromium.launch({
+      executablePath: browserPath,
+      headless: true,
+    });
+    try {
+      for (const locale of ["en", "vi"] as const) {
+        const dir = await mkdtemp(join(tmpdir(), "learn-web-css-"));
+        const page = await browser.newPage({
+          viewport: { width: 320, height: 800 },
+        });
+        let server: Awaited<ReturnType<typeof localServer>> | undefined;
+        try {
+          const [htmlSource, svgSource, cssSource] = cssStarter(locale);
+          const html = (
+            await readFile(new URL(htmlSource, folder), "utf8")
+          ).replace(
+            "</head>",
+            '<link rel="stylesheet" href="directory.css"></head>',
+          );
+          const css = await readFile(new URL(cssSource, folder), "utf8");
+          const stylesheet = join(dir, "directory.css");
+          const directory = join(dir, "directory.html");
+          await writeFile(directory, html);
+          await writeFile(stylesheet, css);
+          await copyFile(
+            fileURLToPath(new URL(svgSource, folder)),
+            join(dir, "route.svg"),
+          );
+          server = await localServer(dir);
+          const url = server.base + "/directory.html";
+          await page.route(
+            "**/directory.css",
+            (route: { continue(): Promise<void> }) => route.continue(),
+          );
+          const response = page.waitForResponse(
+            (r: { url(): string }) =>
+              r.url() === server!.base + "/directory.css",
+          );
+          assert.equal((await page.goto(url)).status(), 200);
+          const cssResponse = await response;
+          assert.equal(cssResponse.status(), 200);
+          assert.match(cssResponse.headers()["content-type"], /^text\/css/);
+          const colors = await page.evaluate(() => {
+            const button = getComputedStyle(document.querySelector("button")!);
+            const link = getComputedStyle(document.querySelector("nav a")!);
+            return {
+              button: button.color,
+              buttonSurface: button.backgroundColor,
+              link: link.color,
+              canvas: getComputedStyle(document.body).backgroundColor,
+            };
+          });
+          assert.ok(contrastRatio(colors.button, colors.buttonSurface) >= 4.5);
+          assert.ok(contrastRatio(colors.link, colors.canvas) >= 4.5);
+
+          const geometry = async (width: number) => {
+            await page.setViewportSize({ width, height: 800 });
+            return page.evaluate(() => {
+              const main = document.querySelector("main")!;
+              const [first, second] = main.querySelectorAll("section");
+              const firstBox = first!.getBoundingClientRect();
+              const secondBox = second!.getBoundingClientRect();
+              const image = main.querySelector("img")!;
+              const figure = main.querySelector("figure")!;
+              const style = getComputedStyle(main);
+              return {
+                display: style.display,
+                tracks: style.gridTemplateColumns.split(" ").map(parseFloat),
+                overflows: [
+                  document.documentElement,
+                  main,
+                  first!,
+                  second!,
+                ].some((element) => element.scrollWidth > element.clientWidth),
+                row: Math.abs(firstBox.top - secondBox.top) < 1,
+                stack: firstBox.bottom <= secondBox.top,
+                imageFits:
+                  image.naturalWidth > 0 &&
+                  image.getBoundingClientRect().width <= figure.clientWidth,
+              };
+            });
+          };
+          for (const [width, tracks] of [
+            [320, 1],
+            [767, 1],
+            [768, 2],
+            [1280, 2],
+          ] as const) {
+            const layout = await geometry(width);
+            assert.equal(layout.display, "grid");
+            assert.equal(layout.tracks.length, tracks, `${locale}: ${width}px`);
+            assert.ok(!layout.overflows && layout.imageFits);
+            assert.equal(layout.row, tracks === 2);
+            assert.equal(layout.stack, tracks === 1);
+            if (tracks === 2)
+              assert.ok(
+                Math.abs(layout.tracks[0]! / layout.tracks[1]! - 1.5) < 0.01,
+              );
+          }
+          await geometry(320);
+          await page.keyboard.press("Tab");
+          assert.equal(
+            await page.locator("a:focus").getAttribute("href"),
+            "#main",
+          );
+          assert.equal(
+            await page
+              .locator("a:focus")
+              .evaluate((node: Element) => getComputedStyle(node).outlineWidth),
+            "3px",
+          );
+          await page.keyboard.press("Enter");
+          await page.waitForURL(url + "#main");
+          await page.keyboard.press("Tab");
+          assert.equal(
+            await page.locator("input:focus").getAttribute("id"),
+            "visit-hour",
+          );
+          await page.keyboard.type("12");
+          await page.keyboard.press("Enter");
+          await page.waitForURL(url + "?visit-hour=12");
+          const button = page.getByRole("button");
+          await page.emulateMedia({ reducedMotion: "no-preference" });
+          assert.equal(
+            await button.evaluate(
+              (node: Element) => getComputedStyle(node).transitionDuration,
+            ),
+            "0.12s",
+          );
+          await page.emulateMedia({ reducedMotion: "reduce" });
+          assert.equal(
+            await button.evaluate(
+              (node: Element) => getComputedStyle(node).transitionDuration,
+            ),
+            "0s",
+          );
+
+          const linkLabel =
+            locale === "vi"
+              ? "Xem hướng dẫn dự kiến trước khi đến"
+              : "Review planning instructions before visiting";
+          await writeFile(
+            directory,
+            html.replace(
+              "</ul>",
+              `<li><a href="#planning">${linkLabel}</a></li></ul>`,
+            ),
+          );
+          await writeFile(
+            stylesheet,
+            css
+              .replace("(min-width: 48rem)", "(min-width: 56rem)")
+              .replace(
+                "minmax(0, 3fr) minmax(0, 2fr)",
+                "repeat(2, minmax(0, 1fr))",
+              ),
+          );
+          await page.goto(url);
+          assert.equal((await geometry(895)).tracks.length, 1);
+          const amended = await geometry(896);
+          assert.equal(amended.tracks.length, 2);
+          assert.ok(
+            Math.abs(amended.tracks[0]! - amended.tracks[1]!) < 1 &&
+              !amended.overflows,
+          );
+          await page.addStyleTag({ content: "html { font-size: 24px; }" });
+          assert.equal((await geometry(320)).overflows, false);
+          const link = page.getByRole("link", { name: linkLabel });
+          const firstLink = page.getByRole("link").first();
+          await firstLink.focus();
+          for (let i = 0; i < 3; i++) await page.keyboard.press("Tab");
+          assert.equal(
+            await link.evaluate(
+              (element: Element) => document.activeElement === element,
+            ),
+            true,
+          );
+          await page.keyboard.press("Enter");
+          await page.waitForURL(url + "#planning");
+          assert.ok(await page.getByRole("button").isVisible());
+        } finally {
+          await page.close();
+          await server?.stop();
+          await rm(dir, { recursive: true, force: true });
+        }
+      }
+    } finally {
+      await browser.close();
+    }
+  },
+);
 
 test(
   "local Semantic HTML: keyboard landmarks, named controls and changed values in both languages",
