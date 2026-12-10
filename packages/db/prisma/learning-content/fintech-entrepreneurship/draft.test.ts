@@ -14,11 +14,14 @@ import { canvasReview } from "./canvas-review";
 import { canvasWorkshop } from "./canvas-workshop";
 import { ecosystem } from "./ecosystem";
 import { funding } from "./funding";
+import { fundingReviewDraft } from "./funding-review";
 import { credit } from "./credit";
 import { capacity, concentration } from "./credit-decisions";
 import { fintechPractice } from "./model";
 import { economics } from "./economics";
 import { monitoring } from "./monitoring";
+import { investmentTerms } from "./investment-terms";
+import { pitchEvidence } from "./pitch-evidence";
 import { ecosystemReviewDraft } from "./ecosystem-review";
 import { competitionReviewDraft } from "./competition-review";
 import { competition } from "./competition";
@@ -67,6 +70,7 @@ test("draft reviews keep bilingual answers aligned without reusing quick-check p
     [ecosystemReviewDraft, 8],
     [competitionReviewDraft, 17],
     [canvasReview, 100],
+    [fundingReviewDraft, 21],
   ] as const) {
     assert.equal(pool.questions.length, count);
     assert.equal(new Set(pool.questions.map(({ id }) => id)).size, count);
@@ -296,6 +300,19 @@ test("funding offers are compared after payments due before the milestone", () =
     capital[0]!.contentVi,
     /11 triệu đồng; E còn[^\n]+20 triệu[^\n]+16 triệu/,
   );
+  const day20 = [
+    { day: 10, amount: 35, committed: true },
+    { day: 35, amount: 25, committed: true },
+    { day: 30, amount: 120, committed: false },
+  ]
+    .filter(({ day, committed }) => day <= 20 && committed)
+    .reduce((total, { amount }) => total + amount, 0);
+  assert.equal(day20, 35);
+  assert.equal(45 - day20, 10);
+  assert.match(
+    capital[1]!.contentVi,
+    /Đến ngày 20 mới chắc có 35 triệu đồng, còn thiếu 10 triệu/,
+  );
 });
 
 test("credit practice checks stress coverage and the projected portfolio share separately", () => {
@@ -433,4 +450,105 @@ test("the Canvas section review supports ten disjoint timed draws with bilingual
     assert.equal(scoreAttempt(drawn, {}), 0);
   }
   assert.equal(used.size, 100);
+});
+
+test("option reserves and preference rules change the comparison even at the same headline price", () => {
+  const start = 600_000;
+  const optionPool = 150_000;
+  const price = 9_000_000_000 / (start + optionPool);
+  const issued = 3_000_000_000 / price;
+  assert.deepEqual([price, issued], [12_000, 250_000]);
+  assert.deepEqual(
+    [start, optionPool, issued].map(
+      (shares) => shares / (start + optionPool + issued),
+    ),
+    [0.6, 0.15, 0.25],
+  );
+  assert.match(
+    investmentTerms[0]!.contentVi,
+    /nhóm sáng lập 60%, quỹ 15%, nhà đầu tư 25%/,
+  );
+
+  const distributable = 5_000_000_000;
+  const preference = 1_500_000_000;
+  const ownership = 0.2;
+  const nonParticipating = Math.max(
+    Math.min(preference, distributable),
+    ownership * distributable,
+  );
+  const participating =
+    Math.min(preference, distributable) +
+    ownership * Math.max(0, distributable - preference);
+  assert.deepEqual(
+    [
+      nonParticipating,
+      distributable - nonParticipating,
+      participating,
+      distributable - participating,
+    ],
+    [1_500_000_000, 3_500_000_000, 2_200_000_000, 2_800_000_000],
+  );
+  assert.match(
+    investmentTerms[2]!.content,
+    /Non-participating:[^\n]+3\.5 billion[^\n]+Participating:[^\n]+2\.2 billion[^\n]+2\.8 billion/,
+  );
+});
+
+test("the milestone workbook reconciles balances and minimum raises in both languages", () => {
+  const rows = fixtureRows("raise-milestones.csv").map((row) =>
+    row.map(Number),
+  );
+  const balances = (downside: boolean, deferrable: boolean) => {
+    let balance = 75_000_000;
+    return rows.map(([, committed, optional, base, stressed]) => {
+      balance +=
+        (downside ? stressed! : base!) -
+        committed! -
+        (deferrable ? optional! : 0);
+      return balance / 1_000_000;
+    });
+  };
+  const base = balances(false, true);
+  const stress = balances(true, true);
+  const focused = balances(true, false);
+  assert.deepEqual(base, [29, -25, -73, -88]);
+  assert.deepEqual(stress, [27, -32, -89, -114]);
+  assert.deepEqual(focused, [35, -12, -49, -74]);
+  assert.deepEqual(
+    [base, stress, focused].map((values) => 20 - Math.min(75, ...values)),
+    [108, 134, 94],
+  );
+  const findAnswer = (body: string) =>
+    readingBlocks(body).find(({ kind }) => kind === "answer")?.content;
+  assert.match(
+    findAnswer(pitchEvidence[0]!.content) ?? "",
+    /108 million[^\n]+134 million[^\n]+94 million/,
+  );
+  assert.match(
+    findAnswer(pitchEvidence[0]!.contentVi) ?? "",
+    /108 triệu[^\n]+134 triệu[^\n]+94 triệu/,
+  );
+  const file = `${fintechPractice}/raise-milestones.csv`;
+  assert.deepEqual(
+    lessons
+      .filter(({ content }) => content.includes(file))
+      .map(({ key }) => key),
+    [pitchEvidence[0]!.key],
+  );
+  assert.match(
+    findAnswer(pitchEvidence[1]!.contentVi) ?? "",
+    /10\/16[^\n]+4\/16[^\n]+400\.000 đồng/,
+  );
+});
+
+test("draft funding questions are not provisionable as a timed review yet", () => {
+  assert.throws(
+    () =>
+      composeAssessment(
+        "fintech-entrepreneurship-funding-review",
+        [fundingReviewDraft],
+        "SECTION_REVIEW",
+      ),
+    /Incomplete assessment bank/,
+  );
 });

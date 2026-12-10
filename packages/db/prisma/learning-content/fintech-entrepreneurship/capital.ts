@@ -65,4 +65,68 @@ export const capital = [
     ),
     minutes: 21,
   }),
+  fintechLesson({
+    key: "compare-angel-fund-and-accelerator-offers",
+    title: t(
+      "Compare funding partners by what they actually commit",
+      "So sánh đối tác cấp vốn theo cam kết thực tế",
+    ),
+    concept: t(
+      "An angel typically invests personal capital; a venture capital manager invests from a fund with its own mandate and time horizon. An accelerator is a structured support program that may or may not offer money. Seed refers to the stage or purpose of financing. These labels describe who or what you are dealing with; they do not determine the amount, timing, decision rights, or follow-on funding you receive.",
+      "Nhà đầu tư thiên thần thường dùng vốn cá nhân; đơn vị quản lý quỹ đầu tư mạo hiểm dùng tiền từ quỹ có tiêu chí đầu tư và thời hạn riêng. Chương trình tăng tốc hỗ trợ theo lộ trình, có nơi cấp tiền, có nơi không. ‘Hạt giống’ nói về giai đoạn hoặc mục đích cấp vốn. Các tên gọi giúp nhận ra đối tác thuộc loại nào, không cho biết sẽ nhận bao nhiêu, khi nào nhận, ai được quyết việc gì hay có vốn tiếp theo không.",
+    ),
+    method: t(
+      "Create four columns for cash available before the deadline, money available only on conditions, noncash support, and terms limiting future choices. Ask who can approve the investment and who will deliver practical help. Separate referrals from signed partner access. Compare the options against the same milestone, not against how many introductions each advertises.",
+      "Lập bốn cột: tiền dùng được trước hạn, tiền chỉ nhận nếu đạt điều kiện, hỗ trợ không bằng tiền và điều khoản hạn chế lựa chọn sau này. Hỏi ai có quyền duyệt đầu tư và ai thực sự hỗ trợ công việc. Tách lời giới thiệu khỏi quyền dùng nguồn của đối tác đã được ký. So các lựa chọn theo cùng cột mốc, không theo số lời giới thiệu được quảng bá.",
+    ),
+    worked: t(
+      "Sổ Quầy needs 55 million VND in new spendable cash by day 30 to review two provider connections. An angel can commit 60 million on day 15, with no provider access promised. The fund is interested in 180 million after a successful month-two review, with no initial commitment. The accelerator offers desk space and introductions, plus up to 40 million in reimbursements after eligible costs are paid. Only the angel covers the dated 55 million requirement as stated; even that offer does not prove either provider has approved the needed files.",
+      "Sổ Quầy cần thêm 55 triệu đồng dùng được trước hoặc đúng ngày 30 để kiểm hai kết nối nhà cung cấp. Nhà đầu tư thiên thần có thể cam kết 60 triệu vào ngày 15 nhưng không hứa quyền truy cập. Quỹ quan tâm mức 180 triệu nếu qua đợt rà tháng thứ hai, chưa cam kết khoản ban đầu. Chương trình tăng tốc cho chỗ làm, giới thiệu đối tác và có thể hoàn tối đa 40 triệu sau khi trả khoản chi đủ điều kiện. Theo dữ kiện đề bài, chỉ đề nghị thiên thần đáp ứng đủ 55 triệu đúng hạn; ngay cả đề nghị ấy cũng chưa chứng minh hai nhà cung cấp đã duyệt tệp.",
+    ),
+    variation: t(
+      "If the team can test one provider with an existing approved source, the funding need and schedule may change. Label the narrower checkpoint. It cannot furnish evidence about the second provider by inference, even if a larger investor remains interested.",
+      "Nếu nhóm có thể thử một nhà cung cấp bằng nguồn đã duyệt, nhu cầu vốn và lịch thử có thể khác. Ghi rõ mốc hẹp hơn. Kết quả đó không suy ra được kết quả của nhà cung cấp thứ hai, kể cả khi nhà đầu tư lớn hơn vẫn quan tâm.",
+    ),
+    practice: [
+      t(
+        "A pilot needs 45 million VND of new cash by day 20. An angel commits 35 million on day 10. An accelerator offers workspace and 25 million reimbursed on day 35. A fund says it may invest 120 million once a partner contract has been signed on or after day 30. Ignore any other receipts. Identify the best confirmed day-20 cash position, the remaining gap and one defensible next step. Explain why you cannot add the three amounts together.",
+        "Đợt thử cần 45 triệu đồng vốn mới trước hoặc đúng ngày 20. Nhà đầu tư thiên thần cam kết 35 triệu ngày 10. Chương trình tăng tốc cho chỗ làm và hoàn 25 triệu ngày 35. Quỹ nói có thể đầu tư 120 triệu khi ký xong hợp đồng đối tác, sớm nhất ngày 30. Không tính khoản thu khác. Xác định số vốn chắc chắn tốt nhất có vào ngày 20, khoản còn thiếu và một bước tiếp theo có căn cứ. Giải thích vì sao không được cộng ba số tiền.",
+      ),
+      t(
+        "Only 35 million VND is confirmed by day 20, leaving a 10 million gap. Ask for an additional committed early amount or defer at least 10 million of work if it can be delayed without invalidating the milestone; otherwise revise the schedule. The 25 million arrives after the need, and the 120 million is conditional and later. Neither is cash available on day 20.",
+        "Đến ngày 20 mới chắc có 35 triệu đồng, còn thiếu 10 triệu. Xin thêm khoản cam kết về sớm, hoặc hoãn phần việc ít nhất 10 triệu nếu không làm mất giá trị cột mốc. Nếu không được thì đổi lịch. Khoản 25 triệu về sau hạn cần; khoản 120 triệu vừa có điều kiện vừa về muộn. Cả hai không dùng được vào ngày 20.",
+      ),
+    ],
+    reading: source(
+      sources.finance,
+      "OpenStax Entrepreneurship, §9.1: entrepreneurial funding across the lifecycle",
+      t(
+        "Compare angel and venture fund incentives and then check which facts in the example are actual written commitments.",
+        "So động cơ của nhà đầu tư thiên thần và quỹ, rồi xem thông tin nào trong ví dụ thực sự là cam kết bằng văn bản.",
+      ),
+    ),
+    check: [
+      t(
+        "An accelerator offers introductions and a grant paid after the pilot. Which conclusion is supported before the first partner meeting?",
+        "Chương trình tăng tốc hứa giới thiệu đối tác và cấp tài trợ sau đợt thử. Trước lần họp đầu với đối tác, kết luận nào có căn cứ?",
+      ),
+      t(
+        "The introductions may be useful, but they neither grant data access nor supply cash before the grant date.",
+        "Lời giới thiệu có thể hữu ích nhưng chưa cấp quyền dùng dữ liệu hay cấp tiền trước ngày tài trợ.",
+      ),
+      t(
+        "The partner's data is approved for use because an introduction was offered.",
+        "Đã được duyệt dùng dữ liệu đối tác vì có lời giới thiệu.",
+      ),
+      t(
+        "The grant is available for all bills due before the pilot.",
+        "Có thể dùng tiền tài trợ cho mọi hóa đơn đến hạn trước đợt thử.",
+      ),
+    ],
+    explanation: t(
+      "A connection, a data-use approval and a cash receipt are separate events. Check the date and terms for each before putting it in the operating plan.",
+      "Kết nối với đối tác, phê duyệt dùng dữ liệu và tiền thực nhận là ba việc riêng. Kiểm ngày và điều kiện của từng việc trước khi đưa vào kế hoạch vận hành.",
+    ),
+    minutes: 20,
+  }),
 ];

@@ -19,6 +19,8 @@ export const sources = {
   alternatives: book + "ch02.html",
   canvas: book + "ch01.html",
   validation: book + "ch06.html",
+  feasibility: book + "ch04.html",
+  pitch: book + "ch05.html",
   payments: "https://www.bis.org/committees/cpmi/glossary",
   finance:
     "https://openstax.org/books/entrepreneurship/pages/9-1-overview-of-entrepreneurial-finance-and-accounting-strategies",

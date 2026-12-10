@@ -12,9 +12,11 @@ import { ecosystem } from "./ecosystem";
 import { experiments } from "./experiments";
 import { funding } from "./funding";
 import { governance } from "./governance";
+import { investmentTerms } from "./investment-terms";
 import { fintechCourseId } from "./model";
 import { monitoring } from "./monitoring";
 import { opportunity } from "./opportunity";
+import { pitchEvidence } from "./pitch-evidence";
 import { runway } from "./runway";
 import { segments } from "./segments";
 import { sectors } from "./sectors";
@@ -25,7 +27,7 @@ const authored = {
   discovery: [...discovery, ...segments],
   canvas: [...canvasDesign, ...canvas, ...experiments, canvasWorkshop],
   economics: [...economics, ...runway],
-  funding: [...capital, ...funding],
+  funding: [...capital, ...funding, ...investmentTerms, ...pitchEvidence],
   underwriting: [capacity, ...credit],
   risk: [...monitoring, concentration],
 };
