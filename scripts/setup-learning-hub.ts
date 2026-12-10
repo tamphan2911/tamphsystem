@@ -112,6 +112,7 @@ import { provisionBusinessAnalysisDraft, releaseBusinessAnalysisCourse } from ".
 import { provisionFintechDraft, releaseFintechCourse } from "./provision-fintech-entrepreneurship";
 import { provisionWebDesignDraft, releaseWebDesignCourse } from "./provision-web-design";
 import { provisionEconometricsDraft, releaseEconometricsCourse } from "./provision-econometrics";
+import { provisionBusinessInformationSystems } from "./provision-business-information-systems";
 import {
   provisionAnalyticsDraft,
   releaseAnalyticsCourse,
@@ -712,6 +713,7 @@ async function main() {
       await releaseWebDesignCourse(tx);
       await provisionEconometricsDraft(tx, author?.id);
       await releaseEconometricsCourse(tx);
+      await provisionBusinessInformationSystems(tx, author?.id);
       await provisionPythonWorkspace(tx);
       await provisionPythonKernelLesson(tx);
       await provisionDesktopSetup(tx);

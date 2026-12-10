@@ -1,4 +1,9 @@
 import { baTextbook } from "@repo/db/prisma/learning-content/business-analysis/model";
+import {
+  bisCourseId,
+  bisOpen,
+  bisTextbook,
+} from "@repo/db/prisma/learning-content/business-information-systems/model";
 import { crowdTextbook } from "@repo/db/prisma/learning-content/crowdfunding/textbook";
 import {
   econometricsCompanion,
@@ -357,6 +362,26 @@ const catalog: Record<string, CourseReadings> = {
             "IIBA: Chuẩn phân tích nghiệp vụ",
           ),
           "https://www.iiba.org/globalassets/business-analysis-resources/the-business-analysis-standard/files/the-business-analysis-standard.pdf",
+        ),
+      ]),
+    ],
+  },
+  [bisCourseId]: {
+    book: bisTextbook,
+    groups: [
+      onlineGroup([
+        online(
+          pair("SAP Learning: Business process integration", "SAP Learning: Tích hợp quy trình nghiệp vụ"),
+          bisOpen.processes[1],
+        ),
+        online(pair("SAP Learning: Procurement", "SAP Learning: Mua hàng"), bisOpen.procurement[1]),
+        online(
+          pair("SAP Learning: Customer billing", "SAP Learning: Lập hóa đơn khách hàng"),
+          bisOpen.billing[1],
+        ),
+        online(
+          pair("SAP Learning: Material requirements planning", "SAP Learning: Hoạch định nhu cầu vật tư"),
+          bisOpen.planning[1],
         ),
       ]),
     ],

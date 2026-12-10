@@ -55,6 +55,7 @@ export const courseIcons = {
   "financial-python": FunctionSquare,
   "machine-learning": BrainCircuit,
   "basic-analytics": ChartScatter,
+  "business-systems": Workflow,
   "crowd-markets": Network,
   fundamentals: BookOpen,
 };
