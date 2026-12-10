@@ -11,7 +11,7 @@ be checked against the actual course order before deciding what to change.
 | --- | --- | --- |
 | Crowdfunding and Crowd Markets | Contract rights and funding models; two-sided platforms and fees; debt and equity; governance and controls; descriptive, predictive and causal evidence | Five foundations inserted before application in the draft. Topic-level sequencing, timed exam alignment and public release still open. |
 | Introduction to Python | Types and conversion, expression evaluation, control flow, functions, collections, file/CSV structure and exceptions | Eight openings and nine later concept readings reconciled and rehearsed. Full learner-path and authenticated release review remains open. |
-| Machine Learning | Target, features and data splits; estimator vs. prediction; regression, probability, neighbors, margins and trees; assumptions and failure modes | Re-audit pending. Verify that objective, mechanism and baseline precede library use and scenarios. |
+| Machine Learning | Target, features and data splits; estimator vs. prediction; regression, probability, neighbors, margins and trees; assumptions and failure modes | All eight module openings reconciled and rehearsed against learners' current sequence. Review of later topics and authenticated delivery remains open. |
 | Data Mining | Unit of analysis and data quality; mining tasks; distance and feature scaling; validation, text and web data | Re-audit pending. Compare the Witten text to the required no-code Weka and spreadsheet path. |
 | Microeconomics | Scarcity, opportunity cost and assumptions; demand vs. quantity demanded; elasticity; marginal choice; costs and market structures | Re-audit pending. Inspect OpenStax definitions and diagrams before the campus examples. |
 | Macroeconomics I | Stocks and flows; real vs. nominal; accounting identities vs. behavioral relations; monetary, fiscal and open-economy mechanisms | Re-audit pending. Trace exact OpenStax readings before policy applications. |
@@ -77,9 +77,26 @@ unit allocation, loop termination and skips, list order, CSV parsing, invalid
 values and deferred callbacks. Retest banks with their existing code traces;
 do not infer coverage of every concept from a green rotation test.
 
-## Other source findings
+## Machine Learning module openings
 
-The [conditional independence lesson](uel/ml-inherited-bayes.ts) already
-explains the assumption and its scope before the invoice example. Retain that
-ordering and check whether prior, likelihood and posterior are defined in
-the earlier Naive Bayes introduction.
+The existing `machine-learning-<topic>-concept` readings now introduce the
+definition, mechanism, and limits before the original example. Each has one
+[ISLP](https://www.statlearning.com/resources-python) passage with a reading
+prompt. No worksheet, code submission, or assessment was replaced.
+
+| Topic | Assigned passage | Existing application and assessment evidence |
+| --- | --- | --- |
+| `learning-paradigms` | Section 2.1.4, supervised and unsupervised learning | Build time-bounded labels; the section review distinguishes data available now from later outcomes |
+| `linear-line` | Chapter 3 opening, linear regression | Compare predictions and residuals in Python; the review interprets errors and out-of-sample comparisons |
+| `logistic-log-odds` | Section 4.3.1, odds and log-odds | Compute probabilities and decision labels in Python; the review uses cost-sensitive thresholds |
+| `neighbors-example-based` | Section 2.2.3, k-nearest neighbors | Trace ranked neighbors and ties; the review checks scaling and the vote rule |
+| `bayes-bayes-rule` | Section 4.4.4, Naive Bayes | Recompute scores when a signal changes; the review separates evidence, priors and missing values |
+| `svm-margin` | Section 9.1.3, maximal margin classifier and Figure 9.2 | Trace score, geometric distance, and hinge loss; the review interprets a margin violation |
+| `trees-split` | Section 8.1.1, regression trees | Compare candidate splits in Python; the review distinguishes training gain from evidence of generalization |
+| `ensembles-bagging` | Section 8.2.2, random forests | Compare one prediction with an ensemble vote; the review checks which rows qualify for out-of-bag evaluation |
+
+The populated rehearsal confirmed eight updates, a no-op on a second run,
+and preservation of an instructor edit, all exercises and question banks,
+a reading completion and a frozen midterm. The later [conditional independence
+lesson](uel/ml-inherited-bayes.ts) still explains the assumption before the
+invoice example; its details and existing reading are unchanged.
