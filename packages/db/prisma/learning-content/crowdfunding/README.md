@@ -55,3 +55,18 @@ checked for ten non-repeating attempts, scoring, and answer privacy.
 The draft has 31 instructional sessions across four sections, each with a timed
 review. Outcomes, network evidence, the capstone and cumulative assessments
 are still to be built. No lessons are published.
+
+## Outcomes and network evidence: coverage check
+
+Drive contains the primary textbook in the course's shared reference folder.
+Use the publisher's open chapter links for learner access. The original UEL
+outline's analytics topics require performance measures, predictive and
+econometric models, applied network analysis, and alternative data. Two
+unassembled readings distinguish volume from project outcomes and show how
+missing repayments can reverse a comparison. Only the former assigns Chapter 3
+figures 3.1–3.2 for a specific interpretation task. Tests recompute all
+rates, enumerate possible missing outcomes and show why the ranking is
+unresolved. Follow these with prediction-time eligibility, cohort validation,
+selection, verified network edges, and limits of a causal interpretation. The
+launch and platform material still needs an explicit comparison of
+crowdsourcing and prediction markets with crowdfunding before release.
