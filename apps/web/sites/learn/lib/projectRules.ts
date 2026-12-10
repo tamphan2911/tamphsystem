@@ -1,6 +1,7 @@
 import type { LearnProjectFileKind } from "@repo/db";
 import { PASS_SCORE } from "./exerciseRules";
 import { econometricsCapstoneId } from "@repo/db/prisma/learning-content/econometrics/capstone";
+import { bisCapstoneId } from "@repo/db/prisma/learning-content/business-information-systems/capstone";
 
 export const projectPassScore = PASS_SCORE;
 
@@ -396,8 +397,61 @@ const econometricsRubric = [
   },
 ] as const;
 
+const bisSlots = [
+  { kind: "PROPOSAL", label: "Release decision", extension: "pdf", maxMB: 4 },
+  {
+    kind: "LITERATURE_REVIEW",
+    label: "Reconciliation and testing appendix",
+    extension: "pdf",
+    maxMB: 8,
+  },
+] as const;
+
+const bisRubric = [
+  {
+    key: "question",
+    label: "Document trace",
+    detail:
+      "Link authorized orders, receipts, issues, invoices and payments by document and line with accountable roles.",
+  },
+  {
+    key: "literature",
+    label: "Stock and open quantities",
+    detail:
+      "Reconcile location and company stock, open purchase and sales quantities, and unbilled issues.",
+  },
+  {
+    key: "methods",
+    label: "Financial reconciliation",
+    detail:
+      "Show balanced referenced postings and both open balances at the same cutoff.",
+  },
+  {
+    key: "search",
+    label: "Unapplied cash scenario",
+    detail:
+      "Explain what confirmed cash changes and what remains open before verified allocation.",
+  },
+  {
+    key: "references",
+    label: "Release decision and repeat-posting controls",
+    detail:
+      "Distinguish observed mismatch from suspected cause; show qualified normal and retry tests and an approval gate.",
+  },
+] as const;
+
 function instructorProject(sessionId: string) {
   switch (sessionId) {
+    case bisCapstoneId:
+      return {
+        slots: bisSlots,
+        rubric: bisRubric,
+        filenames: ["release-decision", "reconciliation-and-tests"],
+        uploadError:
+          "Upload the release decision and reconciliation and testing appendix as PDFs within the listed limits.",
+        instructions:
+          "An instructor grades this project. Submit the release decision and a separate reconciliation and testing appendix.",
+      };
     case econometricsCapstoneId:
       return {
         slots: econometricsSlots,

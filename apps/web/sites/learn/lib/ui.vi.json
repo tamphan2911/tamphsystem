@@ -700,5 +700,19 @@
   "Status": "Trạng thái",
   "Test bank settings": "Cài đặt ngân hàng câu hỏi",
   "Total courses": "Tổng số khóa học",
-  "Waiting for AI": "Chờ AI chấm"
+  "Waiting for AI": "Chờ AI chấm",
+  "Release decision": "Kiến nghị triển khai",
+  "Reconciliation and testing appendix": "Phụ lục đối chiếu và kiểm thử",
+  "Document trace": "Truy vết chứng từ",
+  "Link authorized orders, receipts, issues, invoices and payments by document and line with accountable roles.": "Liên kết đơn đã duyệt, phiếu nhập và xuất, hóa đơn và thanh toán theo mã chứng từ, số dòng và vai trò chịu trách nhiệm.",
+  "Stock and open quantities": "Tồn kho và số lượng còn mở",
+  "Reconcile location and company stock, open purchase and sales quantities, and unbilled issues.": "Đối chiếu tồn từng kho và toàn công ty, lượng còn mở theo đơn mua và bán, và lượng đã xuất chưa lập hóa đơn.",
+  "Financial reconciliation": "Đối chiếu kế toán",
+  "Show balanced referenced postings and both open balances at the same cutoff.": "Trình bày các bút toán cân có tham chiếu và hai số dư công nợ tại cùng mốc chốt.",
+  "Unapplied cash scenario": "Tình huống tiền thu chưa phân bổ",
+  "Explain what confirmed cash changes and what remains open before verified allocation.": "Giải thích xác nhận tiền về làm đổi điều gì và khoản nào còn mở trước khi xác minh phân bổ.",
+  "Release decision and repeat-posting controls": "Kiến nghị triển khai và kiểm soát ghi trùng",
+  "Distinguish observed mismatch from suspected cause; show qualified normal and retry tests and an approval gate.": "Phân biệt sai lệch đã thấy với nguyên nhân nghi ngờ; trình bày phép thử ghi bình thường, gửi lại và điều kiện duyệt triển khai.",
+  "Upload the release decision and reconciliation and testing appendix as PDFs within the listed limits.": "Tải kiến nghị triển khai và phụ lục đối chiếu, kiểm thử dưới dạng PDF trong giới hạn dung lượng đã nêu.",
+  "An instructor grades this project. Submit the release decision and a separate reconciliation and testing appendix.": "Giảng viên chấm bài này. Nộp kiến nghị triển khai và phụ lục đối chiếu, kiểm thử riêng."
 }

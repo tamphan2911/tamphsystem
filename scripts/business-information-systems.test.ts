@@ -5,6 +5,16 @@ import {
   hasRotationCapacity,
 } from "../apps/web/sites/learn/lib/exerciseRules";
 import { readingBlocks } from "../apps/web/sites/learn/lib/readingBlocks";
+import {
+  projectRubricFor,
+  projectSlotsFor,
+  requiresProjectInstructor,
+} from "../apps/web/sites/learn/lib/projectRules";
+import {
+  bisCapstone,
+  bisCapstoneId,
+  bisCutoverFixture,
+} from "../packages/db/prisma/learning-content/business-information-systems/capstone";
 import { accountingReview } from "../packages/db/prisma/learning-content/business-information-systems/accounting-review";
 import {
   accountingRows,
@@ -449,6 +459,44 @@ test("the stock transfer conserves total quantity and late supply does not cover
       4,
     );
   }
+});
+
+test("the capstone independently identifies one proven inventory discrepancy and a separate cash-allocation variation", () => {
+  const f = bisCutoverFixture;
+  const north = f.north + f.transfer + f.received - f.issued;
+  const south = f.south - f.transfer;
+  assert.deepEqual([north, south, north + south], [27, 6, 33]);
+  assert.deepEqual(
+    [f.purchase - f.received, f.sold - f.issued, f.issued - f.billed],
+    [4, 6, 1],
+  );
+  assert.equal(
+    f.received * f.vendorPrice - f.vendorPaid,
+    f.candidate.payableOpen,
+  );
+  assert.equal(
+    f.billed * f.salesPrice - f.customerPaid,
+    f.candidate.receivableOpen,
+  );
+  assert.equal(f.billed * f.salesPrice, 2340);
+  assert.equal(f.issued * f.unitCost, 1750);
+  assert.equal(f.received * f.vendorPrice, 1440);
+  assert.deepEqual(
+    [f.candidate.north - north, f.candidate.south - south],
+    [8, 0],
+  );
+  for (const field of ["content", "contentVi"] as const) {
+    assert.match(bisCapstone[field], /GR-990/);
+    assert.match(bisCapstone[field], /A-551/);
+    assert.match(bisCapstone[field], /(?:North stock|Bắc) 35/);
+    assert.doesNotMatch(bisCapstone[field], /::reading-answer/);
+  }
+  assert.ok(requiresProjectInstructor(bisCapstoneId));
+  assert.deepEqual(
+    projectSlotsFor(bisCapstoneId).map(({ extension }) => extension),
+    ["pdf", "pdf"],
+  );
+  assert.equal(projectRubricFor(bisCapstoneId).length, 5);
 });
 
 for (const [name, review] of [

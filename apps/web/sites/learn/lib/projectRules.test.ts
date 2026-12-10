@@ -26,6 +26,7 @@ import {
   requiresProjectInstructor,
 } from "./projectRules";
 import vi from "./ui.vi.json";
+import { bisCapstoneId } from "@repo/db/prisma/learning-content/business-information-systems/capstone";
 
 const below = {
   question: 1,
@@ -208,6 +209,26 @@ test("the FinTech capstone has translated instructor-only requirements and two P
     assert.ok(translations[key], key);
 });
 
+test("the ERP capstone requires two translated PDFs and an instructor rubric", () => {
+  assert.ok(requiresProjectInstructor(bisCapstoneId));
+  const slots = projectSlotsFor(bisCapstoneId);
+  assert.deepEqual(
+    slots.map(({ kind }) => projectDownloadName(bisCapstoneId, kind)),
+    ["release-decision.pdf", "reconciliation-and-tests.pdf"],
+  );
+  const translations: Record<string, string> = vi;
+  for (const key of [
+    ...slots.map(({ label }) => label),
+    ...projectRubricFor(bisCapstoneId).flatMap(({ label, detail }) => [
+      label,
+      detail,
+    ]),
+    projectInstructionsFor(bisCapstoneId),
+    projectUploadErrorFor(bisCapstoneId),
+  ])
+    assert.ok(translations[key], key);
+});
+
 const database = process.env.LEARN_TEST_DATABASE_URL;
 
 for (const sessionId of [
@@ -216,6 +237,7 @@ for (const sessionId of [
   crowdCapstoneId,
   businessAnalysisCapstoneId,
   fintechCapstoneId,
+  bisCapstoneId,
 ])
   test(
     `${sessionId} is graded by an instructor and completes on a passing score`,
