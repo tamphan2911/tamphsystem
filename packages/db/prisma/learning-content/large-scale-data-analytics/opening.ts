@@ -1,4 +1,5 @@
 import { readingPlan } from "./architecture";
+import { readingBatchReplay } from "./batch-replay";
 import { shipmentBaseline } from "./baseline";
 import { b, sectionBrief } from "./contract";
 import { readingCoverage } from "./coverage";
@@ -8,6 +9,7 @@ import { readingIngestion } from "./ingestion";
 import { partialsCoding, readingPartials } from "./partials";
 import { readingRawText } from "./raw-text";
 import { rawTextCoding } from "./raw-text-coding";
+import { replayCoding } from "./replay-coding";
 import { shipmentCoding } from "./shipments-coding";
 import { skewCoding } from "./skew-coding";
 import { readingSkew } from "./skew-workshop";
@@ -127,6 +129,10 @@ export const analyticsOpening = [
             "Tách và khai báo kiểu trường từ nhật ký máy quét",
           ),
           b(
+            "Reconcile retries and conflicting payloads after a schema change",
+            "Đối chiếu bản gửi lặp và nội dung mâu thuẫn sau khi đổi lược đồ",
+          ),
+          b(
             "Column selection and partition pruning in Parquet",
             "Chọn cột và bỏ qua phân vùng khi đọc Parquet",
           ),
@@ -143,6 +149,8 @@ export const analyticsOpening = [
       readingIngestion,
       readingRawText,
       rawTextCoding,
+      readingBatchReplay,
+      replayCoding,
       readingStorage,
       scanCoding,
     ],

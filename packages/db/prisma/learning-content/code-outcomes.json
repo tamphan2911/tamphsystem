@@ -1,4 +1,13 @@
 {
+  "c258e33e27d05394bb6d8a8ffa1b89b01c469e4d516292ca8aaf520aa2a92432": {
+    "kind": "console",
+    "note": [
+      "Each raw row reconciles to one bucket. Converting units identifies three retries without hiding the two conflicting e03 rows.",
+      "Mỗi dòng thô thuộc đúng một nhóm. Đổi đơn vị giúp nhận ra ba bản gửi lặp mà không che hai dòng e03 mâu thuẫn."
+    ],
+    "output": "input:13\nreject.missing_delivery_duration:1\nreject.missing_key:1\nreject.negative_duration:1\nreject.unknown_status:1\nconflict_keys:1\nconflict_rows:2\nreplay_rows:3\naccepted:4\ne01:0001,NORTH,delivered,120\ne02:0002,NORTH,in_transit,NA\ne06:0006,NORTH,delivered,0\ne07:0007,EAST,delivered,45",
+    "runtime": "Python 3.12.10 · PySpark 3.5.10 · Java 17"
+  },
   "3aacded58e584050badc63a4475bffcf3490d8c7f960de1644739d60f0963e8d": {
     "kind": "console",
     "note": [

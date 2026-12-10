@@ -142,6 +142,14 @@ test("opening has unique bilingual sessions with verified code and relevant down
       "/course-materials/practice/large-scale-data-analytics/scanner-console.txt",
       ["parse-scanner-console"],
     ],
+    [
+      "/course-materials/practice/large-scale-data-analytics/scan-batch-hours.csv",
+      ["normalize-versions-before-reconciling"],
+    ],
+    [
+      "/course-materials/practice/large-scale-data-analytics/scan-batch-minutes.jsonl",
+      ["normalize-versions-before-reconciling"],
+    ],
   ]);
   const scores = new Set<string>();
   let snippets = 0;
@@ -172,7 +180,7 @@ test("opening has unique bilingual sessions with verified code and relevant down
       }
     }
   }
-  assert.equal(snippets, 7);
+  assert.equal(snippets, 8);
   for (const exercise of exercises) {
     const tests = parseCodingTests(exercise.completionTests);
     assert.equal(tests.length, 5);

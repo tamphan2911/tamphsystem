@@ -1,0 +1,7 @@
+{"event_id":"e01","shipment_id":"0001","scan":{"hub":"NORTH","status":"delivered","duration_minutes":120}}
+{"event_id":"e02","shipment_id":"0002","scan":{"hub":"NORTH","status":"in_transit"}}
+{"event_id":"e03","shipment_id":"0003","scan":{"hub":"SOUTH","status":"delivered","duration_minutes":75}}
+{"event_id":"e07","shipment_id":"0007","scan":{"hub":"EAST","status":"delivered","duration_minutes":45}}
+{"event_id":"e08","shipment_id":"0008","scan":{"hub":"EAST","status":"unknown","duration_minutes":12}}
+{"shipment_id":"0009","scan":{"hub":"SOUTH","status":"delivered","duration_minutes":30}}
+{"event_id":"e06","shipment_id":"0006","scan":{"hub":"NORTH","status":"delivered","duration_minutes":0}}

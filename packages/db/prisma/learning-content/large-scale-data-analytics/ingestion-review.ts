@@ -208,6 +208,30 @@ const medium = [
 ];
 
 const hard = [
+  family("normalized-replay", ([hub, , id, hours]) =>
+    both(
+      b(
+        `For ${hub}, event ${id} appears with duration ${hours} hours in CSV, ${hours * 60} minutes in JSON, and ${hours * 60 + 1} minutes in a second JSON batch. All other payload fields agree and are valid. Which two observations follow from the taught reconciliation rule?`,
+        `Tại ${hub}, sự kiện ${id} có thời lượng ${hours} giờ trong CSV, ${hours * 60} phút trong JSON và ${hours * 60 + 1} phút trong lô JSON thứ hai. Các trường còn lại hợp lệ và khớp nhau. Hai nhận định nào đúng theo quy tắc đối chiếu đã học?`,
+      ),
+      b(
+        "The first two representations match after converting units.",
+        "Hai bản đầu khớp sau khi đổi đơn vị.",
+      ),
+      b(
+        "All three valid copies belong to a single conflict key.",
+        "Cả ba bản hợp lệ thuộc cùng một mã mâu thuẫn.",
+      ),
+      b(
+        "Keep only the first row and hide its disagreement with the third.",
+        "Chỉ giữ dòng đầu và bỏ qua mâu thuẫn với dòng thứ ba.",
+      ),
+      b(
+        "Count all three as accepted because the source files differ.",
+        "Nhận cả ba vì đến từ các tệp khác nhau.",
+      ),
+    ),
+  ),
   family("unknown-null", ([hub, , id, hours]) =>
     both(
       codePrompt(

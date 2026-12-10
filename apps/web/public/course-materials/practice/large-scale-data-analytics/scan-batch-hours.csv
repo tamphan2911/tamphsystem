@@ -1,0 +1,7 @@
+event_id,shipment_id,hub,status,duration_hours
+e01,0001,NORTH,delivered,2
+e02,0002,NORTH,in_transit,
+e03,0003,SOUTH,delivered,1
+e04,0004,SOUTH,delivered,
+e05,0005,SOUTH,delivered,-1
+e06,0006,NORTH,delivered,0

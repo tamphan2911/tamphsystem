@@ -32,7 +32,7 @@ test("every drafted section has its own timed review", () => {
   const reviewQuestions = keys.flatMap((key) =>
     analyticsReview(key).questions.map(({ id }) => id),
   );
-  assert.equal(new Set(reviewQuestions).size, 605);
+  assert.equal(new Set(reviewQuestions).size, 610);
 });
 
 test(
@@ -213,7 +213,9 @@ for (const key of Object.keys(
     assert.deepEqual(Object.values(slotCounts(questions, () => 1)), [
       20,
       20,
-      key === "dataframe-transforms" ? 25 : 20,
+      key === "dataframe-transforms" || key === "ingestion-and-storage"
+        ? 25
+        : 20,
       20,
       20,
     ]);
