@@ -667,7 +667,7 @@ test("regression workshop reproduces both fits and the two types of interval", (
 });
 
 test("the synthesis separates statistical evidence, the adoption criterion and unsupported extrapolation", () => {
-  assert.equal(statisticsSynthesis.type, "PROJECT");
+  assert.equal(statisticsSynthesis.type, "LESSON_EXPLORATION");
   for (const [field, decimal] of [
     ["content", "."],
     ["contentVi", ","],

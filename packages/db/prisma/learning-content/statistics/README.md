@@ -210,13 +210,29 @@ unsupported delivery-time promise. Its reference solution is collapsed.
 Both inputs and numerical checks live with the course; no extra file or
 software is required.
 
+## Timed Exams
+
+The midterm has 18 questions in 48 minutes and covers Chapters 1–6, after
+74% of instructional sessions under the shared placement rule. The
+cumulative final has 24 questions in 64 minutes across all eight chapters.
+Each form uses one foundation decision, one conceptual match, and one
+harder analysis or diagnosis per chapter. For Chapters 1–6, the final
+revisits the material through different decision prompts and the reverse
+direction for diagnostic matching. The exam banks do not import the
+section reviews, workshop inputs, or chapter practice. Both are tested
+through ten non-repeating draws, including scoring and answer privacy.
+
 ## Release
 
 Both workshop CSVs are kept in the draft source folder. Move them to
 `apps/web/public/course-materials/practice/statistics/` and verify the
 download routes when preparing the complete release.
 
-No database setup hook or public catalog entry is registered. Before release,
-prepare a separate midterm and cumulative final with original evidence,
-audit the full learner sequence, and run setup and an authenticated learner
-rehearsal before pushing the publication hook.
+The course builder is not connected to the deployment setup hook. It can
+prepare a private eight-chapter draft with all ten timed assessments and
+an optional, self-checked synthesis before the last section review. No
+public catalog entry or default enrollment code is created. The course
+sidebar maps all eight chapters to the assigned publisher PDF. Before
+release, publish the two original workshop files, audit the full learner
+sequence, and rehearse publishing, enrollment and progress before adding
+the deployment hook.

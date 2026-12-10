@@ -18,9 +18,10 @@ export const openIntroStatistics = {
   url: "https://www.openintro.org/book/os/",
 };
 const pdf = "https://www.openintro.org/go/?id=os4_for_screen_reader_orig";
+export const statisticsBookPage = (page: number) => `${pdf}#page=${page}`;
 
 export function bookPassage(page: number, label: string): Passage {
-  return [`OpenIntro 4e, ${label}`, `${pdf}#page=${page}`];
+  return [`OpenIntro 4e, ${label}`, statisticsBookPage(page)];
 }
 
 export function vietnamesePassage(

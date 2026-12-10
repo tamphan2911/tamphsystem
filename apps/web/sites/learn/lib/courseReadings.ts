@@ -23,6 +23,11 @@ import {
 } from "@repo/db/prisma/learning-content/python-finance-lessons/remaster-cases";
 import manifest from "@repo/db/prisma/learning-content/reading-materials.json";
 import { readingRoot } from "@repo/db/prisma/learning-content/reading-guides";
+import {
+  openIntroStatistics,
+  statisticsBookPage,
+  statisticsCourseId,
+} from "@repo/db/prisma/learning-content/statistics/model";
 import { miningReadings } from "@repo/db/prisma/learning-content/uel/data-mining-readings";
 import { dataMiningTextbook } from "@repo/db/prisma/learning-content/uel/data-mining-workshops";
 import { machineLearningTextbook } from "@repo/db/prisma/learning-content/uel/machine-learning-remaster-types";
@@ -383,6 +388,21 @@ const catalog: Record<string, CourseReadings> = {
           pair("SAP Learning: Material requirements planning", "SAP Learning: Hoạch định nhu cầu vật tư"),
           bisOpen.planning[1],
         ),
+      ]),
+    ],
+  },
+  [statisticsCourseId]: {
+    book: openIntroStatistics,
+    groups: [
+      onlineGroup([
+        online(pair("Chapter 1: Study design", "Chương 1: Thiết kế nghiên cứu"), statisticsBookPage(9)),
+        online(pair("Chapter 2: Summarizing data", "Chương 2: Tóm tắt dữ liệu"), statisticsBookPage(43)),
+        online(pair("Chapter 3: Probability", "Chương 3: Xác suất"), statisticsBookPage(89)),
+        online(pair("Chapter 4: Distributions", "Chương 4: Các phân phối xác suất"), statisticsBookPage(147)),
+        online(pair("Chapter 5: Foundations for inference", "Chương 5: Nền tảng suy luận thống kê"), statisticsBookPage(188)),
+        online(pair("Chapter 6: Categorical inference", "Chương 6: Suy luận với dữ liệu phân loại"), statisticsBookPage(231)),
+        online(pair("Chapter 7: Numerical inference", "Chương 7: Suy luận với dữ liệu định lượng"), statisticsBookPage(280)),
+        online(pair("Chapter 8: Simple linear regression", "Chương 8: Hồi quy tuyến tính đơn"), statisticsBookPage(340)),
       ]),
     ],
   },

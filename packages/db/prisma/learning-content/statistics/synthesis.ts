@@ -38,7 +38,7 @@ const [content, contentVi] = workshopContent(
 
 export const statisticsSynthesis = {
   id: "statistics-synthesis-evidence-and-decisions",
-  type: "PROJECT" as const,
+  type: "LESSON_EXPLORATION" as const,
   estimatedMinutes: 65,
   title: "Synthesis: Make two decisions from different kinds of evidence",
   titleVi: "Bài tổng hợp: dùng bằng chứng phù hợp cho hai quyết định",
