@@ -1,8 +1,7 @@
 # Business Analysis
 
-Status: in development. The first two modules and their section reviews are
-implemented, as is the feasibility module and its review. Do not provision
-this incomplete course.
+Status: in development. The first five modules and their section reviews
+are implemented. Do not provision this incomplete course.
 
 Primary textbook: Debra Paul, James Cadle, Malcolm Eva, Craig Rollason, and
 Jonathan Hunsley, [Business Analysis, fourth edition](https://www.oreilly.com/library/view/business-analysis-4th/9781780175126/),
@@ -28,8 +27,8 @@ with different, clearly bounded samples for different lessons.
 | Needs, stakeholders and decisions | Ch. 1, range of analysis activities and role variants; ch. 6, stakeholder perspectives and responsibility charts; ch. 10, types of requirement | Classify a proposal, verify evidence and authority, reproduce the pilot indicators, then defend an adoption decision | 12 sessions and the section review |
 | Current operations and the target state | Ch. 3, strategic alignment; ch. 7, enterprise level, process hierarchy, and measurement; ch. 8, gap analysis and POPIT | Trace a case across roles, compare queue measures, verify a guardrail with a spreadsheet and rehearse exceptions | 17 teaching sessions and the section review |
 | Feasibility, risk and quantitative reasoning | Ch. 9, assessing feasibility, investment appraisal, and structure of a business case; ch. 5, quantitative approaches | Compare do-minimum and change options under spend limits, uncertainty, time-series seasonality and weighted decision rules | 13 teaching sessions and the section review |
-| Planning requirements work | Ch. 4, the analysis service framework; ch. 6, role assignments; ch. 13, delivery lifecycles and roles | Decompose work, estimate effort, plan stakeholder access, and record assumptions and risks | Introduction, work packages and delivery checkpoints drafted |
-| Requirements scope and change control | Ch. 12, managing requirements; ch. 11, requirements catalogues | Establish a baseline and trace evidence, priority, changes, authority and acceptance | Pending |
+| Planning requirements work | Ch. 4, the analysis service framework; ch. 6, role assignments; ch. 13, delivery lifecycles and roles | Decompose work, estimate effort, plan stakeholder access, and record assumptions and risks | 11 teaching sessions and the section review |
+| Requirements scope and change control | Ch. 12, managing requirements; ch. 11, requirements catalogues | Establish a baseline and trace evidence, priority, changes, authority and acceptance | 10 teaching sessions and the section review |
 | Elicitation and evidence | Ch. 5, investigation techniques and applicability; ch. 10, requirements elicitation | Compare interviews, observation, workshops, focus groups and record/interface evidence | Pending |
 | Prototyping and existing systems | Ch. 5, scenarios and prototyping; ch. 8, formulating options and design thinking | Test a mock workflow with accessible scenarios and reconcile documented versus observed behavior using synthetic records | Pending |
 | Model, verify and validate requirements | Ch. 11, modelling functional and data requirements and cross-checking models; ch. 12, requirements validation; ch. 13, deliverables | Link data and behavior models to a verifiable requirement package and acceptance cases | Pending |
@@ -85,3 +84,17 @@ matrix. The end-of-module decision brief integrates screening, sensitivities,
 dated incremental cash flows, and approval staging. The 100-item section
 review includes distinct cash-flow and forecast exercises, an overload
 probability check, and observer-to-action matching.
+
+## Planning And Change Control
+
+Planning distinguishes accountability from work, then teaches effort by role,
+calendar dependencies and approval access. Only the planning rehearsal uses
+`planning-work-plan.csv`. The numbers and dependency chain are checked
+independently, including the optional prototype and a missed review slot.
+
+Change control defines scope and a baseline before introducing traceability,
+priority and impact. Only the register workshop uses
+`requirement-impact-register.csv`. The test separates the proposed and
+effective versions, follows all six descendants of the notice rule, and keeps
+the unrelated independent-approval rule and its test intact. Each of the
+two timed reviews supports ten full draws without repeating items.

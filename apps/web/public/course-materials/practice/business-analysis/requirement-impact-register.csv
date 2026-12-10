@@ -1,0 +1,13 @@
+id,type,version,status,depends_on,owner,summary
+N-01,need,1,accepted,,service owner,claimant can track a decision
+N-02,need,1,accepted,,finance owner,approval evidence is recoverable
+R-11,requirement,1,effective,N-01,service owner,send a notice within three working days
+R-11,requirement,2,proposed,N-01,service owner,send a notice within two working days
+R-12,requirement,1,effective,N-02,finance owner,retain signed independent approval
+R-13,requirement,1,effective,R-11,operations lead,show the calculated notice due date
+D-09,design,1,effective,R-11,delivery lead,show notice deadline in case view
+D-10,design,1,effective,R-13,delivery lead,compute the dashboard due date
+T-11,test,1,effective,R-11,test lead,check due date across a holiday
+T-12,test,1,effective,R-12,test lead,reconstruct approval on a sampled claim
+T-13,test,1,effective,R-13,test lead,compare dashboard to case due date
+T-14,test,1,effective,D-10,test lead,check the calendar at the integration boundary

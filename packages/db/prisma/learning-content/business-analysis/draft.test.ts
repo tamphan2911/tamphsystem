@@ -16,12 +16,17 @@ import { enterpriseReview } from "./enterprise-review";
 import { businessFeasibility } from "./feasibility";
 import { feasibilityReview } from "./feasibility-review";
 import { businessPlanning } from "./planning";
+import { planningReview } from "./planning-review";
+import { businessChangeControl } from "./change-control";
+import { changeControlReview } from "./change-review";
 import { baPractice } from "./model";
 import { businessProfession } from "./profession";
 import { professionReview } from "./profession-review";
 
 const download = baPractice + "/receipt-evidence.csv";
 const enterpriseDownload = baPractice + "/enterprise-service-pilot.csv";
+const planningDownload = baPractice + "/planning-work-plan.csv";
+const traceDownload = baPractice + "/requirement-impact-register.csv";
 
 test("the draft teaches definitions and method before cases in both languages", () => {
   const modules = [
@@ -29,10 +34,11 @@ test("the draft teaches definitions and method before cases in both languages", 
     businessEnterprise,
     businessFeasibility,
     businessPlanning,
+    businessChangeControl,
   ];
   assert.deepEqual(
     modules.map(({ lessons }) => lessons.length),
-    [12, 17, 13, 3],
+    [12, 17, 13, 11, 10],
   );
   for (const { lessons } of modules) {
     assert.equal(lessons[0].type, "LESSON_INTRODUCTION");
@@ -70,6 +76,8 @@ test("the draft teaches definitions and method before cases in both languages", 
             {
               "audit-receipt-evidence-in-a-worksheet": [download],
               "audit-the-enterprise-pilot-in-a-worksheet": [enterpriseDownload],
+              "rehearse-the-requirements-work-plan": [planningDownload],
+              "trace-and-triage-a-proposal-in-the-register": [traceDownload],
             } as Record<string, string[]>
           )[lesson.key] ?? [],
         );
@@ -213,7 +221,106 @@ test("the enterprise worksheet keeps overdue cases and checks two different deno
   assert.deepEqual(measure("pilot", 45), [3, 3, 3, 1]);
 });
 
-for (const review of [professionReview, enterpriseReview, feasibilityReview])
+test("the planning worksheet separates effort from approval timing and optional prototype work", () => {
+  const lines = readFileSync(
+    new URL(
+      "../../../../../apps/web/public" + planningDownload,
+      import.meta.url,
+    ),
+    "utf8",
+  )
+    .trim()
+    .split(/\r?\n/);
+  assert.equal(
+    lines.shift(),
+    "id,work,prerequisites,analyst_hours,reviewer_hours,ready_day,window",
+  );
+  const rows = new Map(
+    lines.map((line) => {
+      const [id, , requirements, analyst, reviewer, ready] = line.split(",");
+      return [
+        id!,
+        {
+          prerequisites: requirements?.split(";").filter(Boolean) ?? [],
+          analyst: Number(analyst),
+          reviewer: Number(reviewer),
+          ready: Number(ready),
+        },
+      ] as const;
+    }),
+  );
+  const critical = new Set<string>();
+  function visit(id: string) {
+    if (critical.has(id)) return;
+    critical.add(id);
+    for (const parent of rows.get(id)!.prerequisites) visit(parent);
+  }
+  visit("H");
+  assert(!critical.has("F"));
+  const core = [...critical].map((id) => rows.get(id)!);
+  const sum = (entries: typeof core) =>
+    entries.reduce(
+      ([analyst, review], row) => [
+        analyst! + row.analyst,
+        review! + row.reviewer,
+      ],
+      [0, 0],
+    );
+  assert.deepEqual(sum(core), [17, 4]);
+  assert.deepEqual(sum([...rows.values()]), [20, 5]);
+  assert.equal(
+    [3, 6].find((slot) => slot > Math.max(...core.map(({ ready }) => ready))),
+    6,
+  );
+});
+
+test("the impact register keeps the effective version and follows downstream dependencies", () => {
+  const rows = readFileSync(
+    new URL("../../../../../apps/web/public" + traceDownload, import.meta.url),
+    "utf8",
+  )
+    .trim()
+    .split(/\r?\n/)
+    .slice(1)
+    .map((line) => {
+      const [id, , version, status, parent, owner] = line.split(",");
+      return { id, version, status, parent, owner };
+    });
+  const effective = rows.filter(
+    ({ status }) => status === "effective" || status === "accepted",
+  );
+  assert.equal(new Set(effective.map(({ id }) => id)).size, effective.length);
+  const collect = (id: string): string[] =>
+    effective.flatMap((row) =>
+      row.parent === id ? [row.id!, ...collect(row.id!)] : [],
+    );
+  assert.deepEqual(collect("R-11").toSorted(), [
+    "D-09",
+    "D-10",
+    "R-13",
+    "T-11",
+    "T-13",
+    "T-14",
+  ]);
+  assert.deepEqual(collect("R-12"), ["T-12"]);
+  assert.equal(effective.find(({ id }) => id === "R-11")?.version, "1");
+  assert.equal(
+    rows.find(({ id, version }) => id === "R-11" && version === "2")?.status,
+    "proposed",
+  );
+  assert.equal(
+    effective.find(({ id }) => id === "R-12")?.owner,
+    "finance owner",
+  );
+});
+
+for (const review of [
+  professionReview,
+  enterpriseReview,
+  feasibilityReview,
+  planningReview,
+  changeControlReview,
+])
   test(`${review.name} rotates ten distinct bilingual draws`, () => {
     const { blueprint, questions, seconds } = review();
     assert.equal(questions.length, 100);

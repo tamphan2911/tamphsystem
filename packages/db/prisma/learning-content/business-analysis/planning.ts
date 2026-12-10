@@ -1,4 +1,7 @@
 import { baIntroduction, baLesson, reading, t } from "./model";
+import { planningPeople } from "./planning-people";
+import { planningEstimates } from "./planning-estimates";
+import { planningWorkshop } from "./planning-workshop";
 
 export const businessPlanning = {
   key: "planning",
@@ -141,5 +144,8 @@ export const businessPlanning = {
         ),
       ],
     }),
+    ...planningPeople,
+    ...planningEstimates,
+    ...planningWorkshop,
   ],
 } as const;
