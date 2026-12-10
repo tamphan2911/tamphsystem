@@ -13,6 +13,11 @@ import {
 import { enterpriseReview } from "../packages/db/prisma/learning-content/business-information-systems/enterprise-review";
 import { enterpriseRows } from "../packages/db/prisma/learning-content/business-information-systems/enterprise-workshop";
 import { organizationReview } from "../packages/db/prisma/learning-content/business-information-systems/organization-review";
+import { procurementReview } from "../packages/db/prisma/learning-content/business-information-systems/procurement-review";
+import {
+  procurementFixture,
+  procurementRows,
+} from "../packages/db/prisma/learning-content/business-information-systems/procurement-workshop";
 import {
   deliveries,
   orders,
@@ -192,10 +197,67 @@ test("month-end reconciliation separates payables, accrual expense, and cash in 
   }
 });
 
+test("receipt reconciliation keeps original arrivals and deducts only posted reversals on the same line", () => {
+  const { ordered, received, reversal } = procurementFixture;
+  assert.ok(
+    received.some(
+      ({ id, line, accepted }) =>
+        id === reversal.reverses &&
+        line === reversal.line &&
+        reversal.qty <= accepted,
+    ),
+  );
+  const summarize = (deduct: boolean) =>
+    ordered.map(({ line, qty }) => {
+      const presented = received
+        .filter((x) => x.line === line)
+        .reduce((total, row) => total + row.qty, 0);
+      const accepted = received
+        .filter((x) => x.line === line)
+        .reduce((total, row) => total + row.accepted, 0);
+      const net =
+        accepted - (deduct && reversal.line === line ? reversal.qty : 0);
+      return { presented, accepted, net, open: qty - net };
+    });
+  assert.deepEqual(summarize(false), [
+    { presented: 17, accepted: 14, net: 14, open: 6 },
+    { presented: 6, accepted: 4, net: 4, open: 2 },
+  ]);
+  assert.deepEqual(summarize(true), [
+    { presented: 17, accepted: 14, net: 12, open: 8 },
+    { presented: 6, accepted: 4, net: 4, open: 2 },
+  ]);
+  const rows = procurementRows();
+  assert.deepEqual(
+    rows.map(({ type }) => type),
+    [
+      "LESSON_INTRODUCTION",
+      ...Array(4).fill("LESSON_TEXT"),
+      "LESSON_WORKSHOP",
+      "LESSON_EXPLORATION",
+    ],
+  );
+  for (const field of ["content", "contentVi"] as const) {
+    const lab = rows[5]![field];
+    assert.match(lab, /RV-07.+GR-62/);
+    assert.match(lab, /\*\*12[^,]+, 8[^,]+, 12[^*]+\*\*/);
+    assert.equal(
+      readingBlocks(lab).filter(({ kind }) => kind === "answer").length,
+      1,
+    );
+    assert.equal(
+      readingBlocks(rows[6]![field]).filter(({ kind }) => kind === "answer")
+        .length,
+      4,
+    );
+  }
+});
+
 for (const [name, review] of [
   ["Organization", organizationReview],
   ["Enterprise", enterpriseReview],
   ["Accounting", accountingReview],
+  ["Procurement", procurementReview],
 ] as const) {
   test(`${name} timed review contains ten disjoint bilingual forms`, () => {
     const { blueprint, questions } = review();
