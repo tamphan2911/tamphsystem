@@ -1,4 +1,22 @@
 {
+  "1e1afc36fc845c0654686de2abaf04c3b1578e29b461955f55aa96a1f2f56cb5": {
+    "kind": "console",
+    "note": [
+      "The cohort stays at eight shipments. Newly observed measurements change coverage and the observed rates, even though both snapshots describe the same dispatches.",
+      "Cùng tám đơn điều phối xuất hiện ở hai mốc. Số đo có thêm làm đổi độ bao phủ và tỷ lệ quan sát dù hai báo cáo nói về cùng các đơn."
+    ],
+    "output": "scan_only:0099\nclose,COAST:3,2,1/2\nclose,DELTA:3,1,1/1\nclose,EAST:2,0,NA\nrevised,COAST:3,3,2/3\nrevised,DELTA:3,2,1/2\nrevised,EAST:2,0,NA",
+    "runtime": "Python 3.12.10 · pandas 2.2.3"
+  },
+  "198a7a2c2e93b36a0bc13b5f3a129521d5391792238a145037f6155a5c0daa2b": {
+    "kind": "visual",
+    "note": [
+      "EAST has zero coverage but no measured on-time value. The two DELTA trends move in opposite directions because a late outcome arrives in the revision.",
+      "EAST không có số đo nên tỷ lệ đúng hẹn không xác định. Hai đường của DELTA đi ngược chiều vì bản cập nhật có thêm kết quả giao trễ."
+    ],
+    "figures": ["large-scale-cohort-revision.png"],
+    "runtime": "Python 3.12.10 · Matplotlib 3.11.2"
+  },
   "ae4e78854db2e2500fcf03c6c07fd0f900aefd535b5fe1bef46a7951d60c3e29": {
     "kind": "console",
     "note": [

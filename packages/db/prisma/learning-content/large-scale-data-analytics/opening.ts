@@ -1,5 +1,7 @@
 import { readingPlan } from "./architecture";
 import { readingBatchReplay } from "./batch-replay";
+import { cohortCoding } from "./cohort-coding";
+import { readingCohortCutoff } from "./cohort-cutoff";
 import { shipmentBaseline } from "./baseline";
 import { b, sectionBrief } from "./contract";
 import { readingCoverage } from "./coverage";
@@ -12,6 +14,7 @@ import { partialsCoding, readingPartials } from "./partials";
 import { readingRawText } from "./raw-text";
 import { rawTextCoding } from "./raw-text-coding";
 import { replayCoding } from "./replay-coding";
+import { readingRevisionVisual } from "./revision-visual";
 import { shipmentCoding } from "./shipments-coding";
 import { skewCoding } from "./skew-coding";
 import { readingSkew } from "./skew-workshop";
@@ -41,6 +44,10 @@ export const analyticsOpening = [
             "Two charts with separate denominators",
             "Hai biểu đồ với hai mẫu số khác nhau",
           ),
+          b(
+            "Freeze a dispatch week and compare its reporting revisions",
+            "Cố định tuần điều phối rồi so các lần cập nhật báo cáo",
+          ),
         ],
         b(
           "A courier needs a hub report that distinguishes delayed orders from unmeasured orders.",
@@ -55,6 +62,9 @@ export const analyticsOpening = [
       readingCoverage,
       sqlReadiness,
       shipmentCoding,
+      readingCohortCutoff,
+      readingRevisionVisual,
+      cohortCoding,
     ],
   },
   {

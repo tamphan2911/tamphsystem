@@ -158,6 +158,14 @@ test("opening has unique bilingual sessions with verified code and relevant down
       "/course-materials/practice/large-scale-data-analytics/staged-shift-two.jsonl",
       ["commit-batch-and-ledger-together"],
     ],
+    [
+      "/course-materials/practice/large-scale-data-analytics/week-dispatch-cutoff.csv",
+      ["freeze-dispatch-cohort-before-revising"],
+    ],
+    [
+      "/course-materials/practice/large-scale-data-analytics/week-scan-cutoff.csv",
+      ["freeze-dispatch-cohort-before-revising"],
+    ],
   ]);
   const scores = new Set<string>();
   let snippets = 0;
@@ -188,7 +196,7 @@ test("opening has unique bilingual sessions with verified code and relevant down
       }
     }
   }
-  assert.equal(snippets, 9);
+  assert.equal(snippets, 11);
   for (const exercise of exercises) {
     const tests = parseCodingTests(exercise.completionTests);
     assert.equal(tests.length, 5);

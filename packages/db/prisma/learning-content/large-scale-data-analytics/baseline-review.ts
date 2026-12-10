@@ -221,6 +221,30 @@ const medium = [
 ];
 
 const hard = [
+  family("fixed-reporting-cohort", ({ hub, deadline, late }) =>
+    both(
+      b(
+        `At ${hub}, a shipment promised ${deadline} hours was dispatched before the weekly close. Its ${late}-hour measurement became available exactly at the close, which is excluded from the first snapshot. It appears in the revision. Choose two conclusions.`,
+        `Tại ${hub}, một đơn cam kết ${deadline} giờ được điều phối trước lúc chốt tuần. Số đo ${late} giờ có đúng mốc chốt nên chưa vào bản đầu, nhưng có ở bản cập nhật. Chọn hai nhận định đúng.`,
+      ),
+      b(
+        "Both snapshots count that shipment in the same dispatch cohort.",
+        "Cả hai bản đều đếm vận đơn đó trong cùng tuần điều phối.",
+      ),
+      b(
+        "Only the revised snapshot counts its measured late outcome.",
+        "Chỉ bản cập nhật đếm kết quả giao trễ có số đo của đơn.",
+      ),
+      b(
+        "The shipment moves into the next week's dispatch denominator.",
+        "Đơn chuyển sang mẫu số điều phối của tuần sau.",
+      ),
+      b(
+        "The first snapshot should count the missing outcome as zero hours.",
+        "Bản đầu nên coi kết quả chưa có là 0 giờ.",
+      ),
+    ),
+  ),
   family("zero-fill", ({ hub, deadline, late }) =>
     both(
       codePrompt(
