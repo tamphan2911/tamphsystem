@@ -190,6 +190,30 @@ export const joinBank: Bank = {
     ),
   ],
   medium: [
+    family("interval-union-running-maximum", ([hub, , n]) =>
+      both(
+        b(
+          `At ${hub}, a long outage ends at minute ${n + 10}. A nested report ends at minute ${n + 2}, then another starts at minute ${n + 7}. Which two statements correctly describe the union?`,
+          `Ở ${hub}, khoảng gián đoạn dài kết thúc ở phút ${n + 10}. Một báo cáo nằm bên trong kết thúc ở phút ${n + 2}, rồi một khoảng khác bắt đầu ở phút ${n + 7}. Hai nhận định nào đúng khi tính thời lượng không trùng?`,
+        ),
+        b(
+          "The later report connects to the long outage even though it misses the nested one.",
+          "Khoảng bắt đầu sau vẫn nối với khoảng dài dù không chồng khoảng nằm bên trong.",
+        ),
+        b(
+          "Use the greatest end among earlier reports to decide whether to split.",
+          "Dùng mốc cuối lớn nhất trong các khoảng trước để quyết định có tách hay không.",
+        ),
+        b(
+          "Split because the immediately previous end is smaller than the new start.",
+          "Tách vì mốc cuối dòng liền trước nhỏ hơn mốc bắt đầu của khoảng mới.",
+        ),
+        b(
+          "Add all three lengths without removing the shared minutes.",
+          "Cộng cả ba thời lượng mà không loại phút trùng.",
+        ),
+      ),
+    ),
     family("version-and-receipt-have-different-roles", ([hub, , n, minute]) =>
       both(
         b(
@@ -303,6 +327,30 @@ export const joinBank: Bank = {
     ),
   ],
   hard: [
+    family("overlapping-tag-report-grain", ([hub, , n]) =>
+      both(
+        b(
+          `At ${hub}, ${n} shipments each have two valid tags, and some raw links repeat. Which two checks support accurate tag and overall views?`,
+          `Ở ${hub}, có ${n} vận đơn mang hai nhãn hợp lệ; một số dòng gắn nhãn bị lặp. Hai cách nào giúp báo cáo đúng cả theo nhãn lẫn tổng chung?`,
+        ),
+        b(
+          "Check uniqueness at (shipment ID, tag) before grouping by tag.",
+          "Bảo đảm mỗi cặp (mã vận đơn, nhãn) chỉ xuất hiện một lần trước khi nhóm theo nhãn.",
+        ),
+        b(
+          "Compute the overall total at shipment grain, not by adding tag totals.",
+          "Tính tổng chung trên bảng mỗi vận đơn một dòng, không cộng tổng của các nhãn.",
+        ),
+        b(
+          "Keep repeated bridge rows because every repeated row represents a new package.",
+          "Giữ dòng liên kết lặp vì mỗi dòng lặp là thêm một kiện.",
+        ),
+        b(
+          "Drop every shipment with several valid tags from the overall total.",
+          "Bỏ khỏi tổng chung mọi vận đơn mang nhiều nhãn hợp lệ.",
+        ),
+      ),
+    ),
     family("verify-integer-fee-shares", ([hub, , n]) =>
       both(
         b(

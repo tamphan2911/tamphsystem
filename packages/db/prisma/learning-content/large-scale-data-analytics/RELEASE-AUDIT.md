@@ -50,16 +50,18 @@ The allocation-revision lab embeds prevalidated full replacement records. It sep
 
 Only the nested-item audit uses nested-load-items.jsonl. It checks parent grain and separates empty arrays, null arrays and null elements. The charge-allocation and local-business-date labs embed different inputs; the browser allocation exercise has independent data. The business-date lab keeps original UTC instants and checks the local daily cutoff across seasons.
 
+The interval, tag-bridge and service-rollup labs have embedded inputs. They verify union duration, additive totals at shipment grain and aggregation levels, respectively. The interval exercise has independent inputs, including a multi-trillion-minute range; it uses no files or extra packages.
+
 ## Instructional depth to build
 
-The current draft has 95 instructional sessions, plus one optional SQL diagnostic, eight timed assessments and the capstone. The repository's full-course plan calls for at least 150 substantive sessions. The following counts are planning targets, not a claim that these sessions exist. Count a session only after its objective, examples, practice, and checks have been audited.
+The current draft has 99 instructional sessions, plus one optional SQL diagnostic, eight timed assessments and the capstone. The repository's full-course plan calls for at least 150 substantive sessions. The following counts are planning targets, not a claim that these sessions exist. Count a session only after its objective, examples, practice, and checks have been audited.
 
 | Section                   | Draft instructional sessions | Planning target | Next substantive practice                                                                                                                                               |
 | ------------------------- | ---------------------------: | --------------: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Local baseline            |                           10 |              22 | Compare dispatch counts from successive extracts, test alternative verification policies, and bound fleet-wide performance when measurements remain missing.            |
 | Distributed execution     |                           24 |              25 | Interpret task-level spill and distinguish pressure from high but expected shuffle traffic.                                                                             |
 | Ingestion and storage     |                           27 |              26 | Meets the planning count. During release review, check progression and the relevance of each assigned download.                                                         |
-| DataFrame transformations |                           22 |              26 | Validate interval coalescing, join bridge cardinality, and subtotal dimensions with genuine null categories.                                                            |
+| DataFrame transformations |                           26 |              26 | Meets the planning count. During release review, test both languages and verify ordering and assignment of practice links.                                              |
 | SQL and exploration       |                            6 |              27 | Build query parity tests across multiple grains; investigate missingness with coverage panels, paired observations, and competing explanations; plan a follow-up audit. |
 | Reproducible reporting    |                            6 |              24 | Compare clean runs under corrected extracts; document concurrent publication and retention trade-offs; prepare for the independent capstone.                            |
 

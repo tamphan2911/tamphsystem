@@ -11,6 +11,8 @@ import { readingHandoff } from "./dataframe-handoff";
 import { readingDockSnapshots } from "./dock-snapshots";
 import { readingDock } from "./dock-validation";
 import { handoffCoding } from "./handoff-coding";
+import { intervalCoding } from "./interval-coding";
+import { readingIntervalCoverage } from "./interval-coverage";
 import { readingJoin } from "./joins";
 import { readingMeasurementBias } from "./measurement-bias";
 import { readingNestedItems } from "./nested-items";
@@ -18,9 +20,11 @@ import { readingNotebook } from "./notebook-lab";
 import { readingPairs } from "./paired-exploration";
 import { routeCoding } from "./route-coding";
 import { readingRowContract } from "./row-contract";
+import { readingServiceRollup } from "./service-rollup";
 import { snapshotCoding } from "./snapshot-coding";
 import { sqlCoding } from "./sql-coding";
 import { readingSqlReport } from "./sql-report";
+import { readingTagBridge } from "./tag-bridge";
 import { temporalCoding } from "./temporal-coding";
 import { readingTemporalJoin } from "./temporal-join";
 import { historyCoding } from "./window-coding";
@@ -80,6 +84,10 @@ export const analyticsAnalysis = [
             "Reconcile nested items, preserve totals in integer allocations, and derive the local business date",
             "Đối chiếu danh sách mặt hàng, chia phí theo số nguyên đúng tổng và xác định ngày vận hành địa phương",
           ),
+          b(
+            "Merge overlapping intervals, audit many-to-many tags, and distinguish detail from subtotals",
+            "Gộp khoảng chồng nhau, kiểm tra quan hệ nhiều-nhiều theo nhãn và phân biệt chi tiết với dòng tổng",
+          ),
         ],
         b(
           "The dispatch team has shipment counts but wants distance by route. A duplicated reference key can inflate the report, while an inner join can hide exactly the orders with missing reference data.",
@@ -111,6 +119,10 @@ export const analyticsAnalysis = [
       readingChargeShares,
       chargeCoding,
       readingBusinessDay,
+      readingIntervalCoverage,
+      intervalCoding,
+      readingTagBridge,
+      readingServiceRollup,
     ],
   },
   {

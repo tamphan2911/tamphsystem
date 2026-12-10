@@ -180,10 +180,10 @@ export const finalJoins = examBank(
   ],
   [
     pair(
-      "The lookup matches all orders, but one distance is absent.",
-      "Bảng tra khớp mọi đơn nhưng thiếu một quãng đường.",
-      "The count of measured distances is below the match count.",
-      "Số đơn có quãng đường thấp hơn số đơn khớp.",
+      "An output shows a blank category on both a detail row and a subtotal row.",
+      "Đầu ra hiện ô trống ở cột nhóm trên cả một dòng chi tiết và một dòng tổng.",
+      "Use the grouping indicator to tell a missing value from an omitted dimension.",
+      "Dùng cờ nhóm để phân biệt thiếu giá trị với cột không dùng ở cấp tổng hợp.",
     ),
     pair(
       "Two extracts agree on the set of projected rows, but a repeated pair may have been lost.",

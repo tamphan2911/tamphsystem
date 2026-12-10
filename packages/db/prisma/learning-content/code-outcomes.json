@@ -1,4 +1,31 @@
 {
+  "bb13b6ceccd22831ae7c5499427f26bcaa1cfc14f4aad22d13d6a382cfe6e115": {
+    "kind": "console",
+    "note": [
+      "N's nested and repeated reports merge into two spans. There are 20 distinct interrupted minutes, not the 27 minutes obtained by adding all reports.",
+      "Các dòng nằm lồng hoặc lặp ở N gộp thành hai khoảng. Thời lượng gián đoạn không trùng là 20 phút, không phải 27 phút khi cộng từng dòng."
+    ],
+    "output": "N:[0,15)=15\nN:[20,25)=5\nS:[3,10)=7\nN:raw=27,covered=20\nS:raw=7,covered=7",
+    "runtime": "Python 3.12.10 · PySpark 3.5.10 · Java 17"
+  },
+  "945da1aebbb28860d6a7ebfcb83d5e26ae5346b40b2c42af2522da02d4fb840b": {
+    "kind": "console",
+    "note": [
+      "Tag totals overlap. At shipment grain, tagged and untagged loads partition the five shipments and all 25 packages.",
+      "Tổng theo nhãn có phần trùng. Khi tính theo vận đơn, nhóm có nhãn và chưa có nhãn cộng lại đúng năm vận đơn và 25 kiện."
+    ],
+    "output": "duplicate_links:1\norphan_links:1\ntag,cold:2,13\ntag,priority:2,6\ntag,standard:1,9\nany_tag:4,22\nno_tag:1,3\nall:5,25",
+    "runtime": "Python 3.12.10 · PySpark 3.5.10 · Java 17"
+  },
+  "78b1e5051dd49945d7ce4de9c8adabae7c5d6992a889794e9f2c1af6317aa01f": {
+    "kind": "console",
+    "note": [
+      "A missing category at level 0 is not a subtotal. Count six loads at any single level; adding the levels would count them three times.",
+      "Thiếu tên dịch vụ ở cấp 0 không phải là dòng tổng. Mỗi cấp đếm sáu chuyến; cộng cả ba cấp sẽ đếm mỗi chuyến ba lần."
+    ],
+    "output": "0,N,[missing]:1,1,5\n0,N,express:2,2,4\n0,N,standard:1,0,NA\n0,S,[missing]:1,1,2\n0,S,express:1,1,3\n1,N,[all services]:4,3,9\n1,S,[all services]:2,2,5\n3,[all hubs],[all services]:6,5,14\nreconcile:0=6,1=6,3=6",
+    "runtime": "Python 3.12.10 · PySpark 3.5.10 · Java 17"
+  },
   "a0f4242bfabef792d5382f6fcd2b0b650081d33e822de80ed1b5d1eb877a0396": {
     "kind": "console",
     "note": [

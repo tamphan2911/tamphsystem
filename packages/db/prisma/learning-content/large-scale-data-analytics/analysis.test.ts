@@ -29,15 +29,19 @@ import { clockCode, clockOutput } from "./clock-windows";
 import { snapshotCode, snapshotOutput } from "./dock-snapshots";
 import { dockCode, dockOutput } from "./dock-validation";
 import { handoffCoding } from "./handoff-coding";
+import { intervalCoding } from "./interval-coding";
+import { intervalCode, intervalOutput } from "./interval-coverage";
 import { joinCode, joinOutput } from "./joins";
 import { nestedItemsCode, nestedItemsOutput } from "./nested-items";
 import { pairedCode, pairedOutput } from "./paired-exploration";
 import { routeCoding } from "./route-coding";
 import { rowContractCode, rowContractOutput } from "./row-contract";
+import { rollupCode, rollupOutput } from "./service-rollup";
 import { snapshotCoding } from "./snapshot-coding";
 import { sqlCoding, sqlStarter } from "./sql-coding";
 import { readinessStarter, sqlReadiness } from "./sql-readiness";
 import { sqlReportCode, sqlReportOutput } from "./sql-report";
+import { tagBridgeCode, tagBridgeOutput } from "./tag-bridge";
 
 const python = process.env.COURSE_ANALYTICS_PYTHON;
 const pyodideDir = process.env.COURSE_ANALYTICS_PYODIDE;
@@ -155,6 +159,24 @@ for load in sorted(loads, key=lambda row: row["id"]):
     for category in sorted(shares):
         print(f"{key},{category}:{shares[category][0] + (category in extra)}")`;
 
+const intervalSolution = `${intervalCoding.initialCode}
+from collections import defaultdict
+groups = defaultdict(list)
+for hub, start, end in reports:
+    groups[hub].append((start, end))
+if not groups:
+    print("NO INTERRUPTIONS")
+for hub, intervals in sorted(groups.items()):
+    spans = []
+    for start, end in sorted(intervals):
+        if spans and start <= spans[-1][1]:
+            spans[-1] = (spans[-1][0], max(spans[-1][1], end))
+        else:
+            spans.append((start, end))
+    for start, end in spans:
+        print(f"{hub}:{start}-{end}")
+    print(f"{hub}:total={sum(end - start for start, end in spans)}")`;
+
 test("transformation and exploration lessons have verified outcomes and exact fixture links", () => {
   const downloads = new Map([
     ["audit-load-totals-after-expanding-items", ["nested-load-items.jsonl"]],
@@ -184,12 +206,15 @@ test("transformation and exploration lessons have verified outcomes and exact fi
     "gate-a-candidate-against-an-independent-row-contract",
     "allocate-a-charge-without-losing-rounding-units",
     "assign-business-days-from-utc-events",
+    "merge-interruptions-without-double-counting-minutes",
+    "separate-tag-membership-from-shipment-totals",
+    "label-rollup-rows-without-hiding-missing-categories",
   ]);
   for (const { key, lessons } of analyticsAnalysis) {
     assert.equal(lessons[0].type, "LESSON_INTRODUCTION");
     assert.equal(
       lessons.filter((lesson) => lesson.type === "EXERCISE_CODING").length,
-      key === "dataframe-transforms" ? 8 : 1,
+      key === "dataframe-transforms" ? 9 : 1,
     );
     for (const lesson of lessons) {
       const fences = (body: string) =>
@@ -230,6 +255,7 @@ test("transformation and exploration lessons have verified outcomes and exact fi
     clockCoding,
     allocationCoding,
     chargeCoding,
+    intervalCoding,
   ]) {
     assert.equal(parseCodingTests(exercise.completionTests).length, 5);
   }
@@ -258,6 +284,19 @@ test(
       }
     }
     for (const [exercise, correct, wrong] of [
+      [
+        intervalCoding,
+        intervalSolution,
+        intervalSolution.replace(
+          "start <= spans[-1][1]",
+          "start < spans[-1][1]",
+        ),
+      ],
+      [
+        intervalCoding,
+        intervalSolution,
+        intervalSolution.replace("max(spans[-1][1], end)", "end"),
+      ],
       [
         chargeCoding,
         chargeSolution,
@@ -351,6 +390,10 @@ test(
     assert.equal(await execute(allocationSolution, ""), "B:1,0");
     assert.equal(await execute(chargeSolution, ""), "L8,A:4\nL8,B:3\nL8,C:3");
     assert.equal(
+      await execute(intervalSolution, ""),
+      "N:0-10\nN:total=10\nS:5-7\nS:total=2",
+    );
+    assert.equal(
       await execute(clockSolution, ""),
       "A,20:2,1,0\nB,20:1,1,9\nA,21:2,1,5",
     );
@@ -383,6 +426,63 @@ test(
       "EAST:3,2\nWEST:1,1",
     );
     assert.equal(sqlReadiness.type, "LESSON_EXPLORATION");
+  },
+);
+
+test(
+  "Spark validates interval unions, tag membership and subtotal levels",
+  { skip: !spark },
+  () => {
+    const run = (code: string) =>
+      execFileSync(python!, ["-c", code], {
+        env: {
+          ...process.env,
+          PYTHONUTF8: "1",
+          SPARK_LOCAL_IP: "127.0.0.1",
+          PYSPARK_PYTHON: python,
+        },
+        encoding: "utf8",
+        stdio: ["pipe", "pipe", "pipe"],
+        timeout: 90_000,
+      })
+        .split(/\r?\n/)
+        .filter((line) => line && !line.startsWith("SUCCESS: "))
+        .join("\n");
+    assert.equal(run(intervalCode), intervalOutput);
+    const bridged = intervalCode.replace(
+      '("N", 20, 25),',
+      '("N", 20, 25), ("N", 14, 21),',
+    );
+    assert.notEqual(bridged, intervalCode);
+    assert.equal(
+      run(bridged),
+      intervalOutput
+        .replace("N:[0,15)=15\nN:[20,25)=5", "N:[0,25)=25")
+        .replace("raw=27,covered=20", "raw=34,covered=25"),
+    );
+    assert.equal(run(tagBridgeCode), tagBridgeOutput);
+    const moreTags = tagBridgeCode.replace(
+      '("002", "cold"),',
+      '("002", "cold"), ("002", "priority"),',
+    );
+    assert.notEqual(moreTags, tagBridgeCode);
+    assert.equal(
+      run(moreTags),
+      tagBridgeOutput.replace("tag,priority:2,6", "tag,priority:3,13"),
+    );
+    assert.equal(run(rollupCode), rollupOutput);
+    const measured = rollupCode.replace(
+      '("N", "standard", None)',
+      '("N", "standard", 0)',
+    );
+    assert.notEqual(measured, rollupCode);
+    assert.equal(
+      run(measured),
+      rollupOutput
+        .replace("standard:1,0,NA", "standard:1,1,0")
+        .replace("[all services]:4,3,9", "[all services]:4,4,9")
+        .replace("[all services]:6,5,14", "[all services]:6,6,14"),
+    );
   },
 );
 
