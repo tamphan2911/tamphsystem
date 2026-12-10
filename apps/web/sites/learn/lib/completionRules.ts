@@ -44,10 +44,37 @@ export type ProgressResponse = {
   completion: CompletionRecord | null;
   playback?: SavedPlayback;
   passed?: boolean;
-  explanation?: string;
-  explanationVi?: string;
+  selfCheck?: SelfCheckFeedback;
   readingTicket?: string;
 };
+
+export type SelfCheckFeedback = {
+  answer: number;
+  passed: boolean;
+  correct: number;
+  explanation?: string;
+  explanationVi?: string;
+};
+
+export function selfCheckFeedback(
+  check: CompletionCheck,
+  answer: number | null | undefined,
+): SelfCheckFeedback | undefined {
+  if (
+    answer == null ||
+    !Number.isInteger(answer) ||
+    answer < 0 ||
+    answer >= check.options.length
+  )
+    return;
+  return {
+    answer,
+    passed: answer === check.correct,
+    correct: check.correct,
+    explanation: check.explanation,
+    explanationVi: check.explanationVi,
+  };
+}
 
 export function isMedia(type: SessionType) {
   return type === "LESSON_VIDEO" || type === "LESSON_AUDIO";
@@ -142,12 +169,10 @@ export function mergePlayedRanges(
   duration: number,
 ): PlayedRange[] {
   const sorted = ranges
-    .map(
-      ([start, end]): PlayedRange => [
-        Math.min(start, duration),
-        Math.min(end, duration),
-      ],
-    )
+    .map(([start, end]): PlayedRange => [
+      Math.min(start, duration),
+      Math.min(end, duration),
+    ])
     .filter(([start, end]) => end > start)
     .sort((a, b) => a[0] - b[0]);
   const merged: PlayedRange[] = [];

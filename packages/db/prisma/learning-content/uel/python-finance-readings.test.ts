@@ -114,6 +114,10 @@ test("Python does not repeat library readings on orientations or unrelated sessi
   }
   for (const [module, key] of [
     ["series", "npv-practice"],
+    ["series", "calendar-worked"],
+    ["python", "environment-worked"],
+    ["numpy", "axes-worked"],
+    ["python-ml", "walk-forward-practice"],
     ["series", "series-forecast-lab"],
     ["plots", "scatter-plot-practice"],
     ["panels", "capm-practice"],

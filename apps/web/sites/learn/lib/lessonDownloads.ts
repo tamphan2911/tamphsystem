@@ -1,5 +1,5 @@
 const practiceFile =
-  /^\/course-materials\/practice\/[a-z0-9-]+\/[a-z0-9-]+\.(?:arff|csv|ipynb|json|jsonl|parquet|py|rds|tsv|txt|xls|xlsx)$/;
+  /^\/course-materials\/practice\/[a-z0-9-]+\/[a-z0-9-]+\.(?:arff|csv|ipynb|json|jsonl|parquet|py|r|rds|tsv|txt|xls|xlsx)$/;
 const rFinanceFigure =
   /^\/course-materials\/practice\/r-finance\/(?:series|viz)-[a-z0-9-]+\.png$/;
 const desktopSetupFigure =

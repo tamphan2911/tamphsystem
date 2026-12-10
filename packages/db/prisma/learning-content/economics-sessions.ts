@@ -11,6 +11,8 @@ type Check = {
   options: string[];
   optionsVi: string[];
   correct: number;
+  explanation?: string;
+  explanationVi?: string;
 };
 export type EconomicsSession = {
   key: string;
@@ -44,6 +46,7 @@ export function note(
     workshop?: boolean;
     minutes?: number;
     correct?: number;
+    explanation?: Bilingual;
   } = {},
 ): EconomicsSession {
   return {
@@ -64,6 +67,10 @@ export function note(
       options: options.map((v) => v[0]),
       optionsVi: options.map((v) => v[1]),
       correct: settings.correct ?? 0,
+      ...(settings.explanation && {
+        explanation: settings.explanation[0],
+        explanationVi: settings.explanation[1],
+      }),
     },
   };
 }

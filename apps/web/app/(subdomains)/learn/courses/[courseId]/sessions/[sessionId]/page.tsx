@@ -3,13 +3,14 @@ import { sessionDuration } from "@/sites/learn/lib/sessionDuration";
 import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { Clock3, Download, FileText } from "lucide-react";
+import { ChevronDown, Clock3, Download, FileText } from "lucide-react";
 import { prisma } from "@repo/db";
 import { auth } from "../../../../../../../auth";
 import { CodingExercise } from "@/sites/learn/components/CodingExercise";
 import { LessonMarkdown } from "@/sites/learn/components/LessonMarkdown";
 import { TextbookExcerpts } from "@/sites/learn/components/TextbookExcerpts";
 import { withAuditedEconomicsReading } from "@repo/db/prisma/learning-content/economics-assigned-readings";
+import { withCodingLessonSupport } from "@repo/db/prisma/learning-content/coding-lesson-support";
 import {
   rFinanceManualBook,
   rFinanceOnlineBook,
@@ -54,6 +55,7 @@ import {
   sessionCodingTests,
   readCompletionCheck,
   readPlayback,
+  selfCheckFeedback,
 } from "@/sites/learn/lib/completionRules";
 import { sessionMedia } from "@/sites/learn/lib/sessionMedia";
 import { SessionStart } from "@/sites/learn/components/SessionStart";
@@ -128,7 +130,7 @@ export default async function SessionPage({
   const [progress, completion] = await Promise.all([
     prisma.learnSessionProgress.findUnique({
       where: scope,
-      select: { startedAt: true, playback: true, readingSeconds: true },
+      select: { startedAt: true, playback: true, readingSeconds: true, selfCheckAnswer: true },
     }),
     prisma.sessionCompletion.findUnique({
       where: scope,
@@ -161,6 +163,13 @@ export default async function SessionPage({
         ? check.optionsVi
         : check.options,
   };
+  const savedFeedback = check
+    ? selfCheckFeedback(check, progress?.selfCheckAnswer ?? (
+        completion?.method === "READING_CHECK" || completion?.method === "TRANSCRIPT_CHECK"
+          ? check.correct
+          : null
+      ))
+    : undefined;
   const nextHref = next ? `${courseHref}/sessions/${next.id}` : undefined;
   const { label: typeLabel, icon: Icon } = sessionTypes[session.type];
   const label = session.assessmentKind
@@ -169,9 +178,10 @@ export default async function SessionPage({
   const title = localized(language, session.title, session.titleVi);
   const lang = language === "vi" ? 1 : 0;
   const rawContent = localized(language, session.content, session.contentVi);
-  const content = session.moduleId === rVisualizationModuleId && rawContent
+  const localizedContent = session.moduleId === rVisualizationModuleId && rawContent
     ? withoutLegacyVisualizationReferences(rawContent, lang)
     : withAuditedEconomicsReading(courseId, session.moduleId, session.id, rawContent, lang);
+  const content = withCodingLessonSupport(courseId, session.moduleId, session.id, session.initialCode, localizedContent, lang);
   const duration = sessionDuration(session, language);
   const codingTests = sessionCodingTests(session);
   const mode = nextRequirement({
@@ -309,16 +319,18 @@ export default async function SessionPage({
           return (
             <details
               key={i}
-              className="rounded-lg border border-learn-border bg-learn-panel"
+              className="group rounded-lg border border-learn-border bg-learn-panel"
             >
-              <summary className="learn-action cursor-pointer rounded-lg px-4 py-3 text-[15px] font-semibold text-learn-accent hover:bg-learn-hover sm:px-6">
-                {language === "vi"
-                  ? "Đối chiếu lời giải"
-                  : "Check your reasoning"}
+              <summary className="learn-action flex cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-4 py-3 text-[15px] font-semibold text-learn-accent hover:bg-learn-hover sm:px-6 [&::-webkit-details-marker]:hidden">
+                {t("Practice solution")}
+                <ChevronDown className="size-4 shrink-0 group-open:rotate-180" aria-hidden="true" />
               </summary>
               <div
                 className={`${readingClass} border-t border-learn-border py-5`}
               >
+                <p className="mb-3 text-[14px] text-learn-muted">
+                  {t("Try the task first. Open this solution only if you get stuck or want to check your work.")}
+                </p>
                 <LessonMarkdown language={language}>{part}</LessonMarkdown>
               </div>
             </details>
@@ -410,6 +422,7 @@ export default async function SessionPage({
                   sessionId={sessionId}
                   check={localizedCheck}
                   completed={!!completion}
+                  savedFeedback={savedFeedback}
                 />
               )}
             </details>
@@ -471,6 +484,7 @@ export default async function SessionPage({
           sessionId={sessionId}
           check={localizedCheck}
           completed={!!completion}
+          savedFeedback={savedFeedback}
         />
       )}
 

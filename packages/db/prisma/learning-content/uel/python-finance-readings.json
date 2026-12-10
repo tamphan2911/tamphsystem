@@ -12,7 +12,7 @@
         "en": "Run a trade calculation from a clean environment",
         "vi": "Chạy lại phép tính giao dịch trong môi trường sạch"
       },
-      "sessions": ["environment-worked"],
+      "sessions": [],
       "references": [
         {
           "title": "Shell or Notebook?",
@@ -102,7 +102,7 @@
         "en": "Summarize monthly cash flows and balances",
         "vi": "Tổng hợp dòng tiền và số dư theo tháng"
       },
-      "sessions": ["calendar-worked"],
+      "sessions": [],
       "references": [
         {
           "title": "Resampling, Shifting, and Windowing",
@@ -150,7 +150,7 @@
         "en": "Compare a forecast with a baseline in time order",
         "vi": "So sánh dự báo với đối chứng theo trình tự thời gian"
       },
-      "sessions": ["walk-forward-practice"],
+      "sessions": [],
       "references": [
         {
           "title": "Hyperparameters and Model Validation",

@@ -15,6 +15,7 @@ import {
   sessionCodingTests,
   readCompletionCheck,
   readPlayback,
+  selfCheckFeedback,
   type ProgressCommand,
   type ProgressResponse,
 } from "@/sites/learn/lib/completionRules";
@@ -183,6 +184,7 @@ export async function POST(
         let completedNow = false;
         let passed: boolean | undefined;
         let playback: ProgressResponse["playback"];
+        let selfCheck: ProgressResponse["selfCheck"];
 
         if (
           command.action === "reading-open" ||
@@ -260,7 +262,14 @@ export async function POST(
               409,
             );
           }
-          passed = command.answer === check.correct;
+          selfCheck = selfCheckFeedback(check, command.answer);
+          if (!selfCheck)
+            throw new ProgressError("Invalid progress request.", 400);
+          passed = selfCheck.passed;
+          await tx.learnSessionProgress.update({
+            where: { userId_sessionId: scope },
+            data: { selfCheckAnswer: selfCheck.answer },
+          });
           if (passed)
             completedNow = await recordSessionCompletion(
               tx,
@@ -335,10 +344,7 @@ export async function POST(
           started,
           completedNow,
           passed,
-          ...(passed && {
-            explanation: check?.explanation,
-            explanationVi: check?.explanationVi,
-          }),
+          selfCheck,
           playback,
           completion: completion
             ? {

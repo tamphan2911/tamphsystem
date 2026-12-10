@@ -55,7 +55,7 @@
     {
       "id": "broadcasting",
       "module": "numpy",
-      "sessions": ["axes-worked", "numpy-array-lab"],
+      "sessions": ["numpy-array-lab"],
       "label": [
         "NumPy: Broadcasting rules",
         "NumPy: Quy tắc tính giữa các mảng khác kích thước"

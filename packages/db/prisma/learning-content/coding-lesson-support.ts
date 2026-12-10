@@ -1,0 +1,135 @@
+import {
+  addCodingCompanion,
+  companionLink,
+  financeCompanion,
+  introCompanion,
+  mlCompanion,
+  rCompanion,
+} from "./coding-companions";
+import { ledgerCases } from "./python-finance-lessons/remaster-cases";
+import { financePythonLabs } from "./uel/finance-python-labs";
+import { mlCasework, modelProgram } from "./uel/machine-learning-remaster";
+import { courseFiles } from "./large-scale-data-analytics/contract";
+import {
+  pythonPracticeCode,
+  pythonPracticeSession,
+} from "./uel/python-finance-practice";
+import { rFinanceCodeTests, rFinanceSection } from "./uel/r-finance-remaster";
+
+const rNotes = [
+  "Use the example to trace each input before comparing the result. Read the comments in the solution and check the units and rounding against the task.",
+  "Dò từng giá trị đầu vào trong ví dụ trước khi so kết quả. Xem ghi chú trong tệp lời giải rồi kiểm tra lại đơn vị và cách làm tròn theo đề bài.",
+] as const;
+
+export function withCodingLessonSupport(
+  courseId: string,
+  moduleId: string,
+  id: string,
+  initialCode: string | null,
+  body: string | null,
+  lang: 0 | 1,
+) {
+  if (!body) return body;
+  if (courseId === "large-scale-data-analytics")
+    return body.replaceAll(
+      `${courseFiles}/dispatch-exploration.ipynb`,
+      `${courseFiles}/dispatch-exploration-${lang ? "vi" : "en"}.ipynb`,
+    );
+  const section = moduleId.slice(courseId.length + 1);
+  if (courseId === "financial-software-python") {
+    const key = id.startsWith(`${moduleId}-`)
+      ? id.slice(moduleId.length + 1)
+      : id.slice(courseId.length + 1);
+    const practice = pythonPracticeSession(section, key);
+    if (
+      practice &&
+      initialCode === pythonPracticeCode(practice).initialCode &&
+      body.includes(practice.contract[lang])
+    ) {
+      const heading = lang
+        ? "\n\n## Hướng giải quyết\n\n"
+        : "\n\n## Reasoned response\n\n";
+      const at = body.indexOf(heading);
+      const withHiddenResponse =
+        at >= 0 &&
+        !body.slice(at + heading.length).includes("\n## ") &&
+        !body.slice(at).includes("::reading-answer")
+          ? body.slice(0, at) +
+            "\n\n::reading-answer\n\n" +
+            body.slice(at + heading.length) +
+            "\n\n::end-reading-answer"
+          : body;
+      return addCodingCompanion(
+        withHiddenResponse,
+        financeCompanion(section, practice.topic),
+        lang,
+        [
+          "Use the solution notebook to trace how the input becomes each output field. It runs the same sample as the browser editor.",
+          "Trong notebook lời giải, hãy theo dõi cách mã xử lý đầu vào để tạo từng phần của kết quả. Tệp dùng đúng dữ liệu mẫu trong trình chấm trên Learn.",
+        ],
+      );
+    }
+
+    const lab = financePythonLabs[
+      section as keyof typeof financePythonLabs
+    ]?.find((item) => key === `${section}-${item.key}` || key === item.key);
+    if (lab && body.includes(lab.code) && body.includes(lab.task[lang])) {
+      const answerHeading = lang ? "## Kiểm tra kết quả" : "## Expected result";
+      const original = `${answerHeading}\n\n${lab.expected[lang]}`;
+      return [
+        companionLink(financeCompanion(section, lab.key), lang),
+        body.replace(
+          original,
+          `::reading-answer\n\n${lab.expected[lang]}\n\n::end-reading-answer`,
+        ),
+      ].join("\n\n");
+    }
+  }
+  if (courseId === "introduction-to-python-in-finance") {
+    const match = /^python-finance-([a-z]+)-ledger-submit-v1$/.exec(id)?.[1];
+    const plan = ledgerCases[match as keyof typeof ledgerCases];
+    if (
+      plan &&
+      initialCode?.includes(
+        "def solve(data):\n    raise NotImplementedError",
+      ) &&
+      body.includes(plan.contract[lang])
+    )
+      return addCodingCompanion(
+        body,
+        introCompanion(match!),
+        lang,
+        plan.explanation,
+      );
+  }
+  if (
+    courseId === "machine-learning" &&
+    id === `${moduleId}-uel-machine-learning-${section}-code`
+  ) {
+    const plan = mlCasework[section as keyof typeof mlCasework];
+    if (
+      plan &&
+      initialCode === modelProgram("raise NotImplementedError") &&
+      body.includes(plan.task[lang])
+    )
+      return addCodingCompanion(
+        body,
+        mlCompanion(section),
+        lang,
+        plan.explanation,
+      );
+  }
+  if (
+    courseId === "financial-software-r" &&
+    id === `${moduleId}-${section}-r-code`
+  ) {
+    const plan = rFinanceSection(section);
+    if (
+      plan &&
+      initialCode === rFinanceCodeTests(section)?.initialCode &&
+      body.includes(plan.task[lang])
+    )
+      return addCodingCompanion(body, rCompanion(section), lang, rNotes);
+  }
+  return body;
+}

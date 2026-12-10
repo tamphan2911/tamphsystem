@@ -13,10 +13,37 @@ import {
   readCompletionCheck,
   readPlayback,
   sessionCodingTests,
+  selfCheckFeedback,
 } from "./completionRules";
 
+test("quick checks return the saved choice and explanation for both outcomes", () => {
+  const check = {
+    prompt: "Which row?",
+    options: ["A", "B"],
+    correct: 1,
+    explanation: "B has a confirmed zero.",
+    explanationVi: "Dòng B ghi nhận giá trị 0.",
+  };
+  assert.deepEqual(selfCheckFeedback(check, 0), {
+    answer: 0,
+    passed: false,
+    correct: 1,
+    explanation: check.explanation,
+    explanationVi: check.explanationVi,
+  });
+  assert.equal(selfCheckFeedback(check, 1)?.passed, true);
+  for (const value of [null, -1, 2, 0.5])
+    assert.equal(selfCheckFeedback(check, value), undefined);
+});
+
 test("a media transcript check does not remove the playback completion path", () => {
-  const available = { type: "LESSON_VIDEO", hasCheck: true, hasCodingTests: false, hasMedia: true, hasTranscript: true } as const;
+  const available = {
+    type: "LESSON_VIDEO",
+    hasCheck: true,
+    hasCodingTests: false,
+    hasMedia: true,
+    hasTranscript: true,
+  } as const;
   const requirement = nextRequirement(available);
   assert.equal(requirement, "check");
   assert.ok(permitsPlaybackCompletion(available.type, requirement));
@@ -122,7 +149,11 @@ test("embedded code checks stay separate from legacy coding outputs and ungraded
     );
   for (const type of ["LESSON_INTRODUCTION", "LESSON_EXPLORATION"] as const)
     assert.deepEqual(
-      sessionCodingTests({ type, completionTests: tests, expectedOutput: "104" }),
+      sessionCodingTests({
+        type,
+        completionTests: tests,
+        expectedOutput: "104",
+      }),
       [],
     );
   assert.deepEqual(

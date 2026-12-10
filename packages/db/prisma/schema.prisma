@@ -440,6 +440,7 @@ model LearnSessionProgress {
   startedAt DateTime @default(now())
   playback  Json?
   readingSeconds Int @default(0)
+  selfCheckAnswer Int?
   user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
   session   Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
 

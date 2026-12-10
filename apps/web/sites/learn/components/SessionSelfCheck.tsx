@@ -2,56 +2,40 @@
 
 import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CircleCheck } from "lucide-react";
+import { CircleCheck, CircleX } from "lucide-react";
 import { useLearnLanguage, useLearnTranslator } from "./LearnLanguageToggle";
 import { saveProgress } from "../lib/progressClient";
 import { LearnMathText } from "./LearnMathText";
+import type { SelfCheckFeedback } from "../lib/completionRules";
 
 export function SessionSelfCheck({
   sessionId,
   check,
   completed,
+  savedFeedback,
 }: {
   sessionId: string;
   check: { prompt: string; options: string[] };
   completed: boolean;
+  savedFeedback?: SelfCheckFeedback;
 }) {
   const t = useLearnTranslator();
   const language = useLearnLanguage();
   const id = useId();
   const router = useRouter();
-  const [answer, setAnswer] = useState<number | null>(null);
+  const [answer, setAnswer] = useState<number | null>(
+    savedFeedback?.answer ?? null,
+  );
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState<{
-    explanation?: string;
-    explanationVi?: string;
-  } | null>(null);
-
-  if (success) {
-    const explanation =
-      language === "vi"
-        ? (success.explanationVi ?? success.explanation)
-        : success.explanation;
-    return (
-      <div
-        role="status"
-        className="learn-check-success flex items-start gap-3 rounded-lg border p-4 sm:p-5"
-      >
-        <CircleCheck className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
-        <div className="min-w-0">
-          <p className="font-semibold">{t("Correct. Nicely done!")}</p>
-          {explanation && (
-            <div className="mt-1 text-[15px] leading-relaxed">
-              <LearnMathText text={explanation} />
-            </div>
-          )}
-          <p className="mt-1 text-sm">{t("Your progress has been saved.")}</p>
-        </div>
-      </div>
-    );
-  }
-  if (completed) return null;
+  const [submittedFeedback, setSubmittedFeedback] =
+    useState<SelfCheckFeedback>();
+  const feedback = submittedFeedback ?? savedFeedback;
+  const explanation =
+    language === "vi"
+      ? (feedback?.explanationVi ?? feedback?.explanation)
+      : feedback?.explanation;
+  const ResultIcon = feedback?.passed ? CircleCheck : CircleX;
 
   async function finish() {
     const submitted = answer;
@@ -63,12 +47,8 @@ export function SessionSelfCheck({
         action: "check",
         answer: submitted,
       });
-      if (!result.passed) {
-        setError("Not quite. Review the session and try again.");
-        return;
-      }
-      setSuccess(result);
-      router.refresh();
+      setSubmittedFeedback(result.selfCheck);
+      if (result.completedNow || result.started) router.refresh();
     } catch (error) {
       setError(
         error instanceof Error
@@ -110,14 +90,51 @@ export function SessionSelfCheck({
             />
             <span className="min-w-0 break-words tabular-nums">
               <LearnMathText text={option} inline />
+              {feedback?.answer === index && (
+                <span className="mt-1 block text-[13px] font-medium text-learn-muted">
+                  {t("Last submitted answer")}
+                </span>
+              )}
             </span>
           </label>
         ))}
       </fieldset>
       {error && (
-        <p role="status" className="text-[14px] text-learn-accent">
+        <p role="alert" className="text-[14px] text-learn-accent">
           {t(error)}
         </p>
+      )}
+      {feedback && (
+        <div
+          role="status"
+          className={`flex items-start gap-3 rounded-lg border p-3 sm:p-4 ${feedback.passed ? "learn-check-success" : "border-learn-border bg-learn-raised"}`}
+        >
+          <ResultIcon aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
+          <div className="min-w-0 space-y-1 text-[14px] leading-relaxed">
+            <p className="font-semibold">
+              {t(
+                feedback.passed
+                  ? "Correct. Nicely done!"
+                  : "Not quite. Review the explanation and try again.",
+              )}
+            </p>
+            <p>
+              <strong>{t("Correct answer")}:</strong>{" "}
+              <LearnMathText
+                text={check.options[feedback.correct] ?? ""}
+                inline
+              />
+            </p>
+            {explanation && (
+              <div className="break-words">
+                <LearnMathText text={explanation} />
+              </div>
+            )}
+            {(completed || feedback.passed) && (
+              <p>{t("Your progress has been saved.")}</p>
+            )}
+          </div>
+        </div>
       )}
       <button
         type="submit"

@@ -1,0 +1,256 @@
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
+import {
+  companionPath,
+  financeCompanion,
+  introCompanion,
+  mlCompanion,
+  rCompanion,
+} from "../packages/db/prisma/learning-content/coding-companions";
+import { ledgerCases } from "../packages/db/prisma/learning-content/python-finance-lessons/remaster-cases";
+import {
+  mlCasework,
+  mlFunction,
+} from "../packages/db/prisma/learning-content/uel/machine-learning-remaster";
+import {
+  pythonPractice,
+  pythonPracticePackages,
+} from "../packages/db/prisma/learning-content/uel/python-finance-practice";
+import { financePythonLabs } from "../packages/db/prisma/learning-content/uel/finance-python-labs";
+import { rFinanceSections } from "../packages/db/prisma/learning-content/uel/r-finance-remaster";
+import {
+  kernelCode,
+  kernelCompare,
+  kernelNotes,
+  pythonKernelTitle,
+} from "../packages/db/prisma/learning-content/uel/python-kernel-lesson";
+import { courseFiles } from "../packages/db/prisma/learning-content/large-scale-data-analytics/contract";
+
+type Text = readonly [string, string];
+type NotebookCell = { cell_type: "markdown" | "code"; source: string };
+const markdown = (source: string): NotebookCell => ({
+  cell_type: "markdown",
+  source,
+});
+const code = (source: string): NotebookCell => ({
+  cell_type: "code",
+  source: source.trim(),
+});
+function write(path: string, text: string) {
+  const file = `apps/web/public${path}`;
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, text + "\n", "utf8");
+}
+function notebook(path: string, cells: NotebookCell[]) {
+  write(
+    path,
+    JSON.stringify(
+      {
+        cells: cells.map((cell, i) => ({
+          ...cell,
+          id: `step-${i + 1}`,
+          metadata: {},
+          ...(cell.cell_type === "code" && {
+            execution_count: null,
+            outputs: [],
+          }),
+        })),
+        metadata: {
+          kernelspec: {
+            display_name: "Python 3",
+            language: "python",
+            name: "python3",
+          },
+          language_info: { name: "python" },
+        },
+        nbformat: 4,
+        nbformat_minor: 5,
+      },
+      null,
+      1,
+    ),
+  );
+}
+const pythonLiteralJson = (value: unknown) =>
+  JSON.stringify(JSON.stringify(value));
+const sampleCode = ([input, result]: readonly [unknown, unknown]) =>
+  `import json\n\ndata = json.loads(${pythonLiteralJson(input)})\nexpected = json.loads(${pythonLiteralJson(result)})`;
+const start = "def solve(data):\n    return NotImplemented";
+type Plan = ReturnType<typeof introCompanion>;
+
+function exercise(
+  plan: Plan,
+  title: Text,
+  contract: Text,
+  body: string,
+  sample: readonly [unknown, unknown],
+  explanation?: Text,
+  packages: readonly string[] = [],
+) {
+  for (const lang of [0, 1] as const) {
+    for (const solution of [false, true]) {
+      notebook(companionPath(plan, lang, solution), [
+        markdown(
+          `# ${title[lang]}${solution ? (lang ? " — Lời giải" : " — Solution") : ""}\n\n${contract[lang]}`,
+        ),
+        markdown(
+          lang
+            ? `## 1. Chuẩn bị và đọc dữ liệu mẫu\nMở tệp trong Jupyter Notebook và chạy theo thứ tự. ${packages.length ? `Cần cài ${packages.join(", ")} vào môi trường của kernel đang chọn.` : "Không cần cài thêm thư viện."} Ô bên dưới đưa dữ liệu mẫu và kết quả cần đối chiếu vào biến Python.`
+            : `## 1. Set up and read the sample\nOpen the file in Jupyter Notebook and run the cells in order. ${packages.length ? `Install ${packages.join(", ")} in the environment for the selected kernel.` : "No extra packages are required."} The cell below loads the sample and expected result as Python values.`,
+        ),
+        code(sampleCode(sample)),
+        markdown(
+          `${lang ? "## 2. Viết hàm xử lý" : "## 2. Implement the function"}\n${solution ? (explanation?.[lang] ?? (lang ? "Đọc từ đầu vào đến từng giá trị trả về; đối chiếu với quy tắc ở đầu tệp." : "Trace the input through each operation and match the returned values to the contract.")) : lang ? "Thay `return NotImplemented` bằng mã của bạn. Giữ tên hàm và không sửa dữ liệu mẫu để khớp kết quả." : "Replace `return NotImplemented` with your code. Keep the function name and do not change the sample simply to match the output."}`,
+        ),
+        code(solution ? mlFunction(body) : start),
+        markdown(
+          lang
+            ? "## 3. Kiểm tra trước khi nộp\nChạy ô này để so kết quả với mẫu. Nếu thử bộ dữ liệu khác, hãy cập nhật cả `data` và `expected` rồi chạy lại. Khi đưa mã vào Learn, chỉ chuyển phần thân của hàm, không chép dữ liệu mẫu."
+            : "## 3. Check before submitting\nRun this cell to compare with the sample. For a new trial, update both `data` and `expected`, then rerun. When you submit in Learn, transfer only the function body, not the sample inputs.",
+        ),
+        code(
+          "result = solve(data)\nif result is not NotImplemented:\n    print(json.dumps(result, ensure_ascii=False))\n    assert result == expected, (result, expected)",
+        ),
+      ]);
+    }
+  }
+}
+
+for (const [key, item] of Object.entries(ledgerCases))
+  exercise(
+    introCompanion(key),
+    item.title,
+    item.contract,
+    item.solution,
+    item.cases[0],
+    item.explanation,
+  );
+for (const [section, items] of Object.entries(pythonPractice))
+  for (const item of items)
+    exercise(
+      financeCompanion(section, item.topic),
+      item.title,
+      item.contract,
+      item.solution,
+      item.cases[0]!,
+      undefined,
+      pythonPracticePackages(item),
+    );
+for (const [key, item] of Object.entries(mlCasework))
+  exercise(
+    mlCompanion(key),
+    item.title,
+    item.task,
+    item.solution,
+    item.examples[0]!,
+    item.explanation,
+  );
+
+const dispatch = JSON.parse(
+  readFileSync(
+    `apps/web/public${courseFiles}/dispatch-exploration.ipynb`,
+    "utf8",
+  ),
+) as { cells: { cell_type: NotebookCell["cell_type"]; source: string[] }[] };
+const dispatchNotes: readonly Text[] = [
+  [
+    "# Is week 3 an operational improvement?\n\nKeep `dispatch-audit.py` and `dispatch-weeks.csv` beside this notebook. Run Jupyter with the Python 3.12 environment specified in the lesson, restart the kernel, and run in order.",
+    "# Tuần 3 có thật sự cải thiện tỷ lệ đúng hẹn?\n\nĐặt `dispatch-audit.py` và `dispatch-weeks.csv` cạnh notebook. Mở Jupyter với môi trường Python 3.12 nêu trong bài, khởi động lại kernel rồi chạy các ô theo thứ tự.",
+  ],
+  [
+    "## Compare both denominators\nCoverage uses all dispatches. The observed on-time rate uses only measured dispatches. Predict the least reliable week before viewing the chart.",
+    "## So sánh hai mẫu số\nTỷ lệ có số đo chia cho toàn bộ đơn. Tỷ lệ đúng hẹn quan sát được chỉ chia cho số đơn có số đo. Trước khi xem biểu đồ, dự đoán tuần có số liệu kém tin cậy nhất.",
+  ],
+  [
+    "## Sample from the dispatch manifest\nFor DELTA week 3 at night, draw up to two orders from each group: with and without elapsed hours. Do not use this sample to estimate company-wide performance.",
+    "## Lấy mẫu từ danh sách điều phối\nỞ DELTA tuần 3 ca đêm, chọn tối đa hai đơn trong mỗi nhóm: có và chưa có thời gian thực tế. Không dùng mẫu này để suy ra kết quả giao hàng của cả công ty.",
+  ],
+  [
+    "## Your task\nCompare weeks 2 and 3 for DELTA's night shift. Then change the sampling week to 2. Predict each group size, change only the random seed, and identify what can change and what must stay fixed.",
+    "## Bài cần làm\nSo sánh tuần 2 và tuần 3 của ca đêm tại DELTA. Sau đó đổi tuần lấy mẫu thành 2. Dự đoán cỡ mẫu từng nhóm, chỉ đổi hạt giống ngẫu nhiên, rồi nêu kết quả nào có thể đổi và kết quả nào phải giữ nguyên.",
+  ],
+];
+
+for (const lang of [0, 1] as const) {
+  let dispatchStep = 0;
+  notebook(
+    `${courseFiles}/dispatch-exploration-${lang ? "vi" : "en"}.ipynb`,
+    dispatch.cells.map((cell) =>
+      cell.cell_type === "code"
+        ? code(cell.source.join(""))
+        : markdown(dispatchNotes[dispatchStep++]![lang]),
+    ),
+  );
+  notebook(
+    `/course-materials/practice/financial-software-python/diagnose-kernel-${lang ? "vi" : "en"}.ipynb`,
+    [
+      markdown(
+        `# ${pythonKernelTitle[lang]}\n\n${lang ? "Chạy các ô mã theo thứ tự. Không cần cài pandas để thực hành." : "Run the code cells in order. You do not need pandas installed for this exercise."}`,
+      ),
+      ...kernelNotes.flatMap((notes, i) => [
+        markdown(notes[lang]),
+        code(kernelCode[i]!),
+      ]),
+      markdown(kernelCompare[lang]),
+    ],
+  );
+  for (const [section, items] of Object.entries(financePythonLabs)) {
+    for (const item of items) {
+      const split = item.code.indexOf("\n\n");
+      const cells =
+        split < 0
+          ? [code(item.code)]
+          : [
+              code(item.code.slice(0, split)),
+              markdown(
+                lang
+                  ? "## 2. Chạy phép tính và ghi kết quả\nĐọc giá trị đã in theo yêu cầu ở trên. Đối chiếu với lời giải trong bài học."
+                  : "## 2. Run the analysis and record the results\nRead the printed values in the order requested above. Compare them with the solution in the lesson.",
+              ),
+              code(item.code.slice(split + 2)),
+            ];
+      notebook(companionPath(financeCompanion(section, item.key), lang), [
+        markdown(
+          `# ${item.title[lang]}\n\n${item.setup[lang]}\n\n${item.task[lang]}\n\n${lang ? "## 1. Chuẩn bị thư viện và dữ liệu" : "## 1. Prepare the libraries and data"}`,
+        ),
+        ...cells,
+      ]);
+    }
+  }
+  for (const [key, plan] of Object.entries(rFinanceSections)) {
+    const input = plan.cases[0]!.map((n) =>
+      Number.isNaN(n) ? "NA_real_" : String(n),
+    ).join(", ");
+    for (const solution of [false, true]) {
+      const note = (s: string) =>
+        s
+          .split("\n")
+          .map((line) => `# ${line}`)
+          .join("\n");
+      write(
+        companionPath(rCompanion(key), lang, solution),
+        [
+          note(plan.task[lang]),
+          note(
+            lang
+              ? "Mở tệp trong RStudio. Chạy phần dữ liệu, định nghĩa hàm rồi đối chiếu kết quả mẫu."
+              : "Open this file in RStudio. Run the input, define the function, then compare the sample result.",
+          ),
+          note(
+            plan.columns[lang]
+              .map((column, i) => `x[${i + 1}]: ${column}`)
+              .join("\n"),
+          ),
+          `x <- c(${input})`,
+          `solve <- function(x) {\n${solution ? plan.solution : lang ? "  # Thay NA bằng kết quả tính từ x.\n  NA_real_" : "  # Replace NA with the calculation from x.\n  NA_real_"}\n}`,
+          note(
+            lang
+              ? `Dòng kết quả mẫu: ${plan.expected[0]}`
+              : `Expected sample line: ${plan.expected[0]}`,
+          ),
+          'cat(round(solve(x), 4), "\\n")',
+        ].join("\n\n"),
+      );
+    }
+  }
+}
