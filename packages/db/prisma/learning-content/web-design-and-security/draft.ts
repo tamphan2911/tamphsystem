@@ -1,0 +1,39 @@
+import { designFoundations } from "./design-foundations";
+import { internetBoundaries } from "./internet-boundaries";
+import { internetFoundations } from "./internet-foundations";
+import { internetHttp } from "./internet-http";
+import { internetPractice, localDirectoryLab } from "./internet-lab";
+import { internetResources } from "./internet-resources";
+import { p, webSources } from "./model";
+
+export const internetSection = {
+  key: "internet",
+  title: p("Internet and the Web", "Internet và Web"),
+  introduction: {
+    key: "internet-introduction",
+    title: "Section introduction: Internet and the Web",
+    titleVi: "Giới thiệu chương: Internet và Web",
+    type: "LESSON_INTRODUCTION" as const,
+    estimatedMinutes: 5,
+    content: `Follow the sequence in [Learning Web Design, Chapter 2](${webSources.bookWeb}): Internet versus Web, browsers and servers, addresses, requests, and the resources that make up a page. [Open companion reading](${webSources.web}).\n\nYou will trace a fictional campus directory and check a missing page on your own device. Use a text editor, a desktop browser, and Python 3 as a local server. You do not need to write Python or create a cloud account. Finish with the untimed chapter questions.`,
+    contentVi: `Học theo trình tự [Learning Web Design, chương 2](${webSources.bookWeb}) (tiếng Anh): Internet và Web, trình duyệt và máy chủ, địa chỉ, yêu cầu, và các tài nguyên tạo nên trang. [Tài liệu đọc miễn phí](${webSources.web}) (tiếng Anh).\n\nBạn sẽ theo dõi yêu cầu của danh mục dịch vụ giả lập và kiểm tra một trang bị thiếu ngay trên máy mình. Cần trình soạn thảo, trình duyệt máy tính và Python 3 để chạy máy chủ cục bộ. Không phải viết Python hay tạo tài khoản đám mây. Kết thúc bằng bộ câu hỏi cuối chương không tính giờ.`,
+  },
+  lessons: [
+    internetFoundations[0]!,
+    internetFoundations[1]!,
+    internetFoundations[2]!,
+    ...internetHttp,
+    ...internetBoundaries,
+    ...internetResources,
+    localDirectoryLab,
+  ],
+  practice: internetPractice,
+};
+export const designSection = {
+  key: "design",
+  title: p(
+    "Requirements, architecture and deployment",
+    "Yêu cầu, kiến trúc và triển khai",
+  ),
+  lessons: designFoundations,
+};

@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Campus Services Directory</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <header><h1>Campus Services Directory</h1></header>
+  <main>
+    <p>This directory contains fictional campus service information.</p>
+    <p><a href="hours.html">Library opening hours</a></p>
+  </main>
+</body>
+</html>

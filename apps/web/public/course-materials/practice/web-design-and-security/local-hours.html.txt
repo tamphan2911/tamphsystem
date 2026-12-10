@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Library Hours</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <main>
+    <h1>Library Hours</h1>
+    <p>Monday to Friday, 08:00 to 17:00.</p>
+    <p><a href="index.html">Back to the directory</a></p>
+  </main>
+</body>
+</html>
