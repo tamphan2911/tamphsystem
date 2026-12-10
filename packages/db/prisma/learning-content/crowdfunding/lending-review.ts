@@ -463,6 +463,104 @@ export function crowdLendingReview() {
           ),
         ),
       ),
+      family("capped-guarantee-claim-timing", ({ name, principal }) => {
+        const recovery = principal * 0.4;
+        const cap = principal * 0.2;
+        const loss = principal - recovery - cap;
+        return both(
+          t(
+            "A loan to " +
+              name[0] +
+              " has " +
+              principal +
+              " million VND principal outstanding. The borrower pays " +
+              recovery +
+              " today. A guarantor covers 50% of any remaining principal loss, capped at " +
+              cap +
+              ", payable next month if the claim is accepted in full. Both events are documented. Which two statements are true today?",
+            "Khoản vay của " +
+              name[1] +
+              " còn dư nợ gốc " +
+              principal +
+              " triệu đồng. Hôm nay thu hồi được " +
+              recovery +
+              ". Bảo lãnh bù 50% phần gốc còn mất, tối đa " +
+              cap +
+              ", trả tháng sau nếu hồ sơ được chấp nhận đầy đủ. Cả hai nghiệp vụ đều có chứng từ. Hai nhận định nào đúng tại ngày hôm nay?",
+          ),
+          t(
+            "If the full guarantee pays, the principal loss is " +
+              loss +
+              " million.",
+            "Nếu bảo lãnh được chi đủ, tổn thất gốc là " + loss + " triệu.",
+          ),
+          t(
+            "Only " +
+              recovery +
+              " million of recovery cash is available today.",
+            "Hôm nay mới có " + recovery + " triệu tiền thực thu hồi.",
+          ),
+          t(
+            "No principal is at risk once any guarantee is signed.",
+            "Có chữ ký bảo lãnh thì không còn đồng vốn gốc nào có rủi ro.",
+          ),
+          t(
+            "The lender can already spend the guarantor's future payment.",
+            "Bên cho vay hôm nay đã có thể chi phần tháng sau bên bảo lãnh mới trả.",
+          ),
+        );
+      }),
+      family("partial-installment-distribution", ({ name, principal, fee }) => {
+        const interest = 2;
+        const duePrincipal = 10;
+        const paid = fee + interest + 6;
+        return both(
+          t(
+            "A loan to " +
+              name[0] +
+              " has " +
+              principal +
+              " million VND principal outstanding. Today's installment includes " +
+              fee +
+              " of fees, " +
+              interest +
+              " of interest and " +
+              duePrincipal +
+              " of principal. " +
+              paid +
+              " clears. The contract applies it to fees, then interest, then due principal. What two results belong in the register?",
+            "Khoản vay của " +
+              name[1] +
+              " còn dư nợ gốc " +
+              principal +
+              " triệu đồng. Kỳ hôm nay gồm " +
+              fee +
+              " tiền phí, " +
+              interest +
+              " tiền lãi và " +
+              duePrincipal +
+              " tiền gốc. Đã thực thu " +
+              paid +
+              ". Hợp đồng phân bổ vào phí, rồi lãi, rồi gốc đến hạn. Hai kết quả nào cần ghi vào sổ?",
+          ),
+          t(
+            "Outstanding principal is now " + (principal - 6) + " million.",
+            "Dư nợ gốc nay còn " + (principal - 6) + " triệu.",
+          ),
+          t(
+            "The original installment still has 4 million of principal due.",
+            "Kỳ trả nợ này vẫn thiếu 4 triệu tiền gốc đến hạn.",
+          ),
+          t(
+            "The bank receipt closes every component of the installment.",
+            "Có tiền về ngân hàng nên mọi khoản phải trả trong kỳ đều đã đủ.",
+          ),
+          t(
+            "Outstanding principal is now " + (principal - paid) + " million.",
+            "Dư nợ gốc nay còn " + (principal - paid) + " triệu.",
+          ),
+        );
+      }),
     ],
     match: [
       [

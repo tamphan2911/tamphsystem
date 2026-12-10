@@ -4,10 +4,22 @@ import { readingLendingConcentration } from "./lending-concentration";
 import { readingLendingCoverage } from "./lending-coverage";
 import { readingLendingEquity } from "./lending-equity";
 import { readingLendingExposure } from "./lending-exposure";
+import { readingFinancingOffers } from "./lending-financing-workshop";
 import { readingLendingLiquidity } from "./lending-liquidity";
 import { readingLendingObservation } from "./lending-observation";
 import { readingLendingPacing } from "./lending-pacing";
 import { readingLendingParticipants } from "./lending-participants";
+import {
+  readingDeferralTerms,
+  readingEarlyPayoff,
+  readingPartialInstallment,
+} from "./lending-payment-events";
+import {
+  readingCappedGuarantee,
+  readingCashAndRemainingValue,
+  readingFollowOnRound,
+  readingOverdueBalances,
+} from "./lending-portfolio-decisions";
 import { readingLendingPriority } from "./lending-priority";
 import { readingLendingPricing } from "./lending-pricing";
 import { readingLendingRecovery } from "./lending-recovery";
@@ -62,6 +74,10 @@ export const crowdLending = {
           "Stress-test an underwriting calendar and a loan portfolio",
           "Thử tình huống bất lợi cho lịch thẩm định và danh mục cho vay",
         ),
+        t(
+          "Compare funding offers against a cash floor and an ownership limit",
+          "So các phương án huy động theo mức tiền dự phòng và tỷ lệ sở hữu cần giữ",
+        ),
       ],
       context: t(
         "Foundry's workshops are comparing loans with an ownership offer. The contract, who holds the risk, and when cash actually moves matter more than a rate displayed on the platform.",
@@ -76,18 +92,26 @@ export const crowdLending = {
     readingLendingParticipants,
     readingLendingServicing,
     readingLendingAmortization,
+    readingPartialInstallment,
+    readingEarlyPayoff,
+    readingDeferralTerms,
     readingLendingPacing,
     readingLendingCoverage,
     readingLendingPricing,
     readingLendingExposure,
     readingLendingRecovery,
     readingLendingPriority,
+    readingCappedGuarantee,
     readingLendingObservation,
+    readingOverdueBalances,
     readingLendingLiquidity,
     readingLendingConcentration,
     readingLendingEquity,
     readingLendingValuation,
+    readingFollowOnRound,
+    readingCashAndRemainingValue,
     readingLendingUnderwriting,
     readingLendingWorkshop,
+    readingFinancingOffers,
   ],
 } as const;

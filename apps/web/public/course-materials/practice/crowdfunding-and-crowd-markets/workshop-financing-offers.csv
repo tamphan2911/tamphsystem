@@ -1,0 +1,4 @@
+offer,gross_loan_million_vnd,new_share_cash_million_vnd,closing_fees_million_vnd,new_shares,debt_month_1_million_vnd,debt_month_2_million_vnd,debt_month_3_million_vnd
+loan_only,72,0,4,0,10,24,44
+equity_only,0,75,3,250,0,0,0
+combined,50,24,2,120,8,12,33
