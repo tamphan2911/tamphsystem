@@ -12,6 +12,11 @@ import {
 } from "../packages/db/prisma/learning-content/business-information-systems/accounting-workshop";
 import { enterpriseReview } from "../packages/db/prisma/learning-content/business-information-systems/enterprise-review";
 import { enterpriseRows } from "../packages/db/prisma/learning-content/business-information-systems/enterprise-workshop";
+import { fulfillmentReview } from "../packages/db/prisma/learning-content/business-information-systems/fulfillment-review";
+import {
+  fulfillmentFixture,
+  fulfillmentRows,
+} from "../packages/db/prisma/learning-content/business-information-systems/fulfillment-workshop";
 import { organizationReview } from "../packages/db/prisma/learning-content/business-information-systems/organization-review";
 import { payablesReview } from "../packages/db/prisma/learning-content/business-information-systems/payables-review";
 import {
@@ -335,6 +340,71 @@ test("a credit approval changes release, not date-specific physical availability
   }
 });
 
+test("delivery-to-cash balances distinguish issue, billing, applied cash, quarantine, and credit dates", () => {
+  const f = fulfillmentFixture;
+  assert.ok(
+    f.issues.some(
+      ({ id, quantity }) =>
+        id === f.billed.delivery && quantity === f.billed.quantity,
+    ),
+  );
+  assert.equal(f.returned.from, f.billed.delivery);
+  assert.equal(f.credit.against, f.billed.id);
+  const at = (day: number, applied: boolean) => {
+    const issued = f.issues
+      .filter((record) => record.day <= day)
+      .reduce((total, row) => total + row.quantity, 0);
+    const billed = f.billed.day <= day ? f.billed.quantity : 0;
+    const cash = f.receipt.day <= day ? f.receipt.amount : 0;
+    const quarantined = f.returned.day <= day ? f.returned.quantity : 0;
+    const credit = f.credit.day <= day ? f.credit.quantity * f.price : 0;
+    return {
+      toShip: f.ordered - issued,
+      toBill: issued - billed,
+      cost: issued * f.unitCost,
+      cash,
+      quarantined,
+      open: billed * f.price - credit - (applied ? cash : 0),
+    };
+  };
+  const baseline = {
+    toShip: 0,
+    toBill: 3,
+    cost: 1440,
+    cash: 1100,
+    quarantined: 0,
+    open: 700,
+  };
+  assert.deepEqual(at(f.initialCutoff, true), baseline);
+  assert.deepEqual(at(f.returned.day, true), { ...baseline, quarantined: 2 });
+  assert.deepEqual(at(f.credit.day, true), {
+    ...baseline,
+    quarantined: 2,
+    open: 300,
+  });
+  assert.deepEqual(at(f.credit.day, false), {
+    ...baseline,
+    quarantined: 2,
+    open: 1400,
+  });
+  for (const field of ["content", "contentVi"] as const) {
+    const rows = fulfillmentRows();
+    const lab = rows.find(({ type }) => type === "LESSON_WORKSHOP")![field];
+    assert.match(lab, /\*\*1[,.]440/);
+    for (const amount of ["300", "1[,.]400"])
+      assert.match(lab, new RegExp(`\\*\\*${amount}\\*\\*`));
+    assert.equal(
+      readingBlocks(lab).filter(({ kind }) => kind === "answer").length,
+      1,
+    );
+    assert.equal(
+      readingBlocks(rows.at(-1)![field]).filter(({ kind }) => kind === "answer")
+        .length,
+      3,
+    );
+  }
+});
+
 for (const [name, review] of [
   ["Organization", organizationReview],
   ["Enterprise", enterpriseReview],
@@ -342,6 +412,7 @@ for (const [name, review] of [
   ["Procurement", procurementReview],
   ["Payables", payablesReview],
   ["Sales", salesReview],
+  ["Fulfillment", fulfillmentReview],
 ] as const) {
   test(`${name} timed review contains ten disjoint bilingual forms`, () => {
     const { blueprint, questions } = review();

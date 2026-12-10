@@ -68,6 +68,14 @@ export const bisOpen = {
     "SAP Learning: Delivery, Goods Issue, and Billing",
     "https://learning.sap.com/courses/applying-business-processes-in-sap-s-4hana-sales-execution-and-order-management/processing-delivery-goods-issue-and-billing-in-sell-from-stock_1f5c7b3d-8a2e-4c9f-9b4d-3e6a1f8c2d0b",
   ],
+  billing: [
+    "SAP Learning: Describing Customer Billing",
+    `${sapRoot}describing-customer-billing_babef18b-01ed-4b71-b54b-c2e9b0588768`,
+  ],
+  customerPayments: [
+    "SAP Learning: Managing Customer Payments",
+    "https://learning.sap.com/courses/exploring-end-to-end-business-processes-in-sap-business-suite/managing-customer-payments_a450820a-8266-40ea-b571-247b89ce003d",
+  ],
 } as const;
 
 type Text = ReturnType<typeof p>;
