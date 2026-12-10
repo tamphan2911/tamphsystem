@@ -1037,6 +1037,64 @@ test("the draft starts in all eight sections of the course map", () => {
   assert.ok(fintechDraft.every(({ lessons }) => lessons.length >= 1));
 });
 
+test("credit origination follows evidence, exposure, authorization, then the workshop", () => {
+  const section = fintechDraft.find(({ key }) => key === "underwriting")!;
+  assert.equal(section.lessons.length, 22);
+  const keys = section.lessons.map(({ key }) => key);
+  const checkOrder = [
+    "match-credit-purpose-to-the-repayment-source",
+    "read-the-dated-debt-service-schedule",
+    "reconcile-cash-evidence-before-underwriting",
+    "measure-repayment-capacity-before-valuing-collateral",
+    "check-payment-date-coverage-not-just-period-total",
+    "value-net-recovery-not-the-collateral-price",
+    "convert-a-line-into-a-committed-exposure-check",
+    "connect-borrowers-by-evidence-not-by-name",
+    "turn-credit-policy-into-ordered-decisions",
+    "separate-approval-conditions-from-disbursement",
+    "reassess-an-amendment-as-a-new-decision",
+    underwritingWorkshop.key,
+  ];
+  const positions = checkOrder.map((key) => keys.indexOf(key));
+  assert.ok(positions.every((index, i) => index > (positions[i - 1] ?? -1)));
+  assert.equal(keys.at(-1), underwritingWorkshop.key);
+  const foundations = section.lessons.filter(({ content }) =>
+    content.includes("## Limits and exceptions"),
+  );
+  assert.equal(foundations.length, 14);
+  for (const lesson of foundations) {
+    for (const [lang, body] of [lesson.content, lesson.contentVi].entries()) {
+      const bounds = body.indexOf(lang ? "## Giới hạn" : "## Limits");
+      const source = body.indexOf("[Source]");
+      const worked = body.indexOf(
+        lang ? "## Ví dụ có lời giải" : "## Worked example",
+      );
+      assert.ok(bounds >= 0 && bounds < source && source < worked, lesson.key);
+    }
+  }
+  const dueDate = section.lessons.find(
+    ({ key }) => key === "check-payment-date-coverage-not-just-period-total",
+  )!;
+  assert.match(
+    dueDate.content,
+    new RegExp(String((2 + 7) / (6 + 2)).replace(".", "\\.")),
+  );
+  assert.match(dueDate.contentVi, /1,125/);
+  assert.equal(3 + 2 - 6, -1);
+  const collateral = section.lessons.find(
+    ({ key }) => key === "value-net-recovery-not-the-collateral-price",
+  )!;
+  const recoverable = Math.min(18 - 3 - 6, 11);
+  assert.match(
+    collateral.content,
+    new RegExp(`18 − 3 − 6 = ${recoverable} million`),
+  );
+  assert.match(
+    collateral.contentVi,
+    new RegExp(`11 − ${recoverable} = ${11 - recoverable} triệu`),
+  );
+});
+
 test("draft reviews keep bilingual answers aligned without reusing quick-check prompts", () => {
   for (const [pool, count] of [
     [ecosystemReview, 100],

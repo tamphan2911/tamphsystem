@@ -46,6 +46,8 @@ export function fintechLesson(input: {
   worked: Bilingual;
   variation: Bilingual;
   reading?: Bilingual;
+  readingBeforeExample?: boolean;
+  limits?: Bilingual;
   practice: ReadingPractice;
   check: readonly [
     prompt: Bilingual,
@@ -73,10 +75,16 @@ export function fintechLesson(input: {
         {
           concept: input.concept[lang],
           method: input.method[lang],
+          limits: input.limits?.[lang],
+          assignedReading: input.readingBeforeExample
+            ? input.reading?.[lang]
+            : undefined,
           worked: input.worked[lang],
           variation: input.variation[lang],
           practice: input.practice,
-          further: input.reading?.[lang],
+          further: input.readingBeforeExample
+            ? undefined
+            : input.reading?.[lang],
         },
         lang,
       ),

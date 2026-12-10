@@ -43,7 +43,11 @@ import { fintechCourseId } from "./model";
 import { monitoring } from "./monitoring";
 import { monitoringDiagnostics } from "./monitoring-diagnostics";
 import { opportunity } from "./opportunity";
+import { originationCash } from "./origination-cash";
+import { originationControls } from "./origination-controls";
 import { originationEvidence } from "./origination-evidence";
+import { originationTerms } from "./origination-foundation";
+import { originationRisk } from "./origination-risk";
 import { paymentAdjustments } from "./payment-adjustments";
 import { payoutWorkshop } from "./payout-workshop";
 import { partnerContracts } from "./partner-contracts";
@@ -165,12 +169,19 @@ const authored = {
     fundingTermsWorkshop,
   ],
   underwriting: [
+    ...originationTerms,
+    ...originationCash.slice(0, 2),
     originationEvidence[0]!,
     capacity,
+    originationCash[2]!,
     originationEvidence[1]!,
-    ...underwritingPolicy,
+    ...originationRisk,
     commitmentLimits,
     ...credit,
+    underwritingPolicy[0]!,
+    originationControls[0]!,
+    underwritingPolicy[1]!,
+    ...originationControls.slice(1),
     underwritingWorkshop,
   ],
   risk: [
