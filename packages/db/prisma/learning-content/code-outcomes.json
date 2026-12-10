@@ -1,4 +1,31 @@
 {
+  "69f5b4ffcadfa8abce3ba5493657e78a628a7959a3d20c22c88c2c5e2a8405e0": {
+    "kind": "console",
+    "note": [
+      "LAKE has zero coverage but no defined on-time rate. PORT's observed rate describes only eight of its twenty dispatches.",
+      "LAKE không có đơn nào có số đo nên tỷ lệ đúng hẹn không xác định. Tỷ lệ quan sát tại PORT chỉ mô tả tám trong hai mươi đơn."
+    ],
+    "output": "hub | measured/dispatches | coverage | on-time/measured | observed | unresolved\nHILL | 11/12 | 11/12 | 6/11 | 6/11 | 1\nLAKE | 0/8 | 0 | 0/0 | NA | 8\nPORT | 8/20 | 2/5 | 7/8 | 7/8 | 12",
+    "runtime": "Python 3.12.10"
+  },
+  "43b566b8e942ff7845c6f5432421fdfb5b9397d3834238de5ccb10a66328fd8d": {
+    "kind": "console",
+    "note": [
+      "Coverage exactly at the threshold is sufficient. A fully measured but small hub does not trigger the rate rule.",
+      "Mức có số đo đúng bằng ngưỡng vẫn đạt. Điểm có số đo đầy đủ nhưng quá ít đơn chưa kích hoạt quy tắc theo tỷ lệ."
+    ],
+    "output": "PIER:check-evidence\nFIELD:review-delivery\nRIDGE:monitor\nYARD:insufficient-support\nDEPOT:no-dispatches",
+    "runtime": "Python 3.12.10"
+  },
+  "796bc206fff260d5640a7ea0afa3fd7fefe08dbea4880eddbcde34ec6c8f3393": {
+    "kind": "console",
+    "note": [
+      "The relative path loads a different, same-named input from the review directory without an execution error.",
+      "Đường dẫn tương đối đọc một tệp trùng tên nhưng khác nội dung trong thư mục kiểm tra mà không báo lỗi chạy."
+    ],
+    "output": "bundle: dispatches=4,measured=3,on_time=2\nindependent: dispatches=4,measured=3,on_time=2\nrelative path: dispatches=1,measured=1,on_time=1\nexplicit run agrees: True\nrelative run agrees: False",
+    "runtime": "Python 3.12.10"
+  },
   "4071b13ba894afd8cd25a6907eb600ded1352e61aacc8d3bc076ba3fca98d7c9": {
     "kind": "console",
     "note": [

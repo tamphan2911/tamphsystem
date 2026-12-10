@@ -265,6 +265,12 @@ export const finalReport = examBank(
         "Audit the exact shipment identifiers and trace both discrepancies to source evidence.",
         "Đối chiếu đúng từng mã vận đơn và truy cả hai sai lệch về bằng chứng gốc.",
       ),
+      pair(
+        "A report process exits successfully from a new folder, but it loads a same-named input with a different fingerprint.",
+        "Chạy báo cáo trong thư mục mới không báo lỗi, nhưng tệp đầu vào trùng tên lại có mã băm khác.",
+        "Rerun with the explicit path to the pinned input and verify that fingerprint first.",
+        "Chạy lại với đường dẫn tới đúng tệp đã chốt và xác minh mã băm trước.",
+      ),
     ],
   },
 );

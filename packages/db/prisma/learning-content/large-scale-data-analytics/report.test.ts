@@ -28,6 +28,18 @@ import {
   reportChangeAuditCode,
   reportChangeAuditOutput,
 } from "./report-change-audit";
+import {
+  reportCleanRoomCode,
+  reportCleanRoomOutput,
+} from "./report-clean-room";
+import {
+  reportDecisionRulesCode,
+  reportDecisionRulesOutput,
+} from "./report-decision-rules";
+import {
+  reportDecisionTableCode,
+  reportDecisionTableOutput,
+} from "./report-decision-table";
 import { reportEvidenceCoding } from "./report-evidence-coding";
 import {
   reportFormatParityCode,
@@ -47,6 +59,7 @@ import {
   reportPublishCasOutput,
 } from "./report-publish-cas";
 import { reportRetentionCode, reportRetentionOutput } from "./report-retention";
+import { reportShiftCoding } from "./report-shift-coding";
 
 const python = process.env.COURSE_ANALYTICS_PYTHON;
 const spark = Boolean(python && process.env.COURSE_ANALYTICS_SPARK === "1");
@@ -101,6 +114,21 @@ main()`;
 
 const reportingChecks = [
   [
+    "build-a-decision-table-with-visible-denominators",
+    reportDecisionTableCode,
+    reportDecisionTableOutput,
+  ],
+  [
+    "route-dispatch-investigations-with-declared-evidence-rules",
+    reportDecisionRulesCode,
+    reportDecisionRulesOutput,
+  ],
+  [
+    "rehearse-a-clean-room-handoff-with-an-explicit-input-path",
+    reportCleanRoomCode,
+    reportCleanRoomOutput,
+  ],
+  [
     "separate-report-format-changes-from-changes-in-meaning",
     reportFormatParityCode,
     reportFormatParityOutput,
@@ -146,7 +174,7 @@ test("release audit labs have equivalent bilingual code and no unrelated downloa
 });
 
 test(
-  "Python verifies report deltas, writer interleavings and lease boundaries",
+  "Python verifies report counts, decision boundaries, release scenarios and clean-room handoff",
   { skip: !python },
   () => {
     const run = (code: string) =>
@@ -159,6 +187,46 @@ test(
         .trimEnd();
     for (const [, code, output] of reportingChecks)
       assert.equal(run(code), output);
+    assert.match(
+      run(
+        reportDecisionTableCode.replace(
+          '("LAKE", 8, 0, 0)',
+          '("LAKE", 8, 0, 2), ("EMPTY", 0, 0, 0)',
+        ),
+      ),
+      /EMPTY \| 0\/0 \| NA \| 0\/0 \| NA \| 0[\s\S]*LAKE \| 2\/8 \| 1\/4 \| 0\/2 \| 0 \| 6/,
+    );
+    assert.equal(
+      run(
+        reportDecisionRulesCode.replace(
+          '("PIER", 20, 14, 10)',
+          '("PIER", 20, 15, 10)',
+        ),
+      ),
+      reportDecisionRulesOutput.replace(
+        "PIER:check-evidence",
+        "PIER:review-delivery",
+      ),
+    );
+    assert.match(
+      run(
+        reportCleanRoomCode.replace(
+          'json.dumps(["ON"])',
+          'json.dumps(["UNKNOWN", "LATE", "ON", "ON"])',
+        ),
+      ),
+      /relative run agrees: True$/,
+    );
+    assert.throws(
+      () =>
+        run(
+          reportCleanRoomCode.replace(
+            '    decoy = run("shift.json", desk)',
+            '    (desk / "shift.json").unlink()\n    decoy = run("shift.json", desk)',
+          ),
+        ),
+      /CalledProcessError/,
+    );
     assert.throws(
       () =>
         run(
@@ -219,7 +287,7 @@ test(
 );
 
 test(
-  "the reporting exercises grade state transitions and independent ID checks in the editor runtime",
+  "the reporting exercises grade state transitions, ID checks and dispatch decisions in the editor runtime",
   { skip: !pyodideDir },
   async () => {
     const { loadPyodide } = await import(
@@ -319,6 +387,41 @@ main()`;
       reconcile.replace("if len(mapped) != len(rows):", "if False:"),
     ])
       assert(!(await grade(wrong, reportEvidenceCoding.completionTests)));
+    const triage = `${reportShiftCoding.initialCode}
+coverage_n, coverage_d = data["coverage"]
+timely_n, timely_d = data["on_time"]
+if not data["hubs"]:
+    print("NO HUBS")
+for hub, total, timely, late in sorted(data["hubs"]):
+    measured = timely + late
+    if total == 0:
+        decision = "no-dispatches"
+    elif coverage_d * measured < coverage_n * total:
+        decision = "check-evidence"
+    elif measured < data["minimum_measured"]:
+        decision = "insufficient-support"
+    elif timely_d * timely < timely_n * measured:
+        decision = "review-delivery"
+    else:
+        decision = "monitor"
+    print(f"{hub}:{measured}/{total},{timely}/{measured},{decision}")`;
+    assert(await grade(triage, reportShiftCoding.completionTests));
+    for (const wrong of [
+      triage.replace(
+        "coverage_d * measured < coverage_n * total",
+        "coverage_d * measured <= coverage_n * total",
+      ),
+      triage.replace(
+        "timely_d * timely < timely_n * measured",
+        "timely_d * timely < timely_n * total",
+      ),
+      triage.replace('measured < data["minimum_measured"]', "False"),
+      triage.replace(
+        'coverage_n, coverage_d = data["coverage"]',
+        "coverage_n, coverage_d = 3, 4",
+      ),
+    ])
+      assert(!(await grade(wrong, reportShiftCoding.completionTests)));
   },
 );
 

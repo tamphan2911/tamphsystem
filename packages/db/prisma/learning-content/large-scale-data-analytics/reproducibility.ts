@@ -14,6 +14,9 @@ import { reconcileCoding } from "./reconcile-coding";
 import { publishVersionCoding } from "./publish-version-coding";
 import { readingPublishVersion } from "./publish-version";
 import { readingReportChangeAudit } from "./report-change-audit";
+import { readingReportCleanRoom } from "./report-clean-room";
+import { readingReportDecisionRules } from "./report-decision-rules";
+import { readingReportDecisionTable } from "./report-decision-table";
 import { reportEvidenceCoding } from "./report-evidence-coding";
 import { readingReportFormatParity } from "./report-format-parity";
 import { reportHeadCoding } from "./report-head-coding";
@@ -21,6 +24,7 @@ import { readingReportIndependentCheck } from "./report-independent-check";
 import { readingReportNegativeControls } from "./report-negative-controls";
 import { readingReportPublishCas } from "./report-publish-cas";
 import { readingReportRetention } from "./report-retention";
+import { reportShiftCoding } from "./report-shift-coding";
 
 export const readingReport = note(
   "repeatable-shipment-report",
@@ -135,6 +139,10 @@ export const analyticsReport = {
           "Separate format drift from changed results and audit release checks with independent evidence",
           "Phân biệt đổi định dạng với đổi số liệu và kiểm tra bước chặn công bố bằng bằng chứng độc lập",
         ),
+        b(
+          "Present evidence with its denominators, choose an investigation and rehearse a clean handoff",
+          "Trình bày bằng chứng kèm mẫu số, chọn việc cần kiểm tra và diễn tập bàn giao",
+        ),
       ],
       b(
         "Two teams must reproduce a hub report before using it to decide what to investigate.",
@@ -158,5 +166,9 @@ export const analyticsReport = {
     readingReportRetention,
     readingReportNegativeControls,
     reportHeadCoding,
+    readingReportDecisionTable,
+    readingReportDecisionRules,
+    reportShiftCoding,
+    readingReportCleanRoom,
   ],
 } as const;

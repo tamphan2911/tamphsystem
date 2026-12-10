@@ -236,6 +236,54 @@ export const reportBank: Bank = {
     ),
   ],
   hard: [
+    family("observed-rate-does-not-rank-hubs", ([hub, id]) =>
+      both(
+        b(
+          `Brief ${id} shows 7 of 8 measured dispatches on time at ${hub}, out of a roster of 20. Which two statements make the brief defensible?`,
+          `Bản đề xuất ${id} tại ${hub} ghi 7 trong 8 đơn có số đo đúng hẹn, trên danh sách 20 đơn. Hai nhận định nào có căn cứ?`,
+        ),
+        b(
+          "Report 7/8 as the observed fraction and 8/20 as measurement coverage.",
+          "Ghi 7/8 là tỷ lệ quan sát, còn 8/20 là tỷ lệ có số đo.",
+        ),
+        b(
+          "Do not rank fleet-wide hub performance from the measured fraction alone.",
+          "Không xếp hạng hiệu suất toàn bộ của các điểm chỉ dựa vào tỷ lệ trong nhóm có số đo.",
+        ),
+        b(
+          "Count the twelve unresolved shipments as late because they lack evidence.",
+          "Tính mười hai đơn chưa rõ là giao trễ vì thiếu bằng chứng.",
+        ),
+        b(
+          "Use 7/8 as the rate on all twenty dispatches.",
+          "Dùng 7/8 làm tỷ lệ của cả hai mươi đơn.",
+        ),
+      ),
+    ),
+    family("prove-handoff-input-identity", ([hub, id]) =>
+      both(
+        b(
+          `An independent rerun for ${hub} report ${id} uses a same-named file from another folder and produces the expected totals. Which two additional checks are necessary?`,
+          `Chạy lại báo cáo ${id} tại ${hub} bằng tệp trùng tên ở thư mục khác vẫn cho tổng dự kiến. Hai bước nào còn cần thiết?`,
+        ),
+        b(
+          "Verify the exact input fingerprint against the pinned evidence bundle.",
+          "Đối chiếu mã băm đầu vào với gói bằng chứng đã chốt.",
+        ),
+        b(
+          "Run a documented command that explicitly selects the intended source.",
+          "Dùng lệnh đã ghi rõ, trỏ đúng tới tệp dự kiến.",
+        ),
+        b(
+          "Accept the rerun solely because its exit status is zero.",
+          "Chấp nhận chỉ vì tiến trình báo chạy thành công.",
+        ),
+        b(
+          "Drop the input identity check when the aggregated numbers agree.",
+          "Bỏ đối chiếu đầu vào khi các số tổng hợp khớp.",
+        ),
+      ),
+    ),
     family("typed-report-equivalence", ([hub, id]) =>
       both(
         b(
