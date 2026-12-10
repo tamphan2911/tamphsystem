@@ -2,6 +2,8 @@ import { baIntroduction, baLesson, reading, t } from "./model";
 import { planningPeople } from "./planning-people";
 import { planningEstimates } from "./planning-estimates";
 import { planningWorkshop } from "./planning-workshop";
+import { planningCapacity } from "./planning-capacity";
+import { planningDecisions } from "./planning-decisions";
 
 export const businessPlanning = {
   key: "planning",
@@ -24,6 +26,10 @@ export const businessPlanning = {
         t(
           "Choose delivery checkpoints that suit the project lifecycle.",
           "Chọn mốc kiểm phù hợp với cách triển khai.",
+        ),
+        t(
+          "Replan when a specialist, an approval slot, or an evidence source becomes unavailable.",
+          "Xếp lại kế hoạch khi thiếu người có chuyên môn, lịch duyệt hoặc nguồn bằng chứng.",
         ),
       ],
       t(
@@ -146,6 +152,8 @@ export const businessPlanning = {
     }),
     ...planningPeople,
     ...planningEstimates,
+    ...planningCapacity,
+    ...planningDecisions,
     ...planningWorkshop,
   ],
 } as const;

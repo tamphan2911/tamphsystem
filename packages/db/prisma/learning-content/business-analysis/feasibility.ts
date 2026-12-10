@@ -3,6 +3,8 @@ import { feasibilityForecasts } from "./feasibility-forecasts";
 import { feasibilityAppraisal } from "./feasibility-appraisal";
 import { feasibilityUncertainty } from "./feasibility-uncertainty";
 import { feasibilityDecision } from "./feasibility-decision";
+import { feasibilityCash } from "./feasibility-cash";
+import { feasibilityForecastRisk } from "./feasibility-forecast-risk";
 
 export const businessFeasibility = {
   key: "feasibility",
@@ -32,6 +34,10 @@ export const businessFeasibility = {
         t(
           "Model weekly demand with a baseline forecast, and use forecast error to discuss uncertainty.",
           "Dự báo lượng hồ sơ theo tuần bằng cách đơn giản rồi dùng sai số để bàn về mức bất định.",
+        ),
+        t(
+          "Check interim funding and downside limits before recommending a full commitment.",
+          "Kiểm tiền cần trước hạn và mức lỗ cho phép rồi mới đề xuất chi toàn bộ.",
         ),
       ],
       t(
@@ -201,6 +207,8 @@ export const businessFeasibility = {
     ...feasibilityAppraisal,
     ...feasibilityUncertainty,
     ...feasibilityForecasts,
+    ...feasibilityForecastRisk,
+    ...feasibilityCash,
     ...feasibilityDecision,
   ],
 } as const;

@@ -2,7 +2,7 @@
 
 Status: in development. All eight modules have teaching sessions and a
 section review. The midterm, final, and instructor-graded capstone are
-implemented. The course currently has 102 teaching sessions. Do not
+implemented. The course currently has 112 teaching sessions. Do not
 provision this incomplete course.
 
 Primary textbook: Debra Paul, James Cadle, Malcolm Eva, Craig Rollason, and
@@ -28,8 +28,8 @@ with different, clearly bounded samples for different lessons.
 | --- | --- | --- | --- |
 | Needs, stakeholders and decisions | Ch. 1, range of analysis activities and role variants; ch. 6, stakeholder perspectives and responsibility charts; ch. 10, types of requirement | Classify a proposal, verify evidence and authority, reproduce the pilot indicators, then defend an adoption decision | 12 sessions and the section review |
 | Current operations and the target state | Ch. 3, strategic alignment; ch. 7, enterprise level, process hierarchy, and measurement; ch. 8, gap analysis and POPIT | Trace a case across roles, compare queue measures, verify a guardrail with a spreadsheet and rehearse exceptions | 17 teaching sessions and the section review |
-| Feasibility, risk and quantitative reasoning | Ch. 9, assessing feasibility, investment appraisal, and structure of a business case; ch. 5, quantitative approaches | Compare do-minimum and change options under spend limits, uncertainty, time-series seasonality and weighted decision rules | 13 teaching sessions and the section review |
-| Planning requirements work | Ch. 4, the analysis service framework; ch. 6, role assignments; ch. 13, delivery lifecycles and roles | Decompose work, estimate effort, plan stakeholder access, and record assumptions and risks | 11 teaching sessions and the section review |
+| Feasibility, risk and quantitative reasoning | Ch. 9, assessing feasibility, investment appraisal, and structure of a business case; ch. 5, quantitative approaches | Compare options under risk, reconcile interim funding, and diagnose forecast errors before making a recommendation | 18 teaching sessions and the section review |
+| Planning requirements work | Ch. 4, the analysis service framework; ch. 6, role assignments; ch. 13, delivery lifecycles and roles | Decompose work, reconcile specialist capacity, protect approval cutoffs and qualify fallback evidence | 16 teaching sessions and the section review |
 | Requirements scope and change control | Ch. 12, managing requirements; ch. 11, requirements catalogues | Trace a baseline, resolve conflicts, reassess outstanding work, and plan a rollback without erasing business decisions | 13 teaching sessions and the section review |
 | Elicitation and evidence | Ch. 5, investigation techniques and applicability; ch. 10, requirements elicitation | Compare interviews, observation, workshops, focus groups and record/interface evidence | 12 teaching sessions and the section review |
 | Prototyping and existing systems | Ch. 5, scenarios and prototyping; ch. 8, formulating options and design thinking | Test a mock workflow with accessible scenarios and reconcile documented versus observed behavior using synthetic records | Nine teaching sessions and the section review |
@@ -82,9 +82,12 @@ variables, time series and matrix algebra. The feasibility module teaches
 these through an initial risk log, a joint workload distribution, rolling
 forecasts evaluated using only data already observed, and a per-role staffing
 matrix. The end-of-module decision brief integrates screening, sensitivities,
-dated incremental cash flows, and approval staging. The 100-item section
-review includes distinct cash-flow and forecast exercises, an overload
-probability check, and observer-to-action matching.
+dated incremental cash flows, and approval staging. Only the cash timetable
+workshop assigns `feasibility-cash-timetable.csv`. Its check reproduces the
+reserve breach under a delayed receipt, a deferred payment and a reversal
+of same-week event order. The 107-item section review includes distinct
+cash-flow and forecast exercises, an overload probability check, and
+observer-to-action matching.
 
 ## Planning And Change Control
 
@@ -92,6 +95,10 @@ Planning distinguishes accountability from work, then teaches effort by role,
 calendar dependencies and approval access. Only the planning rehearsal uses
 `planning-work-plan.csv`. The numbers and dependency chain are checked
 independently, including the optional prototype and a missed review slot.
+The extension separates a resource conflict from a dependency, works
+backwards from the actual packet cutoff, and sets limits on early work and
+on which decisions a substitute source supports. The 105-item review
+assesses these decisions with examples distinct from the lessons.
 
 Change control defines scope and a baseline before introducing traceability,
 priority and impact. Only the register workshop uses

@@ -1,0 +1,7 @@
+event_id,description,amount_million_vnd,base_week,base_order,delayed_week,delayed_order
+C01,setup,-20,1,1,1,1
+C02,training,-14,2,1,2,1
+C03,earlier_receipt,18,3,1,5,1
+C04,support,-10,3,2,3,1
+C05,processing_fee,-6,4,1,4,1
+C06,later_receipt,24,5,1,5,2

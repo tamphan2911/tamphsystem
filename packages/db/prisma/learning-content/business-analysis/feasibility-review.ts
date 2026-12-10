@@ -7,6 +7,7 @@ import {
   type Text,
 } from "../large-scale-data-analytics/review-builder";
 import { baCourseId, t } from "./model";
+import { forecastRiskReview, liquidityReview } from "./capacity-review";
 
 const counts = [
   {
@@ -488,6 +489,10 @@ export function feasibilityReview() {
     hard: [
       { key: "stress", cases: workloadRisk },
       { key: "appraisal-and-forecast", cases: [...appraisal, ...forecast] },
+      {
+        key: "liquidity-and-forecast-risk",
+        cases: [...liquidityReview, ...forecastRiskReview],
+      },
     ],
     match: evidence,
     diagnose: controls,

@@ -36,6 +36,7 @@ const traceDownload = baPractice + "/requirement-impact-register.csv";
 const elicitationDownload = baPractice + "/elicitation-evidence-log.csv";
 const prototypeDownload = baPractice + "/prototype-legacy-cases.csv";
 const acceptanceDownload = baPractice + "/validation-acceptance.csv";
+const cashDownload = baPractice + "/feasibility-cash-timetable.csv";
 
 test("the draft teaches definitions and method before cases in both languages", () => {
   const modules = [
@@ -50,7 +51,7 @@ test("the draft teaches definitions and method before cases in both languages", 
   ];
   assert.deepEqual(
     modules.map(({ lessons }) => lessons.length),
-    [12, 17, 13, 11, 13, 12, 9, 15],
+    [12, 17, 18, 16, 13, 12, 9, 15],
   );
   for (const { lessons } of modules) {
     assert.equal(lessons[0].type, "LESSON_INTRODUCTION");
@@ -99,6 +100,7 @@ test("the draft teaches definitions and method before cases in both languages", 
               "reconcile-observed-results-with-the-accepted-version": [
                 acceptanceDownload,
               ],
+              "audit-the-payment-timetable-under-late-receipts": [cashDownload],
             } as Record<string, string[]>
           )[lesson.key] ?? [],
         );
@@ -513,6 +515,65 @@ test("change-control and validation walkthroughs reconcile scope, version and re
   assert.deepEqual(results(evidence), [4, 3]);
 });
 
+test("cash worksheet identifies early reserve breaches despite identical ending cash", () => {
+  const [header, ...lines] = readFileSync(
+    new URL("../../../../../apps/web/public" + cashDownload, import.meta.url),
+    "utf8",
+  )
+    .trim()
+    .split(/\r?\n/);
+  assert.equal(
+    header,
+    "event_id,description,amount_million_vnd,base_week,base_order,delayed_week,delayed_order",
+  );
+  const rows = lines.map((line) => {
+    const [id, , amount, bw, bo, dw, order] = line.split(",");
+    return {
+      id,
+      amount: Number(amount),
+      bw: Number(bw),
+      bo: Number(bo),
+      dw: Number(dw),
+      order: Number(order),
+    };
+  });
+  assert.equal(new Set(rows.map(({ id }) => id)).size, 6);
+  const result = (delayed: boolean, deferFee = false, paymentFirst = false) => {
+    let cash = 42;
+    const entries = rows
+      .map((row) => {
+        let week = delayed ? row.dw : row.bw;
+        let sequence = delayed ? row.order : row.bo;
+        if (deferFee && row.id === "C05") [week, sequence] = [5, 3];
+        if (paymentFirst && week === 3) sequence = 3 - sequence;
+        return { ...row, week, sequence };
+      })
+      .sort((a, b) => a.week - b.week || a.sequence - b.sequence);
+    return entries.map(({ id, week, amount }) => {
+      cash += amount;
+      return { id, week, cash, gap: Math.max(0, 8 - cash) };
+    });
+  };
+  assert.deepEqual(
+    result(false).map((row) => row.cash),
+    [22, 8, 26, 16, 10, 34],
+  );
+  assert.deepEqual(
+    result(true).map((row) => row.cash),
+    [22, 8, -2, -8, 10, 34],
+  );
+  assert.deepEqual(
+    result(true).find(({ gap }) => gap),
+    { id: "C04", week: 3, cash: -2, gap: 10 },
+  );
+  const high = (entries: ReturnType<typeof result>) =>
+    Math.max(...entries.map(({ gap }) => gap));
+  assert.equal(high(result(false)), 0);
+  assert.equal(high(result(true)), 16);
+  assert.equal(high(result(true, true)), 10);
+  assert.equal(high(result(false, false, true)), 10);
+});
+
 for (const review of [
   professionReview,
   enterpriseReview,
@@ -525,7 +586,9 @@ for (const review of [
 ])
   test(`${review.name} rotates ten distinct bilingual draws`, () => {
     const { blueprint, questions, seconds } = review();
-    assert.equal(questions.length, 100);
+    const additional =
+      review === feasibilityReview ? 7 : review === planningReview ? 5 : 0;
+    assert.equal(questions.length, 100 + additional);
     assert.equal(seconds, 32 * 60);
     assert(isProgressive(blueprint));
     assert(hasRotationCapacity(blueprint, questions));

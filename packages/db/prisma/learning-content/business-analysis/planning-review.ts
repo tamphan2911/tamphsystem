@@ -7,6 +7,7 @@ import {
   type Text,
 } from "../large-scale-data-analytics/review-builder";
 import { baCourseId, t } from "./model";
+import { planningCapacityReview } from "./capacity-review";
 
 type PlanningDecision = readonly [Text, Text, Text, Text, Text];
 const decisions: readonly PlanningDecision[] = [
@@ -595,6 +596,7 @@ export function planningReview() {
         ],
         hard: [
           { key: "forecast", cases: scenarios },
+          { key: "capacity-and-quality", cases: planningCapacityReview },
           {
             key: "constraints",
             cases: constraints.map(([p, a, b, c, d]) =>
