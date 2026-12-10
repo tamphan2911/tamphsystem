@@ -134,5 +134,11 @@ export const internetPractice = chapterPractice(
       ),
     ],
   ],
-  s.bookWeb,
+  [
+    s.bookWeb,
+    p(
+      "Revisit Chapter 2 and its textbook self-check",
+      "Đọc lại chương 2 và phần tự kiểm tra của giáo trình",
+    ),
+  ],
 );

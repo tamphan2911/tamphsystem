@@ -102,7 +102,7 @@ export function chapterPractice(
   key: string,
   title: Bilingual,
   questions: readonly ReadingPractice[],
-  source: string,
+  source: readonly [url: string, label: Bilingual],
 ) {
   const [content, contentVi] = bilingual((lang) =>
     [
@@ -111,8 +111,8 @@ export function chapterPractice(
         : "Answer each question before opening its solution. This practice is ungraded.",
       ...questions.map((entry) => independentPractice(entry, lang)),
       lang
-        ? `Đọc lại chương 2 và phần tự kiểm tra của giáo trình: [Source](${source}) (tiếng Anh).`
-        : `Revisit Chapter 2 and its self-check in the textbook: [Source](${source}).`,
+        ? `${source[1][1]}: [Source](${source[0]}) (tiếng Anh).`
+        : `${source[1][0]}: [Source](${source[0]}).`,
     ].join("\n\n"),
   );
   return {

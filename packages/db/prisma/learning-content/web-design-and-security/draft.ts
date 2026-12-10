@@ -1,4 +1,8 @@
 import { designFoundations } from "./design-foundations";
+import { designArchitecture, designSources } from "./design-architecture";
+import { designRelease } from "./design-release";
+import { designPractice, designWorkshop } from "./design-workshop";
+import { htmlFoundations } from "./html-foundations";
 import { internetBoundaries } from "./internet-boundaries";
 import { internetFoundations } from "./internet-foundations";
 import { internetHttp } from "./internet-http";
@@ -35,5 +39,30 @@ export const designSection = {
     "Requirements, architecture and deployment",
     "Yêu cầu, kiến trúc và triển khai",
   ),
-  lessons: designFoundations,
+  introduction: {
+    key: "design-introduction",
+    title: "Section introduction: Requirements and release",
+    titleVi: "Giới thiệu chương: Yêu cầu và phát hành",
+    type: "LESSON_INTRODUCTION" as const,
+    estimatedMinutes: 5,
+    content: `Use [Learning Web Design, Chapter 3](${designSources.book}) and the [open planning guide](${designSources.planning}). Define the visitor's task, decide what content can be public, and write a check someone else can repeat. Then separate the browser, service and data responsibilities before testing a local release and restore.\n\nUse the campus directory from the previous chapter or download its original files in the workshop. No hosting account, published service, real identity or personal data is needed.`,
+    contentVi: `Dùng [Learning Web Design, chương 3](${designSources.book}) và [hướng dẫn lập kế hoạch miễn phí](${designSources.planning}) (tiếng Anh). Xác định việc người truy cập cần làm, chọn nội dung công khai và viết phép kiểm để người khác lặp lại được. Sau đó phân công việc cho trình duyệt, dịch vụ và kho dữ liệu trước khi thử phát hành và khôi phục cục bộ.\n\nDùng danh mục dịch vụ ở chương trước hoặc tải mã ban đầu tại bài thực hành. Không cần tài khoản hosting, trang đã đưa lên mạng, danh tính thật hay dữ liệu cá nhân.`,
+  },
+  lessons: [
+    designFoundations[0]!,
+    designArchitecture[0]!,
+    ...designArchitecture.slice(1, 3),
+    designFoundations[1]!,
+    designArchitecture[3]!,
+    designFoundations[2]!,
+    ...designRelease,
+    designWorkshop,
+  ],
+  practice: designPractice,
+};
+
+export const htmlSection = {
+  key: "html",
+  title: p("Semantic HTML", "HTML ngữ nghĩa"),
+  lessons: htmlFoundations,
 };
