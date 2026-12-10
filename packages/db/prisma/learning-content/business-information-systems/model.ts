@@ -11,8 +11,11 @@ import {
 } from "../textbook-path/model";
 
 export const bisCourseId = "business-information-systems";
-const bookRoot =
-  "https://www.oreilly.com/library/view/integrated-business-processes/9780470478448/";
+const bookRoot = "https://bcs.wiley.com/he-bcs/Books";
+const studentEdition = "bcsId=6599&itemId=0470478446";
+const chapterIds = [
+  71379, 71380, 71381, 71382, 71383, 71384, 71385, 71386, 71387,
+] as const;
 const sapRoot =
   "https://learning.sap.com/courses/exploring-end-to-end-business-processes-in-sap/";
 
@@ -20,14 +23,17 @@ export const bisTextbook = {
   author: "Simha R. Magal and Jeffrey Word",
   title: "Integrated Business Processes with ERP Systems",
   edition: p("1st edition, Wiley", "Ấn bản thứ nhất, Wiley"),
-  url: bookRoot,
+  url: `${bookRoot}?action=contents&${studentEdition}`,
 };
 
-export const bookChapter = (chapter: number, heading: string) =>
-  [
+export function bookChapter(chapter: number, heading: string) {
+  const chapterId = chapterIds[chapter - 1];
+  if (!chapterId) throw new Error(`Unknown ERP textbook chapter: ${chapter}`);
+  return [
     `Magal and Word, Ch. ${chapter}: ${heading}`,
-    `${bookRoot}${chapter + 9}_chap${String(chapter).padStart(2, "0")}.html`,
+    `${bookRoot}?action=chapter&chapterId=${chapterId}&${studentEdition}`,
   ] as const;
+}
 
 export const bisOpen = {
   processes: [
@@ -91,7 +97,16 @@ export function chapterRows(
   outcomes: readonly Text[],
   labs: readonly ReturnType<typeof workshop>[],
 ) {
-  const { texts, review } = lessonRows(section);
+  const { texts, review } = lessonRows({
+    ...section,
+    concepts: section.concepts.map((concept) => ({
+      ...concept,
+      passageHeading: p(
+        "Textbook reference (Wiley chapter guide)",
+        "Tham khảo giáo trình (mục chương trên Wiley)",
+      ),
+    })),
+  });
   const introduction = (lang: 0 | 1) =>
     [
       textbookMap(section, lang),

@@ -7,6 +7,7 @@ export type Concept = {
   after: string;
   title: Bilingual;
   passage: Passage;
+  passageHeading?: Bilingual;
   focus: Bilingual;
   companion?: { passage: Passage; focus: Bilingual };
   theory: readonly (readonly [heading: Bilingual, text: Bilingual])[];
@@ -66,7 +67,8 @@ export function lessonRows(section: TextbookSection) {
           readingSection(heading, text[lang], lang),
         ),
         readingSection(
-          p("Read in the textbook", "Đọc trong giáo trình"),
+          concept.passageHeading ??
+            p("Read in the textbook", "Đọc trong giáo trình"),
           `${link(concept.passage)}${lang ? " (tiếng Anh)" : ""}. ${concept.focus[lang]}`,
           lang,
         ),

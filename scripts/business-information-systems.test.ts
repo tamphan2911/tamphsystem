@@ -44,7 +44,7 @@ test("the opening sequence teaches three theories before any applied exercise", 
     for (const row of rows.slice(1, 4))
       assert.ok(
         row[field].includes(
-          "oreilly.com/library/view/integrated-business-processes/",
+          "bcs.wiley.com/he-bcs/Books?action=chapter&chapterId=",
         ),
       );
     const answers = (index: number) =>
