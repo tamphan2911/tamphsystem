@@ -1,0 +1,5 @@
+pilot,eligible_projects,matched_projects,eligible_backer_searches,matched_backer_searches,matched_orders,settled_orders,paid_out_orders
+baseline,15,9,200,80,96,72,60
+more_workshops,25,12,200,96,116,81,68
+more_backers,15,12,300,96,116,83,70
+checkout_fix,15,9,200,80,96,90,65

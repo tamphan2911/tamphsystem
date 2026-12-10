@@ -22,3 +22,11 @@ The UEL outline is a coverage checklist, not a required chapter order. Keep pred
 The draft has one introduction, five worked readings, and a spreadsheet workshop. It moves from contributor claims and collection thresholds to net cash, refund and payout reconciliation, working capital, and a launch recommendation. Only the worksheet workshop assigns the original synthetic workshop-campaigns.csv. The claims and campaign-cash readings direct learners to different questions in the Chapter 2 typology section; the other opening sessions need no external link. Each lesson is self-contained in both languages.
 
 The 32-minute opening review draws ten questions from 105 bilingual items. Tests verify the worksheet calculations, cutoff accounting, ten non-repeating review draws, and link isolation. No enrollment or published course record is created. Expand the opening outcomes and build the remaining sections, independent capstone, and separate midterm and final banks before release.
+
+## Marketplace participation and matching
+
+Eight bilingual sessions cover same-side and cross-side effects, fee allocation, visitor cohorts and standardization, matching under capacity, and the payment stages. The real-case comparison uses Kickstarter's historical testimony for the funding rule and Kiva's help article for partner net billing. It does not treat either case as a current regulatory rule or compare incompatible success metrics.
+
+Only the Foundry worksheet uses the original synthetic marketplace-cohorts.csv. Learners compare four separate rates across matched windows. The reference checks distinguish an unmatched search, a failed payment, a future settlement, and a settled but unpaid order. The 32-minute review draws ten questions from 100 bilingual items. It has its own IDs and has been checked for ten non-repeating attempts and matching answer keys.
+
+The assembled draft now has 15 instructional sessions in two sections and two independent timed review banks. The next section follows Chapters 4–5 on lending and investment. No lessons are published.
