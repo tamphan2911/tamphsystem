@@ -19,6 +19,11 @@ import {
   payablesRows,
 } from "../packages/db/prisma/learning-content/business-information-systems/payables-workshop";
 import { procurementReview } from "../packages/db/prisma/learning-content/business-information-systems/procurement-review";
+import { salesReview } from "../packages/db/prisma/learning-content/business-information-systems/sales-review";
+import {
+  salesFixture,
+  salesRows,
+} from "../packages/db/prisma/learning-content/business-information-systems/sales-workshop";
 import {
   procurementFixture,
   procurementRows,
@@ -297,12 +302,46 @@ test("invoice checks use remaining accepted quantity, approved price, and posted
   }
 });
 
+test("a credit approval changes release, not date-specific physical availability", () => {
+  const { order, stock, credit } = salesFixture;
+  const availableFirst =
+    stock.onHand - stock.priorCommitments - stock.unavailable;
+  const balance = order.quantity - availableFirst;
+  const exposure = credit.existing + order.quantity * order.price;
+  assert.equal(availableFirst, 9);
+  assert.ok(
+    balance <= stock.laterReceipt && stock.laterDay > order.requestedDay,
+  );
+  assert.equal(exposure, 10400);
+  assert.ok(exposure > credit.limit);
+  const cleared = exposure - credit.confirmedReduction;
+  assert.equal(cleared, 9750);
+  assert.ok(cleared <= credit.limit);
+  const rows = salesRows();
+  for (const field of ["content", "contentVi"] as const) {
+    const lab = rows.find(({ type }) => type === "LESSON_WORKSHOP")![field];
+    assert.match(lab, /Q-401.+PO-B52.+SO-906/);
+    assert.match(lab, /\*\*10[,.]400/);
+    assert.match(lab, /\*\*9[,.]750\*\*/);
+    assert.equal(
+      readingBlocks(lab).filter(({ kind }) => kind === "answer").length,
+      1,
+    );
+    assert.equal(
+      readingBlocks(rows.at(-1)![field]).filter(({ kind }) => kind === "answer")
+        .length,
+      3,
+    );
+  }
+});
+
 for (const [name, review] of [
   ["Organization", organizationReview],
   ["Enterprise", enterpriseReview],
   ["Accounting", accountingReview],
   ["Procurement", procurementReview],
   ["Payables", payablesReview],
+  ["Sales", salesReview],
 ] as const) {
   test(`${name} timed review contains ten disjoint bilingual forms`, () => {
     const { blueprint, questions } = review();

@@ -60,6 +60,14 @@ export const bisOpen = {
     "SAP Learning: Mapping Sales to Lead-to-Cash",
     `${sapRoot}mapping-the-sales-business-processes-to-the-lead-to-cash-process_d7351a67-36e6-4919-82c0-a89097ae5b92`,
   ],
+  orderManagement: [
+    "SAP Learning: Sales Order Management",
+    `${sapRoot}describing-sales-order-management_ca7b816e-af6f-4a03-bd88-1a5bb42cef84`,
+  ],
+  fulfillment: [
+    "SAP Learning: Delivery, Goods Issue, and Billing",
+    "https://learning.sap.com/courses/applying-business-processes-in-sap-s-4hana-sales-execution-and-order-management/processing-delivery-goods-issue-and-billing-in-sell-from-stock_1f5c7b3d-8a2e-4c9f-9b4d-3e6a1f8c2d0b",
+  ],
 } as const;
 
 type Text = ReturnType<typeof p>;
