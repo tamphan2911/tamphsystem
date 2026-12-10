@@ -17,6 +17,9 @@ import { numerical } from "../packages/db/prisma/learning-content/statistics/num
 import { numericalReview } from "../packages/db/prisma/learning-content/statistics/numerical-review";
 import { probability } from "../packages/db/prisma/learning-content/statistics/probability";
 import { probabilityReview } from "../packages/db/prisma/learning-content/statistics/probability-review";
+import { regression } from "../packages/db/prisma/learning-content/statistics/regression";
+import { regressionReview } from "../packages/db/prisma/learning-content/statistics/regression-review";
+import { statisticsSynthesis } from "../packages/db/prisma/learning-content/statistics/synthesis";
 
 const chapterChecks = [
   {
@@ -98,6 +101,21 @@ const chapterChecks = [
       /three coating types/,
     ],
   },
+  {
+    chapter: regression,
+    bank: regressionReview,
+    pages: [342, 348, 355, 360, 362, 367, 370],
+    exercisePages: [350, 352, 364, 369, 374, 377],
+    graded: [
+      /ride will take 36 minutes/,
+      /middle of the temperature range/,
+      /residual plot has a funnel/,
+      /forecast is requested for a machine aged 25/,
+      /codes remote work as D = 1/,
+      /lies almost exactly on the prediction line/,
+      /regression with intercept uses 22 independent observations/,
+    ],
+  },
 ] as const;
 
 function normalRightTail(z: number) {
@@ -176,7 +194,7 @@ for (const { chapter, bank, pages, exercisePages, graded } of chapterChecks) {
       assert.ok(!practice.includes(prompt) && !practice.includes(promptVi));
       assert.doesNotMatch(
         prompt,
-        /16 of the 20|equipment center|300,000 eligible orders|fictional help center|fictional repair shop/,
+        /16 of the 20|equipment center|300,000 eligible orders|fictional help center|fictional repair shop|fictional print shop/,
       );
       if (question.kind === "MATCHING") {
         for (const language of [definition, definitionVi]) {
@@ -554,4 +572,146 @@ test("power example holds the rejection cutoffs fixed under the alternative", ()
   assert.ok(reading);
   assert.match(reading.content, /3\.92[\s\S]+85\.1%/);
   assert.match(reading.contentVi, /3,92[\s\S]+85,1%/);
+});
+
+test("regression workshop reproduces both fits and the two types of interval", () => {
+  type Point = readonly [x: number, y: number];
+  function fit(points: Point[]) {
+    const n = points.length;
+    const [sumX, sumY, sumX2, sumXY] = points.reduce(
+      ([sx, sy, sx2, sxy], [x, y]) =>
+        [sx + x, sy + y, sx2 + x * x, sxy + x * y] as const,
+      [0, 0, 0, 0] as readonly [number, number, number, number],
+    );
+    const centeredX2 = sumX2 - sumX ** 2 / n;
+    const slope = (sumXY - (sumX * sumY) / n) / centeredX2;
+    const intercept = (sumY - slope * sumX) / n;
+    const residuals = points.map(([x, y]) => y - (intercept + slope * x));
+    const squaredError = residuals.reduce((sum, value) => sum + value ** 2, 0);
+    const totalVariation = points.reduce(
+      (sum, [, y]) => sum + (y - sumY / n) ** 2,
+      0,
+    );
+    return {
+      slope,
+      intercept,
+      residuals,
+      squaredError,
+      r2: 1 - squaredError / totalVariation,
+      centeredX2,
+      centerX: sumX / n,
+    };
+  }
+  for (const [field, decimal] of [
+    ["content", "."],
+    ["contentVi", ","],
+  ] as const) {
+    const workshop = regression.lessons.at(-2)![field];
+    const points = Array.from(
+      workshop.matchAll(/^\| B\d+ \| (\d+) \| (\d+) \|$/gm),
+      ([, x, y]): Point => [Number(x), Number(y)],
+    );
+    assert.equal(points.length, 8);
+    const routine = fit(points);
+    assert.equal(routine.slope, 3);
+    assert.equal(routine.intercept, 10);
+    assert.equal(routine.squaredError, 8);
+    assert.deepEqual(routine.residuals, [1, -1, -1, 1, 1, -1, -1, 1]);
+    const rush = /R01[^\n]*x = (\d+)[^\n]*y = (\d+)/.exec(workshop);
+    assert.ok(rush);
+    assert.deepEqual(rush.slice(1), ["14", "42"]);
+    const combined = fit([...points, [Number(rush[1]), Number(rush[2])]]);
+    assert.ok(combined.r2 > 0.9 && routine.slope - combined.slope > 0.65);
+
+    const x = 6;
+    const predicted = routine.intercept + routine.slope * x;
+    const residualVariance = routine.squaredError / (points.length - 2);
+    const varianceOfFit =
+      residualVariance / points.length +
+      (residualVariance * (x - routine.centerX) ** 2) / routine.centeredX2;
+    const meanMargin = 2.4469 * Math.sqrt(varianceOfFit);
+    const individualMargin =
+      2.4469 * Math.sqrt(varianceOfFit + residualVariance);
+    assert.equal(predicted, 28);
+    assert.ok(meanMargin < individualMargin);
+    const expected = [
+      routine.r2.toFixed(4),
+      combined.slope.toFixed(4),
+      combined.r2.toFixed(4),
+      (predicted - meanMargin).toFixed(2),
+      (predicted + meanMargin).toFixed(2),
+      (predicted - individualMargin).toFixed(2),
+      (predicted + individualMargin).toFixed(2),
+    ];
+    assert.deepEqual(expected, [
+      "0.9793",
+      "2.3091",
+      "0.9442",
+      "26.81",
+      "29.19",
+      "24.93",
+      "31.07",
+    ]);
+    const answer = readingBlocks(workshop).find(
+      ({ kind }) => kind === "answer",
+    );
+    assert.ok(answer);
+    for (const value of expected)
+      assert.ok(answer.content.includes(value.replace(".", decimal)));
+    assert.ok(
+      regression.lessons[7]![field].includes(
+        "stat_more_inference_for_linear_regression#page=4",
+      ),
+    );
+  }
+});
+
+test("the synthesis separates statistical evidence, the adoption criterion and unsupported extrapolation", () => {
+  assert.equal(statisticsSynthesis.type, "PROJECT");
+  for (const [field, decimal] of [
+    ["content", "."],
+    ["contentVi", ","],
+  ] as const) {
+    const lesson = statisticsSynthesis[field];
+    const arms = Array.from(
+      lesson.matchAll(/^\| [AB] \| (\d+) \| (\d+) \|$/gm),
+      ([, onTime, late]) => [Number(onTime), Number(late)],
+    );
+    assert.deepEqual(arms, [
+      [56, 24],
+      [44, 36],
+    ]);
+    const sizes = arms.map((counts) => counts[0]! + counts[1]!);
+    const [a, b] = arms.map((counts, i) => counts[0]! / sizes[i]!);
+    const se = Math.sqrt(
+      arms.reduce((sum, counts, i) => {
+        const n = sizes[i]!;
+        return sum + (counts[0]! * counts[1]!) / n ** 3;
+      }, 0),
+    );
+    const lower = a! - b! - 1.96 * se;
+    const upper = a! - b! + 1.96 * se;
+    assert.ok(0 < lower && lower < 0.1 && 0.1 < upper);
+
+    const records = Array.from(
+      lesson.matchAll(/^\| (\d+) \| (\d+) \|$/gm),
+      ([, carts, minutes]) => [Number(carts), Number(minutes)],
+    );
+    const residuals = records.map(
+      ([carts, minutes]) => minutes! - (5 + 2 * carts!),
+    );
+    assert.deepEqual(residuals, [2, 0, -1, -1, -1, -1, 0, 2]);
+    assert.ok(Math.max(...records.map(([carts]) => carts!)) < 15);
+    const blocks = readingBlocks(lesson);
+    const answers = blocks.filter(({ kind }) => kind === "answer");
+    assert.equal(answers.length, 1);
+    for (const value of [
+      (100 * lower).toFixed(2),
+      (100 * upper).toFixed(2),
+      "35",
+    ]) {
+      assert.ok(answers[0]!.content.includes(value.replace(".", decimal)));
+    }
+    assert.match(answers[0]!.content, /extrapolation|ngoại suy/);
+  }
 });

@@ -28,7 +28,7 @@ The supplied expansion request does not require following the syllabus.
 | Ch. 5, p. 188 | Sampling variability, standard error, confidence intervals and hypothesis tests | Compare repeated samples, report a proportion against a benchmark, and distinguish evidence of a difference from meeting a target |
 | Ch. 6, p. 231 | One and two proportions; chi-square fit and independence | Compare a fixed mix, a two-way table and a planned two-proportion contrast using the correct denominators |
 | Ch. 7, p. 280 | One mean, paired differences, independent means, power and the logic of ANOVA | Compare repeated measures and randomized independent groups; distinguish an omnibus test from pairwise evidence |
-| Ch. 8, p. 340 | Correlation, residuals, least squares and inference, leverage and extrapolation | Critique a fitted line and defend a bounded prediction using diagnostics |
+| Ch. 8, p. 340 | Correlation, residuals, least squares and inference, leverage and extrapolation | Critique a fitted line and compare a mean interval with one for a new observation |
 | Ch. 9, p. 380 | Optional bridge to adjusted associations and binary outcomes; not a required advanced modelling unit | Contrast an unadjusted association with an adjusted conclusion without claiming a causal effect |
 
 ## Opening Units
@@ -175,6 +175,41 @@ not an exact finite-sample power guarantee. Adjustments are taught with
 Bonferroni; repeated-measures ANOVA and advanced post-hoc methods are out
 of scope.
 
+## Simple Linear Regression
+
+Seven bilingual theory readings, seven untimed checks with collapsed
+solutions, and a separate 115-question timed review follow Chapter 8. The
+publisher's online supplement is assigned where mean and prediction
+intervals are compared. The no-code workshop fits a line to routine
+print jobs, draws a residual plot, and checks sensitivity to a single record
+from an out-of-scope process. Adding that record changes the slope
+substantially despite R² remaining above 0.90. The solutions show what the
+calculation supports and what would require comparable data in a new range.
+
+| Textbook unit | Standalone concept | Untimed check | Representative graded evidence |
+| --- | --- | --- | --- |
+| §§8.1.1–8.1.3 | Fitted values and residuals | 1: Interpret a positive time residual | Explain why a predicted ride time can be too high |
+| §8.1.4 | Correlation | 2: Recognize a nonlinear pattern with near-zero r | Detect curvature despite a weak correlation and distinguish axis reversal from changing r |
+| §§8.2.1–8.2.4 | Least squares and residual checks | 3: Diagnose curvature despite optimal fit among lines | Interpret a residual funnel and choose what to inspect |
+| §§8.2.5–8.2.7 | Coefficients, R² and extrapolation | 4: Reject extrapolation despite high R² | Explain the slope units and why in-sample R² is not prediction accuracy |
+| §8.2.8 | Binary predictor and coding | 5: Switch the reference group | Recode working location and keep fitted group means unchanged |
+| §8.3 | Residual outliers, leverage and influence | 6: Explain why high leverage need not change the line | Check a distant observation by comparing the two fits |
+| §8.4 and online supplement | Slope inference, mean uncertainty and prediction | 7: Distinguish intervals for means and individual observations | Compute a slope test's t and df and choose an interval for new output |
+
+Chapter 9 is a planned optional bridge, not required for this introductory
+sequence. In the core regression chapter, multiple and logistic regression
+are not taught or graded.
+
+## Synthesis
+
+The original bilingual project asks for two recommendations with an auditable
+calculation appendix. The first uses a randomized comparison to distinguish
+evidence of a nonzero improvement from evidence sufficient to adopt a change.
+The second uses residuals and the observed predictor range to reject an
+unsupported delivery-time promise. Its reference solution is collapsed.
+Both inputs and numerical checks live with the course; no extra file or
+software is required.
+
 ## Release
 
 Both workshop CSVs are kept in the draft source folder. Move them to
@@ -182,6 +217,6 @@ Both workshop CSVs are kept in the draft source folder. Move them to
 download routes when preparing the complete release.
 
 No database setup hook or public catalog entry is registered. Before release,
-finish and audit Chapter 8, prepare a separate midterm and cumulative
-final with original evidence, validate the synthesis, and run setup and an
-authenticated learner rehearsal before pushing the publication hook.
+prepare a separate midterm and cumulative final with original evidence,
+audit the full learner sequence, and run setup and an authenticated learner
+rehearsal before pushing the publication hook.
