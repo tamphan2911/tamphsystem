@@ -14,6 +14,7 @@ import { readingHeadings } from "../reading-structure";
 import { businessEnterprise } from "./enterprise";
 import { enterpriseReview } from "./enterprise-review";
 import { businessFeasibility } from "./feasibility";
+import { feasibilityReview } from "./feasibility-review";
 import { baPractice } from "./model";
 import { businessProfession } from "./profession";
 import { professionReview } from "./profession-review";
@@ -25,7 +26,7 @@ test("the draft teaches definitions and method before cases in both languages", 
   const modules = [businessProfession, businessEnterprise, businessFeasibility];
   assert.deepEqual(
     modules.map(({ lessons }) => lessons.length),
-    [12, 17, 8],
+    [12, 17, 13],
   );
   for (const { lessons } of modules) {
     assert.equal(lessons[0].type, "LESSON_INTRODUCTION");
@@ -144,6 +145,14 @@ test("feasibility examples reconcile cash, capacity, discounting and rolling for
   assert.equal(npv(36, 22), 2.18);
   assert.equal(Math.ceil(4_300_000 / 18_000), 239);
   assert.equal(230 * 18_000 - 4_300_000, -160_000);
+  assert.equal(0.75 * (2 * 30 + 5 * 8) + 0.25 * (2 * 54 + 5 * 20), 127);
+  assert.equal(2 * (0.75 * 30 + 0.25 * 54) + 5 * (0.75 * 8 + 0.25 * 20), 127);
+  assert.deepEqual([125 - (2 * 40 + 5 * 8), 230 - (4 * 40 + 11 * 8)], [5, -18]);
+  const score = (speed: number, adoption: number, weight: number) =>
+    Math.round(10 * (speed * weight + adoption * (1 - weight))) / 10;
+  assert.deepEqual([score(3, 5, 0.6), score(5, 3, 0.6)], [3.8, 4.2]);
+  assert.deepEqual([score(4, 3, 0.7), score(3, 5, 0.7)], [3.7, 3.6]);
+  assert.deepEqual([score(4, 3, 0.5), score(3, 5, 0.5)], [3.5, 4]);
   const forecastErrors = (series: number[], lag: number) =>
     series
       .slice(4)
@@ -198,7 +207,7 @@ test("the enterprise worksheet keeps overdue cases and checks two different deno
   assert.deepEqual(measure("pilot", 45), [3, 3, 3, 1]);
 });
 
-for (const review of [professionReview, enterpriseReview])
+for (const review of [professionReview, enterpriseReview, feasibilityReview])
   test(`${review.name} rotates ten distinct bilingual draws`, () => {
     const { blueprint, questions, seconds } = review();
     assert.equal(questions.length, 100);

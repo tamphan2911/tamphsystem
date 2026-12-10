@@ -1,8 +1,8 @@
 # Business Analysis
 
 Status: in development. The first two modules and their section reviews are
-implemented. The feasibility module is underway. Do not provision this
-incomplete course.
+implemented, as is the feasibility module and its review. Do not provision
+this incomplete course.
 
 Primary textbook: Debra Paul, James Cadle, Malcolm Eva, Craig Rollason, and
 Jonathan Hunsley, [Business Analysis, fourth edition](https://www.oreilly.com/library/view/business-analysis-4th/9781780175126/),
@@ -27,7 +27,7 @@ with different, clearly bounded samples for different lessons.
 | --- | --- | --- | --- |
 | Needs, stakeholders and decisions | Ch. 1, range of analysis activities and role variants; ch. 6, stakeholder perspectives and responsibility charts; ch. 10, types of requirement | Classify a proposal, verify evidence and authority, reproduce the pilot indicators, then defend an adoption decision | 12 sessions and the section review |
 | Current operations and the target state | Ch. 3, strategic alignment; ch. 7, enterprise level, process hierarchy, and measurement; ch. 8, gap analysis and POPIT | Trace a case across roles, compare queue measures, verify a guardrail with a spreadsheet and rehearse exceptions | 17 teaching sessions and the section review |
-| Feasibility, risk and quantitative reasoning | Ch. 9, assessing feasibility, investment appraisal, and structure of a business case; ch. 5, quantitative approaches | Compare do-minimum and change options under spend limits, uncertainty, time-series seasonality and weighted decision rules | 8 teaching sessions; risk, option scoring, business-case synthesis and section review still pending |
+| Feasibility, risk and quantitative reasoning | Ch. 9, assessing feasibility, investment appraisal, and structure of a business case; ch. 5, quantitative approaches | Compare do-minimum and change options under spend limits, uncertainty, time-series seasonality and weighted decision rules | 13 teaching sessions and the section review |
 | Planning requirements work | Ch. 4, the analysis service framework; ch. 6, role assignments; ch. 13, delivery lifecycles and roles | Decompose work, estimate effort, plan stakeholder access, and record assumptions and risks | Pending |
 | Requirements scope and change control | Ch. 12, managing requirements; ch. 11, requirements catalogues | Establish a baseline and trace evidence, priority, changes, authority and acceptance | Pending |
 | Elicitation and evidence | Ch. 5, investigation techniques and applicability; ch. 10, requirements elicitation | Compare interviews, observation, workshops, focus groups and record/interface evidence | Pending |
@@ -74,3 +74,14 @@ control and pilot decisions. The 100 items support ten non-repeating draws
 and use different evidence from the worksheet. The assigned BCS and BPMN
 pages introduce SIPOC, gap analysis and gateway semantics where learners need
 them, not in the quiz or the introductory session.
+
+## Quantitative Coverage
+
+UEL outline 58 names initial risk assessment, linear combinations of random
+variables, time series and matrix algebra. The feasibility module teaches
+these through an initial risk log, a joint workload distribution, rolling
+forecasts evaluated using only data already observed, and a per-role staffing
+matrix. The end-of-module decision brief integrates screening, sensitivities,
+dated incremental cash flows, and approval staging. The 100-item section
+review includes distinct cash-flow and forecast exercises, an overload
+probability check, and observer-to-action matching.

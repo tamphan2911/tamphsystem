@@ -1,6 +1,8 @@
 import { baIntroduction, baLesson, reading, t } from "./model";
 import { feasibilityForecasts } from "./feasibility-forecasts";
 import { feasibilityAppraisal } from "./feasibility-appraisal";
+import { feasibilityUncertainty } from "./feasibility-uncertainty";
+import { feasibilityDecision } from "./feasibility-decision";
 
 export const businessFeasibility = {
   key: "feasibility",
@@ -197,6 +199,8 @@ export const businessFeasibility = {
       ],
     }),
     ...feasibilityAppraisal,
+    ...feasibilityUncertainty,
     ...feasibilityForecasts,
+    ...feasibilityDecision,
   ],
 } as const;
