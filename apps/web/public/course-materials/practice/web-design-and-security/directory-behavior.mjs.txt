@@ -1,0 +1,36 @@
+import { serviceStatus } from "./directory-hours.mjs";
+
+const form = document.querySelector("#visit-form");
+
+if (form instanceof HTMLFormElement) {
+  const service = form.elements.namedItem("service");
+  const hour = form.elements.namedItem("visit-hour");
+  const feedback = document.querySelector("#visit-feedback");
+
+  // Install the enhancement only when its controls and result exist.
+  // Chỉ bật phần bổ sung khi có đủ ô nhập và vùng thông báo.
+  if (
+    service instanceof HTMLSelectElement &&
+    hour instanceof HTMLInputElement &&
+    feedback instanceof HTMLElement
+  ) {
+    const messages = {
+      open: feedback.dataset.open,
+      closed: feedback.dataset.closed,
+      "invalid-hour": feedback.dataset.invalidHour,
+      "unknown-service": feedback.dataset.unknownService,
+    };
+
+    form.addEventListener("input", () => {
+      feedback.textContent = "";
+    });
+
+    form.addEventListener("submit", (event) => {
+      const result = serviceStatus(service.value, hour.valueAsNumber);
+      if (!messages[result]) return;
+
+      event.preventDefault();
+      feedback.textContent = messages[result];
+    });
+  }
+}

@@ -38,7 +38,7 @@ a {
   text-underline-offset: 0.2em;
 }
 
-a:focus-visible, button:focus-visible, input:focus-visible, main:focus {
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, main:focus {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
@@ -106,11 +106,11 @@ fieldset {
   border: 1px solid var(--line);
 }
 
-label, input {
+label, input, select {
   display: block;
 }
 
-input, button {
+input, select, button {
   font: inherit;
   border: 1px solid var(--accent);
   border-radius: 0.25rem;

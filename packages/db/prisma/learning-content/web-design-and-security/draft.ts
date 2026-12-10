@@ -14,6 +14,11 @@ import { internetHttp } from "./internet-http";
 import { internetPractice, localDirectoryLab } from "./internet-lab";
 import { internetResources } from "./internet-resources";
 import {
+  javascriptPractice,
+  jsBrowserLessons,
+  jsBrowserWorkshop,
+} from "./js-browser";
+import {
   jsFoundations,
   jsLogicPractice,
   jsLogicWorkshop,
@@ -116,9 +121,15 @@ export const javascriptSection = {
     titleVi: "Giới thiệu chương: JavaScript",
     type: "LESSON_INTRODUCTION" as const,
     estimatedMinutes: 5,
-    content: `Start with [Learning Web Design, Chapters 22–23](${jsSources.book}): statements and values, functions, conditions, arrays and loops. Run and edit the campus directory's opening-hours rule using Node.js before connecting any behavior to the page.`,
-    contentVi: `Bắt đầu với [Learning Web Design, chương 22–23](${jsSources.book}) (tiếng Anh): câu lệnh và giá trị, hàm, điều kiện, mảng và vòng lặp. Dùng Node.js chạy và sửa quy tắc giờ mở cửa trước khi nối hành vi vào trang danh mục.`,
+    content: `Follow [Learning Web Design, Chapters 22–25](${jsSources.book}). Run and edit the directory's opening-hours rule in Node.js first. Then connect the same rule to the local form with a browser module, check the original HTML fallback, and compare a direct legacy handler with its native equivalent.`,
+    contentVi: `Học theo [Learning Web Design, chương 22–25](${jsSources.book}) (tiếng Anh). Trước hết, chạy và sửa quy tắc giờ mở cửa bằng Node.js. Sau đó nối cùng quy tắc vào biểu mẫu cục bộ bằng mô-đun trình duyệt, kiểm đường dùng HTML gốc rồi đối chiếu bộ xử lý cũ với cách làm chuẩn.`,
   },
-  lessons: [...jsFoundations, jsLogicWorkshop],
-  practice: jsLogicPractice,
+  lessons: [
+    ...jsFoundations,
+    jsLogicWorkshop,
+    ...jsBrowserLessons,
+    jsBrowserWorkshop,
+  ],
+  logicPractice: jsLogicPractice,
+  practice: javascriptPractice,
 };

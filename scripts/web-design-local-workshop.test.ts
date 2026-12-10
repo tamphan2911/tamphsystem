@@ -34,6 +34,11 @@ import { internetReview } from "../packages/db/prisma/learning-content/web-desig
 import { designReview } from "../packages/db/prisma/learning-content/web-design-and-security/design-review";
 import { htmlReview } from "../packages/db/prisma/learning-content/web-design-and-security/html-review";
 import { cssReview } from "../packages/db/prisma/learning-content/web-design-and-security/css-review";
+import { javascriptReview } from "../packages/db/prisma/learning-content/web-design-and-security/js-review";
+import {
+  browserFiles,
+  jsBrowserWorkshop,
+} from "../packages/db/prisma/learning-content/web-design-and-security/js-browser";
 import { designWorkshop } from "../packages/db/prisma/learning-content/web-design-and-security/design-workshop";
 import { htmlWorkshop } from "../packages/db/prisma/learning-content/web-design-and-security/html-workshop";
 import {
@@ -51,6 +56,7 @@ for (const [name, build] of [
   ["design and release", designReview],
   ["Semantic HTML", htmlReview],
   ["CSS and responsive layout", cssReview],
+  ["JavaScript and browser behavior", javascriptReview],
 ] as const) {
   test(`the ${name} review supports ten fresh bilingual attempts`, () => {
     const { blueprint, questions } = build();
@@ -83,6 +89,8 @@ test("Internet foundations teach before examples and link localized source downl
   assert.equal(htmlSection.lessons.at(-1)?.key, htmlWorkshop.key);
   assert.equal(cssSection.lessons.length, 10);
   assert.equal(cssSection.lessons.at(-1)?.key, cssWorkshop.key);
+  assert.equal(javascriptSection.lessons.length, 10);
+  assert.equal(javascriptSection.lessons.at(-1)?.key, jsBrowserWorkshop.key);
   for (const lesson of [
     ...internetSection.lessons,
     ...designSection.lessons,
@@ -155,6 +163,8 @@ test("Internet foundations teach before examples and link localized source downl
     htmlSection.practice.contentVi,
     cssSection.practice.content,
     cssSection.practice.contentVi,
+    javascriptSection.practice.content,
+    javascriptSection.practice.contentVi,
   ])
     assert.equal(
       readingBlocks(body).filter((part) => part.kind === "answer").length,
@@ -242,6 +252,212 @@ async function localServer(dir: string) {
     throw error;
   }
 }
+
+test("browser JavaScript workshop provides every dependency as a localized or shared download", async () => {
+  for (const [language, body] of [
+    ["en", jsBrowserWorkshop.content],
+    ["vi", jsBrowserWorkshop.contentVi],
+  ] as const) {
+    const paths = [
+      ...body.matchAll(/\]\((\/course-materials\/practice\/[^)]+)\)/g),
+    ].map((match) => match[1]!);
+    assert.deepEqual(
+      paths.map((path) => path.split("/").at(-1)),
+      [...browserFiles(language)],
+    );
+    for (const path of paths) {
+      assert.ok(isLessonPracticeFile(path));
+      assert.ok(
+        (await readFile(new URL(path.split("/").at(-1)!, folder))).length > 0,
+      );
+    }
+    assert.match(body, /python -m http.server 8765 --bind 127\.0\.0\.1/);
+  }
+});
+
+test(
+  "JavaScript browser workshop exercises the initial and changed timetable and two HTML fallback paths",
+  { skip: !playwrightPath || !browserPath },
+  async () => {
+    const { chromium } = createRequire(import.meta.url)(playwrightPath!);
+    const browser = await chromium.launch({
+      executablePath: browserPath,
+      headless: true,
+    });
+    try {
+      for (const locale of ["en", "vi"] as const) {
+        const vi = locale === "vi";
+        const dir = await mkdtemp(join(tmpdir(), "learn-web-js-browser-"));
+        const viewport = { width: vi ? 320 : 960, height: 800 };
+        const page = await browser.newPage({ viewport });
+        let server: Awaited<ReturnType<typeof localServer>> | undefined;
+        try {
+          const sources = browserFiles(locale);
+          const targetNames = [
+            "directory.html",
+            "directory.css",
+            "directory-hours.mjs",
+            "directory-behavior.mjs",
+          ];
+          for (const [i, name] of targetNames.entries())
+            await copyFile(
+              fileURLToPath(new URL(sources[i]!, folder)),
+              join(dir, name),
+            );
+          server = await localServer(dir);
+          const base = server.base + "/directory.html";
+          const hours = join(dir, targetNames[2]!);
+          const request = page.waitForResponse(
+            (response: { url(): string }) =>
+              response.url() === server!.base + "/directory-hours.mjs",
+          );
+          assert.equal((await page.goto(base)).status(), 200);
+          const originalImport = await request;
+          assert.equal(originalImport.status(), 200);
+          assert.match(originalImport.headers()["content-type"], /javascript/);
+          const select = page.getByRole("combobox", {
+            name: vi ? "Dịch vụ" : "Service",
+          });
+          const field = page.getByRole("spinbutton", {
+            name: vi ? "Giờ nguyên (0 đến 23)" : "Whole hour (0 to 23)",
+          });
+          const status = page.getByRole("status");
+          const open = vi
+            ? "Dịch vụ mở cửa vào giờ đã chọn."
+            : "Open at the selected hour.";
+          const closed = vi
+            ? "Dịch vụ đóng cửa vào giờ đã chọn."
+            : "Closed at the selected hour.";
+          const submit = async (hour: string, expected: string) => {
+            await field.fill(hour);
+            assert.equal(await status.textContent(), "");
+            await field.press("Enter");
+            assert.equal(await status.textContent(), expected);
+            assert.equal(page.url(), base);
+            assert.equal(
+              await field.evaluate(
+                (element: Element) => document.activeElement === element,
+              ),
+              true,
+            );
+          };
+          await page.keyboard.press("Tab");
+          await page.keyboard.press("Enter");
+          await page.waitForURL(base + "#main");
+          await page.keyboard.press("Tab");
+          assert.equal(
+            await select.evaluate(
+              (element: Element) =>
+                document.activeElement === element &&
+                getComputedStyle(element).outlineWidth === "3px",
+            ),
+            true,
+          );
+          await page.goto(base);
+          await submit("8", open);
+          await submit("17", closed);
+          await select.selectOption("help-desk");
+          assert.equal(await status.textContent(), "");
+          await submit("8", closed);
+          await submit("9", open);
+          for (const invalid of ["", "8.5", "24"]) {
+            await field.fill(invalid);
+            await field.press("Enter");
+            assert.equal(
+              await field.evaluate(
+                (element: HTMLInputElement) => element.validity.valid,
+              ),
+              false,
+            );
+            assert.equal(await status.textContent(), "");
+            assert.equal(page.url(), base);
+          }
+
+          const plain = await browser.newPage({
+            javaScriptEnabled: false,
+            viewport,
+          });
+          try {
+            await plain.goto(base);
+            assert.equal(await plain.getByRole("rowheader").count(), 2);
+            const field = plain.getByRole("spinbutton");
+            await field.fill("8");
+            await field.press("Enter");
+            await plain.waitForURL(base + "?service=library&visit-hour=8");
+            assert.equal(
+              (await plain.getByRole("status").textContent())?.trim(),
+              "",
+            );
+          } finally {
+            await plain.close();
+          }
+
+          await page.route(
+            "**/directory-hours.mjs",
+            (route: { continue(): Promise<void> }) => route.continue(),
+          );
+          await rename(hours, join(dir, "offline.mjs"));
+          const missing = page.waitForResponse(
+            (response: { url(): string }) =>
+              response.url() === server!.base + "/directory-hours.mjs",
+          );
+          await page.goto(base);
+          assert.equal((await missing).status(), 404);
+          await field.fill("8");
+          await field.press("Enter");
+          await page.waitForURL(base + "?service=library&visit-hour=8");
+          assert.equal(await page.getByRole("rowheader").count(), 2);
+          assert.equal((await status.textContent())?.trim(), "");
+          await rename(join(dir, "offline.mjs"), hours);
+
+          const main = join(dir, targetNames[0]!);
+          const html = await readFile(main, "utf8");
+          const data = await readFile(hours, "utf8");
+          const printing = vi ? "Dịch vụ in" : "Printing";
+          await writeFile(
+            main,
+            html
+              .replace(
+                "</select>",
+                `<option value="printing">${printing}</option></select>`,
+              )
+              .replace(
+                "</tbody>",
+                `<tr><th scope="row">${printing}</th><td>B2</td><td>10:00–15:00</td></tr></tbody>`,
+              ),
+          );
+          await writeFile(
+            hours,
+            data.replace(
+              "]);",
+              '  Object.freeze({ id: "printing", opens: 10, closes: 15 }),\n]);',
+            ),
+          );
+          await page.goto(base);
+          assert.equal(
+            await page.getByRole("rowheader", { name: printing }).count(),
+            1,
+          );
+          await select.selectOption("printing");
+          await submit("10", open);
+          await submit("15", closed);
+          assert.equal(
+            await page.evaluate(
+              () => document.documentElement.scrollWidth <= window.innerWidth,
+            ),
+            true,
+          );
+        } finally {
+          await page.close();
+          await server?.stop();
+          await rm(dir, { recursive: true, force: true });
+        }
+      }
+    } finally {
+      await browser.close();
+    }
+  },
+);
 
 test("CSS workshop attaches the localized starter, diagram and stylesheet in both languages", async () => {
   for (const [locale, body] of [

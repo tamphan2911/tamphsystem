@@ -18,10 +18,14 @@ const folder = new URL(
 );
 
 test("JavaScript lesson links the learner's language and provides separate collapsed solutions", () => {
-  assert.equal(javascriptSection.lessons.at(-1)?.key, jsLogicWorkshop.key);
+  assert.equal(javascriptSection.lessons[4]?.key, jsLogicWorkshop.key);
   for (const [language, body, practice] of [
-    ["en", jsLogicWorkshop.content, javascriptSection.practice.content],
-    ["vi", jsLogicWorkshop.contentVi, javascriptSection.practice.contentVi],
+    ["en", jsLogicWorkshop.content, javascriptSection.logicPractice.content],
+    [
+      "vi",
+      jsLogicWorkshop.contentVi,
+      javascriptSection.logicPractice.contentVi,
+    ],
   ] as const) {
     const paths = [
       ...body.matchAll(/\]\((\/course-materials\/practice\/[^)]+)\)/g),
