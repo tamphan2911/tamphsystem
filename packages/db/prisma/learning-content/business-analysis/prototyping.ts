@@ -1,5 +1,7 @@
 import { baIntroduction, baLesson, reading, t } from "./model";
 import { prototypeTrials } from "./prototype-trials";
+import { prototypeComparisons } from "./prototype-comparisons";
+import { prototypeTestLog } from "./prototype-test-log";
 import { prototypeEvidence } from "./prototype-evidence";
 
 export const businessPrototyping = {
@@ -22,6 +24,10 @@ export const businessPrototyping = {
         t(
           "Use scenarios and neutral tasks to test behavior.",
           "Dùng tình huống và đề bài trung lập để kiểm hành vi.",
+        ),
+        t(
+          "Compare test orders, distinguish first attempts from retries, and decide what to test next.",
+          "So các thứ tự thử, tách lượt đầu khỏi lượt thử lại rồi quyết nên kiểm gì tiếp.",
         ),
         t(
           "Document what the existing service actually does and compare it with the applicable rules.",
@@ -150,6 +156,8 @@ export const businessPrototyping = {
       ],
     }),
     ...prototypeTrials,
+    ...prototypeComparisons,
     ...prototypeEvidence,
+    prototypeTestLog,
   ],
 } as const;

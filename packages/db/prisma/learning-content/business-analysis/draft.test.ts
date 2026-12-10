@@ -37,6 +37,7 @@ const elicitationDownload = baPractice + "/elicitation-evidence-log.csv";
 const prototypeDownload = baPractice + "/prototype-legacy-cases.csv";
 const acceptanceDownload = baPractice + "/validation-acceptance.csv";
 const cashDownload = baPractice + "/feasibility-cash-timetable.csv";
+const exposureDownload = baPractice + "/prototype-first-exposure.csv";
 
 test("the draft teaches definitions and method before cases in both languages", () => {
   const modules = [
@@ -51,7 +52,7 @@ test("the draft teaches definitions and method before cases in both languages", 
   ];
   assert.deepEqual(
     modules.map(({ lessons }) => lessons.length),
-    [12, 17, 18, 16, 13, 12, 9, 15],
+    [12, 17, 18, 16, 13, 12, 13, 15],
   );
   for (const { lessons } of modules) {
     assert.equal(lessons[0].type, "LESSON_INTRODUCTION");
@@ -101,6 +102,9 @@ test("the draft teaches definitions and method before cases in both languages", 
                 acceptanceDownload,
               ],
               "audit-the-payment-timetable-under-late-receipts": [cashDownload],
+              "audit-first-exposure-before-selecting-a-prototype": [
+                exposureDownload,
+              ],
             } as Record<string, string[]>
           )[lesson.key] ?? [],
         );
@@ -574,6 +578,79 @@ test("cash worksheet identifies early reserve breaches despite identical ending 
   assert.equal(high(result(false, false, true)), 10);
 });
 
+test("the prototype log keeps first exposures separate and checks disclosure on retries", () => {
+  const [header, ...rows] = readFileSync(
+    new URL(
+      "../../../../../apps/web/public" + exposureDownload,
+      import.meta.url,
+    ),
+    "utf8",
+  )
+    .trim()
+    .split(/\r?\n/);
+  assert.equal(
+    header,
+    "participant,prototype,attempt_no,valid,outcome,assisted,restricted_data_shown",
+  );
+  const attempts = rows.map((row) => {
+    const [id, design, sequence, valid, outcome, assisted, restricted] =
+      row.split(",");
+    return {
+      id,
+      design,
+      sequence: Number(sequence),
+      valid: valid === "1",
+      outcome,
+      assisted: assisted === "1",
+      restricted: restricted === "1",
+    };
+  });
+  assert.equal(
+    new Set(attempts.map(({ id, sequence }) => id + ":" + sequence)).size,
+    attempts.length,
+  );
+  const report = (design: string, invalidate?: string) => {
+    const group = attempts.filter((row) => row.design === design);
+    const first = group.filter(
+      (row) => row.sequence === 1 && row.valid && row.id !== invalidate,
+    );
+    const disclosures = group.filter(
+      (row) => row.valid && row.restricted,
+    ).length;
+    const independent = first.filter(
+      (row) => row.outcome === "success" && !row.assisted,
+    ).length;
+    return {
+      independent,
+      first: first.length,
+      missing: new Set(group.map(({ id }) => id)).size - first.length,
+      disclosures,
+      advance: independent >= 2 && first.length === 3 && disclosures === 0,
+    };
+  };
+  assert.deepEqual(report("A"), {
+    independent: 1,
+    first: 3,
+    missing: 1,
+    disclosures: 1,
+    advance: false,
+  });
+  assert.deepEqual(report("B"), {
+    independent: 2,
+    first: 3,
+    missing: 0,
+    disclosures: 0,
+    advance: true,
+  });
+  assert.deepEqual(report("B", "P07"), {
+    independent: 2,
+    first: 2,
+    missing: 1,
+    disclosures: 0,
+    advance: false,
+  });
+});
+
 for (const review of [
   professionReview,
   enterpriseReview,
@@ -587,7 +664,13 @@ for (const review of [
   test(`${review.name} rotates ten distinct bilingual draws`, () => {
     const { blueprint, questions, seconds } = review();
     const additional =
-      review === feasibilityReview ? 7 : review === planningReview ? 5 : 0;
+      review === feasibilityReview
+        ? 7
+        : review === planningReview
+          ? 5
+          : review === prototypeReview
+            ? 3
+            : 0;
     assert.equal(questions.length, 100 + additional);
     assert.equal(seconds, 32 * 60);
     assert(isProgressive(blueprint));

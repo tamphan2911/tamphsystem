@@ -2,7 +2,7 @@
 
 Status: in development. All eight modules have teaching sessions and a
 section review. The midterm, final, and instructor-graded capstone are
-implemented. The course currently has 112 teaching sessions. Do not
+implemented. The course currently has 116 teaching sessions. Do not
 provision this incomplete course.
 
 Primary textbook: Debra Paul, James Cadle, Malcolm Eva, Craig Rollason, and
@@ -32,7 +32,7 @@ with different, clearly bounded samples for different lessons.
 | Planning requirements work | Ch. 4, the analysis service framework; ch. 6, role assignments; ch. 13, delivery lifecycles and roles | Decompose work, reconcile specialist capacity, protect approval cutoffs and qualify fallback evidence | 16 teaching sessions and the section review |
 | Requirements scope and change control | Ch. 12, managing requirements; ch. 11, requirements catalogues | Trace a baseline, resolve conflicts, reassess outstanding work, and plan a rollback without erasing business decisions | 13 teaching sessions and the section review |
 | Elicitation and evidence | Ch. 5, investigation techniques and applicability; ch. 10, requirements elicitation | Compare interviews, observation, workshops, focus groups and record/interface evidence | 12 teaching sessions and the section review |
-| Prototyping and existing systems | Ch. 5, scenarios and prototyping; ch. 8, formulating options and design thinking | Test a mock workflow with accessible scenarios and reconcile documented versus observed behavior using synthetic records | Nine teaching sessions and the section review |
+| Prototyping and existing systems | Ch. 5, scenarios and prototyping; ch. 8, formulating options and design thinking | Compare test orders, audit first exposure and check mandatory conditions before choosing the next test | 13 teaching sessions and the section review |
 | Model, verify and validate requirements | Ch. 11, modelling functional and data requirements and cross-checking models; ch. 12, requirements validation; ch. 13, deliverables | Link models to versioned tests; verify permissions, release boundaries, and documented sign-off | 15 teaching sessions and the section review |
 
 Before publication: complete at least 150 substantive sessions. Recheck
@@ -127,8 +127,12 @@ behavior from applicable policy and stays within permitted synthetic samples.
 Only the threshold workshop links to `prototype-legacy-cases.csv`. The test
 reconstructs the exact two boundary conflicts, holds the unknown eligibility
 cases, and distinguishes the two notice events from a single logical case.
-The timed review uses new scenarios and separates task completion,
-accessibility and the limits of prototype evidence.
+Only the first-exposure workshop links to `prototype-first-exposure.csv`.
+It preserves an invalid first attempt as unknown, separates helped
+completions from independent ones, and checks disclosures across all valid
+attempts, including retries. The 103-item timed review uses distinct
+settings and tests order effects, evidence coverage and the limits of a
+prototype decision.
 
 ## Validation And Capstone
 

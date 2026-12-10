@@ -552,6 +552,72 @@ export function prototypeReview() {
 const releaseCases: readonly Judgment[] = [
   [
     t(
+      "With two parcel pickup designs, each group completes the second design faster, whichever one it is.",
+      "Với hai mẫu nhận bưu kiện, nhóm nào cũng làm nhanh hơn ở mẫu thử sau, bất kể đó là mẫu nào.",
+    ),
+    t(
+      "Treat practice as a plausible explanation.",
+      "Xem việc đã quen thao tác là một cách giải thích có thể đúng.",
+    ),
+    t(
+      "Compare first exposures on equivalent tasks before making a design claim.",
+      "So các lượt đầu với đề tương đương trước khi kết luận về thiết kế.",
+    ),
+    t(
+      "Select the design with the lower time in the first group only.",
+      "Chọn mẫu nhanh hơn chỉ dựa vào nhóm đầu tiên.",
+    ),
+    t(
+      "Claim the two designs are identical for every user.",
+      "Kết luận hai mẫu giống hệt về kết quả với mọi người dùng.",
+    ),
+  ],
+  [
+    t(
+      "In a locker trial, one visitor has three successes, a second fails once then succeeds, and a third succeeds on their only attempt.",
+      "Trong đợt thử tủ gửi đồ, người thứ nhất làm được cả ba lượt, người thứ hai trượt rồi làm được, người thứ ba làm được ở lượt duy nhất.",
+    ),
+    t(
+      "Report five successes across six attempts.",
+      "Báo năm lượt đạt trên sáu lượt thử.",
+    ),
+    t(
+      "Report two successes across three first exposures.",
+      "Báo hai người đạt trên ba lượt tiếp xúc đầu.",
+    ),
+    t(
+      "Treat five successful attempts as five different visitors.",
+      "Coi năm lượt đạt là năm khách khác nhau.",
+    ),
+    t(
+      "Count the recovered second attempt as first exposure.",
+      "Tính lượt làm lại thành công là lượt đầu.",
+    ),
+  ],
+  [
+    t(
+      "A museum mock-up meets its comprehension threshold, but one visitor sees a restricted record on a repeat attempt.",
+      "Mẫu của bảo tàng đạt mục tiêu đọc hiểu, nhưng một khách thấy hồ sơ hạn chế ở lượt thử lại.",
+    ),
+    t(
+      "Keep the first-exposure rate separate from the disclosure finding.",
+      "Báo tỷ lệ lần đầu riêng với phát hiện lộ thông tin.",
+    ),
+    t(
+      "Correct disclosure before moving forward if the privacy condition is mandatory.",
+      "Sửa lỗi lộ thông tin trước khi chuyển bước nếu bảo vệ dữ liệu là điều kiện bắt buộc.",
+    ),
+    t(
+      "Ignore disclosure because it occurred on a retry.",
+      "Bỏ qua vì lộ ở lượt thử lại.",
+    ),
+    t(
+      "Use the passed comprehension threshold as production approval.",
+      "Dùng kết quả đọc hiểu đạt làm quyết định đưa vào vận hành.",
+    ),
+  ],
+  [
+    t(
       "A prototype communicated one screen state well, but the required integration check is pending.",
       "Mẫu giải thích tốt một trạng thái, nhưng kiểm kết nối bắt buộc còn chờ.",
     ),
