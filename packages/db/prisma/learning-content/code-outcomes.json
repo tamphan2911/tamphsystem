@@ -1,4 +1,31 @@
 {
+  "dbd3625d6066b7ccfaf7599cce61838bef5c5737afc4713d671b56d987c564f3": {
+    "kind": "console",
+    "note": [
+      "Both fleet deltas match the approval. Only the repaired output matches at every hub.",
+      "Cả hai mức chênh toàn hệ thống đều khớp phiếu duyệt. Chỉ bản sửa lại khớp ở từng điểm."
+    ],
+    "output": "candidate:fleet_delta=(0, 1, 1);status=hold\nS:observed=(0, -1, 0);expected=(0, 0, 0)\nW:observed=(0, 1, 0);expected=(0, 0, 0)\nrepaired:fleet_delta=(0, 1, 1);status=pass",
+    "runtime": "Python 3.12.10"
+  },
+  "7f22fa57166e6380ef88428e4a0ef82f11fcc9d4e1176af5859bab9f60caa978": {
+    "kind": "console",
+    "note": [
+      "The refreshed writer passes the generation comparison but still carries older evidence.",
+      "Bên ghi đọc lại con trỏ nên số thế hệ đã khớp, nhưng bằng chứng vẫn cũ hơn."
+    ],
+    "output": "start:g8:initial:r40\nA:published\nB:stale-head\nB-refreshed:old-evidence\nA-retry:already-current\nend:g9:corrected:r42",
+    "runtime": "Python 3.12.10"
+  },
+  "439db9a49aa17055f8289f4f7216f5b53d9d2dc3171526097baa120777099e95": {
+    "kind": "console",
+    "note": [
+      "Both the grace and lease deadlines are exclusive. Eligibility is not permission to delete without rechecking.",
+      "Cả thời gian giữ tối thiểu lẫn quyền giữ bản đều hết đúng tại mốc hạn. Đủ điều kiện chưa có nghĩa là được xóa mà không kiểm tra lại."
+    ],
+    "output": "minute 99: v1=reader, v2=grace, v3=rollback+grace\nminute 100: v1=reader, v2=eligible, v3=rollback+grace\nminute 118: v1=eligible, v2=eligible, v3=rollback+grace",
+    "runtime": "Python 3.12.10"
+  },
   "0052b910b616535ae85e67322a67da6d288dc250e3deffa18a97ca173a177168": {
     "kind": "console",
     "note": [

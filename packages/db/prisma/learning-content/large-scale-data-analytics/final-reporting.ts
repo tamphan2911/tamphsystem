@@ -253,6 +253,12 @@ export const finalReport = examBank(
         "Verify unique keys at the input and reconcile one state per manifest order.",
         "Kiểm tra khóa đầu vào không trùng và đối chiếu đúng một trạng thái mỗi đơn.",
       ),
+      pair(
+        "Two unexpected hub changes offset in the fleet total after an approved edit.",
+        "Hai thay đổi ngoài dự kiến ở hai điểm triệt tiêu trong tổng sau một lần sửa đã duyệt.",
+        "Compare each hub with its approved change before publishing.",
+        "So từng điểm với mức chênh đã duyệt trước khi công bố.",
+      ),
     ],
   },
 );

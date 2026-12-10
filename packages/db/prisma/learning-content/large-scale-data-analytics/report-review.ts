@@ -236,6 +236,54 @@ export const reportBank: Bank = {
     ),
   ],
   hard: [
+    family("revision-and-generation", ([hub, id]) =>
+      both(
+        b(
+          `Writer ${id} at ${hub} refreshes its head generation but still holds a build from source revision 18. The current head uses revision 20. Which two checks are required before promoting a different build in this workflow?`,
+          `Tác vụ ${id} tại ${hub} đã đọc lại số thế hệ nhưng vẫn giữ báo cáo từ bản sửa nguồn 18. Bản hiện hành dùng bản sửa 20. Quy trình này cần hai điều kiện nào trước khi công bố một bản dựng khác?`,
+        ),
+        b(
+          "The expected generation must still match at the time of the update.",
+          "Thế hệ dự kiến phải còn khớp tại thời điểm cập nhật.",
+        ),
+        b(
+          "The candidate must use a newer source revision than the current head.",
+          "Bản dự kiến công bố phải dùng bản sửa nguồn mới hơn bản hiện hành.",
+        ),
+        b(
+          "The older build is eligible once its generation is refreshed.",
+          "Chỉ cần đọc lại thế hệ thì bản dựng cũ đủ điều kiện công bố.",
+        ),
+        b(
+          "The candidate's label must sort after the current label.",
+          "Mã phiên bản mới phải đứng sau mã hiện tại theo thứ tự chữ cái.",
+        ),
+      ),
+    ),
+    family("renewed-report-reader", ([hub, id]) =>
+      both(
+        b(
+          `Cleanup at ${hub} made an eligibility list for version ${id}, then a reader renewed its lease. Which two rules keep the reader safe while still allowing future cleanup?`,
+          `Tác vụ dọn tại ${hub} lập danh sách đủ điều kiện thu hồi bản ${id}, sau đó người đọc gia hạn quyền giữ bản. Hai quy tắc nào bảo vệ lượt đọc mà sau này vẫn dọn được?`,
+        ),
+        b(
+          "Recheck eligibility in coordination with renewals at removal time.",
+          "Kiểm tra lại điều kiện ngay lúc thu hồi và phối hợp với bước gia hạn.",
+        ),
+        b(
+          "Keep the version while any qualifying lease remains active.",
+          "Giữ phiên bản chừng nào còn ít nhất một quyền giữ bản hợp lệ.",
+        ),
+        b(
+          "Use the initial list without rechecking after renewal.",
+          "Dùng nguyên danh sách đầu tiên, không kiểm tra lại sau khi gia hạn.",
+        ),
+        b(
+          "Redirect the reader to the newest notes mid-read.",
+          "Chuyển người đọc sang tệp ghi chú mới nhất giữa chừng.",
+        ),
+      ),
+    ),
     family("changed-hub", ([hub, id, t]) =>
       both(
         codePrompt(

@@ -13,6 +13,10 @@ import { readingNotebookToScript } from "./notebook-lab";
 import { reconcileCoding } from "./reconcile-coding";
 import { publishVersionCoding } from "./publish-version-coding";
 import { readingPublishVersion } from "./publish-version";
+import { readingReportChangeAudit } from "./report-change-audit";
+import { reportHeadCoding } from "./report-head-coding";
+import { readingReportPublishCas } from "./report-publish-cas";
+import { readingReportRetention } from "./report-retention";
 
 export const readingReport = note(
   "repeatable-shipment-report",
@@ -119,6 +123,10 @@ export const analyticsReport = {
           "Verify a complete report version before switching readers to it",
           "Đối chiếu đủ tệp của phiên bản trước khi chuyển người đọc sang bản đó",
         ),
+        b(
+          "Check the approved change by hub, then protect the current head and in-flight reads",
+          "Đối chiếu lần sửa đã duyệt theo điểm, rồi bảo vệ bản hiện hành và các lượt đọc đang chạy",
+        ),
       ],
       b(
         "Two teams must reproduce a hub report before using it to decide what to investigate.",
@@ -132,7 +140,11 @@ export const analyticsReport = {
     readingReport,
     reconcileCoding,
     readingNotebookToScript,
+    readingReportChangeAudit,
     readingPublishVersion,
     publishVersionCoding,
+    readingReportPublishCas,
+    readingReportRetention,
+    reportHeadCoding,
   ],
 } as const;

@@ -11,6 +11,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { test } from "node:test";
 import { verifiedLessonOutcome } from "../../../../../apps/web/sites/learn/lib/lessonCodeOutcomes";
 import { isLessonPracticeFile } from "../../../../../apps/web/sites/learn/lib/lessonDownloads";
@@ -20,12 +21,23 @@ import {
   passesCodingTests,
 } from "../../../../../apps/web/sites/learn/lib/completionRules";
 import { analyticsCapstone } from "./capstone";
-import { readingReport } from "./reproducibility";
+import { analyticsReport, readingReport } from "./reproducibility";
 import { reportCode, reportOutput } from "./report-code";
 import { reconcileCoding } from "./reconcile-coding";
+import {
+  reportChangeAuditCode,
+  reportChangeAuditOutput,
+} from "./report-change-audit";
+import { reportHeadCoding } from "./report-head-coding";
+import {
+  reportPublishCasCode,
+  reportPublishCasOutput,
+} from "./report-publish-cas";
+import { reportRetentionCode, reportRetentionOutput } from "./report-retention";
 
 const python = process.env.COURSE_ANALYTICS_PYTHON;
 const spark = Boolean(python && process.env.COURSE_ANALYTICS_SPARK === "1");
+const pyodideDir = process.env.COURSE_ANALYTICS_PYODIDE;
 const files = new URL(
   "../../../../../apps/web/public/course-materials/practice/large-scale-data-analytics/",
   import.meta.url,
@@ -73,6 +85,144 @@ def main():
     print("SCAN_ONLY:" + (",".join(sorted(scans.keys() - manifest.keys())) or "NONE"))
 
 main()`;
+
+const reportingChecks = [
+  [
+    "compare-clean-report-runs-against-an-approved-correction",
+    reportChangeAuditCode,
+    reportChangeAuditOutput,
+  ],
+  [
+    "prevent-stale-writers-from-replacing-a-newer-report",
+    reportPublishCasCode,
+    reportPublishCasOutput,
+  ],
+  [
+    "retain-report-versions-for-in-flight-readers-and-rollback",
+    reportRetentionCode,
+    reportRetentionOutput,
+  ],
+] as const;
+
+test("release audit labs have equivalent bilingual code and no unrelated downloads", () => {
+  for (const [key, code, output] of reportingChecks) {
+    const lesson = analyticsReport.lessons.find((entry) => entry.key === key);
+    assert(lesson, key);
+    for (const content of [lesson.content, lesson.contentVi]) {
+      assert(content.includes(code), key);
+      assert(content.includes(output), key);
+      assert(!content.includes("/course-materials/"), key);
+    }
+    assert.equal(verifiedLessonOutcome("python", code)?.output, output);
+  }
+});
+
+test(
+  "Python verifies report deltas, writer interleavings and lease boundaries",
+  { skip: !python },
+  () => {
+    const run = (code: string) =>
+      execFileSync(python!, ["-c", code], {
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+        timeout: 30_000,
+      })
+        .replace(/\r+\n/g, "\n")
+        .trimEnd();
+    for (const [, code, output] of reportingChecks)
+      assert.equal(run(code), output);
+    assert.equal(
+      run(reportChangeAuditCode + '\ncheck("not-applied", prior)')
+        .split("\n")
+        .slice(-2)
+        .join("\n"),
+      "not-applied:fleet_delta=(0, 0, 0);status=hold\nN:observed=(0, 0, 0);expected=(0, 1, 1)",
+    );
+    assert.throws(
+      () =>
+        run(reportChangeAuditCode + '\ncheck("missing", {"N": (10, 8, 6)})'),
+      /hub scope differs/,
+    );
+    const newer = run(
+      reportPublishCasCode.replaceAll("revision=41", "revision=43"),
+    );
+    assert.equal(
+      newer.split("\n").slice(2).join("\n"),
+      "B:stale-head\nB-refreshed:published\nA-retry:stale-head\nend:g10:earlier:r43",
+    );
+    assert.equal(
+      run(
+        reportRetentionCode +
+          '\nshow(120)\nleases.append(("v1", 125))\nshow(120)',
+      )
+        .split("\n")
+        .slice(-2)
+        .join("\n"),
+      "minute 120: v1=eligible, v2=eligible, v3=rollback\nminute 120: v1=reader, v2=eligible, v3=rollback",
+    );
+  },
+);
+
+test(
+  "the report head exercise grades state transitions in the editor runtime",
+  { skip: !pyodideDir },
+  async () => {
+    const { loadPyodide } = await import(
+      pathToFileURL(join(pyodideDir!, "pyodide.mjs")).href
+    );
+    const runtime = await loadPyodide({ indexURL: pyodideDir });
+    const cases = parseCodingTests(reportHeadCoding.completionTests);
+    assert.equal(cases.length, 5);
+    const solution = `${reportHeadCoding.initialCode}
+generation, version, revision = data["head"]
+requests = data["requests"]
+if not requests:
+    print(f"no-requests:g{generation}:{version}:r{revision}")
+for expected, candidate, incoming in requests:
+    if (candidate, incoming) == (version, revision):
+        result = "already-current"
+    elif expected != generation:
+        result = "stale-head"
+    elif incoming <= revision:
+        result = "old-evidence"
+    else:
+        version, revision = candidate, incoming
+        generation += 1
+        result = "published"
+    print(f"{result}:g{generation}:{version}:r{revision}")`;
+    async function grade(code: string) {
+      const results: string[] = [];
+      for (const { input } of cases) {
+        const lines = input.split(/\r?\n/);
+        const output: string[] = [];
+        runtime.setStdin({ stdin: () => lines.shift() });
+        runtime.setStdout({ batched: (line: string) => output.push(line) });
+        const globals = runtime.toPy({});
+        try {
+          assert.equal(
+            await runtime.runPythonAsync(code, { globals }),
+            undefined,
+          );
+          results.push(output.join("\n"));
+        } finally {
+          globals.destroy();
+        }
+      }
+      return passesCodingTests(cases, results);
+    }
+    assert(await grade(solution));
+    for (const wrong of [
+      solution.replace(
+        "(candidate, incoming) == (version, revision)",
+        "candidate == version",
+      ),
+      solution.replace("expected != generation", "False"),
+      solution.replace("incoming <= revision", "incoming < revision"),
+      solution.replace("incoming <= revision", "False"),
+    ])
+      assert(!(await grade(wrong)));
+  },
+);
 
 test(
   "the reconciliation exercise requires code that distinguishes absent, invalid and conflicting scans",
