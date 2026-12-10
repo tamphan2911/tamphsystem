@@ -1,0 +1,13 @@
+[
+  {
+    "label": { "en": "Library: use entrance A", "vi": "Thư viện: đi lối A" },
+    "room": "A1"
+  },
+  {
+    "label": {
+      "en": "Help desk: bring your ticket number",
+      "vi": "Quầy hỗ trợ: chuẩn bị mã phiếu"
+    },
+    "room": "A2"
+  }
+]

@@ -1,0 +1,42 @@
+const section = document.querySelector("[data-notices]");
+const button = section?.querySelector("button");
+const status = section?.querySelector('[role="status"]');
+const list = section?.querySelector("ul");
+const lang = document.documentElement.lang === "vi" ? "vi" : "en";
+
+if (button && status && list) {
+  button.hidden = false;
+  let loading = false;
+
+  button.addEventListener("click", async () => {
+    if (loading) return;
+    loading = true;
+    // Keep the trigger focusable while ignoring duplicate activations.
+    // Giữ tiêu điểm trên nút và bỏ qua thao tác lặp khi đang tải.
+    button.setAttribute("aria-disabled", "true");
+    status.textContent = status.dataset.loading;
+    list.replaceChildren();
+    try {
+      const response = await fetch("./directory-notices.json", { cache: "no-store" });
+      if (!response.ok) throw new Error("Unexpected HTTP status");
+      const rows = await response.json();
+      if (!Array.isArray(rows) || rows.some((row) =>
+        typeof row?.label?.[lang] !== "string" || typeof row?.room !== "string")) {
+        throw new Error("Unexpected notice format");
+      }
+
+      const items = rows.map((row) => {
+        const item = document.createElement("li");
+        item.textContent = `${row.label[lang]} (${row.room})`;
+        return item;
+      });
+      list.replaceChildren(...items);
+      status.textContent = items.length ? status.dataset.ready : status.dataset.empty;
+    } catch {
+      status.textContent = status.dataset.error;
+    } finally {
+      button.removeAttribute("aria-disabled");
+      loading = false;
+    }
+  });
+}

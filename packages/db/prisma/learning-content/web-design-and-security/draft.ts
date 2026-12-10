@@ -5,6 +5,12 @@ import { designFoundations } from "./design-foundations";
 import { designArchitecture, designSources } from "./design-architecture";
 import { designRelease } from "./design-release";
 import { designPractice, designWorkshop } from "./design-workshop";
+import {
+  asyncPractice,
+  asyncSources,
+  asyncWorkshop,
+  domFoundations,
+} from "./dom-async";
 import { htmlFoundations } from "./html-foundations";
 import { htmlContent, htmlSources } from "./html-content";
 import { htmlControls, htmlPractice, htmlWorkshop } from "./html-workshop";
@@ -132,4 +138,20 @@ export const javascriptSection = {
   ],
   logicPractice: jsLogicPractice,
   practice: javascriptPractice,
+};
+
+export const domAsyncSection = {
+  key: "dom-async",
+  title: p("DOM and asynchronous requests", "DOM và yêu cầu bất đồng bộ"),
+  introduction: {
+    key: "dom-async-introduction",
+    title: "Section introduction: DOM and asynchronous requests",
+    titleVi: "Giới thiệu chương: DOM và yêu cầu bất đồng bộ",
+    type: "LESSON_INTRODUCTION" as const,
+    estimatedMinutes: 5,
+    content: `Extend the local directory with a notice list. Follow Chapter 24 of Learning Web Design for element creation and the [MDN Fetch guide](${asyncSources.fetch}) for HTTP status and asynchronous body decoding. Test loading, success, empty and error without relying on a remote service.`,
+    contentVi: `Thêm danh sách thông báo vào danh mục cục bộ. Dùng chương 24 của Learning Web Design để học tạo phần tử, rồi đọc [hướng dẫn Fetch của MDN](${asyncSources.fetch}) (tiếng Anh) về trạng thái HTTP và đọc nội dung bất đồng bộ. Thử đang tải, thành công, rỗng và lỗi mà không dùng dịch vụ từ xa.`,
+  },
+  lessons: [...domFoundations, asyncWorkshop],
+  practice: asyncPractice,
 };

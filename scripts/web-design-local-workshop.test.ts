@@ -25,6 +25,7 @@ import {
 import {
   cssSection,
   designSection,
+  domAsyncSection,
   htmlSection,
   internetSection,
   javascriptSection,
@@ -35,6 +36,10 @@ import { designReview } from "../packages/db/prisma/learning-content/web-design-
 import { htmlReview } from "../packages/db/prisma/learning-content/web-design-and-security/html-review";
 import { cssReview } from "../packages/db/prisma/learning-content/web-design-and-security/css-review";
 import { javascriptReview } from "../packages/db/prisma/learning-content/web-design-and-security/js-review";
+import {
+  asyncFiles,
+  asyncWorkshop,
+} from "../packages/db/prisma/learning-content/web-design-and-security/dom-async";
 import {
   browserFiles,
   jsBrowserWorkshop,
@@ -97,6 +102,7 @@ test("Internet foundations teach before examples and link localized source downl
     ...htmlSection.lessons,
     ...cssSection.lessons,
     ...javascriptSection.lessons,
+    ...domAsyncSection.lessons,
   ]) {
     const check = readCompletionCheck(lesson.completionCheck);
     assert.ok(check?.explanation && check.explanationVi, lesson.key);
@@ -165,6 +171,8 @@ test("Internet foundations teach before examples and link localized source downl
     cssSection.practice.contentVi,
     javascriptSection.practice.content,
     javascriptSection.practice.contentVi,
+    domAsyncSection.practice.content,
+    domAsyncSection.practice.contentVi,
   ])
     assert.equal(
       readingBlocks(body).filter((part) => part.kind === "answer").length,
@@ -252,6 +260,175 @@ async function localServer(dir: string) {
     throw error;
   }
 }
+
+test("async workshop links the correct page and both original JSON fixtures", async () => {
+  for (const [locale, body] of [
+    ["en", asyncWorkshop.content],
+    ["vi", asyncWorkshop.contentVi],
+  ] as const) {
+    const paths = [
+      ...body.matchAll(/\]\((\/course-materials\/practice\/[^)]+)\)/g),
+    ].map((match) => match[1]!);
+    assert.deepEqual(
+      paths.map((path) => path.split("/").at(-1)),
+      [...asyncFiles(locale)],
+    );
+    for (const path of paths) {
+      assert.ok(isLessonPracticeFile(path));
+      assert.ok(
+        (await readFile(new URL(path.split("/").at(-1)!, folder))).length > 0,
+      );
+    }
+  }
+});
+
+test(
+  "real async workshop distinguishes pending, empty, unavailable, malformed and recovered data",
+  { skip: !playwrightPath || !browserPath },
+  async () => {
+    const { chromium } = createRequire(import.meta.url)(playwrightPath!);
+    const browser = await chromium.launch({
+      executablePath: browserPath,
+      headless: true,
+    });
+    try {
+      for (const locale of ["en", "vi"] as const) {
+        const dir = await mkdtemp(join(tmpdir(), "learn-web-async-"));
+        let server: Awaited<ReturnType<typeof localServer>> | undefined;
+        const page = await browser.newPage({
+          viewport: { width: locale === "vi" ? 320 : 960, height: 800 },
+        });
+        const expected =
+          locale === "vi"
+            ? [
+                "Đang tải thông báo.",
+                "Đã tải thông báo.",
+                "Không có thông báo nào.",
+                "Không tải được thông báo. Hãy thử lại.",
+              ]
+            : [
+                "Loading notices.",
+                "Notices loaded.",
+                "There are no notices.",
+                "Notices could not be loaded. Try again.",
+              ];
+        try {
+          const [htmlName, cssName, moduleName, dataName, emptyName] =
+            asyncFiles(locale);
+          for (const [source, local] of [
+            [htmlName, "notices.html"],
+            [cssName, "directory.css"],
+            [moduleName, "directory-notices.mjs"],
+            [dataName, dataName],
+          ] as const)
+            await copyFile(
+              fileURLToPath(new URL(source, folder)),
+              join(dir, local),
+            );
+          const dataPath = join(dir, dataName);
+          const original = await readFile(dataPath, "utf8");
+          const empty = await readFile(new URL(emptyName, folder), "utf8");
+          server = await localServer(dir);
+          const dataUrl = server.base + "/" + dataName;
+          let requests = 0;
+          let release!: () => void;
+          const hold = new Promise<void>((resolve) => {
+            release = resolve;
+          });
+          await page.route(
+            dataUrl,
+            async (route: { continue(): Promise<void> }) => {
+              requests++;
+              if (requests === 1) await hold;
+              await route.continue();
+            },
+          );
+          const url = server.base + "/notices.html";
+          await page.goto(url);
+          const button = page.getByRole("button");
+          const status = page.getByRole("status");
+          const items = page.getByRole("listitem");
+          const withStatus = (text: string) =>
+            page.getByRole("status").filter({ hasText: text }).waitFor();
+          const load = async (code: number, message: string, count: number) => {
+            const response = page.waitForResponse(
+              (result: { url(): string }) => result.url() === dataUrl,
+            );
+            await button.press("Enter");
+            assert.equal((await response).status(), code);
+            await withStatus(message);
+            assert.equal(await items.count(), count);
+            assert.equal(await button.getAttribute("aria-disabled"), null);
+          };
+          await button.waitFor();
+          try {
+            await button.press("Enter");
+            await withStatus(expected[0]!);
+            assert.equal(await button.getAttribute("aria-disabled"), "true");
+            assert.equal(
+              await button.evaluate(
+                (element: Element) => document.activeElement === element,
+              ),
+              true,
+            );
+            await button.press("Enter");
+            assert.equal(requests, 1);
+          } finally {
+            release();
+          }
+          await withStatus(expected[1]!);
+          assert.equal(await items.count(), 2);
+          await load(200, expected[1]!, 2);
+          await writeFile(dataPath, empty);
+          await load(200, expected[2]!, 0);
+          await writeFile(dataPath, JSON.stringify({ rows: [] }));
+          await load(200, expected[3]!, 0);
+          await rename(dataPath, join(dir, "offline.json"));
+          await load(404, expected[3]!, 0);
+
+          const changed = JSON.parse(original);
+          changed.push({
+            label: {
+              en: "Printing: ask for A4 paper",
+              vi: "Dịch vụ in: hỏi giấy A4",
+            },
+            room: "B2",
+          });
+          await writeFile(dataPath, JSON.stringify(changed));
+          await load(200, expected[1]!, 3);
+          assert.equal(
+            await items.last().textContent(),
+            changed[2].label[locale] + " (B2)",
+          );
+          assert.equal(await status.textContent(), expected[1]);
+          assert.ok(
+            await page.evaluate(
+              () => document.documentElement.scrollWidth <= window.innerWidth,
+            ),
+          );
+          assert.equal(page.url(), url);
+          const noScript = await browser.newPage({ javaScriptEnabled: false });
+          try {
+            await noScript.goto(url);
+            assert.equal(await noScript.getByRole("button").count(), 0);
+            assert.match(
+              await noScript.locator("main").textContent(),
+              /A1.*A2/s,
+            );
+          } finally {
+            await noScript.close();
+          }
+        } finally {
+          await page.close();
+          await server?.stop();
+          await rm(dir, { recursive: true, force: true });
+        }
+      }
+    } finally {
+      await browser.close();
+    }
+  },
+);
 
 test("browser JavaScript workshop provides every dependency as a localized or shared download", async () => {
   for (const [language, body] of [

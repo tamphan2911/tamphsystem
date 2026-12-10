@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Thông báo trong trường</title>
+    <link rel="stylesheet" href="directory.css">
+    <script type="module" src="directory-notices.mjs"></script>
+  </head>
+  <body>
+    <header><h1>Thông báo trong trường</h1></header>
+    <main>
+      <section aria-labelledby="notices" data-notices>
+        <h2 id="notices">Thông báo dịch vụ</h2>
+        <p>Thư viện: phòng A1. Quầy hỗ trợ: phòng A2.</p>
+        <button type="button" hidden>Tải thông báo</button>
+        <p role="status" data-loading="Đang tải thông báo."
+          data-ready="Đã tải thông báo." data-empty="Không có thông báo nào."
+          data-error="Không tải được thông báo. Hãy thử lại."></p>
+        <ul aria-label="Thông báo đã tải"></ul>
+        <noscript><p>Cần JavaScript để tải thông báo. Em vẫn có thể xem thông tin phòng ở trên.</p></noscript>
+      </section>
+    </main>
+  </body>
+</html>

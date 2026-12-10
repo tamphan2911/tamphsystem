@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Campus notices</title>
+    <link rel="stylesheet" href="directory.css">
+    <script type="module" src="directory-notices.mjs"></script>
+  </head>
+  <body>
+    <header><h1>Campus notices</h1></header>
+    <main>
+      <section aria-labelledby="notices" data-notices>
+        <h2 id="notices">Service notices</h2>
+        <p>Library: room A1. Help desk: room A2.</p>
+        <button type="button" hidden>Load notices</button>
+        <p role="status" data-loading="Loading notices."
+          data-ready="Notices loaded." data-empty="There are no notices."
+          data-error="Notices could not be loaded. Try again."></p>
+        <ul aria-label="Loaded notices"></ul>
+        <noscript><p>Live notices need JavaScript. The room details above are still available.</p></noscript>
+      </section>
+    </main>
+  </body>
+</html>
