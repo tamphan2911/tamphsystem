@@ -20,6 +20,54 @@ const context = (hub: string, question: Text) =>
   b(`For ${hub}: ${question[0]}`, `Tại ${hub}: ${question[1]}`);
 
 const easy = [
+  family("grouping-vs-partitions", (hub, i) =>
+    one(
+      b(
+        `A network report includes ${hub}. With adaptive execution off, the team increases the shuffle partitions from ${i + 2} to ${i + 5} and keeps the same groupBy("hub"). What should remain unchanged?`,
+        `Báo cáo toàn mạng có điểm ${hub}. Nhóm tắt thực thi thích ứng, tăng số phân vùng trao đổi từ ${i + 2} lên ${i + 5} và vẫn dùng groupBy("hub"). Kết quả nào phải giữ nguyên?`,
+      ),
+      b(
+        "The keys and counts of the hub groups.",
+        "Khóa và số đếm của các nhóm theo điểm.",
+      ),
+      b(
+        "The number of partitions configured for the shuffle.",
+        "Số phân vùng đã cấu hình cho bước trao đổi.",
+      ),
+      b(
+        "The exact task IDs and placement of every group.",
+        "Mã tác vụ và vị trí chính xác của từng nhóm.",
+      ),
+      b(
+        "The number of partitions that must be nonempty.",
+        "Số phân vùng bắt buộc có dữ liệu.",
+      ),
+    ),
+  ),
+  family("plan-without-a-read", (hub, i) =>
+    one(
+      b(
+        `A phase for ${hub} displays InMemoryTableScan. Its action later submits ${i + 1} jobs, but read counters are missing. What can the audit say?`,
+        `Một bước tại ${hub} có InMemoryTableScan. Lệnh sau đó gửi ${i + 1} công việc, nhưng không có số đếm lượt đọc. Có thể kết luận gì?`,
+      ),
+      b(
+        "The plan can read a cache, but actual cache reuse was not established.",
+        "Kế hoạch có thể đọc bộ nhớ đệm, nhưng chưa xác nhận đã dùng lại dữ liệu.",
+      ),
+      b(
+        "Every partition was read only from cache.",
+        "Mọi phân vùng chỉ được đọc từ bộ nhớ đệm.",
+      ),
+      b(
+        "The jobs did not run because the cache appeared in the plan.",
+        "Các công việc không chạy vì kế hoạch có bộ nhớ đệm.",
+      ),
+      b(
+        "The original source was read exactly once per job.",
+        "Mỗi công việc đọc nguồn gốc đúng một lần.",
+      ),
+    ),
+  ),
   family("lazy", (hub, i) =>
     one(
       codePrompt(

@@ -6,6 +6,9 @@ import { shipmentBaseline } from "./baseline";
 import { b, sectionBrief } from "./contract";
 import { readingCoverage } from "./coverage";
 import { readingDelayDistribution } from "./delay-distribution";
+import { executionAuditCoding } from "./execution-audit-coding";
+import { readingExecutionGrain } from "./execution-grain";
+import { readingExecutionReuse } from "./execution-reuse";
 import { readingHdfs } from "./hdfs-storage";
 import { incrementalCoding } from "./incremental-coding";
 import { readingIncremental } from "./incremental-load";
@@ -100,6 +103,10 @@ export const analyticsOpening = [
             "Từ kế hoạch chưa chạy đến bước trao đổi dữ liệu và lệnh thực thi",
           ),
           b(
+            "Compare grouping keys, shuffle partitions and cache evidence",
+            "So khóa nhóm, số phân vùng trao đổi và bằng chứng dùng bộ nhớ đệm",
+          ),
+          b(
             "Merging counts rather than averaging rates",
             "Gộp số đếm thay vì lấy trung bình tỷ lệ",
           ),
@@ -119,6 +126,9 @@ export const analyticsOpening = [
       ),
       readingHdfs,
       readingPlan,
+      readingExecutionGrain,
+      readingExecutionReuse,
+      executionAuditCoding,
       readingPartials,
       partialsCoding,
       readingSkew,

@@ -172,6 +172,13 @@ test("opening has unique bilingual sessions with verified code and relevant down
         ["verify-two-sources-before-counting"],
       ],
     ),
+    [
+      "/course-materials/practice/large-scale-data-analytics/execution-batches.csv",
+      [
+        "compare-shuffle-keys-and-partitions",
+        "trace-materialized-reuse-and-release",
+      ],
+    ],
   ]);
   const scores = new Set<string>();
   let snippets = 0;
@@ -202,7 +209,7 @@ test("opening has unique bilingual sessions with verified code and relevant down
       }
     }
   }
-  assert.equal(snippets, 13);
+  assert.equal(snippets, 15);
   for (const exercise of exercises) {
     const tests = parseCodingTests(exercise.completionTests);
     assert.equal(tests.length, 5);

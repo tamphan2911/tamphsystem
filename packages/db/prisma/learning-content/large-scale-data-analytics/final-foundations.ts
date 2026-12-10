@@ -165,27 +165,27 @@ export const finalDistributed = examBank(
         ),
       ),
     ),
-    five("exchange-plan", (at, { measured }) =>
+    five("after-unpersist", (at, { measured }) =>
       one(
         at(
-          `one input file leads to a plan with ${measured} shuffle partitions. What does the plan describe?`,
-          `đọc một tệp nhưng kế hoạch có ${measured} phân vùng trao đổi. Kế hoạch đang mô tả điều gì?`,
+          `a cached intermediate yields ${measured} grouped rows. The analyst releases the cache and builds a fresh report from the same immutable input. What best checks that the caching choice did not alter the answer?`,
+          `dữ liệu trung gian có lưu đệm cho ra ${measured} dòng tổng hợp. Nhóm gỡ bộ nhớ đệm rồi lập báo cáo mới từ cùng đầu vào không thay đổi. Kiểm tra cách nào để biết việc lưu đệm không làm đổi kết quả?`,
         ),
         b(
-          "The planned redistribution of work, not the number of source files.",
-          "Cách phân lại công việc dự kiến, không phải số tệp đầu vào.",
+          "Compare all grouping keys and their counts across the two reports.",
+          "Đối chiếu toàn bộ khóa nhóm và số đếm tương ứng ở hai báo cáo.",
         ),
         b(
-          "Exactly as many input files as shuffle partitions.",
-          "Số tệp đầu vào bằng đúng số phân vùng trao đổi.",
+          "Compare only elapsed time; matching time proves the data agrees.",
+          "Chỉ so thời gian chạy; nếu giống nhau thì dữ liệu phải khớp.",
         ),
         b(
-          "Exactly the number of Java processes on each worker.",
-          "Đúng số tiến trình Java trên mỗi máy thực thi.",
+          "Require the same physical operator names in both plans.",
+          "Bắt buộc tên toán tử vật lý trong hai kế hoạch giống nhau.",
         ),
         b(
-          "A measured network rate for every partition.",
-          "Tốc độ mạng đã đo ở từng phân vùng.",
+          "Compare row counts only, without checking which rows or values remain.",
+          "Chỉ so số dòng, không đối chiếu dòng nào còn và số liệu trong đó.",
         ),
       ),
     ),

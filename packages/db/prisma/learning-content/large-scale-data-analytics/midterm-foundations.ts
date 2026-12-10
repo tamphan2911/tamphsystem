@@ -153,21 +153,30 @@ export const midtermDistributed = examBank(
         ),
       ),
     ),
-    five("plan", (at, { deadline }) =>
+    five("deferred-cache", (at, { deadline }) =>
       one(
         codePrompt(
           at(
-            `the analyst constructs the result for orders whose promise is ${deadline} hours. Which line returns the rows to the driver?`,
-            `người phân tích lập kết quả cho các đơn cam kết ${deadline} giờ. Dòng nào đưa dữ liệu về driver?`,
+            `the analyst starts a fresh session to summarize orders with a ${deadline}-hour promise. What is the first action in the code?`,
+            `người phân tích mở phiên mới để tổng hợp các đơn cam kết ${deadline} giờ. Lệnh nào thực thi để lấy kết quả đầu tiên?`,
           ),
-          `subset = shipments.where(F.col("promised_hours") == ${deadline})\nsummary = subset.groupBy("hub").count()\nrows = summary.collect()`,
+          `shared = shipments.where(F.col("promised_hours") == ${deadline}).persist()\nreport = shared.groupBy("hub").count()\nreport.explain()\nrows = report.collect()`,
         ),
-        b("The third line.", "Dòng thứ ba."),
-        b("Only the first line.", "Chỉ dòng đầu tiên."),
-        b("Only the second line.", "Chỉ dòng thứ hai."),
         b(
-          "None; writing the code alone returns the input rows.",
-          "Không dòng nào; chỉ viết mã đã trả về các dòng đầu vào.",
+          "The fourth line, which actually requests the grouped rows.",
+          "Dòng thứ tư, vì dòng đó yêu cầu trả về các dòng đã nhóm.",
+        ),
+        b(
+          "The first line, because persist() immediately fills the cache.",
+          "Dòng đầu tiên, vì persist() lập tức nạp dữ liệu vào bộ nhớ đệm.",
+        ),
+        b(
+          "The second line, because this grouped count returns a number immediately.",
+          "Dòng thứ hai, vì count() khi lập bảng nhóm trả ngay một con số.",
+        ),
+        b(
+          "The third line, because explain() reads every input row.",
+          "Dòng thứ ba, vì explain() đọc từng dòng đầu vào.",
         ),
       ),
     ),
