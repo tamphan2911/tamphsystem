@@ -13,6 +13,8 @@ import { distributions } from "../packages/db/prisma/learning-content/statistics
 import { distributionsReview } from "../packages/db/prisma/learning-content/statistics/distributions-review";
 import { inference } from "../packages/db/prisma/learning-content/statistics/inference";
 import { inferenceReview } from "../packages/db/prisma/learning-content/statistics/inference-review";
+import { numerical } from "../packages/db/prisma/learning-content/statistics/numerical";
+import { numericalReview } from "../packages/db/prisma/learning-content/statistics/numerical-review";
 import { probability } from "../packages/db/prisma/learning-content/statistics/probability";
 import { probabilityReview } from "../packages/db/prisma/learning-content/statistics/probability-review";
 
@@ -78,6 +80,22 @@ const chapterChecks = [
       /same absolute deviation of four/,
       /cross-classifies language preference/,
       /samples clients from three offices/,
+    ],
+  },
+  {
+    chapter: numerical,
+    bank: numericalReview,
+    pages: [282, 287, 295, 301, 314, 322, 327, 329],
+    exercisePages: [292, 299, 310, 311, 321, 332, 334, 336],
+    graded: [
+      /sample of nine independent measurements/,
+      /interval for mean energy use/,
+      /tune-up on each of 16 trucks/,
+      /samples from two mills/,
+      /same power for a change of two minutes/,
+      /has much larger residual variation/,
+      /five materials and 45 independent specimens/,
+      /three coating types/,
     ],
   },
 ] as const;
@@ -158,7 +176,7 @@ for (const { chapter, bank, pages, exercisePages, graded } of chapterChecks) {
       assert.ok(!practice.includes(prompt) && !practice.includes(promptVi));
       assert.doesNotMatch(
         prompt,
-        /16 of the 20|equipment center|300,000 eligible orders|fictional help center/,
+        /16 of the 20|equipment center|300,000 eligible orders|fictional help center|fictional repair shop/,
       );
       if (question.kind === "MATCHING") {
         for (const language of [definition, definitionVi]) {
@@ -438,4 +456,102 @@ test("planned sample size in the categorical reading rounds up to meet the reque
   assert.ok(lesson);
   assert.match(lesson.content, /600\.25[\s\S]*601/);
   assert.match(lesson.contentVi, /600,25[\s\S]*601/);
+});
+
+test("numerical workshop preserves pairing and reproduces the ANOVA comparison in both languages", () => {
+  const average = (values: number[]) =>
+    values.reduce((sum, value) => sum + value, 0) / values.length;
+  const sumOfSquares = (values: number[], mean: number) =>
+    values.reduce((sum, value) => sum + (value - mean) ** 2, 0);
+  const workshop = numerical.lessons.at(-2)!;
+  for (const [field, decimal] of [
+    ["content", "."],
+    ["contentVi", ","],
+  ] as const) {
+    const rows = Array.from(
+      workshop[field].matchAll(/^\| (W\d+) \| (\d+) \| (\d+) \|$/gm),
+      ([, id, before, after]) => ({
+        id,
+        change: Number(before) - Number(after),
+      }),
+    );
+    assert.equal(new Set(rows.map(({ id }) => id)).size, 8);
+    const differences = rows.map(({ change }) => change);
+    assert.deepEqual(differences, [-1, 1, 2, 3, 3, 4, 5, 7]);
+    const mean = average(differences);
+    const sampleSD = Math.sqrt(
+      sumOfSquares(differences, mean) / (differences.length - 1),
+    );
+    const se = sampleSD / Math.sqrt(differences.length);
+    const tMargin = 2.3646 * se;
+    const lower = mean - tMargin;
+    const upper = mean + tMargin;
+    assert.ok(lower > 0 && upper > lower);
+
+    const groupValues = Array.from(
+      workshop[field].matchAll(/[ABC] = \(([\d, ]+)\)/g),
+      ([, values]) => values!.split(", ").map(Number),
+    );
+    assert.deepEqual(
+      groupValues.map(({ length }) => length),
+      [6, 6, 6],
+    );
+    const means = groupValues.map(average);
+    assert.deepEqual(means, [18, 16, 13]);
+    const grand = average(groupValues.flat());
+    const withinGroup = groupValues.map((group, i) =>
+      sumOfSquares(group, means[i]!),
+    );
+    assert.deepEqual(withinGroup, [28, 28, 28]);
+    const within = withinGroup.reduce((sum, value) => sum + value, 0);
+    const between = sumOfSquares(groupValues.flat(), grand) - within;
+    assert.ok(Math.abs(between - 76) < 1e-9);
+    const f = between / 2 / (within / 15);
+    assert.ok(f > 3.6823);
+    assert.equal(((15 / (15 + 2 * f)) ** (15 / 2)).toFixed(4), "0.0080");
+    const expected = [
+      mean.toFixed(2),
+      sampleSD.toFixed(3),
+      se.toFixed(3),
+      lower.toFixed(2),
+      upper.toFixed(2),
+      grand.toFixed(2),
+      between.toFixed(0),
+      within.toFixed(0),
+      f.toFixed(3),
+    ];
+    assert.deepEqual(expected, [
+      "3.00",
+      "2.449",
+      "0.866",
+      "0.95",
+      "5.05",
+      "15.67",
+      "76",
+      "84",
+      "6.786",
+    ]);
+    const answer = readingBlocks(workshop[field]).find(
+      ({ kind }) => kind === "answer",
+    );
+    assert.ok(answer);
+    for (const value of expected)
+      assert.ok(answer.content.includes(value.replace(".", decimal)));
+  }
+});
+
+test("power example holds the rejection cutoffs fixed under the alternative", () => {
+  const se = 2;
+  const threshold = 1.96 * se;
+  const effect = 6;
+  const left = normalRightTail((threshold + effect) / se);
+  const right = 1 - normalRightTail((effect - threshold) / se);
+  assert.equal(threshold, 3.92);
+  assert.equal((left + right).toFixed(3), "0.851");
+  const reading = numerical.lessons.find(
+    ({ key }) => key === "textbook-power-and-sample-size-for-means-v1",
+  );
+  assert.ok(reading);
+  assert.match(reading.content, /3\.92[\s\S]+85\.1%/);
+  assert.match(reading.contentVi, /3,92[\s\S]+85,1%/);
 });

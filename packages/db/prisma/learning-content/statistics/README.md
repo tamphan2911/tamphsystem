@@ -27,7 +27,7 @@ The supplied expansion request does not require following the syllabus.
 | Ch. 4, p. 147 | Normal, geometric, binomial, negative binomial and Poisson models, in textbook order | Choose a model by its outcome and assumptions, then check the probability using the appropriate calculation |
 | Ch. 5, p. 188 | Sampling variability, standard error, confidence intervals and hypothesis tests | Compare repeated samples, report a proportion against a benchmark, and distinguish evidence of a difference from meeting a target |
 | Ch. 6, p. 231 | One and two proportions; chi-square fit and independence | Compare a fixed mix, a two-way table and a planned two-proportion contrast using the correct denominators |
-| Ch. 7, p. 280 | One mean, paired differences, independent means, power and the logic of ANOVA | Select a mean comparison from study design, check assumptions and explain uncertainty |
+| Ch. 7, p. 280 | One mean, paired differences, independent means, power and the logic of ANOVA | Compare repeated measures and randomized independent groups; distinguish an omnibus test from pairwise evidence |
 | Ch. 8, p. 340 | Correlation, residuals, least squares and inference, leverage and extrapolation | Critique a fitted line and defend a bounded prediction using diagnostics |
 | Ch. 9, p. 380 | Optional bridge to adjusted associations and binary outcomes; not a required advanced modelling unit | Contrast an unadjusted association with an adjusted conclusion without claiming a causal effect |
 
@@ -147,6 +147,34 @@ carry out a paired categorical test, equivalent-rate test or survey-weighted
 analysis. The publisher exercises are identified by number and used for
 further practice, not to supply answers to the timed bank.
 
+## Inference for Numerical Data
+
+Eight theory readings follow Chapter 7 of OpenIntro Statistics. Eight
+untimed checks include chosen textbook exercises, and a separate
+115-question timed bank tests interpretation and method choice. The
+no-code workshop contrasts a small paired pilot with a separate
+three-arm randomized pilot. It asks learners to build a paired interval,
+interpret the F statistic, check assumptions, and explain why the designs
+support different claims.
+
+| Textbook unit | Standalone concept | Untimed check | Representative graded evidence |
+| --- | --- | --- | --- |
+| §§7.1.1–7.1.3 | Standard error and the t reference | 1: Explain the heavier tails | Choose df and estimated SE; diagnose an extreme value in a small sample |
+| §§7.1.4–7.1.5 | One-mean interval and test | 2: Distinguish mean uncertainty from individual spread | Compare a mean benchmark to a matching two-sided interval |
+| §7.2 | Within-pair differences | 3: Identify the unit and potential incomplete-pair bias | Preserve truck-level pairing and check the shape of differences |
+| §7.3 | Independent means with separate variances | 4: Distinguish equal sample sizes from equal variances | Choose Welch inference and interpret a reversed contrast |
+| §7.4 | Power at a specified alternative | 5: Relate the useful effect to sample size | Plan more observations for a smaller effect under the same assumptions |
+| §§7.5.1–7.5.3 | Between/within variation and the F test | 6: Explain how within-group spread affects F | Compare experiments with the same means and different residual variation |
+| §§7.5.4–7.5.5 | ANOVA tables and diagnostics | 7: Compute residual df and state the limits of plots | Use the correct F reference and identify dependence by classroom |
+| §7.5.6 | Multiple comparisons and Bonferroni | 8: Compare raw p to the family threshold | Separate evidence from an omnibus F test and a specific pairwise test |
+
+The chapter uses the textbook's conservative degrees-of-freedom shortcut
+only for hand work and identifies Welch's method for unequal-variance
+software analysis. The power formula is a normal planning approximation,
+not an exact finite-sample power guarantee. Adjustments are taught with
+Bonferroni; repeated-measures ANOVA and advanced post-hoc methods are out
+of scope.
+
 ## Release
 
 Both workshop CSVs are kept in the draft source folder. Move them to
@@ -154,6 +182,6 @@ Both workshop CSVs are kept in the draft source folder. Move them to
 download routes when preparing the complete release.
 
 No database setup hook or public catalog entry is registered. Before release,
-finish and audit Chapters 7–8, prepare a separate midterm and cumulative
+finish and audit Chapter 8, prepare a separate midterm and cumulative
 final with original evidence, validate the synthesis, and run setup and an
 authenticated learner rehearsal before pushing the publication hook.
