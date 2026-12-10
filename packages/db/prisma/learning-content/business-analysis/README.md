@@ -1,6 +1,6 @@
 # Business Analysis
 
-Status: in development. The first six modules and their section reviews
+Status: in development. The first seven modules and their section reviews
 are implemented. Do not provision this incomplete course.
 
 Primary textbook: Debra Paul, James Cadle, Malcolm Eva, Craig Rollason, and
@@ -30,7 +30,7 @@ with different, clearly bounded samples for different lessons.
 | Planning requirements work | Ch. 4, the analysis service framework; ch. 6, role assignments; ch. 13, delivery lifecycles and roles | Decompose work, estimate effort, plan stakeholder access, and record assumptions and risks | 11 teaching sessions and the section review |
 | Requirements scope and change control | Ch. 12, managing requirements; ch. 11, requirements catalogues | Establish a baseline and trace evidence, priority, changes, authority and acceptance | 10 teaching sessions and the section review |
 | Elicitation and evidence | Ch. 5, investigation techniques and applicability; ch. 10, requirements elicitation | Compare interviews, observation, workshops, focus groups and record/interface evidence | 12 teaching sessions and the section review |
-| Prototyping and existing systems | Ch. 5, scenarios and prototyping; ch. 8, formulating options and design thinking | Test a mock workflow with accessible scenarios and reconcile documented versus observed behavior using synthetic records | Pending |
+| Prototyping and existing systems | Ch. 5, scenarios and prototyping; ch. 8, formulating options and design thinking | Test a mock workflow with accessible scenarios and reconcile documented versus observed behavior using synthetic records | Nine teaching sessions and the section review |
 | Model, verify and validate requirements | Ch. 11, modelling functional and data requirements and cross-checking models; ch. 12, requirements validation; ch. 13, deliverables | Link data and behavior models to a verifiable requirement package and acceptance cases | Pending |
 
 Before publication: complete at least 150 substantive sessions, prepare the
@@ -108,3 +108,14 @@ links to the synthetic `elicitation-evidence-log.csv`. The test reconstructs
 the four matched waits and excludes incomplete, reversed and non-event
 records. The section bank uses separate evidence and covers technique choice,
 source conflicts, authorization, sampling limits and matched records.
+
+## Prototyping Audit
+
+Prototype fidelity and neutral scenario design precede keyboard, error
+recovery, and paper tests. Legacy state reconstruction distinguishes observed
+behavior from applicable policy and stays within permitted synthetic samples.
+Only the threshold workshop links to `prototype-legacy-cases.csv`. The test
+reconstructs the exact two boundary conflicts, holds the unknown eligibility
+cases, and distinguishes the two notice events from a single logical case.
+The timed review uses new scenarios and separates task completion,
+accessibility and the limits of prototype evidence.

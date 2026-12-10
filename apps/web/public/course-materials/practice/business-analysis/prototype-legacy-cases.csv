@@ -1,0 +1,11 @@
+case_id,channel,amount_vnd,source_eligibility,current_status,action_at_boundary,legacy_decision,notice_event,record_key
+K01,counter,499999,eligible,received,route_for_review,single_review,not_applicable,K01
+K02,counter,500000,eligible,received,route_for_review,second_review,not_applicable,K02
+K03,counter,500001,eligible,received,route_for_review,second_review,not_applicable,K03
+K04,email,500000,eligible,received,route_for_review,second_review,not_applicable,K04
+K05,email,499999,eligible,received,route_for_review,single_review,not_applicable,K05
+K06,counter,500000,ineligible,received,route_for_review,hold,not_applicable,K06
+K07,counter,500000,unknown,received,route_for_review,hold,not_applicable,K07
+K08,email,700000,eligible,approved,return_corrected_proof,second_review,send,K08
+K09,email,700000,eligible,approved,return_corrected_proof,second_review,send,K08
+K10,email,700000,eligible,draft,save_only,no_routing,not_applicable,K10

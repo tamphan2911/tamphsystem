@@ -21,6 +21,8 @@ import { businessChangeControl } from "./change-control";
 import { changeControlReview } from "./change-review";
 import { businessElicitation } from "./elicitation";
 import { elicitationReview } from "./elicitation-review";
+import { businessPrototyping } from "./prototyping";
+import { prototypeReview } from "./prototype-review";
 import { baPractice } from "./model";
 import { businessProfession } from "./profession";
 import { professionReview } from "./profession-review";
@@ -30,6 +32,7 @@ const enterpriseDownload = baPractice + "/enterprise-service-pilot.csv";
 const planningDownload = baPractice + "/planning-work-plan.csv";
 const traceDownload = baPractice + "/requirement-impact-register.csv";
 const elicitationDownload = baPractice + "/elicitation-evidence-log.csv";
+const prototypeDownload = baPractice + "/prototype-legacy-cases.csv";
 
 test("the draft teaches definitions and method before cases in both languages", () => {
   const modules = [
@@ -39,10 +42,11 @@ test("the draft teaches definitions and method before cases in both languages", 
     businessPlanning,
     businessChangeControl,
     businessElicitation,
+    businessPrototyping,
   ];
   assert.deepEqual(
     modules.map(({ lessons }) => lessons.length),
-    [12, 17, 13, 11, 10, 12],
+    [12, 17, 13, 11, 10, 12, 9],
   );
   for (const { lessons } of modules) {
     assert.equal(lessons[0].type, "LESSON_INTRODUCTION");
@@ -84,6 +88,9 @@ test("the draft teaches definitions and method before cases in both languages", 
               "trace-and-triage-a-proposal-in-the-register": [traceDownload],
               "audit-interview-and-record-claims-in-a-worksheet": [
                 elicitationDownload,
+              ],
+              "compare-the-legacy-threshold-to-policy-in-a-worksheet": [
+                prototypeDownload,
               ],
             } as Record<string, string[]>
           )[lesson.key] ?? [],
@@ -372,6 +379,65 @@ test("elicitation uses matched logs rather than recalled values or reversed time
   );
 });
 
+test("legacy samples separate eligibility, an exact threshold, and repeated notices", () => {
+  const rows = readFileSync(
+    new URL(
+      "../../../../../apps/web/public" + prototypeDownload,
+      import.meta.url,
+    ),
+    "utf8",
+  )
+    .trim()
+    .split(/\r?\n/)
+    .slice(1)
+    .map((line) => {
+      const [
+        id,
+        channel,
+        amount,
+        eligibility,
+        state,
+        action,
+        result,
+        notice,
+        key,
+      ] = line.split(",");
+      return {
+        id,
+        channel,
+        amount: Number(amount),
+        eligibility,
+        state,
+        action,
+        result,
+        notice,
+        key,
+      };
+    });
+  const testable = rows.filter(
+    (r) =>
+      r.eligibility === "eligible" &&
+      r.action === "route_for_review" &&
+      r.state === "received",
+  );
+  assert.deepEqual(
+    testable
+      .filter(
+        (r) =>
+          (r.amount > 500_000 ? "second_review" : "single_review") !== r.result,
+      )
+      .map(({ id }) => id),
+    ["K02", "K04"],
+  );
+  assert.deepEqual(
+    rows.filter(({ result }) => result === "hold").map(({ id }) => id),
+    ["K06", "K07"],
+  );
+  const sends = rows.filter(({ notice }) => notice === "send");
+  assert.equal(sends.length, 2);
+  assert.equal(new Set(sends.map(({ key }) => key)).size, 1);
+});
+
 for (const review of [
   professionReview,
   enterpriseReview,
@@ -379,6 +445,7 @@ for (const review of [
   planningReview,
   changeControlReview,
   elicitationReview,
+  prototypeReview,
 ])
   test(`${review.name} rotates ten distinct bilingual draws`, () => {
     const { blueprint, questions, seconds } = review();
