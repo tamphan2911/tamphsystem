@@ -19,6 +19,8 @@ import { fintechCapstoneDraft } from "./capstone-draft";
 import { ecosystem } from "./ecosystem";
 import { financingWorkshop } from "./financing-workshop";
 import { funding } from "./funding";
+import { fundingConversion } from "./funding-conversion";
+import { fundingTermsWorkshop } from "./funding-terms-workshop";
 import { fundingReview } from "./funding-review";
 import { credit } from "./credit";
 import { capacity, concentration } from "./credit-decisions";
@@ -134,6 +136,131 @@ function fixtureRows(name: string) {
   // Course fixtures use unquoted codes and numbers, with blanks where values are unknown.
   return lines.map((line) => line.split(","));
 }
+
+test("priced terms distinguish weekly cash gaps, fully diluted shares and consent", () => {
+  const inputs = fixtureRows("funding-terms-comparison.csv");
+  const project = (offer: string, conditionPasses = false) => {
+    const rows = inputs.filter(([key]) => offer === key);
+    assert.deepEqual(
+      rows.map((row) => Number(row[1])),
+      [1, 2, 3, 4],
+    );
+    assert.ok(
+      rows.every((row) => row.slice(5).join() === rows[0]!.slice(5).join()),
+    );
+    const [founders, preMoney, pool, consent] = rows[0]!.slice(5).map(Number);
+    const price = preMoney! / (founders! + pool!);
+    let cash = 22_000_000;
+    let newShares = 0;
+    const balances = rows.map((row) => {
+      const received = Number(row[2]) + (conditionPasses ? Number(row[3]) : 0);
+      newShares += received / price;
+      cash += received + Number(row[4]);
+      return cash / 1_000_000;
+    });
+    const shares = [founders!, pool!, newShares];
+    const total = shares.reduce((sum, value) => sum + value, 0);
+    return {
+      price,
+      shares,
+      total,
+      basisPoints: shares.map((value) => Math.round((value / total) * 10_000)),
+      balances,
+      gap: Math.max(0, 12 - Math.min(...balances)),
+      firstMiss: balances.findIndex((balance) => balance < 12) + 1,
+      requiresConsent: consent! > 0 && 26_000_000 > consent!,
+    };
+  };
+  assert.deepEqual(project("A"), {
+    price: 210,
+    shares: [800_000, 0, 200_000],
+    total: 1_000_000,
+    basisPoints: [8000, 0, 2000],
+    balances: [46, 32, 13, 21],
+    gap: 0,
+    firstMiss: 0,
+    requiresConsent: true,
+  });
+  assert.deepEqual(project("B"), {
+    price: 160,
+    shares: [800_000, 200_000, 200_000],
+    total: 1_200_000,
+    basisPoints: [6667, 1667, 1667],
+    balances: [36, 22, 3, 11],
+    gap: 9,
+    firstMiss: 3,
+    requiresConsent: false,
+  });
+  assert.deepEqual(project("B", true), {
+    price: 160,
+    shares: [800_000, 200_000, 375_000],
+    total: 1_375_000,
+    basisPoints: [5818, 1455, 2727],
+    balances: [36, 22, 3, 39],
+    gap: 9,
+    firstMiss: 3,
+    requiresConsent: false,
+  });
+  const path = `${fintechPractice}/funding-terms-comparison.csv`;
+  for (const body of [
+    fundingTermsWorkshop.content,
+    fundingTermsWorkshop.contentVi,
+  ]) {
+    const blocks = readingBlocks(body);
+    const answer = blocks.find(({ kind }) => kind === "answer")?.content ?? "";
+    assert.ok(
+      blocks.some(
+        ({ kind, content }) => kind === "text" && content.includes(path),
+      ),
+    );
+    assert.ok(!answer.includes(path));
+    assert.match(
+      answer,
+      /46, 32, 13[^\n]+36, 22, 3[^\n]+39[^\n]+210[^\n]+160[^\n]+175[.,]000[^\n]+58[.,]18%[^\n]+14[.,]55%[^\n]+27[.,]27%/,
+    );
+  }
+  assert.deepEqual(
+    lessons
+      .filter(({ content }) => content.includes(path))
+      .map(({ key }) => key),
+    [fundingTermsWorkshop.key],
+  );
+  assert.equal(
+    fintechDraft.find(({ key }) => key === "funding")?.lessons.length,
+    18,
+  );
+});
+
+test("conversion and pool examples state amounts before rounding share percentages", () => {
+  const payable = 88_000_000 + (88_000_000 * 5) / 100;
+  const price = (11_000 * 90) / 100;
+  assert.deepEqual(
+    [payable, price, Math.floor(payable / price)],
+    [92_400_000, 9_900, 9_333],
+  );
+  const preRoundTotal = 800_000 / 0.8;
+  const pool = preRoundTotal - 800_000;
+  const postRoundTotal = preRoundTotal / 0.8;
+  assert.deepEqual(
+    [pool, postRoundTotal - preRoundTotal, 800_000 / postRoundTotal],
+    [200_000, 250_000, 0.64],
+  );
+  const examples = [
+    [fundingConversion[0]!, /92[.,]4[^\n]+9[.,]900[^\n]+9[.,]333/],
+    [
+      fundingConversion[1]!,
+      /200[.,]000[^\n]+250[.,]000[^\n]+64%[^\n]+16%[^\n]+20%/,
+    ],
+  ] as const;
+  for (const [lesson, pattern] of examples) {
+    for (const body of [lesson.content, lesson.contentVi])
+      assert.match(
+        readingBlocks(body).find(({ kind }) => kind === "answer")?.content ??
+          "",
+        pattern,
+      );
+  }
+});
 
 test("cohort schedules separate earned recovery, cash recovery and the minimum balance", () => {
   const schedule = (plan: string, advance = 0) => {

@@ -32,6 +32,9 @@ import { experiments } from "./experiments";
 import { financingSequence } from "./financing-sequence";
 import { financingWorkshop } from "./financing-workshop";
 import { funding } from "./funding";
+import { fundingConversion } from "./funding-conversion";
+import { fundingReviewEvidence } from "./funding-review-evidence";
+import { fundingTermsWorkshop } from "./funding-terms-workshop";
 import { governance } from "./governance";
 import { investmentTerms } from "./investment-terms";
 import { interviewDesign } from "./interview-design";
@@ -151,10 +154,15 @@ const authored = {
     ...capital,
     ...funding,
     ...financingSequence.slice(0, 2),
+    fundingReviewEvidence[0]!,
+    fundingConversion[0]!,
     ...investmentTerms,
+    fundingConversion[1]!,
     ...financingSequence.slice(2),
     ...pitchEvidence,
+    ...fundingReviewEvidence.slice(1),
     financingWorkshop,
+    fundingTermsWorkshop,
   ],
   underwriting: [
     originationEvidence[0]!,
