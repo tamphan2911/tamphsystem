@@ -18,8 +18,8 @@ tracks the rest.
 | 4     | Microeconomics                    | Remastered: 10 applied section cases, 28 timed banks, focused PDFs   |
 | 5     | Macroeconomics I                  | Remastered: eight policy cases, 26 timed banks, synthesis            |
 | 6     | Macroeconomics II                 | Live: eight sections, 40 lessons, 10 timed banks and policy memo     |
-| 7     | Large-Scale Data Analytics        | 150 lessons and eight assessments; release verification pending       |
-| 8     | Crowdfunding and Crowd Markets    | Syllabus map only                                                    |
+| 7     | Large-Scale Data Analytics        | Live: 150 lessons, eight assessments, and a capstone                  |
+| 8     | Crowdfunding and Crowd Markets    | Textbook selected; first bilingual worked lesson drafted             |
 | 9     | Business Analysis                 | Syllabus map only                                                    |
 | 10    | FinTech Entrepreneurship          | Syllabus map only                                                    |
 | 11    | Web Design and Security           | Syllabus map only; defensive teaching                                |

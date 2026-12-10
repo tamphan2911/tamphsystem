@@ -1,6 +1,6 @@
 # Large-Scale Data Analytics release audit
 
-Status: local release checks passed. The deployment includes the audited course; verify public availability after deployment.
+Status: [live](https://learn.tamph.com/courses/large-scale-data-analytics). Deployment `921fbad8` succeeded.
 
 ## Materials and assessments
 
@@ -18,7 +18,7 @@ Status: local release checks passed. The deployment includes the audited course;
 | Notebook and capstone           | The notebook uses the four-week manifest and shared Python file. The script handoff does not require the notebook. The capstone uses three dedicated inputs and has an instructor rubric. Do not substitute the worked-report inputs.                                                                                                               |
 | External reading                | Spark DataFrame explain, text/JSON/CSV/Parquet, SQL joins and null semantics, correlation, and performance tuning are task-specific. Hadoop storage architecture is relevant only to the storage comparison. pandas grouping and NBClient are relevant to notebook authoring and reproducibility. No external login is required for a core example. |
 | Timed reviews                   | Six section reviews have separate 10-attempt pools. The midterm currently follows DataFrame transformations, the fourth section; the final covers all six. Recalculate placement and assess new outcomes when adding instructional sessions.                                                                                                        |
-| Database and live access        | Prior analytics static assets deploy, but the public course route returns 404. The course is not in the catalog. A curriculum record, production publication, and a progress-preserving release rehearsal still need verification.                                                                                                                  |
+| Database and live access        | Local publication preserved existing learner state and instructor edits. In production the course is listed, both locale overviews return 200, and the midterm redirects guests to sign in. All 37 distinct assigned local assets returned 200 and matched the repository content. Signed-in coverage was tested on a local enrolled account. |
 
 The adaptive and occupancy labs generate their own tables and attach no files. The occupancy coding exercise supplies partition metrics internally; it does not imply those metrics came from a student Spark installation.
 
@@ -89,4 +89,4 @@ The draft has 150 instructional sessions: local baseline 22; distributed executi
 - Draft assembly checked: 160 stable session IDs across six modules, eight timed assessments, and the instructor-graded capstone after the final. Both languages use the same link targets and all local assets exist. Checked 61 distinct external targets; the Statistics Canada weighting page opened in browsing despite rejecting the direct automated request.
 - All 126 course checks passed with Python, Spark, notebooks and Pyodide enabled. An enrolled local test user loaded all 160 session URLs in each language. A section review, midterm and final opened through the timed exercise API without leaking grading keys.
 - The rollback-only PostgreSQL 16 rehearsal published the valid draft and redeemed an enrollment code. It rejected unrelated and reordered drafts, preserved old and draft attempts, a completion and an instructor edit, and did not republish after manual unpublication. The complete Learn setup ran twice on a separate local copy and produced one published course, one release marker and one enrollment code.
-- Verify public availability, both locale views, protected lesson entry and assigned downloads after deployment. Do not infer catalog publication from the build status alone.
+- Verified on the production site: the catalog links to the course, both language overviews render, the midterm requires sign-in, and all 37 locally hosted files assigned by the curriculum are reachable. Production signed-in activity was not created.
