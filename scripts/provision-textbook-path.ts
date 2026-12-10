@@ -11,6 +11,12 @@ import {
   type CampusSection,
 } from "../packages/db/prisma/learning-content/microeconomics/campus-cases";
 import { macroMeasurement } from "../packages/db/prisma/learning-content/textbook-path/macro-measurement";
+import {
+  macroDetailedMeasurement,
+  macroIndicatorsTheory,
+  macroOverviewDepth,
+} from "../packages/db/prisma/learning-content/textbook-path/macro-measurement-depth";
+import { macroOverviewBody } from "../packages/db/prisma/learning-content/macroeconomics/overview-readings";
 import { macroPolicy } from "../packages/db/prisma/learning-content/textbook-path/macro-policy";
 import { macroOutcomes } from "../packages/db/prisma/learning-content/textbook-path/macro-outcomes";
 import { macroTwoFoundations } from "../packages/db/prisma/learning-content/textbook-path/macro-two-foundations";
@@ -22,6 +28,8 @@ import { microModels } from "../packages/db/prisma/learning-content/textbook-pat
 import { miningFoundations } from "../packages/db/prisma/learning-content/textbook-path/mining-foundations";
 import { miningModels } from "../packages/db/prisma/learning-content/textbook-path/mining-models";
 import { miningApplications } from "../packages/db/prisma/learning-content/textbook-path/mining-applications";
+import { basicStatistics } from "../packages/db/prisma/learning-content/textbook-path/basic-data-statistics";
+import { basicModels } from "../packages/db/prisma/learning-content/textbook-path/basic-data-models";
 import {
   miningIntroduction,
   type MiningSection,
@@ -43,6 +51,7 @@ export const textbookPaths = {
     ...macroTwoOutcomes,
   ],
   "data-mining": [...miningFoundations, ...miningModels, ...miningApplications],
+  "basic-data-analysis": [...basicStatistics, ...basicModels],
 };
 type Path = keyof typeof textbookPaths;
 type SavedModule = Awaited<ReturnType<typeof courseSequence>>[number];
@@ -56,7 +65,10 @@ function modulePlan(section: TextbookSection, module: SavedModule) {
     (row) => row.assessmentKind === "SECTION_REVIEW",
   );
   if (
-    intro?.type !== "LESSON_INTRODUCTION" ||
+    intro?.type !==
+      (section.inheritedBriefAsApplication
+        ? "LESSON_TEXT"
+        : "LESSON_INTRODUCTION") ||
     core.some((row) => row?.type !== "LESSON_TEXT") ||
     !review
   )
@@ -64,7 +76,19 @@ function modulePlan(section: TextbookSection, module: SavedModule) {
 
   const authored = lessonRows(section);
   const { key: practiceKey, ...practiceBody } = authored.review;
+  const newIntro = section.inheritedBriefAsApplication
+    ? {
+        id: id("textbook-introduction-v1"),
+        type: "LESSON_INTRODUCTION" as const,
+        title: "Chapter introduction: textbook and concepts",
+        titleVi: "Giới thiệu chương: giáo trình và các khái niệm",
+        content: textbookMap(section, 0),
+        contentVi: textbookMap(section, 1),
+        estimatedMinutes: 4,
+      }
+    : null;
   const added = [
+    ...(newIntro ? [newIntro] : []),
     ...authored.texts.map(({ key, after: _, ...row }) => ({
       ...row,
       id: id(key),
@@ -79,7 +103,7 @@ function modulePlan(section: TextbookSection, module: SavedModule) {
   if (added.some((row) => saved.has(row.id))) return null;
   const addedById = new Map(added.map((row) => [row.id, row]));
   const front = [
-    intro,
+    newIntro ? { ...newIntro, assessmentKind: null } : intro,
     ...[section.introKey, ...section.coreKeys].flatMap((key) => [
       ...(key === section.introKey ? [] : [saved.get(id(key))!]),
       ...authored.texts
@@ -116,7 +140,7 @@ function modulePlan(section: TextbookSection, module: SavedModule) {
     intro,
     review,
     addedById,
-    required: added.filter((row) => row.type === "LESSON_TEXT"),
+    required: added.filter((row) => row.type !== "LESSON_EXPLORATION"),
   };
 }
 
@@ -135,7 +159,27 @@ function replaceStockIntroduction(courseId: Path, section: TextbookSection) {
       const { content, contentVi } = miningIntroduction(key as MiningSection);
       return { content, contentVi };
     }
+    case "basic-data-analysis":
+      return undefined;
   }
+}
+
+async function creditPassedSection(
+  tx: Prisma.TransactionClient,
+  courseId: string,
+  reviewId: string,
+  id: string,
+) {
+  await tx.$executeRaw`
+    INSERT INTO "SessionCompletion" ("id", "userId", "sessionId", "courseId", "completedAt", "method")
+    SELECT gen_random_uuid()::text, e."userId", ${id}, e."courseId",
+      COALESCE(r."completedAt", e."completedAt", NOW()), 'LEGACY'::"LearnCompletionMethod"
+    FROM "Enrollment" e
+    LEFT JOIN "SessionCompletion" r ON r."userId" = e."userId" AND r."sessionId" = ${reviewId}
+    WHERE e."courseId" = ${courseId} AND
+      (r."id" IS NOT NULL OR e."completedAt" IS NOT NULL OR e."progressPercentage" = 100)
+    ON CONFLICT ("userId", "sessionId") DO NOTHING
+  `;
 }
 
 async function rollOutPath(tx: Prisma.TransactionClient, courseId: Path) {
@@ -145,7 +189,9 @@ async function rollOutPath(tx: Prisma.TransactionClient, courseId: Path) {
   const modules = await courseSequence(tx, courseId);
   if (!modules.length) return 0;
   if (
-    (courseId === "macroeconomics-2" || courseId === "data-mining") &&
+    (courseId === "macroeconomics-2" ||
+      courseId === "data-mining" ||
+      courseId === "basic-data-analysis") &&
     textbookPaths[courseId].map(({ moduleId }) => moduleId).join() !==
       modules.map(({ id }) => id).join()
   ) {
@@ -192,13 +238,15 @@ async function rollOutPath(tx: Prisma.TransactionClient, courseId: Path) {
     const { section, sequence, saved, intro, review, addedById, required } =
       plan;
     const stock = replaceStockIntroduction(courseId, section);
-    await tx.session.updateMany({
-      where: { id: intro.id, ...stock },
-      data: {
-        content: textbookMap(section, 0),
-        contentVi: textbookMap(section, 1),
-      },
-    });
+    if (stock) {
+      await tx.session.updateMany({
+        where: { id: intro.id, ...stock },
+        data: {
+          content: textbookMap(section, 0),
+          contentVi: textbookMap(section, 1),
+        },
+      });
+    }
     for (const row of sequence) {
       const entry = addedById.get(row.id);
       if (entry) {
@@ -215,16 +263,7 @@ async function rollOutPath(tx: Prisma.TransactionClient, courseId: Path) {
     }
     // Keep already passed sections and previously completed courses complete.
     for (const { id } of required) {
-      await tx.$executeRaw`
-        INSERT INTO "SessionCompletion" ("id", "userId", "sessionId", "courseId", "completedAt", "method")
-        SELECT gen_random_uuid()::text, e."userId", ${id}, e."courseId",
-          COALESCE(r."completedAt", e."completedAt", NOW()), 'LEGACY'::"LearnCompletionMethod"
-        FROM "Enrollment" e
-        LEFT JOIN "SessionCompletion" r ON r."userId" = e."userId" AND r."sessionId" = ${review.id}
-        WHERE e."courseId" = ${courseId} AND
-          (r."id" IS NOT NULL OR e."completedAt" IS NOT NULL OR e."progressPercentage" = 100)
-        ON CONFLICT ("userId", "sessionId") DO NOTHING
-      `;
+      await creditPassedSection(tx, courseId, review.id, id);
     }
   }
   await validateCourseAssessments(tx, courseId);
@@ -237,10 +276,188 @@ async function rollOutPath(tx: Prisma.TransactionClient, courseId: Path) {
 }
 
 export async function provisionTextbookPaths(tx: Prisma.TransactionClient) {
+  let added = await rollOutPath(tx, "macroeconomics-1");
+  added += await provisionMacroMeasurementDepth(tx);
+  return added + (await rollOutPath(tx, "microeconomics"));
+}
+
+export async function provisionCoreTextbookPaths(tx: Prisma.TransactionClient) {
   return (
-    (await rollOutPath(tx, "macroeconomics-1")) +
-    (await rollOutPath(tx, "microeconomics"))
+    (await provisionTextbookPaths(tx)) +
+    (await provisionBasicDataTextbookPath(tx))
   );
+}
+
+async function provisionMacroMeasurementDepth(tx: Prisma.TransactionClient) {
+  const courseId = "macroeconomics-1";
+  const previous = `${courseId}-textbook-path-v1`;
+  const marker = `${courseId}-measurement-depth-v2`;
+  if (
+    !(await tx.learnProvisioning.findUnique({ where: { key: previous } })) ||
+    (await tx.learnProvisioning.findUnique({ where: { key: marker } }))
+  )
+    return 0;
+
+  const modules = await courseSequence(tx, courseId);
+  const sections = [macroOverviewDepth, macroDetailedMeasurement];
+  const plans = sections.map((section, index) => {
+    const original = macroMeasurement[index]!;
+    const module = modules.find(({ id }) => id === section.moduleId);
+    const id = (key: string) => `${section.moduleId}-${key}`;
+    const saved = new Map(module?.sessions.map((row) => [row.id, row]));
+    const prior = lessonRows(original);
+    const authored = lessonRows(section);
+    const review = module?.sessions.find(
+      (row) => row.assessmentKind === "SECTION_REVIEW",
+    );
+    if (
+      saved.get(id(section.introKey))?.type !== "LESSON_INTRODUCTION" ||
+      [...original.coreKeys, ...prior.texts.map(({ key }) => key)].some(
+        (key) => saved.get(id(key))?.type !== "LESSON_TEXT",
+      ) ||
+      saved.get(id(prior.review.key))?.type !== "LESSON_EXPLORATION" ||
+      !review
+    )
+      return null;
+
+    const toAdd = new Map(
+      authored.texts
+        .filter(({ key }) => !prior.texts.some((row) => row.key === key))
+        .map(({ key, after: _, ...data }) => [id(key), data]),
+    );
+    if ([...toAdd.keys()].some((key) => saved.has(key))) return null;
+    const ordered = [section.introKey, ...section.coreKeys].flatMap((key) => [
+      id(key),
+      ...authored.texts
+        .filter((row) => row.after === key)
+        .map((row) => id(row.key)),
+    ]);
+    const foundationIds = new Set(ordered);
+    const sequence = [
+      ...ordered.map(
+        (key) =>
+          saved.get(key) ?? {
+            id: key,
+            type: "LESSON_TEXT" as const,
+            assessmentKind: null,
+          },
+      ),
+      ...module!.sessions.filter(({ id }) => !foundationIds.has(id)),
+    ].map((row, i) => ({ ...row, order: i + 1 }));
+    return {
+      id,
+      section,
+      original,
+      prior,
+      authored,
+      review,
+      sequence,
+      saved,
+      toAdd,
+    };
+  });
+  if (plans.some((plan) => !plan)) {
+    console.warn(
+      "Macro I measurement revision skipped: the previous textbook path differs.",
+    );
+    return 0;
+  }
+  const ready = plans.filter((plan) => !!plan);
+  const after = assessmentPlacement(
+    modules.map((module) => ({
+      ...module,
+      sessions:
+        ready.find(({ section }) => section.moduleId === module.id)?.sequence ??
+        module.sessions,
+    })),
+  );
+  const before = assessmentPlacement(modules);
+  if (
+    !before ||
+    !after ||
+    before.midtermScope.join() !== after.midtermScope.join()
+  ) {
+    console.warn(
+      "Macro I measurement revision skipped: exam coverage would change.",
+    );
+    return 0;
+  }
+
+  let added = 0;
+  for (const {
+    id,
+    section,
+    original,
+    prior,
+    authored,
+    review,
+    sequence,
+    saved,
+    toAdd,
+  } of ready) {
+    await tx.session.updateMany({
+      where: {
+        id: id(section.introKey),
+        content: textbookMap(original, 0),
+        contentVi: textbookMap(original, 1),
+      },
+      data: {
+        content: textbookMap(section, 0),
+        contentVi: textbookMap(section, 1),
+      },
+    });
+    await tx.session.updateMany({
+      where: {
+        id: id(prior.review.key),
+        content: prior.review.content,
+        contentVi: prior.review.contentVi,
+      },
+      data: {
+        content: authored.review.content,
+        contentVi: authored.review.contentVi,
+        estimatedMinutes: 20,
+      },
+    });
+    for (const row of sequence) {
+      const entry = toAdd.get(row.id);
+      if (entry) {
+        await tx.session.create({
+          data: {
+            ...entry,
+            id: row.id,
+            order: row.order,
+            moduleId: section.moduleId,
+            type: row.type,
+          },
+        });
+        await creditPassedSection(tx, courseId, review.id, row.id);
+        added++;
+      } else if (saved.get(row.id)!.order !== row.order) {
+        await tx.session.update({
+          where: { id: row.id },
+          data: { order: row.order },
+        });
+      }
+    }
+  }
+  await tx.session.updateMany({
+    where: {
+      id: `${macroOverviewDepth.moduleId}-indicators`,
+      content: macroOverviewBody("indicators", 0),
+      contentVi: macroOverviewBody("indicators", 1),
+    },
+    data: {
+      content: macroIndicatorsTheory(0),
+      contentVi: macroIndicatorsTheory(1),
+    },
+  });
+  await validateCourseAssessments(tx, courseId);
+  await recalculateProvisionedProgress(tx, courseId);
+  await tx.learnProvisioning.create({ data: { key: marker } });
+  console.info(
+    `Macro I measurement: ${added} new theory readings and two expanded chapter practice sets.`,
+  );
+  return added;
 }
 
 export function provisionMacroTwoTextbookPath(tx: Prisma.TransactionClient) {
@@ -249,4 +466,8 @@ export function provisionMacroTwoTextbookPath(tx: Prisma.TransactionClient) {
 
 export function provisionDataMiningTextbookPath(tx: Prisma.TransactionClient) {
   return rollOutPath(tx, "data-mining");
+}
+
+export function provisionBasicDataTextbookPath(tx: Prisma.TransactionClient) {
+  return rollOutPath(tx, "basic-data-analysis");
 }

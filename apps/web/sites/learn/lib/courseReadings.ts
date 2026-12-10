@@ -359,19 +359,29 @@ const catalog: Record<string, CourseReadings> = {
     groups: [
       onlineGroup([
         online(
-          pair("OpenStax: Probability topics", "OpenStax: Xác suất"),
-          statsChapter + "3-introduction",
+          pair("OpenStax §3.2: Independence and mutual exclusion", "OpenStax §3.2: Biến cố độc lập và xung khắc"),
+          statsChapter + "3-2-independent-and-mutually-exclusive-events",
         ),
         online(
           pair("OpenStax: Confidence intervals", "OpenStax: Khoảng tin cậy"),
-          statsChapter + "8-introduction",
+          statsChapter + "8-1-a-single-population-mean-using-the-normal-distribution",
         ),
+    book: {
+      author: "Barbara Illowsky and Susan Dean",
+      title: "Introductory Statistics 2e",
+      url: "https://openstax.org/details/books/introductory-statistics-2e",
+      edition: pair("Primary textbook · OpenStax", "Giáo trình chính · OpenStax"),
+    },
         online(
           pair(
             "OpenStax: Linear regression and correlation",
             "OpenStax: Hồi quy tuyến tính và tương quan",
           ),
-          statsChapter + "12-introduction",
+          statsChapter + "12-3-the-regression-equation",
+        ),
+        online(
+          pair("Witten et al.: models and Weka (supplement)", "Witten và cộng sự: mô hình và Weka (bổ trợ)"),
+          "https://ml.cms.waikato.ac.nz/weka/book.html",
         ),
       ]),
     ],

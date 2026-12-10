@@ -104,7 +104,7 @@ import { provisionTheoryCoherence } from "./provision-theory-coherence";
 import {
   provisionDataMiningTextbookPath,
   provisionMacroTwoTextbookPath,
-  provisionTextbookPaths,
+  provisionCoreTextbookPaths,
 } from "./provision-textbook-path";
 import { provisionAnalyticsFoundations } from "./provision-analytics-foundations";
 import { extendCrowdfundingDraft, provisionCrowdfundingDraft, releaseCrowdfundingCourse, renameCrowdfundingCourse } from "./provision-crowdfunding";
@@ -710,7 +710,7 @@ async function main() {
       await provisionPythonKernelLesson(tx);
       await provisionDesktopSetup(tx);
       await provisionTheoryCoherence(tx);
-      await provisionTextbookPaths(tx);
+      await provisionCoreTextbookPaths(tx);
       await provisionMacroTwoTextbookPath(tx);
       await provisionDataMiningTextbookPath(tx);
       for (const courseId of [

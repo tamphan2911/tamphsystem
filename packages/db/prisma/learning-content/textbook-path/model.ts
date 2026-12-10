@@ -14,6 +14,7 @@ export type ReviewItem = readonly [question: Bilingual, solution: Bilingual];
 export type TextbookSection = {
   moduleId: string;
   introKey: string;
+  inheritedBriefAsApplication?: boolean;
   coreKeys: readonly string[];
   concepts: readonly Concept[];
   bookRange: Bilingual;

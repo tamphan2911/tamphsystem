@@ -8,14 +8,19 @@ import {
 import { readingBlocks } from "../apps/web/sites/learn/lib/readingBlocks";
 import { lessonRows } from "../packages/db/prisma/learning-content/textbook-path/model";
 import {
+  macroDetailedMeasurement,
+  macroOverviewDepth,
+} from "../packages/db/prisma/learning-content/textbook-path/macro-measurement-depth";
+import {
   provisionMacroTwoTextbookPath,
+  provisionBasicDataTextbookPath,
   provisionTextbookPaths,
   textbookPaths,
 } from "./provision-textbook-path";
 
 const paths = Object.values(textbookPaths).flat();
 test("each textbook section has original bilingual theory sessions and independently disclosed answers", () => {
-  assert.equal(paths.length, 35);
+  assert.equal(paths.length, 43);
   for (const section of paths) {
     assert.equal(new Set(section.coreKeys).size, section.coreKeys.length);
     assert.ok(section.concepts.length > 0);
@@ -56,6 +61,7 @@ test(
   "release rehearsal preserves stock assessments, saved attempts, and passed sections",
   { skip: !database },
   async () => {
+    assert.equal(new URL(database!).hostname, "127.0.0.1");
     const p = new PrismaClient({ datasourceUrl: database });
     const rollback = new Error("roll back rehearsal");
     const macro = "macroeconomics-1";
@@ -127,7 +133,7 @@ test(
               },
             });
 
-            assert.equal(await provisionTextbookPaths(tx), 37);
+            assert.equal(await provisionTextbookPaths(tx), 43);
             assert.equal(await provisionTextbookPaths(tx), 0);
             for (const [index, courseId] of [macro, micro].entries()) {
               const before = scopes[index]!;
@@ -138,11 +144,14 @@ test(
               );
               for (const [i, module] of after.entries()) {
                 const original = before[i]!;
-                const plan = paths.find((row) => row.moduleId === module.id)!;
+                const plan = [
+                  macroOverviewDepth,
+                  macroDetailedMeasurement,
+                  ...paths,
+                ].find((row) => row.moduleId === module.id)!;
                 const id = (key: string) => module.id + "-" + key;
                 const expected = [
-                  id(plan.introKey),
-                  ...plan.coreKeys.flatMap((key) => [
+                  ...[plan.introKey, ...plan.coreKeys].flatMap((key) => [
                     id(key),
                     ...plan.concepts
                       .filter((concept) => concept.after === key)
@@ -223,6 +232,20 @@ test(
               passed.completedAt.toISOString(),
             );
             assert.equal(carried.method, "LEGACY");
+            const production = await tx.sessionCompletion.findUniqueOrThrow({
+              where: {
+                userId_sessionId: {
+                  userId: first.id,
+                  sessionId:
+                    overview + "-textbook-scope-of-domestic-production-v1",
+                },
+              },
+            });
+            assert.equal(
+              production.completedAt.getTime(),
+              passed.completedAt.getTime(),
+            );
+            assert.equal(production.method, "LEGACY");
             throw rollback;
           },
           { timeout: 20_000 },
@@ -254,6 +277,210 @@ test("Macro II follows the selected CORE Econ units and links to actual exercise
     }
   }
 });
+
+test("Macro I measurement distinguishes theory, source sequence and ungraded interpretation", () => {
+  const overview = lessonRows(macroOverviewDepth);
+  const measurement = lessonRows(macroDetailedMeasurement);
+  assert.deepEqual(
+    overview.texts.slice(0, 4).map(({ key }) => key),
+    [
+      "textbook-scope-of-domestic-production-v1",
+      "textbook-measuring-output-with-common-prices-v1",
+      "textbook-labor-market-indicator-scope-v1",
+      "textbook-price-level-and-inflation-v1",
+    ],
+  );
+  assert.deepEqual(macroDetailedMeasurement.coreKeys, [
+    "gdp",
+    "accounts",
+    "jobs",
+    "prices",
+  ]);
+  assert.equal(
+    readingBlocks(overview.review.contentVi).filter(
+      ({ kind }) => kind === "answer",
+    ).length,
+    6,
+  );
+  assert.equal(
+    readingBlocks(measurement.review.content).filter(
+      ({ kind }) => kind === "answer",
+    ).length,
+    6,
+  );
+});
+
+const updatedDatabase = process.env.TEXTBOOK_UPDATED_TEST_DATABASE_URL;
+test(
+  "published textbook paths update in place and Foundations keeps all ten assessments",
+  { skip: !updatedDatabase },
+  async () => {
+    assert.equal(new URL(updatedDatabase!).hostname, "127.0.0.1");
+    const db = new PrismaClient({ datasourceUrl: updatedDatabase });
+    const macro = "macroeconomics-1";
+    const basic = "basic-data-analysis";
+    const rollback = new Error("roll back textbook update rehearsal");
+    try {
+      await assert.rejects(
+        db.$transaction(
+          async (tx) => {
+            const original = await courseSequence(tx, basic);
+            assert.equal(original.length, 8);
+            const banks = () =>
+              tx.learnTestBank.findMany({
+                where: {
+                  session: { module: { courseId: { in: [macro, basic] } } },
+                },
+                orderBy: { id: "asc" },
+                include: {
+                  questions: { orderBy: { id: "asc" } },
+                  session: { select: { learnExercise: true } },
+                },
+              });
+            const savedBanks = await banks();
+            assert.equal(
+              savedBanks.filter(({ sessionId }) =>
+                sessionId.startsWith(basic + "-"),
+              ).length,
+              10,
+            );
+            const custom = await tx.session.update({
+              where: {
+                id: macro + "-measurement-textbook-chapter-practice-v1",
+              },
+              data: { contentVi: "Bộ câu hỏi do giảng viên biên soạn." },
+            });
+            const oldBrief = await tx.session.findUniqueOrThrow({
+              where: { id: basic + "-classification-classification-brief" },
+            });
+            const student = await tx.user.create({
+              data: {
+                email: "textbook-update@example.test",
+                passwordHash: "not-a-login",
+              },
+            });
+            const enrollment = await tx.enrollment.create({
+              data: { userId: student.id, courseId: basic },
+            });
+            const review = original[0]!.sessions.find(
+              (item) => item.assessmentKind === "SECTION_REVIEW",
+            )!;
+            const passed = await tx.sessionCompletion.create({
+              data: {
+                courseId: basic,
+                userId: student.id,
+                sessionId: review.id,
+                method: "TIMED_EXERCISE",
+              },
+            });
+            assert.equal(await provisionTextbookPaths(tx), 6);
+            assert.equal(await provisionBasicDataTextbookPath(tx), 25);
+            assert.equal(await provisionTextbookPaths(tx), 0);
+            assert.equal(await provisionBasicDataTextbookPath(tx), 0);
+            assert.equal(
+              (await tx.session.findUniqueOrThrow({ where: { id: custom.id } }))
+                .contentVi,
+              custom.contentVi,
+            );
+            const indicators = await tx.session.findUniqueOrThrow({
+              where: { id: macro + "-overview-indicators" },
+            });
+            assert.match(indicators.content!, /Compare like with like/);
+            assert.doesNotMatch(
+              indicators.content!,
+              /\| Indicator \||Worked example/,
+            );
+            const combined = await tx.session.findUniqueOrThrow({
+              where: { id: macro + "-overview-textbook-chapter-practice-v1" },
+            });
+            assert.match(combined.contentVi!, /104\.000/);
+            const revisedBrief = await tx.session.findUniqueOrThrow({
+              where: { id: oldBrief.id },
+            });
+            assert.deepEqual(
+              revisedBrief.completionCheck,
+              oldBrief.completionCheck,
+            );
+            assert.equal(revisedBrief.content, oldBrief.content);
+            assert.equal(revisedBrief.contentVi, oldBrief.contentVi);
+            const next = await courseSequence(tx, basic);
+            assert.deepEqual(
+              assessmentPlacement(next)?.midtermScope,
+              assessmentPlacement(original)?.midtermScope,
+            );
+            assert.deepEqual(await banks(), savedBanks);
+            for (const [index, section] of textbookPaths[basic].entries()) {
+              const after = next[index]!;
+              const { texts, review } = lessonRows(section);
+              const local = (key: string) => after.id + "-" + key;
+              const sequence = [
+                local("textbook-introduction-v1"),
+                ...texts
+                  .filter(({ after }) => after === section.introKey)
+                  .map(({ key }) => local(key)),
+                ...section.coreKeys.flatMap((anchor) => [
+                  local(anchor),
+                  ...texts
+                    .filter(({ after }) => after === anchor)
+                    .map(({ key }) => local(key)),
+                ]),
+              ];
+              assert.deepEqual(
+                after.sessions.slice(0, sequence.length).map(({ id }) => id),
+                sequence,
+              );
+              const reviewIndex = after.sessions.findIndex(
+                ({ assessmentKind }) => assessmentKind === "SECTION_REVIEW",
+              );
+              assert.equal(
+                after.sessions[reviewIndex - 1]?.id,
+                local(review.key),
+              );
+              const previous = new Set(
+                original[index]!.sessions.map(({ id }) => id),
+              );
+              assert.deepEqual(
+                after.sessions
+                  .slice(sequence.length)
+                  .filter(({ id }) => previous.has(id))
+                  .map(({ id }) => id),
+                original[index]!.sessions.filter(
+                  ({ id }) => !sequence.includes(id),
+                ).map(({ id }) => id),
+              );
+            }
+            const credit = await tx.sessionCompletion.findUniqueOrThrow({
+              where: {
+                userId_sessionId: {
+                  userId: student.id,
+                  sessionId: basic + "-overview-textbook-introduction-v1",
+                },
+              },
+            });
+            assert.equal(
+              credit.completedAt.getTime(),
+              passed.completedAt.getTime(),
+            );
+            assert.equal(credit.method, "LEGACY");
+            assert.equal(
+              (
+                await tx.enrollment.findUniqueOrThrow({
+                  where: { id: enrollment.id },
+                })
+              ).enrolledAt.getTime(),
+              enrollment.enrolledAt.getTime(),
+            );
+            throw rollback;
+          },
+          { timeout: 30_000 },
+        ),
+        (error) => error === rollback,
+      );
+    } finally {
+      await db.$disconnect();
+    }
+  },
+);
 
 const macroTwoDatabase = process.env.MACRO_TWO_TEXTBOOK_TEST_DATABASE_URL;
 test(
