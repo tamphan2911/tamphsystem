@@ -17,40 +17,11 @@ import {
 } from "lucide-react";
 import { CourseArtwork } from "@/sites/learn/components/CourseArtwork";
 import { CourseProgress } from "@/sites/learn/components/CourseProgress";
+import { CourseReadingSidebar } from "@/sites/learn/components/CourseReadingSidebar";
 import { courseAssessmentFinishes } from "@/sites/learn/lib/courseEnrollmentTime";
-import { TextbookExcerpts } from "@/sites/learn/components/TextbookExcerpts";
-import { beginnerPythonTextbook } from "@repo/db/prisma/learning-content/python-finance-lessons/remaster-cases";
-import { machineLearningTextbook } from "@repo/db/prisma/learning-content/uel/machine-learning-remaster-types";
-import { dataMiningTextbook } from "@repo/db/prisma/learning-content/uel/data-mining-workshops";
-import { microeconomicsTextbook } from "@repo/db/prisma/learning-content/microeconomics/campus-cases";
-import { macroTextbook } from "@repo/db/prisma/learning-content/macroeconomics/policy-briefs";
-import { crowdTextbook } from "@repo/db/prisma/learning-content/crowdfunding/textbook";
-import {
-  baCourseId,
-  baTextbook,
-} from "@repo/db/prisma/learning-content/business-analysis/model";
-import {
-  rFinanceManualBook,
-  rFinanceManualReadings,
-} from "@repo/db/prisma/learning-content/uel/r-finance-readings";
+import { courseReadings } from "@/sites/learn/lib/courseReadings";
 import { auth } from "../../../../../auth";
 import { prisma } from "@repo/db";
-import {
-  rFinanceCourseId,
-  rFinanceTextbook,
-} from "@repo/db/prisma/learning-content/uel/r-finance-remaster";
-import {
-  pythonFinanceCourseId,
-  pythonFinanceExcerptBook,
-  pythonFinanceExcerpts,
-  pythonFinanceReadingBook,
-  pythonFinanceReadings,
-} from "@repo/db/prisma/learning-content/uel/python-finance-readings";
-import {
-  rVisualizationModuleId,
-  rVisualizationReadingBook,
-  rVisualizationReadings,
-} from "@repo/db/prisma/learning-content/uel/r-visualization-section";
 import { sessionTypes } from "@/sites/learn/lib/sessionTypes";
 import { assessmentLabels } from "@/sites/learn/lib/assessmentStructure";
 import { SessionStatus } from "@/sites/learn/components/SessionStatus";
@@ -154,34 +125,11 @@ export default async function CourseDetailPage({
   const { summary, overview } = splitCourseDescription(
     localized(language, course.description, course.descriptionVi),
   );
-  const supportMaterials =
-    course.id === pythonFinanceCourseId
-      ? pythonFinanceReadings.filter(({ moduleId }) =>
-          course.modules.some(({ id }) => id === moduleId),
-        )
-      : [];
-  const mainTextbook =
-    course.id === rFinanceCourseId
-      ? rFinanceTextbook
-      : course.id === pythonFinanceCourseId
-        ? pythonFinanceReadingBook
-        : course.id === "introduction-to-python-in-finance"
-          ? beginnerPythonTextbook
-          : course.id === "machine-learning"
-            ? machineLearningTextbook
-            : course.id === "data-mining"
-              ? dataMiningTextbook
-              : course.id === "microeconomics"
-                ? microeconomicsTextbook
-                : course.id === "macroeconomics-1"
-                  ? macroTextbook
-                  : course.id === "crowdfunding-and-crowd-markets"
-                    ? crowdTextbook
-                    : course.id === baCourseId
-                      ? baTextbook
-                      : null;
-  const hasOverviewRow =
-    !!overview || supportMaterials.length > 0 || !!mainTextbook;
+  const readings = courseReadings(
+    course.id,
+    course.modules.map(({ id }) => id),
+  );
+  const hasReadings = !!readings.book || readings.groups.length > 0;
 
   return (
     <div className="mx-auto max-w-[72rem] pb-14 pt-6 sm:pt-10">
@@ -230,7 +178,7 @@ export default async function CourseDetailPage({
               {t(sessions.length === 1 ? "session" : "sessions")}
             </span>
           </div>
-          {hasOverviewRow && (
+          {(overview || hasReadings) && (
             <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1">
               <a
                 href="#curriculum"
@@ -239,12 +187,12 @@ export default async function CourseDetailPage({
                 {t("Curriculum")}
                 <ChevronDown aria-hidden="true" className="size-4" />
               </a>
-              {supportMaterials.length > 0 && (
+              {hasReadings && (
                 <a
                   href="#support-materials"
                   className="learn-action inline-flex min-h-9 items-center gap-2 rounded-md text-[14px] font-medium text-learn-accent hover:underline"
                 >
-                  {language === "vi" ? "Tài liệu hỗ trợ" : "Support materials"}
+                  {language === "vi" ? "Tài liệu đọc" : "Readings"}
                   <ChevronDown aria-hidden="true" className="size-4" />
                 </a>
               )}
@@ -253,7 +201,7 @@ export default async function CourseDetailPage({
         </header>
 
         <aside
-          className={`rounded-lg border border-learn-border bg-learn-panel lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1 ${hasOverviewRow ? "lg:row-span-3" : "lg:row-span-2"}`}
+          className={`min-w-0 rounded-lg border border-learn-border bg-learn-panel lg:col-start-2 lg:row-start-1 ${hasReadings ? "" : "lg:sticky lg:top-24"} ${overview ? "lg:row-span-3" : "lg:row-span-2"}`}
         >
           <CourseArtwork
             icon={course.learnIcon}
@@ -266,7 +214,10 @@ export default async function CourseDetailPage({
                 <CourseProgress
                   value={enrollment.progressPercentage}
                   finishedAt={finishedAt}
-                  timeline={{ enrolledAt: enrollment.enrolledAt, now: new Date() }}
+                  timeline={{
+                    enrolledAt: enrollment.enrolledAt,
+                    now: new Date(),
+                  }}
                   language={language}
                 />
                 {!finishedAt && (
@@ -315,92 +266,26 @@ export default async function CourseDetailPage({
                 </p>
               </>
             )}
-            {course.modules.some(({ id }) => id === rVisualizationModuleId) && (
-              <TextbookExcerpts
-                book={rVisualizationReadingBook}
-                language={language}
-                readings={rVisualizationReadings}
-              />
-            )}
           </div>
+          <CourseReadingSidebar readings={readings} language={language} />
         </aside>
 
-        {hasOverviewRow && (
-          <div className="min-w-0 space-y-6 lg:col-start-1 lg:row-start-2">
-            {overview && (
-              <section
-                aria-labelledby="course-overview"
-                className="border-t border-learn-border pt-5"
-              >
-                <h2
-                  id="course-overview"
-                  className="mb-4 text-[24px] font-semibold"
-                >
-                  {t("Course overview")}
-                </h2>
-                <div className="learn-reading [&_h3]:text-[17px] [&_li+li]:mt-1.5">
-                  <Markdown>{overview}</Markdown>
-                </div>
-              </section>
-            )}
-            {mainTextbook && (
-              <section
-                aria-labelledby="main-textbook"
-                className="border-t border-learn-border pt-4"
-              >
-                <h2 id="main-textbook" className="text-[17px] font-semibold">
-                  {language === "vi" ? "Giáo trình chính" : "Main textbook"}
-                </h2>
-                <p className="mt-1.5 text-[14px] leading-6 text-learn-muted">
-                  {mainTextbook.author}. <cite>{mainTextbook.title}</cite>.{" "}
-                  {"edition" in mainTextbook && (
-                    <>{mainTextbook.edition[language === "vi" ? 1 : 0]}. </>
-                  )}
-                  <a
-                    href={mainTextbook.url}
-                    className="learn-action rounded-sm text-learn-accent hover:underline"
-                  >
-                    {language === "vi"
-                      ? "Đọc sách trực tuyến (tiếng Anh)"
-                      : "Read the book online (English)"}
-                  </a>
-                </p>
-              </section>
-            )}
-            <TextbookExcerpts
-              book={pythonFinanceReadingBook}
-              language={language}
-              readings={supportMaterials}
-            />
-            {course.id === pythonFinanceCourseId && (
-              <TextbookExcerpts
-                book={pythonFinanceExcerptBook}
-                language={language}
-                readings={pythonFinanceExcerpts}
-                headingId="python-docs-excerpts"
-                headingText={[
-                  "Documentation excerpts",
-                  "Trích đoạn tài liệu hướng dẫn",
-                ]}
-              />
-            )}
-            {course.id === rFinanceCourseId && (
-              <TextbookExcerpts
-                book={rFinanceManualBook}
-                language={language}
-                readings={rFinanceManualReadings}
-                headingId="r-manual-excerpts"
-                headingText={[
-                  "R manual excerpts",
-                  "Trích đoạn tài liệu hướng dẫn R",
-                ]}
-              />
-            )}
-          </div>
+        {overview && (
+          <section
+            aria-labelledby="course-overview"
+            className="min-w-0 border-t border-learn-border pt-5 lg:col-start-1 lg:row-start-2"
+          >
+            <h2 id="course-overview" className="mb-4 text-[24px] font-semibold">
+              {t("Course overview")}
+            </h2>
+            <div className="learn-reading [&_h3]:text-[17px] [&_li+li]:mt-1.5">
+              <Markdown>{overview}</Markdown>
+            </div>
+          </section>
         )}
         <section
           aria-labelledby="curriculum"
-          className={`min-w-0 space-y-3 lg:col-start-1 ${hasOverviewRow ? "lg:row-start-3" : "lg:row-start-2"}`}
+          className={`min-w-0 space-y-3 lg:col-start-1 ${overview ? "lg:row-start-3" : "lg:row-start-2"}`}
         >
           <div className="flex flex-wrap items-baseline justify-between gap-2 border-t border-learn-border pb-2 pt-5">
             <h2

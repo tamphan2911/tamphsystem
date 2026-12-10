@@ -1,0 +1,405 @@
+import { baTextbook } from "@repo/db/prisma/learning-content/business-analysis/model";
+import { crowdTextbook } from "@repo/db/prisma/learning-content/crowdfunding/textbook";
+import { core } from "@repo/db/prisma/learning-content/macroeconomics-2/model";
+import { macroTextbook } from "@repo/db/prisma/learning-content/macroeconomics/policy-briefs";
+import { microeconomicsTextbook } from "@repo/db/prisma/learning-content/microeconomics/campus-cases";
+import {
+  beginnerPythonTextbook,
+  ledgerCases,
+  py4eRoot,
+} from "@repo/db/prisma/learning-content/python-finance-lessons/remaster-cases";
+import manifest from "@repo/db/prisma/learning-content/reading-materials.json";
+import { readingRoot } from "@repo/db/prisma/learning-content/reading-guides";
+import { miningReadings } from "@repo/db/prisma/learning-content/uel/data-mining-readings";
+import { dataMiningTextbook } from "@repo/db/prisma/learning-content/uel/data-mining-workshops";
+import { machineLearningTextbook } from "@repo/db/prisma/learning-content/uel/machine-learning-remaster-types";
+import { mlTeachingFirst } from "@repo/db/prisma/learning-content/uel/ml-teaching-first";
+import { mlTeachingSecond } from "@repo/db/prisma/learning-content/uel/ml-teaching-second";
+import {
+  pythonFinanceCourseId,
+  pythonFinanceExcerpts,
+  pythonFinanceReadings,
+  pythonFinanceReadingBook,
+} from "../../../../../packages/db/prisma/learning-content/uel/python-finance-readings";
+import {
+  rFinanceManualBook,
+  rFinanceManualReadings,
+} from "@repo/db/prisma/learning-content/uel/r-finance-readings";
+import {
+  rFinanceCourseId,
+  rFinanceTextbook,
+} from "@repo/db/prisma/learning-content/uel/r-finance-remaster";
+import {
+  rVisualizationModuleId,
+  rVisualizationReadingBook,
+  rVisualizationReadings,
+} from "@repo/db/prisma/learning-content/uel/r-visualization-section";
+
+type Bilingual = readonly [string, string];
+const pair = (en: string, vi: string): Bilingual => [en, vi];
+
+export type CourseReadingGroup = {
+  id: string;
+  title: Bilingual;
+  detail?: string;
+  items: readonly {
+    label: Bilingual;
+    pdf?: string | Bilingual;
+    source?: string;
+  }[];
+};
+
+export type CourseReadings = {
+  book?: { author: string; title: string; url: string; edition?: Bilingual };
+  groups: readonly CourseReadingGroup[];
+};
+
+const excerpts = pair("Textbook excerpts", "Trích đoạn giáo trình");
+const sections = pair("Selected readings", "Các phần đọc chọn lọc");
+const machineLearningUnits = { ...mlTeachingFirst, ...mlTeachingSecond };
+const economicsLabels = {
+  "micro-choices":
+    "2.1–2.2: Đường ngân sách và đường giới hạn khả năng sản xuất",
+  "micro-market": "3.1–3.2: Cân bằng thị trường và dịch chuyển cung, cầu",
+  "micro-elasticity": "5.1: Độ co giãn theo giá",
+  "micro-consumer": "Phụ lục B: Đường bàng quan và lựa chọn tối ưu",
+  "micro-production": "7.2 và 7.4: Sản xuất trong ngắn hạn và dài hạn",
+  "micro-costs": "7.3: Chi phí trong ngắn hạn",
+  "micro-competition": "8.2: Quyết định sản lượng và ngừng sản xuất",
+  "micro-monopoly": "9.2: Giá và sản lượng của doanh nghiệp độc quyền",
+  "micro-oligopoly": "10.2: Độc quyền nhóm và lựa chọn chiến lược",
+  "micro-labor": "14.1: Thị trường lao động và cầu dẫn xuất",
+  "micro-externalities": "12.1: Chi phí tư nhân và chi phí xã hội của ô nhiễm",
+  "macro-ad-as": "11.2–11.4: Tổng cầu, tổng cung và các yếu tố làm dịch chuyển",
+  "macro-output": "6.1–6.2: Đo sản lượng và loại trừ ảnh hưởng của giá",
+  "macro-jobs": "8.1: Đo lường thất nghiệp",
+  "macro-prices": "9.1–9.2: Đo lạm phát và chi phí sinh hoạt",
+  "macro-expenditure": "Phụ lục B: Cân bằng chi tiêu và số nhân",
+  "macro-fiscal":
+    "17.3–17.5: Thâm hụt, chính sách tài khóa và cơ chế tự ổn định",
+  "macro-money": "14.1–14.2: Tiền tệ và các chức năng của tiền",
+  "macro-banks": "14.3–14.4: Bảng cân đối ngân hàng và quá trình tạo tiền",
+  "macro-monetary": "15.3–15.4: Công cụ và tác động của chính sách tiền tệ",
+  "macro-phillips": "12.3: Đường Phillips",
+  "macro-rates": "16.1–16.2: Tỷ giá và thị trường ngoại hối",
+  "macro-trade": "20.1: Lợi thế so sánh và lợi ích từ thương mại",
+  "macro-saving": "10.3–10.4: Dòng vốn và đẳng thức tiết kiệm – đầu tư",
+} satisfies Record<
+  Extract<keyof typeof manifest.files, `micro-${string}` | `macro-${string}`>,
+  string
+>;
+
+function economicsGroup(family: "micro" | "macro"): CourseReadingGroup {
+  return {
+    id: "textbook-excerpts",
+    title: excerpts,
+    detail: "OpenStax · CC BY 4.0",
+    items: (Object.keys(economicsLabels) as (keyof typeof economicsLabels)[])
+      .filter((file) => file.startsWith(family + "-"))
+      .map((file) => ({
+        label: pair(String(manifest.files[file][1]), economicsLabels[file]),
+        pdf: `${readingRoot}/${file}.pdf`,
+        source: manifest.sources[family].page,
+      })),
+  };
+}
+
+const online = (label: Bilingual, source: string) => ({ label, source });
+const download = ({
+  href,
+  ...reading
+}: {
+  href: string;
+  label: Bilingual;
+  source: string;
+}) => ({ ...reading, pdf: href });
+const onlineGroup = (
+  items: CourseReadingGroup["items"],
+): CourseReadingGroup => ({ id: "selected-readings", title: sections, items });
+const sparkChapter =
+  "https://livebook.manning.com/book/spark-in-action-with-examples-in-java/chapter-";
+const crowdChapter =
+  "https://link.springer.com/chapter/10.1007/978-3-030-46309-0_";
+const statsChapter =
+  "https://openstax.org/books/introductory-statistics-2e/pages/";
+
+const catalog: Record<string, CourseReadings> = {
+  [rFinanceCourseId]: {
+    book: rFinanceTextbook,
+    groups: [
+      {
+        id: "textbook-excerpts",
+        title: excerpts,
+        detail: rVisualizationReadingBook.title,
+        items: rVisualizationReadings.map((reading) => ({
+          ...download(reading),
+          label: pair(
+            `${reading.recipe} ${reading.label[0]}`,
+            `${reading.recipe} ${reading.label[1]}`,
+          ),
+        })),
+      },
+      {
+        id: "r-manual-excerpts",
+        title: pair("R manual excerpts", "Trích đoạn tài liệu hướng dẫn R"),
+        detail: rFinanceManualBook.title,
+        items: rFinanceManualReadings.map(download),
+      },
+    ],
+  },
+  [pythonFinanceCourseId]: {
+    book: {
+      ...pythonFinanceReadingBook,
+      edition: pythonFinanceReadingBook.details,
+    },
+    groups: [
+      {
+        id: "python-docs-excerpts",
+        title: pair("Documentation excerpts", "Trích đoạn tài liệu hướng dẫn"),
+        items: pythonFinanceExcerpts.map(download),
+      },
+      {
+        id: "practice-guides",
+        title: pair(
+          "Learning Hub practice guides",
+          "Hướng dẫn thực hành của Learning Hub",
+        ),
+        items: pythonFinanceReadings.map(download),
+      },
+    ],
+  },
+  "introduction-to-python-in-finance": {
+    book: beginnerPythonTextbook,
+    groups: [
+      onlineGroup(
+        Object.values(ledgerCases).map(({ reading: [label, path] }) =>
+          online(label, new URL(path, py4eRoot).href),
+        ),
+      ),
+    ],
+  },
+  "machine-learning": {
+    book: machineLearningTextbook,
+    groups: [
+      {
+        id: "practice-worksheets",
+        title: pair("Practice worksheets", "Phiếu thực hành"),
+        items: Object.entries(machineLearningUnits).map(([key, unit]) => ({
+          label: unit.worksheet.title,
+          pdf: pair(
+            `${readingRoot}/machine-learning-${key}-en.pdf`,
+            `${readingRoot}/machine-learning-${key}-vi.pdf`,
+          ),
+        })),
+      },
+    ],
+  },
+  "data-mining": {
+    book: dataMiningTextbook,
+    groups: [
+      onlineGroup(
+        Object.values(miningReadings).flatMap((reading) =>
+          reading ? [online(pair(reading[0], reading[0]), reading[1])] : [],
+        ),
+      ),
+    ],
+  },
+  microeconomics: {
+    book: microeconomicsTextbook,
+    groups: [economicsGroup("micro")],
+  },
+  "macroeconomics-1": {
+    book: macroTextbook,
+    groups: [economicsGroup("macro")],
+  },
+  "macroeconomics-2": {
+    book: {
+      author: "CORE Econ",
+      title: "The Economy 2.0: Macroeconomics",
+      url: `${core}0-3-contents.html`,
+    },
+    groups: [
+      onlineGroup([
+        online(
+          pair("Consumption over time", "Tiêu dùng theo thời gian"),
+          `${core}03-aggregate-demand-09-smooth-consumption.html`,
+        ),
+        online(
+          pair(
+            "The multiplier and fiscal policy",
+            "Số nhân và chính sách tài khóa",
+          ),
+          `${core}05-macroeconomic-policy-07-multiplier-and-fiscal-policy.html`,
+        ),
+        online(
+          pair(
+            "Money creation in a modern economy",
+            "Quá trình tạo tiền trong nền kinh tế hiện đại",
+          ),
+          `${core}06-financial-sector-08-money-creation-in-modern-economy.html`,
+        ),
+        online(
+          pair(
+            "Capital accumulation and growth",
+            "Tích lũy vốn và tăng trưởng",
+          ),
+          `${core}09-uneven-development-04-capital-accumulation-growth-rate.html`,
+        ),
+      ]),
+    ],
+  },
+  "large-scale-data-analytics": {
+    book: {
+      author: "Jean-Georges Perrin",
+      title: "Spark in Action",
+      edition: pair("Second edition, 2020", "Ấn bản thứ hai, 2020"),
+      url: "https://www.manning.com/books/spark-in-action-second-edition",
+    },
+    groups: [
+      onlineGroup([
+        online(
+          pair(
+            "Chapter 3: Spark DataFrames and schemas",
+            "Chương 3: DataFrame và cấu trúc dữ liệu trong Spark",
+          ),
+          sparkChapter + "3",
+        ),
+        online(
+          pair("Spark SQL: Joining tables", "Spark SQL: Nối bảng"),
+          "https://spark.apache.org/docs/3.5.10/sql-ref-syntax-qry-select-join.html",
+        ),
+        online(
+          pair("Spark SQL: Window functions", "Spark SQL: Hàm cửa sổ"),
+          "https://spark.apache.org/docs/3.5.10/sql-ref-syntax-qry-select-window.html",
+        ),
+      ]),
+    ],
+  },
+  "crowdfunding-and-crowd-markets": {
+    book: crowdTextbook,
+    groups: [
+      onlineGroup([
+        online(
+          pair(
+            "Chapter 2: Crowdfunding models and choices",
+            "Chương 2: Các mô hình và cách chọn hình thức gọi vốn",
+          ),
+          crowdChapter + "2",
+        ),
+        online(
+          pair(
+            "Chapter 4: Lending crowdfunding",
+            "Chương 4: Gọi vốn cộng đồng dưới hình thức cho vay",
+          ),
+          crowdChapter + "4",
+        ),
+        online(
+          pair(
+            "Chapter 5: Equity crowdfunding",
+            "Chương 5: Gọi vốn cộng đồng để đổi lấy cổ phần",
+          ),
+          crowdChapter + "5",
+        ),
+        online(
+          pair(
+            "Chapter 6: Reward-based crowdfunding",
+            "Chương 6: Gọi vốn cộng đồng có phần thưởng",
+          ),
+          crowdChapter + "6",
+        ),
+      ]),
+    ],
+  },
+  "business-analysis": {
+    book: baTextbook,
+    groups: [
+      onlineGroup([
+        online(
+          pair(
+            "IIBA: The Business Analysis Standard",
+            "IIBA: Chuẩn phân tích nghiệp vụ",
+          ),
+          "https://www.iiba.org/globalassets/business-analysis-resources/the-business-analysis-standard/files/the-business-analysis-standard.pdf",
+        ),
+      ]),
+    ],
+  },
+  "basic-data-analysis": {
+    groups: [
+      onlineGroup([
+        online(
+          pair("OpenStax: Probability topics", "OpenStax: Xác suất"),
+          statsChapter + "3-introduction",
+        ),
+        online(
+          pair("OpenStax: Confidence intervals", "OpenStax: Khoảng tin cậy"),
+          statsChapter + "8-introduction",
+        ),
+        online(
+          pair(
+            "OpenStax: Linear regression and correlation",
+            "OpenStax: Hồi quy tuyến tính và tương quan",
+          ),
+          statsChapter + "12-introduction",
+        ),
+      ]),
+    ],
+  },
+  "research-methods-finance-banking": {
+    groups: [
+      {
+        id: "research-articles",
+        title: pair("Research articles", "Bài báo nghiên cứu"),
+        detail: "CC BY 4.0",
+        items: [
+          {
+            label: pair(
+              "PRISMA 2020: Reporting search and screening decisions",
+              "PRISMA 2020: Báo cáo cách tìm và sàng lọc tài liệu",
+            ),
+            pdf: `${readingRoot}/research-prisma-2020.pdf`,
+            source: manifest.sources.prisma.page,
+          },
+          {
+            label: pair(
+              "Household financial inclusion in Vietnam",
+              "Khả năng tiếp cận tài chính của hộ gia đình tại Việt Nam",
+            ),
+            pdf: `${readingRoot}/research-financial-inclusion-vietnam.pdf`,
+            source: manifest.sources["financial-inclusion"].page,
+          },
+        ],
+      },
+    ],
+  },
+};
+
+export function courseReadings(
+  courseId: string,
+  moduleIds: readonly string[],
+): CourseReadings {
+  if (!Object.hasOwn(catalog, courseId)) return { groups: [] };
+  const entry = catalog[courseId]!;
+  if (
+    courseId === rFinanceCourseId &&
+    !moduleIds.includes(rVisualizationModuleId)
+  )
+    return {
+      ...entry,
+      groups: entry.groups.filter(({ id }) => id !== "textbook-excerpts"),
+    };
+  if (courseId === pythonFinanceCourseId) {
+    const guides = pythonFinanceReadings
+      .filter(({ moduleId }) => moduleIds.includes(moduleId))
+      .map(download);
+    return {
+      ...entry,
+      groups: entry.groups
+        .map((group) =>
+          group.id === "practice-guides" ? { ...group, items: guides } : group,
+        )
+        .filter(({ items }) => items.length),
+    };
+  }
+  return entry;
+}
