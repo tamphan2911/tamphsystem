@@ -26,7 +26,7 @@ The supplied expansion request does not require following the syllabus.
 | Ch. 3, p. 89 | Events and probability, conditional probability and independence, sampling without replacement, random variables and expectation | Complete a probability table, check a base-rate reversal, interpret expected value |
 | Ch. 4, p. 147 | Normal, geometric, binomial, negative binomial and Poisson models, in textbook order | Choose a model by its outcome and assumptions, then check the probability using the appropriate calculation |
 | Ch. 5, p. 188 | Sampling variability, standard error, confidence intervals and hypothesis tests | Compare repeated samples, report a proportion against a benchmark, and distinguish evidence of a difference from meeting a target |
-| Ch. 6, p. 231 | One and two proportions; chi-square fit and independence | Build the correct 2×2 denominators, check cell conditions and explain effect size |
+| Ch. 6, p. 231 | One and two proportions; chi-square fit and independence | Compare a fixed mix, a two-way table and a planned two-proportion contrast using the correct denominators |
 | Ch. 7, p. 280 | One mean, paired differences, independent means, power and the logic of ANOVA | Select a mean comparison from study design, check assumptions and explain uncertainty |
 | Ch. 8, p. 340 | Correlation, residuals, least squares and inference, leverage and extrapolation | Critique a fitted line and defend a bounded prediction using diagnostics |
 | Ch. 9, p. 380 | Optional bridge to adjusted associations and binary outcomes; not a required advanced modelling unit | Contrast an unadjusted association with an adjusted conclusion without claiming a causal effect |
@@ -118,6 +118,35 @@ Formal inference for means is postponed to Chapter 7; confidence and testing
 language is taught here using proportions. Chapter 6 will apply the same
 logic to independent groups and tables.
 
+## Inference for Categorical Data
+
+Eight standalone bilingual readings preserve the Chapter 6 order. The
+chapter includes eight ungraded checks with collapsed explanations and a
+separate 115-question timed review. The workshop asks three different
+questions of the same complete dataset: fit to a fixed mix, association in
+a 2×3 table, and an unpooled interval for a prespecified two-group rate
+difference. It requires no code and includes the tail calculation for its
+two-degree-of-freedom cases. The learner must explain why a pooled result
+can hide subgroup patterns and why self-selected channels do not support a
+causal conclusion.
+
+| Textbook unit | Standalone concept | Untimed check | Representative graded evidence |
+| --- | --- | --- | --- |
+| §§6.1.1–6.1.4 | One-proportion inference and small counts | 1: Use different count checks for an interval and a test | Choose the correct binomial tail when too few failures are expected |
+| §6.1.5 | Sample-size planning for a margin | 2: Link margin to sample size | Choose a conservative planning rate, use proportion units and round up |
+| §§6.2.1–6.2.2 | Interval for two independent proportions | 3: Diagnose paired outcomes | Compare two carriers using their own denominators and separate rates |
+| §§6.2.3–6.2.5 | Pooled equality testing and its scope | 4: Compute the pooled rate under equality | Distinguish equality from a nonzero null contrast |
+| §6.3.1 | Goodness of fit and expected counts | 5: Distinguish a fixed target from an uncertain estimate | Build counts for a fixed one-way reference and choose its degrees of freedom |
+| §§6.3.2–6.3.5 | Chi-square contribution and upper tail | 6: Compare contributions and recover direction | Diagnose a small expectation and a misleading reading of squared deviations |
+| §6.4.1 | Expected counts under independence | 7: Derive one expected cell from the margins | Convert an overall column share to an expected count within a row |
+| §6.4.2 | Independence, homogeneity and limits | 8: Interpret an overall result without claiming cause | Identify a homogeneity question and avoid treating all categories as different |
+
+The chapter explains why standard methods fail for paired observations and
+sparse counts. It introduces alternatives without requiring the learner to
+carry out a paired categorical test, equivalent-rate test or survey-weighted
+analysis. The publisher exercises are identified by number and used for
+further practice, not to supply answers to the timed bank.
+
 ## Release
 
 Both workshop CSVs are kept in the draft source folder. Move them to
@@ -125,6 +154,6 @@ Both workshop CSVs are kept in the draft source folder. Move them to
 download routes when preparing the complete release.
 
 No database setup hook or public catalog entry is registered. Before release,
-finish and audit Chapters 6–8, prepare a separate midterm and cumulative
+finish and audit Chapters 7–8, prepare a separate midterm and cumulative
 final with original evidence, validate the synthesis, and run setup and an
 authenticated learner rehearsal before pushing the publication hook.

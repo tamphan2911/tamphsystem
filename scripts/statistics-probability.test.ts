@@ -7,6 +7,8 @@ import {
   type Answers,
 } from "../apps/web/sites/learn/lib/exerciseRules";
 import { readingBlocks } from "../apps/web/sites/learn/lib/readingBlocks";
+import { categorical } from "../packages/db/prisma/learning-content/statistics/categorical";
+import { categoricalReview } from "../packages/db/prisma/learning-content/statistics/categorical-review";
 import { distributions } from "../packages/db/prisma/learning-content/statistics/distributions";
 import { distributionsReview } from "../packages/db/prisma/learning-content/statistics/distributions-review";
 import { inference } from "../packages/db/prisma/learning-content/statistics/inference";
@@ -60,6 +62,22 @@ const chapterChecks = [
       /test gives p-value 0.08/,
       /reduction of 0.3 percentage points/,
       /rate exceeds its cap/,
+    ],
+  },
+  {
+    chapter: categorical,
+    bank: categoricalReview,
+    pages: [233, 238, 243, 245, 257, 258, 271, 273],
+    exercisePages: [240, 242, 254, 269, 276, 277, 278],
+    graded: [
+      /independent test of 100 lamps/,
+      /no credible prior estimate/,
+      /deliveries among 75/,
+      /36 successes among 60/,
+      /fixed three-class target mix/,
+      /same absolute deviation of four/,
+      /cross-classifies language preference/,
+      /samples clients from three offices/,
     ],
   },
 ] as const;
@@ -140,7 +158,7 @@ for (const { chapter, bank, pages, exercisePages, graded } of chapterChecks) {
       assert.ok(!practice.includes(prompt) && !practice.includes(promptVi));
       assert.doesNotMatch(
         prompt,
-        /16 of the 20|equipment center|300,000 eligible orders/,
+        /16 of the 20|equipment center|300,000 eligible orders|fictional help center/,
       );
       if (question.kind === "MATCHING") {
         for (const language of [definition, definitionVi]) {
@@ -334,4 +352,90 @@ test("the inference reading's normal interval can disagree with the matching-lev
       assert.ok(lesson[field].includes(value.replace(".", decimal)));
     }
   }
+});
+
+test("categorical workshop estimates two distinct chi-square comparisons and a planned contrast", () => {
+  const lesson = categorical.lessons.at(-2)!;
+  for (const [field, decimal] of [
+    ["content", "."],
+    ["contentVi", ","],
+  ] as const) {
+    const rows = Array.from(
+      lesson[field].matchAll(/^\| [^|]+ \| (\d+) \| (\d+) \| (\d+) \|$/gm),
+      (match) => match.slice(1).map(Number),
+    );
+    assert.deepEqual(rows, [
+      [52, 16, 12],
+      [54, 42, 24],
+    ]);
+    const rowTotals = rows.map((row) => row.reduce((a, b) => a + b));
+    const columns = rows[0]!.map((_, j) =>
+      rows.reduce((a, row) => a + row[j]!, 0),
+    );
+    const total = rowTotals.reduce((a, b) => a + b);
+    assert.equal(total, 200);
+    const targetExpected = [0.5, 0.3, 0.2].map((target) => target * total);
+    const tableExpected = rowTotals.flatMap((n) =>
+      columns.map((count) => (n * count) / total),
+    );
+    assert.equal(Math.min(...tableExpected), 14.4);
+    const pearson = (observed: number[], expected: number[]) =>
+      observed.reduce((sum, value, i) => sum + value ** 2 / expected[i]!, 0) -
+      total;
+    const fit = pearson(columns, targetExpected);
+    const association = pearson(rows.flat(), tableExpected);
+    const largest = Math.max(
+      ...rows
+        .flat()
+        .map(
+          (value, i) => (value - tableExpected[i]!) ** 2 / tableExpected[i]!,
+        ),
+    );
+    assert.equal(largest.toFixed(3), "2.234");
+    const fitP = Math.exp(-fit / 2);
+    const associationP = Math.exp(-association / 2);
+    assert.ok(fitP > 0.05 && associationP < 0.05);
+    const rates = rows.map((row, i) => row[0]! / rowTotals[i]!);
+    const difference = rates[0]! - rates[1]!;
+    const variance = rates.reduce(
+      (sum, rate, i) => sum + (rate * (1 - rate)) / rowTotals[i]!,
+      0,
+    );
+    const margin = 1.96 * Math.sqrt(variance);
+    const results = [
+      fit.toFixed(3),
+      fitP.toFixed(4),
+      association.toFixed(3),
+      associationP.toFixed(4),
+      (100 * (difference - margin)).toFixed(2),
+      (100 * (difference + margin)).toFixed(2),
+    ];
+    assert.deepEqual(results, [
+      "0.827",
+      "0.6614",
+      "8.013",
+      "0.0182",
+      "6.27",
+      "33.73",
+    ]);
+    const answer = readingBlocks(lesson[field]).find(
+      ({ kind }) => kind === "answer",
+    );
+    assert.ok(answer);
+    for (const result of results)
+      assert.ok(answer.content.includes(result.replace(".", decimal)));
+  }
+});
+
+test("planned sample size in the categorical reading rounds up to meet the requested margin", () => {
+  const margin = (n: number) => 1.96 * Math.sqrt(0.25 / n);
+  const size = Math.ceil(0.25 * (1.96 / 0.04) ** 2);
+  assert.equal(size, 601);
+  assert.ok(margin(size) <= 0.04 && margin(size - 1) > 0.04);
+  const lesson = categorical.lessons.find(
+    ({ key }) => key === "textbook-sample-size-for-a-proportion-v1",
+  );
+  assert.ok(lesson);
+  assert.match(lesson.content, /600\.25[\s\S]*601/);
+  assert.match(lesson.contentVi, /600,25[\s\S]*601/);
 });
