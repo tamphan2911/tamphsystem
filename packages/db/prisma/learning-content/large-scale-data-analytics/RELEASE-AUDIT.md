@@ -34,15 +34,17 @@ The checkpoint and report publication labs have embedded fixtures. The first ver
 
 The correction ledger and the read-snapshot lab generate their own SQLite tables and need no attachments. The standalone browser exercise numbers submitted batches, including rejections; those numbers are distinct from the SQL ledger's committed release sequence.
 
+The schema-evolution and row-group labs generate temporary Parquet files. The first retains IDs, nullable values and source versions; the second verifies row parity with and without statistics. The browser exercise uses synthetic file metadata and does not require Arrow or downloads.
+
 ## Instructional depth to build
 
-The current draft has 70 instructional sessions, plus one optional SQL diagnostic, eight timed assessments and the capstone. The repository's full-course plan calls for at least 150 substantive sessions. The following counts are planning targets, not a claim that these sessions exist. Count a session only after its objective, examples, practice, and checks have been audited.
+The current draft has 73 instructional sessions, plus one optional SQL diagnostic, eight timed assessments and the capstone. The repository's full-course plan calls for at least 150 substantive sessions. The following counts are planning targets, not a claim that these sessions exist. Count a session only after its objective, examples, practice, and checks have been audited.
 
 | Section                   | Draft instructional sessions | Planning target | Next substantive practice                                                                                                                                               |
 | ------------------------- | ---------------------------: | --------------: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Local baseline            |                           10 |              22 | Compare dispatch counts from successive extracts, test alternative verification policies, and bound fleet-wide performance when measurements remain missing.            |
 | Distributed execution     |                           24 |              25 | Interpret task-level spill and distinguish pressure from high but expected shuffle traffic.                                                                             |
-| Ingestion and storage     |                           15 |              26 | Compare metadata pruning against row-group filtering and test schema compatibility across file revisions.                                                               |
+| Ingestion and storage     |                           18 |              26 | Validate field units across feeds, diagnose layout of small files, and rehearse a bounded backfill with reconciliation.                                                 |
 | DataFrame transformations |                            9 |              26 | Add null-safe domain checks, grouped windows with changing record cadence, replay/version invariants, and independent output contracts.                                 |
 | SQL and exploration       |                            6 |              27 | Build query parity tests across multiple grains; investigate missingness with coverage panels, paired observations, and competing explanations; plan a follow-up audit. |
 | Reproducible reporting    |                            6 |              24 | Compare clean runs under corrected extracts; document concurrent publication and retention trade-offs; prepare for the independent capstone.                            |

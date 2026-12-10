@@ -22,6 +22,7 @@ import { incrementalCoding } from "./incremental-coding";
 import { readingIncremental } from "./incremental-load";
 import { scanCoding } from "./ingestion-coding";
 import { readingIngestion } from "./ingestion";
+import { readingParquetEvolution } from "./parquet-evolution";
 import { layoutWorkloadCoding } from "./layout-workload-coding";
 import { readingLayoutWorkload } from "./layout-workload";
 import { readingLineageCheckpoint } from "./lineage-checkpoint";
@@ -34,6 +35,8 @@ import { readingRawText } from "./raw-text";
 import { rawTextCoding } from "./raw-text-coding";
 import { replayCoding } from "./replay-coding";
 import { readingRevisionVisual } from "./revision-visual";
+import { rowGroupPruningCoding } from "./row-group-pruning-coding";
+import { readingRowGroupPruning } from "./row-group-pruning";
 import { shipmentCoding } from "./shipments-coding";
 import { readingShuffleWorkload } from "./shuffle-workload";
 import { skewCoding } from "./skew-coding";
@@ -237,6 +240,10 @@ export const analyticsOpening = [
             "Compare whole-file pruning for several query patterns",
             "So số tệp có thể bỏ qua với nhiều kiểu truy vấn",
           ),
+          b(
+            "Validate schema revisions and test row-group statistics",
+            "Kiểm tra phiên bản lược đồ và thử thống kê nhóm dòng",
+          ),
         ],
         b(
           "The source sends a typed scan record, but its contents can still be inconsistent. The reporting team needs both a reason count and an efficient way to read one hub's shipments.",
@@ -260,6 +267,9 @@ export const analyticsOpening = [
       readingStorage,
       readingLayoutWorkload,
       layoutWorkloadCoding,
+      readingParquetEvolution,
+      readingRowGroupPruning,
+      rowGroupPruningCoding,
       scanCoding,
     ],
   },

@@ -22,6 +22,54 @@ const family = (
 ): ChoiceFamily => ({ key, cases: runs.map(make) });
 
 const easy = [
+  family("evolved-minute-unit", ([hub, , id]) =>
+    one(
+      b(
+        `A new Parquet export at ${hub} changes the numeric duration for ${id} from minutes to seconds but keeps the field type as int32. What must the loader do before combining it with old files?`,
+        `Tệp Parquet mới tại ${hub} đổi thời lượng của mã ${id} từ phút sang giây nhưng cột vẫn là int32. Trước khi gộp với tệp cũ, trình nạp cần làm gì?`,
+      ),
+      b(
+        "Apply an explicit unit rule for that source version; the shared type alone is insufficient.",
+        "Áp dụng quy tắc đơn vị rõ ràng cho phiên bản đó; cùng kiểu số là chưa đủ.",
+      ),
+      b(
+        "Concatenate immediately because integer types match.",
+        "Gộp ngay vì kiểu số nguyên giống nhau.",
+      ),
+      b(
+        "Turn durations with different units into zeros.",
+        "Thay các thời lượng khác đơn vị bằng 0.",
+      ),
+      b(
+        "Infer minutes from the number of digits in the identifier.",
+        "Suy số phút từ số chữ số của mã.",
+      ),
+    ),
+  ),
+  family("row-group-candidate-at-inclusive-maximum", ([hub, , , deadline]) =>
+    one(
+      b(
+        `A file under ${hub} contains a row group whose measured maximum is ${deadline} minutes. The scan keeps durations at least ${deadline}. How should a metadata check treat the group?`,
+        `Tệp ở ${hub} có nhóm dòng với số phút đo lớn nhất là ${deadline}. Truy vấn giữ số phút từ ${deadline} trở lên. Kiểm tra siêu dữ liệu nên xử lý nhóm thế nào?`,
+      ),
+      b(
+        "Keep the group as a candidate, then apply the predicate to actual rows.",
+        "Giữ nhóm để xét rồi áp dụng điều kiện lên từng dòng thật.",
+      ),
+      b(
+        "Prune the group because its maximum merely equals the threshold.",
+        "Bỏ nhóm vì số lớn nhất chỉ bằng ngưỡng.",
+      ),
+      b(
+        "Keep every row in the group without filtering.",
+        "Giữ mọi dòng của nhóm mà không cần lọc.",
+      ),
+      b(
+        "Treat the maximum as the common duration of all rows.",
+        "Coi số lớn nhất là thời gian của mọi dòng.",
+      ),
+    ),
+  ),
   family("stale-expected-revision", ([hub, , id, rev]) =>
     one(
       b(

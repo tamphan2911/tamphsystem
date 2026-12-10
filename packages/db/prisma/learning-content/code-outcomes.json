@@ -2078,6 +2078,24 @@
     "output": "reader_starts:release=1;001=8,002=NA\nwriter_uncommitted:release=2;001=4,002=0\nreader_before_commit:release=1;001=8,002=NA\nreader_after_commit:release=1;001=8,002=NA\nreader_new_snapshot:release=2;001=4,002=0\nreader_after_rollback:release=2;001=4,002=0",
     "runtime": "Python 3.12.10"
   },
+  "826a83de8f847c383c40f68aded24b5e9bbae4f28508f968a3958ab4fcf588a6": {
+    "kind": "console",
+    "note": [
+      "A known rename and safe cast let the valid versions combine. Numeric IDs and values outside int32 are rejected.",
+      "Đổi tên trường theo phiên bản và ép kiểu an toàn cho phép gộp các tệp hợp lệ. Mã dạng số và giá trị ngoài miền int32 bị loại."
+    ],
+    "output": "old:accepted:2\nnew:accepted:2\noverflow:rejected:ArrowInvalid\nnumeric_id:rejected:ValueError\n001:5,None,v1\n002:None,None,v1\n003:8,None,v2\n1:0,A,v2",
+    "runtime": "Python 3.12.10, PyArrow 17.0.0"
+  },
+  "2cda50d5d91b32573f8f072b3b14b61b9914e2d58ce94ccddac35313b8d5ea97": {
+    "kind": "console",
+    "note": [
+      "Both layouts skip one file. Statistics also skip two row groups without changing which three records match.",
+      "Cả hai cách bỏ qua một tệp. Thống kê còn bỏ thêm hai nhóm dòng mà không đổi ba bản ghi thỏa điều kiện."
+    ],
+    "output": "stats:files=1/2\n  groups=2,3;total_groups=4\n  matches=N04:9,N05:12,N07:15\nno_stats:files=1/2\n  groups=0,1,2,3;total_groups=4\n  matches=N04:9,N05:12,N07:15",
+    "runtime": "Python 3.12.10, PyArrow 17.0.0"
+  },
   "fe902778cbb7b9c29439b810fd5e0a5ae250e83e2cc8bf37b45dd5a047f33c40": {
     "kind": "console",
     "note": [

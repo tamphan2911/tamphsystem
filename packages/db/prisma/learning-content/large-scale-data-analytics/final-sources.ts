@@ -64,10 +64,10 @@ export const finalIngestion = examBank(
       "Loại theo quy tắc nghiệp vụ, không phải quy tắc cú pháp.",
     ),
     pair(
-      "A preview requests a subset of the columns.",
-      "Bản xem trước chỉ cần một phần các cột.",
-      "Use projection to restrict returned fields.",
-      "Dùng phép chọn cột để giới hạn trường trả về.",
+      "One source contains a numeric ID with an unknown original zero prefix.",
+      "Một nguồn ghi mã dạng số, không biết ban đầu có bao nhiêu số 0 ở đầu.",
+      "Reject the incompatible ID contract rather than guessing the original text.",
+      "Từ chối mã sai quy ước thay vì đoán chuỗi ban đầu.",
     ),
     pair(
       "A report reads only one date partition.",
