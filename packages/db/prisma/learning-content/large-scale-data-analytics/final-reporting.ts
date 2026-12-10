@@ -53,10 +53,10 @@ export const finalSql = examBank(
   ],
   [
     pair(
-      "The analyst changes an alert threshold after inspecting the reserved evaluation weeks.",
-      "Người phân tích đổi ngưỡng cảnh báo sau khi xem các tuần dành riêng để đánh giá.",
-      "The revised rule needs a new holdout period for an independent evaluation.",
-      "Quy tắc mới cần một giai đoạn chưa xem để được đánh giá độc lập.",
+      "A frozen alert rule reaches its detection target but exceeds the desk's stated capacity in one week.",
+      "Quy tắc đã chốt đạt tỷ lệ phát hiện yêu cầu nhưng có một tuần vượt công suất của nhóm kiểm tra.",
+      "Keep expansion on hold and verify a capacity response before reconsidering.",
+      "Tạm dừng mở rộng và kiểm tra cách xử lý thiếu công suất trước khi xem xét lại.",
     ),
     pair(
       "An end scan is missing although an independent recipient confirmation arrived within the fixed observation window.",

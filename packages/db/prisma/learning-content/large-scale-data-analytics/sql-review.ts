@@ -24,6 +24,30 @@ const sql = (en: string, vi: string, query: string) =>
 
 export const sqlBank: Bank = {
   easy: [
+    family("peak-review-not-average", ([hub]) =>
+      one(
+        b(
+          `The shared desk for ${hub} and its neighbors can accept at most two new reviews per week. The weekly counts are 3, 2, 0, and 1. Does the workload pass?`,
+          `Nhóm kiểm tra chung cho ${hub} và các điểm lân cận nhận tối đa hai việc mới mỗi tuần. Số lượt theo tuần là 3, 2, 0 và 1. Khối lượng có đạt điều kiện không?`,
+        ),
+        b(
+          "No. A week has three reviews even though the mean is below two.",
+          "Không. Có tuần ba lượt dù trung bình dưới hai.",
+        ),
+        b(
+          "Yes. The mean below two proves every week fits.",
+          "Có. Trung bình dưới hai chứng minh tuần nào cũng đủ công suất.",
+        ),
+        b(
+          "Yes. Exclude the busiest week before comparing to capacity.",
+          "Có. Bỏ tuần bận nhất trước khi so công suất.",
+        ),
+        b(
+          "No. The four-week total must also be at most two.",
+          "Không. Tổng bốn tuần cũng phải không quá hai.",
+        ),
+      ),
+    ),
     family("pending-is-still-work", ([hub]) =>
       one(
         b(
@@ -339,6 +363,30 @@ export const sqlBank: Bank = {
     ),
   ],
   hard: [
+    family("bounded-independent-decision", ([hub]) =>
+      both(
+        b(
+          `At ${hub}, precision improves after an unresolved alert receives a confirmed incident label. Review demand was already above the predeclared peak capacity in one week. Which two statements belong in the recommendation?`,
+          `Ở ${hub}, tỷ lệ cảnh báo đúng tăng sau khi cảnh báo chờ nhãn được xác nhận là sự cố. Khối lượng kiểm tra ở một tuần đã vượt công suất đặt trước. Hai nhận định nào nên có trong đề xuất?`,
+        ),
+        b(
+          "Update the accuracy counts with the new label but keep the historical workload fixed.",
+          "Cập nhật số đếm độ chính xác theo nhãn mới nhưng giữ nguyên khối lượng việc đã phát sinh.",
+        ),
+        b(
+          "Keep the original expansion decision on hold until the capacity issue is addressed and checked.",
+          "Tiếp tục tạm dừng mở rộng cho đến khi xử lý và kiểm tra được vấn đề công suất.",
+        ),
+        b(
+          "Delete that alert from the earlier workload because it was confirmed.",
+          "Xóa cảnh báo khỏi khối lượng việc trước đây vì nay đã xác nhận.",
+        ),
+        b(
+          "Expand automatically whenever an accuracy metric improves.",
+          "Tự động mở rộng mỗi khi một chỉ tiêu độ chính xác tăng.",
+        ),
+      ),
+    ),
     family("small-denominator-wilson-interpretation", ([hub]) =>
       both(
         b(

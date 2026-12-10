@@ -1,4 +1,13 @@
 {
+  "f05e8bbfe8fb019a2617cd7351136e8c16782228cf31844396e8e063299f93a4": {
+    "kind": "console",
+    "note": [
+      "Recall and eligibility meet the predeclared floors. Precision and peak review capacity fail independently, so expansion stays on hold.",
+      "Tỷ lệ phát hiện và độ bao phủ đạt mức đặt trước. Tỷ lệ cảnh báo đúng và công suất tuần cao điểm đều chưa đạt, nên vẫn tạm dừng mở rộng."
+    ],
+    "output": "scored:TP=3,FP=2,FN=1,TN=2;pending=2,low_support=2\nweek1:alerts=3,above_capacity=1\nweek2:alerts=2,above_capacity=0\nweek3:alerts=0,above_capacity=0\nweek4:alerts=1,above_capacity=0\ncoverage:10/12,gate=pass\nrecall:3/4,gate=pass\nprecision:3/5,gate=hold\ncapacity:gate=hold\nexpansion:hold",
+    "runtime": "Python 3.12.10"
+  },
   "e8b7eb8d6fec6f79201a7dbfefe44a770fae24cf894a0f4e6c71ca2f6407412f": {
     "kind": "console",
     "note": [

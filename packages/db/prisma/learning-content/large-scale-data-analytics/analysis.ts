@@ -1,3 +1,4 @@
+import { alertGatesCoding } from "./alert-gates-coding";
 import { readingAlertHoldout } from "./alert-holdout";
 import { alertScoringCoding } from "./alert-scoring-coding";
 import { readingAlertWorkload } from "./alert-workload";
@@ -15,9 +16,11 @@ import { correlationCoding } from "./correlation-coding";
 import { readingHandoff } from "./dataframe-handoff";
 import { readingDockSnapshots } from "./dock-snapshots";
 import { readingDock } from "./dock-validation";
+import { readingExplorationBrief } from "./exploration-brief";
 import { followupCoding } from "./followup-coding";
 import { readingFollowupSample } from "./followup-sample";
 import { handoffCoding } from "./handoff-coding";
+import { readingIndependentCohort } from "./independent-alert-cohort";
 import { readingIncidentTriangulation } from "./incident-triangulation";
 import { intervalCoding } from "./interval-coding";
 import { readingIntervalCoverage } from "./interval-coverage";
@@ -200,6 +203,10 @@ export const analyticsAnalysis = [
             "Investigate a weekly reporting anomaly in a notebook",
             "Dùng notebook điều tra một tuần có số liệu bất thường",
           ),
+          b(
+            "Validate rollout on an independent cohort and write a decision brief",
+            "Kiểm tra điều kiện mở rộng trên đợt độc lập và viết bản đề xuất",
+          ),
         ],
         b(
           "Dispatch wants the same figures from SQL and DataFrame pipelines. Its new question about distance and delivery time uses only shipments with both values, so the report must also show who was left out.",
@@ -233,6 +240,9 @@ export const analyticsAnalysis = [
       readingAlertWorkload,
       alertWorkloadCoding,
       readingNotebook,
+      readingIndependentCohort,
+      alertGatesCoding,
+      readingExplorationBrief,
     ],
   },
 ] as const;

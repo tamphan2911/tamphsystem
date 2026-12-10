@@ -17,6 +17,7 @@ import {
 } from "../../../../../apps/web/sites/learn/lib/completionRules";
 import { verifiedLessonOutcome } from "../../../../../apps/web/sites/learn/lib/lessonCodeOutcomes";
 import { isLessonPracticeFile } from "../../../../../apps/web/sites/learn/lib/lessonDownloads";
+import { alertGatesCoding } from "./alert-gates-coding";
 import { alertHoldoutCode, alertHoldoutOutput } from "./alert-holdout";
 import { alertScoringCoding } from "./alert-scoring-coding";
 import { alertWorkloadCode, alertWorkloadOutput } from "./alert-workload";
@@ -39,6 +40,7 @@ import { dockCode, dockOutput } from "./dock-validation";
 import { followupCoding } from "./followup-coding";
 import { followupCode, followupOutput } from "./followup-sample";
 import { handoffCoding } from "./handoff-coding";
+import { cohortAuditCode, cohortAuditOutput } from "./independent-alert-cohort";
 import {
   triangulationCode,
   triangulationOutput,
@@ -304,6 +306,33 @@ for total, incomplete, actual in data["weeks"]:
         counts[group[alert, actual]] += 1
 print(",".join(f"{key}={counts[key]}" for key in keys))`;
 
+const gateSolution = `${alertGatesCoding.initialCode}
+from collections import Counter
+
+weekly = Counter()
+eligible = tp = known_alerts = known_incidents = 0
+for week, total, incomplete, actual in rows:
+    if total < 20:
+        continue
+    eligible += 1
+    alert = incomplete * 5 >= total
+    weekly[week] += alert
+    if actual is not None:
+        known_alerts += alert
+        known_incidents += actual == 1
+        tp += alert and actual == 1
+
+def gate(name, n, d, floor_n, floor_d):
+    print(f"{name}:{n}/{d}" if d else f"{name}:NA")
+    return d > 0 and n * floor_d >= d * floor_n
+
+coverage = gate("coverage", eligible, len(rows), 4, 5)
+recall = gate("recall", tp, known_incidents, 2, 3)
+precision = gate("precision", tp, known_alerts, 2, 3)
+peak = max(weekly.values(), default=0)
+print(f"peak_alerts:{peak}")
+print("decision:eligible_for_review" if all((coverage, recall, precision, peak <= 2)) else "decision:hold")`;
+
 const workloadSolution = alertWorkloadCoding.initialCode.replace(
   workloadPlaceholder,
   `
@@ -326,6 +355,10 @@ const workloadSolution = alertWorkloadCoding.initialCode.replace(
 
 test("transformation and exploration lessons have verified outcomes and exact fixture links", () => {
   const downloads = new Map([
+    [
+      "evaluate-expansion-on-an-independent-alert-cohort",
+      ["followup-cohort-audit.csv"],
+    ],
     [
       "separate-review-workload-from-alert-accuracy",
       ["hub-alert-workload.csv"],
@@ -385,7 +418,7 @@ test("transformation and exploration lessons have verified outcomes and exact fi
     assert.equal(lessons[0].type, "LESSON_INTRODUCTION");
     assert.equal(
       lessons.filter((lesson) => lesson.type === "EXERCISE_CODING").length,
-      key === "dataframe-transforms" ? 9 : 7,
+      key === "dataframe-transforms" ? 9 : 8,
     );
     for (const lesson of lessons) {
       const fences = (body: string) =>
@@ -427,6 +460,7 @@ test("transformation and exploration lessons have verified outcomes and exact fi
     correlationCoding,
     alertScoringCoding,
     alertWorkloadCoding,
+    alertGatesCoding,
     handoffCoding,
     snapshotCoding,
     clockCoding,
@@ -461,6 +495,22 @@ test(
       }
     }
     for (const [exercise, correct, wrong] of [
+      [
+        alertGatesCoding,
+        gateSolution,
+        gateSolution.replace(
+          "weekly[week] += alert",
+          "weekly[week] += alert and actual is not None",
+        ),
+      ],
+      [
+        alertGatesCoding,
+        gateSolution,
+        gateSolution.replace(
+          "n * floor_d >= d * floor_n",
+          "n * floor_d > d * floor_n",
+        ),
+      ],
       [
         alertWorkloadCoding,
         workloadSolution,
@@ -660,6 +710,10 @@ test(
     }
     assert.equal(await execute(sqlStarter, ""), "NO SHIPMENTS");
     assert.equal(
+      await execute(gateSolution, ""),
+      "coverage:4/5\nrecall:2/2\nprecision:2/3\npeak_alerts:3\ndecision:hold",
+    );
+    assert.equal(
       await execute(workloadSolution, ""),
       "N:coverage=2/2,alerts=2/2,pending=1,precision=1/1,recall=1/1\nS:coverage=0/1,alerts=0/1,pending=0,precision=NA,recall=NA\nALL:coverage=2/3,alerts=2/3,pending=1,precision=1/1,recall=1/1",
     );
@@ -724,6 +778,70 @@ test(
       "EAST:3,2\nWEST:1,1",
     );
     assert.equal(sqlReadiness.type, "LESSON_EXPLORATION");
+  },
+);
+
+test(
+  "Python verifies the independent cohort and its decision gates",
+  { skip: !python },
+  () => {
+    const cwd = mkdtempSync(
+      join(tmpdir(), "analytics-independent-alert-cohort-"),
+    );
+    const run = (code: string) =>
+      execFileSync(python!, ["-c", code], {
+        cwd,
+        encoding: "utf8",
+        stdio: ["pipe", "pipe", "pipe"],
+        timeout: 30_000,
+      })
+        .trim()
+        .replace(/\r\n/g, "\n");
+    try {
+      const fixture = "followup-cohort-audit.csv";
+      const file = join(cwd, fixture);
+      copyFileSync(new URL(fixture, files), file);
+      assert.equal(run(cohortAuditCode), cohortAuditOutput);
+      const source = readFileSync(file, "utf8");
+      assert(source.includes("4,N,40,12,"));
+      const resolved = source.replace("4,N,40,12,", "4,N,40,12,1");
+      writeFileSync(file, resolved);
+      const updated = run(cohortAuditCode);
+      assert.equal(
+        updated,
+        cohortAuditOutput
+          .replace(
+            "TP=3,FP=2,FN=1,TN=2;pending=2",
+            "TP=4,FP=2,FN=1,TN=2;pending=1",
+          )
+          .replace("recall:3/4", "recall:4/5")
+          .replace("precision:3/5,gate=hold", "precision:4/6,gate=pass"),
+      );
+      const moreCapacity = cohortAuditCode.replace(
+        '"capacity": 2',
+        '"capacity": 3',
+      );
+      assert.notEqual(moreCapacity, cohortAuditCode);
+      assert.equal(
+        run(moreCapacity),
+        updated
+          .replace(
+            "week1:alerts=3,above_capacity=1",
+            "week1:alerts=3,above_capacity=0",
+          )
+          .replace(
+            "capacity:gate=hold\nexpansion:hold",
+            "capacity:gate=pass\nexpansion:eligible_for_review",
+          ),
+      );
+      writeFileSync(file, resolved.trimEnd() + "\n1,N,20,4,1\n");
+      assert.throws(
+        () => run(cohortAuditCode),
+        /invalid or duplicate hub-week/,
+      );
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+    }
   },
 );
 
