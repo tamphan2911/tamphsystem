@@ -186,10 +186,10 @@ export const finalJoins = examBank(
       "Số đơn có quãng đường thấp hơn số đơn khớp.",
     ),
     pair(
-      "Two services at one hub have different references.",
-      "Một điểm có hai dịch vụ với thông tin tra cứu khác nhau.",
-      "Service needs to be part of the lookup key.",
-      "Dịch vụ cần là một phần của khóa tra.",
+      "Two extracts agree on the set of projected rows, but a repeated pair may have been lost.",
+      "Hai bản có cùng tập dòng sau khi chọn cột, nhưng có thể một dòng lặp đã mất.",
+      "Compare how many copies of each typed row occur in both extracts.",
+      "So số lần xuất hiện của từng dòng cùng kiểu ở hai bản.",
     ),
     pair(
       "One reference version starts on the second dispatch day.",

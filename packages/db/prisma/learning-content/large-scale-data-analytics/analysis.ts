@@ -1,3 +1,5 @@
+import { allocationCoding } from "./allocation-coding";
+import { readingAllocationRevisions } from "./allocation-revisions";
 import { clockCoding } from "./clock-coding";
 import { readingClockCoverage } from "./clock-coverage";
 import { readingClock } from "./clock-windows";
@@ -11,6 +13,7 @@ import { readingMeasurementBias } from "./measurement-bias";
 import { readingNotebook } from "./notebook-lab";
 import { readingPairs } from "./paired-exploration";
 import { routeCoding } from "./route-coding";
+import { readingRowContract } from "./row-contract";
 import { snapshotCoding } from "./snapshot-coding";
 import { sqlCoding } from "./sql-coding";
 import { readingSqlReport } from "./sql-report";
@@ -65,6 +68,10 @@ export const analyticsAnalysis = [
             "Compare row and time windows, then audit readings against a changing schedule",
             "So sánh cửa sổ theo dòng và theo thời gian, rồi đối chiếu số đo với lịch thay đổi",
           ),
+          b(
+            "Resolve revisions in order and verify the output without losing repeated rows",
+            "Chọn bản sửa theo đúng thứ tự và đối chiếu cả những dòng giống nhau trong đầu ra",
+          ),
         ],
         b(
           "The dispatch team has shipment counts but wants distance by route. A duplicated reference key can inflate the report, while an inner join can hide exactly the orders with missing reference data.",
@@ -89,6 +96,9 @@ export const analyticsAnalysis = [
       readingClock,
       readingClockCoverage,
       clockCoding,
+      readingAllocationRevisions,
+      allocationCoding,
+      readingRowContract,
     ],
   },
   {

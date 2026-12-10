@@ -1,4 +1,22 @@
 {
+  "e87dae5458e718d8af3e526c88e8557997616ba178366192cdfde2096762ac1b": {
+    "kind": "console",
+    "note": [
+      "Revision 3 remains the winner despite a later receipt of revision 2 and a replay of revision 1. Booking 002's zero and 003's missing count remain distinct.",
+      "Bản số 3 vẫn có hiệu lực dù bản số 2 đến sau và bản số 1 được gửi lại. Số 0 của lịch 002 vẫn khác số cửa chưa rõ của lịch 003."
+    ],
+    "output": "cutoff=10\n001:r1,set,5\n002:r1,set,2\ncutoff=22\n001:r3,cancel,NA\n002:r2,set,0\n003:r1,set,NA\nactive:002,003\nreplay_check:pass",
+    "runtime": "Python 3.12.10 · PySpark 3.5.10 · Java 17"
+  },
+  "19e8fdabaaf1733309311f982d689416ccd845868fde7c322ebfce8c02b0b375": {
+    "kind": "console",
+    "note": [
+      "Matching totals hide one missing copy of (N, 0) and one extra copy of (N, null). Reordering the same typed rows and columns does not change the result.",
+      "Số tổng hợp vẫn khớp dù thiếu một dòng (N, 0) và thừa một dòng (N, null). Đổi thứ tự dòng hoặc vị trí cột không làm đổi kết quả đối chiếu."
+    ],
+    "output": "expected:rows=5,total=4\ncandidate:rows=5,total=4\nflawed\nmissing,N,0:1\nunexpected,N,NA:1\ngate:fail\nreordered\ngate:pass",
+    "runtime": "Python 3.12.10 · PySpark 3.5.10 · Java 17"
+  },
   "487f268cf642f657aab7aa2ef634980abe31fdfcac5452db7b7ae343faa4174e": {
     "kind": "console",
     "note": [

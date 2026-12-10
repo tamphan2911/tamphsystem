@@ -17,6 +17,8 @@ import {
 } from "../../../../../apps/web/sites/learn/lib/completionRules";
 import { verifiedLessonOutcome } from "../../../../../apps/web/sites/learn/lib/lessonCodeOutcomes";
 import { isLessonPracticeFile } from "../../../../../apps/web/sites/learn/lib/lessonDownloads";
+import { allocationCoding } from "./allocation-coding";
+import { allocationCode, allocationOutput } from "./allocation-revisions";
 import { analyticsAnalysis } from "./analysis";
 import { clockCoding } from "./clock-coding";
 import { clockCoverageCode, clockCoverageOutput } from "./clock-coverage";
@@ -27,6 +29,7 @@ import { handoffCoding } from "./handoff-coding";
 import { joinCode, joinOutput } from "./joins";
 import { pairedCode, pairedOutput } from "./paired-exploration";
 import { routeCoding } from "./route-coding";
+import { rowContractCode, rowContractOutput } from "./row-contract";
 import { snapshotCoding } from "./snapshot-coding";
 import { sqlCoding, sqlStarter } from "./sql-coding";
 import { readinessStarter, sqlReadiness } from "./sql-readiness";
@@ -112,6 +115,26 @@ for zone, minute in data["queries"]:
     total = sum(measured) if measured else "NA"
     print(f"{zone},{minute}:{len(records)},{len(measured)},{total}")`;
 
+const allocationSolution = `${allocationCoding.initialCode}
+def latest_active(data):
+    visible = {}
+    for key, revision, received, operation, bays in data["records"]:
+        if received > data["cutoff"]:
+            continue
+        version = (key, revision)
+        payload = (operation, bays)
+        if version in visible and visible[version] != payload:
+            return ["CONFLICT"]
+        visible[version] = payload
+    latest = {}
+    for (key, revision), payload in visible.items():
+        if key not in latest or revision > latest[key][0]:
+            latest[key] = (revision, *payload)
+    return [f"{key}:{r},{bays if bays is not None else 'NA'}"
+            for key, (r, op, bays) in sorted(latest.items()) if op == "set"] or ["NO ACTIVE BOOKINGS"]
+
+print("\\n".join(latest_active(data)))`;
+
 test("transformation and exploration lessons have verified outcomes and exact fixture links", () => {
   const downloads = new Map([
     ["protect-shipment-grain", ["routes.csv", "shipments.csv"]],
@@ -136,12 +159,14 @@ test("transformation and exploration lessons have verified outcomes and exact fi
     "classify-dock-capacity-with-nulls",
     "audit-two-dock-snapshots-by-key",
     "compare-row-and-clock-windows",
+    "resolve-allocation-revisions-at-a-cutoff",
+    "gate-a-candidate-against-an-independent-row-contract",
   ]);
   for (const { key, lessons } of analyticsAnalysis) {
     assert.equal(lessons[0].type, "LESSON_INTRODUCTION");
     assert.equal(
       lessons.filter((lesson) => lesson.type === "EXERCISE_CODING").length,
-      key === "dataframe-transforms" ? 6 : 1,
+      key === "dataframe-transforms" ? 7 : 1,
     );
     for (const lesson of lessons) {
       const fences = (body: string) =>
@@ -180,6 +205,7 @@ test("transformation and exploration lessons have verified outcomes and exact fi
     handoffCoding,
     snapshotCoding,
     clockCoding,
+    allocationCoding,
   ]) {
     assert.equal(parseCodingTests(exercise.completionTests).length, 5);
   }
@@ -208,6 +234,22 @@ test(
       }
     }
     for (const [exercise, correct, wrong] of [
+      [
+        allocationCoding,
+        allocationSolution,
+        allocationSolution.replace(
+          'if received > data["cutoff"]:',
+          'if received > data["cutoff"] or operation == "cancel":',
+        ),
+      ],
+      [
+        allocationCoding,
+        allocationSolution,
+        allocationSolution.replace(
+          "if key not in latest or revision > latest[key][0]:",
+          "if True:",
+        ),
+      ],
       [
         sqlCoding,
         sqlSolution,
@@ -266,6 +308,7 @@ test(
     assert.equal(await execute(sqlStarter, ""), "NO SHIPMENTS");
     assert.equal(await execute(sqlSolution, ""), "EAST,express:3,2,1");
     assert.equal(await execute(routeSolution, ""), "EAST:1,1,0,1,1");
+    assert.equal(await execute(allocationSolution, ""), "B:1,0");
     assert.equal(
       await execute(clockSolution, ""),
       "A,20:2,1,0\nB,20:1,1,9\nA,21:2,1,5",
@@ -299,6 +342,53 @@ test(
       "EAST:3,2\nWEST:1,1",
     );
     assert.equal(sqlReadiness.type, "LESSON_EXPLORATION");
+  },
+);
+
+test(
+  "Spark rejects conflicting visible revisions and checks candidate types and copies",
+  { skip: !spark },
+  () => {
+    const run = (code: string) =>
+      execFileSync(python!, ["-c", code], {
+        env: {
+          ...process.env,
+          PYTHONUTF8: "1",
+          SPARK_LOCAL_IP: "127.0.0.1",
+          PYSPARK_PYTHON: python,
+        },
+        encoding: "utf8",
+        stdio: ["pipe", "pipe", "pipe"],
+        timeout: 90_000,
+      })
+        .split(/\r?\n/)
+        .filter((line) => line && !line.startsWith("SUCCESS: "))
+        .join("\n");
+
+    assert.equal(run(allocationCode), allocationOutput);
+    const lateConflict = allocationCode.replace(
+      '("004", 1, 25, "set", 1),',
+      '("004", 1, 25, "set", 1), ("002", 2, 23, "set", 1),',
+    );
+    assert.notEqual(lateConflict, allocationCode);
+    assert.equal(run(lateConflict), allocationOutput);
+    assert.throws(
+      () =>
+        run(
+          lateConflict.replace(
+            "current_at(source, 22)",
+            "current_at(source, 23)",
+          ),
+        ),
+      /conflicting revision at cutoff/,
+    );
+    assert.equal(run(rowContractCode), rowContractOutput);
+    const wrongType = rowContractCode.replace(
+      'expected.select("bays", "zone")',
+      'expected.select(F.col("bays").cast("string").alias("bays"), "zone")',
+    );
+    assert.notEqual(wrongType, rowContractCode);
+    assert.throws(() => run(wrongType), /wrong output columns or types/);
   },
 );
 

@@ -166,6 +166,30 @@ export const joinBank: Bank = {
     ),
   ],
   medium: [
+    family("version-and-receipt-have-different-roles", ([hub, , n, minute]) =>
+      both(
+        b(
+          `At ${hub}, booking revision ${n} cancels at receipt minute ${minute}. Revision ${n - 1} arrives one minute later. For a cutoff at minute ${minute + 1}, which two rules keep the active list correct?`,
+          `Ở ${hub}, hệ thống nhận bản hủy số ${n} vào phút ${minute}. Bản số ${n - 1} đến muộn hơn một phút. Khi chốt ở phút ${minute + 1}, hai quy tắc nào giúp giữ đúng danh sách đang dùng?`,
+        ),
+        b(
+          "Use receipt time only to determine which messages were available at the cutoff.",
+          "Dùng phút nhận để xác định đã có những bản nào tại mốc chốt.",
+        ),
+        b(
+          "Select the highest visible revision before filtering out cancelled bookings.",
+          "Chọn bản có số lớn nhất trong các bản đã nhận rồi mới loại lịch hủy.",
+        ),
+        b(
+          "Let the last receipt win even when it has a lower revision.",
+          "Lấy bản đến sau cùng dù số bản sửa thấp hơn.",
+        ),
+        b(
+          "Remove cancellations from the events before choosing winners.",
+          "Bỏ dòng hủy trước khi chọn bản có hiệu lực.",
+        ),
+      ),
+    ),
     family("counts", ([hub, service, n]) =>
       both(
         codePrompt(
@@ -255,6 +279,30 @@ export const joinBank: Bank = {
     ),
   ],
   hard: [
+    family("typed-multiset-output", ([hub, , n]) =>
+      both(
+        b(
+          `A file for ${hub} has ${n} copies of one projected pair, but the independent example expects ${n + 1}. The column order can differ. Which two steps give an exact typed comparison?`,
+          `Một tệp cho ${hub} có ${n} dòng giống nhau, trong khi bảng chuẩn lập riêng có ${n + 1}. Thứ tự cột có thể khác nhau. Hai bước nào giúp so sánh chính xác cả kiểu lẫn nội dung?`,
+        ),
+        b(
+          "Check column names and types, then align column positions by name.",
+          "Kiểm tra tên, kiểu cột rồi sắp vị trí cột theo tên.",
+        ),
+        b(
+          "Find missing and excess copies with exceptAll in both directions.",
+          "Dùng exceptAll hai chiều để tìm số dòng thiếu và thừa.",
+        ),
+        b(
+          "Use distinct first so each projected pair is counted once.",
+          "Dùng distinct trước để mỗi cặp chỉ được tính một lần.",
+        ),
+        b(
+          "Convert all values to text and accept any result with the same sum.",
+          "Đổi mọi giá trị thành chuỗi rồi chấp nhận nếu tổng bằng nhau.",
+        ),
+      ),
+    ),
     family("audit-silent-schedule", ([hub, , n]) =>
       both(
         b(
