@@ -1,0 +1,5 @@
+channel,shift,first_cases,first_pass,repeat_passes,completed_cases,intake_minutes,review_minutes,notice_minutes
+counter,day,18,14,4,17,80,145,60
+counter,evening,14,8,8,12,60,120,45
+online,day,22,19,5,21,100,170,70
+online,evening,17,14,5,16,70,145,60

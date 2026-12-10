@@ -2,7 +2,7 @@
 
 Status: in development. All eight modules have teaching sessions and a
 section review. The midterm, final, and instructor-graded capstone are
-implemented. The course currently has 124 teaching sessions. Do not
+implemented. The course currently has 128 teaching sessions. Do not
 provision this incomplete course.
 
 Primary textbook: Debra Paul, James Cadle, Malcolm Eva, Craig Rollason, and
@@ -27,7 +27,7 @@ with different, clearly bounded samples for different lessons.
 | Module | Primary passage in BCS 4e | Learner evidence | Status |
 | --- | --- | --- | --- |
 | Needs, stakeholders and decisions | Ch. 1, range of analysis activities and role variants; ch. 4, situation investigation; ch. 6, stakeholder perspectives and responsibility charts; ch. 10, types of requirement | Define a measurable problem, distinguish cause from symptoms, and use safeguards and proportional evidence to inform a decision | 15 teaching sessions and the section review |
-| Current operations and the target state | Ch. 3, strategic alignment; ch. 7, enterprise level, process hierarchy, and measurement; ch. 8, gap analysis and POPIT | Trace a case across roles, compare queue measures, verify a guardrail with a spreadsheet and rehearse exceptions | 17 teaching sessions and the section review |
+| Current operations and the target state | Ch. 3, strategic alignment; ch. 7, enterprise level, process hierarchy, and measurement; ch. 8, gap analysis and POPIT | Trace handoffs, identify a bottleneck, compare batch schedules, and distinguish first-pass success from eventual completion | 21 teaching sessions and the section review |
 | Feasibility, risk and quantitative reasoning | Ch. 9, assessing feasibility, investment appraisal, and structure of a business case; ch. 5, quantitative approaches | Compare options under risk, reconcile interim funding, and diagnose forecast errors before making a recommendation | 18 teaching sessions and the section review |
 | Planning requirements work | Ch. 4, the analysis service framework; ch. 6, role assignments; ch. 13, delivery lifecycles and roles | Decompose work, reconcile specialist capacity, protect approval cutoffs and qualify fallback evidence | 16 teaching sessions and the section review |
 | Requirements scope and change control | Ch. 12, managing requirements; ch. 11, requirements catalogues | Trace a baseline, resolve conflicts, reassess outstanding work, and plan a rollback without erasing business decisions | 13 teaching sessions and the section review |
@@ -72,8 +72,11 @@ audit lesson downloads `enterprise-service-pilot.csv`. The choice to retain
 overdue open cases and the separate check-recorded denominator were both
 verified at minutes 45 and 60 against the CSV.
 
-The timed review draws ten questions on process interpretation, measurement,
-control and pilot decisions. The 100 items support ten non-repeating draws
+Only the follow-on shift worksheet uses `enterprise-shift-workload.csv`.
+The test independently reconstructs the 12-minute review overload at the
+evening counter and shows why transferring 15 minutes creates a deficit
+in another shift. The timed review draws ten questions on process interpretation,
+measurement, control and pilot decisions. Its 104 items support ten non-repeating draws
 and use different evidence from the worksheet. The assigned BCS and BPMN
 pages introduce SIPOC, gap analysis and gateway semantics where learners need
 them, not in the quiz or the introductory session.

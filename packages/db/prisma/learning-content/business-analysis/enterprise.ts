@@ -3,6 +3,8 @@ import { enterpriseWorkshop } from "./enterprise-workshop";
 import { enterpriseFlow } from "./enterprise-flow";
 import { enterpriseDesign, enterpriseRehearsal } from "./enterprise-change";
 import { enterpriseEvidence } from "./enterprise-evidence";
+import { enterpriseCapacity } from "./enterprise-capacity";
+import { enterpriseRework } from "./enterprise-rework";
 
 export const businessEnterprise = {
   key: "enterprise",
@@ -270,6 +272,8 @@ export const businessEnterprise = {
       ],
     }),
     ...enterpriseFlow,
+    ...enterpriseCapacity,
+    ...enterpriseRework,
     ...enterpriseDesign,
     enterpriseWorkshop,
     ...enterpriseEvidence,

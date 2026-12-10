@@ -26,7 +26,7 @@ A course being live does not mean this audit is complete.
 | 6     | Macroeconomics II                 | Live: eight sections, 40 lessons, 10 timed banks and policy memo     |
 | 7     | Large-Scale Data Analytics        | Live: 150 lessons, eight assessments, and a capstone                 |
 | 8     | Crowdfunding and Crowd Markets    | 150 bilingual teaching sessions, seven timed banks and a capstone    |
-| 9     | Business Analysis                 | [In development](business-analysis/README.md): 124 sessions, eight reviews, midterm, final and capstone; curriculum expansion pending |
+| 9     | Business Analysis                 | [In development](business-analysis/README.md): 128 sessions, eight reviews, midterm, final and capstone; curriculum expansion pending |
 | 10    | FinTech Entrepreneurship          | Syllabus map only                                                    |
 | 11    | Web Design and Security           | Syllabus map only; defensive teaching                                |
 | 12    | Econometrics I                    | Existing Econometrics outline; merge into the textbook-led sequence  |

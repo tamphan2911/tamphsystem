@@ -11,6 +11,7 @@ import {
   processObservations,
 } from "./enterprise-review-cases";
 import { baCourseId, t } from "./model";
+import { enterpriseOperationsReview } from "./enterprise-operations-review";
 
 const decisionChecks = processDecisions.map((c) =>
   one(
@@ -800,6 +801,7 @@ export function enterpriseReview() {
     hard: [
       { key: "reconcile", cases: transfers[1] },
       { key: "decide", cases: transfers[2] },
+      { key: "operations-capacity", cases: enterpriseOperationsReview },
     ],
     match: processObservations,
     diagnose: processCorrections,
