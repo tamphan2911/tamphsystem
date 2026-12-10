@@ -2,7 +2,7 @@
 
 Primary textbook: Jean-Georges Perrin, [Spark in Action, second edition](https://www.manning.com/books/spark-in-action-second-edition), Manning, 2020, ISBN 9781617295522. Verified the title and copyright pages of the copy in the synced Drive library at `UEL/Ebook/Print/4/02. Spark in Action.pdf`. Follow the textbook's structure from Spark architecture and typed data through ingestion, SQL, aggregations and delivery. Use its chapter references as assignments only when directly relevant; the student's runnable material is original and does not require a purchase. Link to [Apache Spark 3.5.10 documentation](https://spark.apache.org/docs/3.5.10/) for the chosen runtime, rather than redistributing the Drive PDF. Some textbook examples use Java; the course examples use Python.
 
-This is an unpublished course in development. Check the existing UEL outline for coverage. Python, basic joins and grouping in SQL, and exploratory analysis are prerequisites. Include a short SQL diagnostic so learners who already know SQL can start without waiting for a separate course.
+The course follows the existing UEL outline for coverage. Python, basic joins and grouping in SQL, and exploratory analysis are prerequisites. An optional SQL diagnostic lets learners check their preparation without taking a separate course.
 
 | Sequence                                | Textbook and required practice                                                                                                                                                                                                                                       |
 | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -29,7 +29,7 @@ The source reconciliation lab uses `source-dispatches.csv`, `source-gate.csv` an
 
 `verification-handoff.csv` is used only to produce and check the local evidence JSON. It keeps shipment IDs as text and embeds three post-verification outcomes: on time, late and unresolved. The preceding revised-evidence lab and both follow-up exercises use embedded inputs, not this CSV.
 
-The course is not registered in the catalog. The first section has an optional browser-only SQL diagnostic covering a left join, grouping and null-aware counts. `reviews.ts` assembles one timed review for each of the six sections. The pool sizes are 150 (baseline), 165 (distributed execution), 165 (ingestion), 155 (transformations), 170 (SQL), and 140 (reporting). The reviews cover code reading, interpretation, and diagnosis, with the same scoring key in both languages.
+The first section has an optional browser-only SQL diagnostic covering a left join, grouping and null-aware counts. `reviews.ts` assembles one timed review for each of the six sections. The pool sizes are 150 (baseline), 165 (distributed execution), 165 (ingestion), 155 (transformations), 170 (SQL), and 140 (reporting). The reviews cover code reading, interpretation, and diagnosis, with the same scoring key in both languages.
 
 `exams.ts` uses the site placement rule on the current draft. It puts the 12-question, 32-minute midterm after DataFrame transformations (67% of instructional sessions) and the 18-question, 48-minute final after reproducible reporting. The midterm and final use different prompts and matching sets from each other and the section reviews. Both support ten non-repeating attempts and exclude calculator-only short-answer items. Recheck placement before provisioning.
 
@@ -43,7 +43,7 @@ The course is not registered in the catalog. The first section has an optional b
 | Missingness, correlation and EDA  | Paired counts, conditional rates and unequal coverage are taught. The four-week notebook shows how a small denominator can mislead, and samples across the measured and unmeasured groups.                                                                         |
 | Repeatable reporting              | The Spark report verifies clean reruns; a shared notebook and CLI check fresh outputs, stable samples, input fingerprints and schema drift. The project asks for independently reproducible evidence.                                                              |
 
-The draft now has 150 instructional sessions, plus the optional diagnostic, assessments and capstone. The planned count is not a release sign-off. Read the actual student paths in both languages, verify the course-wide runtime and resource checks, and run the database and live release gates before publishing. The skew lab's largest partition fell from 720 to 236 rows in the recorded fixture; this is a distribution check, not a speed benchmark.
+The course has 150 instructional sessions, plus the optional diagnostic, assessments and capstone. The [release audit](RELEASE-AUDIT.md) records the checks and deployment gate. The skew lab's largest partition fell from 720 to 236 rows in the recorded fixture; this is a distribution check, not a speed benchmark.
 
 ## Authoring checks
 

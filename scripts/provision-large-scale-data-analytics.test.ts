@@ -3,12 +3,14 @@ import { statSync } from "node:fs";
 import { test } from "node:test";
 import { PrismaClient } from "@prisma/client";
 import { validateCourseAssessments } from "../apps/web/sites/learn/lib/assessmentStructure";
+import { redeemEnrollmentCode } from "../apps/web/sites/learn/lib/enrollmentCodes";
 import { projectSlotsFor } from "../apps/web/sites/learn/lib/projectRules";
 import { isLessonPracticeFile } from "../apps/web/sites/learn/lib/lessonDownloads";
 import {
   analyticsCourseId,
   buildAnalyticsModules,
   provisionAnalyticsDraft,
+  releaseAnalyticsCourse,
 } from "./provision-large-scale-data-analytics";
 
 test("the publication model places all assessments and the capstone after the intended instruction", () => {
@@ -57,7 +59,7 @@ test("assembled lesson links match in both languages and point to existing local
 
 const url = process.env.LEARN_DRAFT_TEST_DATABASE_URL;
 test(
-  "creates a private analytics draft without modifying prior work or duplicating it on rerun",
+  "rehearses draft, guarded release and enrollment without modifying prior work",
   { skip: !url },
   async () => {
     assert.equal(new URL(url!).hostname, "127.0.0.1", "Use local PostgreSQL");
@@ -81,6 +83,7 @@ test(
             const older = await tx.course.create({
               data: {
                 title: "Existing course",
+                learnIcon: "large-scale-data",
                 authorId: author.id,
                 isPublished: true,
                 modules: {
@@ -126,11 +129,27 @@ test(
             });
 
             assert.equal(await provisionAnalyticsDraft(tx), false);
+            assert.equal(await releaseAnalyticsCourse(tx), false);
+            await tx.course.create({
+              data: {
+                id: analyticsCourseId,
+                title: "Instructor draft",
+                authorId: author.id,
+              },
+            });
+            assert.equal(await provisionAnalyticsDraft(tx, author.id), false);
+            assert.equal(await releaseAnalyticsCourse(tx), false);
+            await tx.course.delete({ where: { id: analyticsCourseId } });
             assert.equal(await provisionAnalyticsDraft(tx, author.id), true);
             const draft = await tx.course.findUniqueOrThrow({
               where: { id: analyticsCourseId },
             });
             assert.equal(draft.isPublished, false);
+            assert.equal(
+              draft.learnIcon,
+              null,
+              "Keep the existing course icon assignment",
+            );
             await validateCourseAssessments(tx, analyticsCourseId);
             const sessions = { module: { courseId: analyticsCourseId } };
             assert.equal(await tx.session.count({ where: sessions }), 160);
@@ -146,6 +165,61 @@ test(
               data: { contentVi: "Bản sửa của giảng viên." },
             });
             assert.equal(await provisionAnalyticsDraft(tx, author.id), false);
+            await tx.session.update({
+              where: { id: coding.id },
+              data: { order: 999 },
+            });
+            assert.equal(
+              await releaseAnalyticsCourse(tx),
+              false,
+              "Do not publish a reordered draft",
+            );
+            assert.equal(
+              await tx.learnEnrollmentCode.count({
+                where: { courseId: analyticsCourseId },
+              }),
+              0,
+            );
+            await tx.session.update({
+              where: { id: coding.id },
+              data: { order: coding.order },
+            });
+
+            const review = await tx.session.findFirstOrThrow({
+              where: { ...sessions, assessmentKind: "SECTION_REVIEW" },
+              include: { learnExercise: true },
+            });
+            const draftAttempt = await tx.learnExerciseAttempt.create({
+              data: {
+                userId: author.id,
+                exerciseId: review.learnExercise!.id,
+                deadlineAt: attempt.deadlineAt,
+                questions: [{ id: "draft", prompt: "Frozen draft question" }],
+                answers: {},
+              },
+            });
+
+            assert.equal(await releaseAnalyticsCourse(tx), true);
+            const grant = await tx.learnEnrollmentCode.findFirstOrThrow({
+              where: { courseId: analyticsCourseId },
+            });
+            await redeemEnrollmentCode(
+              tx,
+              author.id,
+              analyticsCourseId,
+              grant.code,
+            );
+            assert(
+              await tx.enrollment.findUnique({
+                where: {
+                  userId_courseId: {
+                    userId: author.id,
+                    courseId: analyticsCourseId,
+                  },
+                },
+              }),
+            );
+            assert.equal(await releaseAnalyticsCourse(tx), false);
             assert.equal(await tx.session.count({ where: sessions }), 160);
             assert.equal(
               (await tx.session.findUniqueOrThrow({ where: { id: coding.id } }))
@@ -163,6 +237,27 @@ test(
                 where: { id: completion.id },
               }),
               completion,
+            );
+            assert.deepEqual(
+              await tx.learnExerciseAttempt.findUnique({
+                where: { id: draftAttempt.id },
+              }),
+              draftAttempt,
+            );
+            await tx.course.update({
+              where: { id: analyticsCourseId },
+              data: { isPublished: false },
+            });
+            assert.equal(
+              await releaseAnalyticsCourse(tx),
+              false,
+              "Do not override intentional unpublication",
+            );
+            assert.equal(
+              await tx.learnEnrollmentCode.count({
+                where: { courseId: analyticsCourseId },
+              }),
+              1,
             );
             throw new Rollback();
           },

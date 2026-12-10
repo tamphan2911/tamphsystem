@@ -18,7 +18,7 @@ tracks the rest.
 | 4     | Microeconomics                    | Remastered: 10 applied section cases, 28 timed banks, focused PDFs   |
 | 5     | Macroeconomics I                  | Remastered: eight policy cases, 26 timed banks, synthesis            |
 | 6     | Macroeconomics II                 | Live: eight sections, 40 lessons, 10 timed banks and policy memo     |
-| 7     | Large-Scale Data Analytics        | Unpublished: 150 draft lessons; course-wide release audit remains    |
+| 7     | Large-Scale Data Analytics        | 150 lessons and eight assessments; release verification pending       |
 | 8     | Crowdfunding and Crowd Markets    | Syllabus map only                                                    |
 | 9     | Business Analysis                 | Syllabus map only                                                    |
 | 10    | FinTech Entrepreneurship          | Syllabus map only                                                    |
@@ -117,10 +117,9 @@ Final deliverable: a policy memo using an original quarterly dataset. Compare a 
 
 The [course source map](large-scale-data-analytics/README.md) records the
 verified Drive textbook, chapter coverage, and local and browser runtimes.
-Six sections have draft lessons and timed reviews. Local labs cover population
+Six sections have lessons and timed reviews. Local labs cover population
 reconciliation, typed ingestion, shuffle plans, task retries, joins, Spark SQL,
 and a reproducible notebook. Browser exercises use separate inputs. The midterm
 and final have independent banks; the capstone has dedicated synthetic inputs
 and an instructor rubric. The [release audit](large-scale-data-analytics/RELEASE-AUDIT.md)
-records the remaining lesson depth, database rehearsal, and live checks. The
-course is not published.
+records the database rehearsal, local runtime checks and live checks.

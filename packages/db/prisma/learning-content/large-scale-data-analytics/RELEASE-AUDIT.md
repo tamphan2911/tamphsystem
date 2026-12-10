@@ -1,6 +1,6 @@
 # Large-Scale Data Analytics release audit
 
-Status: unpublished. This records draft evidence and missing work; it is not a release sign-off.
+Status: local release checks passed. The deployment includes the audited course; verify public availability after deployment.
 
 ## Materials and assessments
 
@@ -86,7 +86,7 @@ Reporting rollup and recommendation sensitivity use separate inline data. The br
 
 The draft has 150 instructional sessions: local baseline 22; distributed execution 25; ingestion and storage 27; DataFrame transformations 26; SQL and exploration 27; reproducible reporting 23. The optional SQL diagnostic, eight timed assessments and the graded capstone are separate.
 
-- Draft assembly checked: 160 stable session IDs across six modules, all eight timed assessments in sequence, and the instructor-graded capstone after the final. Both languages use the same link targets and all local assets exist. Checked 61 distinct external targets: the SQLite COUNT section uses a named anchor, and the Statistics Canada weighting page opened in browsing despite rejecting the direct automated request. The private provisioner is not called by deployment.
-- Review both languages on the student route; execute worked examples, grade plausible correct and wrong submissions, and preview timed draws.
-- Private draft rehearsal passed on local PostgreSQL 16 with existing Learn data. A rollback-only test created the draft, validated its assessments, and confirmed that reapplying it preserved an instructor edit, an existing completion, and an existing frozen attempt. Rehearse the actual publication step before enabling it in deployment.
-- Inspect the live catalog, both languages, assessment entry and assigned downloads after deployment. A successful site build is not evidence that the course is published.
+- Draft assembly checked: 160 stable session IDs across six modules, eight timed assessments, and the instructor-graded capstone after the final. Both languages use the same link targets and all local assets exist. Checked 61 distinct external targets; the Statistics Canada weighting page opened in browsing despite rejecting the direct automated request.
+- All 126 course checks passed with Python, Spark, notebooks and Pyodide enabled. An enrolled local test user loaded all 160 session URLs in each language. A section review, midterm and final opened through the timed exercise API without leaking grading keys.
+- The rollback-only PostgreSQL 16 rehearsal published the valid draft and redeemed an enrollment code. It rejected unrelated and reordered drafts, preserved old and draft attempts, a completion and an instructor edit, and did not republish after manual unpublication. The complete Learn setup ran twice on a separate local copy and produced one published course, one release marker and one enrollment code.
+- Verify public availability, both locale views, protected lesson entry and assigned downloads after deployment. Do not infer catalog publication from the build status alone.

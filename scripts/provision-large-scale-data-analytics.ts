@@ -2,8 +2,10 @@ import type { LearnAssessmentKind, Prisma } from "@prisma/client";
 import {
   assessmentContent,
   assessmentTitle,
+  courseSequence,
   validateCourseAssessments,
 } from "../apps/web/sites/learn/lib/assessmentStructure";
+import { createEnrollmentCode } from "../apps/web/sites/learn/lib/enrollmentCodes";
 import { analyticsAnalysis } from "../packages/db/prisma/learning-content/large-scale-data-analytics/analysis";
 import { analyticsCapstone } from "../packages/db/prisma/learning-content/large-scale-data-analytics/capstone";
 import {
@@ -16,6 +18,8 @@ import { analyticsReport } from "../packages/db/prisma/learning-content/large-sc
 import { analyticsReview } from "../packages/db/prisma/learning-content/large-scale-data-analytics/reviews";
 
 export const analyticsCourseId = "large-scale-data-analytics";
+const draftMarker = `${analyticsCourseId}-draft-v1`;
+const releaseMarker = `${analyticsCourseId}-release-v1`;
 
 export const analyticsCourse = {
   id: analyticsCourseId,
@@ -121,10 +125,75 @@ export async function provisionAnalyticsDraft(
   await tx.course.create({
     data: {
       ...analyticsCourse,
+      learnIcon: (await tx.course.findUnique({
+        where: { learnIcon: analyticsCourse.learnIcon },
+        select: { id: true },
+      }))
+        ? null
+        : analyticsCourse.learnIcon,
       authorId,
       modules: { create: buildAnalyticsModules() },
     },
   });
   await validateCourseAssessments(tx, analyticsCourseId);
+  await tx.learnProvisioning.create({ data: { key: draftMarker } });
+  return true;
+}
+
+export async function releaseAnalyticsCourse(tx: Prisma.TransactionClient) {
+  const markers = await tx.learnProvisioning.findMany({
+    where: { key: { in: [draftMarker, releaseMarker] } },
+    select: { key: true },
+  });
+  if (markers.length !== 1 || markers[0]?.key !== draftMarker) return false;
+
+  const course = await tx.course.findUnique({
+    where: { id: analyticsCourseId },
+    select: {
+      isPublished: true,
+      _count: { select: { enrollmentCodes: true } },
+    },
+  });
+  if (!course || course.isPublished) return false;
+
+  const modules = await courseSequence(tx, analyticsCourseId);
+  const expected = buildAnalyticsModules();
+  if (
+    modules.length !== expected.length ||
+    modules.some(({ id, sessions }, index) => {
+      const planned = expected[index]!;
+      const required = Array.isArray(planned.sessions?.create)
+        ? planned.sessions!.create
+        : [];
+      return (
+        id !== planned.id ||
+        sessions.length !== required.length ||
+        sessions.some(
+          (session, i) =>
+            session.id !== required[i]!.id ||
+            session.type !== required[i]!.type ||
+            session.assessmentKind !== (required[i]!.assessmentKind ?? null),
+        )
+      );
+    })
+  )
+    return false;
+
+  await validateCourseAssessments(tx, analyticsCourseId);
+  await tx.course.update({
+    where: { id: analyticsCourseId },
+    data: {
+      isPublished: true,
+      ...(course._count.enrollmentCodes === 0 && {
+        enrollmentCodes: {
+          create: {
+            code: createEnrollmentCode(),
+            label: "Default enrollment code",
+          },
+        },
+      }),
+    },
+  });
+  await tx.learnProvisioning.create({ data: { key: releaseMarker } });
   return true;
 }
