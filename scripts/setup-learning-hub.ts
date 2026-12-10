@@ -95,6 +95,7 @@ import { provisionMacroeconomicsWorkshopTransfer } from "./provision-macroeconom
 import { provisionMacroeconomicsStudioInterpretation } from "./provision-macroeconomics-studio-interpretation";
 import { provisionMacroeconomicsTheoryPractice } from "./provision-macroeconomics-theory-practice";
 import { provisionMacroeconomicsMediaPractice } from "./provision-macroeconomics-media-practice";
+import { provisionMacroeconomicsFoundations } from "./provision-macroeconomics-foundations";
 import { provisionMacroeconomicsTwoAssessments, provisionMacroeconomicsTwoDraft, provisionMacroeconomicsTwoIntroductions, releaseMacroeconomicsTwo } from "./provision-macroeconomics-2";
 import {
   provisionAnalyticsDraft,
@@ -675,6 +676,7 @@ async function main() {
       await provisionMacroeconomicsStudioInterpretation(tx);
       await provisionMacroeconomicsTheoryPractice(tx);
       await provisionMacroeconomicsMediaPractice(tx);
+      await provisionMacroeconomicsFoundations(tx);
       await provisionMacroeconomicsTwoDraft(tx, author?.id);
       await provisionMacroeconomicsTwoAssessments(tx);
       await releaseMacroeconomicsTwo(tx);

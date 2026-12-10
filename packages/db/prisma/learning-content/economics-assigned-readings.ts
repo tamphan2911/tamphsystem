@@ -126,5 +126,5 @@ export function withAuditedEconomicsReading(
     return auditedMicroReading(body, section, key, lang, microPlacement);
   return key === "source-guide"
     ? body
-    : auditedMacroBody(body, section, key, lang);
+    : auditedMacroBody(body, section, key, lang, "learner");
 }

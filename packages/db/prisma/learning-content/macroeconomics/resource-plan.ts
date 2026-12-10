@@ -1,5 +1,6 @@
 import { readingLink, type ReadingFile } from "../reading-guides";
 import type { LocalText } from "../microeconomics/types";
+import { macroWorkshopCaseHeading } from "./workshop-foundations";
 
 const mit = "https://ocw.mit.edu/courses/";
 const oldLecture =
@@ -162,6 +163,7 @@ export function auditedMacroBody(
   section: string,
   key: string,
   lang: 0 | 1,
+  placement: "stored" | "learner" = "stored",
 ) {
   const lead = lang ? "Đọc thêm" : "Further reading";
   const watch = lang
@@ -173,13 +175,24 @@ export function auditedMacroBody(
   const legacy = new Set(
     [...stocks].map((file) => lead + ": " + readingLink(file, lang)),
   );
-  const assignment = auditedMacroAssignment(section, key, lang);
+  const original = auditedMacroAssignment(section, key, lang);
+  const id = section + "-" + key;
+  const from = firstUseReadings.get(id);
+  const assignment =
+    placement === "stored"
+      ? original
+      : from
+        ? auditedMacroAssignment(from[0], from[1], lang)
+        : displacedReadings.has(id)
+          ? ""
+          : original;
   const retained = body
     .split(/\r?\n[\t ]*\r?\n/)
     .filter((line) => {
       const trimmed = line.trim();
       return !(
         trimmed === broad ||
+        trimmed === original ||
         trimmed === assignment ||
         legacy.has(trimmed) ||
         (section === "islm" &&
@@ -189,5 +202,34 @@ export function auditedMacroBody(
     })
     .join("\n\n")
     .trim();
+  if (placement === "learner" && assignment) {
+    const firstCase = macroWorkshopCaseHeading[lang].exec(retained);
+    if (firstCase)
+      return [
+        retained.slice(0, firstCase.index).trimEnd(),
+        assignment,
+        retained.slice(firstCase.index),
+      ]
+        .filter(Boolean)
+        .join("\n\n");
+  }
   return [retained, assignment].filter(Boolean).join("\n\n");
 }
+
+// Keep the original stored placements for the earlier fingerprinted rollout.
+const firstUseReadings: ReadonlyMap<
+  string,
+  readonly [section: string, key: string]
+> = new Map([
+  ["overview-diagnose-quarter", ["overview", "aggregate-curves"]],
+  ["measurement-basket-audit", ["measurement", "prices"]],
+  ["expenditure-inventory-forecast", ["expenditure", "inventories"]],
+  ["fiscal-budget-brief", ["fiscal", "stabilizers"]],
+  ["money-bank-ledger", ["money", "banks"]],
+  ["islm-policy-coordination", ["islm", "joint"]],
+  ["inflation-guided-calculation-a", ["inflation", "expectations"]],
+  ["open-contract-exposure", ["open", "exchange-rates"]],
+]);
+const displacedReadings = new Set(
+  [...firstUseReadings.values()].map(([section, key]) => section + "-" + key),
+);

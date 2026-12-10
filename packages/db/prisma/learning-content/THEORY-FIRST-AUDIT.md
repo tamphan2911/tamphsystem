@@ -14,7 +14,7 @@ be checked against the actual course order before deciding what to change.
 | Machine Learning | Target, features and data splits; estimator vs. prediction; regression, probability, neighbors, margins and trees; assumptions and failure modes | All eight module openings reconciled and rehearsed against learners' current sequence. Review of later topics and authenticated delivery remains open. |
 | Data Mining | Unit of analysis and data quality; mining tasks; distance and feature scaling; validation, text and web data | Reviewed the ordered concept path in all nine modules; repaired eleven concept readings and two earlier prerequisites. Rehearsed the no-code path and retained all banks. Authenticated production review remains open. |
 | Microeconomics | Scarcity, opportunity cost and assumptions; demand vs. quantity demanded; elasticity; marginal choice; costs and market structures | Reviewed the saved sequence in all ten modules. Expanded twelve foundations and moved five readings to earlier instruction. Authenticated production review remains open. |
-| Macroeconomics I | Stocks and flows; real vs. nominal; accounting identities vs. behavioral relations; monetary, fiscal and open-economy mechanisms | Re-audit pending. Trace exact OpenStax readings before policy applications. |
+| Macroeconomics I | Stocks and flows; real vs. nominal; accounting identities vs. behavioral relations; monetary, fiscal and open-economy mechanisms | Reconciled twelve existing workshops and readings across all eight modules. Rehearsed earlier source placements and preserved the assessment path. Authenticated production review remains open. |
 | Macroeconomics II | Baseline models, identifying assumptions, adjustment and policy transmission, limits of the models | Re-audit pending. Trace the CORE text and technical supplements before each policy memo or simulation. |
 | Large-Scale Data Analytics | Data grain and partitions; execution vs. logical plans; storage, reproducibility and failure/retry semantics | Re-audit pending. Check the required foundations before each executable lab. |
 | R for Finance and Python for Finance | Basic language types, evaluation and data operations before financial assumptions, metrics and practice | Check the existing reference paths as benchmarks; revise any uncovered gaps without replacing tested code or progress. |
@@ -157,3 +157,28 @@ language before the worked case, with the licensing attribution retained.
 The populated rehearsal preserved enrollment, completion, active reading
 time, an instructor translation, and a frozen final draw. Existing questions,
 keys and assessment placement were unchanged and retested.
+
+## Macroeconomics I before the early workshops
+
+Rechecked the eight-module sequence against the Vietnamese syllabus in Drive.
+It specifies Mankiw; the course retains OpenStax 3e as the main accessible
+text and assigns MIT notes for the separate fixed-real-balances model. The
+first worked tasks below now explain the rule and its assumptions before the
+numbers. Students keep the original cases, variations and checks.
+
+| Existing session suffix | Foundation and first reading | Existing application or bank evidence |
+| --- | --- | --- |
+| `overview-diagnose-quarter` | Real output versus the price level; single shocks in AD–AS (§§11.2–11.4) | Distinguish a demand contraction from a supply contraction and explain why observed prices and output do not identify every shock |
+| `measurement-basket-audit`, `measurement-accounts` | Fixed-basket cost and inflation (§§9.1–9.2); flows, gross versus net, and GDP versus resident income | Compare two household baskets and reconcile the effect of an imported machine and domestic installation on GDP |
+| `expenditure-inventory-forecast` | Planned spending, the 45-degree line and unplanned inventories (Appendix B) | Distinguish measured expenditure from spending plans; check when unexpected inventory accumulation changes sign |
+| `fiscal-budget-brief` | Purchases versus transfers; deficit flow versus debt stock; automatic stabilizers (§17.5) | Hold fiscal rules fixed and identify why the balance changes without new legislation |
+| `money-bank-ledger`, `money-guided-calculation-a` | Loan assets, deposit liabilities, reserve settlement (§§14.3–14.4), and the reserve-ratio benchmark's assumptions | Track the payment across two banks; contrast the first-round loan with total deposits in the model |
+| `islm-policy-coordination` | Goods and money equilibrium with fixed real balances (MIT 15.012, PDF page 11) versus an adjustable money supply under rate targeting | Solve one fiscal shift under two policy assumptions; MIT 14.02 at about 37:15 remains with the later policy-rate comparison |
+| `inflation-inflation-case`, `inflation-guided-calculation-a` | Price level versus inflation, real purchasing power and short-run Phillips shifts (§12.3 for the latter) | Compound inflation, deflate wages, and distinguish an unemployment-gap change from a supply shock |
+| `open-contract-exposure`, `open-balance-of-payments` | Currency quote, net exposure (§§16.1–16.2), and saving–investment identity (§10.4) | Revalue invoices; distinguish net exports from the current account and reconcile signs without making causal claims |
+
+Seven of the thirteen OpenStax excerpts and the MIT graph moved before the
+first related case. The old stored assignments remain compatible with earlier
+provisioning, but the learner sees only the current placement. The populated
+rehearsal preserved all 26 banks, timing, session order and IDs, enrollment,
+reading time, a completion, an instructor translation and a frozen midterm.
