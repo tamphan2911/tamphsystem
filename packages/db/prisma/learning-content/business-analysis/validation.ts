@@ -1,5 +1,6 @@
 import { baIntroduction, baLesson, chapter, t } from "./model";
 import { validationModels } from "./validation-models";
+import { validationCriteria } from "./validation-criteria";
 
 export const businessValidation = {
   key: "validation",
@@ -105,5 +106,6 @@ export const businessValidation = {
       ],
     }),
     ...validationModels,
+    ...validationCriteria,
   ],
 } as const;

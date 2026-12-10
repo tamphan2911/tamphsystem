@@ -31,7 +31,7 @@ with different, clearly bounded samples for different lessons.
 | Requirements scope and change control | Ch. 12, managing requirements; ch. 11, requirements catalogues | Establish a baseline and trace evidence, priority, changes, authority and acceptance | 10 teaching sessions and the section review |
 | Elicitation and evidence | Ch. 5, investigation techniques and applicability; ch. 10, requirements elicitation | Compare interviews, observation, workshops, focus groups and record/interface evidence | 12 teaching sessions and the section review |
 | Prototyping and existing systems | Ch. 5, scenarios and prototyping; ch. 8, formulating options and design thinking | Test a mock workflow with accessible scenarios and reconcile documented versus observed behavior using synthetic records | Nine teaching sessions and the section review |
-| Model, verify and validate requirements | Ch. 11, modelling functional and data requirements and cross-checking models; ch. 12, requirements validation; ch. 13, deliverables | Link data and behavior models to a verifiable requirement package and acceptance cases | Four sessions drafted on verification, validation, data models and functional requirements |
+| Model, verify and validate requirements | Ch. 11, modelling functional and data requirements and cross-checking models; ch. 12, requirements validation; ch. 13, deliverables | Link data and behavior models to a verifiable requirement package and acceptance cases | Six sessions drafted, including attributes and cross-model consistency |
 
 Before publication: complete at least 150 substantive sessions, prepare the
 remaining section banks and independent midterm and final banks, then add an
