@@ -25,7 +25,7 @@ The supplied expansion request does not require following the syllabus.
 | Ch. 2, p. 43 | Shape, center, spread, robust summaries, scatterplots and categorical rates; short preview of randomization | Compare channel summaries and explain what a change in one outlier or denominator does |
 | Ch. 3, p. 89 | Events and probability, conditional probability and independence, sampling without replacement, random variables and expectation | Complete a probability table, check a base-rate reversal, interpret expected value |
 | Ch. 4, p. 147 | Normal, geometric, binomial, negative binomial and Poisson models, in textbook order | Choose a model by its outcome and assumptions, then check the probability using the appropriate calculation |
-| Ch. 5, p. 188 | Sampling variability, standard error, confidence intervals and hypothesis tests | Compare repeated samples and explain confidence and p-values without common misinterpretations |
+| Ch. 5, p. 188 | Sampling variability, standard error, confidence intervals and hypothesis tests | Compare repeated samples, report a proportion against a benchmark, and distinguish evidence of a difference from meeting a target |
 | Ch. 6, p. 231 | One and two proportions; chi-square fit and independence | Build the correct 2×2 denominators, check cell conditions and explain effect size |
 | Ch. 7, p. 280 | One mean, paired differences, independent means, power and the logic of ANOVA | Select a mean comparison from study design, check assumptions and explain uncertainty |
 | Ch. 8, p. 340 | Correlation, residuals, least squares and inference, leverage and extrapolation | Critique a fitted line and defend a bounded prediction using diagnostics |
@@ -90,6 +90,34 @@ workshop and graded bank are not needed to learn the definitions and
 assumptions. Dedicated calculation drills are not required: students who need
 more numerical practice can follow the linked publisher exercise pages.
 
+## Foundations for Inference
+
+Chapter 5 has ten standalone bilingual readings in textbook order, one
+no-code workshop with complete inputs, ten original ungraded checks with
+collapsed solutions, and 115 timed review questions. The workshop uses a
+sample with a rate significantly different from a prespecified benchmark but
+still below a separately declared operating target. The theory distinguishes
+the approximate plug-in interval from the null-based test rather than
+promising exact agreement near the cutoff. The graded evidence is separate
+from the workshop and links are to authorized publisher pages.
+
+| Textbook unit | Standalone concept | Untimed check | Representative graded evidence |
+| --- | --- | --- | --- |
+| §5.1.1 | Parameters and point estimates | 1: Define the target population and denominator | Define the fraction of eligible cards renewed on time and distinguish it from an audit count |
+| §5.1.2 | Sampling distribution and standard error | 2: Explain what a point on a repeated-sample plot represents | Use the spread of independent sample summaries; distinguish precision from undercoverage |
+| §§5.1.3–5.1.6 | Normal approximation and sampling design | 3: Diagnose a rare-event count | Distinguish a small sampling fraction from an adequate outcome count |
+| §§5.2.1–5.2.4 | Constructing the interval | 4: Compare two confidence levels with the same data | Change the critical multiplier without changing the point estimate or SE |
+| §5.2.5 | Interpretation and coverage | 5: Distinguish a population proportion from individual outcomes | Explain long-run coverage and report the deadline and eligible population |
+| §§5.3.1–5.3.2 | Hypotheses and comparison to a benchmark | 6: Choose the population benchmark rather than the observed rate | Write an alternative that matches the question and diagnose why unmatched interval and test formulas can disagree |
+| §5.3.3 | Type I and II errors and power | 7: Explain the cost of a tighter threshold | Identify which error a label-retention decision could make and when to plan for power |
+| §5.3.4 | Null distribution and p-value | 8: Explain a two-sided tail probability | Compare a reported p-value to a prespecified threshold without assuming the null is true |
+| §§5.3.5–5.3.6 | Statistical significance versus practical importance | 9: Compare an interval to a useful change | Report an estimated reduction and compare it with a separate investment threshold |
+| §5.3.7 | Selecting the alternative direction | 10: Reject choosing a tail after seeing the sign | Use an upper-tail alternative when the prespecified action depends only on exceeding a cap |
+
+Formal inference for means is postponed to Chapter 7; confidence and testing
+language is taught here using proportions. Chapter 6 will apply the same
+logic to independent groups and tables.
+
 ## Release
 
 Both workshop CSVs are kept in the draft source folder. Move them to
@@ -97,6 +125,6 @@ Both workshop CSVs are kept in the draft source folder. Move them to
 download routes when preparing the complete release.
 
 No database setup hook or public catalog entry is registered. Before release,
-finish and audit Chapters 5–8, prepare a separate midterm and cumulative
+finish and audit Chapters 6–8, prepare a separate midterm and cumulative
 final with original evidence, validate the synthesis, and run setup and an
 authenticated learner rehearsal before pushing the publication hook.

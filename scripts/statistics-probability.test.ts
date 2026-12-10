@@ -9,6 +9,8 @@ import {
 import { readingBlocks } from "../apps/web/sites/learn/lib/readingBlocks";
 import { distributions } from "../packages/db/prisma/learning-content/statistics/distributions";
 import { distributionsReview } from "../packages/db/prisma/learning-content/statistics/distributions-review";
+import { inference } from "../packages/db/prisma/learning-content/statistics/inference";
+import { inferenceReview } from "../packages/db/prisma/learning-content/statistics/inference-review";
 import { probability } from "../packages/db/prisma/learning-content/statistics/probability";
 import { probabilityReview } from "../packages/db/prisma/learning-content/statistics/probability-review";
 
@@ -42,7 +44,34 @@ const chapterChecks = [
       /20-minute window/,
     ],
   },
+  {
+    chapter: inference,
+    bank: inferenceReview,
+    pages: [190, 190, 192, 202, 207, 211, 216, 218, 223, 225],
+    exercisePages: [200, 209, 210, 227, 228, 230],
+    graded: [
+      /eligible resident cards/,
+      /500 independent samples/,
+      /only two with a missing mark/,
+      /editor asks for a 99% interval/,
+      /eligible vouchers redeemed by Friday/,
+      /30% policy benchmark/,
+      /remove a valid label/,
+      /test gives p-value 0.08/,
+      /reduction of 0.3 percentage points/,
+      /rate exceeds its cap/,
+    ],
+  },
 ] as const;
+
+function normalRightTail(z: number) {
+  const step = 0.001;
+  let area = 0;
+  for (let x = z + step / 2; x < 10; x += step) {
+    area += (step * Math.exp((-x * x) / 2)) / Math.sqrt(2 * Math.PI);
+  }
+  return area;
+}
 
 for (const { chapter, bank, pages, exercisePages, graded } of chapterChecks) {
   test(`${chapter.key} teaches each topic before its workshop and assigns relevant book practice`, () => {
@@ -111,7 +140,7 @@ for (const { chapter, bank, pages, exercisePages, graded } of chapterChecks) {
       assert.ok(!practice.includes(prompt) && !practice.includes(promptVi));
       assert.doesNotMatch(
         prompt,
-        /16 of the 20|race to the first recheck|equipment center/,
+        /16 of the 20|equipment center|300,000 eligible orders/,
       );
       if (question.kind === "MATCHING") {
         for (const language of [definition, definitionVi]) {
@@ -210,14 +239,8 @@ test("distribution workshop matches independent enumeration and both language so
       );
   const count = (sequence: number[]) =>
     sequence.reduce((total, v) => total + v, 0);
-  const normalDensity = (z: number) =>
-    Math.exp((-z * z) / 2) / Math.sqrt(2 * Math.PI);
-  const normalTail = Array.from(
-    { length: 8000 },
-    (_, i) => normalDensity(2 + (i + 0.5) / 1000) / 1000,
-  ).reduce((a, b) => a + b, 0);
   const probabilities = [
-    normalTail.toFixed(4),
+    normalRightTail(2).toFixed(4),
     frequency(5, (trials) => count(trials) === 2).toFixed(4),
     frequency(3, (trials) => trials.join("") === "001").toFixed(3),
     frequency(
@@ -242,5 +265,73 @@ test("distribution workshop matches independent enumeration and both language so
     );
     for (const value of probabilities)
       assert.ok(answer?.content.includes(value.replace(".", decimal)));
+  }
+});
+
+test("inference workshop separates the null test, interval, and operational target", () => {
+  const n = 10_000;
+  const population = 300_000;
+  const observed = 5_200 / n;
+  const benchmark = 0.5;
+  const target = 0.55;
+  const standardError = (p: number) => Math.sqrt((p * (1 - p)) / n);
+  assert.ok(n / population < 0.1);
+  for (const p of [observed, benchmark]) {
+    assert.ok(n * p >= 10 && n * (1 - p) >= 10);
+  }
+  const margin = 1.96 * standardError(observed);
+  const lower = observed - margin;
+  const upper = observed + margin;
+  const z = (observed - benchmark) / standardError(benchmark);
+  const pValue = 2 * normalRightTail(z);
+  assert.ok(benchmark < lower && upper < target);
+  assert.ok(pValue < 0.05);
+  const expected = [
+    (100 * lower).toFixed(2),
+    (100 * upper).toFixed(2),
+    pValue.toFixed(7),
+  ];
+  assert.deepEqual(expected, ["51.02", "52.98", "0.0000633"]);
+  for (const [field, decimal] of [
+    ["content", "."],
+    ["contentVi", ","],
+  ] as const) {
+    const answer = readingBlocks(inference.lessons.at(-2)![field]).find(
+      ({ kind }) => kind === "answer",
+    );
+    assert.ok(answer);
+    const roundedInputResult = (
+      2 * Number(normalRightTail(z).toFixed(7))
+    ).toFixed(7);
+    for (const value of [...expected.slice(0, 2), roundedInputResult]) {
+      assert.ok(answer.content.includes(value.replace(".", decimal)));
+    }
+  }
+});
+
+test("the inference reading's normal interval can disagree with the matching-level null test", () => {
+  const n = 100;
+  const pHat = 28 / n;
+  const p0 = 0.2;
+  const margin = 1.96 * Math.sqrt((pHat * (1 - pHat)) / n);
+  const pValue =
+    2 * normalRightTail((pHat - p0) / Math.sqrt((p0 * (1 - p0)) / n));
+  assert.ok(pHat - margin < p0 && p0 < pHat + margin);
+  assert.ok(pValue < 0.05);
+  const lesson = inference.lessons.find(
+    ({ key }) => key === "textbook-hypotheses-and-benchmark-v1",
+  );
+  assert.ok(lesson);
+  for (const [field, decimal] of [
+    ["content", "."],
+    ["contentVi", ","],
+  ] as const) {
+    for (const value of [
+      (100 * (pHat - margin)).toFixed(2),
+      (100 * (pHat + margin)).toFixed(2),
+      pValue.toFixed(4),
+    ]) {
+      assert.ok(lesson[field].includes(value.replace(".", decimal)));
+    }
   }
 });
