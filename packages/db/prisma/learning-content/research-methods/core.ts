@@ -1,4 +1,5 @@
 import type { Section } from "./types";
+import { researchScope } from "./design-scope";
 
 export const foundations = {
   key: "foundations",
@@ -137,14 +138,8 @@ export const design = {
         "Turn a broad topic into an answerable question",
         "Thu hẹp đề tài thành câu hỏi trả lời được",
       ],
-      [
-        "Name the population, unit, time window, comparison, and outcome before choosing a method. 'FinTech and banks' describes a setting, not a question. Feasibility belongs in design: a narrow question with obtainable evidence is better than an ambitious one with no observations.",
-        "Nêu tổng thể, đơn vị, thời gian, phép so sánh và kết quả trước khi chọn phương pháp. 'FinTech và ngân hàng' chỉ là lĩnh vực chứ chưa phải câu hỏi. Tính khả thi thuộc thiết kế: câu hỏi hẹp có bằng chứng thu được tốt hơn câu hỏi lớn không có quan sát.",
-      ],
-      [
-        "Replace 'Are apps good?' with 'Among students with smartphones at UEL who opened a wallet account this semester, how does the 30-day usage rate differ by exposure to onboarding support?' This is an association question unless the exposure was assigned credibly.",
-        "Thay 'Ứng dụng có tốt không?' bằng 'Trong số sinh viên UEL có điện thoại thông minh và mở ví trong học kỳ này, tỷ lệ dùng trong 30 ngày khác ra sao theo việc có được hỗ trợ nhập môn?' Đây là câu hỏi liên hệ trừ khi việc nhận hỗ trợ được phân bổ đáng tin cậy.",
-      ],
+      researchScope.concept,
+      researchScope.worked,
       [
         "What is the outcome in the revised question?",
         "Biến kết quả trong câu hỏi đã sửa là gì?",

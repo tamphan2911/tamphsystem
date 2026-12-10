@@ -5,6 +5,7 @@ import { search, endNote } from "./search-endnote";
 import { journals } from "./journals";
 import { endNoteVideos, scholarVideo, workshops } from "./workshops";
 import { researchQuestionBank, type ResearchKey } from "./bank";
+import { researchScope, researchScopeBody } from "./design-scope";
 
 export const researchMethods = {
   id: "research-methods-finance-banking",
@@ -60,27 +61,34 @@ export function buildResearchMethods() {
       ([id, name, explanation, example, check, answers], i) => {
         const choices = [...answers];
         const correct = (i + sectionIndex) % choices.length;
+        const scope = key === "design" && id === "scope";
         [choices[0], choices[correct]] = [choices[correct]!, choices[0]!];
         return note(
           id,
           name,
           bilingual((lang) =>
-            [
-              ...(key === "foundations" && i === 0
-                ? [
-                    lang
-                      ? "**Về khóa học:** Đây là nội dung học và bài luyện trên Learning Hub, không thay thế lịch học hay cách tính điểm chính khóa của UEL."
-                      : "**About this course:** Learning Hub lessons and practice exams do not replace UEL's official course schedule or grading.",
-                  ]
-                : []),
-              explanation[lang],
-              lang ? "## Ví dụ áp dụng" : "## Worked example",
-              example[lang],
-            ].join("\n\n"),
+            scope
+              ? researchScopeBody(lang)
+              : [
+                  ...(key === "foundations" && i === 0
+                    ? [
+                        lang
+                          ? "**Về khóa học:** Đây là nội dung học và bài luyện trên Learning Hub, không thay thế lịch học hay cách tính điểm chính khóa của UEL."
+                          : "**About this course:** Learning Hub lessons and practice exams do not replace UEL's official course schedule or grading.",
+                      ]
+                    : []),
+                  explanation[lang],
+                  lang ? "## Ví dụ áp dụng" : "## Worked example",
+                  example[lang],
+                ].join("\n\n"),
           ),
           check,
           choices,
-          { correct, minutes: 12 },
+          {
+            correct,
+            minutes: 12,
+            explanation: scope ? researchScope.explanation : undefined,
+          },
         );
       },
     );

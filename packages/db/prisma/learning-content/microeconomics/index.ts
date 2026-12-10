@@ -30,6 +30,7 @@ import { getFigureText } from "./figures";
 import { firms } from "./firms";
 import { households } from "./households";
 import { structures } from "./structures";
+import { scarcityBody } from "./scarcity-reading";
 import { mit, openstax, type LocalText } from "./types";
 
 export const microeconomics = {
@@ -441,22 +442,29 @@ export function buildMicroeconomics(
           item.key,
           item.title,
           both((lang) =>
-            [
-              ...(position === 0
-                ? [
-                    `${lang ? "**Mục tiêu chương:**" : "**Chapter goals:**"} ${chapter.goals[lang]}`,
-                  ]
-                : []),
-              item.explanation[lang],
-              ...(item.figure ? [figureEmbed(item.figure, lang)] : []),
-              lang ? "## Ví dụ có lời giải" : "## Worked example",
-              item.worked[lang],
-              lang ? "## Tự áp dụng" : "## Try a variation",
-              item.practice[lang],
-              economicsReadingForSession("micro", chapter.key, item.key, lang),
-            ]
-              .filter(Boolean)
-              .join("\n\n"),
+            chapter.key === "foundations" && item.key === "scarcity"
+              ? scarcityBody(lang)
+              : [
+                  ...(position === 0
+                    ? [
+                        `${lang ? "**Mục tiêu chương:**" : "**Chapter goals:**"} ${chapter.goals[lang]}`,
+                      ]
+                    : []),
+                  item.explanation[lang],
+                  ...(item.figure ? [figureEmbed(item.figure, lang)] : []),
+                  lang ? "## Ví dụ có lời giải" : "## Worked example",
+                  item.worked[lang],
+                  lang ? "## Tự áp dụng" : "## Try a variation",
+                  item.practice[lang],
+                  economicsReadingForSession(
+                    "micro",
+                    chapter.key,
+                    item.key,
+                    lang,
+                  ),
+                ]
+                  .filter(Boolean)
+                  .join("\n\n"),
           ),
           item.figure ? 10 : 8,
           item.check.question,

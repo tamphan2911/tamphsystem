@@ -100,6 +100,7 @@ import { provisionMacroeconomicsMediaPractice } from "./provision-macroeconomics
 import { provisionMacroeconomicsFoundations } from "./provision-macroeconomics-foundations";
 import { provisionMacroeconomicsTwoAssessments, provisionMacroeconomicsTwoDraft, provisionMacroeconomicsTwoIntroductions, releaseMacroeconomicsTwo } from "./provision-macroeconomics-2";
 import { provisionMacroeconomicsTwoTheory } from "./provision-macroeconomics-2-theory";
+import { provisionTheoryCoherence } from "./provision-theory-coherence";
 import { provisionAnalyticsFoundations } from "./provision-analytics-foundations";
 import { extendCrowdfundingDraft, provisionCrowdfundingDraft, releaseCrowdfundingCourse, renameCrowdfundingCourse } from "./provision-crowdfunding";
 import { provisionBusinessAnalysisDraft, releaseBusinessAnalysisCourse } from "./provision-business-analysis";
@@ -700,6 +701,7 @@ async function main() {
       await provisionPythonWorkspace(tx);
       await provisionPythonKernelLesson(tx);
       await provisionDesktopSetup(tx);
+      await provisionTheoryCoherence(tx);
       for (const courseId of [
         ...(macroCreated ? [macroeconomics.id] : []),
         ...(researchCreated ? [researchMethods.id] : []),

@@ -10,24 +10,24 @@ const classification = dataModule(
         "Dự đoán nhãn, không phải một số đo",
       ),
       p(
-        "Classification learns to predict a class label from examples with labels. A label is the target to learn; features are the measurements available when the decision is made.",
-        "Phân lớp học dự đoán nhãn từ các ví dụ có nhãn. Nhãn là mục tiêu cần học; đặc trưng là số đo có sẵn lúc ra quyết định.",
+        "Classification predicts a category, such as missed or attended. The label is the category actually observed for each past record. Features are information available at prediction time. A classifier can return a probability for a category; the probability is a score used to make a decision, not the observed label. The overall share of missed bookings is the base rate. The share among flagged bookings is a conditional probability because its denominator is just the flagged bookings.",
+        "Bài toán phân loại dự đoán một nhóm, chẳng hạn bỏ hẹn hoặc đến hẹn. Nhãn là nhóm ghi nhận thực tế cho mỗi bản ghi quá khứ. Đặc trưng là thông tin có sẵn tại thời điểm dự đoán. Mô hình có thể trả về xác suất của một nhóm; đó là điểm để hỗ trợ quyết định, không phải nhãn quan sát được. Tỷ lệ bỏ hẹn trong toàn bộ dữ liệu là tỷ lệ chung. Tỷ lệ bỏ hẹn trong các lịch được cảnh báo là xác suất có điều kiện, vì mẫu số chỉ gồm các lịch được cảnh báo.",
       ),
       p(
-        "Specify the decision time and label horizon first. List only features known by then. Train on past labeled examples; keep separate records to evaluate predictions.",
-        "Xác định thời điểm quyết định và kỳ xác định nhãn trước. Chỉ liệt kê đặc trưng đã biết đến lúc đó. Huấn luyện trên mẫu quá khứ có nhãn; giữ riêng bản ghi để đánh giá.",
+        "Define when the prediction is made and when the outcome can be confirmed. To estimate the base rate, divide all missed bookings by all bookings. To estimate the probability of a miss given a flag, divide flagged misses by all flagged bookings. Calculate the rates on historical records and check them on a separate period using only information known at prediction time. Using information from after that time is called data leakage.",
+        "Xác định thời điểm dự đoán và thời điểm có thể xác nhận kết quả. Để tính tỷ lệ chung, chia số lượt bỏ hẹn cho tổng số lịch. Để tính xác suất bỏ hẹn khi có cảnh báo, chia số lượt bỏ hẹn có cảnh báo cho tổng số lịch có cảnh báo. Tính trên dữ liệu quá khứ rồi kiểm tra lại ở một giai đoạn khác, chỉ dùng thông tin đã có lúc dự đoán. Dùng thông tin xuất hiện sau thời điểm đó là rò rỉ dữ liệu.",
       ),
       p(
-        "Predict whether a booking will be missed using booking lead time and prior attendance. An attendance timestamp in the future encodes the answer and cannot be a feature available at booking time.",
-        "Dự đoán một lịch sẽ bị bỏ bằng thời gian đặt trước và lịch sử đến hẹn. Dấu thời gian đến hẹn trong tương lai mã hóa đáp án nên không thể là đặc trưng có lúc đặt.",
+        "In a hypothetical history of 100 bookings, 20 were missed. A flag based on prior attendance was available at booking for 30 records; 12 of those were missed. The base rate is 20 ÷ 100 = 20%. Among flagged bookings it is 12 ÷ 30 = 40%. The flag is useful for prioritizing reviews in this sample; the comparison does not show that a reminder prevents a miss. An arrival timestamp for the current appointment is not available at booking and cannot be used in the flag.",
+        "Trong 100 lịch hẹn giả định, có 20 lượt bỏ hẹn. Ngay lúc đặt lịch, quy tắc dựa trên lịch sử đến hẹn đã gắn cảnh báo cho 30 lịch, trong đó 12 lượt bị bỏ. Tỷ lệ bỏ hẹn chung là 20 ÷ 100 = 20%. Trong nhóm có cảnh báo, tỷ lệ là 12 ÷ 30 = 40%. Tín hiệu này giúp chọn lịch cần xem trước trong mẫu, nhưng chưa cho biết lời nhắc có ngăn được bỏ hẹn hay không. Giờ đến của buổi hẹn đang xét chưa có lúc đặt lịch nên không thể dùng để tạo cảnh báo.",
       ),
       p(
         "Labels taken from past human decisions can encode inconsistent practices. Check some labels against independently defined outcomes rather than treating them as truth automatically.",
         "Nhãn lấy từ quyết định cũ của con người có thể chứa thực hành không nhất quán. Đối chiếu một phần nhãn với kết quả được định nghĩa độc lập, không mặc nhiên xem nhãn là sự thật.",
       ),
       p(
-        "A cancellation prediction uses a refund timestamp that appears only after cancellation.",
-        "Dự đoán hủy dùng thời điểm hoàn tiền chỉ xuất hiện sau khi hủy.",
+        "A team predicts missed appointments when bookings are made. Its spreadsheet includes the timestamp recorded when staff later mark the appointment as missed. Decide whether this field can be used and name a check to confirm your decision.",
+        "Một nhóm dự đoán khả năng bỏ hẹn ngay lúc đặt lịch. Bảng tính có cột ghi thời điểm nhân viên đánh dấu khách đã bỏ hẹn sau đó. Hãy quyết định có thể dùng cột này không và nêu một cách kiểm tra.",
       ),
       p(
         "Remove post-decision information and reconstruct the features as of booking.",
@@ -38,8 +38,8 @@ const classification = dataModule(
         "Giữ thời điểm hoàn vì nó dự báo chính xác cao.",
       ),
       p(
-        "Join feature timestamps to prediction timestamps. A refund field first populated after a prediction would leak the outcome; rerun the evaluation without it.",
-        "Đối chiếu dấu thời gian đặc trưng với dấu thời gian dự đoán. Trường hoàn tiền chỉ có sau dự đoán làm rò rỉ kết quả; đánh giá lại khi bỏ trường đó.",
+        "Exclude the missed-appointment timestamp. Compare when the field is first filled with the booking timestamp: the later entry comes after the prediction and exposes the result. Re-run the evaluation with records reconstructed using only information known at booking.",
+        "Không dùng thời điểm đánh dấu bỏ hẹn. Hãy đối chiếu lúc cột được điền lần đầu với lúc đặt lịch: thông tin chỉ có sau khi dự đoán và tiết lộ kết quả. Đánh giá lại trên dữ liệu chỉ gồm những thông tin đã biết tại thời điểm đặt lịch.",
       ),
     ),
     topic(
@@ -156,16 +156,16 @@ const classification = dataModule(
   ],
   [
     p(
-      "An appointment team wants to prioritize reminders using a warning flag and a labeled history.",
-      "Đội lịch hẹn muốn ưu tiên nhắc bằng tín hiệu cảnh báo và lịch sử có nhãn.",
+      "In a later month, 30 of 120 bookings were missed. The same booking-time flag marked 24 bookings, of which 12 were missed. Each booking is one record.",
+      "Tháng sau có 30 lượt bỏ hẹn trong 120 lịch. Quy tắc cảnh báo lúc đặt lịch giữ nguyên, đánh dấu 24 lịch, trong đó có 12 lượt bỏ hẹn. Mỗi lịch hẹn là một bản ghi.",
     ),
     p(
-      "Compute the class probability after observing the flag, show its base rate, and propose a validation check before use.",
-      "Tính xác suất lớp sau khi thấy tín hiệu, trình bày tỷ lệ nền và đề xuất xác thực trước khi dùng.",
+      "Calculate the overall missed-booking rate and the rate among flagged bookings. Which denominator changes? Name one check before using the flag to prioritize reminder calls.",
+      "Tính tỷ lệ bỏ hẹn chung và tỷ lệ trong nhóm có cảnh báo. Mẫu số thay đổi như thế nào? Nêu một việc cần kiểm tra trước khi dùng cảnh báo để ưu tiên gọi nhắc.",
     ),
     p(
-      "Document whether the flag is known before the decision, how often it occurs in both classes, and what happens when the base rate changes.",
-      "Ghi tín hiệu có trước quyết định không, tần suất trong cả hai lớp và điều gì xảy ra khi tỷ lệ nền đổi.",
+      "The overall rate is 30 ÷ 120 = 25%; the flagged rate is 12 ÷ 24 = 50%. The second denominator includes only flagged bookings. Check that the flag was recorded before the call decision, and check what share of missed bookings it catches: 12 ÷ 30 = 40%, so it misses 18 of the 30 actual misses.",
+      "Tỷ lệ bỏ hẹn chung là 30 ÷ 120 = 25%; tỷ lệ trong nhóm được cảnh báo là 12 ÷ 24 = 50%. Mẫu số thứ hai chỉ gồm lịch có cảnh báo. Hãy kiểm tra cảnh báo có trước quyết định gọi hay không, rồi xem quy tắc phát hiện được bao nhiêu lượt bỏ hẹn: 12 ÷ 30 = 40%, tức là còn bỏ sót 18 trong 30 lượt.",
     ),
   ],
   {

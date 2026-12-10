@@ -13,6 +13,9 @@ import {
   vocabulary,
 } from "../packages/db/prisma/learning-content/reading-enrichment";
 import { studiocurricula } from "../packages/db/prisma/learning-content/studios";
+import { macroOverviewBody } from "../packages/db/prisma/learning-content/macroeconomics/overview-readings";
+import { researchScopeBody } from "../packages/db/prisma/learning-content/research-methods/design-scope";
+import { scarcityBody } from "../packages/db/prisma/learning-content/microeconomics/scarcity-reading";
 
 const plans = [
   {
@@ -119,6 +122,26 @@ export async function provisionReadingEnrichment(tx: Prisma.TransactionClient) {
         const suffix = session.id.startsWith(anchor.id + "-")
           ? session.id.slice(anchor.id.length + 1)
           : session.id;
+        const currentBody =
+          plan.family === "macro" &&
+          section === "overview" &&
+          (suffix === "indicators" || suffix === "shocks")
+            ? (lang: 0 | 1) => macroOverviewBody(suffix, lang)
+            : plan.family === "research" &&
+                section === "design" &&
+                suffix === "scope"
+              ? researchScopeBody
+              : plan.family === "micro" &&
+                  section === "foundations" &&
+                  suffix === "scarcity"
+                ? scarcityBody
+                : undefined;
+        if (
+          currentBody &&
+          session.content === currentBody(0) &&
+          session.contentVi === currentBody(1)
+        )
+          continue;
         const studioMatch =
           /^study-studios-v1-(.+)-(reading|practice|code)$/.exec(suffix);
         const studio = studioMatch ? studios.get(studioMatch[1]!) : undefined;

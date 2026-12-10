@@ -6,6 +6,7 @@ import { economicsReadingForSession } from "../economics-assigned-readings";
 import { macroLabs, macroVideos } from "./activities";
 import { macroCalculations, type MacroChapterKey } from "./calculations";
 import { macroFoundations } from "./foundations";
+import { macroOverviewBody, overviewReadings } from "./overview-readings";
 import { macroOutcomes } from "./outcomes";
 import { macroPolicy } from "./policy";
 import { macroWorkshops } from "./workshops";
@@ -32,23 +33,34 @@ export function buildMacroeconomics(style: SolutionStyle = "worked") {
       ([id, title, explanation, example, check, right, a, b], position) => {
         const choices = [right, a, b];
         const correct = (2 * i + position) % choices.length;
+        const overview =
+          key === "overview" && (id === "indicators" || id === "shocks")
+            ? id
+            : undefined;
         [choices[0], choices[correct]] = [choices[correct]!, choices[0]!];
         return note(
           id,
           title,
           bilingual((lang) =>
-            [
-              explanation[lang],
-              lang ? "## Ví dụ từng bước" : "## Worked example",
-              example[lang],
-              economicsReadingForSession("macro", key, id, lang),
-            ]
-              .filter(Boolean)
-              .join("\n\n"),
+            overview
+              ? macroOverviewBody(overview, lang)
+              : [
+                  explanation[lang],
+                  lang ? "## Ví dụ từng bước" : "## Worked example",
+                  example[lang],
+                  economicsReadingForSession("macro", key, id, lang),
+                ]
+                  .filter(Boolean)
+                  .join("\n\n"),
           ),
           check,
           choices,
-          { correct },
+          {
+            correct,
+            explanation: overview
+              ? overviewReadings[overview].explanation
+              : undefined,
+          },
         );
       },
     );

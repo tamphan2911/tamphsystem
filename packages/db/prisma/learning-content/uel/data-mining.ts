@@ -985,8 +985,8 @@ const similarity: ModuleMaterial = {
       "neighborhood",
       p("Neighborhood size", "Kích thước vùng lân cận"),
       p(
-        "The neighborhood size k is the number of closest observations used to make a local prediction or estimate local density.",
-        "Kích thước k là số quan sát gần nhất dùng để dự báo cục bộ hoặc ước lượng mật độ địa phương.",
+        "The neighborhood size k is the number of nearby reference records used to make a local prediction. In unweighted k-nearest-neighbor classification, rank labeled reference records by distance from the new record, select the first k, and give each selected record one vote. The most frequent label wins. Distance decides which records can vote; it is not evidence of a class by itself.\n\nA small k can preserve differences between nearby groups, but one mislabeled or unusual record can change the result. A larger k makes each individual record less influential, but can mix distinct groups. Compare values of k on separate validation data using the same distance rule and the cost of each type of mistake.",
+        "Kích thước vùng lân cận k là số bản ghi tham chiếu gần nhất dùng để dự đoán cho một bản ghi mới. Với phương pháp k láng giềng gần nhất không dùng trọng số, hãy xếp các bản ghi đã có nhãn theo khoảng cách đến bản ghi mới, lấy k bản ghi đứng đầu, rồi cho mỗi bản ghi một phiếu. Nhãn có nhiều phiếu nhất là kết quả dự đoán. Khoảng cách quyết định bản ghi nào được bỏ phiếu; bản thân khoảng cách không cho biết nhãn.\n\nKhi k nhỏ, mô hình có thể giữ được sự khác biệt giữa các nhóm nằm gần nhau, nhưng chỉ một bản ghi gán nhãn sai hoặc khác thường cũng có thể làm đổi kết quả. Khi k lớn, mỗi bản ghi ít ảnh hưởng hơn, nhưng mô hình có thể gộp cả những nhóm vốn khác nhau. Hãy dùng cùng cách đo khoảng cách và so sánh các giá trị k trên tập xác thực riêng, có tính đến hậu quả của từng loại dự đoán sai.",
       ),
       p(
         "Small k responds to fine structure and noise; large k smooths across groups. Select k on held-out or cross-validated data and handle ties explicitly.",

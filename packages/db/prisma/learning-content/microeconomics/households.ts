@@ -1,4 +1,5 @@
 import { concept as c, mit, openstax, type ChapterContent } from "./types";
+import { scarcity } from "./scarcity-reading";
 
 export const households: ChapterContent[] = [
   {
@@ -19,18 +20,9 @@ export const households: ChapterContent[] = [
           "Scarcity, choice, and the next best alternative",
           "Khan hiếm, lựa chọn và phương án tốt nhất bị bỏ qua",
         ],
-        [
-          "Scarcity means the available time, money, and productive resources cannot satisfy every use we can imagine. It persists even if a product is free: someone still gives up time or another use of the resources. Opportunity cost is the value of the single best forgone alternative, not the sum of every option you rejected.",
-          "Khan hiếm nghĩa là thời gian, tiền và nguồn lực sản xuất có hạn so với mọi mục đích sử dụng. Ngay cả khi không phải trả tiền, bạn vẫn có thể phải đánh đổi thời gian hoặc cách dùng nguồn lực khác. Chi phí cơ hội là giá trị của một phương án tốt nhất bị bỏ qua, không phải tổng mọi phương án không chọn.",
-        ],
-        [
-          "A student can tutor for 100 thousand VND, translate for 75 thousand VND, or attend a free workshop at the same time. If these two paid jobs are the only alternatives, the forgone earnings from choosing the workshop are 100 thousand VND, not 175 thousand.",
-          "Một sinh viên có thể dạy kèm được 100 nghìn đồng, dịch tài liệu được 75 nghìn đồng hoặc dự hội thảo miễn phí trong cùng khung giờ. Nếu chỉ có hai công việc thay thế đó, thu nhập bỏ qua khi dự hội thảo là 100 nghìn đồng, không phải 175 nghìn.",
-        ],
-        [
-          "If tutoring is cancelled, the monetary opportunity cost falls to 75 thousand VND. What if the workshop saves the student two hours of preparation later? List the benefit separately from the forgone earnings.",
-          "Nếu buổi dạy kèm bị hủy, chi phí cơ hội tính bằng tiền giảm còn 75 nghìn đồng. Nếu hội thảo giúp tiết kiệm hai giờ chuẩn bị sau này thì sao? Hãy ghi lợi ích đó riêng, không gộp vào thu nhập bỏ qua.",
-        ],
+        scarcity.concept,
+        scarcity.worked,
+        scarcity.variation,
         [
           "Which amount was forgone before tutoring was cancelled?",
           "Trước khi buổi dạy kèm bị hủy, khoản thu nhập bỏ qua là bao nhiêu?",

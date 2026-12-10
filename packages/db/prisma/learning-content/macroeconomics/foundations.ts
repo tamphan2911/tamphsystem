@@ -1,4 +1,5 @@
 import type { MacroChapter } from "./types";
+import { overviewReadings } from "./overview-readings";
 
 export const macroFoundations = [
   {
@@ -7,15 +8,9 @@ export const macroFoundations = [
     chapters: [
       [
         "indicators",
-        ["What does the economy produce?", "Nền kinh tế sản xuất được gì?"],
-        [
-          "Macroeconomics looks at the economy as a whole. Real output is the volume of production valued at fixed prices; it is different from the total number of đồng spent. Growth is the percentage change in that volume. Inflation describes change in the overall price level, and unemployment describes people without work who are in the labor force. These indicators can tell different stories about the same year.",
-          "Kinh tế vĩ mô xem xét toàn bộ nền kinh tế. Sản lượng thực là khối lượng sản xuất định giá theo mức giá cố định; nó khác tổng số đồng đã chi. Tăng trưởng là phần trăm thay đổi của khối lượng đó. Lạm phát mô tả thay đổi mức giá chung, còn thất nghiệp xét người không có việc nhưng thuộc lực lượng lao động. Các chỉ tiêu có thể cho những tín hiệu khác nhau trong cùng một năm.",
-        ],
-        [
-          "If real output rises 3% while the price level rises 7%, the economy produced more and most prices measured by the index were higher on average. Neither statistic tells us whether a particular graduate found a job. Compare levels, growth rates, and distributions before deciding that everyone is better off.",
-          "Nếu sản lượng thực tăng 3% và mức giá tăng 7%, nền kinh tế sản xuất nhiều hơn và mức giá bình quân theo chỉ số cao hơn. Cả hai số liệu đều không cho biết một sinh viên cụ thể đã tìm được việc hay chưa. Cần phân biệt mức, tốc độ thay đổi và phân phối trước khi kết luận mọi người đều khá hơn.",
-        ],
+        overviewReadings.indicators.title,
+        overviewReadings.indicators.concept,
+        overviewReadings.indicators.worked,
         [
           "Which indicator adjusts output for the effect of prices?",
           "Chỉ tiêu nào loại ảnh hưởng của giá khi đo sản lượng?",
@@ -73,18 +68,9 @@ export const macroFoundations = [
       ],
       [
         "shocks",
-        [
-          "Recognize shocks and policy trade-offs",
-          "Nhận diện cú sốc và đánh đổi chính sách",
-        ],
-        [
-          "A negative demand shock tends to lower the price level and output in the short-run AD–AS model. An adverse supply shock tends to raise prices while lowering output. Demand support can offset part of a supply-driven output loss but risks adding inflation pressure. Fiscal policy changes public purchases, taxes, or transfers; monetary policy changes financial conditions through a central bank.",
-          "Trong mô hình AD–AS ngắn hạn, cú sốc cầu âm thường làm giảm mức giá và sản lượng. Cú sốc cung bất lợi thường làm giá tăng và sản lượng giảm. Kích cầu có thể bù một phần suy giảm sản lượng do cung, nhưng có nguy cơ tăng áp lực lạm phát. Tài khóa thay đổi chi mua, thuế hoặc chuyển giao; tiền tệ thay đổi điều kiện tài chính thông qua ngân hàng trung ương.",
-        ],
-        [
-          "Consider a flood that cuts farm output. Food prices rise while production falls, but transport costs and exchange rates may have changed too. The sign pattern suggests rather than proves a supply shock. Use timing and independent evidence before attributing every movement to one cause.",
-          "Xét một đợt lũ làm giảm sản lượng nông nghiệp. Giá thực phẩm tăng khi sản xuất giảm, nhưng chi phí vận tải và tỷ giá cũng có thể đã thay đổi. Dấu biến động gợi ý chứ không chứng minh cú sốc cung. Hãy xét thời điểm và bằng chứng độc lập trước khi quy mọi thay đổi cho một nguyên nhân.",
-        ],
+        overviewReadings.shocks.title,
+        overviewReadings.shocks.concept,
+        overviewReadings.shocks.worked,
         [
           "Which textbook shock raises prices and lowers output at first?",
           "Cú sốc điển hình nào ban đầu làm giá tăng và sản lượng giảm?",
