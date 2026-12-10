@@ -58,9 +58,11 @@ Only the scan-stage coverage lab uses scan-audit-manifest.csv and scan-audit-eve
 
 The fixed-observation and stratified-follow-up labs embed their own data. They distinguish cutoff eligibility, confirmation arrival, and unresolved sample outcomes. The browser exercise uses independently specified strata and exact fractional weights. Its computed range is not a confidence interval or a bound for the entire population.
 
+Only the pooled-versus-service correlation lab uses service-pair-audit.csv. It compares coverage and association independently and demonstrates a sign reversal without inferring causality. The leave-one-out lesson embeds a separate influential record. The browser exercise uses its own pairs, including measured zero, duplicates, missing values, and constant inputs.
+
 ## Instructional depth to build
 
-The current draft has 108 instructional sessions, plus one optional SQL diagnostic, eight timed assessments and the capstone. The repository's full-course plan calls for at least 150 substantive sessions. The following counts are planning targets, not a claim that these sessions exist. Count a session only after its objective, examples, practice, and checks have been audited.
+The current draft has 111 instructional sessions, plus one optional SQL diagnostic, eight timed assessments and the capstone. The repository's full-course plan calls for at least 150 substantive sessions. The following counts are planning targets, not a claim that these sessions exist. Count a session only after its objective, examples, practice, and checks have been audited.
 
 | Section                   | Draft instructional sessions | Planning target | Next substantive practice                                                                                                                                    |
 | ------------------------- | ---------------------------: | --------------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -68,7 +70,7 @@ The current draft has 108 instructional sessions, plus one optional SQL diagnost
 | Distributed execution     |                           24 |              25 | Interpret task-level spill and distinguish pressure from high but expected shuffle traffic.                                                                  |
 | Ingestion and storage     |                           27 |              26 | Meets the planning count. During release review, check progression and the relevance of each assigned download.                                              |
 | DataFrame transformations |                           26 |              26 | Meets the planning count. During release review, test both languages and verify ordering and assignment of practice links.                                   |
-| SQL and exploration       |                           15 |              27 | Compare explanations against independent evidence; measure stability across strata, audit influential paired observations, and validate exploratory claims.  |
+| SQL and exploration       |                           18 |              27 | Compare explanations against independent evidence, validate exploratory claims in later cohorts, and check how a monitoring threshold behaves.               |
 | Reproducible reporting    |                            6 |              24 | Compare clean runs under corrected extracts; document concurrent publication and retention trade-offs; prepare for the independent capstone.                 |
 
 Provisioning must not use the planning target as evidence of implemented lessons.

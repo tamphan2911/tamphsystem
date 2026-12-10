@@ -24,6 +24,30 @@ const sql = (en: string, vi: string, query: string) =>
 
 export const sqlBank: Bank = {
   easy: [
+    family("constant-series-is-not-zero-correlation", ([hub]) =>
+      one(
+        b(
+          `At ${hub}, five shipments have measured times but all their distances are identical. What should the Pearson result show?`,
+          `Ở ${hub}, năm đơn có thời gian đo được nhưng quãng đường đều giống nhau. Kết quả Pearson nên ghi gì?`,
+        ),
+        b(
+          "NA: the distance has no variation.",
+          "NA: quãng đường không thay đổi.",
+        ),
+        b(
+          "Exactly zero: constant distance proves no linear association.",
+          "Đúng bằng 0: quãng đường không đổi chứng minh không có liên hệ tuyến tính.",
+        ),
+        b(
+          "Exactly one because the distances match.",
+          "Đúng bằng 1 vì các quãng đường bằng nhau.",
+        ),
+        b(
+          "Five because five pairs are measured.",
+          "Bằng năm vì có năm cặp đo được.",
+        ),
+      ),
+    ),
     family("fixed-maturity-cohort", ([hub]) =>
       one(
         b(
@@ -273,6 +297,30 @@ export const sqlBank: Bank = {
     ),
   ],
   hard: [
+    family("influential-pair-response", ([hub]) =>
+      both(
+        b(
+          `At ${hub}, the full correlation is negative and omitting one shipment turns it positive. Which two actions preserve the evidence?`,
+          `Ở ${hub}, hệ số tính trên mọi cặp là âm, nhưng bỏ một đơn thì thành dương. Hai cách xử lý nào giữ đúng bằng chứng?`,
+        ),
+        b(
+          "Verify the unusual row against the original measurements and unit definitions.",
+          "Đối chiếu dòng bất thường với số đo gốc và đơn vị.",
+        ),
+        b(
+          "Show the full estimate, pair count and a documented sensitivity result.",
+          "Báo hệ số đầy đủ, số cặp và kết quả kiểm tra độ nhạy có ghi rõ cách làm.",
+        ),
+        b(
+          "Hide the original estimate because it looks unstable.",
+          "Giấu hệ số ban đầu vì trông không ổn định.",
+        ),
+        b(
+          "Take the positive result as proof that the variable causes faster delivery.",
+          "Coi kết quả dương là bằng chứng biến đó làm giao nhanh hơn.",
+        ),
+      ),
+    ),
     family("followup-weighting-and-uncertainty", ([hub]) =>
       both(
         b(

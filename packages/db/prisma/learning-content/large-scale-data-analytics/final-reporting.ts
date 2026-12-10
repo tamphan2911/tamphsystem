@@ -77,10 +77,10 @@ export const finalSql = examBank(
       "Hai cách so dùng cơ cấu dịch vụ khác nhau; không cách nào tách được tác động nhân quả.",
     ),
     pair(
-      "An observed coefficient is positive.",
-      "Hệ số quan sát có dấu dương.",
-      "It describes association in the measured pairs, not causation.",
-      "Mô tả liên hệ trong các cặp có số đo, không chứng minh nhân quả.",
+      "A pooled coefficient is negative while separately measured service groups have positive coefficients.",
+      "Hệ số tính chung là âm trong khi các nhóm dịch vụ có số đo riêng đều cho hệ số dương.",
+      "Check service composition and overlapping ranges before interpreting the pooled association.",
+      "Kiểm tra cơ cấu dịch vụ và phần quãng đường chung trước khi diễn giải hệ số gộp.",
     ),
   ],
   {

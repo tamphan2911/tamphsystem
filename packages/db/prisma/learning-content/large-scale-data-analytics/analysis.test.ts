@@ -26,6 +26,7 @@ import { chargeCode, chargeOutput } from "./charge-shares";
 import { clockCoding } from "./clock-coding";
 import { clockCoverageCode, clockCoverageOutput } from "./clock-coverage";
 import { clockCode, clockOutput } from "./clock-windows";
+import { correlationCoding } from "./correlation-coding";
 import { snapshotCode, snapshotOutput } from "./dock-snapshots";
 import { dockCode, dockOutput } from "./dock-validation";
 import { followupCoding } from "./followup-coding";
@@ -37,6 +38,7 @@ import { joinCode, joinOutput } from "./joins";
 import { nestedItemsCode, nestedItemsOutput } from "./nested-items";
 import { observationCode, observationOutput } from "./observation-window";
 import { pairedCaptureCode, pairedCaptureOutput } from "./paired-capture";
+import { pairedInfluenceCode, pairedInfluenceOutput } from "./paired-influence";
 import { pairedCode, pairedOutput } from "./paired-exploration";
 import { routeCoding } from "./route-coding";
 import { rowContractCode, rowContractOutput } from "./row-contract";
@@ -50,6 +52,7 @@ import { sqlParityCoding, sqlParityPlaceholder } from "./sql-parity-coding";
 import { rateMixCode, rateMixOutput } from "./sql-rate-mix";
 import { readinessStarter, sqlReadiness } from "./sql-readiness";
 import { sqlReportCode, sqlReportOutput } from "./sql-report";
+import { stratifiedPairsCode, stratifiedPairsOutput } from "./stratified-pairs";
 import { tagBridgeCode, tagBridgeOutput } from "./tag-bridge";
 
 const python = process.env.COURSE_ANALYTICS_PYTHON;
@@ -246,8 +249,36 @@ else:
     print(f"resolved:{resolved / total}")
     print(f"estimate:{lower / total}..{upper / total}")`;
 
+const correlationSolution = `${correlationCoding.initialCode}
+from collections import defaultdict
+
+def report(label, rows):
+    pairs = [(x, y) for x, y in rows if x is not None and y is not None]
+    value = "NA"
+    if len(pairs) >= 3:
+        x, y = zip(*pairs)
+        if len(set(x)) > 1 and len(set(y)) > 1:
+            value = f"{correlation(x, y):.3f}"
+            if value == "-0.000":
+                value = "0.000"
+    print(f"{label}:{len(pairs)}/{len(rows)},r={value}")
+
+groups = defaultdict(list)
+for label, x, y in shipments:
+    groups[label].append((x, y))
+if not groups:
+    print("NO SHIPMENTS")
+else:
+    for label, rows in sorted(groups.items()):
+        report(label, rows)
+    report("ALL", [(x, y) for _, x, y in shipments])`;
+
 test("transformation and exploration lessons have verified outcomes and exact fixture links", () => {
   const downloads = new Map([
+    [
+      "compare-pooled-and-service-specific-correlations",
+      ["service-pair-audit.csv"],
+    ],
     [
       "locate-missing-scan-stages-before-comparing-rates",
       ["scan-audit-events.csv", "scan-audit-manifest.csv"],
@@ -287,12 +318,13 @@ test("transformation and exploration lessons have verified outcomes and exact fi
     "compare-capture-methods-on-the-same-shipments",
     "compare-confirmations-at-fixed-shipment-ages",
     "draw-and-weight-a-stratified-followup-sample",
+    "audit-influential-pairs-with-leave-one-out",
   ]);
   for (const { key, lessons } of analyticsAnalysis) {
     assert.equal(lessons[0].type, "LESSON_INTRODUCTION");
     assert.equal(
       lessons.filter((lesson) => lesson.type === "EXERCISE_CODING").length,
-      key === "dataframe-transforms" ? 9 : 4,
+      key === "dataframe-transforms" ? 9 : 5,
     );
     for (const lesson of lessons) {
       const fences = (body: string) =>
@@ -331,6 +363,7 @@ test("transformation and exploration lessons have verified outcomes and exact fi
     sqlParityCoding,
     scanPanelCoding,
     followupCoding,
+    correlationCoding,
     handoffCoding,
     snapshotCoding,
     clockCoding,
@@ -365,6 +398,27 @@ test(
       }
     }
     for (const [exercise, correct, wrong] of [
+      [
+        correlationCoding,
+        correlationSolution,
+        correlationSolution.replace(
+          "if x is not None and y is not None]",
+          "if x and y]",
+        ),
+      ],
+      [
+        correlationCoding,
+        correlationSolution,
+        correlationSolution.replace(
+          "if x is not None and y is not None]",
+          "if x is not None and y is not None]\n    pairs = sorted(set(pairs))",
+        ),
+      ],
+      [
+        correlationCoding,
+        correlationSolution,
+        correlationSolution.replace('value = "NA"', 'value = "0.000"'),
+      ],
       [
         followupCoding,
         followupSolution,
@@ -512,6 +566,10 @@ test(
     }
     assert.equal(await execute(sqlStarter, ""), "NO SHIPMENTS");
     assert.equal(
+      await execute(correlationSolution, ""),
+      "local:3/4,r=1.000\nremote:0/1,r=NA\nALL:3/5,r=1.000",
+    );
+    assert.equal(
       await execute(followupSolution, ""),
       "resolved:2/3\nestimate:1/2..5/6",
     );
@@ -564,6 +622,72 @@ test(
       "EAST:3,2\nWEST:1,1",
     );
     assert.equal(sqlReadiness.type, "LESSON_EXPLORATION");
+  },
+);
+
+test(
+  "Python checks the full and leave-one-out correlations when the influential point changes",
+  { skip: !python },
+  () => {
+    const run = (code: string) =>
+      execFileSync(python!, ["-c", code], {
+        encoding: "utf8",
+        stdio: ["pipe", "pipe", "pipe"],
+        timeout: 30_000,
+      })
+        .trim()
+        .replace(/\r\n/g, "\n");
+    assert.equal(run(pairedInfluenceCode), pairedInfluenceOutput);
+    const variation = pairedInfluenceCode.replace(
+      '("005", 85, 8)',
+      '("005", 85, 62.5)',
+    );
+    assert.notEqual(variation, pairedInfluenceCode);
+    const result = run(variation);
+    assert.equal(result.match(/r=\+1\.000/g)?.length, 6);
+    assert.match(result, /delta=0\.000,sign_flip=0$/);
+  },
+);
+
+test(
+  "Spark shows the service reversal and retains sparse groups in the coverage denominator",
+  { skip: !spark },
+  () => {
+    const cwd = mkdtempSync(join(tmpdir(), "analytics-stratified-pairs-"));
+    const run = () =>
+      execFileSync(python!, ["-c", stratifiedPairsCode], {
+        cwd,
+        env: {
+          ...process.env,
+          PYTHONUTF8: "1",
+          SPARK_LOCAL_IP: "127.0.0.1",
+          PYSPARK_PYTHON: python,
+        },
+        encoding: "utf8",
+        stdio: ["pipe", "pipe", "pipe"],
+        timeout: 90_000,
+      })
+        .split(/\r?\n/)
+        .filter((line) => line && !line.startsWith("SUCCESS: "))
+        .join("\n");
+    try {
+      const fixture = "service-pair-audit.csv";
+      const file = join(cwd, fixture);
+      copyFileSync(new URL(fixture, files), file);
+      assert.equal(run(), stratifiedPairsOutput);
+      const data = readFileSync(file, "utf8");
+      assert(data.includes("001,express,100,50"));
+      writeFileSync(
+        file,
+        data.replace("001,express,100,50", "001,express,100,"),
+      );
+      assert.match(
+        run(),
+        /^express:pairs=2\/4,r=NA\n.*\n.*\nall:pairs=5\/9,r=-/,
+      );
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+    }
   },
 );
 

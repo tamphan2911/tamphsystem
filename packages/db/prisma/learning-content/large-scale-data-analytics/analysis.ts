@@ -7,6 +7,7 @@ import { clockCoding } from "./clock-coding";
 import { readingClockCoverage } from "./clock-coverage";
 import { readingClock } from "./clock-windows";
 import { b, sectionBrief } from "./contract";
+import { correlationCoding } from "./correlation-coding";
 import { readingHandoff } from "./dataframe-handoff";
 import { readingDockSnapshots } from "./dock-snapshots";
 import { readingDock } from "./dock-validation";
@@ -21,6 +22,7 @@ import { readingNestedItems } from "./nested-items";
 import { readingNotebook } from "./notebook-lab";
 import { readingObservationWindow } from "./observation-window";
 import { readingPairedCapture } from "./paired-capture";
+import { readingPairedInfluence } from "./paired-influence";
 import { readingPairs } from "./paired-exploration";
 import { routeCoding } from "./route-coding";
 import { readingRowContract } from "./row-contract";
@@ -33,6 +35,7 @@ import { readingGrainParity } from "./sql-grain-parity";
 import { sqlParityCoding } from "./sql-parity-coding";
 import { readingRateMix } from "./sql-rate-mix";
 import { readingSqlReport } from "./sql-report";
+import { readingStratifiedPairs } from "./stratified-pairs";
 import { readingTagBridge } from "./tag-bridge";
 import { temporalCoding } from "./temporal-coding";
 import { readingTemporalJoin } from "./temporal-join";
@@ -164,6 +167,10 @@ export const analyticsAnalysis = [
             "Tách mức độ có dữ liệu khỏi mối liên hệ tính trên số đo",
           ),
           b(
+            "Compare pooled and within-service associations and test sensitivity to an individual shipment",
+            "So tương quan gộp với tương quan trong từng dịch vụ và kiểm tra độ nhạy với một vận đơn",
+          ),
+          b(
             "Audit unequal coverage and choose a sampling frame",
             "Đối chiếu mức độ có số đo giữa các nhóm và chọn danh sách lấy mẫu",
           ),
@@ -195,6 +202,9 @@ export const analyticsAnalysis = [
       sqlParityCoding,
       readingRateMix,
       readingPairs,
+      readingStratifiedPairs,
+      correlationCoding,
+      readingPairedInfluence,
       readingMeasurementBias,
       readingScanPanel,
       scanPanelCoding,
