@@ -22,6 +22,54 @@ const family = (
 ): ChoiceFamily => ({ key, cases: runs.map(make) });
 
 const easy = [
+  family("expected-digest-and-count-both", ([hub, , id, n]) =>
+    one(
+      b(
+        `The manifest for ${hub} expects ${n} rows in file ${id}. The receipt has exactly ${n} rows, but its digest differs. What may the loader conclude?`,
+        `Bảng kê tại ${hub} dự kiến ${n} dòng trong tệp ${id}. Tệp nhận đúng ${n} dòng nhưng khác dấu vân tay. Trình nạp có thể kết luận gì?`,
+      ),
+      b(
+        "The row count agrees but the file is not verified.",
+        "Số dòng khớp nhưng tệp chưa qua đối chiếu.",
+      ),
+      b(
+        "Row-count parity proves it is the correct file.",
+        "Số dòng bằng nhau chứng minh đúng tệp.",
+      ),
+      b(
+        "The unexpected bytes can automatically replace the manifest.",
+        "Nội dung byte khác có thể tự thay bảng kê.",
+      ),
+      b(
+        "The file must contain exactly one malformed row.",
+        "Tệp chắc chắn có đúng một dòng sai dạng.",
+      ),
+    ),
+  ),
+  family("repair-atomic-with-accept", ([hub, , id]) =>
+    one(
+      b(
+        `An approved repair for event ${id} at ${hub} writes its audit row, then the accepted-event insert collides with an existing key. Both writes are in one transaction. What should remain visible after rollback?`,
+        `Bản sửa đã duyệt của sự kiện ${id} tại ${hub} đã ghi dòng kiểm tra, rồi lệnh thêm sự kiện được nhận gặp khóa đã có. Hai lệnh ở cùng giao dịch. Sau hoàn tác, còn thấy gì?`,
+      ),
+      b(
+        "The prior accepted data and unresolved quarantine, without a committed repair.",
+        "Dữ liệu đã nhận trước đó và dòng loại còn mở, không có mục sửa đã cam kết.",
+      ),
+      b(
+        "The new repair but no accepted event.",
+        "Có mục sửa mới nhưng không có sự kiện được nhận.",
+      ),
+      b(
+        "Two accepted events with the same key.",
+        "Hai sự kiện được nhận có cùng khóa.",
+      ),
+      b(
+        "Neither the original quarantine nor the previous accepted event.",
+        "Không còn dòng loại gốc lẫn sự kiện được nhận trước đó.",
+      ),
+    ),
+  ),
   family("threshold-before-display-rounding", ([hub, , id, limit]) =>
     one(
       b(

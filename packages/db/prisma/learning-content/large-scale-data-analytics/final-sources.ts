@@ -103,10 +103,10 @@ export const finalIngestion = examBank(
         "Chọn khóa phân vùng ít giá trị hơn, phù hợp bộ lọc thường dùng.",
       ),
       pair(
-        "A comparison accidentally uses old rows from a prior output folder.",
-        "Phép so vô tình dùng dòng cũ từ thư mục kết quả trước.",
-        "Rerun into a fresh directory without appending output.",
-        "Chạy lại vào thư mục mới, không ghi nối kết quả.",
+        "An intake has the expected total number of deliveries, but one file was repeated and another is absent.",
+        "Lô nhận đúng tổng số lượt giao tệp, nhưng một tệp bị gửi lặp và tệp khác vắng.",
+        "Reconcile distinct file IDs against the expected manifest before release.",
+        "Đối chiếu từng mã tệp không trùng với bảng kê trước khi công bố.",
       ),
       pair(
         "An invalid event and a valid pending event are both labeled late.",

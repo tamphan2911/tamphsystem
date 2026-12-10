@@ -2132,6 +2132,24 @@
     "output": "manual:received=0;accepted=0;measured=0;rejects=0;ABSENT\npartner:received=6;accepted=4;measured=3;rejects=2;OVER\nscanner:received=40;accepted=40;measured=36;rejects=0;OK\nglobal:2/46;OK\ndecision:HOLD:partner",
     "runtime": "Python 3.12.10"
   },
+  "e21a34b658c9a51c405bfb18808481f63c554103913920e39ef1de715ff9942b": {
+    "kind": "console",
+    "note": [
+      "A verified empty file and a repeated identical file count once each. Missing, mismatched and unexpected files hold the batch.",
+      "Tệp rỗng hợp lệ và tệp gửi lại y nguyên mỗi tệp chỉ tính một lần. Tệp thiếu, không khớp và ngoài bảng kê làm lô bị giữ."
+    ],
+    "output": "empty:OK;copies=1\npartner:MISSING;copies=0\nscanner-1:OK;copies=2\nscanner-2:DIGEST_MISMATCH;copies=1\nunlisted:UNEXPECTED;copies=1\nverified:2/4\ndecision:HOLD",
+    "runtime": "Python 3.12.10"
+  },
+  "a2e9825e53c92712f6ef0250d4dc4cd4f2736204716f8c908cc8ebe154479f4f": {
+    "kind": "console",
+    "note": [
+      "A successful repair adds the accepted measurement once, preserves the original reason, and leaves failed attempts unresolved.",
+      "Bản sửa thành công chỉ thêm số đo được nhận một lần, giữ lý do loại gốc và không đóng các trường hợp sửa thất bại."
+    ],
+    "output": "r1,1:accepted\nr1,1:unchanged\nr1,1:rejected:repair ID reused\nr2,001:rejected:UNIQUE constraint failed: accepted.event_id\nr3,003:rejected:invalid corrected duration\nr4,1:rejected:event already resolved\naccepted:001=8,1=0\nopen:001=conflict,003=bad_number\nrepaired:1=r1\noriginal:001=conflict,003=bad_number,1=wrong_unit",
+    "runtime": "Python 3.12.10"
+  },
   "fe902778cbb7b9c29439b810fd5e0a5ae250e83e2cc8bf37b45dd5a047f33c40": {
     "kind": "console",
     "note": [

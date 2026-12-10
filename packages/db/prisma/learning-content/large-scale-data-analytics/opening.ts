@@ -15,6 +15,8 @@ import { readingCorrectionLedger } from "./correction-ledger";
 import { readingCorrectionSnapshot } from "./correction-snapshot";
 import { readingCoverage } from "./coverage";
 import { readingDelayDistribution } from "./delay-distribution";
+import { deliveryManifestCoding } from "./delivery-manifest-coding";
+import { readingDeliveryManifest } from "./delivery-manifest";
 import { readingDistinctMerge } from "./distinct-merge";
 import { executionAuditCoding } from "./execution-audit-coding";
 import { readingExecutionGrain } from "./execution-grain";
@@ -37,6 +39,7 @@ import { readingPartitionOccupancy } from "./partition-occupancy";
 import { percentileFrequencyCoding } from "./percentile-frequency-coding";
 import { readingPooledPercentiles } from "./pooled-percentiles";
 import { readingRawText } from "./raw-text";
+import { readingQuarantineReplay } from "./quarantine-replay";
 import { rawTextCoding } from "./raw-text-coding";
 import { replayCoding } from "./replay-coding";
 import { readingRevisionVisual } from "./revision-visual";
@@ -243,6 +246,10 @@ export const analyticsOpening = [
             "Kiểm tra đơn vị theo nguồn và đối chiếu dòng bị loại trước khi công bố",
           ),
           b(
+            "Verify expected file delivery and reprocess approved repairs once",
+            "Đối chiếu tệp phải nhận và chỉ ghi bản sửa đã duyệt một lần",
+          ),
+          b(
             "Column selection and partition pruning in Parquet",
             "Chọn cột và bỏ qua phân vùng khi đọc Parquet",
           ),
@@ -272,6 +279,8 @@ export const analyticsOpening = [
       readingUnitContract,
       readingIngestionGate,
       ingestionGateCoding,
+      readingDeliveryManifest,
+      deliveryManifestCoding,
       readingRawText,
       rawTextCoding,
       readingBatchReplay,
@@ -281,6 +290,7 @@ export const analyticsOpening = [
       readingCorrectionLedger,
       readingCorrectionSnapshot,
       correctionLedgerCoding,
+      readingQuarantineReplay,
       readingStorage,
       readingLayoutWorkload,
       layoutWorkloadCoding,
