@@ -141,8 +141,8 @@ export const learnDocs: Record<DocSlug, Doc> = {
           vi: "Python trong tài chính",
         },
         body: {
-          en: "[Python for Finance](/courses/financial-software-python) follows Intro to Python in Finance. Its 199 Intermediate sessions cover tabular data, time series, asset pricing, volatility, and applied machine learning. Browser activities and local notebooks are identified separately.",
-          vi: "[Python trong tài chính](/courses/financial-software-python) tiếp nối khóa Nhập môn Python trong tài chính. Khóa Trung cấp có 199 buổi về dữ liệu bảng, chuỗi thời gian, định giá tài sản, biến động và ứng dụng máy học. Bài tập trên web và notebook chạy trên máy được ghi rõ.",
+          en: "[Python for Finance](/courses/financial-software-python) follows [Introduction to Python](/courses/introduction-to-python-in-finance). Use Jupyter Notebook for local work on tabular data, time series, asset pricing, volatility, and applied machine learning. Use the Learning Hub editor for browser-graded work.",
+          vi: "[Python trong tài chính](/courses/financial-software-python) tiếp nối khóa [Nhập môn Python](/courses/introduction-to-python-in-finance). Dùng Jupyter Notebook để thực hành trên máy với dữ liệu bảng, chuỗi thời gian, định giá tài sản, biến động và máy học. Dùng trình soạn thảo Learning Hub cho bài chấm trên web.",
         },
       },
       {

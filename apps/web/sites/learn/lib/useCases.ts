@@ -14,10 +14,7 @@ const courses = {
   },
   python: {
     id: "introduction-to-python-in-finance",
-    label: [
-      "Introduction to Python in Finance",
-      "Nhập môn Python trong tài chính",
-    ],
+    label: ["Introduction to Python", "Nhập môn Python"],
   },
   financePython: {
     id: "financial-software-python",

@@ -1,3 +1,4 @@
+import { pythonSetupBody, pythonSetupTitles } from "./notebook-setup";
 import { document, lab, output, py, reading, type ModulePlan } from "./shared";
 
 export const gettingStarted: ModulePlan = [
@@ -28,26 +29,7 @@ For these first examples, whole numbers are enough. Later modules distinguish de
 `,
   ),
   "overview",
-  document(
-    "desktop-setup",
-    "Set up Python and PyCharm",
-    `
-## Choose where to work
-
-The browser is enough for this course's coding labs. A desktop interpreter is needed for your own project files and for Tkinter windows in the final module. If Python is already installed, check the version and location before installing it again.
-
-1. Install Python 3 using the [official downloads](https://www.python.org/downloads/).
-2. In a terminal, run \`python3 --version\` on macOS or Linux, or \`py -3 --version\` on Windows. Check that it reports a Python 3 version.
-3. In PyCharm, create a project called \`python_finance\`. Choose a Python 3 interpreter for the project. A new project virtual environment is fine.
-4. In the project, create \`first_balance.py\`. Put \`print(1200 + 150)\` on its first line and run the file. The Run pane should show \`1350\`.
-
-## If it does not run
-
-If your terminal command is not recognized, check the installer instructions for your operating system. If the terminal works but PyCharm does not, look at the project's selected interpreter and make sure the run action points to \`first_balance.py\`. Avoid naming project scripts after library modules such as \`math.py\` or \`random.py\`.
-
-Notebooks are helpful for exploration. Scripts are helpful for rerunning the same procedure from top to bottom. Save your finished lab scripts in a dedicated folder so you can revisit them independently.
-`,
-  ),
+  document("desktop-setup", pythonSetupTitles[0], pythonSetupBody[0]),
   reading(
     "debug-first-program",
     "Trace and debug a calculation",

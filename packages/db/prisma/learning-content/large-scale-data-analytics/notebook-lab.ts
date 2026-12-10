@@ -3,7 +3,7 @@ import { readingBody } from "../reading-structure";
 import { b, courseFiles } from "./contract";
 
 const runtime =
-  "python -m pip install pandas==2.2.3 matplotlib==3.11.2 jupyterlab==4.4.10";
+  "python -m pip install pandas==2.2.3 matplotlib==3.11.2 notebook ipykernel";
 const deltas = b(
   `| Week | Day coverage | Night coverage | Night on time among measured |
 | ---: | ---: | ---: | ---: |
@@ -33,8 +33,8 @@ export const readingNotebook = note(
           "Người điều phối thấy tỷ lệ đúng hẹn ca đêm tại DELTA tăng đột ngột. Trước khi đề xuất đổi nhân sự, hãy so tỷ lệ đơn có số đo và xem nó thay đổi thế nào qua các tuần. Lấy mẫu từ danh sách điều phối để cả đơn không có lượt quét cũng có thể được chọn xác minh.",
         )[lang],
         method: b(
-          `Download the [four-week manifest](${courseFiles}/dispatch-weeks.csv), [audit routines](${courseFiles}/dispatch-audit.py) and [Jupyter notebook](${courseFiles}/dispatch-exploration.ipynb) into the same folder. In an isolated Python 3.12 environment run \`${runtime}\`; run \`python -m jupyterlab\` there and open the notebook with that environment's kernel. Use **Restart Kernel and Run All Cells**. There are 144 original synthetic shipments, one per row. The dataset includes week, hub, shift, service, promised hours and elapsed hours; a blank duration is not zero or late.`,
-          `Tải [danh sách bốn tuần](${courseFiles}/dispatch-weeks.csv), [mã đối chiếu](${courseFiles}/dispatch-audit.py) và [notebook Jupyter](${courseFiles}/dispatch-exploration.ipynb) vào cùng thư mục. Dùng môi trường riêng Python 3.12, chạy \`${runtime}\`, rồi chạy \`python -m jupyterlab\` tại đó và chọn kernel của môi trường này. Chọn **Restart Kernel and Run All Cells** để khởi động lại và chạy từ đầu. Có 144 vận đơn giả lập, mỗi dòng một đơn. Tệp ghi tuần, điểm, ca, dịch vụ, thời gian cam kết và thời gian thực tế, tính bằng giờ. Thời gian để trống không phải 0 và không chứng minh giao trễ.`,
+          `Download the [four-week manifest](${courseFiles}/dispatch-weeks.csv), [audit routines](${courseFiles}/dispatch-audit.py) and [Jupyter notebook](${courseFiles}/dispatch-exploration.ipynb) into the same folder. Run \`${runtime}\` in an isolated Python 3.12 environment. Launch **Jupyter Notebook** for that environment in Anaconda Navigator, or run \`jupyter notebook\` from the activated environment. Open the notebook with that environment's kernel, restart the kernel and run all cells. There are 144 original synthetic shipments, one per row. The dataset includes week, hub, shift, service, promised hours and elapsed hours; a blank duration is not zero or late.`,
+          `Tải [danh sách bốn tuần](${courseFiles}/dispatch-weeks.csv), [mã đối chiếu](${courseFiles}/dispatch-audit.py) và [notebook Jupyter](${courseFiles}/dispatch-exploration.ipynb) vào cùng thư mục. Chạy \`${runtime}\` trong một môi trường riêng dùng Python 3.12. Mở **Jupyter Notebook** cho môi trường đó trong Anaconda Navigator, hoặc kích hoạt môi trường rồi chạy \`jupyter notebook\`. Mở tệp bằng kernel của môi trường này, khởi động lại kernel rồi chạy mọi ô từ đầu. Có 144 vận đơn giả lập, mỗi dòng một đơn. Tệp ghi tuần, điểm, ca, dịch vụ, thời gian cam kết và thời gian thực tế, tính bằng giờ. Thời gian để trống không phải 0 và không chứng minh giao trễ.`,
         )[lang],
         worked: [
           b(

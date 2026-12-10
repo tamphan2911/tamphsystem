@@ -51,4 +51,4 @@ From the repo root, run `npx tsx --test "packages/db/prisma/learning-content/lar
 
 For the browser-runtime check, set `COURSE_ANALYTICS_PYODIDE` to an unpacked Pyodide 0.27.7 distribution containing `pyodide.mjs` and the SQLite wheel named in its `pyodide-lock.json`. The test uses the same input and output mode as the editor. The learner starter loads SQLite on demand; it does not change which packages other exercises load.
 
-For notebook execution checks, set `COURSE_ANALYTICS_NOTEBOOK=1` and install NBClient 0.10.2 and ipykernel 6.29.5. This runs the notebook in a clean kernel and checks the plotted result and command-line agreement. Learners can use JupyterLab 4.4.10.
+For notebook execution checks, set `COURSE_ANALYTICS_NOTEBOOK=1` and install NBClient 0.10.2 and ipykernel 6.29.5. This runs the notebook in a clean kernel and checks the plotted result and command-line agreement. Learners use Jupyter Notebook for local notebook work and keep the stated Spark and command-line environments for those labs.

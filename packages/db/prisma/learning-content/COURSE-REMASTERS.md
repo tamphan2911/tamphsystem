@@ -18,7 +18,7 @@ A course being live does not mean this audit is complete.
 
 | Order | Course                            | State                                                                |
 | ----- | --------------------------------- | -------------------------------------------------------------------- |
-| 1     | Introduction to Python in Finance | First remaster: 8 sections, 24 new sessions, 26 default timed banks  |
+| 1     | Introduction to Python            | First remaster: 8 sections, 24 new sessions, 26 default timed banks  |
 | 2     | Machine Learning                  | Remastered: 8 model cases and submissions, 10 timed banks, synthesis |
 | 3     | Data Mining                       | Remastered: nine no-code workshops, eleven timed banks, synthesis    |
 | 4     | Microeconomics                    | Remastered: 10 applied section cases, 28 timed banks, focused PDFs   |
@@ -32,7 +32,12 @@ A course being live does not mean this audit is complete.
 | 12    | Econometrics I                    | Existing Econometrics outline; merge into the textbook-led sequence  |
 | 13    | Business Information Systems      | Syllabus map only                                                    |
 
-## Introduction to Python in Finance
+## Introduction to Python
+
+The title changed without changing the original course ID. The setup lesson
+starts with Jupyter Notebook in Anaconda Navigator and assigns an original
+starter notebook. VS Code and PyCharm are alternatives, not prerequisites.
+Browser exercises and the local Tkinter project keep their runtime requirements.
 
 Main text: Charles R. Severance, [Python for Everybody](https://www.py4e.com/book), 2024 Python 3.12 revision. A Kenneth Lambert PDF was present in Drive, but Severance has an authorized edition that every learner can open. Exact passages cover writing a program, operations, loop patterns, function arguments, string methods, list traversal, and exceptions. The [CSV reference](https://docs.python.org/3.12/library/csv.html#csv.DictReader) is assigned only where the learner uses that class. No textbook chapters are hosted. The source links belong to worked sessions, not the introductions, submissions, or timed tests.
 

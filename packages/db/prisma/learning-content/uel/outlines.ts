@@ -197,8 +197,8 @@ export const outlines = [
       "Xây dựng quy trình Python có thể tái lập với NumPy và pandas; phân tích chuỗi tài chính, dữ liệu bảng, biến động và mô hình dự báo.",
     ),
     prerequisite: p(
-      "Introductory Python and basic financial statistics; this is the applied follow-on, not a replacement for Introduction to Python in Finance.",
-      "Cần Python nhập môn và thống kê tài chính cơ bản; đây là học phần ứng dụng tiếp nối, không thay thế Nhập môn Python trong tài chính.",
+      "Introductory Python and basic financial statistics; this is the applied follow-on to Introduction to Python.",
+      "Cần biết Python và thống kê tài chính cơ bản. Đây là học phần ứng dụng tiếp nối Nhập môn Python.",
     ),
     chapters: [
       chapter(

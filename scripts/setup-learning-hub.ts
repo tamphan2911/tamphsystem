@@ -71,6 +71,8 @@ import { provisionBeginnerPythonLegacyPractice } from "./provision-beginner-pyth
 import { provisionBeginnerPythonMedia } from "./provision-beginner-python-media";
 import { provisionBeginnerPythonTheory } from "./provision-beginner-python-theory";
 import { provisionBeginnerPythonApplicationTheory } from "./provision-beginner-python-application-theory";
+import { provisionPythonWorkspace } from "./provision-python-workspace";
+import { pythonSetupBody, pythonSetupTitles } from "../packages/db/prisma/learning-content/python-finance-lessons/notebook-setup";
 import { provisionBeginnerPythonWalkthroughs } from "./provision-beginner-python-walkthroughs";
 import { provisionBeginnerReconciliation } from "./provision-beginner-python-reconciliation";
 import { provisionMachineLearningRemaster } from "./provision-machine-learning-remaster";
@@ -230,7 +232,7 @@ async function localizePythonFinance(tx: Prisma.TransactionClient) {
     "control-loop-walkthrough": 12,
     "files-csv-walkthrough": 24,
     "tkinter-desktop-capstone": 90,
-    "setup-desktop-setup": 20,
+    "setup-desktop-setup": 30,
     "control-ledger-lab": 15,
     "files-read-and-report": 18,
   };
@@ -286,7 +288,10 @@ async function localizePythonFinance(tx: Prisma.TransactionClient) {
         string,
         { title: string; content: string }
       >;
-      const row = source[lesson.key]!;
+      const row =
+        plan.key === "setup" && lesson.key === "desktop-setup"
+          ? { title: pythonSetupTitles[1], content: pythonSetupBody[1] }
+          : source[lesson.key]!;
       const slug = `${plan.key}-${lesson.key}`;
       await update(
         module.sessions.find((s) => s.id === `python-finance-${slug}`),
@@ -670,6 +675,7 @@ async function main() {
       await provisionMacroeconomicsTwoIntroductions(tx);
       await provisionAnalyticsDraft(tx, author?.id);
       await releaseAnalyticsCourse(tx);
+      await provisionPythonWorkspace(tx);
       for (const courseId of [
         ...(macroCreated ? [macroeconomics.id] : []),
         ...(researchCreated ? [researchMethods.id] : []),

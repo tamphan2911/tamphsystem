@@ -39,6 +39,10 @@ Public course introductions describe what the course covers, what learners will 
 
 Use the [R foundations introduction](uel/r-section-introductions.ts), [reading and check plan](uel/r-foundations-section.ts), and [workshops](uel/r-foundations-workshops.ts) as a reference for the sequence. Choose a case that fits each new subject.
 
+## Python workspace
+
+Use Jupyter Notebook as the default for local Python examples, data analysis, and notebook deliverables. Teach setup through Anaconda Navigator in Introduction to Python and give later courses a short kernel and dependency check, not a repeated installation lesson. Prefer original runnable .ipynb files with course-specific package requirements. Restart the kernel and run all cells before release. VS Code's Jupyter editor is an alternative; PyCharm is optional for scripts. Browser-graded Code Runner tasks stay in Learn, and scripts, Tkinter and specialized runtimes retain their explicit requirements.
+
 ## Explore further in coding courses
 
 - Use an **Explore further** session (`LESSON_EXPLORATION`) when an adjacent tool, file format, calculation, or visualization is worth seeing but does not fit the recurring case. Place it just after the related core practice. Keep essential skills and assessment prerequisites in the required sequence.

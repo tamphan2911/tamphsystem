@@ -12,7 +12,7 @@ const concept = (term: string, meaning: string): Concept => ({ term, meaning });
 
 export const pythonFinance = {
   id: "introduction-to-python-in-finance",
-  title: "Introduction to Python in Finance",
+  title: "Introduction to Python",
   description:
     "An eight-module introduction to Python for finance students, adapted from UEL's MIS1052 syllabus. Write, debug, and test programs for balances, transaction data, and financial reports.",
 };
