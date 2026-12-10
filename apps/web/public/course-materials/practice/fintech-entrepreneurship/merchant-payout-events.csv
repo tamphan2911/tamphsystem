@@ -1,0 +1,10 @@
+payment_id,merchant_id,event_type,event_date,vnd,currency
+P01,M11,approved,2026-02-02,120000,VND
+P01,M11,merchant_payout,2026-02-03,118800,VND
+P02,M11,approved,2026-02-02,80000,VND
+P02,M11,payout_pending,2026-02-03,,VND
+P03,M12,approved,2026-02-02,50000,VND
+P03,M12,reversed_before_payout,2026-02-03,50000,VND
+P04,M12,approved,2026-02-02,200000,VND
+P04,M12,merchant_payout,2026-02-03,198000,VND
+P05,M11,declined,2026-02-02,45000,VND
