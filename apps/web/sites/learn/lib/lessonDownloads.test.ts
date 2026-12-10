@@ -32,3 +32,11 @@ test("course notebook and script links download only from the practice path", ()
   assert(!isLessonPracticeFile(directory + "dispatch-audit.py/extra"));
   assert(!isLessonPracticeFile("/other/dispatch-audit.py"));
 });
+
+test("desktop setup illustrations are served without allowing other files in the directory", () => {
+  const directory = "/course-materials/desktop-setup/";
+  assert(isLessonPracticeFigure(directory + "jupyter-editor.webp"));
+  assert(!isLessonPracticeFile(directory + "jupyter-editor.webp"));
+  for (const path of ["rstudio-layout.png", "setup.pdf", "a/b.webp", "a.webp/b"])
+    assert(!isLessonPracticeFigure(directory + path), path);
+});
