@@ -30,7 +30,7 @@ A course being live does not mean this audit is complete.
 | 10    | FinTech Entrepreneurship          | [Live](https://learn.tamph.com/courses/fintech-entrepreneurship); see the [release notes](fintech-entrepreneurship/README.md) |
 | 11    | Web Design and Security           | [Live](https://learn.tamph.com/courses/web-design-and-security); tested bilingual exercises, defensive instruction, and capstone |
 | 12    | Econometrics I                    | [Live](https://learn.tamph.com/courses/econometrics); [nine textbook-led chapters](econometrics/README.md), 11 timed assessments and capstone |
-| 13    | Business Information Systems      | [Release](business-information-systems/README.md): eight textbook-led sections, ten timed assessments and instructor capstone; locally rehearsed |
+| 13    | Business Information Systems      | [Live](https://learn.tamph.com/courses/business-information-systems): eight textbook-led sections, ten timed assessments and instructor capstone; see the [verification notes](business-information-systems/README.md) |
 
 ## Introduction to Python
 
