@@ -1,5 +1,7 @@
 import { baIntroduction, baLesson, chapter, t } from "./model";
 import { elicitationObservation } from "./elicitation-observation";
+import { elicitationGroups } from "./elicitation-groups";
+import { elicitationConfirmation } from "./elicitation-confirmation";
 
 export const businessElicitation = {
   key: "elicitation",
@@ -157,5 +159,7 @@ export const businessElicitation = {
       ],
     }),
     ...elicitationObservation,
+    ...elicitationGroups,
+    ...elicitationConfirmation,
   ],
 } as const;

@@ -1,0 +1,15 @@
+id,claim_id,channel,source_kind,definition,value
+E01,C31,counter,intake_log,sent_minute,12
+E02,C31,counter,review_log,acknowledged_minute,27
+E03,C32,counter,intake_log,sent_minute,19
+E04,C32,counter,review_log,acknowledged_minute,24
+E05,C33,counter,intake_log,sent_minute,20
+E06,C34,counter,review_log,acknowledged_minute,28
+E07,M41,email,intake_log,sent_minute,10
+E08,M41,email,review_log,acknowledged_minute,31
+E09,M42,email,intake_log,sent_minute,35
+E10,M42,email,review_log,acknowledged_minute,29
+E11,M43,email,intake_log,sent_minute,49
+E12,M43,email,review_log,acknowledged_minute,55
+E13,M44,email,training_guide,expected_ack_minutes,10
+E14,M44,email,interview,reported_ack_minutes,8

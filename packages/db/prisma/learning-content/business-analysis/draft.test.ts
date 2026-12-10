@@ -20,6 +20,7 @@ import { planningReview } from "./planning-review";
 import { businessChangeControl } from "./change-control";
 import { changeControlReview } from "./change-review";
 import { businessElicitation } from "./elicitation";
+import { elicitationReview } from "./elicitation-review";
 import { baPractice } from "./model";
 import { businessProfession } from "./profession";
 import { professionReview } from "./profession-review";
@@ -28,6 +29,7 @@ const download = baPractice + "/receipt-evidence.csv";
 const enterpriseDownload = baPractice + "/enterprise-service-pilot.csv";
 const planningDownload = baPractice + "/planning-work-plan.csv";
 const traceDownload = baPractice + "/requirement-impact-register.csv";
+const elicitationDownload = baPractice + "/elicitation-evidence-log.csv";
 
 test("the draft teaches definitions and method before cases in both languages", () => {
   const modules = [
@@ -40,7 +42,7 @@ test("the draft teaches definitions and method before cases in both languages", 
   ];
   assert.deepEqual(
     modules.map(({ lessons }) => lessons.length),
-    [12, 17, 13, 11, 10, 6],
+    [12, 17, 13, 11, 10, 12],
   );
   for (const { lessons } of modules) {
     assert.equal(lessons[0].type, "LESSON_INTRODUCTION");
@@ -80,6 +82,9 @@ test("the draft teaches definitions and method before cases in both languages", 
               "audit-the-enterprise-pilot-in-a-worksheet": [enterpriseDownload],
               "rehearse-the-requirements-work-plan": [planningDownload],
               "trace-and-triage-a-proposal-in-the-register": [traceDownload],
+              "audit-interview-and-record-claims-in-a-worksheet": [
+                elicitationDownload,
+              ],
             } as Record<string, string[]>
           )[lesson.key] ?? [],
         );
@@ -316,12 +321,64 @@ test("the impact register keeps the effective version and follows downstream dep
   );
 });
 
+test("elicitation uses matched logs rather than recalled values or reversed timestamps", () => {
+  const rows = readFileSync(
+    new URL(
+      "../../../../../apps/web/public" + elicitationDownload,
+      import.meta.url,
+    ),
+    "utf8",
+  )
+    .trim()
+    .split(/\r?\n/)
+    .slice(1)
+    .map((line) => {
+      const [, claim, channel, kind, event, value] = line.split(",");
+      return { claim, channel, kind, event, value: Number(value) };
+    });
+  const observed = ["counter", "email"].map((channel) =>
+    rows
+      .filter(
+        (r) =>
+          r.channel === channel &&
+          r.kind === "intake_log" &&
+          r.event === "sent_minute",
+      )
+      .flatMap((entry) => {
+        const receipt = rows.find(
+          (r) =>
+            r.claim === entry.claim &&
+            r.kind === "review_log" &&
+            r.event === "acknowledged_minute",
+        );
+        return receipt && receipt.value >= entry.value
+          ? [[entry.claim, receipt.value - entry.value]]
+          : [];
+      }),
+  );
+  assert.deepEqual(observed, [
+    [
+      ["C31", 15],
+      ["C32", 5],
+    ],
+    [
+      ["M41", 21],
+      ["M43", 6],
+    ],
+  ]);
+  assert.equal(
+    observed.flat().filter(([, wait]) => Number(wait) > 10).length,
+    2,
+  );
+});
+
 for (const review of [
   professionReview,
   enterpriseReview,
   feasibilityReview,
   planningReview,
   changeControlReview,
+  elicitationReview,
 ])
   test(`${review.name} rotates ten distinct bilingual draws`, () => {
     const { blueprint, questions, seconds } = review();
