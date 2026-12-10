@@ -1,0 +1,13 @@
+invite_id,route,attended,recent_episode,evidence_basis,workaround,session_minutes,estimated_minutes,booked_followup
+D01,supplier_list,yes,yes,reconstructed,paper,22,,yes
+D02,supplier_list,yes,yes,self_report,paper,,35,yes
+D03,supplier_list,yes,yes,timed_demo,chat,19,,yes
+D04,supplier_list,yes,yes,self_report,paper,,30,no
+D05,supplier_list,yes,no,self_report,bank_alert,,,no
+D06,supplier_list,no,,,,,,
+D07,merchant_coop,yes,yes,timed_demo,paper,16,,yes
+D08,merchant_coop,yes,no,reconstructed,bank_alert,,,no
+D09,merchant_coop,yes,no,self_report,accounting_tool,,,no
+D10,merchant_coop,yes,unknown,self_report,unknown,,,no
+D11,merchant_coop,no,,,,,,
+D12,merchant_coop,no,,,,,,

@@ -21,6 +21,8 @@ import { capacity, concentration } from "./credit-decisions";
 import { fintechPractice } from "./model";
 import { economics } from "./economics";
 import { economicsReview } from "./economics-review";
+import { discoveryReview } from "./discovery-review";
+import { discoveryWorkshop } from "./discovery-workshop";
 import { mixAndCapacity } from "./mix-and-capacity";
 import { pricing } from "./pricing";
 import { pricingWorkshop } from "./pricing-workshop";
@@ -47,6 +49,55 @@ import { fintechDraft } from "./draft";
 const lessons = fintechDraft.flatMap(({ lessons }) => lessons);
 const publicFile = (path: string) =>
   new URL(`../../../../../apps/web/public${path}`, import.meta.url);
+
+test("interview evidence stays scoped to recruitment, measurement and the actual decision", () => {
+  const rows = fixtureRows("interview-evidence.csv");
+  assert.equal(new Set(rows.map(([id]) => id)).size, 12);
+  assert.ok(rows.every((row) => row.length === 9));
+  const summary = (route: string) => {
+    const invited = rows.filter((row) => row[1] === route);
+    const attended = invited.filter((row) => row[2] === "yes");
+    const count = (value: string) =>
+      attended.filter((row) => row[3] === value).length;
+    const booked = attended.filter((row) => row[8] === "yes").length;
+    return [
+      invited.length,
+      attended.length,
+      count("yes"),
+      count("no"),
+      count("unknown"),
+      booked,
+    ];
+  };
+  assert.deepEqual(summary("supplier_list"), [6, 5, 4, 1, 0, 3]);
+  assert.deepEqual(summary("merchant_coop"), [6, 4, 1, 2, 1, 1]);
+  const minutes = rows
+    .filter((row) => row[4] === "timed_demo")
+    .map((row) => Number(row[6]));
+  assert.deepEqual(minutes, [19, 16]);
+  assert.equal(minutes.reduce((sum, n) => sum + n, 0) / minutes.length, 17.5);
+  const path = `${fintechPractice}/interview-evidence.csv`;
+  for (const body of [discoveryWorkshop.content, discoveryWorkshop.contentVi]) {
+    assert.ok(
+      readingBlocks(body).some(
+        ({ kind, content }) => kind === "text" && content.includes(path),
+      ),
+    );
+    const solution =
+      readingBlocks(body).find(({ kind }) => kind === "answer")?.content ?? "";
+    assert.match(
+      solution,
+      /83[.,]3%[^\n]+66[.,]7%[^\n]+4\/5[^\n]+1\/4[^\n]+17[.,]5/,
+    );
+    assert.ok(!solution.includes(path));
+  }
+  assert.deepEqual(
+    lessons
+      .filter(({ content }) => content.includes(path))
+      .map(({ key }) => key),
+    [discoveryWorkshop.key],
+  );
+});
 
 function fixtureRows(name: string) {
   const [, ...lines] = readFileSync(
@@ -84,6 +135,7 @@ test("draft reviews keep bilingual answers aligned without reusing quick-check p
     [fundingReviewDraft, 21],
     [riskReviewDraft, 21],
     [economicsReview, 100],
+    [discoveryReview, 100],
   ] as const) {
     assert.equal(pool.questions.length, count);
     assert.equal(new Set(pool.questions.map(({ id }) => id)).size, count);
@@ -422,7 +474,7 @@ test("the pilot file stays visible and only the workshop solution starts hidden"
   );
 });
 
-for (const pool of [canvasReview, economicsReview])
+for (const pool of [canvasReview, economicsReview, discoveryReview])
   test(`${pool.id} supports ten disjoint timed draws with bilingual scoring`, () => {
     const { blueprint, questions, seconds } = composeAssessment(
       `${pool.id}-review`,

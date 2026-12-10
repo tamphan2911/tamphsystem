@@ -20,6 +20,8 @@ export const sources = {
   canvas: book + "ch01.html",
   validation: book + "ch06.html",
   viability: book + "ch03.html",
+  interview: book + "ch08.html",
+  switchDesign: book + "ch09.html",
   feasibility: book + "ch04.html",
   pitch: book + "ch05.html",
   payments: "https://www.bis.org/committees/cpmi/glossary",

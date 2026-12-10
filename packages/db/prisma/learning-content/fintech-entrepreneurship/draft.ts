@@ -7,12 +7,14 @@ import { competition } from "./competition";
 import { credit } from "./credit";
 import { capacity, concentration } from "./credit-decisions";
 import { discovery } from "./discovery";
+import { discoveryWorkshop } from "./discovery-workshop";
 import { economics } from "./economics";
 import { ecosystem } from "./ecosystem";
 import { experiments } from "./experiments";
 import { funding } from "./funding";
 import { governance } from "./governance";
 import { investmentTerms } from "./investment-terms";
+import { interviewDesign } from "./interview-design";
 import { mixAndCapacity } from "./mix-and-capacity";
 import { fintechCourseId } from "./model";
 import { monitoring } from "./monitoring";
@@ -21,6 +23,7 @@ import { pilotControls } from "./pilot-controls";
 import { pitchEvidence } from "./pitch-evidence";
 import { pricing } from "./pricing";
 import { pricingWorkshop } from "./pricing-workshop";
+import { problemEvidence } from "./problem-evidence";
 import { runway } from "./runway";
 import { riskTriggers } from "./risk-triggers";
 import { segments } from "./segments";
@@ -32,7 +35,13 @@ import { underwritingPolicy } from "./underwriting-policy";
 const authored = {
   ecosystem: [...ecosystem, ...sectors, ...opportunity],
   competition: [...competition, ...governance],
-  discovery: [...discovery, ...segments],
+  discovery: [
+    ...discovery,
+    ...interviewDesign,
+    ...segments,
+    ...problemEvidence,
+    discoveryWorkshop,
+  ],
   canvas: [...canvasDesign, ...canvas, ...experiments, canvasWorkshop],
   economics: [
     ...pricing.slice(0, 1),
