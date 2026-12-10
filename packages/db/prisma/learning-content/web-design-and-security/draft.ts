@@ -3,6 +3,8 @@ import { designArchitecture, designSources } from "./design-architecture";
 import { designRelease } from "./design-release";
 import { designPractice, designWorkshop } from "./design-workshop";
 import { htmlFoundations } from "./html-foundations";
+import { htmlContent, htmlSources } from "./html-content";
+import { htmlControls, htmlPractice, htmlWorkshop } from "./html-workshop";
 import { internetBoundaries } from "./internet-boundaries";
 import { internetFoundations } from "./internet-foundations";
 import { internetHttp } from "./internet-http";
@@ -64,5 +66,15 @@ export const designSection = {
 export const htmlSection = {
   key: "html",
   title: p("Semantic HTML", "HTML ngữ nghĩa"),
-  lessons: htmlFoundations,
+  introduction: {
+    key: "html-introduction",
+    title: "Section introduction: Semantic HTML",
+    titleVi: "Giới thiệu chương: HTML ngữ nghĩa",
+    type: "LESSON_INTRODUCTION" as const,
+    estimatedMinutes: 5,
+    content: `Follow [Learning Web Design, Chapters 4–10](${htmlSources.book}) from document structure to text, navigation, images, tables, forms, and embedded documents. Use the linked open references in each lesson. In the local workshop, check the directory with a keyboard before changing its table and adding a field to its form. The form uses fictional values and does not store a booking.`,
+    contentVi: `Đọc theo trình tự [Learning Web Design, chương 4–10](${htmlSources.book}) (tiếng Anh), từ cấu trúc tài liệu đến văn bản, điều hướng, hình ảnh, bảng, biểu mẫu và tài liệu nhúng. Mỗi bài có liên kết đọc thêm miễn phí. Trong bài thực hành cục bộ, dùng bàn phím kiểm tra danh mục trước khi thêm một hàng vào bảng và một ô vào biểu mẫu. Biểu mẫu chỉ dùng dữ liệu giả định, không lưu lịch hẹn.`,
+  },
+  lessons: [...htmlFoundations, ...htmlContent, ...htmlControls, htmlWorkshop],
+  practice: htmlPractice,
 };

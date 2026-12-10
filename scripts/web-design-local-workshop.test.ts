@@ -6,6 +6,7 @@ import {
   mkdir,
   mkdtemp,
   readFile,
+  rename,
   rm,
   writeFile,
 } from "node:fs/promises";
@@ -29,7 +30,9 @@ import {
 import { localDirectoryLab } from "../packages/db/prisma/learning-content/web-design-and-security/internet-lab";
 import { internetReview } from "../packages/db/prisma/learning-content/web-design-and-security/internet-review";
 import { designReview } from "../packages/db/prisma/learning-content/web-design-and-security/design-review";
+import { htmlReview } from "../packages/db/prisma/learning-content/web-design-and-security/html-review";
 import { designWorkshop } from "../packages/db/prisma/learning-content/web-design-and-security/design-workshop";
+import { htmlWorkshop } from "../packages/db/prisma/learning-content/web-design-and-security/html-workshop";
 
 const folder = new URL(
   "../apps/web/public/course-materials/practice/web-design-and-security/",
@@ -39,6 +42,7 @@ const folder = new URL(
 for (const [name, build] of [
   ["Internet", internetReview],
   ["design and release", designReview],
+  ["Semantic HTML", htmlReview],
 ] as const) {
   test(`the ${name} review supports ten fresh bilingual attempts`, () => {
     const { blueprint, questions } = build();
@@ -67,6 +71,8 @@ test("Internet foundations teach before examples and link localized source downl
   assert.equal(new Set(internetSection.lessons.map((row) => row.key)).size, 13);
   assert.equal(designSection.lessons.length, 12);
   assert.equal(designSection.lessons.at(-1)?.key, designWorkshop.key);
+  assert.equal(htmlSection.lessons.length, 10);
+  assert.equal(htmlSection.lessons.at(-1)?.key, htmlWorkshop.key);
   for (const lesson of [
     ...internetSection.lessons,
     ...designSection.lessons,
@@ -133,6 +139,8 @@ test("Internet foundations teach before examples and link localized source downl
     internetSection.practice.contentVi,
     designSection.practice.content,
     designSection.practice.contentVi,
+    htmlSection.practice.content,
+    htmlSection.practice.contentVi,
   ])
     assert.equal(
       readingBlocks(body).filter((part) => part.kind === "answer").length,
@@ -153,6 +161,28 @@ test("Internet foundations teach before examples and link localized source downl
           content.includes("09:00"),
       ),
     );
+  }
+});
+
+test("Semantic HTML workshop links the appropriate localized source and plain-text diagram", async () => {
+  for (const [suffix, content] of [
+    ["", htmlWorkshop.content],
+    ["-vi", htmlWorkshop.contentVi],
+  ] as const) {
+    const paths = [
+      ...content.matchAll(/\]\((\/course-materials\/practice\/[^)]+)\)/g),
+    ].map((row) => row[1]!);
+    assert.deepEqual(
+      paths.map((path) => path.split("/").at(-1)),
+      [`semantic-directory${suffix}.html.txt`, "semantic-route.svg.txt"],
+    );
+    for (const path of paths) {
+      assert.ok(isLessonPracticeFile(path));
+      assert.ok(
+        (await readFile(new URL(path.split("/").at(-1)!, folder))).length > 0,
+      );
+    }
+    assert.match(content, /python -m http.server 8765 --bind 127\.0\.0\.1/);
   }
 });
 
@@ -198,6 +228,165 @@ async function localServer(dir: string) {
     throw error;
   }
 }
+
+test(
+  "local Semantic HTML: keyboard landmarks, named controls and changed values in both languages",
+  { skip: !playwrightPath || !browserPath },
+  async () => {
+    const { chromium } = createRequire(import.meta.url)(playwrightPath!);
+    const browser = await chromium.launch({
+      executablePath: browserPath,
+      headless: true,
+    });
+    try {
+      for (const lang of ["en", "vi"] as const) {
+        const vi = lang === "vi";
+        const dir = await mkdtemp(join(tmpdir(), "learn-web-semantic-"));
+        let server: Awaited<ReturnType<typeof localServer>> | undefined;
+        const page = await browser.newPage({
+          viewport: { width: vi ? 360 : 1280, height: 800 },
+        });
+        try {
+          await page.route(
+            "**/route.svg",
+            (route: { continue(): Promise<void> }) => route.continue(),
+          );
+          const html = join(dir, "directory.html");
+          const diagram = join(dir, "route.svg");
+          await copyFile(
+            fileURLToPath(
+              new URL(`semantic-directory${vi ? "-vi" : ""}.html.txt`, folder),
+            ),
+            html,
+          );
+          await copyFile(
+            fileURLToPath(new URL("semantic-route.svg.txt", folder)),
+            diagram,
+          );
+          server = await localServer(dir);
+          const url = server.base + "/directory.html";
+          const source = await readFile(html, "utf8");
+          assert.equal((await page.goto(url)).status(), 200);
+          assert.equal(await page.locator("html").getAttribute("lang"), lang);
+          await page.keyboard.press("Tab");
+          assert.equal(
+            await page.locator("a:focus").getAttribute("href"),
+            "#main",
+          );
+          await page.keyboard.press("Enter");
+          await page.waitForURL(url + "#main");
+          assert.equal(await page.locator("main:focus").count(), 1);
+          await page.keyboard.press("Tab");
+          assert.equal(
+            await page.locator("input:focus").getAttribute("id"),
+            "visit-hour",
+          );
+          const table = page.getByRole("table", {
+            name: vi
+              ? "Giờ mở cửa các ngày trong tuần"
+              : "Weekday opening hours",
+          });
+          assert.equal(await table.getByRole("columnheader").count(), 3);
+          assert.equal(await table.getByRole("rowheader").count(), 2);
+          const img = page.getByRole("img", {
+            name: vi
+              ? "Quầy hỗ trợ nằm về phía đông của lối vào chính"
+              : "The help desk is east of the main entrance",
+          });
+          assert.equal(
+            await img.evaluate((node: HTMLImageElement) => node.naturalWidth),
+            300,
+          );
+          await rename(diagram, join(dir, "stored.svg"));
+          await page.reload();
+          assert.equal(
+            await img.evaluate((node: HTMLImageElement) => node.naturalWidth),
+            0,
+          );
+          assert.equal(await img.count(), 1);
+          await rename(join(dir, "stored.svg"), diagram);
+          await page.reload();
+          assert.equal(
+            await img.evaluate((node: HTMLImageElement) => node.naturalWidth),
+            300,
+          );
+          assert.ok(
+            await page.evaluate(
+              () => document.documentElement.scrollWidth <= window.innerWidth,
+            ),
+          );
+
+          const hour = page.getByRole("spinbutton", {
+            name: vi ? "Giờ đến (8 đến 17)" : "Visit hour (8 to 17)",
+          });
+          const submit = page.getByRole("button", {
+            name: vi ? "Kiểm tra yêu cầu" : "Check request",
+          });
+          for (const invalid of ["", "7", "18", "8.5"]) {
+            await hour.fill(invalid);
+            await submit.press("Enter");
+            assert.equal(
+              await hour.evaluate((node: HTMLInputElement) =>
+                node.checkValidity(),
+              ),
+              false,
+            );
+            assert.equal(page.url(), url + "#main");
+          }
+          for (const valid of ["8", "17", "12"]) {
+            await hour.fill(valid);
+            await submit.press("Enter");
+            await page.waitForURL(url + "?visit-hour=" + valid);
+          }
+
+          const service = vi ? "Dịch vụ in" : "Printing";
+          const label = vi ? "Số khách" : "Number of visitors";
+          await writeFile(
+            html,
+            source
+              .replace(
+                "</tbody>",
+                `<tr><th scope="row">${service}</th><td>B2</td><td>10:00–15:00</td></tr></tbody>`,
+              )
+              .replace(
+                "</fieldset>",
+                `<p><label for="visitors">${label}</label><input type="number" id="visitors" name="visitors" min="1" max="6" step="1" required></p></fieldset>`,
+              ),
+          );
+          await page.goto(url);
+          const row = table
+            .getByRole("row")
+            .filter({ has: page.getByRole("rowheader", { name: service }) });
+          assert.deepEqual(await row.getByRole("cell").allTextContents(), [
+            "B2",
+            "10:00–15:00",
+          ]);
+          const visitors = page.getByRole("spinbutton", { name: label });
+          await hour.fill("12");
+          await visitors.fill("0");
+          await submit.press("Enter");
+          assert.equal(
+            await visitors.evaluate(
+              (node: HTMLInputElement) => node.validity.rangeUnderflow,
+            ),
+            true,
+          );
+          assert.equal(page.url(), url);
+          await visitors.fill("2");
+          await submit.press("Enter");
+          await page.waitForURL(url + "?visit-hour=12&visitors=2");
+          assert.equal(await table.getByRole("rowheader").count(), 3);
+        } finally {
+          await page.close();
+          await server?.stop();
+          await rm(dir, { recursive: true, force: true });
+        }
+      }
+    } finally {
+      await browser.close();
+    }
+  },
+);
 
 test(
   "design rehearsal verifies a blocked candidate, changed data and a distinct restored baseline",

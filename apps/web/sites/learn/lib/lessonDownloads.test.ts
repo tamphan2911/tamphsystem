@@ -37,7 +37,12 @@ test("desktop setup illustrations are served without allowing other files in the
   const directory = "/course-materials/desktop-setup/";
   assert(isLessonPracticeFigure(directory + "jupyter-editor.webp"));
   assert(!isLessonPracticeFile(directory + "jupyter-editor.webp"));
-  for (const path of ["rstudio-layout.png", "setup.pdf", "a/b.webp", "a.webp/b"])
+  for (const path of [
+    "rstudio-layout.png",
+    "setup.pdf",
+    "a/b.webp",
+    "a.webp/b",
+  ])
     assert(!isLessonPracticeFigure(directory + path), path);
 });
 
@@ -45,7 +50,14 @@ test("web workshop source downloads are scoped text files, not active HTML", () 
   const dir = "/course-materials/practice/web-design-and-security/";
   assert(isLessonPracticeFile(dir + "local-index.html.txt"));
   assert(isLessonPracticeFile(dir + "local-site.css.txt"));
+  assert(isLessonPracticeFile(dir + "semantic-route.svg.txt"));
+  assert(!isLessonPracticeFile(dir + "semantic-route.svg"));
+  assert(!isLessonPracticeFile(dir + "another.svg.txt"));
   assert(!isLessonPracticeFile(dir + "local-index.html"));
   assert(!isLessonPracticeFile(dir + "nested/local-site.css.txt"));
-  assert(!isLessonPracticeFile("/course-materials/practice/other/local-index.html.txt"));
+  assert(
+    !isLessonPracticeFile(
+      "/course-materials/practice/other/local-index.html.txt",
+    ),
+  );
 });

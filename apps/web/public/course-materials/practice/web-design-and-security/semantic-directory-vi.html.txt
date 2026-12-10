@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Danh mục dịch vụ trong trường</title>
+  </head>
+  <body>
+    <a href="#main">Bỏ qua điều hướng, đến nội dung chính</a>
+    <header>
+      <h1>Danh mục dịch vụ trong trường</h1>
+      <nav aria-label="Nội dung trang">
+        <ul>
+          <li><a href="#hours">Giờ dịch vụ</a></li>
+          <li><a href="#planning">Dự kiến giờ đến</a></li>
+        </ul>
+      </nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <p>Chỉ đường: từ lối vào chính, đi về phía đông dọc hành lang để đến quầy hỗ trợ.</p>
+      <figure>
+        <img src="route.svg" width="300" height="80"
+          alt="Quầy hỗ trợ nằm về phía đông của lối vào chính">
+        <figcaption>Sơ đồ chỉ đường giả lập ở tầng trệt</figcaption>
+      </figure>
+      <section aria-labelledby="hours">
+        <h2 id="hours">Giờ dịch vụ</h2>
+        <table>
+          <caption>Giờ mở cửa các ngày trong tuần</caption>
+          <thead>
+            <tr><th scope="col">Dịch vụ</th><th scope="col">Phòng</th><th scope="col">Giờ</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Thư viện</th><td>A1</td><td>08:00 đến 17:00</td></tr>
+            <tr><th scope="row">Quầy hỗ trợ</th><td>A2</td><td>09:00 đến 16:00</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section aria-labelledby="planning">
+        <h2 id="planning">Dự kiến giờ đến</h2>
+        <p>Bài này chỉ đưa giờ giả định vào URL cục bộ, không đặt lịch và không lọc bảng.</p>
+        <form action="directory.html" method="get">
+          <fieldset>
+            <legend>Thông tin dự kiến</legend>
+            <p>
+              <label for="visit-hour">Giờ đến (8 đến 17)</label>
+              <input type="number" id="visit-hour" name="visit-hour" min="8" max="17" step="1" required>
+            </p>
+          </fieldset>
+          <p><button type="submit">Kiểm tra yêu cầu</button></p>
+        </form>
+      </section>
+    </main>
+    <footer><p>Danh mục giả lập dùng để học</p></footer>
+  </body>
+</html>

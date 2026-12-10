@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Campus service directory</title>
+  </head>
+  <body>
+    <a href="#main">Skip to main content</a>
+    <header>
+      <h1>Campus service directory</h1>
+      <nav aria-label="On this page">
+        <ul>
+          <li><a href="#hours">Service hours</a></li>
+          <li><a href="#planning">Visit planning</a></li>
+        </ul>
+      </nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <p>Directions: from the main entrance, follow the corridor east to the help desk.</p>
+      <figure>
+        <img src="route.svg" width="300" height="80"
+          alt="The help desk is east of the main entrance">
+        <figcaption>Fictional ground-floor route</figcaption>
+      </figure>
+      <section aria-labelledby="hours">
+        <h2 id="hours">Service hours</h2>
+        <table>
+          <caption>Weekday opening hours</caption>
+          <thead>
+            <tr><th scope="col">Service</th><th scope="col">Room</th><th scope="col">Hours</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Library</th><td>A1</td><td>08:00 to 17:00</td></tr>
+            <tr><th scope="row">Help desk</th><td>A2</td><td>09:00 to 16:00</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section aria-labelledby="planning">
+        <h2 id="planning">Visit planning</h2>
+        <p>This exercise puts a fictional time in the local URL. It does not book a visit or filter the table.</p>
+        <form action="directory.html" method="get">
+          <fieldset>
+            <legend>Planning inputs</legend>
+            <p>
+              <label for="visit-hour">Visit hour (8 to 17)</label>
+              <input type="number" id="visit-hour" name="visit-hour" min="8" max="17" step="1" required>
+            </p>
+          </fieldset>
+          <p><button type="submit">Check request</button></p>
+        </form>
+      </section>
+    </main>
+    <footer><p>Fictional training directory</p></footer>
+  </body>
+</html>
