@@ -11,8 +11,8 @@ import {
 import { crowdExam, crowdExamPlacement, crowdSequence } from "./exams";
 import { crowdDraft } from "./index";
 
-test("midterm covers three sections at 64%; final covers all five", () => {
-  assert.equal(crowdExamPlacement.midtermPercent, 64);
+test("midterm covers three sections at 67%; final covers all five", () => {
+  assert.equal(crowdExamPlacement.midtermPercent, 67);
   assert.deepEqual(
     crowdExamPlacement.midtermScope,
     crowdSequence.slice(0, 3).map((m) => m.id),

@@ -2,6 +2,16 @@ import { crowdIntroduction, t } from "./model";
 import { readingPlatformAccess } from "./platform-access";
 import { readingCheckoutCapacity } from "./platform-capacity-workshop";
 import { readingPlatformCases } from "./platform-cases";
+import {
+  readingBatchCutoff,
+  readingFunnelAge,
+  readingPilotWorkload,
+  readingReservationExpiry,
+  readingSharedInventory,
+  readingVendorConcentration,
+  readingVoucherFunding,
+} from "./platform-clearing";
+import { readingProcessorComparison } from "./platform-clearing-workshop";
 import { readingPlatformCohorts } from "./platform-cohorts";
 import { readingPlatformCrossPosting } from "./platform-cross-posting";
 import { readingPlatformExperiments } from "./platform-experiments";
@@ -54,6 +64,10 @@ export const crowdPlatform = {
           "Theo dõi lượt thanh toán, thực thu, chuyển tiền và hàng chờ",
         ),
         t(
+          "Reconcile deposits and test whether vendors can be paid on time",
+          "Đối chiếu tiền về và kiểm tra có đủ trả cho xưởng đúng hạn không",
+        ),
+        t(
           "Compare historical platform roles and diagnose the bottleneck",
           "So vai trò các nền tảng qua trường hợp thực rồi tìm điểm nghẽn",
         ),
@@ -71,17 +85,25 @@ export const crowdPlatform = {
     readingPlatformAccess,
     readingPlatformNetwork,
     readingPlatformCrossPosting,
+    readingSharedInventory,
     readingPlatformFees,
+    readingVoucherFunding,
     readingPlatformUnitEconomics,
     readingPlatformCohorts,
+    readingFunnelAge,
     readingPlatformMatches,
     readingPlatformQueue,
+    readingReservationExpiry,
     readingPlatformExperiments,
+    readingVendorConcentration,
     readingPlatformSettlement,
     readingPlatformRetries,
+    readingBatchCutoff,
     readingPayoutQueue,
     readingPlatformCases,
+    readingPilotWorkload,
     readingCheckoutCapacity,
+    readingProcessorComparison,
     readingPlatformWorkshop,
   ],
 } as const;

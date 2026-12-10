@@ -380,6 +380,111 @@ export function crowdPlatformReview() {
       ),
     ],
     hard: [
+      family("deposit-from-itemized-clearing", ({ town, fee }) => {
+        const gross = 40 * fee;
+        const refund = 6 * fee;
+        const reserve = 8 * fee;
+        const release = 2 * fee;
+        const expected = gross - refund - fee - reserve + release;
+        return both(
+          t(
+            "In " +
+              town[0] +
+              ", the processor batch includes " +
+              gross +
+              " in collections, " +
+              refund +
+              " in refunds, " +
+              fee +
+              " in fees, " +
+              reserve +
+              " newly held and " +
+              release +
+              " in reserve released. A further refund of " +
+              3 * fee +
+              " was assigned to tomorrow's batch. Which two statements should the controller record? Amounts are in thousand VND.",
+            "Ở " +
+              town[1] +
+              ", đợt đối soát gồm " +
+              gross +
+              " tiền thu, " +
+              refund +
+              " tiền hoàn, " +
+              fee +
+              " tiền phí, " +
+              reserve +
+              " mới bị giữ và " +
+              release +
+              " được trả từ khoản đã giữ. Một khoản hoàn khác là " +
+              3 * fee +
+              " thuộc đợt ngày mai. Hai ghi nhận nào đúng? Đơn vị: nghìn đồng.",
+          ),
+          t(
+            "Expected deposit today: " + expected + ".",
+            "Khoản dự kiến báo Có hôm nay: " + expected + ".",
+          ),
+          t(
+            "The later refund belongs to tomorrow's reconciliation.",
+            "Khoản hoàn đến sau thuộc đợt đối soát ngày mai.",
+          ),
+          t(
+            "Expected deposit today: " + (expected - 3 * fee) + ".",
+            "Khoản dự kiến báo Có hôm nay: " + (expected - 3 * fee) + ".",
+          ),
+          t(
+            "The new reserve belongs in today's contribution as earned revenue.",
+            "Khoản mới bị giữ được tính là doanh thu hôm nay.",
+          ),
+        );
+      }),
+      family("fixed-age-settlement", ({ town, count }) => {
+        const mature = 4 * count;
+        const onTime = 3 * count;
+        const late = count / 2;
+        return both(
+          t(
+            "In " +
+              town[0] +
+              ", " +
+              mature +
+              " orders have been observed for at least 48 hours. " +
+              onTime +
+              " were paid by then and " +
+              late +
+              " more were paid later. Another " +
+              count +
+              " orders are less than 48 hours old. Which two statements belong in the fixed-age report?",
+            "Ở " +
+              town[1] +
+              ", có " +
+              mature +
+              " đơn đã theo dõi đủ 48 giờ. Trong số đó, " +
+              onTime +
+              " đơn thu đúng hạn, " +
+              late +
+              " đơn thu muộn hơn. Còn " +
+              count +
+              " đơn chưa đủ 48 giờ. Hai nhận định nào phù hợp với báo cáo theo mốc 48 giờ?",
+          ),
+          t(
+            "The observed on-time rate is 75%.",
+            "Tỷ lệ thu đúng hạn trong nhóm đã theo dõi đủ là 75%.",
+          ),
+          t(
+            count +
+              " orders are still being followed and are reported separately.",
+            count + " đơn chưa theo dõi đủ thời gian, cần ghi riêng.",
+          ),
+          t(
+            "The late receipts raise the 48-hour rate to 87.5%.",
+            "Tính thêm các đơn thu muộn thì tỷ lệ đúng hạn 48 giờ tăng lên 87,5%.",
+          ),
+          t(
+            "All recent orders count as failures at 48 hours.",
+            "Tính toàn bộ đơn chưa đủ 48 giờ thành đơn thu không đúng hạn.",
+          ),
+        );
+      }),
       family("routine-queue-capacity", ({ town, count }) =>
         both(
           t(

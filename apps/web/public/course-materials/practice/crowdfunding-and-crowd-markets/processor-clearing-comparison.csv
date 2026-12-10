@@ -1,0 +1,4 @@
+processor,gross_thousand_vnd,refunds_thousand_vnd,processor_fee_thousand_vnd,new_reserve_thousand_vnd,released_reserve_thousand_vnd,bank_deposit_thousand_vnd,vendor_entitlement_thousand_vnd,vendor_holds_thousand_vnd,service_fees_thousand_vnd,support_cost_thousand_vnd,eligible_payouts_over_24h
+Cedar,4800,300,140,420,60,4000,4100,350,530,70,1
+River,4800,300,100,700,0,3700,4100,350,530,125,0
+Grove,4800,460,115,220,35,4020,4000,270,500,90,3
