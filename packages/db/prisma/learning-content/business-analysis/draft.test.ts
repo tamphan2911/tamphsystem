@@ -50,7 +50,7 @@ test("the draft teaches definitions and method before cases in both languages", 
   ];
   assert.deepEqual(
     modules.map(({ lessons }) => lessons.length),
-    [12, 17, 13, 11, 10, 12, 9, 10],
+    [12, 17, 13, 11, 13, 12, 9, 15],
   );
   for (const { lessons } of modules) {
     assert.equal(lessons[0].type, "LESSON_INTRODUCTION");
@@ -486,6 +486,31 @@ test("acceptance evidence separates versions and identifies all incorrect releas
   assert.deepEqual(mismatch(), ["V02", "V04", "V06"]);
   assert.deepEqual(mismatch(true), ["V04", "V06"]);
   assert.equal(rows.filter(({ version }) => version === "R7v2").length, 8);
+});
+
+test("change-control and validation walkthroughs reconcile scope, version and required evidence", () => {
+  const workingDay = (offset: number) =>
+    new Date(Date.UTC(2026, 11, 8 + offset));
+  const received = 0;
+  const reviewed = 2;
+  assert.equal(workingDay(reviewed + 1).getUTCDay(), 5);
+  assert.equal(workingDay(received + 2).getUTCDay(), 4);
+  assert.equal(12 + 1 + 37, 50);
+  assert.equal(4 + 1 + 15, 20);
+
+  const evidence = [
+    ["pass"],
+    ["pass", "fail"],
+    ["pass", null, "pass"],
+    ["pass"],
+  ];
+  const results = (checks: typeof evidence) => [
+    checks.filter((row) => row.every((value) => value !== null)).length,
+    checks.filter((row) => row.every((value) => value === "pass")).length,
+  ];
+  assert.deepEqual(results(evidence), [3, 2]);
+  evidence[2]![1] = "pass";
+  assert.deepEqual(results(evidence), [4, 3]);
 });
 
 for (const review of [

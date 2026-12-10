@@ -124,7 +124,7 @@ const readings: readonly Case[] = [
       "Người dùng yêu cầu nút xanh trước khi giải thích họ cần quyết việc gì.",
     ),
     t(
-      "A numbered control is not yet a stated need.",
+      "A preferred control is not yet a stated need.",
       "Nút được chọn chưa phải nhu cầu đã nêu.",
     ),
     t(

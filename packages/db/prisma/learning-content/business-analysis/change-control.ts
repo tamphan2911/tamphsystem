@@ -2,6 +2,7 @@ import { baIntroduction, baLesson, chapter, t } from "./model";
 import { changeTrace } from "./change-trace";
 import { changeImpact } from "./change-impact";
 import { changeWorkshop } from "./change-workshop";
+import { changeCollisions } from "./change-collisions";
 
 export const businessChangeControl = {
   key: "change-control",
@@ -155,6 +156,7 @@ export const businessChangeControl = {
     }),
     ...changeTrace,
     ...changeImpact,
+    ...changeCollisions,
     ...changeWorkshop,
   ],
 } as const;

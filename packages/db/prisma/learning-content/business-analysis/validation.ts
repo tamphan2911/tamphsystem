@@ -3,6 +3,7 @@ import { validationModels } from "./validation-models";
 import { validationCriteria } from "./validation-criteria";
 import { validationTests } from "./validation-tests";
 import { validationWorkshop } from "./validation-workshop";
+import { validationControls } from "./validation-controls";
 
 export const businessValidation = {
   key: "validation",
@@ -28,6 +29,10 @@ export const businessValidation = {
         t(
           "Separate checking quality, validating usefulness, and testing delivery.",
           "Tách kiểm chất lượng yêu cầu, xác nhận đúng nhu cầu và kiểm bản bàn giao.",
+        ),
+        t(
+          "Check authority, coverage, cutover, and the scope of sign-off.",
+          "Kiểm thẩm quyền, độ bao phủ, cách chuyển phiên bản và phạm vi đã duyệt.",
         ),
       ],
       t(
@@ -110,6 +115,7 @@ export const businessValidation = {
     ...validationModels,
     ...validationCriteria,
     ...validationTests,
+    ...validationControls,
     validationWorkshop,
   ],
 } as const;

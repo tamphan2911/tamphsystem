@@ -1,7 +1,8 @@
 # Business Analysis
 
 Status: in development. All eight modules have teaching sessions and a
-section review, and the instructor-graded capstone is implemented. Do not
+section review. The midterm, final, and instructor-graded capstone are
+implemented. The course currently has 102 teaching sessions. Do not
 provision this incomplete course.
 
 Primary textbook: Debra Paul, James Cadle, Malcolm Eva, Craig Rollason, and
@@ -29,13 +30,13 @@ with different, clearly bounded samples for different lessons.
 | Current operations and the target state | Ch. 3, strategic alignment; ch. 7, enterprise level, process hierarchy, and measurement; ch. 8, gap analysis and POPIT | Trace a case across roles, compare queue measures, verify a guardrail with a spreadsheet and rehearse exceptions | 17 teaching sessions and the section review |
 | Feasibility, risk and quantitative reasoning | Ch. 9, assessing feasibility, investment appraisal, and structure of a business case; ch. 5, quantitative approaches | Compare do-minimum and change options under spend limits, uncertainty, time-series seasonality and weighted decision rules | 13 teaching sessions and the section review |
 | Planning requirements work | Ch. 4, the analysis service framework; ch. 6, role assignments; ch. 13, delivery lifecycles and roles | Decompose work, estimate effort, plan stakeholder access, and record assumptions and risks | 11 teaching sessions and the section review |
-| Requirements scope and change control | Ch. 12, managing requirements; ch. 11, requirements catalogues | Establish a baseline and trace evidence, priority, changes, authority and acceptance | 10 teaching sessions and the section review |
+| Requirements scope and change control | Ch. 12, managing requirements; ch. 11, requirements catalogues | Trace a baseline, resolve conflicts, reassess outstanding work, and plan a rollback without erasing business decisions | 13 teaching sessions and the section review |
 | Elicitation and evidence | Ch. 5, investigation techniques and applicability; ch. 10, requirements elicitation | Compare interviews, observation, workshops, focus groups and record/interface evidence | 12 teaching sessions and the section review |
 | Prototyping and existing systems | Ch. 5, scenarios and prototyping; ch. 8, formulating options and design thinking | Test a mock workflow with accessible scenarios and reconcile documented versus observed behavior using synthetic records | Nine teaching sessions and the section review |
-| Model, verify and validate requirements | Ch. 11, modelling functional and data requirements and cross-checking models; ch. 12, requirements validation; ch. 13, deliverables | Link data and behavior models to a verifiable requirement package and acceptance cases | 10 teaching sessions and the section review |
+| Model, verify and validate requirements | Ch. 11, modelling functional and data requirements and cross-checking models; ch. 12, requirements validation; ch. 13, deliverables | Link models to versioned tests; verify permissions, release boundaries, and documented sign-off | 15 teaching sessions and the section review |
 
-Before publication: complete at least 150 substantive sessions and prepare
-independent midterm and final banks. Audit the capstone and the section
+Before publication: complete at least 150 substantive sessions. Recheck
+bank coverage against the expanded sequence. Audit the capstone and the section
 sequencing and Vietnamese, the relevance
 of downloads and passages, and the scored assessment blueprint. Rehearse
 safe provisioning, enrollment, and the capstone workflow before enabling
@@ -96,7 +97,9 @@ Change control defines scope and a baseline before introducing traceability,
 priority and impact. Only the register workshop uses
 `requirement-impact-register.csv`. The test separates the proposed and
 effective versions, follows all six descendants of the notice rule, and keeps
-the unrelated independent-approval rule and its test intact. Each of the
+the unrelated independent-approval rule and its test intact. Further lessons
+compare incompatible requests, recheck what still needs work when a baseline
+changes, and separate a deployment rollback from reversing a payment. Each of the
 two timed reviews supports ten full draws without repeating items.
 
 ## Elicitation Audit
@@ -130,3 +133,19 @@ The capstone uses a separate `capstone-pilot-claims.csv` with unknown outcomes;
 students submit two PDFs and an instructor grades the results. Both data
 files have independent reconciliation tests and are assigned only to the
 activity that uses them.
+
+The expanded validation lessons distinguish approval permissions from reporting
+access, a denied action from its downstream effects, and coverage from passing
+results. The cutover walkthrough checks the exact boundary, the correct source
+clock and the holdings queue for records without a trustworthy receipt time.
+The final sign-off lesson distinguishes permission to run a limited trial
+from permission to release.
+
+## Timed Exams
+
+The midterm scope follows the nearest instructional boundary to 70% of the
+course. The final covers every section. Neither uses the section review
+questions. Tests build ten non-repeating bilingual draws for each exam,
+verify complete grading and separate published answer data from student
+question data. Recheck topics and scope after expanding the teaching
+sequence; passing the bank tests does not make the course ready to publish.
