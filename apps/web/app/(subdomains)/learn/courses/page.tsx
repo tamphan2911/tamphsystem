@@ -11,8 +11,6 @@ import {
   Search,
 } from "lucide-react";
 import { CourseArtwork } from "@/sites/learn/components/CourseArtwork";
-import { CourseProgress } from "@/sites/learn/components/CourseProgress";
-import { courseAssessmentFinishes } from "@/sites/learn/lib/courseEnrollmentTime";
 import { HeroSearchBox } from "@/sites/learn/components/HeroSearchBox";
 import { auth } from "../../../../auth";
 import { prisma } from "@repo/db";
@@ -91,24 +89,12 @@ export default async function CoursesListingPage({
       learnIcon: true,
       level: true,
       modules: { select: { _count: { select: { sessions: true } } } },
-      enrollments: userId
-        ? {
-            where: { userId },
-            select: { progressPercentage: true },
-          }
+      _count: userId
+        ? { select: { enrollments: { where: { userId } } } }
         : false,
     },
     orderBy: { updatedAt: "desc" },
   });
-  const finished = userId
-    ? await courseAssessmentFinishes(
-        prisma,
-        userId,
-        courses
-          .filter(({ enrollments }) => enrollments?.length)
-          .map(({ id }) => id),
-      )
-    : null;
   return (
     <div className="mx-auto max-w-[72rem] pb-12 pt-6 sm:pt-12">
       <header className="grid items-end gap-5 border-b border-learn-border pb-6 md:grid-cols-[minmax(0,1fr)_minmax(0,25rem)]">
@@ -208,8 +194,7 @@ export default async function CoursesListingPage({
             (sum, module) => sum + module._count.sessions,
             0,
           );
-          const enrollment = course.enrollments?.[0];
-          const finishedAt = finished?.get(course.id) ?? null;
+          const enrolled = !!course._count?.enrollments;
           const href = `/courses/${course.id}`;
           const title = localized(language, course.title, course.titleVi);
           const { summary } = splitCourseDescription(
@@ -223,16 +208,22 @@ export default async function CoursesListingPage({
               className={
                 list
                   ? "grid min-w-0 items-center gap-x-6 gap-y-3 px-3 py-4 sm:grid-cols-[minmax(0,1fr)_minmax(13rem,auto)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_minmax(13rem,auto)]"
-                  : "grid min-w-0 grid-rows-[minmax(8.5rem,1fr)_6.5rem_minmax(4.5rem,auto)] rounded-lg border border-learn-border bg-learn-panel"
+                  : "grid min-w-0 grid-rows-[minmax(7rem,1fr)_6.5rem_3.75rem] rounded-lg border border-learn-border bg-learn-panel"
               }
             >
               <div
                 className={
                   list
                     ? "flex min-w-0 items-center gap-3 sm:col-span-2 lg:col-span-1"
-                    : "flex min-w-0 items-center gap-3 rounded-t-lg border-b border-learn-border bg-learn-raised p-3"
+                    : "learn-course-card-title relative isolate flex min-w-0 items-center gap-3 rounded-t-lg border-b border-learn-border p-4"
                 }
               >
+                {!list && (
+                  <div
+                    aria-hidden="true"
+                    className="learn-blueprint pointer-events-none absolute inset-y-0 right-0 -z-10 w-2/3 rounded-tr-lg opacity-70"
+                  />
+                )}
                 <CourseArtwork
                   icon={course.learnIcon}
                   title={course.title}
@@ -279,25 +270,18 @@ export default async function CoursesListingPage({
               </div>
               <div
                 className={
-                  list ? "min-w-0" : "min-w-0 border-t border-learn-border p-3"
+                  list
+                    ? "flex min-w-0 justify-end"
+                    : "flex min-w-0 items-center justify-end border-t border-learn-border px-3"
                 }
               >
-                {enrollment && (
-                  <CourseProgress
-                    value={enrollment.progressPercentage}
-                    finishedAt={finishedAt}
-                    language={language}
-                  />
-                )}
-                <div className={`flex justify-end${enrollment ? " mt-2" : ""}`}>
-                  <Link
-                    href={href}
-                    className="learn-action inline-flex min-h-9 items-center gap-2 rounded-md px-2 text-[14px] font-semibold text-learn-accent hover:bg-learn-hover"
-                  >
-                    {t(enrollment && !finishedAt ? "Continue" : "View course")}{" "}
-                    <ArrowRight aria-hidden="true" className="size-4" />
-                  </Link>
-                </div>
+                <Link
+                  href={href}
+                  className="learn-action inline-flex min-h-9 items-center gap-2 rounded-md px-2 text-[14px] font-semibold text-learn-accent hover:bg-learn-hover"
+                >
+                  {t(enrolled ? "Continue" : "View course")}{" "}
+                  <ArrowRight aria-hidden="true" className="size-4" />
+                </Link>
               </div>
             </article>
           );

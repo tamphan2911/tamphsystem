@@ -387,6 +387,10 @@ html:has(body.learn-theme) {
   }
 }
 
+.learn-theme .learn-course-card-title {
+  background: linear-gradient(115deg, var(--learn-raised) 30%, var(--learn-hover));
+}
+
 .learn-theme .learn-blueprint {
   background-image:
     linear-gradient(to right, var(--learn-border) 1px, transparent 1px),

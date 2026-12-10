@@ -12,6 +12,7 @@ import {
   extendCrowdfundingDraft,
   provisionCrowdfundingDraft,
   releaseCrowdfundingCourse,
+  renameCrowdfundingCourse,
 } from "./provision-crowdfunding";
 
 test("assembled publication has 150 teaching sessions, seven timed banks and its own project", () => {
@@ -127,6 +128,7 @@ test(
               false,
             );
             assert.equal(await releaseCrowdfundingCourse(tx), false);
+            assert.equal(await renameCrowdfundingCourse(tx), 0);
             await tx.course.delete({ where: { id: crowdCourseId } });
             assert.equal(await provisionCrowdfundingDraft(tx, author.id), true);
             assert.equal(
@@ -137,6 +139,8 @@ test(
               where: { id: crowdCourseId },
             });
             assert.equal(draft.isPublished, false);
+            assert.equal(draft.title, "Crowd funding");
+            assert.equal(draft.titleVi, "Gọi vốn cộng đồng");
             assert.equal(draft.learnIcon, null);
             assert.equal(
               await tx.learnEnrollmentCode.count({
@@ -298,6 +302,7 @@ test(
                 id: crowdCourseId,
                 authorId: user.id,
                 title: "Crowdfunding and Crowd Markets",
+                titleVi: "Gọi vốn cộng đồng và thị trường cộng đồng",
                 modules: { create: buildCrowdfundingModules({ legacy: true }) },
               },
             });
@@ -305,7 +310,32 @@ test(
               data: { key: `${crowdCourseId}-draft-v1` },
             });
             const scope = { module: { courseId: crowdCourseId } };
-            const before = await tx.session.findMany({ where: scope });
+            const before = await tx.session.findMany({
+              where: scope,
+              orderBy: { id: "asc" },
+            });
+            const beforeRename = await tx.course.findUniqueOrThrow({
+              where: { id: crowdCourseId },
+            });
+            assert.equal(await renameCrowdfundingCourse(tx), 1);
+            assert.equal(await renameCrowdfundingCourse(tx), 0);
+            assert.deepEqual(
+              await tx.course.findUniqueOrThrow({
+                where: { id: crowdCourseId },
+              }),
+              {
+                ...beforeRename,
+                title: "Crowd funding",
+                titleVi: "Gọi vốn cộng đồng",
+              },
+            );
+            assert.deepEqual(
+              await tx.session.findMany({
+                where: scope,
+                orderBy: { id: "asc" },
+              }),
+              before,
+            );
             assert.equal(before.length, 143);
             assert.equal(await releaseCrowdfundingCourse(tx), false);
             const intro = before.find(

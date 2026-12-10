@@ -55,6 +55,7 @@ export const courseIcons = {
   "financial-python": FunctionSquare,
   "machine-learning": BrainCircuit,
   "basic-analytics": ChartScatter,
+  "crowd-markets": Network,
   fundamentals: BookOpen,
 };
 
@@ -63,6 +64,7 @@ export function getCourseIcon(icon: string | null, title: string) {
     return courseIcons[icon as keyof typeof courseIcons];
   if (/python|data science/i.test(title)) return courseIcons["data-science"];
   if (/bank/i.test(title)) return courseIcons.banking;
+  if (/crowd\s*funding/i.test(title)) return courseIcons["crowd-markets"];
   if (/financ|market/i.test(title)) return courseIcons.markets;
   return courseIcons.fundamentals;
 }

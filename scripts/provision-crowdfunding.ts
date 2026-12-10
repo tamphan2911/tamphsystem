@@ -23,11 +23,13 @@ import { recalculateProvisionedProgress } from "./provision-course-assessments";
 const draftMarker = crowdCourseId + "-draft-v1";
 const releaseMarker = crowdCourseId + "-release-v1";
 const minimumTeachingSessions = 150;
+const previousTitle = "Crowdfunding and Crowd Markets";
+const previousTitleVi = "Gọi vốn cộng đồng và thị trường cộng đồng";
 
 const course = {
   id: crowdCourseId,
-  title: "Crowdfunding and Crowd Markets",
-  titleVi: "Gọi vốn cộng đồng và thị trường cộng đồng",
+  title: "Crowd funding",
+  titleVi: "Gọi vốn cộng đồng",
   level: "INTERMEDIATE",
   learnIcon: "crowd-markets",
   description:
@@ -36,6 +38,28 @@ const course = {
     "So sánh các hình thức gọi vốn cộng đồng, đối chiếu tiền thực thu và tiền chuyển, rồi phân tích dữ liệu tín dụng và mạng lưới. Các tình huống thực hành dùng bảng tính; không cần lập trình hay tiền thật. Kiến thức nhập môn về kinh tế, toán tài chính và cách đọc biểu đồ sẽ giúp bạn theo bài. Giáo trình chính: Advances in Crowdfunding: Research and Practice, do Shneor, Zhao và Flåten chủ biên.",
   isPublished: false,
 } as const;
+
+export async function renameCrowdfundingCourse(tx: Prisma.TransactionClient) {
+  const current = await tx.course.findUnique({
+    where: { id: crowdCourseId },
+    select: { title: true, titleVi: true, updatedAt: true },
+  });
+  if (
+    !current ||
+    (current.title !== previousTitle && current.titleVi !== previousTitleVi)
+  )
+    return 0;
+
+  const { count } = await tx.course.updateMany({
+    where: { id: crowdCourseId, ...current },
+    data: {
+      ...(current.title === previousTitle && { title: course.title }),
+      ...(current.titleVi === previousTitleVi && { titleVi: course.titleVi }),
+      updatedAt: current.updatedAt,
+    },
+  });
+  return count;
+}
 
 export function buildCrowdfundingModules({
   legacy = false,
