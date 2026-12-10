@@ -70,10 +70,10 @@ export const finalIngestion = examBank(
       "Từ chối mã sai quy ước thay vì đoán chuỗi ban đầu.",
     ),
     pair(
-      "A report reads only one date partition.",
-      "Báo cáo chỉ đọc một phân vùng ngày.",
-      "Other date folders can be skipped when the filter rules them out.",
-      "Bỏ được thư mục ngày khác nếu không thỏa bộ lọc.",
+      "After a scoped backfill, a partition outside the date window has a changed record.",
+      "Sau lần sửa theo khoảng ngày, một phân vùng ngoài khoảng có bản ghi bị đổi.",
+      "Reject the candidate even if its total number of rows is unchanged.",
+      "Loại bản ứng viên kể cả khi tổng số dòng không đổi.",
     ),
     pair(
       "A missing status makes a comparison non-true.",

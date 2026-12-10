@@ -22,6 +22,54 @@ const family = (
 ): ChoiceFamily => ({ key, cases: runs.map(make) });
 
 const easy = [
+  family("compaction-parity-beyond-counts", ([hub, , id]) =>
+    one(
+      b(
+        `Compaction at ${hub} leaves the total row count unchanged, but ${id} now has a different duration. What is the correct release decision?`,
+        `Sau khi gộp tệp tại ${hub}, tổng dòng vẫn bằng nhau nhưng mã ${id} đổi số phút. Nên quyết định công bố thế nào?`,
+      ),
+      b(
+        "Reject it as pure compaction; it did not preserve the logical records.",
+        "Không chấp nhận như một lần chỉ gộp tệp vì nội dung bản ghi đã đổi.",
+      ),
+      b(
+        "Publish because unchanged row count is sufficient.",
+        "Công bố vì tổng dòng không đổi là đủ.",
+      ),
+      b(
+        "Publish after confirming that fewer files exist.",
+        "Công bố sau khi xác nhận có ít tệp hơn.",
+      ),
+      b(
+        "Replace the original duration with zero to restore parity.",
+        "Thay thời gian gốc bằng 0 để khôi phục kết quả.",
+      ),
+    ),
+  ),
+  family("exclusive-backfill-end", ([hub, , id, day]) =>
+    one(
+      b(
+        `A ${hub} backfill applies from April 1 through, but not including, April ${day}. Shipment ${id} was dispatched on April ${day}. What should the candidate auditor do if that row changes?`,
+        `Lần sửa tại ${hub} tính từ ngày 1 đến trước ngày ${day} tháng 4. Mã ${id} được điều phối vào ngày ${day}. Nếu dòng đó đổi, bước đối chiếu phải làm gì?`,
+      ),
+      b(
+        "Flag an out-of-window change, even if the report's totals match.",
+        "Báo thay đổi ngoài khoảng, kể cả khi tổng số của báo cáo vẫn khớp.",
+      ),
+      b(
+        "Allow it because the end date belongs to the window.",
+        "Chấp nhận vì ngày kết thúc nằm trong khoảng.",
+      ),
+      b(
+        "Treat the new value as a separate dispatch.",
+        "Coi giá trị mới là một vận đơn khác.",
+      ),
+      b(
+        "Ignore it unless the total row count changes.",
+        "Bỏ qua trừ khi tổng số dòng đổi.",
+      ),
+    ),
+  ),
   family("evolved-minute-unit", ([hub, , id]) =>
     one(
       b(

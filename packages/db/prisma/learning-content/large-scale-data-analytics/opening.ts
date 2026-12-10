@@ -4,6 +4,8 @@ import { readingApproxCustomers } from "./approx-customers";
 import { readingApproxRank } from "./approx-rank";
 import { readingPlan } from "./architecture";
 import { readingBatchReplay } from "./batch-replay";
+import { boundedBackfillCoding } from "./bounded-backfill-coding";
+import { readingBoundedBackfill } from "./bounded-backfill";
 import { cohortCoding } from "./cohort-coding";
 import { readingCohortCutoff } from "./cohort-cutoff";
 import { shipmentBaseline } from "./baseline";
@@ -23,6 +25,7 @@ import { readingIncremental } from "./incremental-load";
 import { scanCoding } from "./ingestion-coding";
 import { readingIngestion } from "./ingestion";
 import { readingParquetEvolution } from "./parquet-evolution";
+import { readingParquetCompaction } from "./parquet-compaction";
 import { layoutWorkloadCoding } from "./layout-workload-coding";
 import { readingLayoutWorkload } from "./layout-workload";
 import { readingLineageCheckpoint } from "./lineage-checkpoint";
@@ -244,6 +247,10 @@ export const analyticsOpening = [
             "Validate schema revisions and test row-group statistics",
             "Kiểm tra phiên bản lược đồ và thử thống kê nhóm dòng",
           ),
+          b(
+            "Verify value parity after compaction and bound historical repairs",
+            "Đối chiếu giá trị sau khi gộp tệp và giới hạn phạm vi sửa lịch sử",
+          ),
         ],
         b(
           "The source sends a typed scan record, but its contents can still be inconsistent. The reporting team needs both a reason count and an efficient way to read one hub's shipments.",
@@ -270,6 +277,9 @@ export const analyticsOpening = [
       readingParquetEvolution,
       readingRowGroupPruning,
       rowGroupPruningCoding,
+      readingParquetCompaction,
+      readingBoundedBackfill,
+      boundedBackfillCoding,
       scanCoding,
     ],
   },
