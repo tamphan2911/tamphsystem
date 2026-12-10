@@ -47,6 +47,10 @@ export function CourseProgress({
         />
       </div>
       <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1.5 text-[13px] leading-snug">
+        <dt className="text-learn-muted">{t("Course status")}</dt>
+        <dd className="text-right font-semibold">
+          {t(finishedAt ? "Completed" : "Course in progress")}
+        </dd>
         <dt className="text-learn-muted">{t("Enrolled on")}</dt>
         <dd className="text-right font-medium">
           <time dateTime={enrolledAt.toISOString()}>

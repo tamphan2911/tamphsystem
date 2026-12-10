@@ -18,6 +18,7 @@ test("shows the enrollment date and running day count with session progress", ()
     }),
   );
   assert.match(html, /<progress aria-label="Session progress" value="100"/);
+  assert.match(html, /Course status<\/dt><dd[^>]*>Course in progress<\/dd>/);
   assert.match(
     html,
     /Enrolled on<\/dt>.*<time dateTime="2026-12-31T17:15:00.000Z">1 Jan 2027<\/time>/,
@@ -37,6 +38,7 @@ test("shows the frozen day count and finish date in Vietnamese even with session
     }),
   );
   assert.match(html, /<progress aria-label="Tiến độ các buổi học" value="92"/);
+  assert.match(html, /Trạng thái khóa học<\/dt><dd[^>]*>Đã hoàn thành<\/dd>/);
   assert.match(html, /Thời gian hoàn thành<\/dt>.*>2 ngày<\/dd>/);
   assert.match(
     html,
