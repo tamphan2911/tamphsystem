@@ -16,3 +16,9 @@ Drive discovery: the synced UEL Ebook collection contains `Print/5/01. The Finte
 | Capstone                      | Compare two proposed platform policies using an independent synthetic campaign and lender dataset, an auditable workbook or script, and a short decision memo.                                                                                 |
 
 The UEL outline is a coverage checklist, not a required chapter order. Keep prediction markets and crowdsourcing as separate comparisons and cover the original credit, outcome-metric, and network-data topics before publication. Do not encode the book's historical country examples as live rules.
+
+## Opening section
+
+The draft has one introduction, five worked readings, and a spreadsheet workshop. It moves from contributor claims and collection thresholds to net cash, refund and payout reconciliation, working capital, and a launch recommendation. Only the worksheet workshop assigns the original synthetic workshop-campaigns.csv. The claims and campaign-cash readings direct learners to different questions in the Chapter 2 typology section; the other opening sessions need no external link. Each lesson is self-contained in both languages.
+
+The 32-minute opening review draws ten questions from 105 bilingual items. Tests verify the worksheet calculations, cutoff accounting, ten non-repeating review draws, and link isolation. No enrollment or published course record is created. Expand the opening outcomes and build the remaining sections, independent capstone, and separate midterm and final banks before release.

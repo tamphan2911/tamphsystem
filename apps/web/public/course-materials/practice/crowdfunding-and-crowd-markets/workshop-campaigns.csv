@@ -1,0 +1,5 @@
+case,batch_size,goal_million_vnd,pledged_million_vnd,failed_million_vnd,fee_percent,unit_cost_million_vnd,fixed_cost_million_vnd
+baseline,120,100,120,6,5,0.65,35
+smaller_batch,90,100,108,3,5,0.72,34.40
+more_interest,155,100,160,8,5,0.71,33.40
+below_target,80,100,96,4,5,0.75,28
