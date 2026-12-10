@@ -12,7 +12,7 @@ be checked against the actual course order before deciding what to change.
 | Crowdfunding and Crowd Markets | Contract rights and funding models; two-sided platforms and fees; debt and equity; governance and controls; descriptive, predictive and causal evidence | Five foundations inserted before application in the draft. Topic-level sequencing, timed exam alignment and public release still open. |
 | Introduction to Python | Types and conversion, expression evaluation, control flow, functions, collections, file/CSV structure and exceptions | Eight openings and nine later concept readings reconciled and rehearsed. Full learner-path and authenticated release review remains open. |
 | Machine Learning | Target, features and data splits; estimator vs. prediction; regression, probability, neighbors, margins and trees; assumptions and failure modes | All eight module openings reconciled and rehearsed against learners' current sequence. Review of later topics and authenticated delivery remains open. |
-| Data Mining | Unit of analysis and data quality; mining tasks; distance and feature scaling; validation, text and web data | Re-audit pending. Compare the Witten text to the required no-code Weka and spreadsheet path. |
+| Data Mining | Unit of analysis and data quality; mining tasks; distance and feature scaling; validation, text and web data | Reviewed the ordered concept path in all nine modules; repaired eleven concept readings and two earlier prerequisites. Rehearsed the no-code path and retained all banks. Authenticated production review remains open. |
 | Microeconomics | Scarcity, opportunity cost and assumptions; demand vs. quantity demanded; elasticity; marginal choice; costs and market structures | Re-audit pending. Inspect OpenStax definitions and diagrams before the campus examples. |
 | Macroeconomics I | Stocks and flows; real vs. nominal; accounting identities vs. behavioral relations; monetary, fiscal and open-economy mechanisms | Re-audit pending. Trace exact OpenStax readings before policy applications. |
 | Macroeconomics II | Baseline models, identifying assumptions, adjustment and policy transmission, limits of the models | Re-audit pending. Trace the CORE text and technical supplements before each policy memo or simulation. |
@@ -100,3 +100,33 @@ and preservation of an instructor edit, all exercises and question banks,
 a reading completion and a frozen midterm. The later [conditional independence
 lesson](uel/ml-inherited-bayes.ts) still explains the assumption before the
 invoice example; its details and existing reading are unchanged.
+
+## Data Mining concept and reading audit
+
+Read the saved learner sequence in all nine modules, including inherited
+lessons. Rechecked Witten et al., fourth edition, against the Drive PDF. The
+changed lessons now explain the rule, what it is useful for, and where it
+fails before the worked inputs in both languages. The other existing concept
+lessons already start with theory and retain their current content.
+
+| Session stem after `data-mining-` | Passage before the case | Existing application and assessment evidence |
+| --- | --- | --- |
+| `workflow-decision` / `workflow-grain` | Witten §§1.4 and 2.2 | Choose the task and count one order once; section bank contrasts a count of lines with a count of orders |
+| `preparation-missing-outliers` | Witten §2.4, missing and inaccurate values | Retain true zeros and use the earlier median; section bank asks which records may determine the fill value |
+| `visualization-scatter` | NIST §1.3.3.26.12, conditioning plots | Compare grouped and pooled directions on matching axes; section bank asks what a pooled chart can support. Retain Weka §2.2.8 for controls after the case |
+| `features-pca` | Witten §8.3, principal components, moved from the end | Compare workload projections and staffing distinctions; section bank separates retained variance from prediction quality |
+| `similarity-distance` / `similarity-partition` | Definition before the K-means video; Witten §4.8 on iterative distance-based clustering before the spreadsheet case | Update group centers and assign a new area; section bank asks how scaling or initialization changes groups |
+| `generalization-errors` / `generalization-split` | Witten §§5.1 and 5.12; Weka §§2.1.4–2.1.5 remain in the workshop | Compare J48 with ZeroR on a frozen later period; bank tests the separation of training, tuning and future evaluation |
+| `evaluation-threshold` | Google threshold and confusion-matrix reading; retain Witten §5.8 for error costs in the workshop | Pick a rule under a staffing limit; bank tests counts and denominators under changed thresholds |
+| `web-coverage` | UK Government Data Quality Framework, Completeness | Report coverage and outcome bounds separately; section bank distinguishes observed conversion from the full-cohort rate |
+| `text-uel-mining-text-reading` / `text-weights` | Definitions before the smoothed activity; Manning et al. §6.2.2 moved before the unsmoothed case | Score a new ticket without changing vocabulary; section bank distinguishes term count, document count and training-only IDF |
+
+Rechecked the 16 distinct assigned local downloads. The web export workshop's
+W3C link now points to the working group's accessible copy at the same
+provenance section. The optional local exploration uses Jupyter Notebook
+through Anaconda Navigator; no required activity or exam needs Python.
+Weka reproduced the published J48 and ZeroR results on the supplied ARFF
+files. The 21 checks include both languages, all eleven banks' scope,
+scoring and rotation, and a populated rollout preserving instructor text,
+completed reading, and a frozen timed draw. The test does not verify
+protected pages on the production site.

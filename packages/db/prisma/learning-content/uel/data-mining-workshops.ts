@@ -358,8 +358,8 @@ export const dataMiningWorkshops = {
       ),
     ],
     reading: [
-      "W3C Data on the Web Best Practices, §8.4",
-      "https://www.w3.org/TR/dwbp/#provenance",
+      "W3C Data on the Web Best Practices, Data Provenance",
+      "https://w3c.github.io/dwbp/bp.html#provenance",
       p(
         "Use the provenance section to report sources and transformations.",
         "Dùng mục về nguồn gốc dữ liệu để ghi xuất xứ và các bước xử lý tệp.",
