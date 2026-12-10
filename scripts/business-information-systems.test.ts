@@ -13,6 +13,11 @@ import {
 import { enterpriseReview } from "../packages/db/prisma/learning-content/business-information-systems/enterprise-review";
 import { enterpriseRows } from "../packages/db/prisma/learning-content/business-information-systems/enterprise-workshop";
 import { organizationReview } from "../packages/db/prisma/learning-content/business-information-systems/organization-review";
+import { payablesReview } from "../packages/db/prisma/learning-content/business-information-systems/payables-review";
+import {
+  payableFixture,
+  payablesRows,
+} from "../packages/db/prisma/learning-content/business-information-systems/payables-workshop";
 import { procurementReview } from "../packages/db/prisma/learning-content/business-information-systems/procurement-review";
 import {
   procurementFixture,
@@ -253,11 +258,51 @@ test("receipt reconciliation keeps original arrivals and deducts only posted rev
   }
 });
 
+test("invoice checks use remaining accepted quantity, approved price, and posted identity", () => {
+  const f = payableFixture;
+  const remaining = f.accepted - f.posted.quantity;
+  const classify = ({
+    reference,
+    quantity,
+    price,
+  }: (typeof f.claims)[number]) => {
+    if (reference === f.posted.reference) return "duplicate";
+    if (quantity > remaining) return "quantity";
+    if (price !== f.price) return "price";
+    return "match";
+  };
+  assert.equal(remaining, 5);
+  assert.deepEqual(f.claims.map(classify), ["quantity", "price", "duplicate"]);
+  assert.equal(remaining - f.corrected.quantity, 0);
+  const priorOpen = f.posted.quantity * f.price - f.posted.applied;
+  const correction = f.corrected.quantity * f.corrected.price;
+  assert.equal(priorOpen, 1250);
+  assert.equal(priorOpen + correction, 2500);
+  assert.deepEqual([priorOpen - f.transfer.amount, correction], [550, 1250]);
+  assert.equal(priorOpen + correction - f.transfer.amount, 1800);
+  for (const field of ["content", "contentVi"] as const) {
+    const rows = payablesRows();
+    const lab = rows.find(({ type }) => type === "LESSON_WORKSHOP")![field];
+    assert.match(lab, /\*\*2[,.]500\*\*/);
+    assert.match(lab, /\*\*1[,.]800\*\*/);
+    assert.equal(
+      readingBlocks(lab).filter(({ kind }) => kind === "answer").length,
+      1,
+    );
+    assert.equal(
+      readingBlocks(rows.at(-1)![field]).filter(({ kind }) => kind === "answer")
+        .length,
+      3,
+    );
+  }
+});
+
 for (const [name, review] of [
   ["Organization", organizationReview],
   ["Enterprise", enterpriseReview],
   ["Accounting", accountingReview],
   ["Procurement", procurementReview],
+  ["Payables", payablesReview],
 ] as const) {
   test(`${name} timed review contains ten disjoint bilingual forms`, () => {
     const { blueprint, questions } = review();
