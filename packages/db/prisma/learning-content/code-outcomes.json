@@ -1,4 +1,22 @@
 {
+  "7658305792fdcfa9131afa5c3376e9e263851e6eb5c9209fbb01f4434877fbe5": {
+    "kind": "console",
+    "note": [
+      "A known negative still marks slot 07 invalid despite the missing occupancy. Four slots can be assessed; one of those exceeded capacity.",
+      "Khung 07 vẫn sai vì sức chứa âm, dù thiếu số chỗ dùng. Có bốn khung đánh giá được; một trong bốn khung quá tải."
+    ],
+    "output": "01:within_capacity\n02:unknown\n03:invalid\n04:over_capacity\n05:unknown\n06:within_capacity\n07:invalid\n08:within_capacity\nassessable:4/8\nover_among_assessable:1/4",
+    "runtime": "Python 3.12.10 · PySpark 3.5.10 · Java 17"
+  },
+  "1956c896d548626b90a13c375c3a4c6bcffcd5144854b58b227b95c80072b0ff": {
+    "kind": "console",
+    "note": [
+      "Equal extract sizes hide an addition, a removal and three edits. A blank occupancy value does not make its row absent.",
+      "Hai bản có cùng số dòng nhưng một dòng được thêm, một dòng bị bỏ và ba dòng thay đổi. Thiếu số chỗ dùng không có nghĩa là dòng đó vắng mặt."
+    ],
+    "output": "01:changed\n02:unchanged\n03:changed\n04:removed\n05:changed\n06:added\nadded:1,removed:1,changed:3,unchanged:1",
+    "runtime": "Python 3.12.10 · PySpark 3.5.10 · Java 17"
+  },
   "1e1afc36fc845c0654686de2abaf04c3b1578e29b461955f55aa96a1f2f56cb5": {
     "kind": "console",
     "note": [

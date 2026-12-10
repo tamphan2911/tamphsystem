@@ -18,10 +18,13 @@ import {
 import { verifiedLessonOutcome } from "../../../../../apps/web/sites/learn/lib/lessonCodeOutcomes";
 import { isLessonPracticeFile } from "../../../../../apps/web/sites/learn/lib/lessonDownloads";
 import { analyticsAnalysis } from "./analysis";
+import { snapshotCode, snapshotOutput } from "./dock-snapshots";
+import { dockCode, dockOutput } from "./dock-validation";
 import { handoffCoding } from "./handoff-coding";
 import { joinCode, joinOutput } from "./joins";
 import { pairedCode, pairedOutput } from "./paired-exploration";
 import { routeCoding } from "./route-coding";
+import { snapshotCoding } from "./snapshot-coding";
 import { sqlCoding, sqlStarter } from "./sql-coding";
 import { readinessStarter, sqlReadiness } from "./sql-readiness";
 import { sqlReportCode, sqlReportOutput } from "./sql-report";
@@ -68,6 +71,34 @@ const sqlSolution = sqlStarter.replace(
   query,
 );
 
+const snapshotSolution = `${snapshotCoding.initialCode}
+def index(rows):
+    result = {}
+    for key, capacity, occupied in rows:
+        if key is None or key in result:
+            raise ValueError("invalid IDs")
+        result[key] = (capacity, occupied)
+    return result
+
+try:
+    old, new = index(data["before"]), index(data["after"])
+except ValueError:
+    print("INVALID IDS")
+else:
+    keys = old.keys() | new.keys()
+    if not keys:
+        print("NO SLOTS")
+    for key in sorted(keys):
+        if key not in old:
+            status = "added"
+        elif key not in new:
+            status = "removed"
+        elif old[key] == new[key]:
+            status = "unchanged"
+        else:
+            status = "changed"
+        print(f"{key}:{status}")`;
+
 test("transformation and exploration lessons have verified outcomes and exact fixture links", () => {
   const downloads = new Map([
     ["protect-shipment-grain", ["routes.csv", "shipments.csv"]],
@@ -84,11 +115,15 @@ test("transformation and exploration lessons have verified outcomes and exact fi
     ],
     ["use-only-outcomes-known-at-dispatch", ["release-history.csv"]],
   ]);
+  const embedded = new Set([
+    "classify-dock-capacity-with-nulls",
+    "audit-two-dock-snapshots-by-key",
+  ]);
   for (const { key, lessons } of analyticsAnalysis) {
     assert.equal(lessons[0].type, "LESSON_INTRODUCTION");
     assert.equal(
       lessons.filter((lesson) => lesson.type === "EXERCISE_CODING").length,
-      key === "dataframe-transforms" ? 4 : 1,
+      key === "dataframe-transforms" ? 5 : 1,
     );
     for (const lesson of lessons) {
       const fences = (body: string) =>
@@ -111,8 +146,9 @@ test("transformation and exploration lessons have verified outcomes and exact fi
       }
       assert.equal(
         fences(lesson.content).length,
-        downloads.has(lesson.key) &&
-          lesson.key !== "notebook-check-scan-coverage"
+        embedded.has(lesson.key) ||
+          (downloads.has(lesson.key) &&
+            lesson.key !== "notebook-check-scan-coverage")
           ? 1
           : 0,
       );
@@ -120,7 +156,12 @@ test("transformation and exploration lessons have verified outcomes and exact fi
         assert(verifiedLessonOutcome("python", code), lesson.key);
     }
   }
-  for (const exercise of [routeCoding, sqlCoding, handoffCoding]) {
+  for (const exercise of [
+    routeCoding,
+    sqlCoding,
+    handoffCoding,
+    snapshotCoding,
+  ]) {
     assert.equal(parseCodingTests(exercise.completionTests).length, 5);
   }
 });
@@ -161,6 +202,22 @@ test(
           "counter[1] += routes.get(key) is not None",
         ),
       ],
+      [
+        snapshotCoding,
+        snapshotSolution,
+        snapshotSolution.replace(
+          "old.keys() | new.keys()",
+          "old.keys() & new.keys()",
+        ),
+      ],
+      [
+        snapshotCoding,
+        snapshotSolution,
+        snapshotSolution.replace(
+          "(capacity, occupied)",
+          "(capacity, occupied or 0)",
+        ),
+      ],
     ] as const) {
       const tests = parseCodingTests(exercise.completionTests);
       const correctOutputs = [];
@@ -180,6 +237,10 @@ test(
     assert.equal(await execute(sqlStarter, ""), "NO SHIPMENTS");
     assert.equal(await execute(sqlSolution, ""), "EAST,express:3,2,1");
     assert.equal(await execute(routeSolution, ""), "EAST:1,1,0,1,1");
+    assert.equal(
+      await execute(snapshotSolution, ""),
+      "01:changed\n02:unchanged\n04:removed\n07:added",
+    );
     assert.equal(await execute(readinessStarter, ""), "");
     const readiness = readinessStarter.replace(
       "SELECT hub, 0, 0 FROM manifest WHERE 1 = 0",
@@ -205,6 +266,46 @@ test(
       "EAST:3,2\nWEST:1,1",
     );
     assert.equal(sqlReadiness.type, "LESSON_EXPLORATION");
+  },
+);
+
+test(
+  "Spark dock audit preserves zero and reports extract changes and duplicate IDs",
+  { skip: !spark },
+  () => {
+    const run = (code: string) =>
+      execFileSync(python!, ["-c", code], {
+        env: {
+          ...process.env,
+          PYTHONUTF8: "1",
+          SPARK_LOCAL_IP: "127.0.0.1",
+          PYSPARK_PYTHON: python,
+        },
+        encoding: "utf8",
+        stdio: ["pipe", "pipe", "pipe"],
+        timeout: 90_000,
+      })
+        .split(/\r?\n/)
+        .filter((line) => line && !line.startsWith("SUCCESS: "))
+        .join("\n");
+
+    assert.equal(run(dockCode), dockOutput);
+    assert.equal(run(snapshotCode), snapshotOutput);
+    const changedDock = dockCode.replace('("05", None, 3)', '("05", 0, 3)');
+    assert.notEqual(changedDock, dockCode);
+    assert.equal(
+      run(changedDock),
+      dockOutput
+        .replace("05:unknown", "05:over_capacity")
+        .replace("4/8", "5/8")
+        .replace("1/4", "2/5"),
+    );
+    const duplicate = snapshotCode.replace(
+      '("05", 5, 1), ("06", 6, None)',
+      '("05", 5, 1), ("05", 5, 1), ("06", 6, None)',
+    );
+    assert.notEqual(duplicate, snapshotCode);
+    assert.throws(() => run(duplicate), /invalid new slot IDs/);
   },
 );
 

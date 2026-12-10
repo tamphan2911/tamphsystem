@@ -126,25 +126,28 @@ export const finalIngestion = examBank(
 
 export const finalJoins = examBank(
   [
-    five("preserve-ids", (at, { measured }) =>
+    five("same-count-edits", (at, { measured }) =>
       one(
         at(
-          `there are ${measured} orders with no distance reference. Which join preserves the orders in a shipment-first summary?`,
-          `có ${measured} đơn không tra được quãng đường. Phép nối nào giữ các đơn khi lập báo cáo từ danh sách vận đơn?`,
+          `two corrected schedules each contain ${measured} rows. An audit finds an ID present in both, with reserved positions going from null to zero. What does that show?`,
+          `hai bản lịch đều có ${measured} dòng. Một mã có trong cả hai, với số chỗ đã đặt đổi từ NULL sang 0. Điều đó cho thấy gì?`,
         ),
         b(
-          "A left join from the shipment list.",
-          "Nối trái từ danh sách vận đơn.",
+          "Its recorded value changed from unknown to a measured zero.",
+          "Giá trị ghi nhận đổi từ chưa rõ sang số 0 đã ghi nhận.",
         ),
         b(
-          "An inner join to the distance reference.",
-          "Nối trong với bảng tra quãng đường.",
+          "The slot was added because the old measurement was missing.",
+          "Khung này được thêm vì bản cũ thiếu số đo.",
         ),
         b(
-          "A left anti join used as the entire shipment report.",
-          "Dùng nối loại trừ bên trái làm toàn bộ báo cáo vận đơn.",
+          "The extracts are equivalent because the row counts match.",
+          "Hai bản giống nhau vì số dòng bằng nhau.",
         ),
-        b("A cross join with every route.", "Nối chéo với mọi tuyến."),
+        b(
+          "It proves actual demand fell between the exports.",
+          "Nhu cầu thực tế chắc chắn đã giảm giữa hai lần xuất.",
+        ),
       ),
     ),
     five("guard-key", (at, { hub }) =>

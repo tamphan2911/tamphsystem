@@ -23,6 +23,30 @@ const family = (
 
 export const joinBank: Bank = {
   easy: [
+    family("dock-overflow-not-invalid", ([hub, , n]) =>
+      one(
+        b(
+          `At ${hub}, a slot has capacity ${n} and occupancy ${n + 2}, both verified. Under the dock audit policy, which status is appropriate?`,
+          `Ở ${hub}, một khung giờ có sức chứa ${n} nhưng đang dùng ${n + 2} chỗ. Cả hai số đã được xác minh. Quy tắc kiểm tra xếp khung này vào nhóm nào?`,
+        ),
+        b(
+          "Over capacity; keep it as an observed event.",
+          "Quá tải; giữ lại vì đây là tình trạng đã quan sát.",
+        ),
+        b(
+          "Invalid; occupancy must never exceed capacity in the data.",
+          "Dữ liệu sai; số chỗ dùng không bao giờ được vượt sức chứa trong bảng.",
+        ),
+        b(
+          "Unknown; all capacity values require a second extract.",
+          "Chưa rõ; phải chờ bản xuất khác mới dùng được số liệu sức chứa.",
+        ),
+        b(
+          "Within capacity; cap the occupancy at the capacity value.",
+          "Không quá tải; hạ số chỗ dùng xuống bằng sức chứa.",
+        ),
+      ),
+    ),
     family("key", ([hub, service]) =>
       one(
         b(
@@ -204,6 +228,30 @@ export const joinBank: Bank = {
     ),
   ],
   hard: [
+    family("dock-diff-coverage", ([hub, , n]) =>
+      both(
+        b(
+          `At ${hub}, the same ${n} dock slot IDs occur in both extracts, one extra ID occurs only in each, and occupancy may be null. Which two choices let the audit keep and classify every ID?`,
+          `Ở ${hub}, có ${n} mã khung xuất hiện trong cả hai bản, mỗi bản có thêm một mã riêng, còn số chỗ dùng có thể bị thiếu. Hai cách nào giúp giữ và phân loại đủ mọi mã?`,
+        ),
+        b(
+          "Full outer join on the slot ID after checking unique keys in both extracts.",
+          "Kiểm tra khóa không trùng ở cả hai bản rồi nối ngoài đầy đủ theo mã khung.",
+        ),
+        b(
+          "Keep separate old and new presence markers independent of the occupancy columns.",
+          "Giữ hai cột đánh dấu có mặt ở bản cũ và bản mới, không dựa vào cột số chỗ dùng.",
+        ),
+        b(
+          "Join on occupancy as well as ID so edits do not count as changes.",
+          "Nối theo cả mã và số chỗ dùng để dòng sửa không bị tính là thay đổi.",
+        ),
+        b(
+          "Classify any blank occupancy in the new extract as a removed slot.",
+          "Coi khung nào thiếu số chỗ dùng ở bản mới là khung bị bỏ.",
+        ),
+      ),
+    ),
     family("outcome-availability", ([hub, service, n]) =>
       both(
         codePrompt(

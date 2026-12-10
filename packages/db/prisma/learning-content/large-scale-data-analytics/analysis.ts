@@ -1,11 +1,14 @@
 import { b, sectionBrief } from "./contract";
 import { readingHandoff } from "./dataframe-handoff";
+import { readingDockSnapshots } from "./dock-snapshots";
+import { readingDock } from "./dock-validation";
 import { handoffCoding } from "./handoff-coding";
 import { readingJoin } from "./joins";
 import { readingMeasurementBias } from "./measurement-bias";
 import { readingNotebook } from "./notebook-lab";
 import { readingPairs } from "./paired-exploration";
 import { routeCoding } from "./route-coding";
+import { snapshotCoding } from "./snapshot-coding";
 import { sqlCoding } from "./sql-coding";
 import { readingSqlReport } from "./sql-report";
 import { temporalCoding } from "./temporal-coding";
@@ -51,6 +54,10 @@ export const analyticsAnalysis = [
             "Input profiling, signed delivery gaps and verified exports",
             "Kiểm tra đầu vào, tính chênh lệch giao hàng có dấu và đọc lại tệp xuất",
           ),
+          b(
+            "Distinguish missing measurements from invalid ones and audit changes across extracts",
+            "Phân biệt số đo bị thiếu với số đo sai và đối chiếu thay đổi giữa hai bản xuất",
+          ),
         ],
         b(
           "The dispatch team has shipment counts but wants distance by route. A duplicated reference key can inflate the report, while an inner join can hide exactly the orders with missing reference data.",
@@ -69,6 +76,9 @@ export const analyticsAnalysis = [
       historyCoding,
       readingHandoff,
       handoffCoding,
+      readingDock,
+      readingDockSnapshots,
+      snapshotCoding,
     ],
   },
   {
