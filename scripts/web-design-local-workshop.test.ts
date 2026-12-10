@@ -24,6 +24,7 @@ import {
 } from "../apps/web/sites/learn/lib/exerciseRules";
 import {
   cssSection,
+  defenseSection,
   designSection,
   domAsyncSection,
   htmlSection,
@@ -39,6 +40,7 @@ import { cssReview } from "../packages/db/prisma/learning-content/web-design-and
 import { javascriptReview } from "../packages/db/prisma/learning-content/web-design-and-security/js-review";
 import { domAsyncReview } from "../packages/db/prisma/learning-content/web-design-and-security/dom-review";
 import { catalogMigrationReview } from "../packages/db/prisma/learning-content/web-design-and-security/catalog-review";
+import { defenseReview } from "../packages/db/prisma/learning-content/web-design-and-security/defense-review";
 import {
   asyncFiles,
   asyncWorkshop,
@@ -71,6 +73,7 @@ for (const [name, build] of [
   ["JavaScript and browser behavior", javascriptReview],
   ["DOM and asynchronous requests", domAsyncReview],
   ["JSON contracts and legacy migration", catalogMigrationReview],
+  ["defensive verification and recovery", defenseReview],
 ] as const) {
   test(`the ${name} review supports ten fresh bilingual attempts`, () => {
     const { blueprint, questions } = build();
@@ -115,6 +118,7 @@ test("Internet foundations teach before examples and link localized source downl
     ...javascriptSection.lessons,
     ...domAsyncSection.lessons,
     ...jsonMigrationSection.lessons,
+    ...defenseSection.lessons,
   ]) {
     const check = readCompletionCheck(lesson.completionCheck);
     assert.ok(check?.explanation && check.explanationVi, lesson.key);

@@ -7,6 +7,12 @@ import {
 import { cssFoundations, cssSources } from "./css-foundations";
 import { cssLayout } from "./css-layout";
 import { cssPractice, cssWorkshop } from "./css-workshop";
+import {
+  defensiveLessons,
+  defensePractice,
+  defenseSources,
+  restoreWorkshop,
+} from "./defensive-lessons";
 import { designFoundations } from "./design-foundations";
 import { designArchitecture, designSources } from "./design-architecture";
 import { designRelease } from "./design-release";
@@ -180,4 +186,23 @@ export const jsonMigrationSection = {
   },
   lessons: [...catalogLessons, catalogWorkshop],
   practice: catalogPractice,
+};
+
+export const defenseSection = {
+  key: "defense",
+  title: p(
+    "Site administration and defensive security",
+    "Quản trị trang và bảo mật phòng thủ",
+  ),
+  introduction: {
+    key: "defense-introduction",
+    title: "Section introduction: Site administration and defensive security",
+    titleVi: "Giới thiệu chương: quản trị trang và bảo mật phòng thủ",
+    type: "LESSON_INTRODUCTION" as const,
+    estimatedMinutes: 5,
+    content: `Build on the same fictional directory. Use [OWASP's authorization guidance](${defenseSources.access}) and the [NIST incident-response profile](${defenseSources.recovery}) to review roles, output contexts, updates, audit evidence and recovery. Run a local checker against a separate practice copy before writing a release handoff. No remote host or real account is needed.`,
+    contentVi: `Tiếp tục với danh mục giả lập. Dùng [hướng dẫn phân quyền của OWASP](${defenseSources.access}) và [tài liệu ứng phó của NIST](${defenseSources.recovery}) (tiếng Anh) để rà vai trò, ngữ cảnh đầu ra, cập nhật, nhật ký và phục hồi. Chạy công cụ trên bản thực hành riêng rồi viết bàn giao phát hành. Không cần máy chủ từ xa hay tài khoản thật.`,
+  },
+  lessons: [...defensiveLessons, restoreWorkshop],
+  practice: defensePractice,
 };

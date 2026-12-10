@@ -110,6 +110,7 @@ import { provisionAnalyticsFoundations } from "./provision-analytics-foundations
 import { extendCrowdfundingDraft, provisionCrowdfundingDraft, releaseCrowdfundingCourse, renameCrowdfundingCourse } from "./provision-crowdfunding";
 import { provisionBusinessAnalysisDraft, releaseBusinessAnalysisCourse } from "./provision-business-analysis";
 import { provisionFintechDraft, releaseFintechCourse } from "./provision-fintech-entrepreneurship";
+import { provisionWebDesignDraft, releaseWebDesignCourse } from "./provision-web-design";
 import {
   provisionAnalyticsDraft,
   releaseAnalyticsCourse,
@@ -706,6 +707,8 @@ async function main() {
       await releaseBusinessAnalysisCourse(tx);
       await provisionFintechDraft(tx, author?.id);
       await releaseFintechCourse(tx);
+      await provisionWebDesignDraft(tx, author?.id);
+      await releaseWebDesignCourse(tx);
       await provisionPythonWorkspace(tx);
       await provisionPythonKernelLesson(tx);
       await provisionDesktopSetup(tx);

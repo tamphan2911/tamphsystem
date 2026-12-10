@@ -1,0 +1,40 @@
+import { readFile } from "node:fs/promises";
+
+const [approvalName, copyName] = process.argv.slice(2);
+if (!approvalName || !copyName) {
+  console.error("Usage: node check-directory-restore.mjs approval.json copy.json");
+  process.exitCode = 2;
+} else {
+  try {
+    const read = async (file) => JSON.parse(await readFile(file, "utf8"));
+    const approval = await read(approvalName);
+    const copy = await read(copyName);
+    const fields = ["id", "room", "opens", "closes"];
+    const validRecord = ({ id, room, opens, closes } = {}) =>
+      typeof id === "string" && id.trim() && typeof room === "string" && room.trim() &&
+      Number.isInteger(opens) && Number.isInteger(closes) && opens >= 0 && closes <= 23 && opens < closes;
+    const services = [approval.approvedServices, copy.services];
+    if (!services.every((rows) => Array.isArray(rows) && rows.length &&
+      rows.every((row) => row && validRecord(row)) && new Set(rows.map(({ id }) => id)).size === rows.length)
+      || typeof approval.expectedRevision !== "string" || !approval.expectedRevision.trim()) {
+      throw new TypeError("Invalid fixture structure");
+    }
+    // Compare stable IDs and values, not just the row count.
+    const observed = new Map(copy.services.map((row) => [row.id, row]));
+    const expectedIds = new Set(approval.approvedServices.map(({ id }) => id));
+    const missingOrChanged = approval.approvedServices
+      .filter((row) => fields.some((field) => observed.get(row.id)?.[field] !== row[field]))
+      .map(({ id }) => id);
+    const unexpected = copy.services.filter(({ id }) => !expectedIds.has(id)).map(({ id }) => id);
+    const revisionMatches = copy.revision === approval.expectedRevision;
+    const result = {
+      decision: revisionMatches && !missingOrChanged.length && !unexpected.length ? "PASS" : "HOLD",
+      revisionMatches, missingOrChanged, unexpected,
+    };
+    console.log(JSON.stringify(result));
+    if (result.decision !== "PASS") process.exitCode = 1;
+  } catch {
+    console.error("Could not read the synthetic approval or catalog.");
+    process.exitCode = 2;
+  }
+}

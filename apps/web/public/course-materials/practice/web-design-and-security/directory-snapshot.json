@@ -1,0 +1,7 @@
+{
+  "revision": "approved-014",
+  "services": [
+    { "id": "library", "room": "A1", "opens": 8, "closes": 17 },
+    { "id": "help-desk", "room": "A2", "opens": 9, "closes": 16 }
+  ]
+}

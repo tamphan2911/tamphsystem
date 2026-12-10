@@ -79,6 +79,7 @@ export const crowdCapstoneId = "crowdfunding-and-crowd-markets-operations-memo";
 export const businessAnalysisCapstoneId =
   "business-analysis-requirements-capstone";
 export const fintechCapstoneId = "fintech-entrepreneurship-capstone";
+export const webDesignCapstoneId = "web-design-and-security-directory-capstone";
 const policyMemoSlots = [
   { kind: "PROPOSAL", label: "Policy memo", extension: "pdf", maxMB: 8 },
   {
@@ -309,8 +310,60 @@ const fintechRubric = [
   },
 ] as const;
 
+const webDesignSlots = [
+  { kind: "PROPOSAL", label: "Release handoff", extension: "pdf", maxMB: 8 },
+  {
+    kind: "LITERATURE_REVIEW",
+    label: "Code and verification appendix",
+    extension: "pdf",
+    maxMB: 4,
+  },
+] as const;
+const webDesignRubric = [
+  {
+    key: "question",
+    label: "Semantic and responsive directory",
+    detail:
+      "Retain correct labels, table headers, keyboard focus, and readable narrow and wide layouts.",
+  },
+  {
+    key: "literature",
+    label: "Runnable JavaScript and data",
+    detail:
+      "Provide reproducible code, amended records and localized outputs, including opening and closing boundaries.",
+  },
+  {
+    key: "methods",
+    label: "Failure and fallback evidence",
+    detail:
+      "Distinguish empty, invalid and unavailable data; show the usable baseline without enhancement.",
+  },
+  {
+    key: "search",
+    label: "Verified restoration",
+    detail:
+      "Reproduce the hold and successful restore using stable service IDs and changed values.",
+  },
+  {
+    key: "references",
+    label: "Defensive release handoff",
+    detail:
+      "Identify permissions, observed impact, uncertainties, inventory and an authorized decision owner.",
+  },
+] as const;
+
 function instructorProject(sessionId: string) {
   switch (sessionId) {
+    case webDesignCapstoneId:
+      return {
+        slots: webDesignSlots,
+        rubric: webDesignRubric,
+        filenames: ["release-handoff", "code-verification-appendix"],
+        uploadError:
+          "Upload the release handoff and code and verification appendix as PDFs within the listed limits.",
+        instructions:
+          "An instructor grades this project. Submit a release handoff and a separate appendix with selectable code, fixtures and verification results.",
+      };
     case fintechCapstoneId:
       return {
         slots: fintechSlots,

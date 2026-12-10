@@ -19,6 +19,7 @@ import { dataMiningTextbook } from "@repo/db/prisma/learning-content/uel/data-mi
 import { machineLearningTextbook } from "@repo/db/prisma/learning-content/uel/machine-learning-remaster-types";
 import { mlTeachingFirst } from "@repo/db/prisma/learning-content/uel/ml-teaching-first";
 import { mlTeachingSecond } from "@repo/db/prisma/learning-content/uel/ml-teaching-second";
+import { webTextbook } from "@repo/db/prisma/learning-content/web-design-and-security/model";
 import {
   pythonFinanceCourseId,
   pythonFinanceExcerpts,
@@ -355,23 +356,51 @@ const catalog: Record<string, CourseReadings> = {
       ]),
     ],
   },
-  "basic-data-analysis": {
+  "web-design-and-security": {
+    book: webTextbook,
     groups: [
       onlineGroup([
         online(
-          pair("OpenStax §3.2: Independence and mutual exclusion", "OpenStax §3.2: Biến cố độc lập và xung khắc"),
-          statsChapter + "3-2-independent-and-mutually-exclusive-events",
+          pair(
+            "Learning Web Design: chapter map",
+            "Learning Web Design: mục lục theo chương",
+          ),
+          "https://learningwebdesign.com/toc.html",
         ),
         online(
-          pair("OpenStax: Confidence intervals", "OpenStax: Khoảng tin cậy"),
-          statsChapter + "8-1-a-single-population-mean-using-the-normal-distribution",
+          pair(
+            "MDN: open web development curriculum",
+            "MDN: tài liệu phát triển web miễn phí",
+          ),
+          "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core",
         ),
+      ]),
+    ],
+  },
+  "basic-data-analysis": {
     book: {
       author: "Barbara Illowsky and Susan Dean",
       title: "Introductory Statistics 2e",
       url: "https://openstax.org/details/books/introductory-statistics-2e",
-      edition: pair("Primary textbook · OpenStax", "Giáo trình chính · OpenStax"),
+      edition: pair(
+        "Primary textbook · OpenStax",
+        "Giáo trình chính · OpenStax",
+      ),
     },
+    groups: [
+      onlineGroup([
+        online(
+          pair(
+            "OpenStax §3.2: Independence and mutual exclusion",
+            "OpenStax §3.2: Biến cố độc lập và xung khắc",
+          ),
+          statsChapter + "3-2-independent-and-mutually-exclusive-events",
+        ),
+        online(
+          pair("OpenStax: Confidence intervals", "OpenStax: Khoảng tin cậy"),
+          statsChapter +
+            "8-1-a-single-population-mean-using-the-normal-distribution",
+        ),
         online(
           pair(
             "OpenStax: Linear regression and correlation",
@@ -380,7 +409,10 @@ const catalog: Record<string, CourseReadings> = {
           statsChapter + "12-3-the-regression-equation",
         ),
         online(
-          pair("Witten et al.: models and Weka (supplement)", "Witten và cộng sự: mô hình và Weka (bổ trợ)"),
+          pair(
+            "Witten et al.: models and Weka (supplement)",
+            "Witten và cộng sự: mô hình và Weka (bổ trợ)",
+          ),
           "https://ml.cms.waikato.ac.nz/weka/book.html",
         ),
       ]),

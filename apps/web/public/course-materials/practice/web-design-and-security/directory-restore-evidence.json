@@ -1,0 +1,13 @@
+{
+  "expectedRevision": "approved-014",
+  "approvedServices": [
+    { "id": "library", "room": "A1", "opens": 8, "closes": 17 },
+    { "id": "help-desk", "room": "A2", "opens": 9, "closes": 16 }
+  ],
+  "events": [
+    { "time": "09:00", "reference": "build-42", "actorRole": "publisher", "action": "release-approved", "outcome": "allowed" },
+    { "time": "09:02", "reference": "edit-18", "actorRole": "reader", "action": "edit-draft", "outcome": "denied" },
+    { "time": "09:04", "reference": "build-43", "actorRole": "observer", "action": "preview-service-count", "outcome": "one-of-two" },
+    { "time": "09:06", "reference": "build-43", "actorRole": "publisher", "action": "hold-release", "outcome": "allowed" }
+  ]
+}

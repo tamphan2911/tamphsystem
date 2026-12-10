@@ -1,0 +1,6 @@
+{
+  "revision": "candidate-015",
+  "services": [
+    { "id": "library", "room": "A1", "opens": 8, "closes": 17 }
+  ]
+}
