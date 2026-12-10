@@ -5,6 +5,11 @@ import {
   hasRotationCapacity,
 } from "../apps/web/sites/learn/lib/exerciseRules";
 import { readingBlocks } from "../apps/web/sites/learn/lib/readingBlocks";
+import { accountingReview } from "../packages/db/prisma/learning-content/business-information-systems/accounting-review";
+import {
+  accountingRows,
+  postingFixture,
+} from "../packages/db/prisma/learning-content/business-information-systems/accounting-workshop";
 import { enterpriseReview } from "../packages/db/prisma/learning-content/business-information-systems/enterprise-review";
 import { enterpriseRows } from "../packages/db/prisma/learning-content/business-information-systems/enterprise-workshop";
 import { organizationReview } from "../packages/db/prisma/learning-content/business-information-systems/organization-review";
@@ -122,9 +127,75 @@ test("the enterprise path separates integration, records, identity and permissio
   }
 });
 
+test("month-end reconciliation separates payables, accrual expense, and cash in both scenarios", () => {
+  const f = postingFixture;
+  const before = f.payments;
+  const after = before.map((payment) =>
+    payment.id === "PAY-10" ? { ...payment, day: f.delayedDay } : payment,
+  );
+  const open = (payments: typeof after) =>
+    f.invoices.map(
+      (invoice) =>
+        invoice.amount -
+        payments
+          .filter(
+            (payment) => payment.for === invoice.id && payment.day <= f.cutoff,
+          )
+          .reduce((total, payment) => total + payment.amount, 0),
+    );
+  const cash = (payments: typeof after) =>
+    payments
+      .filter(({ day }) => day <= f.cutoff)
+      .reduce((total, { amount }) => total + amount, 0);
+  const expense = f.invoices
+    .filter((invoice) => invoice.day <= f.cutoff && invoice.debit === "repairs")
+    .reduce((total, invoice) => total + invoice.amount, f.depreciation);
+  const assetNet = f.invoices
+    .filter(
+      (invoice) => invoice.day <= f.cutoff && invoice.debit === "equipment",
+    )
+    .reduce((total, invoice) => total + invoice.amount, -f.depreciation);
+  assert.deepEqual(open([...before]), [3500, 8000]);
+  assert.deepEqual(open(after), [3500, 12000]);
+  assert.equal(
+    f.generalLedgerReported -
+      open([...before]).reduce((total, value) => total + value, 0),
+    500,
+  );
+  assert.equal(cash([...before]), 6500);
+  assert.equal(cash(after), 2500);
+  assert.equal(expense, 6500);
+  assert.equal(assetNet, 11500);
+  const rows = accountingRows();
+  assert.deepEqual(
+    rows.map(({ type }) => type),
+    [
+      "LESSON_INTRODUCTION",
+      ...Array(4).fill("LESSON_TEXT"),
+      "LESSON_WORKSHOP",
+      "LESSON_EXPLORATION",
+    ],
+  );
+  for (const field of ["content", "contentVi"] as const) {
+    const lab = rows[5]![field];
+    assert.match(lab, /\*\*15[,.]500\*\*/);
+    assert.match(lab, /\*\*11[,.]500\*\*/);
+    assert.equal(
+      readingBlocks(lab).filter(({ kind }) => kind === "answer").length,
+      1,
+    );
+    assert.equal(
+      readingBlocks(rows[6]![field]).filter(({ kind }) => kind === "answer")
+        .length,
+      4,
+    );
+  }
+});
+
 for (const [name, review] of [
   ["Organization", organizationReview],
   ["Enterprise", enterpriseReview],
+  ["Accounting", accountingReview],
 ] as const) {
   test(`${name} timed review contains ten disjoint bilingual forms`, () => {
     const { blueprint, questions } = review();
