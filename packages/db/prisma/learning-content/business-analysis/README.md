@@ -1,0 +1,58 @@
+# Business Analysis
+
+Status: in development. The first module and the opening of enterprise
+analysis are implemented. Do not provision an incomplete course.
+
+Primary textbook: Debra Paul, James Cadle, Malcolm Eva, Craig Rollason, and
+Jonathan Hunsley, [Business Analysis, fourth edition](https://www.oreilly.com/library/view/business-analysis-4th/9781780175126/),
+BCS, 2020. Print ISBN 9781780175102. UEL outline 58, read from the
+synced Drive copy, lists the 2014 BCS edition and the older IIBA BABOK.
+No matching textbook PDF was found in the synced UEL Ebook collection
+by title and author. Use the fourth edition's exact sections and original
+lesson text; do not upload a purchased copy. The free
+[IIBA Business Analysis Standard](https://www.iiba.org/knowledgehub/the-business-analysis-standard/)
+supplies an accessible companion. Neither a paid account nor coding
+is required for the course exercises.
+
+## Sequence And Coverage
+
+The original outline groups its learning outcomes into five chapters.
+The eight LMS modules below separate strategy, feasibility, planning,
+change control, and evidence into teachable steps while retaining the
+syllabus coverage. Use one fictional campus reimbursement service
+with different, clearly bounded samples for different lessons.
+
+| Module | Primary passage in BCS 4e | Learner evidence | Status |
+| --- | --- | --- | --- |
+| Needs, stakeholders and decisions | Ch. 1, range of analysis activities and role variants; ch. 6, stakeholder perspectives and responsibility charts; ch. 10, types of requirement | Classify a proposal, verify evidence and authority, reproduce the pilot indicators, then defend an adoption decision | 12 sessions and the section review |
+| Current operations and the target state | Ch. 3, strategic alignment; ch. 7, enterprise level and process hierarchy; ch. 8, gap analysis and POPIT | Trace a claim across handoffs, measure waiting, and model which dependencies constrain the target | Six sessions including a handoff workshop; further process analysis and review pending |
+| Feasibility, risk and quantitative reasoning | Ch. 9, assessing feasibility, investment appraisal, and structure of a business case; ch. 5, quantitative approaches | Compare do-nothing and change options under spend limits, uncertainty, time-series seasonality and weighted decision rules | Pending |
+| Planning requirements work | Ch. 4, the analysis service framework; ch. 6, role assignments; ch. 13, delivery lifecycles and roles | Decompose work, estimate effort, plan stakeholder access, and record assumptions and risks | Pending |
+| Requirements scope and change control | Ch. 12, managing requirements; ch. 11, requirements catalogues | Establish a baseline and trace evidence, priority, changes, authority and acceptance | Pending |
+| Elicitation and evidence | Ch. 5, investigation techniques and applicability; ch. 10, requirements elicitation | Compare interviews, observation, workshops, focus groups and record/interface evidence | Pending |
+| Prototyping and existing systems | Ch. 5, scenarios and prototyping; ch. 8, formulating options and design thinking | Test a mock workflow with accessible scenarios and reconcile documented versus observed behavior using synthetic records | Pending |
+| Model, verify and validate requirements | Ch. 11, modelling functional and data requirements and cross-checking models; ch. 12, requirements validation; ch. 13, deliverables | Link data and behavior models to a verifiable requirement package and acceptance cases | Pending |
+
+Before publication: complete at least 150 substantive sessions, prepare the
+remaining section banks and independent midterm and final banks, then add an
+original capstone that requires a defensible recommendation and a traceable
+requirements package. Audit section sequencing and Vietnamese, the relevance
+of downloads and passages, and the scored assessment blueprint. Rehearse
+safe provisioning, enrollment, and the capstone workflow before enabling
+the production setup hook.
+
+## First Module Audit
+
+The first required lesson defines each IIBA core concept before the
+reimbursement case. The following lessons separate funding authority from
+analysis, then teach requirements before asking learners to compare proposed
+designs. Stakeholder impact is distinct from influence. The later worksheet
+counts only eligible cases observed for the full period and distinguishes
+incidence from call workload and the error guardrail. It is the sole lesson
+that downloads `receipt-evidence.csv`. The integrative brief requires a
+specific decision and authority, not merely a description of the pilot.
+
+The timed section bank uses separate settings and figures. It assesses
+requirement categories, authority, conflicting observations, comparable
+denominators, and what to do when an option violates a guardrail. It is not
+the midterm or the final bank.
