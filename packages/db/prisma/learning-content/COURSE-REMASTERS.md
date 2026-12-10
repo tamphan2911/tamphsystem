@@ -27,10 +27,10 @@ A course being live does not mean this audit is complete.
 | 7     | Large-Scale Data Analytics        | Live: 150 lessons, eight assessments, and a capstone                 |
 | 8     | Crowdfunding and Crowd Markets    | 150 bilingual teaching sessions, seven timed banks and a capstone    |
 | 9     | Business Analysis                 | [Release](business-analysis/README.md): 150 teaching/workshop sessions, eight introductions, eight reviews, midterm, final and capstone; local student-path rehearsal passed |
-| 10    | FinTech Entrepreneurship          | [124 draft lessons, eight tested reviews, two draft exams and capstone](fintech-entrepreneurship/README.md) |
-| 11    | Web Design and Security           | Syllabus map only; defensive teaching                                |
-| 12    | Econometrics I                    | Existing Econometrics outline; merge into the textbook-led sequence  |
-| 13    | Business Information Systems      | Syllabus map only                                                    |
+| 10    | FinTech Entrepreneurship          | [Live](https://learn.tamph.com/courses/fintech-entrepreneurship); see the [release notes](fintech-entrepreneurship/README.md) |
+| 11    | Web Design and Security           | [Live](https://learn.tamph.com/courses/web-design-and-security); tested bilingual exercises, defensive instruction, and capstone |
+| 12    | Econometrics I                    | [Live](https://learn.tamph.com/courses/econometrics); [nine textbook-led chapters](econometrics/README.md), 11 timed assessments and capstone |
+| 13    | Business Information Systems      | [Draft](business-information-systems/README.md): textbook map and opening theory; not provisioned |
 
 ## Introduction to Python
 
