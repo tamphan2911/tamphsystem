@@ -264,6 +264,82 @@ export const crowdOpeningBank = analyticsPool(
       ),
     ],
     hard: [
+      family(
+        "supplier-minimum-overrides-unit-quote",
+        ({ project: [en, vi], goal, paid }) =>
+          both(
+            t(
+              en +
+                " has " +
+                (goal - paid) +
+                " paid orders. Supplier A must invoice " +
+                goal +
+                " kits at 300 thousand VND each; B invoices only the paid-order count at the same price. All terms except minimum quantity are identical, and there are no additional sales. Which two statements follow?",
+              vi +
+                " có " +
+                (goal - paid) +
+                " đơn đã thu. Nhà cung cấp A tính tiền đủ " +
+                goal +
+                " bộ, mỗi bộ 300 nghìn đồng; B chỉ tính số đơn đã thu với cùng giá. Mọi điều kiện trừ số lượng tối thiểu đều giống nhau và không có lượt bán khác. Hai nhận định nào đúng?",
+            ),
+            t(
+              "Choosing A commits payment for " +
+                paid +
+                " kits with no customer assigned.",
+              "Chọn A phải trả thêm " + paid + " bộ chưa có người mua.",
+            ),
+            t(
+              "B's invoice is " + paid * 300 + " thousand lower.",
+              "Hóa đơn B thấp hơn " + paid * 300 + " nghìn.",
+            ),
+            t(
+              "Both invoices are equal because unit prices match.",
+              "Hai hóa đơn bằng nhau vì cùng giá mỗi bộ.",
+            ),
+            t(
+              "The unassigned kits already generated cash for A's order.",
+              "Các bộ chưa có khách đã tạo tiền để trả đơn A.",
+            ),
+          ),
+      ),
+      family("match-after-the-invoice", ({ project: [en, vi], goal, paid }) =>
+        both(
+          t(
+            en +
+              " has " +
+              goal +
+              " million in usable cash and a bill of " +
+              (goal + paid) +
+              " million due today. A verified sponsor match of " +
+              (paid + 2) +
+              " million arrives tomorrow. No other money is available today. Which two statements are true?",
+            vi +
+              " có " +
+              goal +
+              " triệu dùng được và hóa đơn " +
+              (goal + paid) +
+              " triệu đến hạn hôm nay. Tiền đối ứng đã xác nhận " +
+              (paid + 2) +
+              " triệu về ngày mai. Hôm nay không còn nguồn khác. Hai nhận định nào đúng?",
+          ),
+          t(
+            "The bill is short by " + paid + " million at its due time.",
+            "Tại hạn trả còn thiếu " + paid + " triệu.",
+          ),
+          t(
+            "The later sponsor money does not by itself solve the earlier gap.",
+            "Riêng khoản tài trợ về sau không bù được khoản thiếu trước đó.",
+          ),
+          t(
+            "A verified commitment is the same as cash available today.",
+            "Cam kết đã xác nhận bằng tiền dùng được hôm nay.",
+          ),
+          t(
+            "The deadline can be moved without the supplier's agreement.",
+            "Có thể dời hạn mà không cần nhà cung cấp đồng ý.",
+          ),
+        ),
+      ),
       family("earmarked-cash-gap", ({ project, goal, paid, failed }) =>
         both(
           t(

@@ -2,8 +2,16 @@ import { readingCampaignCash } from "./campaign-cash";
 import { readingClaims } from "./claims";
 import { readingFundingTrigger } from "./funding-trigger";
 import { readingLaunchBreakEven } from "./launch-break-even";
+import { readingLaunchCancellation } from "./launch-cancellation";
+import { readingLaunchChangeConsent } from "./launch-change-consent";
+import { readingLaunchDemand } from "./launch-demand";
+import { readingLaunchFeeBasis } from "./launch-fee-basis";
+import { readingLaunchMatchingGrant } from "./launch-matching-grant";
 import { readingLaunchMilestones } from "./launch-milestones";
 import { readingLaunchModelFit } from "./launch-model-fit";
+import { readingLaunchProcurement } from "./launch-procurement";
+import { readingLaunchProcurementWorkshop } from "./launch-procurement-workshop";
+import { readingLaunchQualityYield } from "./launch-quality-yield";
 import { readingLaunchReplacements } from "./launch-replacements";
 import { readingLaunchReservationWorkshop } from "./launch-reservation-workshop";
 import { readingLaunchRestricted } from "./launch-restricted";
@@ -24,12 +32,12 @@ const topics = [
     "Chọn cam kết phù hợp và kiểm tra tiền được phép dùng vào đâu",
   ),
   t(
-    "Read the collection threshold and close-time pledge total",
-    "Đọc điều kiện thu tiền và xác định số cam kết lúc chốt",
+    "Track demand, pledges and settled funds against a collection trigger",
+    "Theo dõi nhu cầu, cam kết và tiền thực thu để xét điều kiện thu",
   ),
   t(
-    "Reconcile pledges, collected cash, fees and delivery costs",
-    "Đối chiếu tiền cam kết, tiền thực thu, phí và chi phí giao hàng",
+    "Reconcile campaign cash, fee terms, refunds and sponsor commitments",
+    "Đối chiếu tiền chiến dịch, cách tính phí, tiền hoàn và cam kết tài trợ",
   ),
   t(
     "Reconcile refunds and payouts at a stated cutoff",
@@ -40,12 +48,12 @@ const topics = [
     "Dùng lịch thu chi để đo tiền thiếu trước mỗi đợt chuyển",
   ),
   t(
-    "Test order quantities, shipping and replacements against the launch budget",
-    "So số lượng, chi phí giao và đổi hàng với ngân sách triển khai",
+    "Compare supplier terms, passing kits, delivery costs and remedies",
+    "So điều khoản mua, số bộ đạt, chi phí giao và cách xử lý khi có vướng mắc",
   ),
   t(
-    "Build two launch worksheets and compare the decisions",
-    "Lập hai bảng tính triển khai và so các quyết định",
+    "Compare launch plans under both budget and cash-timing constraints",
+    "So phương án triển khai theo cả ngân sách và ngày thu chi",
   ),
 ];
 
@@ -74,16 +82,24 @@ export const crowdOpening = {
     readingClaims,
     readingLaunchModelFit,
     readingLaunchRestricted,
+    readingLaunchDemand,
     readingFundingTrigger,
     readingCampaignCash,
+    readingLaunchFeeBasis,
     readingSettlementLedger,
+    readingLaunchMatchingGrant,
     readingTiming,
     readingLaunchMilestones,
     readingLaunchBreakEven,
+    readingLaunchProcurement,
     readingLaunchTierCapacity,
+    readingLaunchQualityYield,
     readingLaunchShipping,
     readingLaunchReplacements,
+    readingLaunchCancellation,
+    readingLaunchChangeConsent,
     readingLaunchReservationWorkshop,
+    readingLaunchProcurementWorkshop,
     readingLaunchWorkshop,
   ],
 } as const;

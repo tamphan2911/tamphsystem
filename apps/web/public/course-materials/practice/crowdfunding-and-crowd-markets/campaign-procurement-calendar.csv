@@ -1,0 +1,3 @@
+plan,price_thousand_vnd,paid_orders,minimum_kits,unit_cost_thousand_vnd,shipping_per_order_thousand_vnd,deposit_thousand_vnd,capacity_kits
+minimum_order,500,92,100,270,35,8200,100
+flexible_order,525,88,0,315,35,6000,100

@@ -12,12 +12,12 @@ import {
   releaseCrowdfundingCourse,
 } from "./provision-crowdfunding";
 
-test("assembled draft has 82 teaching sessions, seven timed banks and its own project", () => {
+test("assembled draft has 90 teaching sessions, seven timed banks and its own project", () => {
   const modules = buildCrowdfundingModules();
   const sessions = modules.flatMap(({ sessions }) => sessions!.create!);
   assert.equal(modules.length, 5);
-  assert.equal(sessions.length, 90);
-  assert.equal(new Set(sessions.map(({ id }) => id)).size, 90);
+  assert.equal(sessions.length, 98);
+  assert.equal(new Set(sessions.map(({ id }) => id)).size, 98);
   assert.deepEqual(
     sessions
       .slice(-3)
@@ -51,8 +51,8 @@ test("assembled draft has 82 teaching sessions, seven timed banks and its own pr
       local.push(link);
     }
   }
-  assert.equal(local.length, 12);
-  assert.equal(new Set(local).size, 12);
+  assert.equal(local.length, 13);
+  assert.equal(new Set(local).size, 13);
 });
 
 const url = process.env.LEARN_DRAFT_TEST_DATABASE_URL;
@@ -143,12 +143,12 @@ test(
               0,
             );
             const inCourse = { module: { courseId: crowdCourseId } };
-            assert.equal(await tx.session.count({ where: inCourse }), 90);
+            assert.equal(await tx.session.count({ where: inCourse }), 98);
             assert.equal(
               await tx.learnBankQuestion.count({
                 where: { bank: { session: inCourse } },
               }),
-              800,
+              810,
             );
             await validateCourseAssessments(tx, crowdCourseId);
             const review = await tx.session.findFirstOrThrow({
