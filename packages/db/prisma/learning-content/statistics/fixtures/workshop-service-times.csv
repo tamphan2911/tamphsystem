@@ -1,0 +1,13 @@
+case_id,channel,wait_minutes
+O01,online,4
+O02,online,5
+O03,online,5
+O04,online,6
+O05,online,7
+O06,online,28
+D01,desk,6
+D02,desk,7
+D03,desk,7
+D04,desk,8
+D05,desk,9
+D06,desk,10

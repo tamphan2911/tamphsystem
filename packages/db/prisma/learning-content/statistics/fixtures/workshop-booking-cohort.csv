@@ -1,0 +1,15 @@
+booking_id,line_number,channel,wait_minutes,closed_within_48h
+A01,1,online,0,yes
+A01,2,online,0,yes
+A01,3,online,0,yes
+A02,1,online,4,yes
+A03,1,online,,yes
+A04,1,online,7,no
+A04,2,online,7,no
+B01,1,desk,3,yes
+B02,1,desk,6,no
+B02,2,desk,6,no
+B03,1,desk,,no
+B04,1,desk,9,yes
+B05,1,desk,2,
+B05,2,desk,2,
