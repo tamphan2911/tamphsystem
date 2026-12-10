@@ -7,6 +7,7 @@ import { redeemEnrollmentCode } from "../apps/web/sites/learn/lib/enrollmentCode
 import { projectSlotsFor } from "../apps/web/sites/learn/lib/projectRules";
 import { isLessonPracticeFile } from "../apps/web/sites/learn/lib/lessonDownloads";
 import { analyticsFoundations } from "../packages/db/prisma/learning-content/large-scale-data-analytics/foundations";
+import { courseFiles } from "../packages/db/prisma/learning-content/large-scale-data-analytics/contract";
 import { readingHeadings } from "../packages/db/prisma/learning-content/reading-structure";
 import {
   drawQuestions,
@@ -16,6 +17,7 @@ import {
 import { provisionAnalyticsFoundations } from "./provision-analytics-foundations";
 import {
   analyticsCourseId,
+  analyticsSequence,
   buildAnalyticsModules,
   provisionAnalyticsDraft,
   releaseAnalyticsCourse,
@@ -104,23 +106,53 @@ test("concept instruction and the assigned foundations precede the worked exampl
   assert.equal(found, Object.keys(analyticsFoundations).length);
 });
 
-const populated = process.env.LEARN_ANALYTICS_THEORY_DATABASE_URL;
+const url = process.env.LEARN_DRAFT_TEST_DATABASE_URL;
 test(
-  "the live-shaped course retains its lessons, test banks, progress and frozen midterm",
-  { skip: !populated },
+  "the pre-foundation release retains its lessons, test banks, progress and frozen midterm",
+  { skip: !url },
   async () => {
-    assert.equal(
-      new URL(populated!).hostname,
-      "127.0.0.1",
-      "Use local PostgreSQL",
-    );
-    const db = new PrismaClient({ datasourceUrl: populated });
+    assert.equal(new URL(url!).hostname, "127.0.0.1", "Use local PostgreSQL");
+    const db = new PrismaClient({ datasourceUrl: url });
     class Rollback extends Error {}
     try {
       await assert.rejects(
         db.$transaction(
           async (tx) => {
             const courseId = analyticsCourseId;
+            const author = await tx.user.create({
+              data: {
+                email: "analytics-before-foundations@example.test",
+                passwordHash: "not-a-login",
+              },
+            });
+            assert(await provisionAnalyticsDraft(tx, author.id));
+            assert(await releaseAnalyticsCourse(tx));
+            // A new release already includes the theory; reconstruct the old
+            // lesson bodies without changing the published course or bank shape.
+            for (const { key, lessons } of analyticsSequence) {
+              for (const lesson of lessons) {
+                if (!Object.hasOwn(analyticsFoundations, lesson.key)) continue;
+                let { content, contentVi } = lesson;
+                if (lesson.key === "counts-before-scaling") {
+                  // This lesson's setup instructions changed in the same rollout.
+                  const file = `${courseFiles}/shipments.csv`;
+                  content = content.replace(
+                    /^\[Download shipments\.csv\][^\n]+/m,
+                    () =>
+                      `[Download shipments.csv](${file}) and run the example locally in the same folder with Python 3.12 and pandas 2.2.3. Use \x60python -m pip install pandas==2.2.3\x60 in an isolated environment. Import the ID as a string so 001 stays distinct from 1. Promised and elapsed hours are measured in hours; nullable integers let blank elapsed values remain missing. Check the ID is unique before grouping; otherwise one duplicated shipment can count twice.`,
+                  );
+                  contentVi = contentVi.replace(
+                    /^\[Tải shipments\.csv\][^\n]+/m,
+                    () =>
+                      `[Tải shipments.csv](${file}) và chạy ví dụ trên máy trong cùng thư mục với Python 3.12 và pandas 2.2.3. Trong môi trường riêng, cài bằng \x60python -m pip install pandas==2.2.3\x60. Đọc mã dưới dạng chuỗi để 001 không thành 1. Hai cột thời gian tính theo giờ; kiểu số nguyên chấp nhận giá trị thiếu cho phép ô thời gian thực tế tiếp tục bỏ trống. Kiểm tra mã không trùng trước khi phân nhóm, nếu không một vận đơn có thể bị đếm hai lần.`,
+                  );
+                }
+                await tx.session.update({
+                  where: { id: `${courseId}-${key}-${lesson.key}` },
+                  data: { content, contentVi },
+                });
+              }
+            }
             const snapshot = () =>
               tx.session.findMany({
                 where: { module: { courseId } },
@@ -268,7 +300,6 @@ test(
   },
 );
 
-const url = process.env.LEARN_DRAFT_TEST_DATABASE_URL;
 test(
   "rehearses draft, guarded release and enrollment without modifying prior work",
   { skip: !url },
