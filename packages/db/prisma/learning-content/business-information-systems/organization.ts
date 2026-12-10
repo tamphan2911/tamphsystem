@@ -1,9 +1,5 @@
 import { p, type Concept, type TextbookSection } from "../textbook-path/model";
-
-const organizationReading = [
-  "SAP Learning: Interconnection of Business Processes",
-  "https://learning.sap.com/courses/exploring-end-to-end-business-processes-in-sap/discussing-business-processes-on-management-level_d8e6b5ee-cba3-4756-8779-1e21d6e0b0b8",
-] as const;
+import { bisOpen, bookChapter } from "./model";
 const introKey = "introduction";
 const concepts: readonly Concept[] = [
   {
@@ -13,10 +9,10 @@ const concepts: readonly Concept[] = [
       "Mission, operational objectives, and measures",
       "Sứ mệnh, mục tiêu vận hành và chỉ tiêu",
     ),
-    passage: organizationReading,
+    passage: bookChapter(1, "Business Processes"),
     focus: p(
-      "Read for the connection between an organizational goal and the units doing the work.",
-      "Tìm mối liên hệ giữa mục tiêu của tổ chức và các bộ phận thực hiện công việc.",
+      "Notice how the process is defined by what it delivers. Full textbook access may require a subscription.",
+      "Chú ý cách xác định quy trình theo kết quả nó tạo ra. Bản đầy đủ của giáo trình có thể cần tài khoản trả phí.",
     ),
     theory: [
       [
@@ -52,11 +48,21 @@ const concepts: readonly Concept[] = [
       "Functional departments and end-to-end processes",
       "Phòng ban theo chức năng và quy trình đầu cuối",
     ),
-    passage: organizationReading,
+    passage: bookChapter(
+      1,
+      "The Functional Organizational Structure; Business Processes",
+    ),
     focus: p(
       "Identify which parts of the example cross a departmental boundary and what information is exchanged.",
       "Chỉ ra những bước đi qua ranh giới phòng ban và thông tin được bàn giao giữa các bộ phận.",
     ),
+    companion: {
+      passage: bisOpen.processes,
+      focus: p(
+        "Use the process illustration to trace the handoff from sales to fulfillment.",
+        "Dùng sơ đồ quy trình để theo dõi bước bàn giao từ bán hàng sang thực hiện đơn.",
+      ),
+    },
     theory: [
       [
         p(
@@ -97,7 +103,7 @@ const concepts: readonly Concept[] = [
       "From transaction records to management information",
       "Từ bản ghi giao dịch đến thông tin quản lý",
     ),
-    passage: organizationReading,
+    passage: bookChapter(2, "Reporting"),
     focus: p(
       "Trace how the result from a business activity informs the team receiving it.",
       "Theo dõi kết quả của một hoạt động nghiệp vụ được bộ phận nhận sử dụng như thế nào.",
@@ -183,5 +189,8 @@ export const organizationSection: TextbookSection = {
     "Use the book's functional-structure and end-to-end process sections for follow-up. The optional SAP reading below is in English.",
     "Đọc thêm phần cơ cấu theo chức năng và quy trình đầu cuối trong sách. Tài liệu SAP tùy chọn dưới đây bằng tiếng Anh.",
   ),
-  reviewLinks: [organizationReading],
+  reviewLinks: [
+    bookChapter(1, "Functional structure and business process boundaries"),
+    bisOpen.processes,
+  ],
 };

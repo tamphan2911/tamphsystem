@@ -8,6 +8,7 @@ export type Concept = {
   title: Bilingual;
   passage: Passage;
   focus: Bilingual;
+  companion?: { passage: Passage; focus: Bilingual };
   theory: readonly (readonly [heading: Bilingual, text: Bilingual])[];
 };
 export type ReviewItem = readonly [question: Bilingual, solution: Bilingual];
@@ -69,6 +70,15 @@ export function lessonRows(section: TextbookSection) {
           `${link(concept.passage)}${lang ? " (tiếng Anh)" : ""}. ${concept.focus[lang]}`,
           lang,
         ),
+        ...(concept.companion
+          ? [
+              readingSection(
+                p("Open companion reading", "Tài liệu đọc bổ sung miễn phí"),
+                `${link(concept.companion.passage)}${lang ? " (tiếng Anh)" : ""}. ${concept.companion.focus[lang]}`,
+                lang,
+              ),
+            ]
+          : []),
       ].join("\n\n");
     return {
       key: `textbook-${concept.key}-v1`,

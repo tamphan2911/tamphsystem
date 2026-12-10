@@ -1,0 +1,158 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  drawQuestions,
+  hasRotationCapacity,
+} from "../apps/web/sites/learn/lib/exerciseRules";
+import { readingBlocks } from "../apps/web/sites/learn/lib/readingBlocks";
+import { enterpriseReview } from "../packages/db/prisma/learning-content/business-information-systems/enterprise-review";
+import { enterpriseRows } from "../packages/db/prisma/learning-content/business-information-systems/enterprise-workshop";
+import { organizationReview } from "../packages/db/prisma/learning-content/business-information-systems/organization-review";
+import {
+  deliveries,
+  orders,
+  organizationFixture,
+  organizationRows,
+  type Delivery,
+} from "../packages/db/prisma/learning-content/business-information-systems/organization-workshop";
+
+test("the opening sequence teaches three theories before any applied exercise", () => {
+  const rows = organizationRows();
+  assert.deepEqual(
+    rows.map(({ type }) => type),
+    [
+      "LESSON_INTRODUCTION",
+      "LESSON_TEXT",
+      "LESSON_TEXT",
+      "LESSON_TEXT",
+      "LESSON_WORKSHOP",
+      "LESSON_EXPLORATION",
+    ],
+  );
+  assert.equal(new Set(rows.map(({ key }) => key)).size, rows.length);
+  for (const field of ["content", "contentVi"] as const) {
+    for (const row of rows.slice(1, 4))
+      assert.ok(
+        row[field].includes(
+          "oreilly.com/library/view/integrated-business-processes/",
+        ),
+      );
+    const answers = (index: number) =>
+      readingBlocks(rows[index]![field]).filter(
+        ({ kind }) => kind === "answer",
+      );
+    assert.equal(answers(4).length, 1);
+    assert.equal(answers(5).length, 3);
+  }
+});
+
+test("late delivery clears backlog without revising the on-time measure", () => {
+  const { asOf, changedDelivery } = organizationFixture;
+  function compute(shipments: readonly Delivery[]) {
+    assert.equal(new Set(shipments.map(({ id }) => id)).size, shipments.length);
+    return orders.map((order) => {
+      const sumBy = (date: string) =>
+        shipments
+          .filter((ship) => ship.orderId === order.id && ship.date <= date)
+          .reduce((sum, ship) => sum + ship.boxes, 0);
+      const delivered = sumBy(asOf);
+      const due = order.due <= asOf;
+      const onTime = due && sumBy(order.due) === order.boxes;
+      return {
+        id: order.id,
+        due,
+        onTime,
+        outstanding: order.boxes - delivered,
+        overdueOpen: due && delivered < order.boxes,
+      };
+    });
+  }
+  const before = compute(deliveries);
+  const after = compute([...deliveries, changedDelivery]);
+  for (const result of [before, after]) {
+    assert.deepEqual(
+      result.filter(({ due }) => due).map(({ id }) => id),
+      ["O-101", "O-102", "O-103"],
+    );
+    assert.deepEqual(
+      result.filter(({ onTime }) => onTime).map(({ id }) => id),
+      ["O-101"],
+    );
+  }
+  assert.deepEqual(
+    before.map(({ outstanding }) => outstanding),
+    [0, 0, 4, 3],
+  );
+  assert.deepEqual(
+    after.map(({ outstanding }) => outstanding),
+    [0, 0, 0, 3],
+  );
+  assert.equal(before.filter(({ overdueOpen }) => overdueOpen).length, 1);
+  assert.equal(after.filter(({ overdueOpen }) => overdueOpen).length, 0);
+  assert.equal(before.filter(({ outstanding }) => outstanding === 0).length, 2);
+  assert.equal(deliveries.length, 4);
+});
+
+test("the enterprise path separates integration, records, identity and permissions before applying controls", () => {
+  const rows = enterpriseRows();
+  assert.deepEqual(
+    rows.map(({ type }) => type),
+    [
+      "LESSON_INTRODUCTION",
+      ...Array(4).fill("LESSON_TEXT"),
+      "LESSON_WORKSHOP",
+      "LESSON_EXPLORATION",
+    ],
+  );
+  for (const lang of ["content", "contentVi"] as const) {
+    const lab = rows[5]![lang];
+    assert.equal(
+      readingBlocks(lab).filter(({ kind }) => kind === "answer").length,
+      1,
+    );
+    assert.equal(
+      readingBlocks(rows[6]![lang]).filter(({ kind }) => kind === "answer")
+        .length,
+      4,
+    );
+    assert.match(lab, /\(.*A, 081, TAX-A\).+S-410.+\(.*B, 081, TAX-B\).+S-420/);
+    assert.match(lab, /R-31.*PO-16/);
+    assert.match(lab, /I-22.*PO-16/);
+    assert.match(lab, /TAX-B/);
+  }
+});
+
+for (const [name, review] of [
+  ["Organization", organizationReview],
+  ["Enterprise", enterpriseReview],
+] as const) {
+  test(`${name} timed review contains ten disjoint bilingual forms`, () => {
+    const { blueprint, questions } = review();
+    assert.ok(hasRotationCapacity(blueprint, questions));
+    const used = new Set<string>();
+    for (let i = 0; i < 10; i++) {
+      const form = drawQuestions(blueprint, questions, used, (items) => items);
+      assert.equal(form.length, 10);
+      for (const question of form) {
+        assert.ok(question.vi?.prompt);
+        assert.ok(!used.has(question.id));
+        used.add(question.id);
+      }
+    }
+    assert.equal(used.size, 100);
+    for (const question of questions) {
+      for (const definition of [question.definition, question.definitionVi!]) {
+        if (definition.pairs) {
+          assert.equal(
+            new Set(definition.pairs.map(({ left }) => left)).size,
+            3,
+          );
+          assert.equal(
+            new Set(definition.pairs.map(({ right }) => right)).size,
+            3,
+          );
+        } else assert.equal(new Set(definition.options).size, 4);
+      }
+    }
+  });
+}
