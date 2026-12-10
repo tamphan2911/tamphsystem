@@ -42,6 +42,7 @@ import { mixAndCapacity } from "./mix-and-capacity";
 import { fintechCourseId } from "./model";
 import { monitoring } from "./monitoring";
 import { monitoringDiagnostics } from "./monitoring-diagnostics";
+import { monitoringFoundations } from "./monitoring-foundations";
 import { opportunity } from "./opportunity";
 import { originationCash } from "./origination-cash";
 import { originationControls } from "./origination-controls";
@@ -185,7 +186,9 @@ const authored = {
     underwritingWorkshop,
   ],
   risk: [
+    ...monitoringFoundations.slice(0, 3),
     riskTriggers[0]!,
+    monitoringFoundations[3]!,
     monitoringDiagnostics[2]!,
     ...monitoring,
     ...monitoringDiagnostics.slice(0, 2),
