@@ -1,4 +1,22 @@
 {
+  "8ca1b7732a843fe7a347b07f9440bc13c15f108f3caf3cedcec691fe7ec8962a": {
+    "kind": "console",
+    "note": [
+      "The fleet still counts six shipments. Additions, removals and a hub correction offset in the grand total and hide composition changes at N and S.",
+      "Tổng vẫn là sáu vận đơn. Số thêm, bỏ và đổi điểm bù nhau ở tổng chung, che việc thay đổi thành phần đơn tại N và S."
+    ],
+    "output": "removed:004,S\nremoved:005,W\nadded:010,N\nadded:011,E\nmoved:1,N->S\nE:0->1,added=1,removed=0,moved_in=0,moved_out=0\nN:3->3,added=1,removed=0,moved_in=0,moved_out=1\nS:2->2,added=0,removed=1,moved_in=1,moved_out=0\nW:1->0,added=0,removed=1,moved_in=0,moved_out=0\nall:6->6",
+    "runtime": "Python 3.12.10 · pandas 2.2.3"
+  },
+  "2d538f499a4863f9932c4d791765d8ea03d48c9b863ee9b161c01e6ff9dbc1fb": {
+    "kind": "console",
+    "note": [
+      "Only two shipments are measured in both versions under the same promise. The change in the paired rate describes those records, not an operational improvement.",
+      "Chỉ hai đơn có số đo ở cả hai bản với cùng cam kết. Tỷ lệ theo cặp thay đổi chỉ mô tả hai dòng này, không chứng minh vận hành đã cải thiện."
+    ],
+    "output": "all_before:orders=6,measured=5,on_time=3\nall_after:orders=6,measured=5,on_time=4\nshared:4,promise_revised=0,gained_measurement=1,lost_measurement=1\npaired_before:orders=2,measured=2,on_time=1\npaired_after:orders=2,measured=2,on_time=2\nchanged_status:002,late->on_time",
+    "runtime": "Python 3.12.10 · pandas 2.2.3"
+  },
   "f05e8bbfe8fb019a2617cd7351136e8c16782228cf31844396e8e063299f93a4": {
     "kind": "console",
     "note": [

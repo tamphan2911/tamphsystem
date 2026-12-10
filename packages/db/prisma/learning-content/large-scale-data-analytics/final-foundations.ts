@@ -55,10 +55,10 @@ export const finalBaseline = examBank(
   ],
   [
     pair(
-      "The import keeps IDs “002” and “2” distinct.",
-      "Bước nhập giữ “002” và “2” thành hai mã.",
-      "The reader preserves identifier strings.",
-      "Trình đọc giữ định dạng chuỗi của mã.",
+      "A shared shipment ID switches hubs between two extracts.",
+      "Cùng một mã vận đơn đổi điểm giữa hai bản xuất.",
+      "Record a transfer out and in, not a fleet addition or removal.",
+      "Ghi một lượt chuyển ra và vào, không tính là thêm hay bỏ đơn toàn hệ thống.",
     ),
     pair(
       "A new order has no measured duration.",

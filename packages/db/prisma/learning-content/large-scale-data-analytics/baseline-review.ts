@@ -50,6 +50,30 @@ const family = (
 ): ChoiceFamily => ({ key, cases: variants.map(build) });
 
 const easy = [
+  family("same-count-different-roster", ({ hub, zeroId, plainId }) =>
+    one(
+      b(
+        `Both extracts show the same shipment count for ${hub}. One shows ${zeroId} only before the correction and ${plainId} only after. What can you conclude?`,
+        `Hai bản có cùng số đơn ở ${hub}. Mã ${zeroId} chỉ có trong bản đầu, còn ${plainId} chỉ có trong bản sửa. Kết luận được gì?`,
+      ),
+      b(
+        "The roster changed despite the matching counts.",
+        "Danh sách đơn đã thay đổi dù số đếm khớp.",
+      ),
+      b(
+        "The IDs are the same once converted to numbers.",
+        "Hai mã giống nhau khi đổi sang số.",
+      ),
+      b(
+        "The later extract proves delivery performance improved.",
+        "Bản sửa chứng minh hiệu quả giao hàng tăng.",
+      ),
+      b(
+        "No audit is needed because the total is unchanged.",
+        "Không cần đối chiếu vì tổng không đổi.",
+      ),
+    ),
+  ),
   family("same-late-not-same-duration", ({ hub, deadline, late }) =>
     one(
       b(
@@ -269,6 +293,30 @@ const medium = [
 ];
 
 const hard = [
+  family("fixed-promise-comparison", ({ hub }) =>
+    both(
+      b(
+        `The publication rate changed for ${hub} after promise and duration corrections. Which two actions support a fixed-promise comparison of the same measured shipments?`,
+        `Tỷ lệ công bố ở ${hub} đổi sau khi sửa cam kết và thời gian. Hai việc nào giúp so cùng các đơn có số đo với cam kết không đổi?`,
+      ),
+      b(
+        "Match on stable shipment ID and keep only shared IDs measured in both extracts.",
+        "Ghép theo mã đơn ổn định và chỉ giữ mã chung có số đo ở cả hai bản.",
+      ),
+      b(
+        "Flag changed promises separately and exclude them from the fixed-promise comparison.",
+        "Đánh dấu riêng đơn đổi cam kết và loại khỏi phép so giữ nguyên cam kết.",
+      ),
+      b(
+        "Assume a missing measurement is zero in the version that lacks it.",
+        "Coi số đo bị thiếu là 0 ở bản không có số đo.",
+      ),
+      b(
+        "Compare two averages over unrelated rosters and label them paired.",
+        "So hai số trung bình trên hai danh sách khác nhau rồi gọi là theo cặp.",
+      ),
+    ),
+  ),
   family("fixed-reporting-cohort", ({ hub, deadline, late }) =>
     both(
       b(

@@ -18,6 +18,11 @@ import { verifiedLessonOutcome } from "../../../../../apps/web/sites/learn/lib/l
 import { planCode, planOutput } from "./architecture";
 import { baselineCode, baselineOutput } from "./baseline";
 import { coverageCode, coverageFigure } from "./coverage";
+import {
+  extractMembershipCode,
+  extractMembershipOutput,
+} from "./extract-membership";
+import { extractRateCode, extractRateOutput } from "./extract-rate-parity";
 import { ingestionCode, ingestionOutput } from "./ingestion";
 import { scanCoding } from "./ingestion-coding";
 import { analyticsOpening } from "./opening";
@@ -29,6 +34,10 @@ const publicDir = new URL("../../../../../apps/web/public/", import.meta.url);
 const python = process.env.COURSE_ANALYTICS_PYTHON;
 const spark = Boolean(python && process.env.COURSE_ANALYTICS_SPARK === "1");
 const fixtures = ["shipments.csv", "shipment-scans.jsonl"];
+const extractFixtures = [
+  "dispatch-extract-first.csv",
+  "dispatch-extract-corrected.csv",
+];
 
 function withFixtures(check: (cwd: string) => void) {
   const cwd = mkdtempSync(join(tmpdir(), "course-analytics-"));
@@ -125,6 +134,13 @@ const exercises = [shipmentCoding, partialsCoding, scanCoding];
 
 test("opening has unique bilingual sessions with verified code and relevant downloads", () => {
   const links = new Map([
+    ...extractFixtures.map((file): [string, string[]] => [
+      "/course-materials/practice/large-scale-data-analytics/" + file,
+      [
+        "reconcile-membership-in-two-dispatch-extracts",
+        "compare-same-dispatches-across-extract-revisions",
+      ],
+    ]),
     [
       "/course-materials/practice/large-scale-data-analytics/shipments.csv",
       [
@@ -213,7 +229,7 @@ test("opening has unique bilingual sessions with verified code and relevant down
       }
     }
   }
-  assert.equal(snippets, 36);
+  assert.equal(snippets, 38);
   for (const exercise of exercises) {
     const tests = parseCodingTests(exercise.completionTests);
     assert.equal(tests.length, 5);
@@ -226,6 +242,66 @@ test("opening has unique bilingual sessions with verified code and relevant down
     );
   }
 });
+
+test(
+  "pandas reconciles successive dispatch extracts and excludes changed promises from the paired view",
+  { skip: !python },
+  () => {
+    withFixtures((cwd) => {
+      for (const file of extractFixtures) {
+        copyFileSync(
+          new URL(
+            "course-materials/practice/large-scale-data-analytics/" + file,
+            publicDir,
+          ),
+          join(cwd, file),
+        );
+      }
+      assert.equal(run(extractMembershipCode, cwd), extractMembershipOutput);
+      assert.equal(run(extractRateCode, cwd), extractRateOutput);
+      const corrected = join(cwd, extractFixtures[1]!);
+      const source = readFileSync(corrected, "utf8");
+      const moved = source.replace("\n1,S,40,35", "\n1,N,40,35");
+      assert.notEqual(moved, source);
+      writeFileSync(corrected, moved);
+      assert.equal(
+        run(extractMembershipCode, cwd),
+        extractMembershipOutput
+          .replace("moved:1,N->S\n", "")
+          .replace(
+            "N:3->3,added=1,removed=0,moved_in=0,moved_out=1",
+            "N:3->4,added=1,removed=0,moved_in=0,moved_out=0",
+          )
+          .replace(
+            "S:2->2,added=0,removed=1,moved_in=1,moved_out=0",
+            "S:2->1,added=0,removed=1,moved_in=0,moved_out=0",
+          ),
+      );
+      const promised = source.replace("002,N,45,40", "002,N,50,40");
+      assert.notEqual(promised, source);
+      writeFileSync(corrected, promised);
+      assert.equal(
+        run(extractRateCode, cwd),
+        extractRateOutput
+          .replace("promise_revised=0", "promise_revised=1")
+          .replace(
+            "paired_before:orders=2,measured=2,on_time=1",
+            "paired_before:orders=1,measured=1,on_time=1",
+          )
+          .replace(
+            "paired_after:orders=2,measured=2,on_time=2\nchanged_status:002,late->on_time",
+            "paired_after:orders=1,measured=1,on_time=1",
+          ),
+      );
+      writeFileSync(corrected, source.trimEnd() + "\n002,N,45,40\n");
+      assert.throws(
+        () => run(extractMembershipCode, cwd),
+        /not a one-to-one merge|not unique/,
+      );
+      assert.throws(() => run(extractRateCode, cwd), /invalid shipment IDs/);
+    });
+  },
+);
 
 test(
   "browser test inputs pass the reference but reject common errors",

@@ -66,18 +66,20 @@ Only the hub workload lab reads hub-alert-workload.csv. Pending alerts count tow
 
 Only the independent-cohort lab reads followup-cohort-audit.csv. It checks a frozen alert rule with predeclared evidence and capacity gates, and verifies that new labels do not alter recorded workload. The gate exercise uses new in-browser cohorts. The decision brief restates the evidence and requires no download.
 
+Only the two successive-extract labs attach dispatch-extract-first.csv and dispatch-extract-corrected.csv. One reconciles additions, removals and hub transfers; the other compares fixed-promise measured pairs without mistaking a reporting correction for an operational change. The browser audit has independent extracts and rejects duplicate shipment IDs.
+
 ## Instructional depth to build
 
-The current draft has 120 instructional sessions, plus one optional SQL diagnostic, eight timed assessments and the capstone. The repository's full-course plan calls for at least 150 substantive sessions. The following counts are planning targets, not a claim that these sessions exist. Count a session only after its objective, examples, practice, and checks have been audited.
+The current draft has 123 instructional sessions, plus one optional SQL diagnostic, eight timed assessments and the capstone. The repository's full-course plan calls for at least 150 substantive sessions. The following counts are planning targets, not a claim that these sessions exist. Count a session only after its objective, examples, practice, and checks have been audited.
 
-| Section                   | Draft instructional sessions | Planning target | Next substantive practice                                                                                                                                    |
-| ------------------------- | ---------------------------: | --------------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Local baseline            |                           10 |              22 | Compare dispatch counts from successive extracts, test alternative verification policies, and bound fleet-wide performance when measurements remain missing. |
-| Distributed execution     |                           24 |              25 | Interpret task-level spill and distinguish pressure from high but expected shuffle traffic.                                                                  |
-| Ingestion and storage     |                           27 |              26 | Meets the planning count. During release review, check progression and the relevance of each assigned download.                                              |
-| DataFrame transformations |                           26 |              26 | Meets the planning count. During release review, test both languages and verify ordering and assignment of practice links.                                   |
-| SQL and exploration       |                           27 |              27 | Meets the planning count. Verify that the final evidence and decision tasks work as standalone sessions in both languages.                                   |
-| Reproducible reporting    |                            6 |              24 | Compare clean runs under corrected extracts; document concurrent publication and retention trade-offs; prepare for the independent capstone.                 |
+| Section                   | Draft instructional sessions | Planning target | Next substantive practice                                                                                                                    |
+| ------------------------- | ---------------------------: | --------------: | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Local baseline            |                           13 |              22 | Test alternative verification policies and bound fleet-wide performance when measurements remain missing.                                    |
+| Distributed execution     |                           24 |              25 | Interpret task-level spill and distinguish pressure from high but expected shuffle traffic.                                                  |
+| Ingestion and storage     |                           27 |              26 | Meets the planning count. During release review, check progression and the relevance of each assigned download.                              |
+| DataFrame transformations |                           26 |              26 | Meets the planning count. During release review, test both languages and verify ordering and assignment of practice links.                   |
+| SQL and exploration       |                           27 |              27 | Meets the planning count. Verify that the final evidence and decision tasks work as standalone sessions in both languages.                   |
+| Reproducible reporting    |                            6 |              24 | Compare clean runs under corrected extracts; document concurrent publication and retention trade-offs; prepare for the independent capstone. |
 
 Provisioning must not use the planning target as evidence of implemented lessons.
 

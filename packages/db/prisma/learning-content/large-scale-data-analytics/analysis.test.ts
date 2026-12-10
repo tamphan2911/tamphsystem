@@ -37,6 +37,7 @@ import { clockCode, clockOutput } from "./clock-windows";
 import { correlationCoding } from "./correlation-coding";
 import { snapshotCode, snapshotOutput } from "./dock-snapshots";
 import { dockCode, dockOutput } from "./dock-validation";
+import { extractMembershipCoding } from "./extract-membership-coding";
 import { followupCoding } from "./followup-coding";
 import { followupCode, followupOutput } from "./followup-sample";
 import { handoffCoding } from "./handoff-coding";
@@ -333,6 +334,40 @@ peak = max(weekly.values(), default=0)
 print(f"peak_alerts:{peak}")
 print("decision:eligible_for_review" if all((coverage, recall, precision, peak <= 2)) else "decision:hold")`;
 
+const extractSolution = `${extractMembershipCoding.initialCode}
+from collections import defaultdict
+
+def indexes(rows):
+    values = {}
+    for id, hub in rows:
+        if id in values:
+            raise ValueError("duplicate ID")
+        values[id] = hub
+    return values
+
+try:
+    old, revised = indexes(data["before"]), indexes(data["after"])
+except ValueError:
+    print("INVALID EXTRACT")
+else:
+    summary = defaultdict(lambda: [0] * 6)
+    for hub in old.values():
+        summary[hub][0] += 1
+    for hub in revised.values():
+        summary[hub][1] += 1
+    for id in old.keys() - revised.keys():
+        summary[old[id]][3] += 1
+    for id in revised.keys() - old.keys():
+        summary[revised[id]][2] += 1
+    for id in old.keys() & revised.keys():
+        if old[id] != revised[id]:
+            summary[old[id]][5] += 1
+            summary[revised[id]][4] += 1
+    if not summary:
+        print("NO SHIPMENTS")
+    for hub, values in sorted(summary.items()):
+        print(f"{hub}:" + ",".join(map(str, values)))`;
+
 const workloadSolution = alertWorkloadCoding.initialCode.replace(
   workloadPlaceholder,
   `
@@ -495,6 +530,18 @@ test(
       }
     }
     for (const [exercise, correct, wrong] of [
+      [
+        extractMembershipCoding,
+        extractSolution,
+        extractSolution
+          .replace("if id in values:", "if id.lstrip('0') in values:")
+          .replace("values[id] = hub", "values[id.lstrip('0')] = hub"),
+      ],
+      [
+        extractMembershipCoding,
+        extractSolution,
+        extractSolution.replace("if old[id] != revised[id]:", "if False:"),
+      ],
       [
         alertGatesCoding,
         gateSolution,
@@ -709,6 +756,10 @@ test(
       assert(!passesCodingTests(tests, wrongOutputs), exercise.key);
     }
     assert.equal(await execute(sqlStarter, ""), "NO SHIPMENTS");
+    assert.equal(
+      await execute(extractSolution, ""),
+      "N:2,2,1,0,0,1\nS:1,1,0,1,1,0",
+    );
     assert.equal(
       await execute(gateSolution, ""),
       "coverage:4/5\nrecall:2/2\nprecision:2/3\npeak_alerts:3\ndecision:hold",

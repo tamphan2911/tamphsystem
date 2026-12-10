@@ -32,7 +32,7 @@ test("every drafted section has its own timed review", () => {
   const reviewQuestions = keys.flatMap((key) =>
     analyticsReview(key).questions.map(({ id }) => id),
   );
-  assert.equal(new Set(reviewQuestions).size, 870);
+  assert.equal(new Set(reviewQuestions).size, 880);
 });
 
 test(
@@ -214,7 +214,7 @@ for (const key of Object.keys(
       key === "local-and-distributed"
         ? 80
         : key === "trustworthy-baseline"
-          ? 30
+          ? 35
           : key === "ingestion-and-storage"
             ? 75
             : key === "dataframe-transforms"
@@ -232,7 +232,7 @@ for (const key of Object.keys(
           : key === "ingestion-and-storage"
             ? 30
             : key === "trustworthy-baseline"
-              ? 25
+              ? 30
               : 20,
       20,
       20,

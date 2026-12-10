@@ -21,6 +21,9 @@ import { readingDistinctMerge } from "./distinct-merge";
 import { executionAuditCoding } from "./execution-audit-coding";
 import { readingExecutionGrain } from "./execution-grain";
 import { readingExecutionReuse } from "./execution-reuse";
+import { readingExtractMembership } from "./extract-membership";
+import { extractMembershipCoding } from "./extract-membership-coding";
+import { readingExtractRateParity } from "./extract-rate-parity";
 import { readingHdfs } from "./hdfs-storage";
 import { incrementalCoding } from "./incremental-coding";
 import { readingIncremental } from "./incremental-load";
@@ -86,6 +89,10 @@ export const analyticsOpening = [
             "Cố định tuần điều phối rồi so các lần cập nhật báo cáo",
           ),
           b(
+            "Audit changes in the dispatch roster and compare the same measured shipments",
+            "Đối chiếu thay đổi danh sách điều phối và so cùng các đơn có số đo",
+          ),
+          b(
             "Reconcile two sources and chart the size of verified delays",
             "Đối chiếu hai nguồn và vẽ phân bố độ trễ đã xác nhận",
           ),
@@ -106,6 +113,9 @@ export const analyticsOpening = [
       readingCohortCutoff,
       readingRevisionVisual,
       cohortCoding,
+      readingExtractMembership,
+      extractMembershipCoding,
+      readingExtractRateParity,
       readingSourceReconciliation,
       readingDelayDistribution,
       sourceReconciliationCoding,
