@@ -1,8 +1,16 @@
+import { readingGovernanceAccess } from "./governance-access";
+import { readingGovernanceCloseWorkshop } from "./governance-close-workshop";
 import { readingGovernanceConflicts } from "./governance-conflicts";
+import { readingGovernanceControlSampling } from "./governance-control-sampling";
 import { readingGovernanceCustody } from "./governance-custody";
 import { readingGovernanceDisclosure } from "./governance-disclosure";
 import { readingGovernanceDisputes } from "./governance-disputes";
+import { readingGovernanceEscalation } from "./governance-escalation";
 import { readingGovernanceEvidence } from "./governance-evidence";
+import { readingGovernanceEvidenceWindow } from "./governance-evidence-window";
+import { readingGovernanceMonitoring } from "./governance-monitoring";
+import { readingGovernancePartialRelease } from "./governance-partial-release";
+import { readingGovernanceReversals } from "./governance-reversals";
 import { readingGovernanceRules } from "./governance-rules";
 import { readingGovernanceWorkshop } from "./governance-workshop";
 import { crowdIntroduction, t } from "./model";
@@ -21,24 +29,24 @@ export const crowdGovernance = {
       ),
       topics: [
         t(
-          "Separate disclosure, recusal and independent approval",
-          "Phân biệt khai báo lợi ích, rút khỏi quyết định và duyệt độc lập",
+          "Separate disclosure, review authority and access to sensitive evidence",
+          "Tách việc khai báo lợi ích, quyền duyệt và quyền xem chứng từ nhạy cảm",
         ),
         t(
-          "Verify destination evidence and reconcile campaign balances",
-          "Xác minh tài khoản nhận và đối chiếu số dư chiến dịch",
+          "Verify evidence at the decision date and reconcile cash and returns",
+          "Kiểm tra chứng từ tại ngày quyết định và đối chiếu tiền cùng khoản trả về",
         ),
         t(
-          "Resolve delivery and refund disputes from dated evidence",
-          "Xử lý tranh chấp về giao hàng và hoàn tiền dựa trên chứng từ có ngày",
+          "Resolve disputes, size reserves and decide investigation priority",
+          "Xử lý tranh chấp, tính số cần giữ và xếp ưu tiên điều tra",
         ),
         t(
           "Distinguish promises, platform policies and public rules",
           "Phân biệt cam kết, quy chế nền tảng và quy định pháp luật",
         ),
         t(
-          "Correct mismatched performance claims and review payout requests",
-          "Đính chính số liệu kết quả sai và rà soát đề nghị chuyển tiền",
+          "Report holds, audit controls and reconstruct an earlier cash close",
+          "Báo hồ sơ đang giữ, kiểm tra kiểm soát và dựng lại số dư ở mốc cũ",
         ),
       ],
       context: t(
@@ -51,11 +59,19 @@ export const crowdGovernance = {
       ),
     }),
     readingGovernanceConflicts,
+    readingGovernanceAccess,
     readingGovernanceEvidence,
+    readingGovernanceEvidenceWindow,
     readingGovernanceCustody,
+    readingGovernanceReversals,
     readingGovernanceDisputes,
+    readingGovernancePartialRelease,
+    readingGovernanceEscalation,
     readingGovernanceRules,
     readingGovernanceDisclosure,
+    readingGovernanceMonitoring,
+    readingGovernanceControlSampling,
+    readingGovernanceCloseWorkshop,
     readingGovernanceWorkshop,
   ],
 } as const;

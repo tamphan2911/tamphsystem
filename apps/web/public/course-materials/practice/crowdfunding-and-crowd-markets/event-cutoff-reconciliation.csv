@@ -1,0 +1,10 @@
+event_id,event_hour,recorded_hour,event_type,amount_million_vnd
+C001,8,8,collection,65
+P001,10,10,payout,26
+N001,11,11,pending_return,26
+R001,12,16,posted_return,26
+R001,12,16,posted_return,26
+F001,13,13,refund,7
+C002,14,17,collection,12
+F002,15,15,refund,4
+P002,18,18,payout,20

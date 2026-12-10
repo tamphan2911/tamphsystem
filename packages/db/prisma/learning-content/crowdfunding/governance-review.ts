@@ -306,6 +306,71 @@ export function crowdGovernanceReview() {
       ),
     ],
     hard: [
+      family("posted-reserve", ({ name: [en, vi], cash, pending }) =>
+        both(
+          t(
+            en +
+              " has " +
+              cash +
+              " million available before reserving a " +
+              pending +
+              "-million refund. The refund posts in full. No other restrictions or cash changes apply. Which two statements describe the updated partial-release worksheet?",
+            vi +
+              " có " +
+              cash +
+              " triệu trước khi dự trù hoàn " +
+              pending +
+              " triệu. Khoản hoàn được ghi giảm đầy đủ. Không có hạn chế hay dòng tiền khác. Hai nhận định nào đúng với bảng xét chuyển một phần sau cập nhật?",
+          ),
+          t(
+            "Cash after posting is " + (cash - pending) + " million.",
+            "Tiền sau ghi giảm là " + (cash - pending) + " triệu.",
+          ),
+          t(
+            "The unpaid refund reserve is now zero.",
+            "Dự trù cho khoản hoàn chưa trả nay bằng không.",
+          ),
+          t(
+            "Cash stays unchanged because the refund was only a reserve.",
+            "Tiền không đổi vì khoản hoàn chỉ là dự trù.",
+          ),
+          t(
+            "Keep subtracting the refund as unpaid after posting it.",
+            "Tiếp tục trừ khoản hoàn như chưa trả sau khi đã ghi giảm.",
+          ),
+        ),
+      ),
+      family("auditable-prior-close", ({ name: [en, vi], pending }) =>
+        both(
+          t(
+            en +
+              "'s hour-12 cash report was issued at hour 12. A return of " +
+              pending +
+              " million happened at hour 11 but was recorded at hour 14; a payout happened at hour 13. You correct the hour-12 report at hour 15. Which two statements are true?",
+            "Báo cáo tiền của " +
+              vi +
+              " đến giờ 12 được công bố lúc 12. Một khoản trả về " +
+              pending +
+              " triệu phát sinh lúc 11 nhưng ghi nhận lúc 14; một khoản chi phát sinh lúc 13. Bạn sửa báo cáo đến giờ 12 vào lúc 15. Hai nhận định nào đúng?",
+          ),
+          t(
+            "Include the late-recorded return in the corrected hour-12 report.",
+            "Tính khoản trả về ghi muộn vào bản sửa cho giờ 12.",
+          ),
+          t(
+            "Exclude the hour-13 payout from the corrected hour-12 report.",
+            "Không đưa khoản chi giờ 13 vào bản sửa cho giờ 12.",
+          ),
+          t(
+            "Treat recording time as the event window in all versions.",
+            "Dùng giờ ghi nhận để thay phạm vi thời gian phát sinh trong mọi bản.",
+          ),
+          t(
+            "Overwrite the original report so it appears that the return was known at hour 12.",
+            "Ghi đè bản gốc để trông như đã biết khoản trả về lúc 12.",
+          ),
+        ),
+      ),
       family("aggregate-false-pass", ({ name: [en, vi], pending, cash }) =>
         both(
           t(

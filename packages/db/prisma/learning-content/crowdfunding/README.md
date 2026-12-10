@@ -89,20 +89,23 @@ and ten non-repeating attempts from the 110-item lending review bank.
 
 ## Governance and payout controls
 
-Eight bilingual sessions cover disclosure and recusal, verification of changed
-payment instructions, both total and campaign-level reconciliation, dispute
-records, the difference between policy and public law, accurate return figures,
-and a payout review workshop. Chapters 8 and 9 are linked only where a lesson
-asks learners to analyze ethics or distinguish formal institutions from trust.
-The platform's rules and money movements are fictional.
+Sixteen bilingual sessions cover disclosure and recusal, access by role,
+verification of changed payment instructions and evidence age, reconciliation
+and reversals, dispute reserves, and investigation priorities. They
+distinguish platform policy from public law and show how to interpret hold
+queues and audit samples. Chapters 8 and 9 are linked only for the lessons on
+ethics and formal institutions. The controls, cutoffs and money movements are
+fictional, not rules of a real payment provider.
 
-Only the workshop links to the synthetic payout-review-cases.csv. It includes
-a case for each failed check, a request exactly at the entry's recorded amount,
-and a row with multiple holds. Learners must produce a reason log, not just a
-yes/no column. The audit reproduces the separate and concurrent failures, the
-cash timing bridge, the offsetting allocations, and the return correction.
-The 32-minute review draws ten questions from 100 bilingual items and was
-checked for ten non-repeating attempts, scoring, and answer privacy.
+Two data files are assigned independently. Payout-review-cases.csv tests
+each failed check and a row with multiple holds. Event-cutoff-reconciliation.csv
+is a synthetic event feed with positive amounts in million VND, separate
+event and recording hours, and one deliberate exact repeat. Learners
+reconstruct the original close, correct only the same time window, and
+distinguish the subsequent close. Checks reproduce cash, ratios and control
+failures, and reject conflicting rows with the same ID. The 32-minute review
+draws ten questions from 110 bilingual items and was checked for ten
+non-repeating attempts, scoring and answer privacy.
 
 ## Outcomes and network evidence
 
@@ -134,7 +137,7 @@ submits two PDFs, checks no AI grading job is scheduled, and records completion
 after an instructor passes the project. The capstone is not yet provisioned
 in the catalog.
 
-The midterm follows the first three sections at 76% of the current teaching
+The midterm follows the first three sections at 68% of the current teaching
 sequence; it draws nine questions from 90. The final draws 15 from 150 across
 all five sections. Recompute the placement and expand the banks as the
 sections grow. Separate scenarios distinguish the timed reviews, midterm and
@@ -143,11 +146,11 @@ public question payloads that omit the answers.
 
 ## Release readiness
 
-Local PostgreSQL provisioned 74 activity records: 66 teaching sessions, seven
-timed assessments and a project. The seven banks have 780 question records.
+Local PostgreSQL provisioned 82 activity records: 74 teaching sessions, seven
+timed assessments and a project. The seven banks have 790 question records.
 Rehearsing the draft a second time did not replace an instructor-created
 course, a Vietnamese lesson edit, a custom question, a frozen draft attempt,
-or existing enrollment and completion. Ten distinct original CSVs are
+or existing enrollment and completion. Eleven distinct original CSVs are
 linked only where used, with the same targets in both languages.
 
 Public release remains gated by the authoring standard of at least 150
