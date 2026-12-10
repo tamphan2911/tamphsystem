@@ -4,9 +4,15 @@ import {
   one,
 } from "../large-scale-data-analytics/review-builder";
 import { fintechCourseId, t } from "./model";
+import {
+  riskEasyCases,
+  riskHardCases,
+  riskMediumCases,
+} from "./risk-review-cases";
 
-export const riskReviewDraft = analyticsPool(fintechCourseId + "-risk", {
+export const riskReview = analyticsPool(fintechCourseId + "-risk", {
   easy: [
+    ...riskEasyCases,
     {
       key: "interpret-a-risk-state",
       cases: [
@@ -112,6 +118,7 @@ export const riskReviewDraft = analyticsPool(fintechCourseId + "-risk", {
     },
   ],
   medium: [
+    ...riskMediumCases,
     {
       key: "read-verified-outcomes",
       cases: [
@@ -201,6 +208,7 @@ export const riskReviewDraft = analyticsPool(fintechCourseId + "-risk", {
     },
   ],
   hard: [
+    ...riskHardCases,
     {
       key: "analyze-a-trigger-and-its-response",
       cases: [
@@ -297,6 +305,26 @@ export const riskReviewDraft = analyticsPool(fintechCourseId + "-risk", {
   ],
   match: [
     [
+      t(
+        "Receipts arrive later than usual but no installment has come due",
+        "Tiền về chậm hơn thường lệ nhưng chưa tới hạn trả nợ",
+      ),
+      t(
+        "An early warning for follow-up, not a missed installment",
+        "Cảnh báo sớm cần theo dõi, không phải một kỳ trả chậm",
+      ),
+    ],
+    [
+      t(
+        "Weighs each eligible subgroup by the same share at both dates",
+        "Dùng cùng tỷ trọng của từng nhóm đủ điều kiện ở cả hai kỳ",
+      ),
+      t(
+        "A comparison with a fixed portfolio mix",
+        "Phép so theo cùng cơ cấu danh mục",
+      ),
+    ],
+    [
       t("The next due date has not arrived", "Chưa tới hạn trả tiếp theo"),
       t("Not yet mature for this outcome", "Chưa đủ tuổi để đo kết quả này"),
     ],
@@ -323,6 +351,26 @@ export const riskReviewDraft = analyticsPool(fintechCourseId + "-risk", {
     ],
   ],
   diagnose: [
+    [
+      t(
+        "The total past due jumps after the dashboard sums every affected loan's full balance",
+        "Số tiền quá hạn tăng vọt sau khi báo cáo cộng cả dư nợ của từng khoản có quá hạn",
+      ),
+      t(
+        "Separate overdue installments from the outstanding principal on affected loans",
+        "Tách phần đến hạn chưa trả khỏi dư nợ gốc của các khoản liên quan",
+      ),
+    ],
+    [
+      t(
+        "The last signed report predates a large payment outside the linked group",
+        "Bản đã ký gần nhất có trước một khoản trả nợ lớn ngoài nhóm phụ thuộc",
+      ),
+      t(
+        "Refresh live exposure totals before using any prior concentration decision",
+        "Cập nhật tổng dư nợ hiện tại trước khi dùng quyết định cũ về tập trung",
+      ),
+    ],
     [
       t(
         "Same-day and day-30 cohorts appear in one late-rate denominator",

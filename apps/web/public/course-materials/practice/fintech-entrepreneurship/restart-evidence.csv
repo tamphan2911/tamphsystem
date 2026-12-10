@@ -1,0 +1,13 @@
+loan_id,cohort,provider_linked,day30_status_report_a,day30_status_report_b,exposure_a_vnd,exposure_b_vnd,exposure_c_vnd,exposure_d_vnd
+A01,mature,yes,late,late,24000000,24000000,9000000,9000000
+A02,mature,yes,unresolved,late,20000000,20000000,20000000,20000000
+A03,mature,no,unresolved,on_time,16000000,16000000,16000000,16000000
+A04,mature,yes,on_time,on_time,14000000,14000000,14000000,14000000
+A05,mature,no,on_time,on_time,18000000,18000000,18000000,18000000
+A06,mature,no,on_time,on_time,16000000,16000000,16000000,16000000
+A07,mature,no,on_time,on_time,14000000,14000000,14000000,14000000
+A08,mature,no,on_time,on_time,30000000,30000000,30000000,10000000
+A09,mature,no,on_time,on_time,14000000,14000000,14000000,14000000
+A10,mature,no,on_time,on_time,8000000,8000000,8000000,8000000
+B01,immature,yes,not_due,not_due,26000000,26000000,26000000,26000000
+B02,immature,no,not_due,not_due,10000000,10000000,10000000,10000000

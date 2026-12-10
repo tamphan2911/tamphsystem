@@ -29,11 +29,13 @@ import { pricing } from "./pricing";
 import { pricingWorkshop } from "./pricing-workshop";
 import { throughput } from "./throughput";
 import { monitoring } from "./monitoring";
+import { monitoringDiagnostics } from "./monitoring-diagnostics";
 import { investmentTerms } from "./investment-terms";
 import { pitchEvidence } from "./pitch-evidence";
 import { pilotControls } from "./pilot-controls";
 import { statusMovement } from "./status-movement";
-import { riskReviewDraft } from "./risk-review";
+import { restartWorkshop } from "./restart-workshop";
+import { riskReview } from "./risk-review";
 import { riskTriggers } from "./risk-triggers";
 import { underwritingPolicy } from "./underwriting-policy";
 import { ecosystemReview } from "./ecosystem-review";
@@ -304,7 +306,7 @@ test("draft reviews keep bilingual answers aligned without reusing quick-check p
     [underwritingReview, 100],
     [canvasReview, 100],
     [fundingReview, 100],
-    [riskReviewDraft, 21],
+    [riskReview, 100],
     [economicsReview, 100],
     [discoveryReview, 100],
   ] as const) {
@@ -653,6 +655,7 @@ for (const pool of [
   competitionReview,
   underwritingReview,
   fundingReview,
+  riskReview,
 ])
   test(`${pool.id} supports ten disjoint timed draws with bilingual scoring`, () => {
     const { blueprint, questions, seconds } = composeAssessment(
@@ -785,6 +788,120 @@ test("the milestone workbook reconciles balances and minimum raises in both lang
   assert.match(
     findAnswer(pitchEvidence[1]!.contentVi) ?? "",
     /10\/16[^\n]+4\/16[^\n]+400\.000 đồng/,
+  );
+});
+
+test("monitoring distinguishes workload, outstanding exposure, and changes in portfolio mix", () => {
+  const principal = [18, 35, 7].reduce((total, amount) => total + amount, 0);
+  assert.deepEqual([3 / 20, principal / 300, 1 + 4 + 2], [0.15, 0.2, 7]);
+  const pilots = [
+    [9, 60, 2, 40],
+    [4, 20, 8, 80],
+  ] as const;
+  assert.deepEqual(
+    pilots.map(([x, nx, y, ny]) => (x + y) / (nx + ny)),
+    [0.11, 0.12],
+  );
+  const commonMix = (x: number, nx: number, y: number, ny: number) =>
+    Math.round(((0.6 * x) / nx + (0.4 * y) / ny) * 100);
+  assert.deepEqual(
+    pilots.map(([x, nx, y, ny]) => commonMix(x, nx, y, ny)),
+    [11, 16],
+  );
+  const solution = (body: string) =>
+    readingBlocks(body).find(({ kind }) => kind === "answer")?.content ?? "";
+  for (const [en, vi, expected] of [
+    [
+      monitoringDiagnostics[0]!.content,
+      monitoringDiagnostics[0]!.contentVi,
+      /15%[^\n]+20%[^\n]+7 (?:million VND|triệu đồng)/,
+    ],
+    [
+      monitoringDiagnostics[1]!.content,
+      monitoringDiagnostics[1]!.contentVi,
+      /11%[^\n]+12%[^\n]+60\/40[^\n]+11%[^\n]+16%/,
+    ],
+  ] as const) {
+    assert.match(solution(en), expected);
+    assert.match(solution(vi), expected);
+  }
+});
+
+test("a later exposure change invalidates restart eligibility without changing frozen day-30 evidence", () => {
+  const rows = fixtureRows("restart-evidence.csv");
+  assert.equal(new Set(rows.map(([id]) => id)).size, 12);
+  const assess = (report: number, signed = false) => {
+    const status = (row: string[]) => row[report === 0 ? 3 : 4];
+    const mature = rows.filter((row) => row[1] === "mature");
+    const verified = mature.filter((row) =>
+      ["late", "on_time"].includes(status(row)!),
+    );
+    const late = verified.filter((row) => status(row) === "late").length;
+    const total = rows.reduce((sum, row) => sum + Number(row[5 + report]), 0);
+    const linked = rows
+      .filter((row) => row[2] === "yes")
+      .reduce((sum, row) => sum + Number(row[5 + report]), 0);
+    const reasons = [
+      10 * verified.length < 9 * mature.length && "coverage",
+      5 * late > verified.length && "late rate",
+      100 * linked > 38 * total && "concentration",
+    ].filter(Boolean);
+    return {
+      counts: [mature.length, verified.length, late],
+      bounds: [
+        late / mature.length,
+        (late + mature.length - verified.length) / mature.length,
+      ],
+      money: [linked, total].map((n) => n / 1_000_000),
+      reasons,
+      decision: reasons.length ? "pause" : signed ? "restart" : "refer",
+    };
+  };
+  const reports = [0, 1, 2, 3].map((i) => assess(i));
+  assert.deepEqual(
+    reports.map(({ counts, money, reasons, decision }) => [
+      counts,
+      money,
+      reasons,
+      decision,
+    ]),
+    [
+      [[10, 8, 1], [84, 210], ["coverage", "concentration"], "pause"],
+      [[10, 10, 2], [84, 210], ["concentration"], "pause"],
+      [[10, 10, 2], [69, 195], [], "refer"],
+      [[10, 10, 2], [69, 175], ["concentration"], "pause"],
+    ],
+  );
+  assert.deepEqual(
+    reports.slice(0, 2).map(({ bounds }) => bounds),
+    [
+      [0.1, 0.3],
+      [0.2, 0.2],
+    ],
+  );
+  assert.equal(assess(2, true).decision, "restart");
+  assert.equal(assess(3, true).decision, "pause");
+  const path = `${fintechPractice}/restart-evidence.csv`;
+  for (const body of [restartWorkshop.content, restartWorkshop.contentVi]) {
+    const blocks = readingBlocks(body);
+    assert.ok(
+      blocks.some(
+        ({ kind, content }) => kind === "text" && content.includes(path),
+      ),
+    );
+    const solution =
+      blocks.find(({ kind }) => kind === "answer")?.content ?? "";
+    assert.match(
+      solution,
+      /8\/10[^\n]+12[.,]5%[^\n]+84\/210[^\n]+10\/10[^\n]+2\/10[^\n]+69\/195[^\n]+69\/175/,
+    );
+    assert.ok(!solution.includes(path));
+  }
+  assert.deepEqual(
+    lessons
+      .filter(({ content }) => content.includes(path))
+      .map(({ key }) => key),
+    [restartWorkshop.key],
   );
 });
 

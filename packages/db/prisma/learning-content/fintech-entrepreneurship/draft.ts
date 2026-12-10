@@ -24,6 +24,7 @@ import { interviewDesign } from "./interview-design";
 import { mixAndCapacity } from "./mix-and-capacity";
 import { fintechCourseId } from "./model";
 import { monitoring } from "./monitoring";
+import { monitoringDiagnostics } from "./monitoring-diagnostics";
 import { opportunity } from "./opportunity";
 import { originationEvidence } from "./origination-evidence";
 import { paymentAdjustments } from "./payment-adjustments";
@@ -35,6 +36,7 @@ import { pricing } from "./pricing";
 import { pricingWorkshop } from "./pricing-workshop";
 import { problemEvidence } from "./problem-evidence";
 import { runway } from "./runway";
+import { restartWorkshop } from "./restart-workshop";
 import { riskTriggers } from "./risk-triggers";
 import { segments } from "./segments";
 import { sectors } from "./sectors";
@@ -96,11 +98,14 @@ const authored = {
   ],
   risk: [
     riskTriggers[0]!,
+    monitoringDiagnostics[2]!,
     ...monitoring,
+    ...monitoringDiagnostics.slice(0, 2),
     statusMovement,
     concentration,
     ...riskTriggers.slice(1),
     pilotControls,
+    restartWorkshop,
   ],
 };
 
