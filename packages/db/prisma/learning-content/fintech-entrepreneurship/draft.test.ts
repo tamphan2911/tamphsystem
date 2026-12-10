@@ -50,8 +50,11 @@ import { underwritingWorkshop } from "./underwriting-workshop";
 import { originationEvidence } from "./origination-evidence";
 import { commitmentLimits } from "./commitment-limits";
 import { partnerContracts } from "./partner-contracts";
+import { partnerOperation } from "./partner-operation";
 import { partnerExit } from "./partner-exit";
 import { competition } from "./competition";
+import { competitiveEvidence } from "./competitive-evidence";
+import { providerWorkshop } from "./provider-workshop";
 import { capital } from "./capital";
 import { experiments } from "./experiments";
 import { opportunity } from "./opportunity";
@@ -251,6 +254,119 @@ test("batch reconciliation keeps duplicate and split credits, cutoffs, and unmat
         .map(({ key }) => key),
       [payoutWorkshop.key],
     );
+});
+
+test("vendor selection distinguishes price, shared dependencies and verified live capacity", () => {
+  const vendors = fixtureRows("provider-selection.csv").map(
+    ([id, upstream, base, perBatch, time, history, capacity, live]) => ({
+      id,
+      upstream,
+      base: Number(base),
+      perBatch: Number(perBatch),
+      time: Number(time),
+      history: Number(history),
+      capacity: Number(capacity),
+      live: live === "yes",
+    }),
+  );
+  assert.deepEqual(
+    vendors.map(({ id, base, perBatch }) => [
+      id,
+      ...[60, 100, 150].map((n) => (base + n * perBatch) / 1_000_000),
+    ]),
+    [
+      ["A", 1.92, 2.4, 3],
+      ["B", 2.1, 3.5, 5.25],
+      ["C", 2.88, 3.6, 4.5],
+      ["D", 1.76, 2.4, 3.2],
+    ],
+  );
+  const technical = (n: number) => (v: (typeof vendors)[number]) =>
+    v.time <= 45 && v.history <= 10 && v.capacity >= n;
+  const at100 = vendors.filter(technical(100));
+  assert.deepEqual(
+    at100.filter(({ live }) => live).map(({ id }) => id),
+    ["A", "B"],
+  );
+  const independent = at100.filter(({ upstream }) => upstream !== "source_X");
+  assert.deepEqual(
+    independent.map(({ id }) => id),
+    ["C"],
+  );
+  assert.equal(
+    independent.some(({ live }) => live),
+    false,
+  );
+  assert.equal(150 - independent[0]!.capacity, 40);
+  assert.deepEqual(
+    vendors.filter(technical(150)).map(({ id }) => id),
+    ["A"],
+  );
+  const path = `${fintechPractice}/provider-selection.csv`;
+  for (const body of [providerWorkshop.content, providerWorkshop.contentVi]) {
+    const blocks = readingBlocks(body);
+    const solution =
+      blocks.find(({ kind }) => kind === "answer")?.content ?? "";
+    assert.ok(
+      blocks.some(
+        ({ kind, content }) => kind === "text" && content.includes(path),
+      ),
+    );
+    assert.ok(!solution.includes(path));
+    assert.match(
+      solution,
+      /1[.,]92\/2[.,]40\/3[.,]00[^\n]+43 and 9 minutes|1,92\/2,40\/3,00[^\n]+43 và 9 phút/,
+    );
+    assert.match(solution, /40 (?:batches|lô)/);
+  }
+  assert.deepEqual(
+    lessons
+      .filter(({ content }) => content.includes(path))
+      .map(({ key }) => key),
+    [providerWorkshop.key],
+  );
+  assert.equal(
+    fintechDraft.find(({ key }) => key === "competition")?.lessons.length,
+    17,
+  );
+});
+
+test("competition models recover setup costs and keep service thresholds on their own denominators", () => {
+  const monthly = (n: number) => [720_000 * n, 830_000 + 620_000 * (n - 1)];
+  assert.deepEqual(monthly(2), [1_440_000, 1_450_000]);
+  assert.deepEqual(monthly(3), [2_160_000, 2_070_000]);
+  assert.equal((48 + 57) / 150, 0.7);
+  assert.equal(48 + 57 - 18, 87);
+  assert.deepEqual(
+    [8, 12, 16].map((n) => 900_000 - 75_000 * n),
+    [300_000, 0, -300_000],
+  );
+  assert.ok(45 / 47 >= 0.95 && 42 / 50 < 0.95);
+  const minutes = (hour: number, minute: number) => hour * 60 + minute;
+  assert.deepEqual(
+    [minutes(15, 15) - minutes(14, 10), minutes(14, 10) - minutes(14, 4)],
+    [65, 6],
+  );
+  const expected = [
+    [
+      competitiveEvidence[0]!,
+      /830[.,]000[^\n]+620[.,]000[^\n]+1[.,]450[.,]000[^\n]+2[.,]070[.,]000/,
+    ],
+    [competitiveEvidence[1]!, /70%[^\n]+105[^\n]+18[^\n]+87/],
+    [
+      competitiveEvidence[2]!,
+      /12[^\n]+600[.,]000[^\n]+300[.,]000[^\n]+1[.,]200[.,]000/,
+    ],
+    [partnerOperation[0]!, /45\/47[^\n]+95[.,]7%[^\n]+42\/50 = 84%/],
+  ] as const;
+  for (const [lesson, pattern] of expected) {
+    for (const body of [lesson.content, lesson.contentVi])
+      assert.match(
+        readingBlocks(body).find(({ kind }) => kind === "answer")?.content ??
+          "",
+        pattern,
+      );
+  }
 });
 
 test("partner exit rehearsal keeps technical and authorization gates separate", () => {

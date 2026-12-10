@@ -1,0 +1,5 @@
+vendor,upstream,monthly_base_vnd,per_batch_vnd,accepted_minutes,missing_history_minutes,verified_capacity_batches,approved_for_live_records
+A,source_X,1200000,12000,30,8,160,yes
+B,source_X,0,35000,27,5,145,yes
+C,source_Y,1800000,18000,43,9,110,no
+D,source_Z,800000,16000,55,12,130,yes

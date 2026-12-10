@@ -11,12 +11,12 @@ export const fintechSequence = fintechDraft.map(({ key, lessons }) => ({
 }));
 
 const id = `${fintechCourseId}-midterm`;
+const scope = midtermSections.map((section) => `${fintechCourseId}-${section}`);
 
-export function fintechMidterm() {
-  const placement = assessmentPlacement(fintechSequence);
-  const scope = midtermSections.map(
-    (section) => `${fintechCourseId}-${section}`,
-  );
+export function validateFintechMidtermPlacement(
+  sequence: Parameters<typeof assessmentPlacement>[0] = fintechSequence,
+) {
+  const placement = assessmentPlacement(sequence);
   if (
     !placement ||
     placement.midtermScope.length !== scope.length ||
@@ -26,7 +26,10 @@ export function fintechMidterm() {
       "FinTech midterm cases no longer match the taught sections; revise the exam scope before provisioning.",
     );
   }
+  return placement;
+}
 
+export function fintechMidterm() {
   const scenario = t(
     "Repair-service payment pilot",
     "Đợt thử thanh toán cho dịch vụ sửa chữa",
@@ -46,5 +49,5 @@ export function fintechMidterm() {
       ),
     };
   });
-  return { id, placement, ...composeAssessment(id, banks, "MIDTERM") };
+  return { id, scope, ...composeAssessment(id, banks, "MIDTERM") };
 }

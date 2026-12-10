@@ -4,6 +4,7 @@ import { canvasDesign } from "./canvas-design";
 import { canvasWorkshop } from "./canvas-workshop";
 import { capital } from "./capital";
 import { commitmentLimits } from "./commitment-limits";
+import { competitiveEvidence } from "./competitive-evidence";
 import { competition } from "./competition";
 import { credit } from "./credit";
 import { capacity, concentration } from "./credit-decisions";
@@ -32,12 +33,15 @@ import { originationEvidence } from "./origination-evidence";
 import { paymentAdjustments } from "./payment-adjustments";
 import { payoutWorkshop } from "./payout-workshop";
 import { partnerContracts } from "./partner-contracts";
+import { partnerDataControls } from "./partner-data-controls";
 import { partnerExit } from "./partner-exit";
+import { partnerOperation } from "./partner-operation";
 import { pilotControls } from "./pilot-controls";
 import { pitchEvidence } from "./pitch-evidence";
 import { pricing } from "./pricing";
 import { pricingWorkshop } from "./pricing-workshop";
 import { problemEvidence } from "./problem-evidence";
+import { providerWorkshop } from "./provider-workshop";
 import { runway } from "./runway";
 import { restartWorkshop } from "./restart-workshop";
 import { riskTriggers } from "./risk-triggers";
@@ -68,11 +72,22 @@ const authored = {
     ecosystemAccess,
   ],
   competition: [
-    ...competition,
+    competition[0]!,
+    competitiveEvidence[0]!,
+    competitiveEvidence[1]!,
+    partnerContracts[0]!,
+    competitiveEvidence[2]!,
+    competition[2]!,
     ...governance,
+    partnerDataControls[0]!,
     dataFlowReview,
-    ...partnerContracts,
+    partnerOperation[0]!,
+    competition[1]!,
+    ...partnerOperation.slice(1),
+    partnerContracts[1]!,
+    partnerDataControls[1]!,
     partnerExit,
+    providerWorkshop,
   ],
   discovery: [
     ...discovery,

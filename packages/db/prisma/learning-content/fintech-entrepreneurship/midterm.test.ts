@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { assessmentPlacement } from "../../../../../apps/web/sites/learn/lib/assessmentStructure";
 import {
   drawQuestions,
   hasRotationCapacity,
@@ -22,7 +23,11 @@ import {
   midtermHard,
   midtermHardTransfer,
 } from "./midterm-cases";
-import { fintechMidterm, fintechSequence } from "./midterm";
+import {
+  fintechMidterm,
+  fintechSequence,
+  validateFintechMidtermPlacement,
+} from "./midterm";
 import { fintechCourseId } from "./model";
 import { riskReview } from "./risk-review";
 import { underwritingReview } from "./underwriting-review";
@@ -30,8 +35,7 @@ import { underwritingReview } from "./underwriting-review";
 test("midterm placement and blueprint cover the taught six sections only", () => {
   const exam = fintechMidterm();
   const taught = fintechSequence.slice(0, 6).map(({ id }) => id);
-  assert.equal(exam.placement.midtermModuleId, `${fintechCourseId}-funding`);
-  assert.deepEqual(exam.placement.midtermScope, taught);
+  assert.deepEqual(exam.scope, taught);
   assert.deepEqual(
     [...new Set(exam.blueprint.map(({ poolKey }) => poolKey))],
     taught,
@@ -41,6 +45,28 @@ test("midterm placement and blueprint cover the taught six sections only", () =>
   assert.equal(new Set(exam.questions.map(({ id }) => id)).size, 180);
   assert.ok(isProgressive(exam.blueprint));
   assert.ok(hasRotationCapacity(exam.blueprint, exam.questions));
+});
+
+test("release placement accepts the full 70 percent sequence and rejects an earlier boundary", () => {
+  const plan = [17, 17, 17, 18, 18, 18, 22, 23];
+  const completed = (counts: number[]) =>
+    fintechSequence.map(({ id, sessions }, i) => ({
+      id,
+      sessions: Array.from({ length: counts[i]! }, () => sessions[0]!),
+    }));
+  const ready = validateFintechMidtermPlacement(completed(plan));
+  assert.equal(ready.midtermModuleId, `${fintechCourseId}-funding`);
+  assert.equal(ready.midtermPercent, 70);
+  assert.deepEqual(ready.midtermScope, fintechMidterm().scope);
+  const unfinished = completed([17, 17, 8, 9, 9, 12, 8, 11]);
+  assert.equal(
+    assessmentPlacement(unfinished)?.midtermModuleId,
+    `${fintechCourseId}-economics`,
+  );
+  assert.throws(
+    () => validateFintechMidtermPlacement(unfinished),
+    /no longer match the taught sections/,
+  );
 });
 
 test("the repair-pilot bank does not reuse lesson checks or section-review questions", () => {
