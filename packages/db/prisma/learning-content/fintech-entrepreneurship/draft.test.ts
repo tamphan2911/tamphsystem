@@ -23,6 +23,8 @@ import { fintechPractice } from "./model";
 import { economics } from "./economics";
 import { economicsReview } from "./economics-review";
 import { discoveryReview } from "./discovery-review";
+import { discoveryDecisions } from "./discovery-decisions";
+import { discoveryMeasures } from "./discovery-measures";
 import { discoveryWorkshop } from "./discovery-workshop";
 import { mixAndCapacity } from "./mix-and-capacity";
 import { pricing } from "./pricing";
@@ -126,6 +128,135 @@ function fixtureRows(name: string) {
   // Course fixtures use unquoted codes and numbers, with blanks where values are unknown.
   return lines.map((line) => line.split(","));
 }
+
+test("discovery follow-up requires independent task evidence and net authorized payment", () => {
+  const rows = fixtureRows("discovery-decisions.csv");
+  assert.equal(new Set(rows.map(([id]) => id)).size, 16);
+  const analyze = (group: string, resolved = false) => {
+    const invited = rows.filter((r) => r[1] === group && r[2] === "yes");
+    const attempts = invited
+      .filter((r) => r[3] === "yes")
+      .map((r) =>
+        resolved && r[0] === "D06"
+          ? r.map((val, i) => (i === 4 ? "independent" : i === 5 ? "16" : val))
+          : r,
+      );
+    const times = attempts
+      .filter((r) => r[4] === "independent")
+      .map((r) => Number(r[5]))
+      .sort((a, b) => a - b);
+    const middle = Math.floor(times.length / 2);
+    const median =
+      times.length % 2
+        ? times[middle]!
+        : (times[middle - 1]! + times[middle]!) / 2;
+    const unknown = attempts.filter((r) => r[4] === "unresolved").length;
+    const authorized = attempts.filter((r) => r[8] === "yes");
+    const gross = authorized.reduce((sum, r) => sum + Number(r[6]), 0);
+    const refunds = authorized.reduce((sum, r) => sum + Number(r[7]), 0);
+    const paid = authorized.filter(
+      (r) => Number(r[6]) - Number(r[7]) > 0,
+    ).length;
+    return {
+      invited: invited.length,
+      started: attempts.length,
+      successes: times.length,
+      upper: times.length + unknown,
+      median,
+      gross,
+      refunds,
+      net: gross - refunds,
+      paid,
+      passes:
+        5 * times.length >= 3 * attempts.length && median <= 15 && paid > 0,
+    };
+  };
+  assert.deepEqual(analyze("independent"), {
+    invited: 8,
+    started: 6,
+    successes: 3,
+    upper: 4,
+    median: 14,
+    gross: 240000,
+    refunds: 120000,
+    net: 120000,
+    paid: 1,
+    passes: false,
+  });
+  assert.deepEqual(analyze("branch"), {
+    invited: 8,
+    started: 6,
+    successes: 4,
+    upper: 5,
+    median: 8.5,
+    gross: 0,
+    refunds: 0,
+    net: 0,
+    paid: 0,
+    passes: false,
+  });
+  assert.deepEqual(analyze("independent", true), {
+    invited: 8,
+    started: 6,
+    successes: 4,
+    upper: 4,
+    median: 15,
+    gross: 240000,
+    refunds: 120000,
+    net: 120000,
+    paid: 1,
+    passes: true,
+  });
+  assert.equal(analyze("independent").median, 14);
+  const path = `${fintechPractice}/discovery-decisions.csv`;
+  for (const body of [
+    discoveryDecisions.content,
+    discoveryDecisions.contentVi,
+  ]) {
+    const blocks = readingBlocks(body);
+    const solution =
+      blocks.find(({ kind }) => kind === "answer")?.content ?? "";
+    assert.ok(
+      blocks.some(
+        ({ kind, content }) => kind === "text" && content.includes(path),
+      ),
+    );
+    assert.ok(!solution.includes(path));
+    assert.match(
+      solution,
+      /6\/8 = 75%[^\n]+3\/6 = 50%[^\n]+50%–66[.,]7%[^\n]+240[.,]000[^\n]+4\/6 ≈ 66[.,]7%[^\n]+8[.,]5[^\n]+\(14 \+ 16\)\/2 = 15/,
+    );
+  }
+  assert.deepEqual(
+    lessons
+      .filter(({ content }) => content.includes(path))
+      .map(({ key }) => key),
+    [discoveryDecisions.key],
+  );
+  assert.equal(
+    fintechDraft.find(({ key }) => key === "discovery")?.lessons.length,
+    17,
+  );
+});
+
+test("discovery measures use the same opportunities and do not hide missing or incorrect outcomes", () => {
+  assert.deepEqual([(20 + 20 + 32) / 12, 54 / 12], [6, 4.5]);
+  assert.ok(8 / 10 >= 0.75 && 6 / 10 < 0.75);
+  assert.equal(Math.ceil(24 * 0.625) - 12, 3);
+  const keys = [
+    /25%[^\n]+6[^\n]+8[.,]3%[^\n]+4[.,]5/,
+    /80%[^\n]+12[^\n]+60%/,
+    /12\/20 = 60%[^\n]+12\/24[^\n]+16\/24[^\n]+66[.,]7%[^\n]+15/,
+  ];
+  for (const [i, lesson] of discoveryMeasures.entries()) {
+    for (const body of [lesson.content, lesson.contentVi]) {
+      const solution =
+        readingBlocks(body).find(({ kind }) => kind === "answer")?.content ??
+        "";
+      assert.match(solution, keys[i]!);
+    }
+  }
+});
 
 test("ecosystem examples distinguish insurance eligibility, access, and completed tasks", () => {
   const modeledPayment = (loss: number, covered: boolean) =>

@@ -10,6 +10,10 @@ import { credit } from "./credit";
 import { capacity, concentration } from "./credit-decisions";
 import { dataFlowReview } from "./data-flow-review";
 import { discovery } from "./discovery";
+import { discoveryCommitments } from "./discovery-commitments";
+import { discoveryDecisions } from "./discovery-decisions";
+import { discoveryMeasures } from "./discovery-measures";
+import { discoveryRecords } from "./discovery-records";
 import { discoveryWorkshop } from "./discovery-workshop";
 import { economics } from "./economics";
 import { ecosystem } from "./ecosystem";
@@ -91,10 +95,20 @@ const authored = {
   ],
   discovery: [
     ...discovery,
-    ...interviewDesign,
-    ...segments,
-    ...problemEvidence,
+    interviewDesign[0]!,
+    ...discoveryRecords.slice(0, 2),
+    interviewDesign[1]!,
+    discoveryRecords[2]!,
+    segments[0]!,
+    problemEvidence[0]!,
+    discoveryMeasures[0]!,
+    problemEvidence[1]!,
+    discoveryCommitments[0]!,
+    segments[1]!,
+    ...discoveryMeasures.slice(1),
     discoveryWorkshop,
+    discoveryCommitments[1]!,
+    discoveryDecisions,
   ],
   canvas: [...canvasDesign, ...canvas, ...experiments, canvasWorkshop],
   economics: [

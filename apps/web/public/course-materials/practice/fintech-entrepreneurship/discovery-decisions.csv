@@ -1,0 +1,17 @@
+case_id,segment,invited,started,task_result,minutes,setup_payment_vnd,confirmed_refund_vnd,purchase_authorized
+D01,independent,yes,yes,independent,12,120000,0,yes
+D02,independent,yes,yes,independent,14,120000,120000,yes
+D03,independent,yes,yes,independent,18,0,0,yes
+D04,independent,yes,yes,assisted,10,0,0,yes
+D05,independent,yes,yes,incorrect,9,0,0,yes
+D06,independent,yes,yes,unresolved,,0,0,unknown
+D07,independent,yes,no,not_started,,0,0,unknown
+D08,independent,yes,no,not_started,,0,0,unknown
+D09,branch,yes,yes,independent,6,0,0,no
+D10,branch,yes,yes,independent,8,0,0,no
+D11,branch,yes,yes,independent,9,0,0,no
+D12,branch,yes,yes,independent,11,0,0,no
+D13,branch,yes,yes,assisted,7,0,0,no
+D14,branch,yes,yes,unresolved,,0,0,unknown
+D15,branch,yes,no,not_started,,0,0,unknown
+D16,branch,yes,no,not_started,,0,0,unknown
