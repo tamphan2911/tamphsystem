@@ -1,4 +1,13 @@
 {
+  "ae4e78854db2e2500fcf03c6c07fd0f900aefd535b5fe1bef46a7951d60c3e29": {
+    "kind": "console",
+    "note": [
+      "A fresh connection sees only the two completed batches. Event 009 was staged by the failed third batch and rolled back.",
+      "Kết nối mới chỉ thấy hai lô đã hoàn tất. Sự kiện 009 đã được ghi tạm trong lô ba nhưng bị hoàn tác khi lô lỗi."
+    ],
+    "output": "shift-one:inserted:3,replay:0\nshift-one retry:skip\nshift-two:inserted:2,replay:1\nshift-three:conflicting event: 004\ncommitted_batches:2\nevent_ids:001,002,003,004,005",
+    "runtime": "Python 3.12.10 · SQLite"
+  },
   "c258e33e27d05394bb6d8a8ffa1b89b01c469e4d516292ca8aaf520aa2a92432": {
     "kind": "console",
     "note": [

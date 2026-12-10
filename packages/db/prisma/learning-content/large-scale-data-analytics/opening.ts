@@ -4,6 +4,8 @@ import { shipmentBaseline } from "./baseline";
 import { b, sectionBrief } from "./contract";
 import { readingCoverage } from "./coverage";
 import { readingHdfs } from "./hdfs-storage";
+import { incrementalCoding } from "./incremental-coding";
+import { readingIncremental } from "./incremental-load";
 import { scanCoding } from "./ingestion-coding";
 import { readingIngestion } from "./ingestion";
 import { partialsCoding, readingPartials } from "./partials";
@@ -133,6 +135,10 @@ export const analyticsOpening = [
             "Đối chiếu bản gửi lặp và nội dung mâu thuẫn sau khi đổi lược đồ",
           ),
           b(
+            "Commit each batch and its ledger together",
+            "Ghi trọn vẹn dữ liệu và sổ theo dõi của từng lô",
+          ),
+          b(
             "Column selection and partition pruning in Parquet",
             "Chọn cột và bỏ qua phân vùng khi đọc Parquet",
           ),
@@ -151,6 +157,8 @@ export const analyticsOpening = [
       rawTextCoding,
       readingBatchReplay,
       replayCoding,
+      readingIncremental,
+      incrementalCoding,
       readingStorage,
       scanCoding,
     ],

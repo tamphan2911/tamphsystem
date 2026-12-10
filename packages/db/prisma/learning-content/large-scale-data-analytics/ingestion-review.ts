@@ -208,6 +208,30 @@ const medium = [
 ];
 
 const hard = [
+  family("rollback-retry", ([hub, , id, hours]) =>
+    both(
+      b(
+        `A new batch for ${hub} inserts event ${id} at ${hours} minutes, then encounters a conflicting payload for another key. The ledger insert and all event writes share one transaction. Which two observations should a new connection make after rollback?`,
+        `Một lô mới tại ${hub} ghi sự kiện ${id} với thời lượng ${hours} phút rồi gặp nội dung mâu thuẫn ở mã khác. Mục sổ lô và các dòng sự kiện được ghi trong cùng giao dịch. Hai nhận định nào đúng với kết nối mới sau khi hoàn tác?`,
+      ),
+      b(
+        "The new event ID was not committed.",
+        "Mã sự kiện mới chưa được ghi thành công.",
+      ),
+      b(
+        "The failed batch ID is not recorded as completed.",
+        "Mã lô thất bại không được ghi là đã hoàn tất.",
+      ),
+      b(
+        "All earlier successful batches also disappear.",
+        "Các lô đã thành công trước đó đều biến mất.",
+      ),
+      b(
+        "A corrected retry of the failed ID must be skipped.",
+        "Bản sửa gửi lại theo mã lô lỗi bắt buộc bị bỏ qua.",
+      ),
+    ),
+  ),
   family("normalized-replay", ([hub, , id, hours]) =>
     both(
       b(
