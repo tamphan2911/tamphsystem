@@ -20,6 +20,9 @@ import { isLessonPracticeFile } from "../../../../../apps/web/sites/learn/lib/le
 import { allocationCoding } from "./allocation-coding";
 import { allocationCode, allocationOutput } from "./allocation-revisions";
 import { analyticsAnalysis } from "./analysis";
+import { businessDayCode, businessDayOutput } from "./business-day";
+import { chargeCoding } from "./charge-coding";
+import { chargeCode, chargeOutput } from "./charge-shares";
 import { clockCoding } from "./clock-coding";
 import { clockCoverageCode, clockCoverageOutput } from "./clock-coverage";
 import { clockCode, clockOutput } from "./clock-windows";
@@ -27,6 +30,7 @@ import { snapshotCode, snapshotOutput } from "./dock-snapshots";
 import { dockCode, dockOutput } from "./dock-validation";
 import { handoffCoding } from "./handoff-coding";
 import { joinCode, joinOutput } from "./joins";
+import { nestedItemsCode, nestedItemsOutput } from "./nested-items";
 import { pairedCode, pairedOutput } from "./paired-exploration";
 import { routeCoding } from "./route-coding";
 import { rowContractCode, rowContractOutput } from "./row-contract";
@@ -135,8 +139,25 @@ def latest_active(data):
 
 print("\\n".join(latest_active(data)))`;
 
+const chargeSolution = `${chargeCoding.initialCode}
+if not loads:
+    print("NO LOADS")
+for load in sorted(loads, key=lambda row: row["id"]):
+    key, charge, weights = load["id"], load["charge"], load["weights"]
+    total = sum(weight for _, weight in weights)
+    if total == 0:
+        print(f"{key}:unallocated,{charge}")
+        continue
+    shares = {category: divmod(charge * weight, total) for category, weight in weights}
+    left = charge - sum(whole for whole, _ in shares.values())
+    order = sorted(shares, key=lambda k: (-shares[k][1], k))
+    extra = set(order[:left])
+    for category in sorted(shares):
+        print(f"{key},{category}:{shares[category][0] + (category in extra)}")`;
+
 test("transformation and exploration lessons have verified outcomes and exact fixture links", () => {
   const downloads = new Map([
+    ["audit-load-totals-after-expanding-items", ["nested-load-items.jsonl"]],
     ["protect-shipment-grain", ["routes.csv", "shipments.csv"]],
     ["sql-and-dataframe-parity", ["shipments.csv"]],
     ["explore-the-paired-sample", ["routes.csv", "shipments.csv"]],
@@ -161,12 +182,14 @@ test("transformation and exploration lessons have verified outcomes and exact fi
     "compare-row-and-clock-windows",
     "resolve-allocation-revisions-at-a-cutoff",
     "gate-a-candidate-against-an-independent-row-contract",
+    "allocate-a-charge-without-losing-rounding-units",
+    "assign-business-days-from-utc-events",
   ]);
   for (const { key, lessons } of analyticsAnalysis) {
     assert.equal(lessons[0].type, "LESSON_INTRODUCTION");
     assert.equal(
       lessons.filter((lesson) => lesson.type === "EXERCISE_CODING").length,
-      key === "dataframe-transforms" ? 7 : 1,
+      key === "dataframe-transforms" ? 8 : 1,
     );
     for (const lesson of lessons) {
       const fences = (body: string) =>
@@ -206,6 +229,7 @@ test("transformation and exploration lessons have verified outcomes and exact fi
     snapshotCoding,
     clockCoding,
     allocationCoding,
+    chargeCoding,
   ]) {
     assert.equal(parseCodingTests(exercise.completionTests).length, 5);
   }
@@ -234,6 +258,22 @@ test(
       }
     }
     for (const [exercise, correct, wrong] of [
+      [
+        chargeCoding,
+        chargeSolution,
+        chargeSolution.replace(
+          "(-shares[k][1], k)",
+          "(-shares[k][1], -list(shares).index(k))",
+        ),
+      ],
+      [
+        chargeCoding,
+        chargeSolution,
+        chargeSolution.replace(
+          "divmod(charge * weight, total)",
+          "(int(charge * weight / total), (charge * weight / total) % 1)",
+        ),
+      ],
       [
         allocationCoding,
         allocationSolution,
@@ -309,6 +349,7 @@ test(
     assert.equal(await execute(sqlSolution, ""), "EAST,express:3,2,1");
     assert.equal(await execute(routeSolution, ""), "EAST:1,1,0,1,1");
     assert.equal(await execute(allocationSolution, ""), "B:1,0");
+    assert.equal(await execute(chargeSolution, ""), "L8,A:4\nL8,B:3\nL8,C:3");
     assert.equal(
       await execute(clockSolution, ""),
       "A,20:2,1,0\nB,20:1,1,9\nA,21:2,1,5",
@@ -342,6 +383,68 @@ test(
       "EAST:3,2\nWEST:1,1",
     );
     assert.equal(sqlReadiness.type, "LESSON_EXPLORATION");
+  },
+);
+
+test(
+  "Spark reproduces the nested, integer allocation and local calendar transformations",
+  { skip: !spark },
+  () => {
+    const cwd = mkdtempSync(join(tmpdir(), "analytics-transform-grain-"));
+    const run = (code: string) =>
+      execFileSync(python!, ["-c", code], {
+        cwd,
+        env: {
+          ...process.env,
+          PYTHONUTF8: "1",
+          SPARK_LOCAL_IP: "127.0.0.1",
+          PYSPARK_PYTHON: python,
+        },
+        encoding: "utf8",
+        stdio: ["pipe", "pipe", "pipe"],
+        timeout: 90_000,
+      })
+        .split(/\r?\n/)
+        .filter((line) => line && !line.startsWith("SUCCESS: "))
+        .join("\n");
+    try {
+      const fixture = "nested-load-items.jsonl";
+      const path = join(cwd, fixture);
+      copyFileSync(new URL(fixture, files), path);
+      assert.equal(run(nestedItemsCode), nestedItemsOutput);
+      const rows = readFileSync(path, "utf8")
+        .trim()
+        .split(/\r?\n/)
+        .map((line) => JSON.parse(line));
+      rows.find((row) => row.load_id === "04").items[1].units = 0;
+      writeFileSync(
+        path,
+        rows.map((row) => JSON.stringify(row)).join("\n") + "\n",
+      );
+      assert.equal(
+        run(nestedItemsCode),
+        nestedItemsOutput.replace("04:2,1,4,incomplete_lines", "04:2,2,4,ok"),
+      );
+      assert.equal(run(chargeCode), chargeOutput);
+      const newCharge = chargeCode.replace('("L2", 7)', '("L2", 6)');
+      assert.notEqual(newCharge, chargeCode);
+      assert.equal(run(newCharge), chargeOutput.replace("L2,B:3", "L2,B:2"));
+      assert.equal(run(businessDayCode), businessDayOutput);
+      const newCutoff = businessDayCode.replace(
+        "INTERVAL 6 HOURS",
+        "INTERVAL 7 HOURS",
+      );
+      assert.notEqual(newCutoff, businessDayCode);
+      assert.equal(
+        run(newCutoff),
+        businessDayOutput.replace(
+          /06:00:00,2026-(01|07)-18/g,
+          "06:00:00,2026-$1-17",
+        ),
+      );
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+    }
   },
 );
 

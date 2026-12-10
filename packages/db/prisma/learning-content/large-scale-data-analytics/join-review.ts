@@ -23,6 +23,30 @@ const family = (
 
 export const joinBank: Bank = {
   easy: [
+    family("nested-placeholder-not-an-item", ([hub, , n]) =>
+      one(
+        b(
+          `At ${hub}, ${n} loads with empty item arrays each produce a placeholder row after posexplode_outer. How many actual item positions do those loads contribute?`,
+          `Ở ${hub}, có ${n} chuyến với danh sách hàng rỗng. Sau posexplode_outer, mỗi chuyến sinh một dòng giữ chỗ. Những chuyến này có tổng cộng bao nhiêu vị trí mặt hàng thật?`,
+        ),
+        b(
+          "Zero; the placeholder position is null.",
+          "Không có vị trí nào; cột vị trí của dòng giữ chỗ là null.",
+        ),
+        b(
+          `${n}; each output row is necessarily an item.`,
+          `${n}; mỗi dòng kết quả nhất thiết là một mặt hàng.`,
+        ),
+        b(
+          `${n * 2}; each placeholder contributes a key and a position.`,
+          `${n * 2}; mỗi dòng giữ chỗ góp một khóa và một vị trí.`,
+        ),
+        b(
+          "Unknown even though each list is explicitly empty.",
+          "Chưa rõ, dù đã xác nhận mỗi danh sách đều rỗng.",
+        ),
+      ),
+    ),
     family("clock-lookback-at-boundary", ([hub, , n, minute]) =>
       one(
         codePrompt(
@@ -279,6 +303,30 @@ export const joinBank: Bank = {
     ),
   ],
   hard: [
+    family("verify-integer-fee-shares", ([hub, , n]) =>
+      both(
+        b(
+          `At ${hub}, a charge of ${3 * n + 1} units is allocated to three equal positive weights. Which two checks confirm the specified integer allocation with alphabetical tie-break?`,
+          `Ở ${hub}, chia phí ${3 * n + 1} đơn vị cho ba nhóm có trọng số dương bằng nhau. Hai kiểm tra nào xác nhận đã chia đúng quy tắc số nguyên, ưu tiên theo thứ tự mã khi bằng nhau?`,
+        ),
+        b(
+          "Check that the sum of posted shares equals the original charge.",
+          "Kiểm tra tổng các phần đã ghi đúng bằng phí ban đầu.",
+        ),
+        b(
+          `Check that the earliest category receives ${n + 1} and each other category receives ${n}.`,
+          `Kiểm tra nhóm có mã đứng đầu nhận ${n + 1}, hai nhóm còn lại mỗi nhóm nhận ${n}.`,
+        ),
+        b(
+          "Check that every rounded share is the same.",
+          "Kiểm tra mọi phần sau khi làm tròn đều bằng nhau.",
+        ),
+        b(
+          "Check only that each category is present once.",
+          "Chỉ kiểm tra mỗi nhóm xuất hiện đúng một lần.",
+        ),
+      ),
+    ),
     family("typed-multiset-output", ([hub, , n]) =>
       both(
         b(

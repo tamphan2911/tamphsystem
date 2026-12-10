@@ -1,4 +1,31 @@
 {
+  "a0f4242bfabef792d5382f6fcd2b0b650081d33e822de80ed1b5d1eb877a0396": {
+    "kind": "console",
+    "note": [
+      "Load 02 has a confirmed zero; load 03 has no known list. Matching a partial sum does not clear the incomplete line in load 04.",
+      "Chuyến 02 xác nhận tổng bằng 0; chuyến 03 chưa rõ danh sách. Tổng phần đã biết khớp cũng không làm dòng còn thiếu của chuyến 04 trở nên đầy đủ."
+    ],
+    "output": "01:2,2,5,ok\n02:0,0,0,ok\n03:0,0,NA,unknown_list\n04:2,1,4,incomplete_lines\n05:2,2,4,mismatch\n06:2,1,0,incomplete_lines",
+    "runtime": "Python 3.12.10 · PySpark 3.5.10 · Java 17"
+  },
+  "8bc5404f881e896d7662992be76b295754fcbf7d63a8b5bc907f286e1542a3c2": {
+    "kind": "console",
+    "note": [
+      "A wins the tie for L1; B has the larger remainder for L2. L3 has no positive weight and stays unallocated.",
+      "Ở L1 các số dư bằng nhau nên A được ưu tiên; ở L2 số dư của B lớn hơn. L3 không có trọng số dương nên vẫn chưa phân bổ."
+    ],
+    "output": "L1,A:34\nL1,B:33\nL1,C:33\nL2,A:4\nL2,B:3\nL2,C:0\nL4,C:0\nL3:unallocated,10",
+    "runtime": "Python 3.12.10 · PySpark 3.5.10 · Java 17"
+  },
+  "d60bc982fc7bfd1a5abc5253b970b7731cb7084f58deaa2599bcc3a5b11c9929": {
+    "kind": "console",
+    "note": [
+      "Exactly 06:00 begins the new business day. NY5 and NY6 show the same local clock label but have different UTC times.",
+      "Đúng 06:00 bắt đầu ngày vận hành mới. NY5 và NY6 hiển thị cùng giờ địa phương nhưng có thời điểm UTC khác nhau."
+    ],
+    "output": "NY1:2026-01-18T10:59:59Z,2026-01-18 05:59:59,2026-01-17\nNY2:2026-01-18T11:00:00Z,2026-01-18 06:00:00,2026-01-18\nNY3:2026-07-18T09:59:59Z,2026-07-18 05:59:59,2026-07-17\nNY4:2026-07-18T10:00:00Z,2026-07-18 06:00:00,2026-07-18\nNY5:2026-11-01T05:30:00Z,2026-11-01 01:30:00,2026-10-31\nNY6:2026-11-01T06:30:00Z,2026-11-01 01:30:00,2026-10-31\nSG1:2026-01-17T22:59:59Z,2026-01-18 05:59:59,2026-01-17\nSG2:2026-01-17T23:00:00Z,2026-01-18 06:00:00,2026-01-18\nU1:2026-01-18T11:00:00Z,NA,NA",
+    "runtime": "Python 3.12.10 · PySpark 3.5.10 · Java 17"
+  },
   "e87dae5458e718d8af3e526c88e8557997616ba178366192cdfde2096762ac1b": {
     "kind": "console",
     "note": [

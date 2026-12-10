@@ -198,10 +198,10 @@ export const finalJoins = examBank(
       "Dùng ngày điều phối để chọn phiên bản đúng.",
     ),
     pair(
-      "A manifest order is included in the left anti result.",
-      "Một đơn trong danh sách xuất hiện trong kết quả nối loại trừ.",
-      "No route met this order's join condition.",
-      "Không tuyến nào thỏa điều kiện nối của đơn.",
+      "Two distinct UTC instants display the same local clock time at a hub.",
+      "Hai thời điểm UTC khác nhau hiển thị cùng giờ địa phương tại một điểm.",
+      "Retain the original instant when ordering events; the local label is not unique.",
+      "Giữ thời điểm gốc khi sắp xếp sự kiện; nhãn giờ địa phương không duy nhất.",
     ),
     pair(
       "A facility has expected hourly readings but appears in no observation rows.",

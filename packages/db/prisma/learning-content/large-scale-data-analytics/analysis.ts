@@ -1,5 +1,8 @@
 import { allocationCoding } from "./allocation-coding";
 import { readingAllocationRevisions } from "./allocation-revisions";
+import { readingBusinessDay } from "./business-day";
+import { chargeCoding } from "./charge-coding";
+import { readingChargeShares } from "./charge-shares";
 import { clockCoding } from "./clock-coding";
 import { readingClockCoverage } from "./clock-coverage";
 import { readingClock } from "./clock-windows";
@@ -10,6 +13,7 @@ import { readingDock } from "./dock-validation";
 import { handoffCoding } from "./handoff-coding";
 import { readingJoin } from "./joins";
 import { readingMeasurementBias } from "./measurement-bias";
+import { readingNestedItems } from "./nested-items";
 import { readingNotebook } from "./notebook-lab";
 import { readingPairs } from "./paired-exploration";
 import { routeCoding } from "./route-coding";
@@ -72,6 +76,10 @@ export const analyticsAnalysis = [
             "Resolve revisions in order and verify the output without losing repeated rows",
             "Chọn bản sửa theo đúng thứ tự và đối chiếu cả những dòng giống nhau trong đầu ra",
           ),
+          b(
+            "Reconcile nested items, preserve totals in integer allocations, and derive the local business date",
+            "Đối chiếu danh sách mặt hàng, chia phí theo số nguyên đúng tổng và xác định ngày vận hành địa phương",
+          ),
         ],
         b(
           "The dispatch team has shipment counts but wants distance by route. A duplicated reference key can inflate the report, while an inner join can hide exactly the orders with missing reference data.",
@@ -99,6 +107,10 @@ export const analyticsAnalysis = [
       readingAllocationRevisions,
       allocationCoding,
       readingRowContract,
+      readingNestedItems,
+      readingChargeShares,
+      chargeCoding,
+      readingBusinessDay,
     ],
   },
   {

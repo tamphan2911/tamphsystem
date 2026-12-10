@@ -1,0 +1,6 @@
+{"load_id":"01","declared_units":5,"items":[{"sku":"COLD","units":2},{"sku":"COLD","units":3}]}
+{"load_id":"02","declared_units":0,"items":[]}
+{"load_id":"03","declared_units":0,"items":null}
+{"load_id":"04","declared_units":4,"items":[{"sku":"BULK","units":4},{"sku":"COLD","units":null}]}
+{"load_id":"05","declared_units":5,"items":[{"sku":"BULK","units":3},{"sku":"TALL","units":1}]}
+{"load_id":"06","declared_units":0,"items":[null,{"sku":"TALL","units":0}]}
