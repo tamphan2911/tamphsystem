@@ -19,6 +19,13 @@ import { macroTwoOutcomes } from "../packages/db/prisma/learning-content/textboo
 import type { macroTwoDraft } from "../packages/db/prisma/learning-content/macroeconomics-2";
 import { microFoundations } from "../packages/db/prisma/learning-content/textbook-path/micro-foundations";
 import { microModels } from "../packages/db/prisma/learning-content/textbook-path/micro-models";
+import { miningFoundations } from "../packages/db/prisma/learning-content/textbook-path/mining-foundations";
+import { miningModels } from "../packages/db/prisma/learning-content/textbook-path/mining-models";
+import { miningApplications } from "../packages/db/prisma/learning-content/textbook-path/mining-applications";
+import {
+  miningIntroduction,
+  type MiningSection,
+} from "../packages/db/prisma/learning-content/uel/data-mining-workshops";
 import {
   lessonRows,
   textbookMap,
@@ -35,6 +42,7 @@ export const textbookPaths = {
     ...macroTwoPolicy,
     ...macroTwoOutcomes,
   ],
+  "data-mining": [...miningFoundations, ...miningModels, ...miningApplications],
 };
 type Path = keyof typeof textbookPaths;
 type SavedModule = Awaited<ReturnType<typeof courseSequence>>[number];
@@ -123,6 +131,10 @@ function replaceStockIntroduction(courseId: Path, section: TextbookSection) {
       return macroTwoStockIntroduction(
         key as (typeof macroTwoDraft)[number]["key"],
       );
+    case "data-mining": {
+      const { content, contentVi } = miningIntroduction(key as MiningSection);
+      return { content, contentVi };
+    }
   }
 }
 
@@ -133,12 +145,12 @@ async function rollOutPath(tx: Prisma.TransactionClient, courseId: Path) {
   const modules = await courseSequence(tx, courseId);
   if (!modules.length) return 0;
   if (
-    courseId === "macroeconomics-2" &&
+    (courseId === "macroeconomics-2" || courseId === "data-mining") &&
     textbookPaths[courseId].map(({ moduleId }) => moduleId).join() !==
       modules.map(({ id }) => id).join()
   ) {
     console.warn(
-      "Macro II textbook path skipped: sections differ from the released order.",
+      `Textbook path skipped for ${courseId}: sections differ from the released order.`,
     );
     return 0;
   }
@@ -233,4 +245,8 @@ export async function provisionTextbookPaths(tx: Prisma.TransactionClient) {
 
 export function provisionMacroTwoTextbookPath(tx: Prisma.TransactionClient) {
   return rollOutPath(tx, "macroeconomics-2");
+}
+
+export function provisionDataMiningTextbookPath(tx: Prisma.TransactionClient) {
+  return rollOutPath(tx, "data-mining");
 }

@@ -98,10 +98,12 @@ export function lessonRows(section: TextbookSection) {
         "::end-reading-answer",
       ]),
       readingSection(
-        p(
-          "More chapter-end practice",
-          "Bài tự kiểm tra và bài tập trong giáo trình",
-        ),
+        section.practiceSource
+          ? p("Further practice and review", "Bài tập và tài liệu ôn thêm")
+          : p(
+              "More chapter-end practice",
+              "Bài tự kiểm tra và bài tập trong giáo trình",
+            ),
         `${section.practiceSource?.[lang] ?? (lang ? "Bài tập gốc bằng tiếng Anh:" : "Original English-language practice pages:")}\n\n${section.reviewLinks.map((passage) => "- " + link(passage)).join("\n")}`,
         lang,
       ),

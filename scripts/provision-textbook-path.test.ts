@@ -15,7 +15,7 @@ import {
 
 const paths = Object.values(textbookPaths).flat();
 test("each textbook section has original bilingual theory sessions and independently disclosed answers", () => {
-  assert.equal(paths.length, 26);
+  assert.equal(paths.length, 35);
   for (const section of paths) {
     assert.equal(new Set(section.coreKeys).size, section.coreKeys.length);
     assert.ok(section.concepts.length > 0);

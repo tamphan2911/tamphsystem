@@ -290,7 +290,7 @@ Macroeconomics I and Microeconomics now use the chapter and subsection maps in [
 - **Macro I:** OpenStax *Principles of Macroeconomics 3e*, with a measurement preview, a detailed measurement section, the aggregate model, spending and fiscal policy, money and banking, inflation and unemployment, and the open economy. The existing section/exam boundary is retained; Appendix B provides the expenditure model and MIT 14.02 extends it to IS–LM. Nine additional readings teach gaps such as measurement denominators, recorded vs. planned spending, and banking settlement.
 - **Microeconomics:** OpenStax *Principles of Microeconomics 3e* supplies the order within choices, supply and demand, consumers, production, costs and market structures. Ten added readings cover, among other concepts, feasible budgets, derived factor demand, monopoly marginal revenue, and best responses. Existing model extensions follow the textbook foundations.
 - **Release rehearsal:** Reordering preserves all existing session IDs, midterm scope, the assessment bank, submitted/pending attempt records and instructor wording. The new readings inherit credit for previously completed sections; the chapter practice sets are optional and show a collapsed solution for each question.
-- **Open:** Apply the same book-to-session mapping and chapter practice audit to non-economics theory courses. Their earlier theory-first revisions are not a full textbook-led reconciliation.
+- **Open:** Apply the same book-to-session mapping and chapter practice audit to the other theory-led courses. Their earlier theory-first revisions are not a full textbook-led reconciliation.
 
 ### Macroeconomics II: CORE Econ sequence
 
@@ -308,3 +308,21 @@ Macroeconomics II follows selected units of the 2025 [*The Economy 2.0: Macroeco
 | Growth | Capital and technology (§9.3), accumulation and saving (§§9.4–9.5), barriers and catch-up (§§9.6–9.7) | Steady-state comparison using MIT 14.05; keep the Solow benchmark distinct from CORE's models |
 
 The populated release rehearsal checked the saved sequence, all ten timed banks, one frozen attempt, passage through the existing midterm boundary, saved reading time, a completed section and an instructor-edited introduction. Existing session IDs and the capstone are unchanged. Students with previously passed section reviews receive credit for the newly required readings in those sections; chapter practice is optional for completion.
+
+### Data Mining: from concepts to evidence, without code
+
+Checked the fourth-edition [Witten et al. text](https://www.sciencedirect.com/book/monograph/9780128042915/data-mining) in Drive and reviewed the saved order of all nine sections. The UEL scope calls for visualization and feature work early; retain those sections while assigning the relevant book subsections, rather than treating the book's entire chapter list as the syllabus. Nine standalone bilingual readings now lead into the four existing concept readings in each section. The worked, guided and independent applications retain their relative order after this concept block. Each graded review is preceded by an untimed set of three original questions with collapsed solutions.
+
+| Section | Foundation sequence and sources |
+| --- | --- |
+| Workflow | Task output (§1.1), decision process (§1.4), units, timing and evidence (§§2.1–2.2) |
+| Preparation | Types, missing/invalid/zero values (§2.4 and §8.5), then scaling and temporal transformations |
+| Visualization | First choose the chart and denominator; extend §2.4 with NIST's histogram and grouped-scatter references |
+| Features | Contrast selection (§8.1) with projection (§8.3) before checking costs and selection on held-out data (§5.12) |
+| Similarity | Separate neighbor prediction (§4.7) from partition and hierarchical clustering (§4.8); define scale and distance first |
+| Generalization | Choose a split that matches deployment (§§5.1, 5.3), then interpret learning curves and complexity (§§5.5, 5.12) |
+| Evaluation | Separate scores and decisions (§§5.7–5.8), then compare classifiers or numeric predictions (§§5.6, 5.9) |
+| Web | Differentiate content, links and usage (§13.6); W3C extends the provenance discussion for authorized exports |
+| Text | Define document unit and vocabulary (§13.5); Stanford's information retrieval text supports the weighting derivation |
+
+The fourth edition lacks chapter exercise sets; the [book companion](https://ml.cms.waikato.ac.nz/weka/book.html) identifies these as a later edition addition. The LMS questions are self-contained and point to relevant Waikato Weka materials or focused open references for follow-up. The rollout retains all eleven timed banks, existing activity content and session IDs, instructor edits, reading time, enrollment and a frozen midterm in the populated rehearsal. The optional notebook stays optional; no graded session was converted to coding.
