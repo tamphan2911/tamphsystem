@@ -19,6 +19,8 @@ Students follow a fictional venture, Sổ Quầy, that helps small food merchant
 
 ## Release checks
 
-The draft has 25 bilingual lessons and 25 draft review questions across the ecosystem and competition sections. The original merchant payout, customer discovery and cash forecast CSVs are synthetic. Each is attached only to the exercise that uses it. Draft reviews are not enabled for timed draws.
+The draft has 31 bilingual lessons. The Lean Canvas section teaches all nine boxes and ends with a spreadsheet workshop that separates two customer segments, applies the original pilot thresholds, and revises assumptions without overstating sales. Its 100-question bilingual review supports ten non-repeating timed draws in local tests. The ecosystem and competition sections have 25 preliminary questions between them and do not yet meet the timed rotation requirements. No review is enabled for students while the course is a draft.
+
+The merchant payout, customer discovery, Lean Canvas pilot and cash forecast CSVs are synthetic. Each is linked only from the lesson that needs it.
 
 Do not publish until all eight sections have at least 150 substantive lessons collectively, cumulative section reviews, a midterm and final, and a capstone with its own unseen inputs. The midterm should come after approximately 70% of the teaching sequence. Require an explanation for each bilingual quick check, hide practice solutions by default, and check the actual relevance of every assigned passage. Draw timed banks repeatedly under the actual assessment rules. Rehearse idempotent release and retain any instructor changes and learner activity on repeat runs.

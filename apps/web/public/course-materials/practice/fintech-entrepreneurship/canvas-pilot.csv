@@ -1,0 +1,11 @@
+shop_id,segment,buyer_path,pilot_started,completed_unassisted,incorrect_flags,first_payment_vnd,approved_file_held
+W01,independent,owner,yes,yes,0,150000,yes
+W02,independent,owner,yes,yes,0,150000,yes
+W03,independent,owner,yes,yes,0,0,yes
+W04,independent,owner,yes,no,0,0,yes
+W05,independent,owner,yes,yes,1,0,yes
+W06,independent,owner,no,,0,0,no
+W07,cooperative,central,no,,0,0,no
+W08,cooperative,central,no,,0,0,no
+W09,cooperative,central,yes,yes,0,0,no
+W10,cooperative,central,no,,0,0,no

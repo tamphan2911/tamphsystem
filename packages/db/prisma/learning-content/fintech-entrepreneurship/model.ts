@@ -18,6 +18,7 @@ export const fintechTextbook = {
 export const sources = {
   alternatives: book + "ch02.html",
   canvas: book + "ch01.html",
+  validation: book + "ch06.html",
   payments: "https://www.bis.org/committees/cpmi/glossary",
   finance:
     "https://openstax.org/books/entrepreneurship/pages/9-1-overview-of-entrepreneurial-finance-and-accounting-strategies",

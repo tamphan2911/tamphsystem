@@ -1,5 +1,7 @@
 import { outlineFor } from "../uel/outlines";
 import { canvas } from "./canvas";
+import { canvasDesign } from "./canvas-design";
+import { canvasWorkshop } from "./canvas-workshop";
 import { capital } from "./capital";
 import { competition } from "./competition";
 import { credit } from "./credit";
@@ -21,7 +23,7 @@ const authored = {
   ecosystem: [...ecosystem, ...sectors, ...opportunity],
   competition: [...competition, ...governance],
   discovery: [...discovery, ...segments],
-  canvas: [...canvas, ...experiments],
+  canvas: [...canvasDesign, ...canvas, ...experiments, canvasWorkshop],
   economics: [...economics, ...runway],
   funding: [...capital, ...funding],
   underwriting: [capacity, ...credit],

@@ -2,6 +2,16 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { readCompletionCheck } from "../../../../../apps/web/sites/learn/lib/completionRules";
+import { readingBlocks } from "../../../../../apps/web/sites/learn/lib/readingBlocks";
+import {
+  drawQuestions,
+  scoreAttempt,
+  type Answers,
+} from "../../../../../apps/web/sites/learn/lib/exerciseRules";
+import { composeAssessment } from "../assessment-banks";
+import { canvasDesign } from "./canvas-design";
+import { canvasReview } from "./canvas-review";
+import { canvasWorkshop } from "./canvas-workshop";
 import { ecosystem } from "./ecosystem";
 import { funding } from "./funding";
 import { credit } from "./credit";
@@ -56,6 +66,7 @@ test("draft reviews keep bilingual answers aligned without reusing quick-check p
   for (const [pool, count] of [
     [ecosystemReviewDraft, 8],
     [competitionReviewDraft, 17],
+    [canvasReview, 100],
   ] as const) {
     assert.equal(pool.questions.length, count);
     assert.equal(new Set(pool.questions.map(({ id }) => id)).size, count);
@@ -309,4 +320,117 @@ test("credit practice checks stress coverage and the projected portfolio share s
     concentration.content,
     /120\/330 ≈ 36\.4%[^\n]+90\/330 ≈ 27\.3%/,
   );
+});
+
+test("the canvas workshop uses the correct segment and denominators", () => {
+  const rows = fixtureRows("canvas-pilot.csv");
+  const summarize = (segment: string) => {
+    const invited = rows.filter((row) => row[1] === segment);
+    const started = invited.filter((row) => row[3] === "yes");
+    return {
+      invited: invited.length,
+      started: started.length,
+      unassisted: started.filter((row) => row[4] === "yes").length,
+      flags: started.reduce((total, row) => total + Number(row[5]), 0),
+      paid: started.filter((row) => Number(row[6]) > 0).length,
+      received: started.reduce((total, row) => total + Number(row[6]), 0),
+      approved: started.filter((row) => row[7] === "yes").length,
+    };
+  };
+  assert.equal(new Set(rows.map(([id]) => id)).size, 10);
+  assert.ok(
+    rows.filter((row) => row[3] === "no").every((row) => row[4] === ""),
+  );
+  assert.deepEqual(summarize("independent"), {
+    invited: 6,
+    started: 5,
+    unassisted: 4,
+    flags: 1,
+    paid: 2,
+    received: 300_000,
+    approved: 5,
+  });
+  assert.deepEqual(summarize("cooperative"), {
+    invited: 4,
+    started: 1,
+    unassisted: 1,
+    flags: 0,
+    paid: 0,
+    received: 0,
+    approved: 0,
+  });
+  assert.match(
+    canvasWorkshop.content,
+    /5\/6 started, 4\/5 \(80%\)[^\n]+one false flag[^\n]+300,000 VND/,
+  );
+  assert.match(canvasWorkshop.contentVi, /1\/4 bắt đầu, 1\/1 tự xong/);
+  const contribution = (volume: number) => 160_000 - 30_000 - 500 * volume;
+  assert.deepEqual([contribution(160), contribution(280)], [50_000, -10_000]);
+  assert.match(canvasDesign[2]!.contentVi, /50\.000 đồng[^\n]+−10\.000 đồng/);
+});
+
+test("the pilot file stays visible and only the workshop solution starts hidden", () => {
+  const path = `${fintechPractice}/canvas-pilot.csv`;
+  for (const body of [canvasWorkshop.content, canvasWorkshop.contentVi]) {
+    const blocks = readingBlocks(body);
+    const answers = blocks.filter((block) => block.kind === "answer");
+    assert.equal(answers.length, 1);
+    assert.match(answers[0]!.content, /4\/5 \(80%\)/);
+    assert.ok(!answers[0]!.content.includes(path));
+    const visible = blocks
+      .filter((block) => block.kind === "text")
+      .map(({ content }) => content)
+      .join("\n");
+    assert.ok(visible.includes(path));
+    assert.doesNotMatch(visible, /4\/5 \(80%\)/);
+  }
+  assert.deepEqual(
+    lessons
+      .filter(({ content }) => content.includes(path))
+      .map(({ key }) => key),
+    [canvasWorkshop.key],
+  );
+});
+
+test("the Canvas section review supports ten disjoint timed draws with bilingual scoring", () => {
+  const { blueprint, questions, seconds } = composeAssessment(
+    "fintech-entrepreneurship-canvas-review",
+    [canvasReview],
+    "SECTION_REVIEW",
+  );
+  assert.equal(questions.length, 100);
+  assert.equal(seconds, 32 * 60);
+  const used = new Set<string>();
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const drawn = drawQuestions(blueprint, questions, used, (items) =>
+      attempt % 2 ? items : [...items].reverse(),
+    );
+    assert.equal(drawn.length, 10);
+    const answers: Answers = {};
+    for (const question of drawn) {
+      assert.ok(!used.has(question.id));
+      used.add(question.id);
+      assert.ok(question.vi?.prompt && question.vi.prompt !== question.prompt);
+      if (question.kind === "MATCHING") {
+        assert.equal(question.vi.left.length, 3);
+        answers[question.id] = Object.fromEntries(
+          question.matchIds.map((id, index) => [String(index), id]),
+        );
+      } else {
+        assert.equal(question.vi.options.length, 4);
+        const correct = question.definition.correct!;
+        answers[question.id] =
+          question.kind === "SINGLE_CHOICE"
+            ? String(correct[0])
+            : correct.map(String);
+      }
+    }
+    assert.equal(
+      drawn.reduce((total, question) => total + question.points, 0),
+      22,
+    );
+    assert.equal(scoreAttempt(drawn, answers), 10);
+    assert.equal(scoreAttempt(drawn, {}), 0);
+  }
+  assert.equal(used.size, 100);
 });
