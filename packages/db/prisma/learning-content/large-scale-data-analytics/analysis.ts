@@ -1,3 +1,5 @@
+import { readingAlertHoldout } from "./alert-holdout";
+import { alertScoringCoding } from "./alert-scoring-coding";
 import { allocationCoding } from "./allocation-coding";
 import { readingAllocationRevisions } from "./allocation-revisions";
 import { readingBusinessDay } from "./business-day";
@@ -14,6 +16,7 @@ import { readingDock } from "./dock-validation";
 import { followupCoding } from "./followup-coding";
 import { readingFollowupSample } from "./followup-sample";
 import { handoffCoding } from "./handoff-coding";
+import { readingIncidentTriangulation } from "./incident-triangulation";
 import { intervalCoding } from "./interval-coding";
 import { readingIntervalCoverage } from "./interval-coverage";
 import { readingJoin } from "./joins";
@@ -183,6 +186,10 @@ export const analyticsAnalysis = [
             "So các khoảng theo dõi cố định và kiểm tra mẫu xác minh phân tầng",
           ),
           b(
+            "Compare explanations against independent sources and validate a frozen alert rule on later weeks",
+            "Đối chiếu cách giải thích bằng nguồn độc lập và kiểm tra quy tắc cảnh báo đã chốt trên các tuần sau",
+          ),
+          b(
             "Investigate a weekly reporting anomaly in a notebook",
             "Dùng notebook điều tra một tuần có số liệu bất thường",
           ),
@@ -212,6 +219,9 @@ export const analyticsAnalysis = [
       readingObservationWindow,
       readingFollowupSample,
       followupCoding,
+      readingIncidentTriangulation,
+      readingAlertHoldout,
+      alertScoringCoding,
       readingNotebook,
     ],
   },

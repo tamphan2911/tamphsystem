@@ -1,4 +1,22 @@
 {
+  "737fb93fe72ac0f86b953aa85497a10dc1826fcb1bd893174756a41325cc527a": {
+    "kind": "console",
+    "note": [
+      "The early loss selects 20%. The later evaluation keeps that threshold fixed and records one missed incident and one false alarm among the scored weeks.",
+      "Chi phí giai đoạn đầu chọn ngưỡng 20%. Phần kiểm tra giai đoạn sau giữ nguyên ngưỡng, ghi một sự cố bỏ sót và một cảnh báo nhầm trong số các tuần được chấm."
+    ],
+    "output": "early,10%:TP=2,FP=2,FN=0,TN=1,low_support=1,pending=1,pending_alert=1,cost=2\nearly,20%:TP=2,FP=1,FN=0,TN=2,low_support=1,pending=1,pending_alert=1,cost=1\nearly,30%:TP=0,FP=1,FN=2,TN=2,low_support=1,pending=1,pending_alert=1,cost=7\nfrozen:20%\nlater:TP=1,FP=1,FN=1,TN=1,low_support=1,pending=1,pending_alert=1",
+    "runtime": "Python 3.12.10"
+  },
+  "c32ed26d447fd5d7b57b3d7485329dbd66951eb7e58b6ad15fa1356de66669a2": {
+    "kind": "console",
+    "note": [
+      "An unavailable backup, a conflicting timestamp and an unresolved delivery are three different audit states. None should be folded into a single missing-data count.",
+      "Không xem được nhật ký dự phòng, dấu thời gian mâu thuẫn và kết quả giao chưa xác minh là ba trạng thái khác nhau. Không nên gộp chung thành một số đếm thiếu dữ liệu."
+    ],
+    "output": "day,captured_in_export:1(03)\nday,captured_not_exported:1(01)\nday,no_record_in_either_feed:1(02)\nnight,backup_unknown:1(05)\nnight,captured_in_export:1(08)\nnight,no_record_in_either_feed:1(09)\nnight,not_complete_at_deadline:1(04)\nnight,timestamp_disagrees:1(06)\nnight,verification_unknown:1(07)",
+    "runtime": "Python 3.12.10 · SQLite"
+  },
   "0ae67f540deccf480b5c82a649eccf9fcd55c552f78b5e100e311a85b8d309e5": {
     "kind": "console",
     "note": [

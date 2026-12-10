@@ -53,10 +53,10 @@ export const finalSql = examBank(
   ],
   [
     pair(
-      "The analyst selects a verified start-to-finish duration and a known distance.",
-      "Người phân tích chọn thời gian đã xác minh và quãng đường có số đo.",
-      "Both fields exist for a paired analysis.",
-      "Có đủ hai trường để phân tích theo cặp.",
+      "The analyst changes an alert threshold after inspecting the reserved evaluation weeks.",
+      "Người phân tích đổi ngưỡng cảnh báo sau khi xem các tuần dành riêng để đánh giá.",
+      "The revised rule needs a new holdout period for an independent evaluation.",
+      "Quy tắc mới cần một giai đoạn chưa xem để được đánh giá độc lập.",
     ),
     pair(
       "An end scan is missing although an independent recipient confirmation arrived within the fixed observation window.",

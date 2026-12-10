@@ -24,6 +24,30 @@ const sql = (en: string, vi: string, query: string) =>
 
 export const sqlBank: Bank = {
   easy: [
+    family("pending-alert-is-not-false", ([hub]) =>
+      one(
+        b(
+          `The frozen rule triggers at ${hub}, but the independent incident label is pending. The week has enough shipments. Where does this alert belong?`,
+          `Quy tắc đã chốt phát cảnh báo ở ${hub}, nhưng nguồn độc lập chưa xác minh có sự cố không. Tuần có đủ số đơn. Tính cảnh báo này vào đâu?`,
+        ),
+        b(
+          "Count it as pending and as an alert awaiting adjudication.",
+          "Đếm vào nhóm chưa xác minh và nhóm có cảnh báo đang chờ xác minh.",
+        ),
+        b(
+          "Count it as a false positive immediately.",
+          "Tính ngay là cảnh báo nhầm.",
+        ),
+        b(
+          "Count it as a true positive because the rule triggered.",
+          "Tính là cảnh báo đúng vì quy tắc đã kích hoạt.",
+        ),
+        b(
+          "Remove it from every count, including monitoring coverage.",
+          "Bỏ khỏi mọi số đếm, kể cả phần theo dõi độ bao phủ.",
+        ),
+      ),
+    ),
     family("constant-series-is-not-zero-correlation", ([hub]) =>
       one(
         b(
@@ -297,6 +321,30 @@ export const sqlBank: Bank = {
     ),
   ],
   hard: [
+    family("keep-time-held-out", ([hub]) =>
+      both(
+        b(
+          `The first few weeks at ${hub} were used to select an alert threshold. On later weeks the alert produced too many false positives. Which two actions preserve the validity of the evaluation?`,
+          `Các tuần đầu ở ${hub} được dùng để chọn ngưỡng cảnh báo. Các tuần sau có quá nhiều cảnh báo nhầm. Hai việc nào giúp giữ giá trị của lần đánh giá?`,
+        ),
+        b(
+          "Report the later outcome for the original frozen threshold.",
+          "Báo kết quả các tuần sau theo ngưỡng gốc đã chốt.",
+        ),
+        b(
+          "Use a new unseen period to test any threshold tuned after looking at later results.",
+          "Dùng giai đoạn chưa xem để kiểm tra ngưỡng mới nếu đã xem kết quả các tuần sau khi điều chỉnh.",
+        ),
+        b(
+          "Retune with the later labels and report the same weeks as unseen.",
+          "Chọn lại ngưỡng bằng nhãn các tuần sau rồi báo như chưa từng xem các tuần ấy.",
+        ),
+        b(
+          "Drop all false alarms because the threshold was frozen.",
+          "Bỏ mọi cảnh báo nhầm vì ngưỡng đã được chốt.",
+        ),
+      ),
+    ),
     family("influential-pair-response", ([hub]) =>
       both(
         b(

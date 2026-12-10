@@ -17,6 +17,8 @@ import {
 } from "../../../../../apps/web/sites/learn/lib/completionRules";
 import { verifiedLessonOutcome } from "../../../../../apps/web/sites/learn/lib/lessonCodeOutcomes";
 import { isLessonPracticeFile } from "../../../../../apps/web/sites/learn/lib/lessonDownloads";
+import { alertHoldoutCode, alertHoldoutOutput } from "./alert-holdout";
+import { alertScoringCoding } from "./alert-scoring-coding";
 import { allocationCoding } from "./allocation-coding";
 import { allocationCode, allocationOutput } from "./allocation-revisions";
 import { analyticsAnalysis } from "./analysis";
@@ -32,6 +34,10 @@ import { dockCode, dockOutput } from "./dock-validation";
 import { followupCoding } from "./followup-coding";
 import { followupCode, followupOutput } from "./followup-sample";
 import { handoffCoding } from "./handoff-coding";
+import {
+  triangulationCode,
+  triangulationOutput,
+} from "./incident-triangulation";
 import { intervalCoding } from "./interval-coding";
 import { intervalCode, intervalOutput } from "./interval-coverage";
 import { joinCode, joinOutput } from "./joins";
@@ -273,8 +279,28 @@ else:
         report(label, rows)
     report("ALL", [(x, y) for _, x, y in shipments])`;
 
+const alertSolution = `${alertScoringCoding.initialCode}
+keys = ["TP", "FP", "FN", "TN", "low_support", "pending", "pending_alert"]
+counts = dict.fromkeys(keys, 0)
+for total, incomplete, actual in data["weeks"]:
+    if total < data["minimum"]:
+        counts["low_support"] += 1
+        continue
+    alert = incomplete * 10000 >= data["threshold_bps"] * total
+    if actual is None:
+        counts["pending"] += 1
+        counts["pending_alert"] += alert
+    else:
+        group = {(True, 1): "TP", (True, 0): "FP", (False, 1): "FN", (False, 0): "TN"}
+        counts[group[alert, actual]] += 1
+print(",".join(f"{key}={counts[key]}" for key in keys))`;
+
 test("transformation and exploration lessons have verified outcomes and exact fixture links", () => {
   const downloads = new Map([
+    [
+      "choose-an-alert-threshold-before-checking-later-weeks",
+      ["weekly-alert-audit.csv"],
+    ],
     [
       "compare-pooled-and-service-specific-correlations",
       ["service-pair-audit.csv"],
@@ -319,12 +345,13 @@ test("transformation and exploration lessons have verified outcomes and exact fi
     "compare-confirmations-at-fixed-shipment-ages",
     "draw-and-weight-a-stratified-followup-sample",
     "audit-influential-pairs-with-leave-one-out",
+    "test-competing-scan-failure-explanations",
   ]);
   for (const { key, lessons } of analyticsAnalysis) {
     assert.equal(lessons[0].type, "LESSON_INTRODUCTION");
     assert.equal(
       lessons.filter((lesson) => lesson.type === "EXERCISE_CODING").length,
-      key === "dataframe-transforms" ? 9 : 5,
+      key === "dataframe-transforms" ? 9 : 6,
     );
     for (const lesson of lessons) {
       const fences = (body: string) =>
@@ -364,6 +391,7 @@ test("transformation and exploration lessons have verified outcomes and exact fi
     scanPanelCoding,
     followupCoding,
     correlationCoding,
+    alertScoringCoding,
     handoffCoding,
     snapshotCoding,
     clockCoding,
@@ -398,6 +426,21 @@ test(
       }
     }
     for (const [exercise, correct, wrong] of [
+      [
+        alertScoringCoding,
+        alertSolution,
+        alertSolution.replace(
+          'incomplete * 10000 >= data["threshold_bps"] * total',
+          'round(incomplete * 10000 / total) >= data["threshold_bps"]',
+        ),
+      ],
+      [
+        alertScoringCoding,
+        alertSolution,
+        alertSolution
+          .replace("if actual is None:", "if False:")
+          .replace("group[alert, actual]", "group[alert, actual or 0]"),
+      ],
       [
         correlationCoding,
         correlationSolution,
@@ -566,6 +609,10 @@ test(
     }
     assert.equal(await execute(sqlStarter, ""), "NO SHIPMENTS");
     assert.equal(
+      await execute(alertSolution, ""),
+      "TP=1,FP=0,FN=1,TN=0,low_support=1,pending=1,pending_alert=1",
+    );
+    assert.equal(
       await execute(correlationSolution, ""),
       "local:3/4,r=1.000\nremote:0/1,r=NA\nALL:3/5,r=1.000",
     );
@@ -622,6 +669,63 @@ test(
       "EAST:3,2\nWEST:1,1",
     );
     assert.equal(sqlReadiness.type, "LESSON_EXPLORATION");
+  },
+);
+
+test(
+  "Python keeps the alert threshold frozen and distinguishes independent evidence states",
+  { skip: !python },
+  () => {
+    const cwd = mkdtempSync(join(tmpdir(), "analytics-holdout-"));
+    const run = (code: string) =>
+      execFileSync(python!, ["-c", code], {
+        cwd,
+        encoding: "utf8",
+        stdio: ["pipe", "pipe", "pipe"],
+        timeout: 30_000,
+      })
+        .trim()
+        .replace(/\r\n/g, "\n");
+    try {
+      const fixture = "weekly-alert-audit.csv";
+      const file = join(cwd, fixture);
+      copyFileSync(new URL(fixture, files), file);
+      assert.equal(run(alertHoldoutCode), alertHoldoutOutput);
+      const moreSupport = run(
+        alertHoldoutCode.replace("minimum=20", "minimum=10"),
+      );
+      assert.match(
+        moreSupport,
+        /frozen:20%\nlater:TP=2,FP=1,FN=1,TN=1,low_support=0,pending=1,pending_alert=1$/,
+      );
+      const data = readFileSync(file, "utf8");
+      assert(data.includes("8,100,19,1"));
+      writeFileSync(file, data.replace("8,100,19,1", "8,100,19,0"));
+      assert.equal(
+        run(alertHoldoutCode),
+        alertHoldoutOutput.replace(
+          "later:TP=1,FP=1,FN=1,TN=1",
+          "later:TP=1,FP=1,FN=0,TN=2",
+        ),
+      );
+      assert.equal(run(triangulationCode), triangulationOutput);
+      const backup = triangulationCode.replace(
+        '("05", "night", 0, None, 1)',
+        '("05", "night", 0, 0, 1)',
+      );
+      assert.notEqual(backup, triangulationCode);
+      assert.equal(
+        run(backup),
+        triangulationOutput
+          .replace("night,backup_unknown:1(05)\n", "")
+          .replace(
+            "night,no_record_in_either_feed:1(09)",
+            "night,no_record_in_either_feed:2(05,09)",
+          ),
+      );
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+    }
   },
 );
 
