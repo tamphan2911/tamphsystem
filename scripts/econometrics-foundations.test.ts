@@ -22,6 +22,10 @@ import {
   multipleRegression,
   multipleRegressionRows,
 } from "../packages/db/prisma/learning-content/econometrics/multiple-regression";
+import {
+  regressionInference,
+  regressionInferenceRows,
+} from "../packages/db/prisma/learning-content/econometrics/regression-inference";
 
 test("bilingual chapter drafts teach concepts, point to matching scripts and disclose solutions separately", () => {
   const data = economicDataRows();
@@ -42,6 +46,11 @@ test("bilingual chapter drafts teach concepts, point to matching scripts and dis
       ...multipleRegressionRows(),
       stem: "multiple-ols",
     },
+    {
+      section: regressionInference,
+      ...regressionInferenceRows(),
+      stem: "joint-f",
+    },
   ];
   for (const {
     section,
@@ -51,7 +60,7 @@ test("bilingual chapter drafts teach concepts, point to matching scripts and dis
     practice,
     stem,
   } of chapters) {
-    assert.equal(readings.length, 5);
+    assert.equal(readings.length, stem === "joint-f" ? 4 : 5);
     assert.equal(introduction.type, "LESSON_INTRODUCTION");
     assert.equal(lab.type, "LESSON_WORKSHOP");
     assert.equal(practice.type, "LESSON_EXPLORATION");
