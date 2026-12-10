@@ -17,8 +17,10 @@ import {
 import { gradeProject, submitProject } from "./projectStore";
 import {
   analyticsProjectSessionId,
+  crowdCapstoneId,
   projectDownloadName,
   projectInstructionsFor,
+  projectUploadErrorFor,
   requiresProjectInstructor,
 } from "./projectRules";
 import vi from "./ui.vi.json";
@@ -151,9 +153,37 @@ test("project uploads allow normal PDFs, quoted CSV queries, and RIS; reject uns
   assert.ok(!projectFileMatches("csv", new Uint8Array([0xff, 44, 1])));
 });
 
+test("crowdfunding uses a fully localized two-PDF instructor project", () => {
+  assert.equal(requiresProjectInstructor(crowdCapstoneId), true);
+  const slots = projectSlotsFor(crowdCapstoneId);
+  const rubric = projectRubricFor(crowdCapstoneId);
+  assert.deepEqual(
+    slots.map(({ label, extension }) => [label, extension]),
+    [
+      ["Decision brief", "pdf"],
+      ["Calculation appendix", "pdf"],
+    ],
+  );
+  assert.deepEqual(
+    rubric.map(({ key }) => key),
+    Object.keys(pass),
+  );
+  for (const phrase of [
+    ...rubric.flatMap(({ label, detail }) => [label, detail]),
+    ...slots.map(({ label }) => label),
+    projectInstructionsFor(crowdCapstoneId),
+    projectUploadErrorFor(crowdCapstoneId),
+  ])
+    assert(Object.hasOwn(vi, phrase), phrase);
+});
+
 const database = process.env.LEARN_TEST_DATABASE_URL;
 
-for (const sessionId of [policyMemoSessionId, analyticsProjectSessionId])
+for (const sessionId of [
+  policyMemoSessionId,
+  analyticsProjectSessionId,
+  crowdCapstoneId,
+])
   test(
     `${sessionId} is graded by an instructor and completes on a passing score`,
     { skip: !database },

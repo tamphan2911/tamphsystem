@@ -1,0 +1,9 @@
+campaign,provider_cash_million_vnd,pending_out_million_vnd,ledger_remaining_million_vnd,request_million_vnd,approved_independently,destination_verified,dispute_open
+C01,65,5,60,30,1,1,0
+C02,41,3,38,29,1,0,0
+C03,32,0,32,36,1,1,0
+C04,80,7,72,40,1,1,0
+C05,53,8,45,25,0,1,1
+C06,20,0,20,20,1,1,0
+C07,35,5,32,24,1,1,0
+C08,61,4,57,22,1,1,1

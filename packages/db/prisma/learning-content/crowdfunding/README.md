@@ -71,3 +71,15 @@ overlap, and policy contrasts. The 32-minute review rotates ten bilingual
 questions from 100 items. The draft now has 40 instructional sessions in five
 sections. The independent capstone, separate cumulative assessments, and
 full-course provisioning and live verification still remain.
+
+## Capstone draft
+
+An independent decision brief compares staffing a payout exception desk with
+running a loan follow-up pilot. Its two original CSVs include a payout with
+multiple holds, equal-score loans competing for one slot, and an unverified
+repayment. The instructor rubric supports a memo and reproducible calculation
+appendix. Neither assigning the employee nor measuring the held amount
+establishes an avoided loss or a causal benefit. The local PostgreSQL test
+submits two PDFs, checks no AI grading job is scheduled, and records completion
+after an instructor passes the project. The capstone is not yet provisioned
+in the catalog.

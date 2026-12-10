@@ -75,6 +75,7 @@ export const projectGradeError =
 
 export const policyMemoSessionId = "macroeconomics-2-policy-memo";
 export const analyticsProjectSessionId = "large-scale-data-analytics-report";
+export const crowdCapstoneId = "crowdfunding-and-crowd-markets-operations-memo";
 const policyMemoSlots = [
   { kind: "PROPOSAL", label: "Policy memo", extension: "pdf", maxMB: 8 },
   {
@@ -170,6 +171,53 @@ const analyticsRubric = [
   detail: string;
 }[];
 
+const crowdSlots = [
+  { kind: "PROPOSAL", label: "Decision brief", extension: "pdf", maxMB: 8 },
+  {
+    kind: "LITERATURE_REVIEW",
+    label: "Calculation appendix",
+    extension: "pdf",
+    maxMB: 4,
+  },
+] as const;
+
+const crowdRubric = [
+  {
+    key: "question",
+    label: "Payout reconciliation",
+    detail:
+      "Calculate the discrepancy and all hold reasons, counting each request only once.",
+  },
+  {
+    key: "literature",
+    label: "Predictive evaluation and missingness",
+    detail:
+      "Freeze the rule, reproduce the test metrics and distinguish unverified from on-time outcomes.",
+  },
+  {
+    key: "methods",
+    label: "Traceable calculations",
+    detail:
+      "Provide checkable formulas or copyable code, selected IDs, and a labeled chart or table.",
+  },
+  {
+    key: "search",
+    label: "Justified decision",
+    detail:
+      "Justify the staffing choice, the cost of deferral, and evidence that would change the decision.",
+  },
+  {
+    key: "references",
+    label: "Sensitivity and limitations",
+    detail:
+      "Recompute both scenarios and explain why neither measures the intervention's causal benefit.",
+  },
+] as const satisfies readonly {
+  key: ProjectRubricKey;
+  label: string;
+  detail: string;
+}[];
+
 function instructorProject(sessionId: string) {
   switch (sessionId) {
     case policyMemoSessionId:
@@ -191,6 +239,16 @@ function instructorProject(sessionId: string) {
           "Upload the decision brief and reproduction appendix as PDFs within the listed limits.",
         instructions:
           "An instructor grades this project. Submit the decision brief and reproduction appendix as separate PDFs.",
+      };
+    case crowdCapstoneId:
+      return {
+        slots: crowdSlots,
+        rubric: crowdRubric,
+        filenames: ["decision-brief", "calculation-appendix"],
+        uploadError:
+          "Upload the decision brief and calculation appendix as PDFs within the listed limits.",
+        instructions:
+          "An instructor grades this project. Submit the decision brief and calculation appendix as separate PDFs.",
       };
   }
 }

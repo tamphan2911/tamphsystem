@@ -1,0 +1,17 @@
+loan,window,channel,score,late
+V21,validation,partner,96,1
+V22,validation,direct,88,0
+V23,validation,partner,83,1
+V24,validation,direct,78,0
+V25,validation,partner,75,1
+V26,validation,direct,68,0
+V27,validation,partner,55,0
+V28,validation,direct,49,1
+T21,test,direct,97,1
+T22,test,partner,92,0
+T23,test,direct,84,0
+T24,test,partner,84,1
+T25,test,direct,78,0
+T26,test,partner,71,
+T27,test,direct,62,0
+T28,test,partner,52,1
