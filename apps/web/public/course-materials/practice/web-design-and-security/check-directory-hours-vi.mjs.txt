@@ -1,0 +1,16 @@
+import assert from "node:assert/strict";
+import { serviceStatus } from "./directory-hours.mjs";
+
+// Trước giờ mở, đúng giờ mở, trước giờ đóng, đúng giờ đóng.
+assert.equal(serviceStatus("library", 7), "closed");
+assert.equal(serviceStatus("library", 8), "open");
+assert.equal(serviceStatus("library", 16), "open");
+assert.equal(serviceStatus("library", 17), "closed");
+assert.equal(serviceStatus("help-desk", 8), "closed");
+assert.equal(serviceStatus("help-desk", 9), "open");
+assert.equal(serviceStatus("help-desk", 16), "closed");
+// Kiểm riêng kiểu dữ liệu, số lẻ và mã không có trong bảng.
+assert.equal(serviceStatus("library", "8"), "invalid-hour");
+assert.equal(serviceStatus("library", 8.5), "invalid-hour");
+assert.equal(serviceStatus("printing", 10), "unknown-service");
+console.log("Đã đạt 10 phép kiểm giờ dịch vụ.");

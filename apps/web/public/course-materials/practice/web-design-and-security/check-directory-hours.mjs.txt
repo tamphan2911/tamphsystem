@@ -1,0 +1,16 @@
+import assert from "node:assert/strict";
+import { serviceStatus } from "./directory-hours.mjs";
+
+// Before opening, at opening, before closing, and at closing.
+assert.equal(serviceStatus("library", 7), "closed");
+assert.equal(serviceStatus("library", 8), "open");
+assert.equal(serviceStatus("library", 16), "open");
+assert.equal(serviceStatus("library", 17), "closed");
+assert.equal(serviceStatus("help-desk", 8), "closed");
+assert.equal(serviceStatus("help-desk", 9), "open");
+assert.equal(serviceStatus("help-desk", 16), "closed");
+// Check the type, fractional hours, and an absent service separately.
+assert.equal(serviceStatus("library", "8"), "invalid-hour");
+assert.equal(serviceStatus("library", 8.5), "invalid-hour");
+assert.equal(serviceStatus("printing", 10), "unknown-service");
+console.log("10 directory checks passed.");

@@ -1,7 +1,7 @@
 const practiceFile =
   /^\/course-materials\/practice\/[a-z0-9-]+\/[a-z0-9-]+\.(?:arff|csv|ipynb|json|jsonl|parquet|py|r|rds|tsv|txt|xls|xlsx)$/;
 const webSourceDownload =
-  /^\/course-materials\/practice\/web-design-and-security\/(?:[a-z0-9-]+\.(?:html|css)|semantic-route\.svg)\.txt$/;
+  /^\/course-materials\/practice\/web-design-and-security\/(?:[a-z0-9-]+\.(?:html|css|mjs)|semantic-route\.svg)\.txt$/;
 const rFinanceFigure =
   /^\/course-materials\/practice\/r-finance\/(?:series|viz)-[a-z0-9-]+\.png$/;
 const desktopSetupFigure =

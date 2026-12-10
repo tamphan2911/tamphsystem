@@ -1,0 +1,21 @@
+// Mỗi bản ghi mô tả một dịch vụ trong một ngày, không qua nửa đêm.
+export const services = Object.freeze([
+  Object.freeze({ id: "library", opens: 8, closes: 17 }),
+  Object.freeze({ id: "help-desk", opens: 9, closes: 16 }),
+]);
+
+export function serviceStatus(serviceId, hour) {
+  // Kiểm kiểu và khoảng trước khi tìm dịch vụ.
+  if (!Number.isInteger(hour) || hour < 0 || hour > 23) {
+    return "invalid-hour";
+  }
+
+  for (const service of services) {
+    if (service.id === serviceId) {
+      // Đúng giờ mở thì mở; đúng giờ đóng thì đóng.
+      return service.opens <= hour && hour < service.closes ? "open" : "closed";
+    }
+  }
+
+  return "unknown-service";
+}

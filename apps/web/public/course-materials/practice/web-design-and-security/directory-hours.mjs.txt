@@ -1,0 +1,21 @@
+// Each record describes one service in one day, without crossing midnight.
+export const services = Object.freeze([
+  Object.freeze({ id: "library", opens: 8, closes: 17 }),
+  Object.freeze({ id: "help-desk", opens: 9, closes: 16 }),
+]);
+
+export function serviceStatus(serviceId, hour) {
+  // Check the type and range before looking up the service.
+  if (!Number.isInteger(hour) || hour < 0 || hour > 23) {
+    return "invalid-hour";
+  }
+
+  for (const service of services) {
+    if (service.id === serviceId) {
+      // Include the opening hour; exclude the closing hour.
+      return service.opens <= hour && hour < service.closes ? "open" : "closed";
+    }
+  }
+
+  return "unknown-service";
+}

@@ -13,6 +13,12 @@ import { internetFoundations } from "./internet-foundations";
 import { internetHttp } from "./internet-http";
 import { internetPractice, localDirectoryLab } from "./internet-lab";
 import { internetResources } from "./internet-resources";
+import {
+  jsFoundations,
+  jsLogicPractice,
+  jsLogicWorkshop,
+  jsSources,
+} from "./js-foundations";
 import { p, webSources } from "./model";
 
 export const internetSection = {
@@ -96,4 +102,23 @@ export const cssSection = {
   },
   lessons: [...cssFoundations, ...cssLayout, cssWorkshop],
   practice: cssPractice,
+};
+
+export const javascriptSection = {
+  key: "javascript",
+  title: p(
+    "JavaScript logic and browser behavior",
+    "Logic JavaScript và hành vi trên trình duyệt",
+  ),
+  introduction: {
+    key: "javascript-introduction",
+    title: "Section introduction: JavaScript",
+    titleVi: "Giới thiệu chương: JavaScript",
+    type: "LESSON_INTRODUCTION" as const,
+    estimatedMinutes: 5,
+    content: `Start with [Learning Web Design, Chapters 22–23](${jsSources.book}): statements and values, functions, conditions, arrays and loops. Run and edit the campus directory's opening-hours rule using Node.js before connecting any behavior to the page.`,
+    contentVi: `Bắt đầu với [Learning Web Design, chương 22–23](${jsSources.book}) (tiếng Anh): câu lệnh và giá trị, hàm, điều kiện, mảng và vòng lặp. Dùng Node.js chạy và sửa quy tắc giờ mở cửa trước khi nối hành vi vào trang danh mục.`,
+  },
+  lessons: [...jsFoundations, jsLogicWorkshop],
+  practice: jsLogicPractice,
 };

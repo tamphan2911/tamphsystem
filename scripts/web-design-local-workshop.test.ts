@@ -27,6 +27,7 @@ import {
   designSection,
   htmlSection,
   internetSection,
+  javascriptSection,
 } from "../packages/db/prisma/learning-content/web-design-and-security/draft";
 import { localDirectoryLab } from "../packages/db/prisma/learning-content/web-design-and-security/internet-lab";
 import { internetReview } from "../packages/db/prisma/learning-content/web-design-and-security/internet-review";
@@ -87,6 +88,7 @@ test("Internet foundations teach before examples and link localized source downl
     ...designSection.lessons,
     ...htmlSection.lessons,
     ...cssSection.lessons,
+    ...javascriptSection.lessons,
   ]) {
     const check = readCompletionCheck(lesson.completionCheck);
     assert.ok(check?.explanation && check.explanationVi, lesson.key);
