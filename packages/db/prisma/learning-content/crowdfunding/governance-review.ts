@@ -542,6 +542,103 @@ export function crowdGovernanceReview() {
           ),
         ),
       ),
+      family(
+        "confirmed-overlap-in-reserves",
+        ({ name: [en, vi], cash, pending }) => {
+          const disputed = pending + 5;
+          const overlap = pending - 2;
+          const reserved = disputed + pending - overlap;
+          return both(
+            t(
+              en +
+                " has " +
+                cash +
+                " million VND before reserves. Open disputes require " +
+                disputed +
+                " and unpaid refunds require " +
+                pending +
+                ". Order records show " +
+                overlap +
+                " refers to exactly the same obligation on both lists. Which two values follow before authorization?",
+              vi +
+                " có " +
+                cash +
+                " triệu đồng trước khi giữ tiền. Tranh chấp cần giữ " +
+                disputed +
+                " và khoản hoàn chưa trả cần giữ " +
+                pending +
+                ". Chứng từ theo đơn xác nhận có " +
+                overlap +
+                " là cùng một nghĩa vụ ở hai danh sách. Hai số nào đúng trước bước phê duyệt?",
+            ),
+            t(
+              "Combined reserve: " + reserved + ".",
+              "Tổng cần giữ: " + reserved + ".",
+            ),
+            t(
+              "Cash ceiling: " + (cash - reserved) + ".",
+              "Mức tiền tối đa có thể dùng: " + (cash - reserved) + ".",
+            ),
+            t(
+              "Combined reserve: " + (disputed + pending) + ".",
+              "Tổng cần giữ: " + (disputed + pending) + ".",
+            ),
+            t(
+              "Cash ceiling: " + (cash - disputed) + ".",
+              "Mức tiền tối đa có thể dùng: " + (cash - disputed) + ".",
+            ),
+          );
+        },
+      ),
+      family(
+        "queued-payouts-consume-approval",
+        ({ name: [en, vi], cash, pending }) => {
+          const paid = 12;
+          const headroom = cash - pending - paid;
+          return both(
+            t(
+              "For one obligation, " +
+                en +
+                " has an authority cap of " +
+                cash +
+                " million VND. It has paid " +
+                paid +
+                " and another " +
+                pending +
+                " is already approved and waiting. The new request is " +
+                (headroom + 2) +
+                ". No cancellations or other payments are expected. Which two statements are correct?",
+              "Với một nghĩa vụ, " +
+                vi +
+                " được duyệt chi tối đa " +
+                cash +
+                " triệu đồng. Đã trả " +
+                paid +
+                " và còn " +
+                pending +
+                " đã duyệt đang chờ chuyển. Đề nghị mới là " +
+                (headroom + 2) +
+                ". Không dự kiến hủy lệnh hay chi khoản nào khác. Hai nhận định nào đúng?",
+            ),
+            t(
+              "There is " + headroom + " million of authority remaining.",
+              "Hạn mức còn " + headroom + " triệu.",
+            ),
+            t(
+              "Settling the queued payment alone does not increase the remaining authority.",
+              "Chỉ chuyển xong khoản đang chờ không làm tăng hạn mức còn lại.",
+            ),
+            t(
+              "The new request may be paid in full under the original authority.",
+              "Có thể chi đủ đề nghị mới theo phê duyệt ban đầu.",
+            ),
+            t(
+              "A queued approval does not count toward the cap until the money leaves.",
+              "Khoản đã duyệt đang chờ chưa tính vào hạn mức cho đến khi tiền chuyển đi.",
+            ),
+          );
+        },
+      ),
     ],
     match: [
       [

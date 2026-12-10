@@ -144,7 +144,7 @@ test("governance review keeps assessment choices bilingual and scores ten distin
   const bank = crowdGovernanceReview();
   assert(validRules(bank.blueprint) && isProgressive(bank.blueprint));
   assert(hasRotationCapacity(bank.blueprint, bank.questions));
-  assert.equal(bank.questions.length, 110);
+  assert.equal(bank.questions.length, 120);
   assert.equal(bank.seconds, 1920);
   const previous = new Set(
     crowdDraft

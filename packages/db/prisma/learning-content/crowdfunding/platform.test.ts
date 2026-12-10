@@ -33,7 +33,7 @@ test("the platform draft keeps stable bilingual sessions and restricts the pilot
     { key: "crowd-financing-models", count: 23 },
     { key: "platforms-and-matching", count: 25 },
     { key: "lending-and-investment", count: 26 },
-    { key: "governance-and-controls", count: 16 },
+    { key: "governance-and-controls", count: 24 },
     { key: "outcomes-and-network-evidence", count: 16 },
   ]);
   assert(isLessonPracticeFile(pilotFile));

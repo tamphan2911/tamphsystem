@@ -1,4 +1,10 @@
 import { readingGovernanceAccess } from "./governance-access";
+import {
+  readingApprovalHeadroom,
+  readingApprovalRevision,
+  readingReserveOverlap,
+} from "./governance-authority";
+import { readingAuthorityWorkshop } from "./governance-authority-workshop";
 import { readingGovernanceCloseWorkshop } from "./governance-close-workshop";
 import { readingGovernanceConflicts } from "./governance-conflicts";
 import { readingGovernanceControlSampling } from "./governance-control-sampling";
@@ -11,6 +17,12 @@ import { readingGovernanceEvidenceWindow } from "./governance-evidence-window";
 import { readingGovernanceMonitoring } from "./governance-monitoring";
 import { readingGovernancePartialRelease } from "./governance-partial-release";
 import { readingGovernanceReversals } from "./governance-reversals";
+import {
+  readingApprovalHandoff,
+  readingDisputeAppeal,
+  readingPolicyVersionSelection,
+  readingRepairVerification,
+} from "./governance-review-evidence";
 import { readingGovernanceRules } from "./governance-rules";
 import { readingGovernanceWorkshop } from "./governance-workshop";
 import { crowdIntroduction, t } from "./model";
@@ -48,6 +60,10 @@ export const crowdGovernance = {
           "Report holds, audit controls and reconstruct an earlier cash close",
           "Báo hồ sơ đang giữ, kiểm tra kiểm soát và dựng lại số dư ở mốc cũ",
         ),
+        t(
+          "Apply authority and cash limits to a proposed payment batch",
+          "Đối chiếu thẩm quyền và tiền dùng được trước khi lập đợt chi",
+        ),
       ],
       context: t(
         "Several fictional Foundry workshops are awaiting payouts. Each has a different issue: an approving manager with a financial interest, a changed destination, an unexplained ledger difference, or an open dispute. You must decide what the evidence supports and what still needs checking.",
@@ -62,16 +78,24 @@ export const crowdGovernance = {
     readingGovernanceAccess,
     readingGovernanceEvidence,
     readingGovernanceEvidenceWindow,
+    readingApprovalRevision,
+    readingApprovalHeadroom,
     readingGovernanceCustody,
     readingGovernanceReversals,
     readingGovernanceDisputes,
+    readingDisputeAppeal,
     readingGovernancePartialRelease,
+    readingReserveOverlap,
     readingGovernanceEscalation,
+    readingApprovalHandoff,
     readingGovernanceRules,
+    readingPolicyVersionSelection,
     readingGovernanceDisclosure,
     readingGovernanceMonitoring,
     readingGovernanceControlSampling,
+    readingRepairVerification,
     readingGovernanceCloseWorkshop,
     readingGovernanceWorkshop,
+    readingAuthorityWorkshop,
   ],
 } as const;

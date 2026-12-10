@@ -1,0 +1,6 @@
+campaign,available_cash_million_vnd,dispute_reserve_million_vnd,refund_reserve_million_vnd,documented_overlap_million_vnd,authority_cap_million_vnd,prior_paid_million_vnd,active_commitment_million_vnd,requested_million_vnd,current_revision,approved_revision,routine_checks_pass
+Mesa,94,20,14,8,65,22,12,30,4,4,1
+Pine,56,18,14,6,90,12,8,35,2,2,1
+Loom,75,16,12,4,58,25,12,25,3,3,1
+Clay,78,12,7,2,72,20,10,28,7,6,1
+Reed,67,10,6,3,81,25,14,34,3,3,0
