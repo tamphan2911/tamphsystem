@@ -1,0 +1,17 @@
+case_id,cohort,channel,eligible,due_by_cutoff,notice_on_time,override_requested,approval_recorded,source_match
+X01,baseline,counter,1,1,1,0,0,1
+X02,baseline,counter,1,1,1,1,1,1
+X03,baseline,counter,1,1,0,1,0,1
+X04,baseline,email,1,1,0,0,0,1
+X05,baseline,email,1,1,1,0,0,1
+X06,baseline,email,1,0,,0,0,1
+X07,baseline,email,0,1,0,1,0,1
+X08,baseline,counter,1,1,,0,0,0
+Y01,pilot,counter,1,1,1,0,0,1
+Y02,pilot,counter,1,1,1,1,1,1
+Y03,pilot,counter,1,1,0,0,0,1
+Y04,pilot,email,1,1,1,1,0,1
+Y05,pilot,email,1,1,1,0,0,1
+Y06,pilot,email,1,0,,0,0,1
+Y07,pilot,counter,0,1,1,0,0,1
+Y08,pilot,email,1,1,,1,0,0

@@ -24,6 +24,7 @@ import { elicitationReview } from "./elicitation-review";
 import { businessPrototyping } from "./prototyping";
 import { prototypeReview } from "./prototype-review";
 import { businessValidation } from "./validation";
+import { validationReview } from "./validation-review";
 import { baPractice } from "./model";
 import { businessProfession } from "./profession";
 import { professionReview } from "./profession-review";
@@ -34,6 +35,7 @@ const planningDownload = baPractice + "/planning-work-plan.csv";
 const traceDownload = baPractice + "/requirement-impact-register.csv";
 const elicitationDownload = baPractice + "/elicitation-evidence-log.csv";
 const prototypeDownload = baPractice + "/prototype-legacy-cases.csv";
+const acceptanceDownload = baPractice + "/validation-acceptance.csv";
 
 test("the draft teaches definitions and method before cases in both languages", () => {
   const modules = [
@@ -48,7 +50,7 @@ test("the draft teaches definitions and method before cases in both languages", 
   ];
   assert.deepEqual(
     modules.map(({ lessons }) => lessons.length),
-    [12, 17, 13, 11, 10, 12, 9, 6],
+    [12, 17, 13, 11, 10, 12, 9, 10],
   );
   for (const { lessons } of modules) {
     assert.equal(lessons[0].type, "LESSON_INTRODUCTION");
@@ -93,6 +95,9 @@ test("the draft teaches definitions and method before cases in both languages", 
               ],
               "compare-the-legacy-threshold-to-policy-in-a-worksheet": [
                 prototypeDownload,
+              ],
+              "reconcile-observed-results-with-the-accepted-version": [
+                acceptanceDownload,
               ],
             } as Record<string, string[]>
           )[lesson.key] ?? [],
@@ -440,6 +445,49 @@ test("legacy samples separate eligibility, an exact threshold, and repeated noti
   assert.equal(new Set(sends.map(({ key }) => key)).size, 1);
 });
 
+test("acceptance evidence separates versions and identifies all incorrect releases", () => {
+  const rows = readFileSync(
+    new URL(
+      "../../../../../apps/web/public" + acceptanceDownload,
+      import.meta.url,
+    ),
+    "utf8",
+  )
+    .trim()
+    .split(/\r?\n/)
+    .slice(1)
+    .map((line) => {
+      const [id, version, eligible, amount, checks, receipt, observed] =
+        line.split(",");
+      return {
+        id,
+        version,
+        eligible: eligible === "1",
+        amount: Number(amount),
+        checks: Number(checks),
+        receipt: receipt === "1",
+        observed,
+      };
+    });
+  const mismatch = (strict = false) =>
+    rows
+      .filter((r) => {
+        const cap = r.version === "R7v2" ? 300_000 : 400_000;
+        const required = (
+          strict && r.version === "R7v2" ? r.amount > cap : r.amount >= cap
+        )
+          ? 2
+          : 1;
+        const expected =
+          r.eligible && r.receipt && r.checks >= required ? "ready" : "hold";
+        return r.observed !== expected;
+      })
+      .map(({ id }) => id);
+  assert.deepEqual(mismatch(), ["V02", "V04", "V06"]);
+  assert.deepEqual(mismatch(true), ["V04", "V06"]);
+  assert.equal(rows.filter(({ version }) => version === "R7v2").length, 8);
+});
+
 for (const review of [
   professionReview,
   enterpriseReview,
@@ -448,6 +496,7 @@ for (const review of [
   changeControlReview,
   elicitationReview,
   prototypeReview,
+  validationReview,
 ])
   test(`${review.name} rotates ten distinct bilingual draws`, () => {
     const { blueprint, questions, seconds } = review();

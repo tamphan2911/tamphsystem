@@ -1,0 +1,11 @@
+case_id,requirement_version,eligible,amount_vnd,independent_checks,receipt_recorded,observed_state
+V01,R7v2,1,299999,1,1,ready
+V02,R7v2,1,300000,1,1,ready
+V03,R7v2,1,300001,2,1,ready
+V04,R7v2,0,400000,2,1,ready
+V05,R7v2,1,275000,1,0,hold
+V06,R7v2,1,340000,2,0,ready
+V07,R7v2,1,300000,2,1,ready
+V08,R7v2,1,200000,0,1,hold
+V09,R7v1,1,320000,1,1,ready
+V10,R7v1,1,400000,2,0,hold

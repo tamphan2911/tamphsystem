@@ -18,6 +18,7 @@ import { gradeProject, submitProject } from "./projectStore";
 import {
   analyticsProjectSessionId,
   crowdCapstoneId,
+  businessAnalysisCapstoneId,
   projectDownloadName,
   projectInstructionsFor,
   projectUploadErrorFor,
@@ -183,6 +184,7 @@ for (const sessionId of [
   policyMemoSessionId,
   analyticsProjectSessionId,
   crowdCapstoneId,
+  businessAnalysisCapstoneId,
 ])
   test(
     `${sessionId} is graded by an instructor and completes on a passing score`,

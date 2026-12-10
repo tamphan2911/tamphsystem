@@ -76,6 +76,8 @@ export const projectGradeError =
 export const policyMemoSessionId = "macroeconomics-2-policy-memo";
 export const analyticsProjectSessionId = "large-scale-data-analytics-report";
 export const crowdCapstoneId = "crowdfunding-and-crowd-markets-operations-memo";
+export const businessAnalysisCapstoneId =
+  "business-analysis-requirements-capstone";
 const policyMemoSlots = [
   { kind: "PROPOSAL", label: "Policy memo", extension: "pdf", maxMB: 8 },
   {
@@ -218,8 +220,64 @@ const crowdRubric = [
   detail: string;
 }[];
 
+const businessAnalysisSlots = [
+  { kind: "PROPOSAL", label: "Decision brief", extension: "pdf", maxMB: 8 },
+  {
+    kind: "LITERATURE_REVIEW",
+    label: "Requirements package",
+    extension: "pdf",
+    maxMB: 4,
+  },
+] as const;
+const businessAnalysisRubric = [
+  {
+    key: "question",
+    label: "Evidence reconciliation",
+    detail:
+      "Use the correct cohorts and denominators; identify confirmed and unresolved control gaps without counting any claim twice.",
+  },
+  {
+    key: "literature",
+    label: "Traceable requirements and models",
+    detail:
+      "Link four versioned requirements to evidence, case and event identifiers, ownership and agreeing models.",
+  },
+  {
+    key: "methods",
+    label: "Acceptance coverage",
+    detail:
+      "Define observable expected outcomes for ordinary, exception, permission and repeat-event cases.",
+  },
+  {
+    key: "search",
+    label: "Defensible recommendation",
+    detail:
+      "Compare three real options and name authority, mandatory controls, and the evidence needed before approval.",
+  },
+  {
+    key: "references",
+    label: "Change analysis and limitations",
+    detail:
+      "Reconcile the controlled edit, state which gaps remain, and distinguish measured evidence from assumptions.",
+  },
+] as const satisfies readonly {
+  key: ProjectRubricKey;
+  label: string;
+  detail: string;
+}[];
+
 function instructorProject(sessionId: string) {
   switch (sessionId) {
+    case businessAnalysisCapstoneId:
+      return {
+        slots: businessAnalysisSlots,
+        rubric: businessAnalysisRubric,
+        filenames: ["decision-brief", "requirements-package"],
+        uploadError:
+          "Upload the decision brief and requirements package as PDFs within the listed limits.",
+        instructions:
+          "An instructor grades this project. Submit the decision brief and requirements package as separate PDFs.",
+      };
     case policyMemoSessionId:
       return {
         slots: policyMemoSlots,

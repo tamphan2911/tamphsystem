@@ -1,7 +1,8 @@
 # Business Analysis
 
-Status: in development. The first seven modules and their section reviews
-are implemented. Do not provision this incomplete course.
+Status: in development. All eight modules have teaching sessions and a
+section review, and the instructor-graded capstone is implemented. Do not
+provision this incomplete course.
 
 Primary textbook: Debra Paul, James Cadle, Malcolm Eva, Craig Rollason, and
 Jonathan Hunsley, [Business Analysis, fourth edition](https://www.oreilly.com/library/view/business-analysis-4th/9781780175126/),
@@ -31,12 +32,11 @@ with different, clearly bounded samples for different lessons.
 | Requirements scope and change control | Ch. 12, managing requirements; ch. 11, requirements catalogues | Establish a baseline and trace evidence, priority, changes, authority and acceptance | 10 teaching sessions and the section review |
 | Elicitation and evidence | Ch. 5, investigation techniques and applicability; ch. 10, requirements elicitation | Compare interviews, observation, workshops, focus groups and record/interface evidence | 12 teaching sessions and the section review |
 | Prototyping and existing systems | Ch. 5, scenarios and prototyping; ch. 8, formulating options and design thinking | Test a mock workflow with accessible scenarios and reconcile documented versus observed behavior using synthetic records | Nine teaching sessions and the section review |
-| Model, verify and validate requirements | Ch. 11, modelling functional and data requirements and cross-checking models; ch. 12, requirements validation; ch. 13, deliverables | Link data and behavior models to a verifiable requirement package and acceptance cases | Six sessions drafted, including attributes and cross-model consistency |
+| Model, verify and validate requirements | Ch. 11, modelling functional and data requirements and cross-checking models; ch. 12, requirements validation; ch. 13, deliverables | Link data and behavior models to a verifiable requirement package and acceptance cases | 10 teaching sessions and the section review |
 
-Before publication: complete at least 150 substantive sessions, prepare the
-remaining section banks and independent midterm and final banks, then add an
-original capstone that requires a defensible recommendation and a traceable
-requirements package. Audit section sequencing and Vietnamese, the relevance
+Before publication: complete at least 150 substantive sessions and prepare
+independent midterm and final banks. Audit the capstone and the section
+sequencing and Vietnamese, the relevance
 of downloads and passages, and the scored assessment blueprint. Rehearse
 safe provisioning, enrollment, and the capstone workflow before enabling
 the production setup hook.
@@ -119,3 +119,14 @@ reconstructs the exact two boundary conflicts, holds the unknown eligibility
 cases, and distinguishes the two notice events from a single logical case.
 The timed review uses new scenarios and separates task completion,
 accessibility and the limits of prototype evidence.
+
+## Validation And Capstone
+
+Validation lessons distinguish verification of the requirement, confirmation
+of stakeholder value, and acceptance of the delivered behavior. The workshop
+tests the exact threshold, ineligible cases and missing receipt evidence with
+`validation-acceptance.csv`, preserving older-version regression evidence.
+The capstone uses a separate `capstone-pilot-claims.csv` with unknown outcomes;
+students submit two PDFs and an instructor grades the results. Both data
+files have independent reconciliation tests and are assigned only to the
+activity that uses them.
