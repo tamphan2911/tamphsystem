@@ -2060,6 +2060,24 @@
     "output": "initial:v1:N,6,3;close\nrejected:v2-incomplete:FileNotFoundError\nvisible:v1:N,6,3;close\nrejected:v2-corrupt:ValueError\nvisible:v1:N,6,3;close\npublished:v2:N,6,4;revised\nretry:v2:N,6,4;revised",
     "runtime": "Python 3.12.10"
   },
+  "cfc118e43fe6e77e7dd4d2cf74cccc27f3e54c554ec037aeea20dbc6e394ab68": {
+    "kind": "console",
+    "note": [
+      "The stale correction rolls back the full batch. Earlier cutoffs retain their original results, while the accepted correction and a measured zero affect release 2.",
+      "Bản sửa dựa trên phiên bản cũ làm hoàn tác cả lô. Mốc trước giữ nguyên kết quả, còn bản sửa hợp lệ và số đo 0 chỉ làm đổi mốc 2."
+    ],
+    "output": "rejected:stale:001:expected=1,current=2\nreleases:initial,corrected\nasof1,NORTH:2,2,1\nasof1,SOUTH:1,0,0\nasof2,NORTH:2,2,2\nasof2,SOUTH:1,1,1\n001_history:8,4",
+    "runtime": "Python 3.12.10"
+  },
+  "89c3ca61b46950011c61aaf0e13161797af84690162a4ff96c6bf8a370f4cd81": {
+    "kind": "console",
+    "note": [
+      "The open reader stays on release 1 after the commit. A new read sees release 2, and the rollback does not expose release 3.",
+      "Bên đọc đang mở vẫn thấy mốc 1 sau khi cam kết. Lần đọc mới thấy mốc 2, và việc hoàn tác không để lộ mốc 3."
+    ],
+    "output": "reader_starts:release=1;001=8,002=NA\nwriter_uncommitted:release=2;001=4,002=0\nreader_before_commit:release=1;001=8,002=NA\nreader_after_commit:release=1;001=8,002=NA\nreader_new_snapshot:release=2;001=4,002=0\nreader_after_rollback:release=2;001=4,002=0",
+    "runtime": "Python 3.12.10"
+  },
   "fe902778cbb7b9c29439b810fd5e0a5ae250e83e2cc8bf37b45dd5a047f33c40": {
     "kind": "console",
     "note": [

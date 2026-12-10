@@ -8,6 +8,9 @@ import { cohortCoding } from "./cohort-coding";
 import { readingCohortCutoff } from "./cohort-cutoff";
 import { shipmentBaseline } from "./baseline";
 import { b, sectionBrief } from "./contract";
+import { correctionLedgerCoding } from "./correction-ledger-coding";
+import { readingCorrectionLedger } from "./correction-ledger";
+import { readingCorrectionSnapshot } from "./correction-snapshot";
 import { readingCoverage } from "./coverage";
 import { readingDelayDistribution } from "./delay-distribution";
 import { readingDistinctMerge } from "./distinct-merge";
@@ -223,6 +226,10 @@ export const analyticsOpening = [
             "Ghi trọn vẹn dữ liệu và sổ theo dõi của từng lô",
           ),
           b(
+            "Record corrections as new revisions and preserve the reader's snapshot",
+            "Ghi bản sửa thành phiên bản mới và giữ dữ liệu đọc nhất quán",
+          ),
+          b(
             "Column selection and partition pruning in Parquet",
             "Chọn cột và bỏ qua phân vùng khi đọc Parquet",
           ),
@@ -247,6 +254,9 @@ export const analyticsOpening = [
       replayCoding,
       readingIncremental,
       incrementalCoding,
+      readingCorrectionLedger,
+      readingCorrectionSnapshot,
+      correctionLedgerCoding,
       readingStorage,
       readingLayoutWorkload,
       layoutWorkloadCoding,

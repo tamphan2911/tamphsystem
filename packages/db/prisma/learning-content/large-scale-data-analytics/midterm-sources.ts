@@ -82,10 +82,10 @@ export const midtermIngestion = examBank(
       "Bản ghi có thể hợp lệ dù chưa có thời gian giao đo được.",
     ),
     pair(
-      "The same event violates two business rules.",
-      "Một bản ghi vi phạm hai quy tắc nghiệp vụ.",
-      "A first-reason report should assign exactly one rejection reason.",
-      "Báo cáo lý do đầu tiên chỉ nên gán một lý do loại.",
+      "A historical report excludes later correction releases.",
+      "Báo cáo cũ không lấy các bản sửa công bố sau mốc cần xem.",
+      "Choose the latest eligible revision for each dispatch after applying the cutoff.",
+      "Áp dụng mốc trước rồi chọn phiên bản đủ điều kiện mới nhất của mỗi đơn.",
     ),
   ],
   {

@@ -22,6 +22,51 @@ const family = (
 ): ChoiceFamily => ({ key, cases: runs.map(make) });
 
 const easy = [
+  family("stale-expected-revision", ([hub, , id, rev]) =>
+    one(
+      b(
+        `A correction for ${id} at ${hub} expects revision ${rev}, but revision ${rev + 1} already committed. An earlier change in the same batch was provisionally written. What should the writer do?`,
+        `Bản sửa mã ${id} tại ${hub} dự kiến phiên bản ${rev}, nhưng phiên bản ${rev + 1} đã cam kết. Trước đó trong cùng lô, một dòng khác đã tạm ghi. Bên ghi nên làm gì?`,
+      ),
+      b(
+        "Roll back the whole batch and have the source review the current revision.",
+        "Hoàn tác cả lô và yêu cầu nguồn xem lại phiên bản hiện hành.",
+      ),
+      b(
+        "Keep the earlier row, but omit the batch from the ledger.",
+        "Giữ dòng đã ghi trước nhưng không ghi lô vào sổ.",
+      ),
+      b(
+        "Treat the stale change as an exact replay regardless of content.",
+        "Coi bản sửa cũ là gửi lại y nguyên bất kể nội dung.",
+      ),
+      b(
+        "Delete the newer revision so the expectation becomes true.",
+        "Xóa phiên bản mới để phiên bản dự kiến trở thành đúng.",
+      ),
+    ),
+  ),
+  family("report-holds-snapshot", ([hub, , , rev]) =>
+    one(
+      b(
+        `In the SQLite WAL lab, a reader at ${hub} has already read release ${rev}. A second connection commits ${rev + 1}. Which release does the still-open read transaction use for its next SELECT?`,
+        `Trong bài SQLite WAL, bên đọc tại ${hub} đã đọc mốc ${rev}. Kết nối khác cam kết mốc ${rev + 1}. Giao dịch đọc chưa đóng dùng mốc nào cho câu SELECT kế tiếp?`,
+      ),
+      b(
+        "The same earlier release until the read transaction ends.",
+        "Vẫn dùng mốc cũ cho đến khi giao dịch đọc kết thúc.",
+      ),
+      b(
+        "The new release immediately, regardless of its snapshot.",
+        "Dùng ngay mốc mới, bất kể bản dữ liệu đang đọc.",
+      ),
+      b("An average of the two releases.", "Trung bình của hai mốc."),
+      b(
+        "No release, because reads and a commit cannot coexist in this example.",
+        "Không có mốc nào vì trong bài không thể đồng thời đọc và cam kết.",
+      ),
+    ),
+  ),
   family("layout-missing-predicate-key", ([hub, , , days]) =>
     one(
       b(
