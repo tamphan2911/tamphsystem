@@ -20,6 +20,51 @@ const context = (hub: string, question: Text) =>
   b(`For ${hub}: ${question[0]}`, `Tại ${hub}: ${question[1]}`);
 
 const easy = [
+  family("same-count-sparse-partitions", (hub, i) =>
+    one(
+      b(
+        `A diagnostic for ${hub} shows ${i + 8} partition slots but only two partition IDs in its grouped row counts. What goes in the occupancy table for the other slots?`,
+        `Bảng kiểm tra tại ${hub} có ${i + 8} phân vùng, nhưng kết quả đếm nhóm chỉ có hai mã phân vùng. Điền gì cho các phân vùng còn lại?`,
+      ),
+      b(
+        "A zero load for each absent slot.",
+        "Mỗi phân vùng vắng mặt có tải bằng 0.",
+      ),
+      b(
+        "The mean load of the two observed slots.",
+        "Tải trung bình của hai phân vùng quan sát được.",
+      ),
+      b(
+        "A positive load because all slots were requested.",
+        "Tải dương vì đã yêu cầu đủ số phân vùng.",
+      ),
+      b(
+        "A new shipment count equal to the number of empty slots.",
+        "Số vận đơn mới bằng số phân vùng rỗng.",
+      ),
+    ),
+  ),
+  family("adaptive-plan-after-action", (hub, i) =>
+    one(
+      b(
+        `For ${hub}, a grouped query starts with ${i + 10} shuffle partitions. Its final adaptive plan reads coalesced partitions and its group counts match the fixed plan. What changed?`,
+        `Truy vấn nhóm tại ${hub} bắt đầu với ${i + 10} phân vùng trao đổi. Kế hoạch thích ứng cuối đọc các phân vùng đã gộp; số đếm nhóm vẫn khớp với kế hoạch cố định. Điều gì đã đổi?`,
+      ),
+      b(
+        "The execution layout, not the answer for these inputs.",
+        "Cách chia việc đã đổi, không phải kết quả trên đầu vào này.",
+      ),
+      b(
+        "The definition of a measured delivery.",
+        "Cách xác định một đơn có số đo.",
+      ),
+      b("The number of dispatches in the source.", "Số vận đơn trong nguồn."),
+      b(
+        "The number of distinct hubs must have fallen.",
+        "Số điểm phân biệt chắc chắn đã giảm.",
+      ),
+    ),
+  ),
   family("grouping-vs-partitions", (hub, i) =>
     one(
       b(

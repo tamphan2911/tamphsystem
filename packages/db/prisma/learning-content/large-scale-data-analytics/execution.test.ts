@@ -8,15 +8,21 @@ import {
   passesCodingTests,
 } from "../../../../../apps/web/sites/learn/lib/completionRules";
 import { verifiedLessonOutcome } from "../../../../../apps/web/sites/learn/lib/lessonCodeOutcomes";
+import { adaptivePlanCode, adaptivePlanOutput } from "./adaptive-plan";
 import { executionAuditCoding } from "./execution-audit-coding";
 import { executionGrainCode, executionGrainOutput } from "./execution-grain";
 import { executionReuseCode, executionReuseOutput } from "./execution-reuse";
+import { partitionOccupancyCoding } from "./partition-occupancy-coding";
+import {
+  partitionOccupancyCode,
+  partitionOccupancyOutput,
+} from "./partition-occupancy";
 
 const python = process.env.COURSE_ANALYTICS_PYTHON;
 const spark = Boolean(python && process.env.COURSE_ANALYTICS_SPARK === "1");
 const pyodide = process.env.COURSE_ANALYTICS_PYODIDE;
 
-test("both execution labs have verified outcomes", () => {
+test("the plan, reuse and partition labs have verified outcomes", () => {
   assert.equal(
     verifiedLessonOutcome("python", executionGrainCode)?.output,
     executionGrainOutput,
@@ -24,6 +30,14 @@ test("both execution labs have verified outcomes", () => {
   assert.equal(
     verifiedLessonOutcome("python", executionReuseCode)?.output,
     executionReuseOutput,
+  );
+  assert.equal(
+    verifiedLessonOutcome("python", adaptivePlanCode)?.output,
+    adaptivePlanOutput,
+  );
+  assert.equal(
+    verifiedLessonOutcome("python", partitionOccupancyCode)?.output,
+    partitionOccupancyOutput,
   );
 });
 
@@ -81,6 +95,82 @@ test(
 );
 
 test(
+  "the browser grader checks all totals, empty slots and both tie-break rules",
+  { skip: !pyodide },
+  async () => {
+    const run = await browserRunner();
+    const solution = `${partitionOccupancyCoding.initialCode}
+best = None
+winner = "none"
+for index, (name, slots, observed) in enumerate(data["layouts"]):
+    loads = [0] * slots
+    summary = [0, 0, 0]
+    for pid, total, measured, on_time in observed:
+        loads[pid] = total
+        summary[0] += total
+        summary[1] += measured
+        summary[2] += on_time
+    matches = summary == data["baseline"]
+    occupancy = len(observed)
+    display = ",".join(map(str, sorted(loads)))
+    print(f"{name}:{occupancy}/{slots},{display}," + ("OK" if matches else "CHANGED"))
+    candidate = (max(loads), slots, index)
+    if matches and (best is None or candidate < best):
+        best = candidate
+        winner = name
+print(f"least_peak:{winner}")`;
+    assert.equal(
+      await run(solution, ""),
+      "raw:1/3,0,0,4,OK\nspread:2/2,2,2,OK\nleast_peak:spread",
+    );
+    const cases = parseCodingTests(partitionOccupancyCoding.completionTests);
+    assert.equal(cases.length, 5);
+    for (const [name, code, expected] of [
+      ["reference", solution, true],
+      [
+        "display observed only",
+        solution.replace("sorted(loads)", "sorted(x for x in loads if x)"),
+        false,
+      ],
+      [
+        "counts only rows",
+        solution.replace(
+          'summary == data["baseline"]',
+          'summary[0] == data["baseline"][0]',
+        ),
+        false,
+      ],
+      [
+        "counts only measured partitions",
+        solution.replace(
+          "len(observed)",
+          "sum(row[2] > 0 for row in observed)",
+        ),
+        false,
+      ],
+      ["accept changed layout", solution.replace("matches and (", "("), false],
+      [
+        "ignore slot-count tie breaker",
+        solution.replace("max(loads), slots, index", "max(loads), index"),
+        false,
+      ],
+      [
+        "pick last on a remaining tie",
+        solution.replace(
+          "max(loads), slots, index",
+          "max(loads), slots, -index",
+        ),
+        false,
+      ],
+    ] as const) {
+      const outputs = [];
+      for (const { input } of cases) outputs.push(await run(code, input));
+      assert.equal(passesCodingTests(cases, outputs), expected, name);
+    }
+  },
+);
+
+test(
   "Spark submits work separately from registering, warming and releasing a cache",
   { skip: !spark },
   () => {
@@ -98,29 +188,77 @@ test(
 );
 
 test(
+  "Spark compares adaptive plans before and after execution and preserves group counts",
+  { skip: !spark },
+  () => {
+    assert.equal(runSpark(adaptivePlanCode), adaptivePlanOutput);
+    const eight = adaptivePlanCode.replace(
+      '"spark.sql.shuffle.partitions", 12',
+      '"spark.sql.shuffle.partitions", 8',
+    );
+    assert.equal(
+      runSpark(eight),
+      adaptivePlanOutput.replaceAll(
+        "output_partitions=12",
+        "output_partitions=8",
+      ),
+    );
+  },
+);
+
+test(
+  "Spark records empty slots without changing population when layout changes",
+  { skip: !spark },
+  () => {
+    assert.equal(runSpark(partitionOccupancyCode), partitionOccupancyOutput);
+    const smaller = runSpark(
+      partitionOccupancyCode.replace("id < 36", "id < 24"),
+    ).split("\n");
+    assert.deepEqual(
+      smaller.map((line) => line.split(";counts=")[0]),
+      [
+        "filtered:occupied=2/8;loads=0,0,0,0,0,0,12,12",
+        "coalesce_one:occupied=1/1;loads=24",
+        "hash_shift:occupied=1/8;loads=0,0,0,0,0,0,0,24",
+        "round_robin:occupied=4/4;loads=6,6,6,6",
+      ],
+    );
+    const ids = Array.from({ length: 24 }, (_, i) => i);
+    const measured = ids.filter((id) => id % 4 !== 0);
+    const onTime = measured.filter((id) => id % 11 <= 6);
+    assert(
+      smaller.every((line) =>
+        line.endsWith(`(24, ${measured.length}, ${onTime.length})`),
+      ),
+    );
+  },
+);
+
+async function browserRunner() {
+  const { loadPyodide } = await import(
+    pathToFileURL(join(pyodide!, "pyodide.mjs")).href
+  );
+  const runtime = await loadPyodide({ indexURL: pyodide });
+  return async function run(code: string, input: string) {
+    const lines = input ? input.split(/\r?\n/) : [];
+    const output: string[] = [];
+    runtime.setStdin({ stdin: () => lines.shift() });
+    runtime.setStdout({ batched: (line: string) => output.push(line) });
+    const globals = runtime.toPy({});
+    try {
+      assert.equal(await runtime.runPythonAsync(code, { globals }), undefined);
+      return output.join("\n");
+    } finally {
+      globals.destroy();
+    }
+  };
+}
+
+test(
   "the browser grader requires observed evidence and the original execution order",
   { skip: !pyodide },
   async () => {
-    const { loadPyodide } = await import(
-      pathToFileURL(join(pyodide!, "pyodide.mjs")).href
-    );
-    const runtime = await loadPyodide({ indexURL: pyodide });
-    async function run(code: string, input: string) {
-      const lines = input ? input.split(/\r?\n/) : [];
-      const output: string[] = [];
-      runtime.setStdin({ stdin: () => lines.shift() });
-      runtime.setStdout({ batched: (line: string) => output.push(line) });
-      const globals = runtime.toPy({});
-      try {
-        assert.equal(
-          await runtime.runPythonAsync(code, { globals }),
-          undefined,
-        );
-        return output.join("\n");
-      } finally {
-        globals.destroy();
-      }
-    }
+    const run = await browserRunner();
     const solution = `${executionAuditCoding.initialCode}
 first = "none"
 for name, cache_plan, jobs, cached, source in data["observations"]:

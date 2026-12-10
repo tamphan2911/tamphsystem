@@ -1,3 +1,4 @@
+import { readingAdaptivePlan } from "./adaptive-plan";
 import { readingPlan } from "./architecture";
 import { readingBatchReplay } from "./batch-replay";
 import { cohortCoding } from "./cohort-coding";
@@ -15,6 +16,8 @@ import { readingIncremental } from "./incremental-load";
 import { scanCoding } from "./ingestion-coding";
 import { readingIngestion } from "./ingestion";
 import { partialsCoding, readingPartials } from "./partials";
+import { partitionOccupancyCoding } from "./partition-occupancy-coding";
+import { readingPartitionOccupancy } from "./partition-occupancy";
 import { readingRawText } from "./raw-text";
 import { rawTextCoding } from "./raw-text-coding";
 import { replayCoding } from "./replay-coding";
@@ -107,6 +110,10 @@ export const analyticsOpening = [
             "So khóa nhóm, số phân vùng trao đổi và bằng chứng dùng bộ nhớ đệm",
           ),
           b(
+            "Compare initial and final AQE plans and measure occupied partitions",
+            "So kế hoạch AQE trước và sau khi chạy, rồi đo số phân vùng có dữ liệu",
+          ),
+          b(
             "Merging counts rather than averaging rates",
             "Gộp số đếm thay vì lấy trung bình tỷ lệ",
           ),
@@ -129,6 +136,9 @@ export const analyticsOpening = [
       readingExecutionGrain,
       readingExecutionReuse,
       executionAuditCoding,
+      readingAdaptivePlan,
+      readingPartitionOccupancy,
+      partitionOccupancyCoding,
       readingPartials,
       partialsCoding,
       readingSkew,

@@ -216,10 +216,10 @@ export const finalDistributed = examBank(
       "Kiểm tra lệch phân bố trước khi kết luận cả cụm đều chạy chậm.",
     ),
     pair(
-      "A local run confirms equality with a baseline.",
-      "Chạy cục bộ cho kết quả bằng bảng đối chiếu.",
-      "This verifies logic on the tested input, not network cost.",
-      "Kết quả xác nhận logic trên đầu vào đã thử, không đo chi phí mạng.",
+      "Two partitions have the same number of rows but very different bytes read.",
+      "Hai phân vùng có cùng số dòng nhưng số byte đọc chênh lệch lớn.",
+      "Check byte and task metrics before claiming balanced work.",
+      "Xem chỉ số byte và tác vụ trước khi kết luận công việc đã chia đều.",
     ),
   ],
   {

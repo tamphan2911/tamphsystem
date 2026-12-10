@@ -32,7 +32,7 @@ test("every drafted section has its own timed review", () => {
   const reviewQuestions = keys.flatMap((key) =>
     analyticsReview(key).questions.map(({ id }) => id),
   );
-  assert.equal(new Set(reviewQuestions).size, 640);
+  assert.equal(new Set(reviewQuestions).size, 650);
 });
 
 test(
@@ -211,9 +211,11 @@ for (const key of Object.keys(
     assert.equal(seconds, 32 * 60);
     assert.equal(new Set(questions.map(({ id }) => id)).size, questions.length);
     assert.deepEqual(Object.values(slotCounts(questions, () => 1)), [
-      key === "trustworthy-baseline" || key === "local-and-distributed"
-        ? 30
-        : 20,
+      key === "local-and-distributed"
+        ? 40
+        : key === "trustworthy-baseline"
+          ? 30
+          : 20,
       20,
       key === "ingestion-and-storage"
         ? 30

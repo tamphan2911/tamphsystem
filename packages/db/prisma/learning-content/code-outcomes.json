@@ -1952,6 +1952,24 @@
     "output": "define:jobs=none\nbefore:plan=uncached;jobs=present;EAST=0/1;NORTH=1/4;SOUTH=2/4\ndefine-cache:plan=cached;jobs=none\nwarm:jobs=present;measured=9\nby-hub:plan=cached;jobs=present;EAST=0/1;NORTH=1/4;SOUTH=2/4\nby-service:plan=cached;jobs=present;BULK=1/3;EXPRESS=1/3;STANDARD=1/3\nreleased:plan=uncached;jobs=present;EAST=0/1;NORTH=1/4;SOUTH=2/4",
     "runtime": "Python 3.12.10, PySpark 3.5.10, Java 17"
   },
+  "71897f583d181109a48fc8a497a4b7dcf7f53721889bf78727c374c67c748656": {
+    "kind": "console",
+    "note": [
+      "Only the adaptive run with coalescing enabled merged small partitions. Business counts matched across all three runs.",
+      "Chỉ lần bật thích ứng và bật gộp mới gộp các phân vùng nhỏ. Số đếm nghiệp vụ khớp ở cả ba lần."
+    ],
+    "output": "static:static,coalesced=false -> static,coalesced=false; output_partitions=12\naqe:initial,coalesced=false -> final,coalesced=true; output_partitions=1\naqe_no_merge:initial,coalesced=false -> final,coalesced=false; output_partitions=12\nEAST=30/40;NORTH=30/40;SOUTH=30/40",
+    "runtime": "Python 3.12.10, PySpark 3.5.10, Java 17"
+  },
+  "cf4bee3ffc50aeabfdb3a995d98786723dbbde8d35b1edda10f2f01cc75619d7": {
+    "kind": "console",
+    "note": [
+      "The constant key occupies one of eight slots. The round-robin layout has four occupied slots but is not evidence of faster execution.",
+      "Khóa không đổi dồn dữ liệu vào một trong tám phân vùng. Phân lại vòng tròn dùng đủ bốn phân vùng nhưng chưa chứng minh chạy nhanh hơn."
+    ],
+    "output": "filtered:occupied=3/8;loads=0,0,0,0,0,12,12,12;counts=(36, 27, 18)\ncoalesce_one:occupied=1/1;loads=36;counts=(36, 27, 18)\nhash_shift:occupied=1/8;loads=0,0,0,0,0,0,0,36;counts=(36, 27, 18)\nround_robin:occupied=4/4;loads=9,9,9,9;counts=(36, 27, 18)",
+    "runtime": "Python 3.12.10, PySpark 3.5.10, Java 17"
+  },
   "fe902778cbb7b9c29439b810fd5e0a5ae250e83e2cc8bf37b45dd5a047f33c40": {
     "kind": "console",
     "note": [

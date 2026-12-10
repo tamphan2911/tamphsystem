@@ -195,10 +195,10 @@ export const midtermDistributed = examBank(
       "Có thể giới hạn kích thước theo số điểm.",
     ),
     pair(
-      "A query plan displays redistribution by a hash key.",
-      "Kế hoạch hiển thị bước phân lại theo khóa băm.",
-      "Work for matching keys is brought together.",
-      "Phần việc của các dòng cùng khóa được gom lại.",
+      "One shuffle run has a final adaptive plan, but no coalesced reader.",
+      "Một lần trao đổi có kế hoạch thích ứng cuối nhưng không đọc phân vùng đã gộp.",
+      "The query executed without applying that coalescing rule.",
+      "Truy vấn đã chạy mà không áp dụng quy tắc gộp đó.",
     ),
     pair(
       "The laptop and one production run have different time profiles.",
