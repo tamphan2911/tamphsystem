@@ -4,9 +4,14 @@ import {
   one,
 } from "../large-scale-data-analytics/review-builder";
 import { fintechCourseId, t } from "./model";
+import {
+  competitionEasyCases,
+  competitionHardCases,
+  competitionMediumCases,
+} from "./competition-review-cases";
 
 // The draft bank is not enabled for timed draws until it meets rotation capacity.
-export const competitionReviewDraft = analyticsPool(
+export const competitionReview = analyticsPool(
   `${fintechCourseId}-competition`,
   {
     easy: [
@@ -67,6 +72,7 @@ export const competitionReviewDraft = analyticsPool(
           ),
         ],
       },
+      ...competitionEasyCases,
     ],
     medium: [
       {
@@ -134,6 +140,7 @@ export const competitionReviewDraft = analyticsPool(
           ),
         ],
       },
+      ...competitionMediumCases,
     ],
     hard: [
       {
@@ -185,6 +192,7 @@ export const competitionReviewDraft = analyticsPool(
           ),
         ],
       },
+      ...competitionHardCases,
     ],
     match: [
       [
@@ -227,6 +235,23 @@ export const competitionReviewDraft = analyticsPool(
           "Giải pháp khác thực hiện cùng công việc",
         ),
       ],
+      [
+        t(
+          "A monthly fee remains due even if few shops pay",
+          "Vẫn phải trả phí tháng dù ít quầy trả tiền",
+        ),
+        t("A minimum contractual cost", "Chi phí tối thiểu theo thỏa thuận"),
+      ],
+      [
+        t(
+          "The receiving system matches stable IDs and balances",
+          "Hệ thống nhận ghép đúng mã ổn định và số dư",
+        ),
+        t(
+          "Evidence of technical portability",
+          "Bằng chứng kỹ thuật có thể chuyển hồ sơ",
+        ),
+      ],
     ],
     diagnose: [
       [
@@ -267,6 +292,26 @@ export const competitionReviewDraft = analyticsPool(
         t(
           "Escalate using the agreed rule and record the unresolved queue",
           "Báo sự cố theo quy tắc và ghi rõ số việc vẫn tồn",
+        ),
+      ],
+      [
+        t(
+          "An offer prices registrations while the venture measures paying customers",
+          "Đề nghị tính phí theo đăng ký nhưng dự án đo khách trả tiền",
+        ),
+        t(
+          "Compare actual fees per verified payer at the same volume and period",
+          "So phí thực trên mỗi khách trả tiền đã xác minh, cùng sản lượng và kỳ",
+        ),
+      ],
+      [
+        t(
+          "A rehearsal passes only because failed records were dropped",
+          "Diễn tập chỉ đạt vì đã bỏ các dòng trượt",
+        ),
+        t(
+          "Restore the full original denominator and repeat the check",
+          "Dùng lại đầy đủ mẫu số gốc rồi kiểm lại",
         ),
       ],
     ],

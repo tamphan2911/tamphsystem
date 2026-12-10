@@ -6,6 +6,7 @@ import { capital } from "./capital";
 import { competition } from "./competition";
 import { credit } from "./credit";
 import { capacity, concentration } from "./credit-decisions";
+import { dataFlowReview } from "./data-flow-review";
 import { discovery } from "./discovery";
 import { discoveryWorkshop } from "./discovery-workshop";
 import { economics } from "./economics";
@@ -22,6 +23,8 @@ import { fintechCourseId } from "./model";
 import { monitoring } from "./monitoring";
 import { opportunity } from "./opportunity";
 import { paymentAdjustments } from "./payment-adjustments";
+import { partnerContracts } from "./partner-contracts";
+import { partnerExit } from "./partner-exit";
 import { pilotControls } from "./pilot-controls";
 import { pitchEvidence } from "./pitch-evidence";
 import { pricing } from "./pricing";
@@ -44,7 +47,13 @@ const authored = {
     ...opportunity,
     ecosystemAccess,
   ],
-  competition: [...competition, ...governance],
+  competition: [
+    ...competition,
+    ...governance,
+    dataFlowReview,
+    ...partnerContracts,
+    partnerExit,
+  ],
   discovery: [
     ...discovery,
     ...interviewDesign,

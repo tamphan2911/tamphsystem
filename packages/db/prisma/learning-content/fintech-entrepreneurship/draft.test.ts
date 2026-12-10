@@ -39,7 +39,9 @@ import { ecosystemReview } from "./ecosystem-review";
 import { ecosystemRoles } from "./ecosystem-roles";
 import { ecosystemAccess } from "./ecosystem-access";
 import { paymentAdjustments } from "./payment-adjustments";
-import { competitionReviewDraft } from "./competition-review";
+import { competitionReview } from "./competition-review";
+import { partnerContracts } from "./partner-contracts";
+import { partnerExit } from "./partner-exit";
 import { competition } from "./competition";
 import { capital } from "./capital";
 import { experiments } from "./experiments";
@@ -112,6 +114,80 @@ function fixtureRows(name: string) {
   // Course fixtures use unquoted codes and numbers, with blanks where values are unknown.
   return lines.map((line) => line.split(","));
 }
+
+test("partner exit rehearsal keeps technical and authorization gates separate", () => {
+  const rows = fixtureRows("partner-exit.csv");
+  const failed = (row: string[]) =>
+    row.slice(1, 4).some((result) => result !== "yes");
+  assert.equal(new Set(rows.map(([id]) => id)).size, 16);
+  assert.deepEqual(
+    rows.filter(failed).map(([id]) => id),
+    ["R04", "R06", "R09"],
+  );
+  const critical = rows.filter((row) => row[4] === "yes");
+  assert.equal(critical.length, 6);
+  assert.deepEqual(
+    critical.filter(failed).map(([id]) => id),
+    ["R04", "R06"],
+  );
+  const revised = rows.map(([id, stable, balance, linked, flag]) =>
+    id === "R04" || id === "R06"
+      ? [id, "yes", "yes", "yes", flag!]
+      : [id!, stable!, balance!, linked!, flag!],
+  );
+  assert.equal(
+    revised.filter((row) => !failed(row)).length / revised.length,
+    0.9375,
+  );
+  assert.ok(
+    revised.filter((row) => row[4] === "yes").every((row) => !failed(row)),
+  );
+  const path = `${fintechPractice}/partner-exit.csv`;
+  for (const body of [partnerExit.content, partnerExit.contentVi]) {
+    const blocks = readingBlocks(body);
+    assert.ok(
+      blocks.some(
+        ({ kind, content }) => kind === "text" && content.includes(path),
+      ),
+    );
+    const solution =
+      blocks.find(({ kind }) => kind === "answer")?.content ?? "";
+    assert.match(
+      solution,
+      /13\/16 = 81[.,]25%[^\n]+15\/16 = 93[.,]75%[^\n]+6\/6/,
+    );
+    assert.ok(!solution.includes(path));
+  }
+  assert.match(
+    partnerExit.contentVi,
+    /Vẫn cần xác nhận quyền và người duyệt chuyển/,
+  );
+  assert.deepEqual(
+    lessons
+      .filter(({ content }) => content.includes(path))
+      .map(({ key }) => key),
+    [partnerExit.key],
+  );
+});
+
+test("partner pricing compares the larger fee without charging the minimum twice", () => {
+  const billA = (volume: number) => Math.max(1_500_000, 30_000 * volume);
+  const billB = (volume: number) => 45_000 * volume;
+  assert.deepEqual(
+    [billA(24), billB(24), billA(65), billB(65)],
+    [1_500_000, 1_080_000, 1_950_000, 2_925_000],
+  );
+  assert.match(
+    partnerContracts[0]!.contentVi,
+    /1,5 triệu đồng[^\n]+1,08 triệu[^\n]+1,95 triệu[^\n]+2,925 triệu/,
+  );
+  assert.equal(180 - 12 - 5, 163);
+  assert.ok(163 / 180 < 0.95);
+  assert.match(
+    partnerContracts[1]!.contentVi,
+    /180 − 12 − 5 = 163, khoảng 90,6%/,
+  );
+});
 
 test("payment records and stock fills are reconciled before reporting a customer outcome", () => {
   const [original, providerRefund, bankRefund, openDispute, canceled] = [
@@ -219,7 +295,7 @@ test("the draft starts in all eight sections of the course map", () => {
 test("draft reviews keep bilingual answers aligned without reusing quick-check prompts", () => {
   for (const [pool, count] of [
     [ecosystemReview, 100],
-    [competitionReviewDraft, 17],
+    [competitionReview, 100],
     [canvasReview, 100],
     [fundingReviewDraft, 21],
     [riskReviewDraft, 21],
@@ -568,6 +644,7 @@ for (const pool of [
   economicsReview,
   discoveryReview,
   ecosystemReview,
+  competitionReview,
 ])
   test(`${pool.id} supports ten disjoint timed draws with bilingual scoring`, () => {
     const { blueprint, questions, seconds } = composeAssessment(
