@@ -55,13 +55,19 @@ test("the draft teaches definitions and method before cases in both languages", 
   ];
   assert.deepEqual(
     modules.map(({ lessons }) => lessons.length),
-    [18, 21, 18, 19, 17, 17, 19, 21],
+    [18, 21, 22, 19, 19, 17, 19, 23],
   );
   for (const { lessons } of modules) {
     assert.equal(lessons[0].type, "LESSON_INTRODUCTION");
     assert.equal(new Set(lessons.map(({ key }) => key)).size, lessons.length);
+    const positions = new Set<number>();
     for (const lesson of lessons.slice(1)) {
       assert("completionCheck" in lesson && lesson.completionCheck);
+      const { correct, options, optionsVi } = lesson.completionCheck;
+      positions.add(correct);
+      assert(options[correct] && optionsVi[correct]);
+      assert.equal(new Set(options).size, 3);
+      assert.equal(new Set(optionsVi).size, 3);
       const links = (body: string) =>
         [...body.matchAll(/\]\(([^)]+)\)/g)].map((m) => m[1]);
       assert.deepEqual(
@@ -120,6 +126,7 @@ test("the draft teaches definitions and method before cases in both languages", 
         );
       }
     }
+    assert.deepEqual([...positions].sort(), [0, 1, 2]);
   }
 });
 
@@ -819,12 +826,12 @@ test("the cutover worksheet preserves final cases and tests the exact expiry", (
 const addedReviewItems = new Map([
   [professionReview, 6],
   [enterpriseReview, 4],
-  [feasibilityReview, 7],
+  [feasibilityReview, 11],
   [planningReview, 8],
-  [changeControlReview, 4],
+  [changeControlReview, 6],
   [elicitationReview, 5],
   [prototypeReview, 9],
-  [validationReview, 6],
+  [validationReview, 8],
 ]);
 
 for (const review of [

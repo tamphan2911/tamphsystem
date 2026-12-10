@@ -26,6 +26,10 @@ import { microeconomicsTextbook } from "@repo/db/prisma/learning-content/microec
 import { macroTextbook } from "@repo/db/prisma/learning-content/macroeconomics/policy-briefs";
 import { crowdTextbook } from "@repo/db/prisma/learning-content/crowdfunding/textbook";
 import {
+  baCourseId,
+  baTextbook,
+} from "@repo/db/prisma/learning-content/business-analysis/model";
+import {
   rFinanceManualBook,
   rFinanceManualReadings,
 } from "@repo/db/prisma/learning-content/uel/r-finance-readings";
@@ -173,7 +177,9 @@ export default async function CourseDetailPage({
                   ? macroTextbook
                   : course.id === "crowdfunding-and-crowd-markets"
                     ? crowdTextbook
-                    : null;
+                    : course.id === baCourseId
+                      ? baTextbook
+                      : null;
   const hasOverviewRow =
     !!overview || supportMaterials.length > 0 || !!mainTextbook;
 

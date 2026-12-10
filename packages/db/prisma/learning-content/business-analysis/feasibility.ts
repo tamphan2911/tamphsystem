@@ -5,6 +5,7 @@ import { feasibilityUncertainty } from "./feasibility-uncertainty";
 import { feasibilityDecision } from "./feasibility-decision";
 import { feasibilityCash } from "./feasibility-cash";
 import { feasibilityForecastRisk } from "./feasibility-forecast-risk";
+import { feasibilityTradeoffs } from "./feasibility-tradeoffs";
 
 export const businessFeasibility = {
   key: "feasibility",
@@ -209,6 +210,7 @@ export const businessFeasibility = {
     ...feasibilityForecasts,
     ...feasibilityForecastRisk,
     ...feasibilityCash,
+    ...feasibilityTradeoffs,
     ...feasibilityDecision,
   ],
 } as const;

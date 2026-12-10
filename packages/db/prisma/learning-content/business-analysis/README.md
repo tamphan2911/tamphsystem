@@ -1,11 +1,10 @@
 # Business Analysis
 
-Status: in development. All eight modules have teaching sessions and a
-section review. The midterm, final, and instructor-graded capstone are
-implemented. The course currently has 150 sessions: eight section
-introductions and 142 teaching or workshop sessions. The release check
-requires 150 teaching or workshop sessions, excluding the introductions.
-Do not provision this incomplete course.
+Status: release verified on local PostgreSQL and the local Learn app. The
+curriculum has 150 teaching/workshop sessions, eight introductions, eight
+section reviews, a midterm, a final, and an instructor-graded capstone.
+The production setup hook provisions and publishes only the expected
+versioned course, without modifying instructor-created courses.
 
 Primary textbook: Debra Paul, James Cadle, Malcolm Eva, Craig Rollason, and
 Jonathan Hunsley, [Business Analysis, fourth edition](https://www.oreilly.com/library/view/business-analysis-4th/9781780175126/),
@@ -30,20 +29,23 @@ with different, clearly bounded samples for different lessons.
 | --- | --- | --- | --- |
 | Needs, stakeholders and decisions | Ch. 1, range of analysis activities and role variants; ch. 4, situation investigation and service context; ch. 6, stakeholder perspectives and responsibility charts; ch. 10, types of requirement | Define a measurable problem and trace benefits, assumptions and trade-offs before choosing a change | 18 sessions and the section review |
 | Current operations and the target state | Ch. 3, strategic alignment; ch. 7, enterprise level, process hierarchy, and measurement; ch. 8, gap analysis and POPIT | Trace handoffs, identify a bottleneck, compare batch schedules, and distinguish first-pass success from eventual completion | 21 teaching sessions and the section review |
-| Feasibility, risk and quantitative reasoning | Ch. 9, assessing feasibility, investment appraisal, and structure of a business case; ch. 5, quantitative approaches | Compare options under risk, reconcile interim funding, and diagnose forecast errors before making a recommendation | 18 teaching sessions and the section review |
+| Feasibility, risk and quantitative reasoning | Ch. 9, assessing feasibility, investment appraisal, and structure of a business case; ch. 5, quantitative approaches | Compare cost, payback, forecast risk and sensitivity to assumptions without confusing a relative ranking with a required threshold | 22 sessions and the section review |
 | Planning requirements work | Ch. 4, the analysis service framework; ch. 6, role assignments; ch. 13, delivery lifecycles and roles | Reconcile specialist capacity and approval cutoffs, preserve evidence ownership, and make deferrals explicit | 19 sessions and the section review |
-| Requirements scope and change control | Ch. 12, managing requirements; ch. 11, requirements catalogues | Trace a baseline, resolve conflicts, handle temporary exceptions and verify the release before closing a change | 17 teaching sessions and the section review |
+| Requirements scope and change control | Ch. 12, managing requirements; ch. 11, requirements catalogues | Trace a baseline, scope temporary exceptions, and verify rollout readiness and actual adoption before closing | 19 sessions and the section review |
 | Elicitation and evidence | Ch. 5, investigation techniques, quantitative approaches and applicability; ch. 10, requirements elicitation | Design non-leading questions, reconcile survey coverage, limit personal data and distinguish independent from derivative records | 17 teaching sessions and the section review |
 | Prototyping and existing systems | Ch. 5, scenarios and prototyping; ch. 8, design thinking; ch. 11, using models to maintain a solution | Compare protocols, audit first exposure, rehearse backstage handoff and assess legacy workarounds in a shadow trial | 19 sessions and the section review |
-| Model, verify and validate requirements | Ch. 11, modelling functional and data requirements and cross-checking models; ch. 12, requirements validation; ch. 13, deliverables | Link models to versioned tests; check field meanings, decision-table coverage, service targets, regression and migration | 21 sessions and the section review |
+| Model, verify and validate requirements | Ch. 11, modelling functional and data requirements and cross-checking models; ch. 12, requirements validation; ch. 13, deliverables | Link models to versioned tests; check decision coverage, retry behavior, migration, and the evidence required to release | 23 sessions and the section review |
 
-Before publication: complete at least 150 substantive sessions. Recheck
-bank coverage against the expanded sequence. Audit the capstone and the section
-sequencing and Vietnamese, the relevance
-of downloads and passages, and the scored assessment blueprint. Rehearse
-safe provisioning, enrollment, and the capstone workflow before enabling
-the production setup hook. The draft builder may be exercised in a
-rollback-only local database transaction while content is incomplete.
+Release rehearsal: built the draft, published it once, repeated the hook
+without changes, redeemed a code twice with one recorded use, and checked
+that an existing enrollment and completion were unchanged. A local
+student authenticated, opened English and Vietnamese lessons, fetched the
+assigned survey file, failed then passed a reading check, and completed
+all ten assessments through the Learn API. The course page displayed the
+assessment-based finish date. The localized capstone rejected a one-file
+submission, accepted the full two-PDF submission, and recorded a separate
+completion after instructor grading. The app and database were local
+test instances.
 
 The reading inventory was generated from each assembled lesson, not from
 the folder's reference list. The linked BCS and IIBA passages were matched

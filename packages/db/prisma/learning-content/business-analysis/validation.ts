@@ -6,6 +6,7 @@ import { validationWorkshop } from "./validation-workshop";
 import { validationControls } from "./validation-controls";
 import { validationRelease } from "./validation-release";
 import { validationModelDetails } from "./validation-model-details";
+import { validationSynthesis } from "./validation-synthesis";
 
 export const businessValidation = {
   key: "validation",
@@ -121,5 +122,6 @@ export const businessValidation = {
     ...validationControls,
     ...validationRelease,
     validationWorkshop,
+    ...validationSynthesis,
   ],
 } as const;

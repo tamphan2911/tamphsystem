@@ -25,6 +25,61 @@ export const liquidityReview = [1, 2, 3, 4].map((i) => {
 export const forecastRiskReview = [
   both(
     t(
+      "Two offers cost 20 million each. A recovers 20 at the first year-end and nothing later. B recovers 15 at each of two year-ends. At 10%, choose the earlier payback and higher NPV.",
+      "Hai phương án cùng chi 20 triệu. A thu 20 cuối năm đầu, sau đó không thu thêm. B thu 15 cuối mỗi năm trong hai năm. Với 10%, chọn phương án hoàn vốn sớm hơn và phương án có NPV cao hơn.",
+    ),
+    t("A pays back earlier.", "A hoàn vốn sớm hơn."),
+    t("B has the higher NPV.", "B có NPV cao hơn."),
+    t("B pays back earlier.", "B hoàn vốn sớm hơn."),
+    t("A has the higher NPV.", "A có NPV cao hơn."),
+  ),
+  both(
+    t(
+      "A new provider charges 8 upfront, 7 per year and 5 to export records after year two, in million VND. Pick the total before discounting and one condition to verify.",
+      "Nhà cung cấp mới thu tám triệu ban đầu, bảy triệu mỗi năm và năm triệu xuất dữ liệu sau năm hai. Chọn tổng chưa chiết khấu và một điều cần kiểm.",
+    ),
+    t("Two-year total is 27 million VND.", "Tổng hai năm là 27 triệu đồng."),
+    t(
+      "Verify that the exported audit records are usable after exit.",
+      "Kiểm dữ liệu lịch sử xuất ra còn dùng được khi dừng dịch vụ.",
+    ),
+    t("Two-year total is 22 million VND.", "Tổng hai năm là 22 triệu đồng."),
+    t(
+      "Ignore record export because it is not charged on day one.",
+      "Bỏ phí xuất dữ liệu vì ngày đầu chưa phải trả.",
+    ),
+  ),
+  both(
+    t(
+      "Option A scores 9 and 3; B scores 5 and 7 on the same two criteria. Weight the first criterion by w and the other by 1 − w. Choose the tie and winner at w = 0.75.",
+      "A được 9 và 3 điểm; B được 5 và 7 trên cùng hai tiêu chí. Trọng số tiêu chí đầu là w, tiêu chí kia là 1 − w. Chọn điểm bằng nhau và phương án thắng lúc w = 0,75.",
+    ),
+    t("The options tie at w = 0.50.", "Hai cách bằng nhau tại w = 0,50."),
+    t("A wins at w = 0.75.", "A hơn tại w = 0,75."),
+    t("The options tie at w = 0.25.", "Hai cách bằng nhau tại w = 0,25."),
+    t("B wins at w = 0.75.", "B hơn tại w = 0,75."),
+  ),
+  both(
+    t(
+      "Among 20 comparable due requests, A records 14 confirmed successes and two unknown; B records 11 successes and one unknown. Threshold is at least 75%. Select both warranted conclusions.",
+      "Trong 20 hồ sơ đã đến hạn ở mỗi luồng, A có 14 đạt đã xác nhận, hai chưa rõ; B có 11 đạt, một chưa rõ. Ngưỡng ít nhất 75%. Chọn hai kết luận có căn cứ.",
+    ),
+    t(
+      "A stays ahead even if both unknowns fail and B's unknown succeeds.",
+      "A vẫn hơn ngay cả khi hai ca chưa rõ của A trượt còn ca của B đạt.",
+    ),
+    t(
+      "A's compliance with the threshold is not established.",
+      "Chưa chứng minh A qua ngưỡng bắt buộc.",
+    ),
+    t(
+      "B could overtake A solely because of the recorded unknowns.",
+      "Chỉ phần chưa rõ đã ghi cũng có thể làm B vượt A.",
+    ),
+    t("A passes by virtue of being ranked first.", "A qua ngưỡng vì đứng đầu."),
+  ),
+  both(
+    t(
       "Forecast errors (actual minus forecast) are +6, −2, +6 and −2 jobs. Select the mean signed error and the mean absolute error.",
       "Sai số dự báo (thực tế trừ dự báo) là +6, −2, +6 và −2 việc. Chọn trung bình có dấu và trung bình trị tuyệt đối.",
     ),

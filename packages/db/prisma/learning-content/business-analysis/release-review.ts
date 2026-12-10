@@ -4,6 +4,50 @@ import { t } from "./model";
 export const changeReleaseReview = [
   both(
     t(
+      "A trained day shift passes a fallback drill. A night shift shares its queue but has not verified its fallback. Choose two actions.",
+      "Ca ngày đã tập huấn và diễn tập dự phòng đạt. Ca tối dùng chung hàng đợi nhưng chưa kiểm cách dự phòng. Chọn hai việc.",
+    ),
+    t(
+      "Do not infer night-shift readiness from the day-shift drill.",
+      "Không suy từ ca ngày sang mức sẵn sàng của ca tối.",
+    ),
+    t(
+      "Monitor the shared queue if an approved release affects the day shift alone.",
+      "Nếu chỉ duyệt cho ca ngày, theo dõi hàng chờ dùng chung.",
+    ),
+    t(
+      "Release on both shifts because staff training occurred.",
+      "Mở cả hai ca vì đã có tập huấn.",
+    ),
+    t(
+      "Ignore the night shift because it is outside the first phase.",
+      "Bỏ theo dõi ca tối vì không thuộc đợt đầu.",
+    ),
+  ),
+  both(
+    t(
+      "Of 80 eligible visitors, 60 can access a new route, 24 use it and 18 finish. Choose the use ratio among those with access and the completion ratio among users.",
+      "Trong 80 khách đủ điều kiện, 60 tiếp cận được luồng mới, 24 dùng và 18 làm xong. Chọn tỷ lệ dùng trong nhóm tiếp cận và tỷ lệ hoàn tất trong nhóm đã dùng.",
+    ),
+    t(
+      "Use among those with access is 40%.",
+      "Tỷ lệ dùng trong nhóm tiếp cận là 40%.",
+    ),
+    t(
+      "Completion among users is 75%.",
+      "Tỷ lệ hoàn tất trong nhóm đã dùng là 75%.",
+    ),
+    t(
+      "Use among those with access is 75%.",
+      "Tỷ lệ dùng trong nhóm tiếp cận là 75%.",
+    ),
+    t(
+      "Completion among users is 30%.",
+      "Tỷ lệ hoàn tất trong nhóm đã dùng là 30%.",
+    ),
+  ),
+  both(
+    t(
       "An approved exception applies to the repair desk from 10:00 until, but not including, 14:00. The system remains unavailable past 14:00. Choose the correct treatment for a case at 14:00 and the next action.",
       "Ngoại lệ tại quầy sửa chữa có hiệu lực từ 10:00 đến trước 14:00. Qua 14:00 hệ thống vẫn chưa chạy lại. Chọn cách xử lý hồ sơ đúng 14:00 và bước tiếp theo.",
     ),
@@ -93,6 +137,50 @@ export const changeReleaseReview = [
 ];
 
 export const validationReleaseReview = [
+  both(
+    t(
+      "A retry after a lost confirmation leaves one booking but reserves two seats. Choose the verdict and the evidence needed.",
+      "Gửi lại sau khi mất xác nhận vẫn chỉ có một lượt đặt nhưng giữ hai chỗ. Chọn kết luận và bằng chứng cần kiểm.",
+    ),
+    t(
+      "Fail: a downstream reservation was duplicated.",
+      "Không đạt: khâu sau giữ chỗ trùng.",
+    ),
+    t(
+      "Verify one durable reservation while retaining both attempt records.",
+      "Kiểm chỉ có một lượt giữ chỗ và vẫn lưu hai lần thử.",
+    ),
+    t(
+      "Pass because the main booking count is one.",
+      "Đạt vì bảng đặt chỗ chính chỉ có một dòng.",
+    ),
+    t(
+      "Erase the first attempt as the correction.",
+      "Sửa bằng cách xóa lần thử đầu.",
+    ),
+  ),
+  both(
+    t(
+      "A pickup sample meets its waiting target, but a user without authority receives a dispatch notice. Choose two elements of a defensible recommendation.",
+      "Mẫu nhận đồ đạt mục tiêu thời gian, nhưng người không có quyền lại nhận được tin chuyển đồ. Chọn hai ý cần có khi đề xuất.",
+    ),
+    t(
+      "Keep expansion on hold if that disclosure violates a mandatory safeguard.",
+      "Tiếp tục giữ việc mở rộng nếu ca lộ vi phạm điều kiện bắt buộc.",
+    ),
+    t(
+      "Require a negative test that checks the resulting notice history.",
+      "Yêu cầu ca bị chặn và kiểm cả lịch sử thông báo phát sinh.",
+    ),
+    t(
+      "Release because mean waiting time passed.",
+      "Phát hành vì thời gian chờ trung bình đạt.",
+    ),
+    t(
+      "Test only the visible refusal; ignore sent notices.",
+      "Chỉ kiểm lời từ chối trên màn hình, bỏ qua tin đã gửi.",
+    ),
+  ),
   both(
     t(
       "An application export leaves the paid total blank if the settlement partner cannot be contacted. Choose two data rules.",

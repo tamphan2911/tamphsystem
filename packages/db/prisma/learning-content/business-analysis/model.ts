@@ -87,6 +87,14 @@ export function baLesson(input: {
   workshop?: boolean;
 }) {
   const [prompt, ...options] = input.check;
+  const position = Array.from(input.key).reduce(
+    (sum, character) => (sum * 31 + character.charCodeAt(0)) % options.length,
+    0,
+  );
+  const orderedOptions = [
+    ...options.slice(options.length - position),
+    ...options.slice(0, options.length - position),
+  ];
   return note(
     input.key,
     input.title,
@@ -104,7 +112,7 @@ export function baLesson(input: {
       ),
     ),
     prompt,
-    options,
-    { minutes: input.minutes, workshop: input.workshop },
+    orderedOptions,
+    { minutes: input.minutes, workshop: input.workshop, correct: position },
   );
 }

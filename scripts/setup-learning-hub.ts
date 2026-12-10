@@ -101,6 +101,7 @@ import { provisionMacroeconomicsTwoAssessments, provisionMacroeconomicsTwoDraft,
 import { provisionMacroeconomicsTwoTheory } from "./provision-macroeconomics-2-theory";
 import { provisionAnalyticsFoundations } from "./provision-analytics-foundations";
 import { extendCrowdfundingDraft, provisionCrowdfundingDraft, releaseCrowdfundingCourse } from "./provision-crowdfunding";
+import { provisionBusinessAnalysisDraft, releaseBusinessAnalysisCourse } from "./provision-business-analysis";
 import {
   provisionAnalyticsDraft,
   releaseAnalyticsCourse,
@@ -692,6 +693,8 @@ async function main() {
       await provisionCrowdfundingDraft(tx, author?.id);
       await extendCrowdfundingDraft(tx);
       await releaseCrowdfundingCourse(tx);
+      await provisionBusinessAnalysisDraft(tx, author?.id);
+      await releaseBusinessAnalysisCourse(tx);
       await provisionPythonWorkspace(tx);
       await provisionDesktopSetup(tx);
       for (const courseId of [
