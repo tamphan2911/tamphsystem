@@ -20,6 +20,7 @@ export type TextbookSection = {
   map: Bilingual;
   review: readonly ReviewItem[];
   reviewLinks: readonly Passage[];
+  practiceSource?: Bilingual;
 };
 
 export const p = (en: string, vi: string): Bilingual => [en, vi];
@@ -101,7 +102,7 @@ export function lessonRows(section: TextbookSection) {
           "More chapter-end practice",
           "Bài tự kiểm tra và bài tập trong giáo trình",
         ),
-        `${lang ? "Bài tập gốc bằng tiếng Anh:" : "Original English-language practice pages:"}\n\n${section.reviewLinks.map((passage) => "- " + link(passage)).join("\n")}`,
+        `${section.practiceSource?.[lang] ?? (lang ? "Bài tập gốc bằng tiếng Anh:" : "Original English-language practice pages:")}\n\n${section.reviewLinks.map((passage) => "- " + link(passage)).join("\n")}`,
         lang,
       ),
     ].join("\n\n");

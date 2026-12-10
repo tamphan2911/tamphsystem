@@ -13,6 +13,10 @@ import {
 import { macroMeasurement } from "../packages/db/prisma/learning-content/textbook-path/macro-measurement";
 import { macroPolicy } from "../packages/db/prisma/learning-content/textbook-path/macro-policy";
 import { macroOutcomes } from "../packages/db/prisma/learning-content/textbook-path/macro-outcomes";
+import { macroTwoFoundations } from "../packages/db/prisma/learning-content/textbook-path/macro-two-foundations";
+import { macroTwoPolicy } from "../packages/db/prisma/learning-content/textbook-path/macro-two-policy";
+import { macroTwoOutcomes } from "../packages/db/prisma/learning-content/textbook-path/macro-two-outcomes";
+import type { macroTwoDraft } from "../packages/db/prisma/learning-content/macroeconomics-2";
 import { microFoundations } from "../packages/db/prisma/learning-content/textbook-path/micro-foundations";
 import { microModels } from "../packages/db/prisma/learning-content/textbook-path/micro-models";
 import {
@@ -21,10 +25,16 @@ import {
   type TextbookSection,
 } from "../packages/db/prisma/learning-content/textbook-path/model";
 import { recalculateProvisionedProgress } from "./provision-course-assessments";
+import { macroTwoStockIntroduction } from "./provision-macroeconomics-2";
 
 export const textbookPaths = {
   "macroeconomics-1": [...macroMeasurement, ...macroPolicy, ...macroOutcomes],
   microeconomics: [...microFoundations, ...microModels],
+  "macroeconomics-2": [
+    ...macroTwoFoundations,
+    ...macroTwoPolicy,
+    ...macroTwoOutcomes,
+  ],
 };
 type Path = keyof typeof textbookPaths;
 type SavedModule = Awaited<ReturnType<typeof courseSequence>>[number];
@@ -61,8 +71,8 @@ function modulePlan(section: TextbookSection, module: SavedModule) {
   const addedById = new Map(added.map((row) => [row.id, row]));
   const front = [
     intro,
-    ...section.coreKeys.flatMap((key) => [
-      saved.get(id(key))!,
+    ...[section.introKey, ...section.coreKeys].flatMap((key) => [
+      ...(key === section.introKey ? [] : [saved.get(id(key))!]),
       ...authored.texts
         .filter((row) => row.after === key)
         .map((row) => ({
@@ -103,9 +113,16 @@ function modulePlan(section: TextbookSection, module: SavedModule) {
 
 function replaceStockIntroduction(courseId: Path, section: TextbookSection) {
   const key = section.moduleId.slice(courseId.length + 1);
-  return courseId === "macroeconomics-1"
-    ? macroIntroduction(key as MacroChapterKey)
-    : campusIntro(key as CampusSection);
+  switch (courseId) {
+    case "macroeconomics-1":
+      return macroIntroduction(key as MacroChapterKey);
+    case "microeconomics":
+      return campusIntro(key as CampusSection);
+    case "macroeconomics-2":
+      return macroTwoStockIntroduction(
+        key as (typeof macroTwoDraft)[number]["key"],
+      );
+  }
 }
 
 async function rollOutPath(tx: Prisma.TransactionClient, courseId: Path) {
@@ -114,6 +131,16 @@ async function rollOutPath(tx: Prisma.TransactionClient, courseId: Path) {
     return 0;
   const modules = await courseSequence(tx, courseId);
   if (!modules.length) return 0;
+  if (
+    courseId === "macroeconomics-2" &&
+    textbookPaths[courseId].map(({ moduleId }) => moduleId).join() !==
+      modules.map(({ id }) => id).join()
+  ) {
+    console.warn(
+      "Macro II textbook path skipped: sections differ from the released order.",
+    );
+    return 0;
+  }
   const plans = textbookPaths[courseId].map((section) => {
     const module = modules.find(({ id }) => id === section.moduleId);
     return module && modulePlan(section, module);
@@ -202,4 +229,8 @@ export async function provisionTextbookPaths(tx: Prisma.TransactionClient) {
     (await rollOutPath(tx, "macroeconomics-1")) +
     (await rollOutPath(tx, "microeconomics"))
   );
+}
+
+export function provisionMacroTwoTextbookPath(tx: Prisma.TransactionClient) {
+  return rollOutPath(tx, "macroeconomics-2");
 }

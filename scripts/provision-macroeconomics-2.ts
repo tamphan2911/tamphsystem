@@ -300,20 +300,8 @@ export async function provisionMacroeconomicsTwoIntroductions(
   const additions: string[] = [];
   for (const [index, module] of modules.entries()) {
     if (module.sessions.some((s) => s.type === "LESSON_INTRODUCTION")) continue;
-    const { key, lessons } = macroTwoDraft[index]!;
-    const [context, outcome] = macroTwoBriefs[key];
+    const { key } = macroTwoDraft[index]!;
     const introId = module.id + "-introduction";
-    const body = (lang: 0 | 1) =>
-      [
-        lang ? "## Nội dung chương" : "## Topics covered",
-        ...lessons.map(
-          (lesson) => "- " + (lang ? lesson.titleVi : lesson.title),
-        ),
-        lang ? "## Tình huống" : "## Case",
-        context[lang],
-        lang ? "## Kết quả cần đạt" : "## What you will do",
-        outcome[lang],
-      ].join("\n\n");
     await tx.session.create({
       data: {
         id: introId,
@@ -321,8 +309,7 @@ export async function provisionMacroeconomicsTwoIntroductions(
         order: (module.sessions[0]?.order ?? 1) - 1,
         title: "Section introduction: " + module.title,
         titleVi: "Giới thiệu chương: " + (module.titleVi ?? module.title),
-        content: body(0),
-        contentVi: body(1),
+        ...macroTwoStockIntroduction(key),
         type: "LESSON_INTRODUCTION",
         estimatedMinutes: 6,
       },
@@ -348,4 +335,21 @@ export async function provisionMacroeconomicsTwoIntroductions(
   }
   await tx.learnProvisioning.create({ data: { key: marker } });
   return !!additions.length;
+}
+
+export function macroTwoStockIntroduction(
+  key: (typeof macroTwoDraft)[number]["key"],
+) {
+  const { lessons } = macroTwoDraft.find((module) => module.key === key)!;
+  const [context, outcome] = macroTwoBriefs[key];
+  const body = (lang: 0 | 1) =>
+    [
+      lang ? "## Nội dung chương" : "## Topics covered",
+      ...lessons.map((lesson) => "- " + (lang ? lesson.titleVi : lesson.title)),
+      lang ? "## Tình huống" : "## Case",
+      context[lang],
+      lang ? "## Kết quả cần đạt" : "## What you will do",
+      outcome[lang],
+    ].join("\n\n");
+  return { content: body(0), contentVi: body(1) };
 }

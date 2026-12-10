@@ -290,4 +290,21 @@ Macroeconomics I and Microeconomics now use the chapter and subsection maps in [
 - **Macro I:** OpenStax *Principles of Macroeconomics 3e*, with a measurement preview, a detailed measurement section, the aggregate model, spending and fiscal policy, money and banking, inflation and unemployment, and the open economy. The existing section/exam boundary is retained; Appendix B provides the expenditure model and MIT 14.02 extends it to IS–LM. Nine additional readings teach gaps such as measurement denominators, recorded vs. planned spending, and banking settlement.
 - **Microeconomics:** OpenStax *Principles of Microeconomics 3e* supplies the order within choices, supply and demand, consumers, production, costs and market structures. Ten added readings cover, among other concepts, feasible budgets, derived factor demand, monopoly marginal revenue, and best responses. Existing model extensions follow the textbook foundations.
 - **Release rehearsal:** Reordering preserves all existing session IDs, midterm scope, the assessment bank, submitted/pending attempt records and instructor wording. The new readings inherit credit for previously completed sections; the chapter practice sets are optional and show a collapsed solution for each question.
-- **Open:** Apply the same book-to-session mapping and chapter practice audit to other theory-led courses, starting with Macro II and its CORE Econ sequence. The existing live courses are not all reconciled by this economics release.
+- **Open:** Apply the same book-to-session mapping and chapter practice audit to non-economics theory courses. Their earlier theory-first revisions are not a full textbook-led reconciliation.
+
+### Macroeconomics II: CORE Econ sequence
+
+Macroeconomics II follows selected units of the 2025 [*The Economy 2.0: Macroeconomics*](https://books.core-econ.org/the-economy/macroeconomics/0-3-contents.html). It assumes the intro course's measurements, graphs and basic models rather than reassigning all sections of the book. Fourteen standalone bilingual readings fill gaps before the corresponding lab or case. Every section now has a separate untimed practice set with three original questions, collapsed solutions, and links to CORE Econ's embedded conceptual questions and exercises. None of those questions is drawn from the timed bank.
+
+| Section | Foundation sequence and textbook scope | Application retained |
+| --- | --- | --- |
+| Labor | Labor-force definitions (§1.3), wage setting and price setting (§§1.6–1.7), intersection (§1.8), then policy shifts (§2.4) | Wage–price lab and payroll case |
+| Aggregate demand | Multiplier (§3.6), smoothing (§3.9), binding credit limits (§3.10), then investment (§3.12) | Borrowing lab and household brief |
+| Inflation | Wage and price claims (§4.4), Phillips curve and expected inflation (§§4.5–4.6), then the policy response (Unit 5) | Compare disinflation paths |
+| Fiscal policy | Fiscal versus monetary tools (§5.2), stabilizers and multiplier (§§5.6–5.7) | Debt-ratio and budget coverage with the existing supplemental debt reading |
+| Banking | Balance-sheet claims (§6.4), payments (§6.6), central-bank entries (§6.7), deposit creation (§6.8), then liquidity and capital | Bank ledger and policy operations |
+| Open economy | Quote interpretation (§7.2), regime commitments (§7.6), returns and mobile capital (§§7.8–7.9) | Float, reserve use and intervention |
+| Crisis | Equilibrium versus stability (§8.2), collateral, and funding fragility (§8.9) | Fire sales and loss absorption (§§8.5 and 8.10) |
+| Growth | Capital and technology (§9.3), accumulation and saving (§§9.4–9.5), barriers and catch-up (§§9.6–9.7) | Steady-state comparison using MIT 14.05; keep the Solow benchmark distinct from CORE's models |
+
+The populated release rehearsal checked the saved sequence, all ten timed banks, one frozen attempt, passage through the existing midterm boundary, saved reading time, a completed section and an instructor-edited introduction. Existing session IDs and the capstone are unchanged. Students with previously passed section reviews receive credit for the newly required readings in those sections; chapter practice is optional for completion.
