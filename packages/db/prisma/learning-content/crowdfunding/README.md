@@ -1,7 +1,8 @@
 # Crowdfunding and Crowd Markets
 
-Status: in development. Provisioning is rehearsed locally; nothing registers
-this draft in the production catalog yet.
+Status: [catalog course](https://learn.tamph.com/courses/crowdfunding-and-crowd-markets).
+The deployment provisions and publishes the audited curriculum after
+validating session order and assessment capacity.
 
 Primary text: Rotem Shneor, Liang Zhao, and Bjørn-Tore Flåten (eds.), [Advances in Crowdfunding: Research and Practice](https://link.springer.com/book/10.1007/978-3-030-46309-0), Palgrave Macmillan, 2020, DOI 10.1007/978-3-030-46309-0. The publisher provides open chapter pages. Check the license and third-party exclusions for the exact material before redistributing an excerpt. Assign a chapter or passage only where students use it.
 
@@ -27,7 +28,7 @@ illustration and check their understanding before the longer cases.
 
 ## Opening section
 
-Thirty-two bilingual sessions start with contributor claims and model choice,
+Thirty-five bilingual sessions start with contributor claims and model choice,
 then apply restrictions, collection thresholds, net cash and time cutoffs.
 New worked readings compare a break-even goal with the production ceiling,
 derive a cap for each reward mix, isolate shipping geography, and budget for
@@ -59,14 +60,14 @@ packaging costs that jump at capacity boundaries. The separate
 campaign-joint-stress.csv worksheet compares paid demand and delivery costs
 under a shared disruption and checks capacity before ranking alternatives.
 
-The 32-minute opening review draws ten questions from 135 bilingual items,
+The 32-minute opening review draws ten questions from 138 bilingual items,
 including the permitted-use gap and capacity versus funding distinction.
 Tests reproduce the worksheet and reading calculations, cutoff accounting,
 and ten non-repeating review draws.
 
 ## Marketplace participation and matching
 
-Twenty-six bilingual sessions cover crowdsourcing versus funding and forecasting,
+Twenty-nine bilingual sessions cover crowdsourcing versus funding and forecasting,
 practical access, same-side and cross-side effects, unique supply across
 platforms, fee allocation, contribution after costs, and visitor cohorts. An
 allocation case shows who gets which slot, not just how many slots fill.
@@ -78,10 +79,10 @@ inventory quotas across storefronts, and measure 48-hour checkout on orders
 observed for the full window. Other cases trace voucher reimbursements,
 vendor concentration and backup capacity, and staffing costs and limits.
 
-The real-case comparison uses Kickstarter's historical testimony for the
-funding rule and Kiva's help article for partner net billing. It does not
-treat either case as a current regulatory rule or compare incompatible
-success metrics.
+The real-case comparison assigns Kickstarter's explanation of its funding
+model and Kiva's help article on partner net billing before the example. It
+does not treat either case as a current regulatory rule or compare
+incompatible success metrics.
 
 The original marketplace-cohorts.csv compares four outcome rates across
 matched windows. The separate checkout-and-payout-capacity.csv workshop
@@ -93,12 +94,12 @@ comparison worksheet (processor-clearing-comparison.csv), learners tie a batch
 to the bank, compute current vendor payouts and contribution separately, and
 recheck the decision when a reserve is released before closing. Each worksheet
 is assigned only where used. The 32-minute review draws ten questions from
-125 bilingual items, including fixed-window settlement and dated cash
+128 bilingual items, including fixed-window settlement and dated cash
 reconciliation, with ten non-repeating attempts and matching keys checked.
 
 ## Lending and investment
 
-Twenty-seven bilingual sessions follow Chapters 4–5 from borrower and lender
+Thirty bilingual sessions follow Chapters 4–5 from borrower and lender
 cash flows through loan servicing, repayment schedules, effective fees,
 and dated cash coverage. Learners separate exposure at default, loss
 severity and expected loss; compare recoveries at a common date; simulate
@@ -124,11 +125,11 @@ against two constraints: dated cash and founder ownership. Learners calculate
 how much of a customer payment can arrive a month late without missing the
 minimum cash requirement.
 Tests verify the worked cases, the attachment placement, and ten non-repeating
-attempts from the 120-item lending review bank.
+attempts from the 123-item lending review bank.
 
 ## Governance and payout controls
 
-Twenty-five bilingual sessions cover disclosure and recusal, access by role,
+Twenty-eight bilingual sessions cover disclosure and recusal, access by role,
 verification of changed payment instructions and evidence age, reconciliation
 and reversals, dispute reserves, and investigation priorities. They
 distinguish platform policy from public law and show how to interpret hold
@@ -150,7 +151,7 @@ distinguish the subsequent close. Payout-authority-and-reserves.csv asks
 learners to reconstruct the proposed batch, document each hold and recheck
 two separate changes in evidence. Checks reproduce cash, ratios and control
 failures, and reject conflicting rows with the same ID. The 32-minute review
-draws ten questions from 120 bilingual items and was checked for ten
+draws ten questions from 123 bilingual items and was checked for ten
 non-repeating attempts, scoring and answer privacy.
 
 ## Outcomes and network evidence
@@ -158,7 +159,7 @@ non-repeating attempts, scoring and answer privacy.
 Drive contains the primary textbook in the course's shared reference folder.
 Use the publisher's open chapter links for learner access. The original UEL
 outline's analytics topics require performance measures, predictive and
-econometric models, applied network analysis, and alternative data. Twenty-five
+econometric models, applied network analysis, and alternative data. Twenty-eight
 sessions cover follow-up windows, coverage, case mix, missing outcomes,
 calibration and prevalence, shared-backer networks, and differences between
 assignment, adherence, and observed outcomes. New cases reconstruct
@@ -182,7 +183,7 @@ rollout-evidence-by-organizer.csv, learners bound differences before and after
 verifying outcomes, check two preset thresholds, and state what earlier
 performance cannot establish. Each file is linked only in its own workshop.
 Tests reproduce the metrics, graph, network counts, budget ranking and
-rollout conditions. The timed review draws ten questions from 120 bilingual items.
+rollout conditions. The timed review draws ten questions from 123 bilingual items.
 
 ## Capstone and cumulative assessment
 
@@ -193,31 +194,27 @@ repayment. The instructor rubric supports a memo and reproducible calculation
 appendix. Neither assigning the employee nor measuring the held amount
 establishes an avoided loss or a causal benefit. The local PostgreSQL test
 submits two PDFs, checks no AI grading job is scheduled, and records completion
-after an instructor passes the project. The capstone is not yet provisioned
-in the catalog.
+after an instructor passes the project. The capstone follows the final exam.
 
-The midterm follows the first three sections at 63% of the current teaching
-sequence; it draws nine questions from 90. The final draws 15 from 150 across
-all five sections. Recompute the placement and expand the banks as the
-sections grow. Separate scenarios distinguish the timed reviews, midterm and
-final. Both exams have ten non-repeating attempts with bilingual scoring and
-public question payloads that omit the answers.
+The midterm follows the first three sections at 63% of the teaching sequence;
+it draws nine questions from 105. The final draws 15 from 175 across all
+five sections. Separate scenarios distinguish the timed reviews, midterm
+and final. Both exams support ten non-repeating attempts with bilingual
+scoring and public question payloads that omit the answers.
 
 ## Release readiness
 
-Local PostgreSQL provisioned 143 activity records: 135 teaching sessions, seven
-timed assessments and a project. The seven banks have 860 question records.
-Rehearsing the draft a second time did not replace an instructor-created
-course, a Vietnamese lesson edit, a custom question, a frozen draft attempt,
-or existing enrollment and completion. Eighteen distinct original CSVs are
-linked only where used, with the same targets in both languages.
+The curriculum now has 150 teaching sessions, seven timed assessments with
+915 questions, and one capstone. Fifteen new lessons teach the general rule
+before the case and include contrasting examples, independent practice and
+distinct review prompts. Eighteen original CSVs remain linked only from the
+sessions that use them, with matching targets in both languages.
 
-Public release remains gated by the authoring standard of at least 150
-substantive teaching sessions, not merely populated exam banks. Expand in
-worked sequences rather than splitting the current readings into fragments:
-funding model choice and delivery budgets; marketplace access, matching,
-and payments; loan calendars, risk sharing and servicing; operational evidence
-and control design; and cohort, network and policy evaluation. Add independent
-practice, diagrams or original downloads where they serve those decisions.
-Only then rerun the full bilingual learner-path audit, rehearse the complete
-release and enrollment, and verify the public catalog and session routes.
+The fresh-database rehearsal checked the release gate and redeemed an
+enrollment code. The in-place rehearsal upgraded the historical 135-session
+draft without removing a translated lesson edit, edited question, frozen
+attempt, reading record or earned completion. An instructor-created draft
+without the repository's provenance marker is not changed or published.
+
+See the [theory-first audit](../THEORY-FIRST-AUDIT.md#crowdfunding-and-crowd-markets-before-application)
+for the topic and assessment map.

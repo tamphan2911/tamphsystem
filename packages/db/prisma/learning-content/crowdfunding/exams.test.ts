@@ -32,7 +32,10 @@ test("midterm and final have distinct complete bilingual draws with all intended
         hasRotationCapacity(bank.blueprint, bank.questions),
     );
     assert.equal(bank.seconds, kind === "MIDTERM" ? 1920 : 2700);
-    assert.equal(bank.questions.length, kind === "MIDTERM" ? 90 : 150);
+    assert.equal(bank.questions.length, kind === "MIDTERM" ? 105 : 175);
+    const previous = crowdExam(kind, { legacy: true }).questions;
+    const byId = new Map(bank.questions.map((q) => [q.id, q]));
+    for (const q of previous) assert.deepEqual(byId.get(q.id), q);
     const moduleIds =
       kind === "MIDTERM"
         ? crowdExamPlacement.midtermScope
@@ -79,6 +82,6 @@ test("midterm and final have distinct complete bilingual draws with all intended
         ),
       );
     }
-    assert.equal(history.size, bank.questions.length);
+    assert.equal(history.size, moduleIds.length * 30);
   }
 });

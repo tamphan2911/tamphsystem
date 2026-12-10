@@ -9,7 +9,7 @@ be checked against the actual course order before deciding what to change.
 
 | Course | Foundations to trace before the first applied task | State |
 | --- | --- | --- |
-| Crowdfunding and Crowd Markets | Contract rights and funding models; two-sided platforms and fees; debt and equity; governance and controls; descriptive, predictive and causal evidence | Five foundations inserted before application in the draft. Topic-level sequencing, timed exam alignment and public release still open. |
+| Crowdfunding and Crowd Markets | Contract rights and funding models; two-sided platforms and fees; debt and equity; governance and controls; descriptive, predictive and causal evidence | Audited the 150-session curriculum and added fifteen theory-first lessons with new review questions. Rehearsed fresh publication and upgrade from the historical draft. |
 | Introduction to Python | Types and conversion, expression evaluation, control flow, functions, collections, file/CSV structure and exceptions | Eight openings and nine later concept readings reconciled and rehearsed. Full learner-path and authenticated release review remains open. |
 | Machine Learning | Target, features and data splits; estimator vs. prediction; regression, probability, neighbors, margins and trees; assumptions and failure modes | All eight module openings reconciled and rehearsed against learners' current sequence. Review of later topics and authenticated delivery remains open. |
 | Data Mining | Unit of analysis and data quality; mining tasks; distance and feature scaling; validation, text and web data | Reviewed the ordered concept path in all nine modules; repaired eleven concept readings and two earlier prerequisites. Rehearsed the no-code path and retained all banks. Authenticated production review remains open. |
@@ -238,3 +238,26 @@ are unchanged. A check of assigned sources found the Statistics Canada
 weighting page returned HTTP 403; the revised sampling lesson points to the
 estimation section in Penn State STAT 506. All 68 distinct external links
 resolved after the update.
+
+## Crowdfunding and Crowd Markets before application
+
+Rechecked UEL outline 59 in Drive. The course follows the publisher's
+open-access *Advances in Crowdfunding* (2020) for theory and uses
+original cases for mechanisms and controls the textbook does not exercise.
+Every module starts with definitions, mechanisms, limits and a focused
+reading before its first case. The new follow-on lessons are inserted after
+their prerequisites, not added as detached enrichment.
+
+| Module | New lessons and aligned evidence |
+| --- | --- |
+| Funding models | Apply donor terms to spendability (ch. 7), compare the expected and peak cash cost of a cancellation option, and distinguish reservations from paid orders. The section review uses a separate restricted-funds reconciliation. |
+| Platforms | Compare who funds and bears losses (ch. 4), allocate scarce units by price-time versus proportional priority, and distinguish an event quote from a traded price (§2 of Wolfers and Zitzewitz). The review and midterm test these distinctions. |
+| Lending | Compare costs on the same net proceeds, separate mean losses from shared-default risk, and distinguish selection from post-contract behavior (OpenStax §16.1). The midterm adds shared-shock evidence. |
+| Governance | Distinguish fictional withholding from tax due (ch. 9); test disclosure comprehension (World Bank B1); verify account and balance coverage in a servicing handoff. The final tests why matched totals are insufficient. |
+| Outcomes | Compare adjusted and raw associations (NIST §1.3.3.26), count unique reach separately from money weights, and interpret a pre-policy placebo check. The final tests evidence of pre-existing divergence. |
+
+The old and new midterm are in the same module at the closest available
+boundary (63%). Bank updates are additive. The publication rehearsal
+verified textbook and lesson placement, enrollment, existing question IDs,
+reading time and a completed course. Platform rules and credit scenarios
+are analytical examples, not current legal, tax or investment guidance.

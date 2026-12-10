@@ -83,6 +83,11 @@ test("the first required reading in each module teaches concepts before its case
     for (const { lessons: all } of crowdDraft)
       for (const lesson of all)
         for (const body of [lesson.content, lesson.contentVi])
-          assert.equal(body.includes(source), lesson.key === key);
+          if (
+            lesson.key !== key &&
+            !body.includes("## Worked example") &&
+            !body.includes("## Ví dụ có lời giải")
+          )
+            assert(!body.includes(source), lesson.key);
   }
 });

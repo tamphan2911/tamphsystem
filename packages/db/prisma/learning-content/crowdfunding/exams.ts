@@ -8,6 +8,7 @@ import { examBuilders, examInputs, type ExamBuilder } from "./exam-cases";
 import { examMatches, observations, remedies } from "./exam-matches";
 import { crowdDraft } from "./index";
 import { crowdCourseId } from "./model";
+import { transferExamObservations } from "./transfer-assessment";
 
 export const crowdSequence = crowdDraft.map(({ key, lessons }) => ({
   id: crowdCourseId + "-" + key,
@@ -18,7 +19,7 @@ export const crowdExamPlacement = assessmentPlacement(crowdSequence)!;
 export const crowdExamId = (kind: "MIDTERM" | "FINAL") =>
   crowdCourseId + "-" + kind.toLowerCase();
 
-export function crowdExam(kind: "MIDTERM" | "FINAL") {
+export function crowdExam(kind: "MIDTERM" | "FINAL", { legacy = false } = {}) {
   const scope =
     kind === "MIDTERM"
       ? crowdExamPlacement.midtermScope
@@ -42,7 +43,12 @@ export function crowdExam(kind: "MIDTERM" | "FINAL") {
         easy: families("decision", builders.easy),
         medium: [],
         hard: families("application", builders.hard),
-        match: examMatches(observations[i]!, kind),
+        match: examMatches(
+          legacy
+            ? observations[i]!
+            : [...observations[i]!, transferExamObservations[i]!],
+          kind,
+        ),
         diagnose: remedies[i] ? examMatches(remedies[i], kind) : [],
       });
       // Only use combinations containing the stage-specific case.

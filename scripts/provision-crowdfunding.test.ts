@@ -4,20 +4,22 @@ import { test } from "node:test";
 import { PrismaClient } from "@prisma/client";
 import { validateCourseAssessments } from "../apps/web/sites/learn/lib/assessmentStructure";
 import { isLessonPracticeFile } from "../apps/web/sites/learn/lib/lessonDownloads";
+import { redeemEnrollmentCode } from "../apps/web/sites/learn/lib/enrollmentCodes";
 import { crowdCapstoneId } from "../apps/web/sites/learn/lib/projectRules";
 import { crowdCourseId } from "../packages/db/prisma/learning-content/crowdfunding/model";
 import {
   buildCrowdfundingModules,
+  extendCrowdfundingDraft,
   provisionCrowdfundingDraft,
   releaseCrowdfundingCourse,
 } from "./provision-crowdfunding";
 
-test("assembled draft has 135 teaching sessions, seven timed banks and its own project", () => {
+test("assembled publication has 150 teaching sessions, seven timed banks and its own project", () => {
   const modules = buildCrowdfundingModules();
   const sessions = modules.flatMap(({ sessions }) => sessions!.create!);
   assert.equal(modules.length, 5);
-  assert.equal(sessions.length, 143);
-  assert.equal(new Set(sessions.map(({ id }) => id)).size, 143);
+  assert.equal(sessions.length, 158);
+  assert.equal(new Set(sessions.map(({ id }) => id)).size, 158);
   assert.deepEqual(
     sessions
       .slice(-3)
@@ -57,7 +59,7 @@ test("assembled draft has 135 teaching sessions, seven timed banks and its own p
 
 const url = process.env.LEARN_DRAFT_TEST_DATABASE_URL;
 test(
-  "private draft preserves instructor and learner records and cannot bypass the depth gate",
+  "publication is gated, redeemable and preserves instructor and learner records",
   { skip: !url },
   async () => {
     assert.equal(new URL(url!).hostname, "127.0.0.1", "Use local PostgreSQL");
@@ -143,12 +145,12 @@ test(
               0,
             );
             const inCourse = { module: { courseId: crowdCourseId } };
-            assert.equal(await tx.session.count({ where: inCourse }), 143);
+            assert.equal(await tx.session.count({ where: inCourse }), 158);
             assert.equal(
               await tx.learnBankQuestion.count({
                 where: { bank: { session: inCourse } },
               }),
-              860,
+              915,
             );
             await validateCourseAssessments(tx, crowdCourseId);
             const review = await tx.session.findFirstOrThrow({
@@ -184,16 +186,40 @@ test(
               where: { id: firstLesson.id },
               data: { order: firstLesson.order },
             });
-            assert.equal(
-              await releaseCrowdfundingCourse(tx),
-              false,
-              "A valid but shallow draft is not publishable",
-            );
+            assert.equal(await releaseCrowdfundingCourse(tx), true);
+            assert.equal(await releaseCrowdfundingCourse(tx), false);
             assert.equal(
               await tx.learnEnrollmentCode.count({
                 where: { courseId: crowdCourseId },
               }),
-              0,
+              1,
+            );
+            const code = await tx.learnEnrollmentCode.findFirstOrThrow({
+              where: { courseId: crowdCourseId },
+            });
+            await redeemEnrollmentCode(
+              tx,
+              student.id,
+              crowdCourseId,
+              code.code,
+            );
+            assert(
+              await tx.enrollment.findUnique({
+                where: {
+                  userId_courseId: {
+                    userId: student.id,
+                    courseId: crowdCourseId,
+                  },
+                },
+              }),
+            );
+            assert.equal(
+              (
+                await tx.learnEnrollmentCode.findUniqueOrThrow({
+                  where: { id: code.id },
+                })
+              ).usedCount,
+              1,
             );
             assert(
               await tx.enrollment.findUnique({
@@ -236,7 +262,148 @@ test(
                   where: { id: crowdCourseId },
                 })
               ).isPublished,
-              false,
+              true,
+            );
+            throw new Rollback();
+          },
+          { timeout: 30_000 },
+        ),
+        Rollback,
+      );
+    } finally {
+      await db.$disconnect();
+    }
+  },
+);
+
+test(
+  "the historical 135-session draft upgrades without replacing checks, questions or attempts",
+  { skip: !url },
+  async () => {
+    assert.equal(new URL(url!).hostname, "127.0.0.1");
+    const db = new PrismaClient({ datasourceUrl: url });
+    class Rollback extends Error {}
+    try {
+      await assert.rejects(
+        db.$transaction(
+          async (tx) => {
+            const user = await tx.user.create({
+              data: {
+                email: "crowd-historical-draft@example.test",
+                passwordHash: "not-a-login",
+              },
+            });
+            await tx.course.create({
+              data: {
+                id: crowdCourseId,
+                authorId: user.id,
+                title: "Crowdfunding and Crowd Markets",
+                modules: { create: buildCrowdfundingModules({ legacy: true }) },
+              },
+            });
+            await tx.learnProvisioning.create({
+              data: { key: `${crowdCourseId}-draft-v1` },
+            });
+            const scope = { module: { courseId: crowdCourseId } };
+            const before = await tx.session.findMany({ where: scope });
+            assert.equal(before.length, 143);
+            assert.equal(await releaseCrowdfundingCourse(tx), false);
+            const intro = before.find(
+              ({ type }) => type === "LESSON_INTRODUCTION",
+            )!;
+            const translated = "Ghi chú của giảng viên.";
+            await tx.session.update({
+              where: { id: intro.id },
+              data: { contentVi: translated },
+            });
+            const review = await tx.session.findFirstOrThrow({
+              where: { ...scope, assessmentKind: "MIDTERM" },
+              include: {
+                learnExercise: true,
+                learnBank: { include: { questions: { take: 1 } } },
+              },
+            });
+            const question = await tx.learnBankQuestion.update({
+              where: { id: review.learnBank!.questions[0]!.id },
+              data: { promptVi: "Câu hỏi giảng viên đã sửa." },
+            });
+            const finished = new Date("2026-12-01T10:00:00Z");
+            const enrollment = await tx.enrollment.create({
+              data: {
+                courseId: crowdCourseId,
+                userId: user.id,
+                progressPercentage: 100,
+                completedAt: finished,
+              },
+            });
+            await tx.sessionCompletion.createMany({
+              data: before.map(({ id: sessionId }) => ({
+                userId: user.id,
+                courseId: crowdCourseId,
+                sessionId,
+                completedAt: finished,
+              })),
+            });
+            const progress = await tx.learnSessionProgress.create({
+              data: {
+                userId: user.id,
+                sessionId: intro.id,
+                readingSeconds: 75,
+              },
+            });
+            const attempt = await tx.learnExerciseAttempt.create({
+              data: {
+                userId: user.id,
+                exerciseId: review.learnExercise!.id,
+                deadlineAt: new Date("2027-01-01T10:00:00Z"),
+                questions: [{ id: question.id, prompt: question.prompt }],
+                answers: { [question.id]: "1" },
+              },
+            });
+            assert.equal(await extendCrowdfundingDraft(tx), true);
+            assert.equal(await extendCrowdfundingDraft(tx), false);
+            assert.equal(await tx.session.count({ where: scope }), 158);
+            assert.equal(
+              await tx.learnBankQuestion.count({
+                where: { bank: { session: scope } },
+              }),
+              915,
+            );
+            assert.equal(await releaseCrowdfundingCourse(tx), true);
+            assert.deepEqual(
+              await tx.enrollment.findUnique({ where: { id: enrollment.id } }),
+              enrollment,
+            );
+            assert.equal(
+              await tx.sessionCompletion.count({
+                where: { courseId: crowdCourseId, userId: user.id },
+              }),
+              158,
+            );
+            assert.deepEqual(
+              await tx.learnSessionProgress.findUnique({
+                where: {
+                  userId_sessionId: { userId: user.id, sessionId: intro.id },
+                },
+              }),
+              progress,
+            );
+            assert.equal(
+              (await tx.session.findUniqueOrThrow({ where: { id: intro.id } }))
+                .contentVi,
+              translated,
+            );
+            assert.deepEqual(
+              await tx.learnBankQuestion.findUnique({
+                where: { id: question.id },
+              }),
+              question,
+            );
+            assert.deepEqual(
+              await tx.learnExerciseAttempt.findUnique({
+                where: { id: attempt.id },
+              }),
+              attempt,
             );
             throw new Rollback();
           },

@@ -13,8 +13,12 @@ import {
   crowdExamPlacement,
   crowdSequence,
 } from "../packages/db/prisma/learning-content/crowdfunding/exams";
-import { crowdDraft } from "../packages/db/prisma/learning-content/crowdfunding";
+import {
+  crowdBaseDraft,
+  crowdDraft,
+} from "../packages/db/prisma/learning-content/crowdfunding";
 import { crowdCourseId } from "../packages/db/prisma/learning-content/crowdfunding/model";
+import { recalculateProvisionedProgress } from "./provision-course-assessments";
 
 const draftMarker = crowdCourseId + "-draft-v1";
 const releaseMarker = crowdCourseId + "-release-v1";
@@ -33,71 +37,179 @@ const course = {
   isPublished: false,
 } as const;
 
-export function buildCrowdfundingModules(): Prisma.ModuleCreateWithoutCourseInput[] {
+export function buildCrowdfundingModules({
+  legacy = false,
+} = {}): Prisma.ModuleCreateWithoutCourseInput[] {
   const scope = crowdDraft.map(({ title: [title, titleVi] }, index) => ({
     id: crowdSequence[index]!.id,
     title,
     titleVi,
   }));
-  return crowdDraft.map(({ lessons, review }, index) => {
-    const module = scope[index]!;
-    const sessions: Prisma.SessionCreateWithoutModuleInput[] = lessons.map(
-      ({ key, ...lesson }, i) => ({
-        ...lesson,
-        id: module.id + "-" + key,
-        order: i + 1,
-      }),
-    );
-    function append(
-      kind: LearnAssessmentKind,
-      coverage: typeof scope,
-      bank: ReturnType<typeof crowdExam>,
-    ) {
-      const title = assessmentTitle(kind, module);
-      sessions.push({
-        ...title,
-        ...assessmentContent(coverage, kind, crowdExamPlacement.midtermPercent),
-        id:
-          kind === "SECTION_REVIEW" ? module.id + "-review" : crowdExamId(kind),
-        order: sessions.length + 1,
-        type: "EXERCISE_QUIZ",
-        assessmentKind: kind,
-        learnExercise: {
-          create: { seconds: bank.seconds, blueprint: bank.blueprint },
-        },
-        learnBank: {
-          create: {
-            ...title,
-            questions: {
-              createMany: {
-                data: bank.questions.map(
-                  ({ definition, definitionVi, ...question }) => ({
-                    ...question,
-                    definition: definition as Prisma.InputJsonValue,
-                    ...(definitionVi && {
-                      definitionVi: definitionVi as Prisma.InputJsonValue,
+  return (legacy ? crowdBaseDraft : crowdDraft).map(
+    ({ lessons, review }, index) => {
+      const module = scope[index]!;
+      const sessions: Prisma.SessionCreateWithoutModuleInput[] = lessons.map(
+        ({ key, ...lesson }, i) => ({
+          ...lesson,
+          id: module.id + "-" + key,
+          order: i + 1,
+        }),
+      );
+      function append(
+        kind: LearnAssessmentKind,
+        coverage: typeof scope,
+        bank: ReturnType<typeof crowdExam>,
+      ) {
+        const title = assessmentTitle(kind, module);
+        sessions.push({
+          ...title,
+          ...assessmentContent(
+            coverage,
+            kind,
+            crowdExamPlacement.midtermPercent,
+          ),
+          id:
+            kind === "SECTION_REVIEW"
+              ? module.id + "-review"
+              : crowdExamId(kind),
+          order: sessions.length + 1,
+          type: "EXERCISE_QUIZ",
+          assessmentKind: kind,
+          learnExercise: {
+            create: { seconds: bank.seconds, blueprint: bank.blueprint },
+          },
+          learnBank: {
+            create: {
+              ...title,
+              questions: {
+                createMany: {
+                  data: bank.questions.map(
+                    ({ definition, definitionVi, ...question }) => ({
+                      ...question,
+                      definition: definition as Prisma.InputJsonValue,
+                      ...(definitionVi && {
+                        definitionVi: definitionVi as Prisma.InputJsonValue,
+                      }),
                     }),
-                  }),
-                ),
+                  ),
+                },
               },
             },
           },
-        },
+        });
+      }
+      append("SECTION_REVIEW", [module], review());
+      if (module.id === crowdExamPlacement.midtermModuleId) {
+        const covered = scope.filter(({ id }) =>
+          crowdExamPlacement.midtermScope.includes(id),
+        );
+        append("MIDTERM", covered, crowdExam("MIDTERM", { legacy }));
+      }
+      if (module.id === crowdExamPlacement.finalModuleId) {
+        append("FINAL", scope, crowdExam("FINAL", { legacy }));
+        sessions.push({ ...crowdCapstone, order: sessions.length + 1 });
+      }
+      return { ...module, order: index + 1, sessions: { create: sessions } };
+    },
+  );
+}
+
+type PlannedSession = Prisma.SessionCreateWithoutModuleInput;
+const plannedSessions = (module: Prisma.ModuleCreateWithoutCourseInput) =>
+  module.sessions!.create as PlannedSession[];
+
+export async function extendCrowdfundingDraft(tx: Prisma.TransactionClient) {
+  const saved = await tx.course.findUnique({
+    where: { id: crowdCourseId },
+    select: { isPublished: true },
+  });
+  if (!saved || saved.isPublished) return false;
+  const markers = await tx.learnProvisioning.findMany({
+    where: { key: { in: [draftMarker, releaseMarker] } },
+  });
+  if (markers.length !== 1 || markers[0]!.key !== draftMarker) return false;
+
+  const current = await courseSequence(tx, crowdCourseId);
+  const before = buildCrowdfundingModules({ legacy: true });
+  if (
+    current.length !== before.length ||
+    current.some(({ id, sessions }, i) => {
+      const previous = plannedSessions(before[i]!);
+      return (
+        id !== before[i]!.id ||
+        sessions.length !== previous.length ||
+        sessions.some(
+          (row, j) =>
+            row.id !== previous[j]!.id ||
+            row.type !== previous[j]!.type ||
+            row.assessmentKind !== (previous[j]!.assessmentKind ?? null),
+        )
+      );
+    })
+  )
+    return false;
+
+  // Preserve earned completions when required sessions are inserted into a draft.
+  const completed = await tx.enrollment.findMany({
+    where: { courseId: crowdCourseId, progressPercentage: 100 },
+    select: { userId: true, completedAt: true },
+  });
+  const planned = buildCrowdfundingModules();
+  const newIds: string[] = [];
+  for (const [i, snapshot] of current.entries()) {
+    const oldPlan = new Map(
+      plannedSessions(before[i]!).map((row) => [row.id, row]),
+    );
+    for (const row of plannedSessions(planned[i]!)) {
+      const old = oldPlan.get(row.id);
+      if (!old) {
+        await tx.session.create({
+          data: { ...row, module: { connect: { id: snapshot.id } } },
+        });
+        newIds.push(row.id!);
+        continue;
+      }
+      if (old.order !== row.order)
+        await tx.session.update({
+          where: { id: row.id },
+          data: { order: row.order },
+        });
+      if (old.content !== row.content || old.contentVi !== row.contentVi) {
+        await tx.session.updateMany({
+          where: { id: row.id, content: old.content, contentVi: old.contentVi },
+          data: { content: row.content, contentVi: row.contentVi },
+        });
+      }
+      const items = row.learnBank?.create?.questions?.createMany?.data;
+      const previous = old.learnBank?.create?.questions?.createMany?.data;
+      if (!Array.isArray(items) || !Array.isArray(previous)) continue;
+      const earlier = new Set(previous.map(({ id }) => id));
+      const additions = items.filter(({ id }) => !earlier.has(id));
+      if (!additions.length) continue;
+      const bank = await tx.learnTestBank.findUniqueOrThrow({
+        where: { sessionId: row.id },
+      });
+      await tx.learnBankQuestion.createMany({
+        data: additions.map((item) => ({ ...item, bankId: bank.id })),
+        skipDuplicates: true,
       });
     }
-    append("SECTION_REVIEW", [module], review());
-    if (module.id === crowdExamPlacement.midtermModuleId) {
-      const covered = scope.filter(({ id }) =>
-        crowdExamPlacement.midtermScope.includes(id),
-      );
-      append("MIDTERM", covered, crowdExam("MIDTERM"));
-    }
-    if (module.id === crowdExamPlacement.finalModuleId) {
-      append("FINAL", scope, crowdExam("FINAL"));
-      sessions.push({ ...crowdCapstone, order: sessions.length + 1 });
-    }
-    return { ...module, order: index + 1, sessions: { create: sessions } };
+  }
+  await tx.sessionCompletion.createMany({
+    data: completed.flatMap(({ userId, completedAt }) =>
+      newIds.map((sessionId) => ({
+        courseId: crowdCourseId,
+        userId,
+        sessionId,
+        method: "LEGACY" as const,
+        ...(completedAt && { completedAt }),
+      })),
+    ),
+    skipDuplicates: true,
   });
+  await recalculateProvisionedProgress(tx, crowdCourseId);
+  await validateCourseAssessments(tx, crowdCourseId);
+  return true;
 }
 
 export async function provisionCrowdfundingDraft(

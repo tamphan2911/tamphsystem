@@ -30,11 +30,11 @@ test("the platform draft keeps stable bilingual sessions and restricts the pilot
     count: lessons.length,
   }));
   assert.deepEqual(sections, [
-    { key: "crowd-financing-models", count: 32 },
-    { key: "platforms-and-matching", count: 26 },
-    { key: "lending-and-investment", count: 27 },
-    { key: "governance-and-controls", count: 25 },
-    { key: "outcomes-and-network-evidence", count: 25 },
+    { key: "crowd-financing-models", count: 35 },
+    { key: "platforms-and-matching", count: 29 },
+    { key: "lending-and-investment", count: 30 },
+    { key: "governance-and-controls", count: 28 },
+    { key: "outcomes-and-network-evidence", count: 28 },
   ]);
   assert(isLessonPracticeFile(pilotFile));
   const ids = new Set<string>();

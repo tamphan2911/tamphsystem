@@ -26,7 +26,14 @@ test("governance readings and downloaded evidence appear only where they are dir
     for (const { lessons } of crowdDraft) {
       for (const lesson of lessons) {
         for (const body of [lesson.content, lesson.contentVi])
-          assert.equal(body.includes(source), lesson.key === owner.key);
+          assert.equal(
+            body.includes(source),
+            lesson.key === owner.key ||
+              (source === institutionsSource &&
+                lesson.key ===
+                  "reconcile-a-hypothetical-withholding-with-net-cash"),
+            lesson.key,
+          );
       }
     }
   }

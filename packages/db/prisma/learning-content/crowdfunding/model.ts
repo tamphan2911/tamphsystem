@@ -54,6 +54,7 @@ export function crowdLesson(input: {
   variation: Bilingual;
   practice: ReadingPractice;
   check: readonly [Bilingual, Bilingual, Bilingual, Bilingual];
+  assignedReading?: Bilingual;
   further?: Bilingual;
   minutes: number;
   workshop?: boolean;
@@ -67,6 +68,7 @@ export function crowdLesson(input: {
         {
           concept: input.concept[lang],
           method: input.method[lang],
+          assignedReading: input.assignedReading?.[lang],
           worked: input.worked[lang],
           variationHeading: input.variationTitle,
           variation: input.variation[lang],
