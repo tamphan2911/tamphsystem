@@ -1,10 +1,19 @@
+import { readingLendingAmortization } from "./lending-amortization";
 import { readingLendingCash } from "./lending-cash";
 import { readingLendingConcentration } from "./lending-concentration";
+import { readingLendingCoverage } from "./lending-coverage";
 import { readingLendingEquity } from "./lending-equity";
+import { readingLendingExposure } from "./lending-exposure";
 import { readingLendingLiquidity } from "./lending-liquidity";
+import { readingLendingObservation } from "./lending-observation";
+import { readingLendingPacing } from "./lending-pacing";
 import { readingLendingParticipants } from "./lending-participants";
+import { readingLendingPriority } from "./lending-priority";
 import { readingLendingPricing } from "./lending-pricing";
+import { readingLendingRecovery } from "./lending-recovery";
 import { readingLendingServicing } from "./lending-servicing";
+import { readingLendingUnderwriting } from "./lending-underwriting";
+import { readingLendingValuation } from "./lending-valuation";
 import { readingLendingWorkshop } from "./lending-workshop";
 import { crowdIntroduction, t } from "./model";
 
@@ -34,20 +43,24 @@ export const crowdLending = {
           "Đối chiếu một khoản trả qua các đối tác và so các lịch trả nợ",
         ),
         t(
-          "Compare the quoted return with expected credit outcomes",
-          "So tỷ suất công bố với kết quả tín dụng kỳ vọng",
+          "Compare effective borrowing cost and cash coverage by due date",
+          "So chi phí vay thực tế và khả năng trả nợ theo từng hạn",
         ),
         t(
-          "Check payment timing and exposure to shared shocks",
-          "Kiểm tra thời điểm thu tiền và rủi ro do cùng chịu cú sốc",
+          "Estimate loss and compare recoveries with different dates and priorities",
+          "Tính tổn thất và so các phương án thu hồi khác ngày, khác thứ tự ưu tiên",
         ),
         t(
-          "Compare ownership dilution with contractual repayment",
-          "So pha loãng sở hữu với cam kết trả nợ theo hợp đồng",
+          "Compare loan performance on a common horizon and check shared exposure",
+          "So kết quả khoản vay trên cùng kỳ theo dõi và kiểm tra rủi ro chung",
         ),
         t(
-          "Stress-test a loan portfolio in a spreadsheet",
-          "Thử tình huống căng thẳng cho danh mục vay trên bảng tính",
+          "Calculate dilution and distinguish new financing from resale",
+          "Tính pha loãng và phân biệt vốn phát hành mới với tiền bán cổ phần cũ",
+        ),
+        t(
+          "Stress-test an underwriting calendar and a loan portfolio",
+          "Thử tình huống bất lợi cho lịch thẩm định và danh mục cho vay",
         ),
       ],
       context: t(
@@ -63,11 +76,18 @@ export const crowdLending = {
     readingLendingParticipants,
     readingLendingServicing,
     readingLendingAmortization,
+    readingLendingPacing,
+    readingLendingCoverage,
     readingLendingPricing,
+    readingLendingExposure,
+    readingLendingRecovery,
+    readingLendingPriority,
+    readingLendingObservation,
     readingLendingLiquidity,
     readingLendingConcentration,
     readingLendingEquity,
+    readingLendingValuation,
+    readingLendingUnderwriting,
     readingLendingWorkshop,
   ],
 } as const;
-import { readingLendingAmortization } from "./lending-amortization";

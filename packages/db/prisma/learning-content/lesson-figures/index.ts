@@ -20,6 +20,62 @@ const ordered = (values: readonly number[], tone = 0) => ({
 export const readingFigureCatalog = {
   ...readingSampleFigures,
   ...structuredReadingFigures,
+  "crowd-underwriting-cash-timing": {
+    kind: "plots",
+    title: p(
+      "Same final cash, different interim shortfall",
+      "Cùng số dư cuối kỳ, khác khoản thiếu giữa kỳ",
+    ),
+    caption: p(
+      "Both revised schedules finish at 4 million VND with the same opening reserve. When the receipt moves to month 3, the stressed balance falls 2 million below zero in month 2. A negative point is a funding gap, not a payment already made.",
+      "Hai kịch bản theo lịch sửa đều kết thúc với 4 triệu đồng, cùng mức dự phòng đầu kỳ. Nếu khoản thu dời sang tháng 3, số dư tháng 2 xuống âm 2 triệu. Điểm âm chỉ mức thiếu tiền, không có nghĩa khoản nợ đã được trả.",
+    ),
+    target: {
+      id: "crowdfunding-and-crowd-markets-lending-and-investment-stress-test-an-underwriting-payment-calendar",
+    },
+    panels: [
+      panel(
+        [
+          p("Month", "Tháng"),
+          p("Closing cash (million VND)", "Số dư cuối tháng (triệu đồng)"),
+        ],
+        {
+          lines: [
+            {
+              points: [
+                [1, 4],
+                [2, 2],
+                [3, 0],
+                [4, 4],
+              ],
+              tone: 0,
+            },
+            {
+              points: [
+                [1, 4],
+                [2, -2],
+                [3, 0],
+                [4, 4],
+              ],
+              tone: 1,
+            },
+          ],
+        },
+        {
+          xDomain: [1, 4],
+          yDomain: [-3, 5],
+          xTicks: [1, 2, 3, 4].map((i) => [i, value(String(i))]),
+          yTicks: [-2, 0, 2, 4].map((i) => [i, value(String(i))]),
+          legend: [
+            p("Revised, no delay", "Lịch sửa, thu đúng hạn"),
+            p("Revised, receipt delayed", "Lịch sửa, thu chậm"),
+          ],
+        },
+        undefined,
+        "time-series",
+      ),
+    ],
+  },
   "r-explore-expense-bars": {
     kind: "plots",
     title: p("Expenses by category", "Chi phí theo nhóm"),

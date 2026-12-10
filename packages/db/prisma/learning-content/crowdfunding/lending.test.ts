@@ -18,7 +18,7 @@ import { lendingFile, readingLendingWorkshop } from "./lending-workshop";
 
 test("lending fixtures stay with the relevant bilingual workshop", () => {
   assert(isLessonPracticeFile(lendingFile));
-  assert.equal(crowdLending.lessons.length, 10);
+  assert.equal(crowdLending.lessons.length, 18);
   assert.equal(crowdLending.lessons.at(-1)?.type, "LESSON_WORKSHOP");
   for (const { lessons } of crowdDraft) {
     for (const lesson of lessons) {
@@ -116,7 +116,7 @@ test("the independent lending bank supports ten non-repeating draws in both lang
   const { blueprint, questions, seconds } = crowdLendingReview();
   assert(validRules(blueprint) && isProgressive(blueprint));
   assert(hasRotationCapacity(blueprint, questions));
-  assert.equal(questions.length, 100);
+  assert.equal(questions.length, 110);
   assert.equal(seconds, 1920);
   const others = new Set(
     crowdDraft

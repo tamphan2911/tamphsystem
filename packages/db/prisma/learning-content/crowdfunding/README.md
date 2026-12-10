@@ -68,9 +68,24 @@ items and has been checked for ten non-repeating attempts and matching keys.
 
 ## Lending and investment
 
-Ten bilingual sessions follow Chapters 4–5 from borrower and lender cash flows and financing roles through expected credit outcomes, liquidity, shared exposure and ownership dilution. Two added readings distinguish provider settlement from the bank's servicing entry and compare three-month bullet and amortizing payment schedules. Chapter 4 is assigned only for the loan process and the risk assessment discussion. Chapter 5 is assigned only where learners distinguish ownership and potential returns from the ability to resell.
+Eighteen bilingual sessions follow Chapters 4–5 from borrower and lender
+cash flows through loan servicing, repayment schedules, effective fees,
+and dated cash coverage. Learners separate exposure at default, loss
+severity and expected loss; compare recoveries at a common date; simulate
+priority and pro-rata allocations; and measure default on a common
+observation horizon. Equity practice distinguishes ownership dilution
+from new cash raised and proceeds to a selling founder. Chapter 4 is
+assigned only for the loan process and risk assessment discussion.
+Chapter 5 is assigned where learners distinguish ownership from resale.
 
-Only the portfolio workshop uses the synthetic one-year-loan-cases.csv. It contrasts a probability-weighted result with an unweighted shared-default scenario and uses principal amounts rather than the number of loans to measure exposure. Tests verify the underlying cash amounts and full-precision calculations, isolate attachment links, and check ten non-repeating attempts from the independent 100-item review bank.
+Only the portfolio workshop uses one-year-loan-cases.csv to compare a
+probability-weighted outcome with a shared-default stress. The separate
+underwriting-payment-calendar.csv is for the repayment calendar workshop;
+it is synthetic, one row per month, with complete amounts in million VND.
+The worksheet moves a receipt between periods without deleting it. Its
+bilingual chart uses the same running balances, and the text states the
+exact values. Tests verify the worked cases, the attachment placement,
+and ten non-repeating attempts from the 110-item lending review bank.
 
 ## Governance and payout controls
 
@@ -119,7 +134,7 @@ submits two PDFs, checks no AI grading job is scheduled, and records completion
 after an instructor passes the project. The capstone is not yet provisioned
 in the catalog.
 
-The midterm follows the first three sections at 72% of the current teaching
+The midterm follows the first three sections at 76% of the current teaching
 sequence; it draws nine questions from 90. The final draws 15 from 150 across
 all five sections. Recompute the placement and expand the banks as the
 sections grow. Separate scenarios distinguish the timed reviews, midterm and
@@ -128,11 +143,11 @@ public question payloads that omit the answers.
 
 ## Release readiness
 
-Local PostgreSQL provisioned 66 activity records: 58 teaching sessions, seven
-timed assessments and a project. The seven banks have 770 question records.
+Local PostgreSQL provisioned 74 activity records: 66 teaching sessions, seven
+timed assessments and a project. The seven banks have 780 question records.
 Rehearsing the draft a second time did not replace an instructor-created
 course, a Vietnamese lesson edit, a custom question, a frozen draft attempt,
-or existing enrollment and completion. Nine distinct original CSVs are
+or existing enrollment and completion. Ten distinct original CSVs are
 linked only where used, with the same targets in both languages.
 
 Public release remains gated by the authoring standard of at least 150

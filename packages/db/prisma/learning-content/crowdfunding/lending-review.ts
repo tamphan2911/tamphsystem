@@ -270,6 +270,80 @@ export function crowdLendingReview() {
       ),
     ],
     hard: [
+      family("exposure-before-default", ({ name: [en, vi], principal, fee }) =>
+        both(
+          t(
+            "A draw to " +
+              en +
+              " is " +
+              principal +
+              " million. In a default scenario, another " +
+              fee +
+              " million is drawn first. Default probability is 10% and the loss fraction on defaulted principal is 50%. No interest is in scope. Which two conclusions follow?",
+            "Khoản đã rút của " +
+              vi +
+              " là " +
+              principal +
+              " triệu. Trong tình huống vỡ nợ, bên vay rút thêm " +
+              fee +
+              " triệu trước đó. Xác suất vỡ nợ là 10%, mất 50% gốc khi vỡ nợ. Không tính lãi. Hai kết luận nào đúng?",
+          ),
+          t(
+            "Exposure at default is " + (principal + fee) + " million.",
+            "Dư nợ lúc vỡ nợ là " + (principal + fee) + " triệu.",
+          ),
+          t(
+            "Expected principal loss is 5% of the exposure at default.",
+            "Tổn thất gốc kỳ vọng bằng 5% dư nợ lúc vỡ nợ.",
+          ),
+          t(
+            "Expected loss equals the entire exposure because drawing is allowed.",
+            "Tổn thất kỳ vọng bằng toàn bộ dư nợ vì được phép rút.",
+          ),
+          t(
+            "The additional draw does not belong in the exposure.",
+            "Không tính phần rút thêm vào dư nợ lúc vỡ nợ.",
+          ),
+        ),
+      ),
+      family(
+        "priority-is-not-a-guarantee",
+        ({ name: [en, vi], principal, fee }) =>
+          both(
+            t(
+              "A loan to " +
+                en +
+                " has a fund with " +
+                principal +
+                " million senior principal and crowd investors with 30 million junior principal. Costs are already deducted. Only " +
+                (principal - fee) +
+                " million can be distributed. The contract requires senior principal to be paid first. Which two conclusions follow?",
+              "Khoản vay của " +
+                vi +
+                " có quỹ nắm " +
+                principal +
+                " triệu gốc ưu tiên và nhóm nhà đầu tư cộng đồng nắm 30 triệu gốc trả sau. Đã trừ chi phí, chỉ còn " +
+                (principal - fee) +
+                " triệu để chia. Hợp đồng yêu cầu trả hết gốc ưu tiên trước. Hai kết luận nào đúng?",
+            ),
+            t(
+              "The senior fund still loses " + fee + " million of principal.",
+              "Quỹ ưu tiên vẫn mất " + fee + " triệu gốc.",
+            ),
+            t(
+              "The junior investors receive zero in this scenario.",
+              "Nhóm được trả sau không nhận được tiền trong tình huống này.",
+            ),
+            t(
+              "The senior fund necessarily recovers all of its principal.",
+              "Quỹ ưu tiên chắc chắn thu hồi đủ gốc.",
+            ),
+            t(
+              "Each investor class receives a pro-rata share regardless of priority.",
+              "Hai nhóm luôn chia theo tỷ lệ vốn dù có thứ tự ưu tiên.",
+            ),
+          ),
+      ),
       family("reprice-versus-stress", ({ name, fee }) =>
         both(
           t(

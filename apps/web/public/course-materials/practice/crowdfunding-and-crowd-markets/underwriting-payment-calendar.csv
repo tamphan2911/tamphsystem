@@ -1,0 +1,5 @@
+month,expected_cash_in_million_vnd,essential_cash_out_million_vnd,original_debt_due_million_vnd,revised_debt_due_million_vnd,collection_delayed_million_vnd
+1,34,21,10,10,0
+2,31,24,12,9,4
+3,42,27,14,17,0
+4,47,30,13,13,0
