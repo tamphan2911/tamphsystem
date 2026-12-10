@@ -1,11 +1,19 @@
 import { crowdIntroduction, t } from "./model";
+import { readingPlatformAccess } from "./platform-access";
+import { readingCheckoutCapacity } from "./platform-capacity-workshop";
 import { readingPlatformCases } from "./platform-cases";
 import { readingPlatformCohorts } from "./platform-cohorts";
+import { readingPlatformCrossPosting } from "./platform-cross-posting";
+import { readingPlatformExperiments } from "./platform-experiments";
 import { readingPlatformFees } from "./platform-fees";
 import { readingPlatformMatches } from "./platform-matches";
 import { readingPlatformMechanisms } from "./platform-mechanisms";
 import { readingPlatformNetwork } from "./platform-network";
+import { readingPayoutQueue } from "./platform-payout-queue";
+import { readingPlatformQueue } from "./platform-queue";
+import { readingPlatformRetries } from "./platform-retries";
 import { readingPlatformSettlement } from "./platform-settlement";
+import { readingPlatformUnitEconomics } from "./platform-unit-economics";
 import { readingPlatformWorkshop } from "./platform-workshop";
 
 export const crowdPlatform = {
@@ -26,24 +34,24 @@ export const crowdPlatform = {
           "Chọn giữa huy động công sức, gọi vốn và thu thập dự báo",
         ),
         t(
-          "Distinguish same-side and cross-side effects",
-          "Phân biệt tác động cùng phía và chéo phía",
+          "Measure practical access, distinct supply and network effects",
+          "Đo khả năng tham gia, số dự án không trùng và hiệu ứng mạng",
         ),
         t(
-          "Compare who pays the fee at the same listed price",
-          "So bên nào chịu phí khi giá niêm yết không đổi",
+          "Compare fee allocation and contribution after payment costs",
+          "So cách chia phí và phần tiền còn lại sau chi phí thanh toán",
         ),
         t(
           "Align visitor cohorts and compare conversion",
           "Chọn nhóm người xem tương đương để so tỷ lệ chuyển đổi",
         ),
         t(
-          "Match eligible requests to limited slots",
-          "Ghép yêu cầu đủ điều kiện vào số suất có hạn",
+          "Match scarce slots and account for spillovers in pilots",
+          "Ghép suất có hạn và xét ảnh hưởng giữa các nhóm thử",
         ),
         t(
-          "Follow a match through settlement and payout",
-          "Theo dõi từ lúc ghép, thực thu tới khi chuyển tiền",
+          "Track payment attempts, settlements, payouts and queues",
+          "Theo dõi lượt thanh toán, thực thu, chuyển tiền và hàng chờ",
         ),
         t(
           "Compare historical platform roles and diagnose the bottleneck",
@@ -60,12 +68,20 @@ export const crowdPlatform = {
       ),
     }),
     readingPlatformMechanisms,
+    readingPlatformAccess,
     readingPlatformNetwork,
+    readingPlatformCrossPosting,
     readingPlatformFees,
+    readingPlatformUnitEconomics,
     readingPlatformCohorts,
     readingPlatformMatches,
+    readingPlatformQueue,
+    readingPlatformExperiments,
     readingPlatformSettlement,
+    readingPlatformRetries,
+    readingPayoutQueue,
     readingPlatformCases,
+    readingCheckoutCapacity,
     readingPlatformWorkshop,
   ],
 } as const;

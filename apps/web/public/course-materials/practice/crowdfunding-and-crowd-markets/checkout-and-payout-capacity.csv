@@ -1,0 +1,5 @@
+flow,attempts,settled,fee_per_settlement_thousand_vnd,cost_per_attempt_thousand_vnd,cost_per_settlement_thousand_vnd,opening_payout_queue,payout_capacity
+base,120,84,30,4,12,10,85
+fast,120,96,30,5,12,10,85
+fast_staffed,120,96,30,5,12,10,102
+economy,120,90,30,3,12,10,85

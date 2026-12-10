@@ -380,6 +380,71 @@ export function crowdPlatformReview() {
       ),
     ],
     hard: [
+      family("routine-queue-capacity", ({ town, count }) =>
+        both(
+          t(
+            "In " +
+              town[0] +
+              ", a queue opens with " +
+              count +
+              " eligible payouts. A faster checkout adds 18, and the team can complete 15. Nothing else enters or leaves. Which two statements are true?",
+            "Hàng chờ ở " +
+              town[1] +
+              " có " +
+              count +
+              " khoản đủ điều kiện đầu ngày. Thanh toán nhanh hơn đưa vào 18 khoản mới; nhóm chuyển xong tối đa 15. Không có khoản vào hoặc ra khác. Hai nhận định nào đúng?",
+          ),
+          t(
+            "The queue ends at " + (count + 3) + " waiting.",
+            "Cuối ngày còn " + (count + 3) + " khoản chờ.",
+          ),
+          t(
+            "You need dated records to tell whether the oldest item's wait grew.",
+            "Cần hồ sơ có thời điểm để biết khoản lâu nhất đã đợi lâu hơn không.",
+          ),
+          t(
+            "All 18 incoming payouts complete because checkout is faster.",
+            "Cả 18 khoản mới được chuyển xong vì thanh toán nhanh hơn.",
+          ),
+          t("Queue size decreased by 15.", "Hàng chờ giảm 15 khoản."),
+        ),
+      ),
+      family("shared-stock-spillover", ({ town, count }) =>
+        both(
+          t(
+            "Two booking groups in " +
+              town[0] +
+              " each have " +
+              count +
+              " people and share exactly " +
+              count +
+              " kit slots. All slots fill; fast users take 70% of them. What can this result support?",
+            "Hai nhóm đặt ở " +
+              town[1] +
+              " mỗi nhóm có " +
+              count +
+              " người, dùng chung đúng " +
+              count +
+              " suất. Tất cả suất đã cấp; nhóm nhanh lấy 70% số suất. Kết quả có thể cho biết gì?",
+          ),
+          t(
+            "The system matched 50% of all eligible people.",
+            "Toàn hệ thống ghép được 50% tổng số người đủ điều kiện.",
+          ),
+          t(
+            "The groups can redistribute slots without increasing total matches.",
+            "Suất có thể chuyển giữa hai nhóm mà tổng ghép không tăng.",
+          ),
+          t(
+            "A rollout for everyone will match 70% with unchanged capacity.",
+            "Áp luồng nhanh cho mọi người sẽ ghép được 70% dù năng lực không đổi.",
+          ),
+          t(
+            "Random assignment guarantees neither group can affect the other.",
+            "Chia ngẫu nhiên bảo đảm hai nhóm không ảnh hưởng lẫn nhau.",
+          ),
+        ),
+      ),
       family("allocation-not-registration", ({ town, count }) =>
         both(
           t(

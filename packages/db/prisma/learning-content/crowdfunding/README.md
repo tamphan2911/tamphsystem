@@ -44,9 +44,27 @@ and ten non-repeating review draws.
 
 ## Marketplace participation and matching
 
-Nine bilingual sessions cover crowdsourcing versus funding and forecasting, practical barriers to access, same-side and cross-side effects, fee allocation, visitor cohorts and standardization, matching under capacity, and the payment stages. The real-case comparison uses Kickstarter's historical testimony for the funding rule and Kiva's help article for partner net billing. It does not treat either case as a current regulatory rule or compare incompatible success metrics.
+Seventeen bilingual sessions cover crowdsourcing versus funding and forecasting,
+practical access, same-side and cross-side effects, unique supply across
+platforms, fee allocation, contribution after costs, and visitor cohorts. An
+allocation case shows who gets which slot, not just how many slots fill.
+A documented marketplace experiment supports the separate lesson on shared
+capacity and interference. Payment practice distinguishes attempts, copied
+rows, settlements, completed transfers and the closing payout queue.
 
-Only the Foundry worksheet uses the original synthetic marketplace-cohorts.csv. Learners compare four separate rates across matched windows. The reference checks distinguish an unmatched search, a failed payment, a future settlement, and a settled but unpaid order. The 32-minute review draws ten questions from 105 bilingual items, including decisions about crowd financing, open design calls and forecast claims. It has its own IDs and has been checked for ten non-repeating attempts and matching answer keys.
+The real-case comparison uses Kickstarter's historical testimony for the
+funding rule and Kiva's help article for partner net billing. It does not
+treat either case as a current regulatory rule or compare incompatible
+success metrics.
+
+The original marketplace-cohorts.csv compares four outcome rates across
+matched windows. The separate checkout-and-payout-capacity.csv workshop
+compares one-day policies with common demand, fees and costs in thousand
+VND, and a queue opening count and throughput cap. The inputs are synthetic
+and complete. Learners justify a second pilot subject to service and budget
+constraints, and retest costs or staffing separately. No other lesson links
+to either input. The 32-minute review draws ten questions from 115 bilingual
+items and has been checked for ten non-repeating attempts and matching keys.
 
 ## Lending and investment
 
@@ -101,7 +119,7 @@ submits two PDFs, checks no AI grading job is scheduled, and records completion
 after an instructor passes the project. The capstone is not yet provisioned
 in the catalog.
 
-The midterm follows the first three sections at 68% of the current teaching
+The midterm follows the first three sections at 72% of the current teaching
 sequence; it draws nine questions from 90. The final draws 15 from 150 across
 all five sections. Recompute the placement and expand the banks as the
 sections grow. Separate scenarios distinguish the timed reviews, midterm and
@@ -110,11 +128,11 @@ public question payloads that omit the answers.
 
 ## Release readiness
 
-Local PostgreSQL provisioned 58 activity records: 50 teaching sessions, seven
-timed assessments and a project. The seven banks have 760 question records.
+Local PostgreSQL provisioned 66 activity records: 58 teaching sessions, seven
+timed assessments and a project. The seven banks have 770 question records.
 Rehearsing the draft a second time did not replace an instructor-created
 course, a Vietnamese lesson edit, a custom question, a frozen draft attempt,
-or existing enrollment and completion. Eight distinct original CSVs are
+or existing enrollment and completion. Nine distinct original CSVs are
 linked only where used, with the same targets in both languages.
 
 Public release remains gated by the authoring standard of at least 150
