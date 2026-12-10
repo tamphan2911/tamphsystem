@@ -10,6 +10,8 @@ import { discovery } from "./discovery";
 import { discoveryWorkshop } from "./discovery-workshop";
 import { economics } from "./economics";
 import { ecosystem } from "./ecosystem";
+import { ecosystemAccess } from "./ecosystem-access";
+import { ecosystemRoles } from "./ecosystem-roles";
 import { experiments } from "./experiments";
 import { funding } from "./funding";
 import { governance } from "./governance";
@@ -19,6 +21,7 @@ import { mixAndCapacity } from "./mix-and-capacity";
 import { fintechCourseId } from "./model";
 import { monitoring } from "./monitoring";
 import { opportunity } from "./opportunity";
+import { paymentAdjustments } from "./payment-adjustments";
 import { pilotControls } from "./pilot-controls";
 import { pitchEvidence } from "./pitch-evidence";
 import { pricing } from "./pricing";
@@ -33,7 +36,14 @@ import { throughput } from "./throughput";
 import { underwritingPolicy } from "./underwriting-policy";
 
 const authored = {
-  ecosystem: [...ecosystem, ...sectors, ...opportunity],
+  ecosystem: [
+    ...ecosystem,
+    paymentAdjustments,
+    ...ecosystemRoles,
+    ...sectors,
+    ...opportunity,
+    ecosystemAccess,
+  ],
   competition: [...competition, ...governance],
   discovery: [
     ...discovery,

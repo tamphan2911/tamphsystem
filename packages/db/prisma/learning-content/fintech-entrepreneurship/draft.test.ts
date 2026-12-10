@@ -35,7 +35,10 @@ import { statusMovement } from "./status-movement";
 import { riskReviewDraft } from "./risk-review";
 import { riskTriggers } from "./risk-triggers";
 import { underwritingPolicy } from "./underwriting-policy";
-import { ecosystemReviewDraft } from "./ecosystem-review";
+import { ecosystemReview } from "./ecosystem-review";
+import { ecosystemRoles } from "./ecosystem-roles";
+import { ecosystemAccess } from "./ecosystem-access";
+import { paymentAdjustments } from "./payment-adjustments";
 import { competitionReviewDraft } from "./competition-review";
 import { competition } from "./competition";
 import { capital } from "./capital";
@@ -110,6 +113,92 @@ function fixtureRows(name: string) {
   return lines.map((line) => line.split(","));
 }
 
+test("payment records and stock fills are reconciled before reporting a customer outcome", () => {
+  const [original, providerRefund, bankRefund, openDispute, canceled] = [
+    { id: "P", amount: 600_000, posted: true },
+    { id: "R", amount: -140_000, posted: true },
+    { id: "R", amount: -140_000, posted: true },
+    { id: "D", amount: -80_000, posted: false },
+    { id: "U", amount: -50_000, posted: false },
+  ] as const;
+  const verified = new Map(
+    [original, providerRefund, bankRefund, openDispute, canceled]
+      .filter(({ posted }) => posted)
+      .map(({ id, amount }) => [id, amount]),
+  );
+  assert.equal(verified.size, 2);
+  assert.equal(
+    [...verified.values()].reduce((a, b) => a + b, 0),
+    460_000,
+  );
+  assert.match(
+    paymentAdjustments.contentVi,
+    /600\.000, thứ Hai −140\.000[^\n]+460\.000 đồng/,
+  );
+
+  const fills = [
+    { qty: 25, price: 30_200 },
+    { qty: 45, price: 30_400 },
+  ];
+  const quantity = fills.reduce((total, { qty }) => total + qty, 0);
+  const value = fills.reduce((total, { qty, price }) => total + qty * price, 0);
+  assert.deepEqual(
+    [quantity, 90 - quantity, Math.round(value / quantity), value + 12_000],
+    [70, 20, 30_329, 2_135_000],
+  );
+  assert.match(
+    ecosystemRoles[1]!.contentVi,
+    /khớp 70, còn 20[^\n]+30\.329 đồng[^\n]+2\.135\.000 đồng/,
+  );
+});
+
+test("the ecosystem worksheet uses separate access, attempts and verified outcome denominators", () => {
+  const rows = fixtureRows("ecosystem-access.csv");
+  assert.equal(new Set(rows.map(([id]) => id)).size, 12);
+  assert.ok(rows.every((row) => row.length === 7));
+  const summarize = (route: string) => {
+    const eligible = rows.filter((row) => row[1] === route);
+    const access = eligible.filter((row) => row[2] === "yes");
+    const attempts = access.filter((row) => row[3] === "yes");
+    return [
+      eligible.length,
+      access.length,
+      attempts.length,
+      attempts.filter((row) => row[4] === "yes").length,
+    ];
+  };
+  assert.ok(
+    rows.filter((row) => row[3] === "no").every((row) => row[4] === ""),
+  );
+  const a = summarize("wallet");
+  const b = summarize("bank");
+  assert.deepEqual(a, [6, 5, 3, 2]);
+  assert.deepEqual(b, [6, 4, 4, 3]);
+  assert.ok(a[1]! / a[0]! > b[1]! / b[0]! && a[3]! / a[0]! < b[3]! / b[0]!);
+  const file = `${fintechPractice}/ecosystem-access.csv`;
+  for (const body of [ecosystemAccess.content, ecosystemAccess.contentVi]) {
+    const blocks = readingBlocks(body);
+    assert.ok(
+      blocks.some(
+        ({ kind, content }) => kind === "text" && content.includes(file),
+      ),
+    );
+    const solution =
+      blocks.find(({ kind }) => kind === "answer")?.content ?? "";
+    assert.match(
+      solution,
+      /5\/6[^\n]+3\/5[^\n]+2\/3[^\n]+2\/6[^\n]+4\/6[^\n]+4\/4[^\n]+3\/4[^\n]+3\/6/,
+    );
+    assert.ok(!solution.includes(file));
+  }
+  assert.deepEqual(
+    lessons
+      .filter(({ content }) => content.includes(file))
+      .map(({ key }) => key),
+    [ecosystemAccess.key],
+  );
+});
+
 test("the draft starts in all eight sections of the course map", () => {
   assert.deepEqual(
     fintechDraft.map(({ key }) => key),
@@ -129,7 +218,7 @@ test("the draft starts in all eight sections of the course map", () => {
 
 test("draft reviews keep bilingual answers aligned without reusing quick-check prompts", () => {
   for (const [pool, count] of [
-    [ecosystemReviewDraft, 8],
+    [ecosystemReview, 100],
     [competitionReviewDraft, 17],
     [canvasReview, 100],
     [fundingReviewDraft, 21],
@@ -474,7 +563,12 @@ test("the pilot file stays visible and only the workshop solution starts hidden"
   );
 });
 
-for (const pool of [canvasReview, economicsReview, discoveryReview])
+for (const pool of [
+  canvasReview,
+  economicsReview,
+  discoveryReview,
+  ecosystemReview,
+])
   test(`${pool.id} supports ten disjoint timed draws with bilingual scoring`, () => {
     const { blueprint, questions, seconds } = composeAssessment(
       `${pool.id}-review`,

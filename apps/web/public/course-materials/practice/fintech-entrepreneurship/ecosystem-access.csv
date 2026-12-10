@@ -1,0 +1,13 @@
+shop_id,route,route_access,attempted,completed_verified,workaround,known_barrier
+A01,wallet,yes,yes,yes,none,none
+A02,wallet,yes,yes,yes,none,none
+A03,wallet,yes,yes,no,cash,cutoff
+A04,wallet,yes,no,,cash,device
+A05,wallet,yes,no,,cash,unknown
+A06,wallet,no,no,,cash,registration
+B01,bank,yes,yes,yes,none,none
+B02,bank,yes,yes,yes,none,none
+B03,bank,yes,yes,yes,none,none
+B04,bank,yes,yes,no,cash,confirmation
+B05,bank,no,no,,cash,registration
+B06,bank,no,no,,cash,unknown
