@@ -24,7 +24,7 @@ The supplied expansion request does not require following the syllabus.
 | Ch. 1, p. 9 | Observation, variables, sample frame, selection bias, sampling designs, assignment and scope of inference | Audit the booking export, explain denominators and separate an association from a causal claim |
 | Ch. 2, p. 43 | Shape, center, spread, robust summaries, scatterplots and categorical rates; short preview of randomization | Compare channel summaries and explain what a change in one outlier or denominator does |
 | Ch. 3, p. 89 | Events and probability, conditional probability and independence, sampling without replacement, random variables and expectation | Complete a probability table, check a base-rate reversal, interpret expected value |
-| Ch. 4, p. 147 | Normal and binomial models; geometric, negative binomial and Poisson as distinct extensions | Choose a model by its outcome and assumptions, then compare it with a simulation or exact calculation |
+| Ch. 4, p. 147 | Normal, geometric, binomial, negative binomial and Poisson models, in textbook order | Choose a model by its outcome and assumptions, then check the probability using the appropriate calculation |
 | Ch. 5, p. 188 | Sampling variability, standard error, confidence intervals and hypothesis tests | Compare repeated samples and explain confidence and p-values without common misinterpretations |
 | Ch. 6, p. 231 | One and two proportions; chi-square fit and independence | Build the correct 2×2 denominators, check cell conditions and explain effect size |
 | Ch. 7, p. 280 | One mean, paired differences, independent means, power and the logic of ANOVA | Select a mean comparison from study design, check assumptions and explain uncertainty |
@@ -58,11 +58,45 @@ from 5/9 among all cases achieving the target. The unusual wait reverses the
 mean ranking without reversing the median ranking. The separate timed bank
 has 115 questions and supports ten non-repeating draws.
 
+## Probability and Distributions
+
+Chapters 3 and 4 each include six standalone readings, one original no-code
+workshop, six untimed concept questions with separate collapsed explanations,
+hints for specific publisher exercises, and a separate 115-question timed
+bank. All five taught subsections in each chapter are represented. The quality
+screening workshop checks how the denominator changes in reverse conditioning
+and how a different base rate affects the result. The distribution workshop
+asks students to name the outcome and assumptions before calculating five
+probabilities. Both workshops provide all data on the page. The timed banks
+use different contexts and test interpretation, model choice, and diagnosis.
+
+| Textbook unit | Standalone concept | Untimed check | Representative graded evidence |
+| --- | --- | --- | --- |
+| §3.1 | Events and probability rules | 1: Explain disjointness vs. independence | Distinguish an overlap from the union of marks on submissions |
+| §3.2 | Joint, marginal and conditional probability | 2: Reverse two order proportions | Identify which returned products make up the denominator |
+| §3.2 | Tree diagrams, total probability and Bayes | 3: Explain the effect of a different rain base rate | Explain why reliable detection can still produce many false alerts |
+| §3.3 | Sampling with and without replacement | 4: Explain the next draw after removal | Update the coupon pool and compare possible paths |
+| §3.4 | Random variables, expectation and variance | 5: Compare equal means and unequal spread | Interpret expected reimbursement and diagnose a variance-of-sum error |
+| §3.5 | Continuous density | 6: Explain point vs. rounded values | Distinguish thickness tolerances from point probabilities |
+| §4.1 | Normal models and z-scores | 1: Distinguish standardized position from percentile | Interpret the sign, units and meaning of a temperature z-score |
+| §4.1 | Normal areas and quantiles | 2: Select the right area for an exceedance | Choose a threshold for a coverage target |
+| §4.2 | Bernoulli trials and geometric waiting | 3: Choose a first-event model | Check independence after recalibration; reason about a first response |
+| §4.3 | Binomial counts and normal approximation | 4: Explain why expected counts matter | Correct a continuity cutoff and prefer exact binomial over a poor approximation |
+| §4.4 | Negative binomial stopping | 5: Identify the final required success | Distinguish four successes in a fixed batch from waiting for the fourth |
+| §4.5 | Poisson counts and exposure | 6: Explain why bursts matter | Scale an hourly rate and judge a change in arrival patterns |
+
+The Chapter 4 model examples share no dependency on a recurring case. The
+workshop and graded bank are not needed to learn the definitions and
+assumptions. Dedicated calculation drills are not required: students who need
+more numerical practice can follow the linked publisher exercise pages.
+
+## Release
+
 Both workshop CSVs are kept in the draft source folder. Move them to
 `apps/web/public/course-materials/practice/statistics/` and verify the
 download routes when preparing the complete release.
 
 No database setup hook or public catalog entry is registered. Before release,
-finish and audit Chapters 3–8, prepare a separate midterm and cumulative
+finish and audit Chapters 5–8, prepare a separate midterm and cumulative
 final with original evidence, validate the synthesis, and run setup and an
 authenticated learner rehearsal before pushing the publication hook.
