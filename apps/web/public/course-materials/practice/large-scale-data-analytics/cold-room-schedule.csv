@@ -1,0 +1,5 @@
+zone,start_minute,end_minute,step_minutes
+COLD-A,0,30,10
+COLD-A,30,55,5
+COLD-B,5,25,10
+COLD-C,0,12,5

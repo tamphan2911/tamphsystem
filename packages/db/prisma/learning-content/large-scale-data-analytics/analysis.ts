@@ -1,3 +1,6 @@
+import { clockCoding } from "./clock-coding";
+import { readingClockCoverage } from "./clock-coverage";
+import { readingClock } from "./clock-windows";
 import { b, sectionBrief } from "./contract";
 import { readingHandoff } from "./dataframe-handoff";
 import { readingDockSnapshots } from "./dock-snapshots";
@@ -58,6 +61,10 @@ export const analyticsAnalysis = [
             "Distinguish missing measurements from invalid ones and audit changes across extracts",
             "Phân biệt số đo bị thiếu với số đo sai và đối chiếu thay đổi giữa hai bản xuất",
           ),
+          b(
+            "Compare row and time windows, then audit readings against a changing schedule",
+            "So sánh cửa sổ theo dòng và theo thời gian, rồi đối chiếu số đo với lịch thay đổi",
+          ),
         ],
         b(
           "The dispatch team has shipment counts but wants distance by route. A duplicated reference key can inflate the report, while an inner join can hide exactly the orders with missing reference data.",
@@ -79,6 +86,9 @@ export const analyticsAnalysis = [
       readingDock,
       readingDockSnapshots,
       snapshotCoding,
+      readingClock,
+      readingClockCoverage,
+      clockCoding,
     ],
   },
   {

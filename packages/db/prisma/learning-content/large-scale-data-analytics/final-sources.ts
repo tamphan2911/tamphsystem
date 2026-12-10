@@ -204,10 +204,10 @@ export const finalJoins = examBank(
       "Không tuyến nào thỏa điều kiện nối của đơn.",
     ),
     pair(
-      "An unused route is present only in the lookup source.",
-      "Một tuyến không dùng chỉ có trong bảng tra.",
-      "It is not evidence of a dispatched parcel.",
-      "Không chứng minh có kiện hàng đã điều phối.",
+      "A facility has expected hourly readings but appears in no observation rows.",
+      "Một cơ sở phải có số đo mỗi giờ nhưng không xuất hiện trong dữ liệu quan sát.",
+      "The roster of expected readings can reveal a full coverage gap at that facility.",
+      "Danh sách các mốc phải đo giúp phát hiện cơ sở đó thiếu toàn bộ số đo.",
     ),
   ],
   {

@@ -23,6 +23,33 @@ const family = (
 
 export const joinBank: Bank = {
   easy: [
+    family("clock-lookback-at-boundary", ([hub, , n, minute]) =>
+      one(
+        codePrompt(
+          b(
+            `At ${hub}, inspect minute ${minute}. Which earlier minutes can enter this frame?`,
+            `Ở ${hub}, xét phút ${minute}. Cửa sổ này có thể lấy những phút nào trước đó?`,
+          ),
+          `frame = Window.partitionBy("hub").orderBy("minute").rangeBetween(-${n}, -1)`,
+        ),
+        b(
+          `From ${minute - n} through ${minute - 1}, at ${hub}.`,
+          `Từ phút ${minute - n} đến ${minute - 1}, ở ${hub}.`,
+        ),
+        b(
+          `From ${minute - n + 1} through ${minute}, at ${hub}.`,
+          `Từ phút ${minute - n + 1} đến ${minute}, ở ${hub}.`,
+        ),
+        b(
+          `The previous ${n} rows regardless of minute.`,
+          `${n} dòng trước, bất kể phút ghi nhận.`,
+        ),
+        b(
+          `Any records in the previous ${n} minutes, even at other hubs.`,
+          `Mọi bản ghi trong ${n} phút trước, kể cả ở điểm khác.`,
+        ),
+      ),
+    ),
     family("dock-overflow-not-invalid", ([hub, , n]) =>
       one(
         b(
@@ -228,6 +255,30 @@ export const joinBank: Bank = {
     ),
   ],
   hard: [
+    family("audit-silent-schedule", ([hub, , n]) =>
+      both(
+        b(
+          `The timetable lists ${n} checks at ${hub}, but the feed sends no rows for that hub. Which two choices keep this visible and prevent unrelated arrivals from boosting coverage?`,
+          `Lịch có ${n} lần kiểm tra tại ${hub}, nhưng dữ liệu nhận được không có dòng nào của điểm này. Hai cách nào giúp phát hiện tình trạng đó và không tính nhầm các dòng ngoài lịch?`,
+        ),
+        b(
+          "Start from the expected schedule and left join arrivals on hub and minute.",
+          "Bắt đầu từ các mốc theo lịch rồi nối trái dữ liệu nhận được theo điểm và phút.",
+        ),
+        b(
+          "Audit arrivals without an expected key separately as unscheduled.",
+          "Đối chiếu riêng dòng nhận được nhưng không khớp mốc, xếp vào nhóm ngoài lịch.",
+        ),
+        b(
+          "Group only observed rows; absent hubs will appear with a count of zero.",
+          "Chỉ nhóm các dòng đã nhận; điểm không có dòng sẽ tự xuất hiện với số đếm 0.",
+        ),
+        b(
+          "Use all received records as measured scheduled checks.",
+          "Coi mọi dòng đã nhận là một lần theo lịch có số đo.",
+        ),
+      ),
+    ),
     family("dock-diff-coverage", ([hub, , n]) =>
       both(
         b(

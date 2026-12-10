@@ -1,4 +1,22 @@
 {
+  "487f268cf642f657aab7aa2ef634980abe31fdfcac5452db7b7ae343faa4174e": {
+    "kind": "console",
+    "note": [
+      "At minute 75, the three preceding records still have a measured sum. No records fall in the preceding 30 minutes.",
+      "Ở phút 75, ba bản ghi trước vẫn có tổng số đo. Trong 30 phút trước mốc này không có bản ghi nào."
+    ],
+    "output": "A,a1,10:0/0/NA|0/0/NA\nA,a2,20:1/1/4|1/1/4\nA,a3,30:2/1/4|2/1/4\nA,a4,40:3/2/12|3/2/12\nA,a5,40:3/2/58|3/2/12\nA,a6,75:3/3/68|0/0/NA\nB,b1,12:0/0/NA|0/0/NA\nB,b2,40:1/1/9|1/1/9",
+    "runtime": "Python 3.12.10 · PySpark 3.5.10 · Java 17"
+  },
+  "0acdc77729d2e3679df0fe2c74671f5aa06ef2d9fbe3359cec383ab0fe7469ac": {
+    "kind": "console",
+    "note": [
+      "Each scheduled slot falls into exactly one group: absent, blank or measured. The anti join reports observations that match no slot.",
+      "Mỗi mốc theo lịch thuộc đúng một nhóm: không có dòng, dòng trống hoặc có số đo. Phép nối loại trừ tìm các bản ghi không khớp mốc nào."
+    ],
+    "output": "COLD-A,0-30:3,0,1,2\nCOLD-A,30-55:5,3,0,2\nCOLD-B,5-25:2,1,0,1\nCOLD-C,0-12:3,3,0,0\nunscheduled:COLD-A,55\nunscheduled:COLD-B,16",
+    "runtime": "Python 3.12.10 · PySpark 3.5.10 · Java 17"
+  },
   "7658305792fdcfa9131afa5c3376e9e263851e6eb5c9209fbb01f4434877fbe5": {
     "kind": "console",
     "note": [

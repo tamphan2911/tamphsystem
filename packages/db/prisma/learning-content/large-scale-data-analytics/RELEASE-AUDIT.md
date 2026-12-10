@@ -44,16 +44,18 @@ The delivery manifest and approved repair labs embed all input. The manifest com
 
 The dock labs embed typed rows. They verify that a measured zero is distinct from a missing value, and that two extracts with equal row counts can still have additions, removals and edits. The browser exercise uses independent inputs and explicitly rejects duplicate and null IDs. No file links are needed.
 
+Only the changing-schedule lesson uses cold-room-schedule.csv and cold-room-observations.csv. The row-versus-clock lab embeds a different, irregular feed. The browser exercise uses its own queries and tests duplicate timestamps, group isolation, empty windows and measured zero.
+
 ## Instructional depth to build
 
-The current draft has 85 instructional sessions, plus one optional SQL diagnostic, eight timed assessments and the capstone. The repository's full-course plan calls for at least 150 substantive sessions. The following counts are planning targets, not a claim that these sessions exist. Count a session only after its objective, examples, practice, and checks have been audited.
+The current draft has 88 instructional sessions, plus one optional SQL diagnostic, eight timed assessments and the capstone. The repository's full-course plan calls for at least 150 substantive sessions. The following counts are planning targets, not a claim that these sessions exist. Count a session only after its objective, examples, practice, and checks have been audited.
 
 | Section                   | Draft instructional sessions | Planning target | Next substantive practice                                                                                                                                               |
 | ------------------------- | ---------------------------: | --------------: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Local baseline            |                           10 |              22 | Compare dispatch counts from successive extracts, test alternative verification policies, and bound fleet-wide performance when measurements remain missing.            |
 | Distributed execution     |                           24 |              25 | Interpret task-level spill and distinguish pressure from high but expected shuffle traffic.                                                                             |
 | Ingestion and storage     |                           27 |              26 | Meets the planning count. During release review, check progression and the relevance of each assigned download.                                                         |
-| DataFrame transformations |                           12 |              26 | Add grouped windows with changing record cadence, replay/version invariants, and independent output contracts.                                                          |
+| DataFrame transformations |                           15 |              26 | Add transformation replay/version invariants and independent output contracts.                                                                                          |
 | SQL and exploration       |                            6 |              27 | Build query parity tests across multiple grains; investigate missingness with coverage panels, paired observations, and competing explanations; plan a follow-up audit. |
 | Reproducible reporting    |                            6 |              24 | Compare clean runs under corrected extracts; document concurrent publication and retention trade-offs; prepare for the independent capstone.                            |
 

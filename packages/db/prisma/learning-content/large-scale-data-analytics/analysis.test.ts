@@ -18,6 +18,9 @@ import {
 import { verifiedLessonOutcome } from "../../../../../apps/web/sites/learn/lib/lessonCodeOutcomes";
 import { isLessonPracticeFile } from "../../../../../apps/web/sites/learn/lib/lessonDownloads";
 import { analyticsAnalysis } from "./analysis";
+import { clockCoding } from "./clock-coding";
+import { clockCoverageCode, clockCoverageOutput } from "./clock-coverage";
+import { clockCode, clockOutput } from "./clock-windows";
 import { snapshotCode, snapshotOutput } from "./dock-snapshots";
 import { dockCode, dockOutput } from "./dock-validation";
 import { handoffCoding } from "./handoff-coding";
@@ -99,6 +102,16 @@ else:
             status = "changed"
         print(f"{key}:{status}")`;
 
+const clockSolution = `${clockCoding.initialCode}
+if not data["queries"]:
+    print("NO QUERIES")
+for zone, minute in data["queries"]:
+    records = [waiting for z, t, waiting in data["observations"]
+               if z == zone and minute - data["width"] <= t < minute]
+    measured = [waiting for waiting in records if waiting is not None]
+    total = sum(measured) if measured else "NA"
+    print(f"{zone},{minute}:{len(records)},{len(measured)},{total}")`;
+
 test("transformation and exploration lessons have verified outcomes and exact fixture links", () => {
   const downloads = new Map([
     ["protect-shipment-grain", ["routes.csv", "shipments.csv"]],
@@ -114,16 +127,21 @@ test("transformation and exploration lessons have verified outcomes and exact fi
       ["dated-dispatches.csv", "route-versions.csv"],
     ],
     ["use-only-outcomes-known-at-dispatch", ["release-history.csv"]],
+    [
+      "audit-coverage-against-changing-check-schedules",
+      ["cold-room-observations.csv", "cold-room-schedule.csv"],
+    ],
   ]);
   const embedded = new Set([
     "classify-dock-capacity-with-nulls",
     "audit-two-dock-snapshots-by-key",
+    "compare-row-and-clock-windows",
   ]);
   for (const { key, lessons } of analyticsAnalysis) {
     assert.equal(lessons[0].type, "LESSON_INTRODUCTION");
     assert.equal(
       lessons.filter((lesson) => lesson.type === "EXERCISE_CODING").length,
-      key === "dataframe-transforms" ? 5 : 1,
+      key === "dataframe-transforms" ? 6 : 1,
     );
     for (const lesson of lessons) {
       const fences = (body: string) =>
@@ -161,13 +179,14 @@ test("transformation and exploration lessons have verified outcomes and exact fi
     sqlCoding,
     handoffCoding,
     snapshotCoding,
+    clockCoding,
   ]) {
     assert.equal(parseCodingTests(exercise.completionTests).length, 5);
   }
 });
 
 test(
-  "the same Pyodide runtime as the editor executes SQL and checks both submissions",
+  "the editor's Pyodide runtime accepts correct computations and rejects common mistakes",
   { skip: !pyodideDir },
   async () => {
     const { loadPyodide } = await import(
@@ -211,6 +230,16 @@ test(
         ),
       ],
       [
+        clockCoding,
+        clockSolution,
+        clockSolution.replace("<= t < minute]", "<= t <= minute]"),
+      ],
+      [
+        clockCoding,
+        clockSolution,
+        clockSolution.replace("if waiting is not None]", "if waiting]"),
+      ],
+      [
         snapshotCoding,
         snapshotSolution,
         snapshotSolution.replace(
@@ -237,6 +266,10 @@ test(
     assert.equal(await execute(sqlStarter, ""), "NO SHIPMENTS");
     assert.equal(await execute(sqlSolution, ""), "EAST,express:3,2,1");
     assert.equal(await execute(routeSolution, ""), "EAST:1,1,0,1,1");
+    assert.equal(
+      await execute(clockSolution, ""),
+      "A,20:2,1,0\nB,20:1,1,9\nA,21:2,1,5",
+    );
     assert.equal(
       await execute(snapshotSolution, ""),
       "01:changed\n02:unchanged\n04:removed\n07:added",
@@ -370,6 +403,67 @@ test(
           "NORTH,express:2,0,NA",
         ),
       );
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+    }
+  },
+);
+
+test(
+  "Spark uses the selected clock boundary and checks arrival against scheduled slots",
+  { skip: !spark },
+  () => {
+    const cwd = mkdtempSync(join(tmpdir(), "analytics-clock-"));
+    const run = (code: string) =>
+      execFileSync(python!, ["-c", code], {
+        cwd,
+        env: {
+          ...process.env,
+          PYTHONUTF8: "1",
+          SPARK_LOCAL_IP: "127.0.0.1",
+          PYSPARK_PYTHON: python,
+        },
+        encoding: "utf8",
+        stdio: ["pipe", "pipe", "pipe"],
+        timeout: 90_000,
+      })
+        .split(/\r?\n/)
+        .filter((line) => line && !line.startsWith("SUCCESS: "))
+        .join("\n");
+    try {
+      for (const fixture of [
+        "cold-room-schedule.csv",
+        "cold-room-observations.csv",
+      ])
+        copyFileSync(new URL(fixture, files), join(cwd, fixture));
+      assert.equal(run(clockCode), clockOutput);
+      const boundary = clockCode.replace('"a6", 75', '"a6", 70');
+      assert.notEqual(boundary, clockCode);
+      assert.equal(
+        run(boundary),
+        clockOutput.replace("A,a6,75:3/3/68|0/0/NA", "A,a6,70:3/3/68|2/2/60"),
+      );
+      assert.equal(run(clockCoverageCode), clockCoverageOutput);
+
+      const observations = join(cwd, "cold-room-observations.csv");
+      const rows =
+        readFileSync(observations, "utf8").trimEnd() + "\nCOLD-A,45,0\n";
+      writeFileSync(observations, rows);
+      assert.equal(
+        run(clockCoverageCode),
+        clockCoverageOutput.replace(
+          "COLD-A,30-55:5,3,0,2",
+          "COLD-A,30-55:5,2,0,3",
+        ),
+      );
+      writeFileSync(observations, rows + "COLD-A,45,0\n");
+      assert.throws(() => run(clockCoverageCode), /duplicate observation/);
+      const schedule = join(cwd, "cold-room-schedule.csv");
+      writeFileSync(
+        schedule,
+        readFileSync(schedule, "utf8").trimEnd() + "\nCOLD-A,15,18,1\n",
+      );
+      assert.throws(() => run(clockCoverageCode), /overlapping schedules/);
     } finally {
       rmSync(cwd, { recursive: true, force: true });
     }
