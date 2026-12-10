@@ -170,6 +170,7 @@ export async function provisionMicroeconomicsRemaster(
             session.id,
             session.content,
             0,
+            "stored",
           );
           const vi = withAuditedEconomicsReading(
             courseId,
@@ -177,6 +178,7 @@ export async function provisionMicroeconomicsRemaster(
             session.id,
             session.contentVi,
             1,
+            "stored",
           );
           if (vi) patch.contentVi = microVietnamese(vi);
           if (session.titleVi) patch.titleVi = microVietnamese(session.titleVi);

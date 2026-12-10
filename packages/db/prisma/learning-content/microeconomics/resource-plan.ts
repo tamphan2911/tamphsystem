@@ -13,16 +13,48 @@ export type MicroFile =
 
 export const microResources: Readonly<Partial<Record<string, MicroFile>>> = {
   "foundations-ppf": "micro-choices",
-  "markets-equilibrium": "micro-market",
+  "markets-market-boundary": "micro-market",
   "markets-price-elasticity": "micro-elasticity",
-  "consumer-optimal-bundle": "micro-consumer",
-  "production-productivity": "micro-production",
+  "consumer-concept-workshop": "micro-consumer",
+  "production-technology": "micro-production",
   "costs-short-run-cost": "micro-costs",
-  "competition-shutdown": "micro-competition",
+  "competition-concept-workshop": "micro-competition",
   "monopoly-optimal-price": "micro-monopoly",
-  "imperfect-game": "micro-oligopoly",
+  "imperfect-concept-workshop": "micro-oligopoly",
   "factors-derived-labor": "micro-labor",
   "review-external-cost": "micro-externalities",
+};
+
+export const legacyMicroReadingFocus: Readonly<
+  Partial<Record<MicroFile, readonly [string, string]>>
+> = {
+  "micro-market": [
+    "In §3.1, find the price where the quantities buyers want and sellers offer are equal.",
+    "Trong §3.1, tìm mức giá tại đó lượng người mua muốn mua bằng lượng người bán muốn bán.",
+  ],
+  "micro-consumer": [
+    "In Appendix B, find the best affordable bundle. Compare the tangent case with a boundary choice.",
+    "Trong phụ lục B, tìm giỏ hàng tốt nhất có thể mua. Đối chiếu trường hợp tiếp xúc với trường hợp chỉ mua một loại hàng.",
+  ],
+  "micro-production": [
+    "Use the production schedule in §7.2 to distinguish output per worker from output added by the next worker.",
+    "Dùng bảng sản lượng ở §7.2 để phân biệt năng suất bình quân với sản lượng tăng thêm khi tuyển người tiếp theo.",
+  ],
+};
+
+// Earlier provisioning compares persisted lesson bodies against these placements.
+export const legacyMicroResources: typeof microResources = {
+  ...microResources,
+  "markets-market-boundary": undefined,
+  "markets-equilibrium": "micro-market",
+  "consumer-concept-workshop": undefined,
+  "consumer-optimal-bundle": "micro-consumer",
+  "production-technology": undefined,
+  "production-productivity": "micro-production",
+  "competition-concept-workshop": undefined,
+  "competition-shutdown": "micro-competition",
+  "imperfect-concept-workshop": undefined,
+  "imperfect-game": "micro-oligopoly",
 };
 
 export const microReadingFocus: Readonly<
@@ -33,20 +65,20 @@ export const microReadingFocus: Readonly<
     "Đọc §2.2 về đường giới hạn sản xuất; dùng độ dốc để giải thích chi phí cơ hội của việc tăng một loại sản lượng.",
   ],
   "micro-market": [
-    "In §3.1, find the price where the quantities buyers want and sellers offer are equal.",
-    "Trong §3.1, tìm mức giá tại đó lượng người mua muốn mua bằng lượng người bán muốn bán.",
+    "In §3.1, compare the demand schedule with its curve and identify a single quantity demanded. Use the start of §3.2 to distinguish an own-price movement from a shift.",
+    "Ở mục 3.1, đối chiếu bảng cầu với đường cầu rồi chỉ ra lượng cầu tại một mức giá. Đọc đầu mục 3.2 để phân biệt di chuyển do giá của chính hàng hóa thay đổi với dịch chuyển cả đường cầu.",
   ],
   "micro-elasticity": [
     "Use the midpoint example in §5.1 to check both denominators.",
     "Đối chiếu hai mẫu số với ví dụ tính theo trung điểm ở §5.1.",
   ],
   "micro-consumer": [
-    "In Appendix B, find the best affordable bundle. Compare the tangent case with a boundary choice.",
-    "Trong phụ lục B, tìm giỏ hàng tốt nhất có thể mua. Đối chiếu trường hợp tiếp xúc với trường hợp chỉ mua một loại hàng.",
+    "In Appendix B, read the discussion of income and substitution effects. Find which comparison holds satisfaction fixed and which captures the change in purchasing power.",
+    "Trong Phụ lục B, đọc phần hiệu ứng thu nhập và hiệu ứng thay thế. Tìm phép so giữ nguyên mức thỏa dụng và phép so cho thấy sức mua thay đổi.",
   ],
   "micro-production": [
-    "Use the production schedule in §7.2 to distinguish output per worker from output added by the next worker.",
-    "Dùng bảng sản lượng ở §7.2 để phân biệt năng suất bình quân với sản lượng tăng thêm khi tuyển người tiếp theo.",
+    "Compare §7.2 with §7.4. In the short-run table, identify the input held fixed. In the long-run example, find which decision becomes possible when that input can change.",
+    "Đối chiếu mục 7.2 với mục 7.4. Trong bảng ngắn hạn, chỉ ra đầu vào được giữ cố định. Trong ví dụ dài hạn, xem doanh nghiệp có thêm lựa chọn nào khi có thể thay đổi đầu vào đó.",
   ],
   "micro-costs": [
     "In §7.3, compare the cost of the next unit with the average cost of all units.",

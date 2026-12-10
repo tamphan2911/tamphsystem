@@ -13,7 +13,7 @@ be checked against the actual course order before deciding what to change.
 | Introduction to Python | Types and conversion, expression evaluation, control flow, functions, collections, file/CSV structure and exceptions | Eight openings and nine later concept readings reconciled and rehearsed. Full learner-path and authenticated release review remains open. |
 | Machine Learning | Target, features and data splits; estimator vs. prediction; regression, probability, neighbors, margins and trees; assumptions and failure modes | All eight module openings reconciled and rehearsed against learners' current sequence. Review of later topics and authenticated delivery remains open. |
 | Data Mining | Unit of analysis and data quality; mining tasks; distance and feature scaling; validation, text and web data | Reviewed the ordered concept path in all nine modules; repaired eleven concept readings and two earlier prerequisites. Rehearsed the no-code path and retained all banks. Authenticated production review remains open. |
-| Microeconomics | Scarcity, opportunity cost and assumptions; demand vs. quantity demanded; elasticity; marginal choice; costs and market structures | Re-audit pending. Inspect OpenStax definitions and diagrams before the campus examples. |
+| Microeconomics | Scarcity, opportunity cost and assumptions; demand vs. quantity demanded; elasticity; marginal choice; costs and market structures | Reviewed the saved sequence in all ten modules. Expanded twelve foundations and moved five readings to earlier instruction. Authenticated production review remains open. |
 | Macroeconomics I | Stocks and flows; real vs. nominal; accounting identities vs. behavioral relations; monetary, fiscal and open-economy mechanisms | Re-audit pending. Trace exact OpenStax readings before policy applications. |
 | Macroeconomics II | Baseline models, identifying assumptions, adjustment and policy transmission, limits of the models | Re-audit pending. Trace the CORE text and technical supplements before each policy memo or simulation. |
 | Large-Scale Data Analytics | Data grain and partitions; execution vs. logical plans; storage, reproducibility and failure/retry semantics | Re-audit pending. Check the required foundations before each executable lab. |
@@ -130,3 +130,30 @@ files. The 21 checks include both languages, all eleven banks' scope,
 scoring and rotation, and a populated rollout preserving instructor text,
 completed reading, and a frozen timed draw. The test does not verify
 protected pages on the production site.
+
+## Microeconomics before the campus cases
+
+Rechecked UEL's ECO1001 outline in Drive and retained coverage of its nine
+chapters plus the synthesis. OpenStax 3e remains the main text. The bilingual
+first explanations now state what the model holds fixed, how to apply it,
+and what the result cannot establish. The worked computations, figures, and
+independent checks are still in their original sessions.
+
+| Existing session (suffix after `microeconomics-`) | Foundation and reading | Existing application and assessment evidence |
+| --- | --- | --- |
+| `foundations-scarcity` | Feasible alternatives and opportunity cost; OpenStax §2.1, Figure 2.2 | Choose among overlapping uses of time; section tests the best feasible forgone option |
+| `markets-market-boundary`, `markets-price-elasticity` | Demand versus quantity demanded (§§3.1–3.2); proportional response versus slope (§5.1) | Classify shifts and compare revenue before and after a price change; banks test the common price and quantity bases |
+| `consumer-concept-workshop` | Affordability, substitution and purchasing power (Appendix B) | Redraw a budget line after a fare change; compare affordability with an actual consumption choice |
+| `production-technology` | One input fixed versus every input adjustable (§§7.2, 7.4) | Compare an extra worker with a scaled input bundle; don’t infer scale effects from the short-run result |
+| `costs-economic-cost` | Three distinct cost classifications (§7.1 for explicit and implicit costs) | A forgiven rent changes the decision; reviews separate avoidable, fixed, and forgone costs |
+| `competition-concept-workshop`, `monopoly-optimal-price` | Shutdown versus break-even (§8.2); select quantity on MR and price on demand (§9.2) | Compare operation and shutdown under two variable costs; monopoly questions distinguish MR from price |
+| `imperfect-concept-workshop` | Best responses, dominance and Nash equilibrium (§10.2) | Mark each firm's responses and retest after a promotion cost; distinguish stability from joint profit |
+| `factors-derived-labor` | Value of another hour versus average sales; distinguish price from marginal revenue (§14.1) | Compare the next worker's contribution with the extra hiring cost |
+| `review-source-guide`, `review-external-cost` | Counterfactual and credible comparison (OpenStax Statistics §1.4); marginal spillovers (Microeconomics §12.1) | Distinguish the subsidy effect from a concurrent change, then test a sale including cleanup |
+
+The market, consumer, production, competition and oligopoly excerpts now
+appear earlier within their modules. All eleven excerpts are shown once per
+language before the worked case, with the licensing attribution retained.
+The populated rehearsal preserved enrollment, completion, active reading
+time, an instructor translation, and a frozen final draw. Existing questions,
+keys and assessment placement were unchanged and retested.

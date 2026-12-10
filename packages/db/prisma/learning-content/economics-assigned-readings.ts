@@ -4,6 +4,8 @@ import { auditedMacroBody } from "./macroeconomics/resource-plan";
 import {
   microReadingFocus,
   microResources,
+  legacyMicroReadingFocus,
+  legacyMicroResources,
   type MicroFile,
 } from "./microeconomics/resource-plan";
 import { firms } from "./microeconomics/firms";
@@ -17,6 +19,10 @@ const microReferences = new Map(
   ]),
 );
 const microLinks = Object.keys(microReadingFocus) as MicroFile[];
+const microCaseHeadings = [
+  /^## (?:Worked example|Walk through the case|The spillover)$/m,
+  /^## (?:Ví dụ có lời giải|Tình huống có lời giải|Chi phí ảnh hưởng đến bên thứ ba)$/m,
+] as const;
 
 export function economicsReadingForSession(
   family: "micro" | "macro",
@@ -26,9 +32,22 @@ export function economicsReadingForSession(
 ) {
   if (family === "macro")
     return supplementalReading(family, section, key, undefined, lang);
-  const file = microResources[`${section}-${key}`];
+  return microAssignment(section, key, lang, "stored");
+}
+
+function microAssignment(
+  section: string,
+  key: string,
+  lang: 0 | 1,
+  placement: "stored" | "learner",
+) {
+  const stored = placement === "stored";
+  const file = (stored ? legacyMicroResources : microResources)[
+    `${section}-${key}`
+  ];
+  const focus = file && stored ? legacyMicroReadingFocus[file] : undefined;
   return file
-    ? `${lang ? "Đọc thêm" : "Further reading"}: ${readingLink(file, lang)} ${microReadingFocus[file][lang]}`
+    ? `${lang ? "Đọc thêm" : "Further reading"}: ${readingLink(file, lang)} ${(focus ?? microReadingFocus[file])[lang]}`
     : "";
 }
 
@@ -37,6 +56,7 @@ function auditedMicroReading(
   section: string,
   key: string,
   lang: 0 | 1,
+  placement: "stored" | "learner",
 ) {
   const lead = lang ? "Đọc thêm" : "Further reading";
   const knownLinks = new Set(
@@ -47,6 +67,9 @@ function auditedMicroReading(
         "- " + link,
         lead + ": " + link,
         lead + ": " + link + " " + microReadingFocus[file][lang],
+        ...(legacyMicroReadingFocus[file]
+          ? [lead + ": " + link + " " + legacyMicroReadingFocus[file][lang]]
+          : []),
       ];
     }),
   );
@@ -60,8 +83,20 @@ function auditedMicroReading(
     })
     .join("\n")
     .trim();
-  const assignment = economicsReadingForSession("micro", section, key, lang);
-  return [retained, assignment].filter(Boolean).join("\n\n");
+  const assignment = microAssignment(section, key, lang, placement);
+  if (!assignment) return retained;
+  if (placement === "stored")
+    return [retained, assignment].filter(Boolean).join("\n\n");
+  const beforeCase = microCaseHeadings[lang].exec(retained);
+  return beforeCase
+    ? [
+        retained.slice(0, beforeCase.index).trimEnd(),
+        assignment,
+        retained.slice(beforeCase.index),
+      ]
+        .filter(Boolean)
+        .join("\n\n")
+    : [retained, assignment].filter(Boolean).join("\n\n");
 }
 
 export function withAuditedEconomicsReading(
@@ -70,6 +105,7 @@ export function withAuditedEconomicsReading(
   sessionId: string,
   body: string | null,
   lang: 0 | 1,
+  microPlacement: "stored" | "learner" = "learner",
 ) {
   const family =
     courseId === "microeconomics"
@@ -86,7 +122,8 @@ export function withAuditedEconomicsReading(
     return body;
   const section = moduleId.slice(courseId.length + 1);
   const key = sessionId.slice(moduleId.length + 1);
-  if (family === "micro") return auditedMicroReading(body, section, key, lang);
+  if (family === "micro")
+    return auditedMicroReading(body, section, key, lang, microPlacement);
   return key === "source-guide"
     ? body
     : auditedMacroBody(body, section, key, lang);

@@ -87,6 +87,7 @@ import { provisionMicroeconomicsBankDistractors } from "./provision-microeconomi
 import { provisionMicroeconomicsGraphWalkthroughs } from "./provision-microeconomics-graph-walkthroughs";
 import { provisionMicroeconomicsWorkshopPractice } from "./provision-microeconomics-workshop-practice";
 import { provisionMicroeconomicsStudioInterpretation } from "./provision-microeconomics-studio-interpretation";
+import { provisionMicroeconomicsTheory } from "./provision-microeconomics-theory";
 import { provisionMacroeconomicsRemaster } from "./provision-macroeconomics-remaster";
 import { provisionMacroeconomicsGraphWalkthroughs } from "./provision-macroeconomics-graph-walkthroughs";
 import { provisionMacroeconomicsPolicyReasoning } from "./provision-macroeconomics-policy-reasoning";
@@ -666,6 +667,7 @@ async function main() {
       await provisionMicroeconomicsWorkshopPractice(tx);
       await provisionMicroeconomicsStudioInterpretation(tx);
       await provisionMicroeconomicsBankDistractors(tx);
+      await provisionMicroeconomicsTheory(tx);
       await provisionMacroeconomicsRemaster(tx);
       await provisionMacroeconomicsGraphWalkthroughs(tx);
       await provisionMacroeconomicsPolicyReasoning(tx);

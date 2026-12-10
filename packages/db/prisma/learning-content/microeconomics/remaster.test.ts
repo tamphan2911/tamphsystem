@@ -24,6 +24,7 @@ import {
 } from "./campus-cases";
 import { campusModels, appliedResult } from "./campus-assessment-cases";
 import { externalCost } from "./campus-extensions";
+import { microEnrichment } from "./enrichment";
 import { microResources } from "./resource-plan";
 import { microVietnamese } from "./wording";
 
@@ -66,10 +67,12 @@ test("each section's direct-entry case has bilingual inputs, a variation, and a 
 });
 
 test("each licensed excerpt appears once, under the exact concept it supports", () => {
-  const placements = chapters.flatMap(({ key: section, lessons }) =>
-    [...lessons, ...(section === "review" ? [externalCost] : [])].map(
-      (row) => [section, row] as const,
-    ),
+  const placements = chapters.flatMap(({ key: section, lessons }, index) =>
+    [
+      ...lessons,
+      microEnrichment(section, index)!.workshop,
+      ...(section === "review" ? [externalCost] : []),
+    ].map((row) => [section, row] as const),
   );
   const seen = new Set();
   for (const [section, row] of placements) {
