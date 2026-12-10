@@ -82,6 +82,66 @@ export const forecastRiskReview = [
 export const planningCapacityReview = [
   both(
     t(
+      "There are three required checks at 20 minutes and four routine checks at 8 minutes; 12 minutes are reserved. Budget is 88 minutes and all items are in scope. Pick the shortage and a valid response.",
+      "Có ba mục bắt buộc mỗi mục 20 phút, bốn mục thường mỗi mục tám phút và dự phòng 12 phút. Chỉ có 88 phút và phải làm đủ. Chọn mức thiếu và cách xử lý.",
+    ),
+    t("The shortage is 16 minutes.", "Thiếu 16 phút."),
+    t(
+      "Escalate the capacity shortfall instead of marking unchecked work reviewed.",
+      "Báo thiếu thời gian thay vì đánh dấu đã rà phần chưa làm.",
+    ),
+    t("The shortage is four minutes.", "Thiếu bốn phút."),
+    t(
+      "Drop a mandatory check without updating the approved plan.",
+      "Bỏ một mục bắt buộc mà không cập nhật kế hoạch đã duyệt.",
+    ),
+  ),
+  both(
+    t(
+      "Support receives a requirement register but cannot open the decision history needed to resolve disputes. Choose two actions.",
+      "Hỗ trợ nhận sổ yêu cầu nhưng không mở được lịch sử quyết định cần để xử lý tranh chấp. Chọn hai việc.",
+    ),
+    t(
+      "Keep a named interim owner until handover is accepted.",
+      "Giữ người chịu trách nhiệm tạm thời tới khi bên nhận xác nhận.",
+    ),
+    t(
+      "Check that authorized access supports tracing a real issue or synthetic example.",
+      "Kiểm quyền được cấp đủ để truy một vấn đề liên quan hoặc một ca giả lập.",
+    ),
+    t(
+      "Treat the sent email as proof that responsibility transferred.",
+      "Coi email đã gửi là bằng chứng chuyển trách nhiệm.",
+    ),
+    t(
+      "Publish all restricted records so anyone can help.",
+      "Công bố mọi bản ghi hạn chế để ai cũng hỗ trợ được.",
+    ),
+  ),
+  both(
+    t(
+      "A report filter might wait until the next cycle; a payout check is mandatory for the proposed release. Pick two valid planning choices.",
+      "Bộ lọc báo cáo có thể lùi sang kỳ sau; ca kiểm chi trả bắt buộc cho bản phát hành. Chọn hai cách lập kế hoạch hợp lý.",
+    ),
+    t(
+      "Give a deferred filter an owner and observable revisit trigger.",
+      "Giao người phụ trách bộ lọc đã hoãn và nêu mốc xem lại có thể kiểm.",
+    ),
+    t(
+      "Keep payout out of the release if its mandatory check cannot be verified.",
+      "Không đưa phần chi trả vào bản này nếu bước kiểm bắt buộc chưa xác minh được.",
+    ),
+    t(
+      "Defer the payout check and release the dependent workflow anyway.",
+      "Hoãn bước kiểm chi rồi vẫn mở luồng phụ thuộc.",
+    ),
+    t(
+      "Remove the filter from the register so the plan is shorter.",
+      "Xóa bộ lọc khỏi sổ để kế hoạch ngắn hơn.",
+    ),
+  ),
+  both(
+    t(
       "A specialist has four hours Monday and three Tuesday. A fixed three-hour test is on Monday; a separate four-hour evidence check can be split and is due Tuesday. Pick a defensible allocation and implication.",
       "Một chuyên viên có bốn giờ thứ Hai, ba giờ thứ Ba. Ca thử cố định ba giờ vào thứ Hai; phần đối chiếu bằng chứng độc lập cần bốn giờ, có thể chia và đến hạn thứ Ba. Chọn lịch và nhận định phù hợp.",
     ),

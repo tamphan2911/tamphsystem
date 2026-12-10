@@ -3,6 +3,8 @@ import { prototypeTrials } from "./prototype-trials";
 import { prototypeComparisons } from "./prototype-comparisons";
 import { prototypeTestLog } from "./prototype-test-log";
 import { prototypeEvidence } from "./prototype-evidence";
+import { prototypeProtocol } from "./prototype-protocol";
+import { prototypeLegacy } from "./prototype-legacy";
 
 export const businessPrototyping = {
   key: "prototyping",
@@ -156,8 +158,10 @@ export const businessPrototyping = {
       ],
     }),
     ...prototypeTrials,
+    ...prototypeProtocol,
     ...prototypeComparisons,
     ...prototypeEvidence,
+    ...prototypeLegacy,
     prototypeTestLog,
   ],
 } as const;

@@ -2,8 +2,8 @@
 
 Status: in development. All eight modules have teaching sessions and a
 section review. The midterm, final, and instructor-graded capstone are
-implemented. The course currently has 135 sessions: eight section
-introductions and 127 teaching or workshop sessions. The release check
+implemented. The course currently has 150 sessions: eight section
+introductions and 142 teaching or workshop sessions. The release check
 requires 150 teaching or workshop sessions, excluding the introductions.
 Do not provision this incomplete course.
 
@@ -28,14 +28,14 @@ with different, clearly bounded samples for different lessons.
 
 | Module | Primary passage in BCS 4e | Learner evidence | Status |
 | --- | --- | --- | --- |
-| Needs, stakeholders and decisions | Ch. 1, range of analysis activities and role variants; ch. 4, situation investigation; ch. 6, stakeholder perspectives and responsibility charts; ch. 10, types of requirement | Define a measurable problem, distinguish cause from symptoms, and use safeguards and proportional evidence to inform a decision | 15 teaching sessions and the section review |
+| Needs, stakeholders and decisions | Ch. 1, range of analysis activities and role variants; ch. 4, situation investigation and service context; ch. 6, stakeholder perspectives and responsibility charts; ch. 10, types of requirement | Define a measurable problem and trace benefits, assumptions and trade-offs before choosing a change | 18 sessions and the section review |
 | Current operations and the target state | Ch. 3, strategic alignment; ch. 7, enterprise level, process hierarchy, and measurement; ch. 8, gap analysis and POPIT | Trace handoffs, identify a bottleneck, compare batch schedules, and distinguish first-pass success from eventual completion | 21 teaching sessions and the section review |
 | Feasibility, risk and quantitative reasoning | Ch. 9, assessing feasibility, investment appraisal, and structure of a business case; ch. 5, quantitative approaches | Compare options under risk, reconcile interim funding, and diagnose forecast errors before making a recommendation | 18 teaching sessions and the section review |
-| Planning requirements work | Ch. 4, the analysis service framework; ch. 6, role assignments; ch. 13, delivery lifecycles and roles | Decompose work, reconcile specialist capacity, protect approval cutoffs and qualify fallback evidence | 16 teaching sessions and the section review |
+| Planning requirements work | Ch. 4, the analysis service framework; ch. 6, role assignments; ch. 13, delivery lifecycles and roles | Reconcile specialist capacity and approval cutoffs, preserve evidence ownership, and make deferrals explicit | 19 sessions and the section review |
 | Requirements scope and change control | Ch. 12, managing requirements; ch. 11, requirements catalogues | Trace a baseline, resolve conflicts, handle temporary exceptions and verify the release before closing a change | 17 teaching sessions and the section review |
 | Elicitation and evidence | Ch. 5, investigation techniques, quantitative approaches and applicability; ch. 10, requirements elicitation | Design non-leading questions, reconcile survey coverage, limit personal data and distinguish independent from derivative records | 17 teaching sessions and the section review |
-| Prototyping and existing systems | Ch. 5, scenarios and prototyping; ch. 8, formulating options and design thinking | Compare test orders, audit first exposure and check mandatory conditions before choosing the next test | 13 teaching sessions and the section review |
-| Model, verify and validate requirements | Ch. 11, modelling functional and data requirements and cross-checking models; ch. 12, requirements validation; ch. 13, deliverables | Link models to versioned tests and verify permissions, regression, migration identity, release boundaries and sign-off | 18 teaching sessions and the section review |
+| Prototyping and existing systems | Ch. 5, scenarios and prototyping; ch. 8, design thinking; ch. 11, using models to maintain a solution | Compare protocols, audit first exposure, rehearse backstage handoff and assess legacy workarounds in a shadow trial | 19 sessions and the section review |
+| Model, verify and validate requirements | Ch. 11, modelling functional and data requirements and cross-checking models; ch. 12, requirements validation; ch. 13, deliverables | Link models to versioned tests; check field meanings, decision-table coverage, service targets, regression and migration | 21 sessions and the section review |
 
 Before publication: complete at least 150 substantive sessions. Recheck
 bank coverage against the expanded sequence. Audit the capstone and the section
@@ -44,6 +44,13 @@ of downloads and passages, and the scored assessment blueprint. Rehearse
 safe provisioning, enrollment, and the capstone workflow before enabling
 the production setup hook. The draft builder may be exercised in a
 rollback-only local database transaction while content is incomplete.
+
+The reading inventory was generated from each assembled lesson, not from
+the folder's reference list. The linked BCS and IIBA passages were matched
+to the stated chapters and tasks where used. The BPMN gateway PDF opens at
+PDF page 320 and the parallel example follows on pages 323–324. Both W3C
+pages were checked in the browser, where the keyboard and error criteria
+were readable; the command-line fetch was blocked.
 
 ## First Module Audit
 
@@ -146,9 +153,11 @@ cases, and distinguishes the two notice events from a single logical case.
 Only the first-exposure workshop links to `prototype-first-exposure.csv`.
 It preserves an invalid first attempt as unknown, separates helped
 completions from independent ones, and checks disclosures across all valid
-attempts, including retries. The 103-item timed review uses distinct
-settings and tests order effects, evidence coverage and the limits of a
-prototype decision.
+attempts, including retries. Later lessons distinguish timing from
+think-aloud observations and validate the internal evidence behind a
+visible status. The legacy comparison checks scope and authorized
+differences without permitting live actions. The 109-item timed review
+uses distinct settings and tests those boundaries.
 
 ## Validation And Capstone
 
@@ -170,7 +179,9 @@ from permission to release.
 The follow-on lessons separate confirmation, regression, and a blocked
 test. The migration example keeps totals constant while exposing a missing
 key and a duplicate. The section bank checks these distinctions with
-separate cases.
+separate cases. It also checks how missing values affect a decision,
+whether a decision table covers an exact threshold, and how to bound
+acceptance results when notices have not yet been matched.
 
 ## Timed Exams
 

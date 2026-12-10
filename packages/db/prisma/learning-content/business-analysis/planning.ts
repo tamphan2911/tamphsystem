@@ -4,6 +4,7 @@ import { planningEstimates } from "./planning-estimates";
 import { planningWorkshop } from "./planning-workshop";
 import { planningCapacity } from "./planning-capacity";
 import { planningDecisions } from "./planning-decisions";
+import { planningHandover } from "./planning-handover";
 
 export const businessPlanning = {
   key: "planning",
@@ -154,6 +155,7 @@ export const businessPlanning = {
     ...planningEstimates,
     ...planningCapacity,
     ...planningDecisions,
+    ...planningHandover,
     ...planningWorkshop,
   ],
 } as const;

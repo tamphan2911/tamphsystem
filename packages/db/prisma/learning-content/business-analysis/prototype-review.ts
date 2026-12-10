@@ -7,6 +7,7 @@ import {
   type Text,
 } from "../large-scale-data-analytics/review-builder";
 import { baCourseId, t } from "./model";
+import { prototypeMethodReview } from "./prototype-method-review";
 
 type Judgment = readonly [Text, Text, Text, Text, Text];
 
@@ -540,6 +541,7 @@ export function prototypeReview() {
         hard: [
           { key: "audit", cases: choose(audit) },
           { key: "release-decisions", cases: choose(releaseCases) },
+          { key: "controlled-trials", cases: prototypeMethodReview },
         ],
         match: decision,
         diagnose: remedy,

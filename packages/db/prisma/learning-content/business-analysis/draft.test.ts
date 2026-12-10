@@ -55,7 +55,7 @@ test("the draft teaches definitions and method before cases in both languages", 
   ];
   assert.deepEqual(
     modules.map(({ lessons }) => lessons.length),
-    [15, 21, 18, 16, 17, 17, 13, 18],
+    [18, 21, 18, 19, 17, 17, 19, 21],
   );
   for (const { lessons } of modules) {
     assert.equal(lessons[0].type, "LESSON_INTRODUCTION");
@@ -817,14 +817,14 @@ test("the cutover worksheet preserves final cases and tests the exact expiry", (
 });
 
 const addedReviewItems = new Map([
-  [professionReview, 3],
+  [professionReview, 6],
   [enterpriseReview, 4],
   [feasibilityReview, 7],
-  [planningReview, 5],
+  [planningReview, 8],
   [changeControlReview, 4],
   [elicitationReview, 5],
-  [prototypeReview, 3],
-  [validationReview, 3],
+  [prototypeReview, 9],
+  [validationReview, 6],
 ]);
 
 for (const review of [

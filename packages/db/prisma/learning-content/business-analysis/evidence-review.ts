@@ -114,6 +114,72 @@ export const elicitationEvidenceReview = [
 export const professionEvidenceReview = [
   both(
     t(
+      "An equipment loan service distributes new instructions. Choose an outcome measure and what the distribution count establishes.",
+      "Dịch vụ mượn thiết bị phát hướng dẫn mới. Chọn chỉ số kết quả và điều mà số bản đã phát thật sự cho biết.",
+    ),
+    t(
+      "Measure missing required items among comparable eligible returns.",
+      "Đo phần hồ sơ trả đủ các điều kiện khác nhưng thiếu vật dụng bắt buộc.",
+    ),
+    t(
+      "A distribution count shows delivery of the instructions, not that users followed them.",
+      "Số bản phát cho biết đã phát hướng dẫn, không chứng minh người dùng làm theo.",
+    ),
+    t(
+      "Treat the number of copies as proof of fewer errors.",
+      "Lấy số bản phát làm bằng chứng lỗi đã giảm.",
+    ),
+    t(
+      "Report a causal effect without checking which people used the guide.",
+      "Kết luận tác động mà không kiểm ai thực sự dùng hướng dẫn.",
+    ),
+  ),
+  both(
+    t(
+      "A plan assumes 24 of 30 users can complete a task without help. The pilot shows 17. Choose two responses.",
+      "Kế hoạch giả định 24 trong 30 người tự làm được. Đợt thử cho kết quả 17. Chọn hai cách xử lý.",
+    ),
+    t(
+      "Record the assumption as unsupported in the trial.",
+      "Ghi giả định chưa được kết quả thử ủng hộ.",
+    ),
+    t(
+      "Reconsider the dependent decision and test an assisted route if access matters.",
+      "Xem lại quyết định dựa trên giả định và thử kênh có hỗ trợ nếu cần giữ khả năng tiếp cận.",
+    ),
+    t(
+      "Alter the assumed number in the original record to hide the difference.",
+      "Đổi con số trong ghi chép gốc để không lộ chênh lệch.",
+    ),
+    t(
+      "Confirm the plan because the target was written before the trial.",
+      "Xác nhận kế hoạch vì mục tiêu đã viết trước đợt thử.",
+    ),
+  ),
+  both(
+    t(
+      "A faster evening collection slot shifts workload to staff in another building. Choose two items needed in the decision.",
+      "Khung nhận đồ buổi tối nhanh hơn, nhưng đẩy thêm việc cho nhân viên ở tòa nhà khác. Chọn hai mục cần có trong quyết định.",
+    ),
+    t(
+      "Show the user benefit and extra workload by role.",
+      "Trình lợi ích cho người dùng và công tăng theo vai trò.",
+    ),
+    t(
+      "Ask the authorized owner to accept the trade-off and preserve required controls.",
+      "Xin người có quyền quyết đánh đổi và giữ các điều kiện bắt buộc.",
+    ),
+    t(
+      "Count the first building's benefit as the whole provider's cost saving.",
+      "Coi phần có lợi ở tòa nhà đầu là tiết kiệm chi phí toàn dịch vụ.",
+    ),
+    t(
+      "Exclude the receiving team because it did not propose the change.",
+      "Không hỏi đội nhận thêm việc vì họ không đề xuất thay đổi.",
+    ),
+  ),
+  both(
+    t(
       "A dorm office sees eight of forty eligible users make a second visit and immediately blames the booking site. Select two sound steps.",
       "Nơi quản lý ký túc xá thấy 8 trong 40 người đủ điều kiện quay lại rồi quy ngay cho trang đặt chỗ. Chọn hai bước có căn cứ.",
     ),

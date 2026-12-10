@@ -2,6 +2,7 @@ import { evidenceLessons } from "./profession-evidence";
 import { professionFoundations } from "./profession-foundations";
 import { stakeholderLessons } from "./profession-stakeholders";
 import { professionDecisions } from "./profession-decisions";
+import { professionBenefits } from "./profession-benefits";
 import { baIntroduction, t } from "./model";
 
 export const businessProfession = {
@@ -52,5 +53,6 @@ export const businessProfession = {
     ...professionDecisions.slice(0, 1),
     ...evidenceLessons,
     ...professionDecisions.slice(1),
+    ...professionBenefits,
   ],
 } as const;

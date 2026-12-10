@@ -95,6 +95,72 @@ export const changeReleaseReview = [
 export const validationReleaseReview = [
   both(
     t(
+      "An application export leaves the paid total blank if the settlement partner cannot be contacted. Choose two data rules.",
+      "Tệp của dịch vụ để trống tổng đã chi nếu không liên hệ được đơn vị thanh toán. Chọn hai quy tắc dữ liệu phù hợp.",
+    ),
+    t(
+      "Keep unavailable and confirmed zero as different states.",
+      "Giữ trạng thái chưa biết khác với đã xác nhận bằng 0.",
+    ),
+    t(
+      "Record the authoritative settlement source and observation cutoff.",
+      "Ghi nguồn thanh toán có thẩm quyền và mốc chốt quan sát.",
+    ),
+    t(
+      "Default missing payments to zero for eligibility decisions.",
+      "Tự gán số tiền chưa biết bằng 0 để xét điều kiện.",
+    ),
+    t(
+      "Use the first report found even if it counts planned, not settled, amounts.",
+      "Dùng báo cáo tìm thấy đầu tiên dù chỉ là tiền dự kiến.",
+    ),
+  ),
+  both(
+    t(
+      "For a service fee, one rule covers amounts at most 50; a second covers amounts at least 50. Both prescribe different actions and have no precedence. Select both relevant test conditions.",
+      "Với phí dịch vụ, một quy tắc áp khi số tiền không quá 50, quy tắc kia từ 50 trở lên. Hai bên đòi cách xử lý khác nhau và chưa có thứ tự ưu tiên. Chọn hai điều cần kiểm.",
+    ),
+    t(
+      "An amount exactly 50 reveals incompatible overlap.",
+      "Số tiền đúng 50 sẽ cho thấy chỗ chồng lấn mâu thuẫn.",
+    ),
+    t(
+      "An unavailable amount needs a documented outcome if permitted by the data model.",
+      "Nếu mô hình cho phép thiếu số tiền thì phải ghi cách xử lý ca đó.",
+    ),
+    t(
+      "An amount of 40 matches both threshold rules.",
+      "Số tiền 40 khớp cả hai quy tắc ngưỡng.",
+    ),
+    t(
+      "Always let whichever row was edited last take precedence.",
+      "Luôn ưu tiên dòng được sửa sau cùng.",
+    ),
+  ),
+  both(
+    t(
+      "A desk needs 80% of 25 due requests on time. Eighteen are confirmed on time, four late and three unmatched. Select the possible bounds.",
+      "Quầy yêu cầu 80% trong 25 hồ sơ đã đến hạn phải đúng hạn. Có 18 xác nhận đúng, bốn trễ, ba chưa ghép được. Chọn hai cận có thể xảy ra.",
+    ),
+    t(
+      "At worst, 18 of 25 are on time.",
+      "Trường hợp xấu nhất, 18 trên 25 đúng hạn.",
+    ),
+    t(
+      "At best, 21 of 25 are on time.",
+      "Trường hợp tốt nhất, 21 trên 25 đúng hạn.",
+    ),
+    t(
+      "At worst, 18 of 22 are on time.",
+      "Trường hợp xấu nhất, 18 trên 22 đúng hạn.",
+    ),
+    t(
+      "At best, 25 of 25 are on time.",
+      "Trường hợp tốt nhất, cả 25 đều đúng hạn.",
+    ),
+  ),
+  both(
+    t(
       "A cancellation code is changed and is reused by accounting and the notification template. Choose one confirmation and one regression check.",
       "Mã hủy thay đổi, được dùng chung trong kế toán và mẫu thông báo. Chọn một ca xác nhận và một ca hồi quy.",
     ),
