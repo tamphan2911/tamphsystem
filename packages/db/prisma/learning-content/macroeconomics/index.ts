@@ -11,6 +11,13 @@ import { macroOutcomes } from "./outcomes";
 import { macroPolicy } from "./policy";
 import { macroWorkshops } from "./workshops";
 
+export const macroCaseFirstDescription = {
+  description:
+    "A first-year course based on UEL’s Macroeconomics syllabus. Measure output, prices, and employment, then analyze fiscal policy, money and banking, IS–LM, inflation, and the open economy. Start with numerical examples and test your reasoning in interactive diagrams. Introductory microeconomics and basic algebra are recommended; no programming is required.",
+  descriptionVi:
+    "Khóa học năm nhất theo đề cương Kinh tế vĩ mô của Trường Đại học Kinh tế - Luật. Đo sản lượng, giá và việc làm, sau đó phân tích tài khóa, tiền tệ và ngân hàng, IS–LM, lạm phát và kinh tế mở. Bắt đầu bằng ví dụ số rồi kiểm tra lập luận với đồ thị tương tác. Nên học vi mô nhập môn và biết đại số cơ bản; không cần lập trình.",
+};
+
 export const macroeconomics = {
   id: "macroeconomics-1",
   title: "Macroeconomics I",
@@ -18,9 +25,9 @@ export const macroeconomics = {
   level: "BASIC" as const,
   learnIcon: "macroeconomics",
   description:
-    "A first-year course based on UEL’s Macroeconomics syllabus. Measure output, prices, and employment, then analyze fiscal policy, money and banking, IS–LM, inflation, and the open economy. Start with numerical examples and test your reasoning in interactive diagrams. Introductory microeconomics and basic algebra are recommended; no programming is required.",
+    "Study the foundations of macroeconomics with OpenStax's Principles of Macroeconomics 3e. Learn to measure output, prices, and employment, then explain spending, fiscal and monetary policy, inflation, and the open economy. Each section teaches definitions and mechanisms before examples, with ungraded chapter practice before the timed review. No programming is required.",
   descriptionVi:
-    "Khóa học năm nhất theo đề cương Kinh tế vĩ mô của Trường Đại học Kinh tế - Luật. Đo sản lượng, giá và việc làm, sau đó phân tích tài khóa, tiền tệ và ngân hàng, IS–LM, lạm phát và kinh tế mở. Bắt đầu bằng ví dụ số rồi kiểm tra lập luận với đồ thị tương tác. Nên học vi mô nhập môn và biết đại số cơ bản; không cần lập trình.",
+    "Học các nền tảng kinh tế vĩ mô dựa trên giáo trình Principles of Macroeconomics 3e của OpenStax. Bắt đầu từ cách đo sản lượng, giá cả và việc làm, sau đó tìm hiểu chi tiêu, chính sách tài khóa và tiền tệ, lạm phát và kinh tế mở. Mỗi phần giải thích khái niệm và cơ chế trước ví dụ, có bài luyện tập không tính điểm trước bài ôn tập có giới hạn thời gian. Không cần lập trình.",
 };
 
 const chapters = [...macroFoundations, ...macroPolicy, ...macroOutcomes];

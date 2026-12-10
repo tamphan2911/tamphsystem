@@ -7,6 +7,15 @@ import {
 import { macroIntroduction } from "../packages/db/prisma/learning-content/macroeconomics/policy-briefs";
 import type { MacroChapterKey } from "../packages/db/prisma/learning-content/macroeconomics/calculations";
 import {
+  macroCaseFirstDescription,
+  macroeconomics,
+} from "../packages/db/prisma/learning-content/macroeconomics";
+import {
+  courseIntroductions,
+  formatCourseIntroduction,
+  macroPreviousCoverage,
+} from "../packages/db/prisma/learning-content/course-introductions";
+import {
   campusIntro,
   type CampusSection,
 } from "../packages/db/prisma/learning-content/microeconomics/campus-cases";
@@ -19,6 +28,10 @@ import {
 import { macroOverviewBody } from "../packages/db/prisma/learning-content/macroeconomics/overview-readings";
 import { macroPolicy } from "../packages/db/prisma/learning-content/textbook-path/macro-policy";
 import { macroOutcomes } from "../packages/db/prisma/learning-content/textbook-path/macro-outcomes";
+import {
+  macroOutcomesDepth,
+  macroPolicyDepth,
+} from "../packages/db/prisma/learning-content/textbook-path/macro-policy-depth";
 import { macroTwoFoundations } from "../packages/db/prisma/learning-content/textbook-path/macro-two-foundations";
 import { macroTwoPolicy } from "../packages/db/prisma/learning-content/textbook-path/macro-two-policy";
 import { macroTwoOutcomes } from "../packages/db/prisma/learning-content/textbook-path/macro-two-outcomes";
@@ -277,7 +290,56 @@ async function rollOutPath(tx: Prisma.TransactionClient, courseId: Path) {
 
 export async function provisionTextbookPaths(tx: Prisma.TransactionClient) {
   let added = await rollOutPath(tx, "macroeconomics-1");
-  added += await provisionMacroMeasurementDepth(tx);
+  const measurement = await provisionMacroDepth(
+    tx,
+    "measurement-depth-v2",
+    macroMeasurement,
+    [macroOverviewDepth, macroDetailedMeasurement],
+  );
+  if (measurement) {
+    await tx.session.updateMany({
+      where: {
+        id: `${macroOverviewDepth.moduleId}-indicators`,
+        content: macroOverviewBody("indicators", 0),
+        contentVi: macroOverviewBody("indicators", 1),
+      },
+      data: {
+        content: macroIndicatorsTheory(0),
+        contentVi: macroIndicatorsTheory(1),
+      },
+    });
+    added += measurement;
+  }
+  const policy = await provisionMacroDepth(
+    tx,
+    "policy-depth-v2",
+    [...macroPolicy, ...macroOutcomes],
+    [...macroPolicyDepth, ...macroOutcomesDepth],
+    true,
+  );
+  if (policy) {
+    const id = macroeconomics.id;
+    const intro = courseIntroductions[id];
+    const oldIntro = { ...intro, coverage: macroPreviousCoverage };
+    for (const [field, locale] of [
+      ["description", 0],
+      ["descriptionVi", 1],
+    ] as const) {
+      await tx.course.updateMany({
+        where: {
+          id,
+          [field]: {
+            in: [
+              macroCaseFirstDescription[field],
+              formatCourseIntroduction(oldIntro, locale),
+            ],
+          },
+        },
+        data: { [field]: formatCourseIntroduction(intro, locale) },
+      });
+    }
+    added += policy;
+  }
   return added + (await rollOutPath(tx, "microeconomics"));
 }
 
@@ -288,10 +350,16 @@ export async function provisionCoreTextbookPaths(tx: Prisma.TransactionClient) {
   );
 }
 
-async function provisionMacroMeasurementDepth(tx: Prisma.TransactionClient) {
+async function provisionMacroDepth(
+  tx: Prisma.TransactionClient,
+  revision: string,
+  originals: readonly TextbookSection[],
+  sections: readonly TextbookSection[],
+  standaloneFirst = false,
+) {
   const courseId = "macroeconomics-1";
   const previous = `${courseId}-textbook-path-v1`;
-  const marker = `${courseId}-measurement-depth-v2`;
+  const marker = `${courseId}-${revision}`;
   if (
     !(await tx.learnProvisioning.findUnique({ where: { key: previous } })) ||
     (await tx.learnProvisioning.findUnique({ where: { key: marker } }))
@@ -299,9 +367,8 @@ async function provisionMacroMeasurementDepth(tx: Prisma.TransactionClient) {
     return 0;
 
   const modules = await courseSequence(tx, courseId);
-  const sections = [macroOverviewDepth, macroDetailedMeasurement];
   const plans = sections.map((section, index) => {
-    const original = macroMeasurement[index]!;
+    const original = originals[index]!;
     const module = modules.find(({ id }) => id === section.moduleId);
     const id = (key: string) => `${section.moduleId}-${key}`;
     const saved = new Map(module?.sessions.map((row) => [row.id, row]));
@@ -326,12 +393,18 @@ async function provisionMacroMeasurementDepth(tx: Prisma.TransactionClient) {
         .map(({ key, after: _, ...data }) => [id(key), data]),
     );
     if ([...toAdd.keys()].some((key) => saved.has(key))) return null;
-    const ordered = [section.introKey, ...section.coreKeys].flatMap((key) => [
-      id(key),
-      ...authored.texts
+    const anchors = [section.introKey, ...section.coreKeys];
+    const standalone = (key: string) =>
+      authored.texts
         .filter((row) => row.after === key)
-        .map((row) => id(row.key)),
-    ]);
+        .map((row) => id(row.key));
+    const ordered = standaloneFirst
+      ? [
+          id(section.introKey),
+          ...anchors.flatMap(standalone),
+          ...section.coreKeys.map(id),
+        ]
+      : anchors.flatMap((key) => [id(key), ...standalone(key)]);
     const foundationIds = new Set(ordered);
     const sequence = [
       ...ordered.map(
@@ -358,7 +431,7 @@ async function provisionMacroMeasurementDepth(tx: Prisma.TransactionClient) {
   });
   if (plans.some((plan) => !plan)) {
     console.warn(
-      "Macro I measurement revision skipped: the previous textbook path differs.",
+      `Macro I ${revision} skipped: the previous textbook path differs.`,
     );
     return 0;
   }
@@ -375,11 +448,10 @@ async function provisionMacroMeasurementDepth(tx: Prisma.TransactionClient) {
   if (
     !before ||
     !after ||
-    before.midtermScope.join() !== after.midtermScope.join()
+    before.midtermScope.join() !== after.midtermScope.join() ||
+    before.midtermAfterSessionId !== after.midtermAfterSessionId
   ) {
-    console.warn(
-      "Macro I measurement revision skipped: exam coverage would change.",
-    );
+    console.warn(`Macro I ${revision} skipped: exam coverage would change.`);
     return 0;
   }
 
@@ -406,11 +478,25 @@ async function provisionMacroMeasurementDepth(tx: Prisma.TransactionClient) {
         contentVi: textbookMap(section, 1),
       },
     });
+    // Some installations received the original Ch. 12 Problems link before it was removed.
+    const retiredLink =
+      "\n- [Ch. 12: Problems](https://openstax.org/books/principles-macroeconomics-3e/pages/12-problems)";
+    const legacyPractice =
+      section.moduleId === "macroeconomics-1-inflation"
+        ? [
+            {
+              content: prior.review.content + retiredLink,
+              contentVi: prior.review.contentVi + retiredLink,
+            },
+          ]
+        : [];
     await tx.session.updateMany({
       where: {
         id: id(prior.review.key),
-        content: prior.review.content,
-        contentVi: prior.review.contentVi,
+        OR: [
+          { content: prior.review.content, contentVi: prior.review.contentVi },
+          ...legacyPractice,
+        ],
       },
       data: {
         content: authored.review.content,
@@ -440,22 +526,11 @@ async function provisionMacroMeasurementDepth(tx: Prisma.TransactionClient) {
       }
     }
   }
-  await tx.session.updateMany({
-    where: {
-      id: `${macroOverviewDepth.moduleId}-indicators`,
-      content: macroOverviewBody("indicators", 0),
-      contentVi: macroOverviewBody("indicators", 1),
-    },
-    data: {
-      content: macroIndicatorsTheory(0),
-      contentVi: macroIndicatorsTheory(1),
-    },
-  });
   await validateCourseAssessments(tx, courseId);
   await recalculateProvisionedProgress(tx, courseId);
   await tx.learnProvisioning.create({ data: { key: marker } });
   console.info(
-    `Macro I measurement: ${added} new theory readings and two expanded chapter practice sets.`,
+    `Macro I ${revision}: ${added} new theory readings and ${sections.length} expanded chapter practice sets.`,
   );
   return added;
 }

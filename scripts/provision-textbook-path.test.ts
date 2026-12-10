@@ -12,6 +12,10 @@ import {
   macroOverviewDepth,
 } from "../packages/db/prisma/learning-content/textbook-path/macro-measurement-depth";
 import {
+  macroOutcomesDepth,
+  macroPolicyDepth,
+} from "../packages/db/prisma/learning-content/textbook-path/macro-policy-depth";
+import {
   provisionMacroTwoTextbookPath,
   provisionBasicDataTextbookPath,
   provisionTextbookPaths,
@@ -19,9 +23,10 @@ import {
 } from "./provision-textbook-path";
 
 const paths = Object.values(textbookPaths).flat();
+const laterMacro = [...macroPolicyDepth, ...macroOutcomesDepth];
 test("each textbook section has original bilingual theory sessions and independently disclosed answers", () => {
   assert.equal(paths.length, 43);
-  for (const section of paths) {
+  for (const section of [...laterMacro, ...paths]) {
     assert.equal(new Set(section.coreKeys).size, section.coreKeys.length);
     assert.ok(section.concepts.length > 0);
     for (const concept of section.concepts) {
@@ -133,7 +138,7 @@ test(
               },
             });
 
-            assert.equal(await provisionTextbookPaths(tx), 43);
+            assert.equal(await provisionTextbookPaths(tx), 55);
             assert.equal(await provisionTextbookPaths(tx), 0);
             for (const [index, courseId] of [macro, micro].entries()) {
               const before = scopes[index]!;
@@ -147,17 +152,22 @@ test(
                 const plan = [
                   macroOverviewDepth,
                   macroDetailedMeasurement,
+                  ...laterMacro,
                   ...paths,
                 ].find((row) => row.moduleId === module.id)!;
                 const id = (key: string) => module.id + "-" + key;
-                const expected = [
-                  ...[plan.introKey, ...plan.coreKeys].flatMap((key) => [
-                    id(key),
-                    ...plan.concepts
-                      .filter((concept) => concept.after === key)
-                      .map((concept) => id(`textbook-${concept.key}-v1`)),
-                  ]),
-                ];
+                const anchors = [plan.introKey, ...plan.coreKeys];
+                const standalone = (key: string) =>
+                  plan.concepts
+                    .filter((concept) => concept.after === key)
+                    .map((concept) => id(`textbook-${concept.key}-v1`));
+                const expected = laterMacro.includes(plan)
+                  ? [
+                      id(plan.introKey),
+                      ...anchors.flatMap(standalone),
+                      ...plan.coreKeys.map(id),
+                    ]
+                  : anchors.flatMap((key) => [id(key), ...standalone(key)]);
                 assert.deepEqual(
                   module.sessions
                     .slice(0, expected.length)
@@ -373,7 +383,12 @@ test(
                 method: "TIMED_EXERCISE",
               },
             });
-            assert.equal(await provisionTextbookPaths(tx), 6);
+            const priorMacro = await courseSequence(tx, macro);
+            const changed = await tx.session.update({
+              where: { id: macro + "-fiscal-textbook-chapter-practice-v1" },
+              data: { contentVi: "Bài luyện tập riêng của giảng viên." },
+            });
+            assert.equal(await provisionTextbookPaths(tx), 18);
             assert.equal(await provisionBasicDataTextbookPath(tx), 25);
             assert.equal(await provisionTextbookPaths(tx), 0);
             assert.equal(await provisionBasicDataTextbookPath(tx), 0);
@@ -409,6 +424,50 @@ test(
               assessmentPlacement(original)?.midtermScope,
             );
             assert.deepEqual(await banks(), savedBanks);
+            const nextMacro = await courseSequence(tx, macro);
+            assert.deepEqual(
+              assessmentPlacement(nextMacro)?.midtermScope,
+              assessmentPlacement(priorMacro)?.midtermScope,
+            );
+            assert.equal(
+              (
+                await tx.session.findUniqueOrThrow({
+                  where: { id: changed.id },
+                })
+              ).contentVi,
+              changed.contentVi,
+            );
+            assert.match(
+              (await tx.course.findUniqueOrThrow({ where: { id: macro } }))
+                .description!,
+              /Learn definitions, mechanisms and assumptions before/,
+            );
+            for (const plan of laterMacro) {
+              const module = nextMacro.find(({ id }) => id === plan.moduleId)!;
+              const practiceIndex = module.sessions.findIndex(({ id }) =>
+                id.endsWith("-textbook-chapter-practice-v1"),
+              );
+              assert.equal(
+                module.sessions[practiceIndex + 1]?.assessmentKind,
+                "SECTION_REVIEW",
+              );
+              if (module.id.endsWith("-fiscal")) continue;
+              const practice = await tx.session.findUniqueOrThrow({
+                where: { id: module.sessions[practiceIndex]!.id },
+              });
+              assert.equal(
+                readingBlocks(practice.content!).filter(
+                  ({ kind }) => kind === "answer",
+                ).length,
+                6,
+              );
+              assert.equal(
+                readingBlocks(practice.contentVi!).filter(
+                  ({ kind }) => kind === "answer",
+                ).length,
+                6,
+              );
+            }
             for (const [index, section] of textbookPaths[basic].entries()) {
               const after = next[index]!;
               const { texts, review } = lessonRows(section);

@@ -3,7 +3,10 @@ import {
   courseIntroductions,
   formatCourseIntroduction,
 } from "../packages/db/prisma/learning-content/course-introductions";
-import { macroeconomics } from "../packages/db/prisma/learning-content/macroeconomics";
+import {
+  macroCaseFirstDescription,
+  macroeconomics,
+} from "../packages/db/prisma/learning-content/macroeconomics";
 import { microeconomics } from "../packages/db/prisma/learning-content/microeconomics";
 import { pythonFinance } from "../packages/db/prisma/learning-content/python-finance";
 import pythonFinanceVi from "../packages/db/prisma/learning-content/python-finance.vi.json";
@@ -36,7 +39,7 @@ const previous: Record<
         "Khóa học năm nhất theo đề cương ECO1001 của Trường Đại học Kinh tế - Luật. Học khan hiếm, thị trường, lựa chọn tiêu dùng, sản xuất và chi phí, quyền lực thị trường và thị trường yếu tố qua bài tính có lời giải, thực hành có hướng dẫn và đồ thị tương tác. Chỉ cần đại số cơ bản, không cần lập trình.",
     },
   ],
-  "macroeconomics-1": [macroeconomics],
+  "macroeconomics-1": [macroeconomics, macroCaseFirstDescription],
   "research-methods-finance-banking": [researchMethods],
   "python-data-science": [
     {

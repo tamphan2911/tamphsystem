@@ -6,6 +6,11 @@ type Introduction = {
   preparation: Text;
 };
 
+export const macroPreviousCoverage = [
+  "Start with national accounting and the difference between nominal and real measures. Build a model of aggregate expenditure, then examine government budgets, money creation, and monetary policy. Connect goods and money markets in the IS–LM model, which relates income and interest rates, before studying aggregate demand, aggregate supply, and inflation. Extend the analysis to trade, exchange rates, and the open economy. Use numerical examples and interactive diagrams to separate accounting identities from predictions that depend on assumptions.",
+  "Bắt đầu với hạch toán quốc gia và phân biệt chỉ tiêu danh nghĩa với chỉ tiêu thực. Xây dựng mô hình tổng chi tiêu, rồi tìm hiểu ngân sách nhà nước, quá trình tạo tiền và chính sách tiền tệ. Liên kết thị trường hàng hóa và tiền tệ trong mô hình IS–LM, mô hình mô tả mối quan hệ giữa thu nhập và lãi suất, trước khi phân tích tổng cầu, tổng cung và lạm phát. Mở rộng sang thương mại, tỷ giá và kinh tế mở. Ví dụ số và đồ thị tương tác giúp phân biệt đồng nhất thức kế toán với dự đoán phụ thuộc vào giả định.",
+] as const;
+
 export const courseIntroductions = {
   "introduction-to-python-in-finance": {
     summary: [
@@ -77,8 +82,8 @@ export const courseIntroductions = {
       "Học cách đọc chỉ tiêu toàn nền kinh tế và dùng mô hình giải thích biến động của sản lượng, việc làm, lạm phát, lãi suất và tỷ giá.",
     ],
     coverage: [
-      "Start with national accounting and the difference between nominal and real measures. Build a model of aggregate expenditure, then examine government budgets, money creation, and monetary policy. Connect goods and money markets in the IS–LM model, which relates income and interest rates, before studying aggregate demand, aggregate supply, and inflation. Extend the analysis to trade, exchange rates, and the open economy. Use numerical examples and interactive diagrams to separate accounting identities from predictions that depend on assumptions.",
-      "Bắt đầu với hạch toán quốc gia và phân biệt chỉ tiêu danh nghĩa với chỉ tiêu thực. Xây dựng mô hình tổng chi tiêu, rồi tìm hiểu ngân sách nhà nước, quá trình tạo tiền và chính sách tiền tệ. Liên kết thị trường hàng hóa và tiền tệ trong mô hình IS–LM, mô hình mô tả mối quan hệ giữa thu nhập và lãi suất, trước khi phân tích tổng cầu, tổng cung và lạm phát. Mở rộng sang thương mại, tỷ giá và kinh tế mở. Ví dụ số và đồ thị tương tác giúp phân biệt đồng nhất thức kế toán với dự đoán phụ thuộc vào giả định.",
+      "Follow readings from OpenStax's *Principles of Macroeconomics 3e*: national accounts and indicators, aggregate expenditure, fiscal policy, banking and monetary policy, inflation, and the open economy. MIT readings supplement the IS–LM model. Learn definitions, mechanisms and assumptions before using them in diagrams, calculations or cases. End each chapter with untimed questions and explained solutions before the graded review.",
+      "Đọc các mục được chọn trong giáo trình *Principles of Macroeconomics 3e* của OpenStax: từ hạch toán quốc gia và các chỉ tiêu vĩ mô đến tổng chi tiêu, chính sách tài khóa, ngân hàng và chính sách tiền tệ, lạm phát và kinh tế mở. Mô hình IS–LM có thêm tài liệu của MIT. Nắm khái niệm, cơ chế và giả định trước khi đọc đồ thị, làm bài tính hoặc phân tích tình huống. Cuối mỗi chương có bài tự luyện kèm lời giải trước bài ôn tập tính điểm.",
     ],
     outcomes: [
       [

@@ -333,3 +333,25 @@ The fourth edition lacks chapter exercise sets; the [book companion](https://ml.
 - **Foundations of Data Analysis:** [OpenStax, *Introductory Statistics 2e*](https://openstax.org/details/books/introductory-statistics-2e) leads the statistical sequence: observed units and descriptive statistics (Chs. 1–2), probability (Chs. 3–5), sampling distributions and inference (Chs. 7–9), then regression (Ch. 12). Witten et al., *Data Mining*, 4e, extends the course with classification (§§4.2–4.4, 4.7), evaluation (Ch. 5), and clustering (§4.8); Waikato's documentation supports the final Weka section. All eight sections now have their own introductions, nine new standalone concept readings across the course, and eight original bilingual chapter-practice sets with collapsed solutions. The existing case briefs, worked examples and Weka labs follow the theory. The synced UEL Ebook folder did not contain the OpenStax edition; use its open publisher pages.
 - The populated rehearsal tested both older and already revised Macro I paths, kept the original session URLs and timed banks, and checked that instructor-edited practice and saved progress survive. In Foundations of Data Analysis it also checked all ten existing assessments, exact order, preserved case completion checks and automatic credit for previously passed sections. The course does not require coding.
 - This is a scoped revision, not an editorial sign-off of the entire theory catalog. Audit the remaining lessons and timed-bank coverage against their chapter maps before calling them reconciled.
+
+### Macroeconomics I: expenditure, policy, inflation and the open economy
+
+The six later sections now each include two more standalone readings. They
+explain the mechanism and the assumptions before the longer calculation
+clinics, interactive tasks, and cases. The chapter practice in each section
+now has six original questions with collapsed explanations in both languages.
+
+| Section | Standalone foundations and chapter practice |
+| --- | --- |
+| Expenditure | Appendix B: separate the intercept and slope, trace spending rounds, and explain when the paradox of thrift holds. Follow up with B1–B2 and B13–B16. |
+| Fiscal policy | §§17.1 and 17.6: distinguish purchases from transfers, and separate recognition, decision and implementation lags. Check why a deficit can widen without a new policy. |
+| Money and banking | §§14.2 and 15.4: separate liquid balances from payment instruments and trace the steps from a policy rate to spending. Check measure changes and possible breaks in transmission. |
+| IS–LM | MIT 14.02: derive the IS direction from investment behavior and compare crowding out with fixed balances and with a fixed rate. Problem Set 3 supplements the OpenStax material. |
+| Inflation and unemployment | §§8.3–8.4 and 12.3: distinguish causes of unemployment and explain movements and shifts in the Phillips curve. The chapter-end links omit the retired Ch. 12 Problems page. |
+| Open economy | §§16.3–16.4: separate trade-price and debt effects, and compare exchange-rate regimes. The comparative advantage practice points to Ch. 20 in this edition, not Ch. 19. |
+
+Rehearsed upgrades from both the earlier course and the existing textbook
+path. The update preserves session IDs, saved reading time, section credit,
+instructor-edited material, assessment banks, midterm scope and a frozen
+attempt. The expansion does not replace the graded banks or independently
+sign off on the remaining theory-led courses.
