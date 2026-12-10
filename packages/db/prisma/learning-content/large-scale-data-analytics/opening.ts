@@ -5,6 +5,7 @@ import { readingCohortCutoff } from "./cohort-cutoff";
 import { shipmentBaseline } from "./baseline";
 import { b, sectionBrief } from "./contract";
 import { readingCoverage } from "./coverage";
+import { readingDelayDistribution } from "./delay-distribution";
 import { readingHdfs } from "./hdfs-storage";
 import { incrementalCoding } from "./incremental-coding";
 import { readingIncremental } from "./incremental-load";
@@ -18,6 +19,8 @@ import { readingRevisionVisual } from "./revision-visual";
 import { shipmentCoding } from "./shipments-coding";
 import { skewCoding } from "./skew-coding";
 import { readingSkew } from "./skew-workshop";
+import { sourceReconciliationCoding } from "./source-reconciliation-coding";
+import { readingSourceReconciliation } from "./source-reconciliation";
 import { readingStorage } from "./storage";
 import { sqlReadiness } from "./sql-readiness";
 
@@ -48,6 +51,10 @@ export const analyticsOpening = [
             "Freeze a dispatch week and compare its reporting revisions",
             "Cố định tuần điều phối rồi so các lần cập nhật báo cáo",
           ),
+          b(
+            "Reconcile two sources and chart the size of verified delays",
+            "Đối chiếu hai nguồn và vẽ phân bố độ trễ đã xác nhận",
+          ),
         ],
         b(
           "A courier needs a hub report that distinguishes delayed orders from unmeasured orders.",
@@ -65,6 +72,9 @@ export const analyticsOpening = [
       readingCohortCutoff,
       readingRevisionVisual,
       cohortCoding,
+      readingSourceReconciliation,
+      readingDelayDistribution,
+      sourceReconciliationCoding,
     ],
   },
   {

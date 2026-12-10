@@ -166,6 +166,12 @@ test("opening has unique bilingual sessions with verified code and relevant down
       "/course-materials/practice/large-scale-data-analytics/week-scan-cutoff.csv",
       ["freeze-dispatch-cohort-before-revising"],
     ],
+    ...["source-dispatches.csv", "source-gate.csv", "source-proof.csv"].map(
+      (file): [string, string[]] => [
+        "/course-materials/practice/large-scale-data-analytics/" + file,
+        ["verify-two-sources-before-counting"],
+      ],
+    ),
   ]);
   const scores = new Set<string>();
   let snippets = 0;
@@ -196,7 +202,7 @@ test("opening has unique bilingual sessions with verified code and relevant down
       }
     }
   }
-  assert.equal(snippets, 11);
+  assert.equal(snippets, 13);
   for (const exercise of exercises) {
     const tests = parseCodingTests(exercise.completionTests);
     assert.equal(tests.length, 5);

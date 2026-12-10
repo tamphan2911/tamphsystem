@@ -22,27 +22,27 @@ export const midtermBaseline = examBank(
         ),
       ),
     ),
-    five("period-grain", (at, { measured }) =>
+    five("shared-scan-provenance", (at, { measured }) =>
       one(
         at(
-          `the same ${measured} shipments appear in both an original export and its exact retry. What should a monthly pipeline do before counting shipments?`,
-          `cùng ${measured} vận đơn xuất hiện trong bản xuất ban đầu và bản xuất lại giống hệt. Trước khi đếm theo tháng, nên làm gì?`,
+          `both source files give the same durations for ${measured} dispatches. An analyst learns that one system imports its times directly from the other. What does the agreement establish?`,
+          `hai tệp ghi cùng số phút cho ${measured} đơn. Sau đó, nhóm phân tích phát hiện một hệ thống lấy số phút trực tiếp từ hệ thống kia. Hai số đo khớp cho phép kết luận gì?`,
         ),
         b(
-          "Verify the retry and enforce one record per shipment for this report.",
-          "Xác minh hai bản trùng nhau và giữ một bản ghi mỗi vận đơn cho báo cáo.",
+          "The two extracts are consistent on these records, but they do not independently confirm the measurements.",
+          "Hai bản trích nhất quán ở các đơn này, nhưng không phải hai phép đo độc lập.",
         ),
         b(
-          "Count each file as a separate dispatch batch.",
-          "Đếm mỗi tệp là một lô điều phối riêng.",
+          "The measures are independently verified because there are two files.",
+          "Số phút đã được xác nhận độc lập vì có hai tệp.",
         ),
         b(
-          "Group by duration instead of checking duplicate IDs.",
-          "Nhóm theo số giờ thay cho kiểm tra mã trùng.",
+          "All dispatches missing from the extracts must have been late.",
+          "Mọi đơn vắng mặt trong hai bản trích đều giao trễ.",
         ),
         b(
-          "Keep only shipments with zero elapsed hours.",
-          "Chỉ giữ đơn có thời gian thực tế bằng 0.",
+          "The source files now contain twice as many distinct dispatches.",
+          "Hai tệp nay có số vận đơn phân biệt gấp đôi.",
         ),
       ),
     ),

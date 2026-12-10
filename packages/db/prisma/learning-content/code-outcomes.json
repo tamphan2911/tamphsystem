@@ -1916,6 +1916,24 @@
     "output": "104",
     "runtime": "R 4.3.3"
   },
+  "8f63b8dcc54a18fc7fd2a14db195c8e4e16f7b9d61b65eb028d89359a1e5fa20": {
+    "kind": "console",
+    "note": [
+      "NORTH verifies two of five dispatches; one of those two was on time. The duration conflict remains separate from both counts.",
+      "NORTH xác nhận được hai trong năm đơn; một trong hai đơn đó đúng hẹn. Đơn có số phút mâu thuẫn không được gộp vào hai số đếm này."
+    ],
+    "output": "gate_without_dispatch:0099\nproof_without_dispatch:0088,0099\nEAST:total=2,agree=0,conflict=1,gate_only=0,proof_only=1,no_measurement=0,verified_on_time=NA\nNORTH:total=5,agree=2,conflict=1,gate_only=1,proof_only=0,no_measurement=1,verified_on_time=1/2\nSOUTH:total=5,agree=3,conflict=0,gate_only=0,proof_only=1,no_measurement=1,verified_on_time=2/3",
+    "runtime": "Python 3.12.10, pandas 2.2.3"
+  },
+  "0e8736a1c398ad5bebdb54501f20a411bb703f041869532863c51a284fc57d9a": {
+    "kind": "visual",
+    "note": [
+      "The step at zero counts deliveries at the promise as on time. EAST has no verified observations, so it has no curve.",
+      "Bậc tại mốc 0 tính cả đơn giao vừa đúng cam kết. EAST không có số đo đã xác nhận, nên không có đường biểu diễn."
+    ],
+    "figures": ["large-scale-verified-delays-ecdf.png"],
+    "runtime": "Python 3.12.10, Matplotlib 3.11.2"
+  },
   "fe902778cbb7b9c29439b810fd5e0a5ae250e83e2cc8bf37b45dd5a047f33c40": {
     "kind": "console",
     "note": [

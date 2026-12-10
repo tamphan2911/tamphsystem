@@ -50,6 +50,54 @@ const family = (
 ): ChoiceFamily => ({ key, cases: variants.map(build) });
 
 const easy = [
+  family("same-late-not-same-duration", ({ hub, deadline, late }) =>
+    one(
+      b(
+        `At ${hub}, the promise is ${deadline} minutes. Two sources report ${late} and ${late + 2} minutes. The audit requires an exact duration match. How should it classify the order?`,
+        `Tại ${hub}, đơn cam kết ${deadline} phút. Hai nguồn báo ${late} và ${late + 2} phút. Quy tắc yêu cầu hai số phút bằng nhau. Đơn được xếp vào nhóm nào?`,
+      ),
+      b(
+        "Conflict, although both sources report lateness.",
+        "Mâu thuẫn, dù cả hai nguồn đều ghi giao trễ.",
+      ),
+      b(
+        "Verified late because both exceed the promise.",
+        "Đã xác nhận giao trễ vì cả hai số đều vượt cam kết.",
+      ),
+      b(
+        "No measurement because no duration met the promise.",
+        "Không có số đo vì không số nào đạt cam kết.",
+      ),
+      b(
+        "Gate only because it is the lower duration.",
+        "Chỉ cổng có số đo vì số phút ở cổng thấp hơn.",
+      ),
+    ),
+  ),
+  family("read-ecdf-as-a-subset", ({ hub, late }) =>
+    one(
+      b(
+        `The ECDF for ${hub} reads 75% at +${late} minutes using only verified rows. What does the chart support?`,
+        `Đường ECDF của ${hub} đạt 75% tại +${late} phút và chỉ dùng đơn đã xác nhận. Có thể đọc kết quả thế nào?`,
+      ),
+      b(
+        `One quarter of verified orders were more than ${late} minutes late.`,
+        `Một phần tư số đơn đã xác nhận trễ hơn ${late} phút.`,
+      ),
+      b(
+        `One quarter of all dispatches were more than ${late} minutes late.`,
+        `Một phần tư tổng số đơn trễ hơn ${late} phút.`,
+      ),
+      b(
+        `Three quarters of verified orders were exactly ${late} minutes late.`,
+        `Ba phần tư số đơn đã xác nhận trễ đúng ${late} phút.`,
+      ),
+      b(
+        "Three quarters of dispatches had two source records.",
+        "Ba phần tư tổng số đơn có dòng ở cả hai nguồn.",
+      ),
+    ),
+  ),
   family("id", ({ zeroId, plainId }) =>
     one(
       b(

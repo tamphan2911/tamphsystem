@@ -28,27 +28,27 @@ export const finalBaseline = examBank(
         ),
       ),
     ),
-    five("caption", (at, { measured }) =>
+    five("caption-tail", (at, { measured }) =>
       one(
         at(
-          `the chart reports ${measured - 1} on time out of ${measured} measured. What is the most precise caption?`,
-          `biểu đồ ghi ${measured - 1} đơn đúng hẹn trong ${measured} đơn có số đo. Chú thích nào chính xác nhất?`,
+          `of ${measured} verified deliveries, one appears above +20 minutes in the signed-gap data. Some dispatches could not be verified. Which caption best describes the tail?`,
+          `trong ${measured} đơn đã xác nhận, dữ liệu chênh lệch có một đơn vượt mốc +20 phút. Một số đơn khác chưa xác nhận được. Chú thích nào mô tả đúng phần giao trễ nhiều?`,
         ),
         b(
-          "Confirmed on time among shipments with an elapsed measurement.",
-          "Tỷ lệ xác nhận đúng hẹn trong nhóm vận đơn có thời gian thực tế.",
+          `One of ${measured} verified orders was over 20 minutes late; that fraction does not describe the unverified dispatches.`,
+          `Một trong ${measured} đơn đã xác nhận trễ hơn 20 phút; tỷ lệ này không mô tả các đơn chưa xác nhận.`,
         ),
         b(
-          "True on-time performance for every dispatch.",
-          "Tỷ lệ đúng hẹn thực của mọi đơn đã điều phối.",
+          `One of ${measured} orders in the full register was over 20 minutes late.`,
+          `Một trong ${measured} đơn của toàn bộ sổ điều phối trễ hơn 20 phút.`,
         ),
         b(
-          "The fraction of rows with a non-null route.",
-          "Tỷ lệ các dòng có tuyến không null.",
+          "Exactly one verified order was at the 20-minute boundary.",
+          "Có đúng một đơn đã xác nhận trễ đúng 20 phút.",
         ),
         b(
-          "The percentage of recipients who saw a delivery notice.",
-          "Tỷ lệ người nhận đã xem thông báo giao hàng.",
+          "Every unverified order was within 20 minutes of the promise.",
+          "Mọi đơn chưa xác nhận đều không trễ quá 20 phút.",
         ),
       ),
     ),
