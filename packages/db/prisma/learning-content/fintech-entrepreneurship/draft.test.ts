@@ -41,7 +41,9 @@ import { underwritingPolicy } from "./underwriting-policy";
 import { ecosystemReview } from "./ecosystem-review";
 import { ecosystemRoles } from "./ecosystem-roles";
 import { ecosystemAccess } from "./ecosystem-access";
+import { ecosystemServiceEvidence } from "./ecosystem-service-evidence";
 import { paymentAdjustments } from "./payment-adjustments";
+import { payoutWorkshop } from "./payout-workshop";
 import { competitionReview } from "./competition-review";
 import { underwritingReview } from "./underwriting-review";
 import { underwritingWorkshop } from "./underwriting-workshop";
@@ -121,6 +123,135 @@ function fixtureRows(name: string) {
   // Course fixtures use unquoted codes and numbers, with blanks where values are unknown.
   return lines.map((line) => line.split(","));
 }
+
+test("ecosystem examples distinguish insurance eligibility, access, and completed tasks", () => {
+  const modeledPayment = (loss: number, covered: boolean) =>
+    covered ? Math.min(5, Math.max(0, loss - 2)) : 0;
+  assert.deepEqual(
+    [
+      modeledPayment(1.5, true),
+      modeledPayment(9, true),
+      modeledPayment(9, false),
+    ],
+    [0, 5, 0],
+  );
+  assert.equal((33 - 30) / 40, 0.075);
+  assert.deepEqual(
+    [38, 30, 33].map((n) => (100 * n) / 40),
+    [95, 75, 82.5],
+  );
+  function answer(body: string) {
+    return (
+      readingBlocks(body).find(({ kind }) => kind === "answer")?.content ?? ""
+    );
+  }
+  const [policy, availability, adoption] = ecosystemServiceEvidence;
+  assert.match(
+    answer(policy!.content),
+    /pays 0[^\n]+= 5 million VND[^\n]+pays 0/,
+  );
+  assert.match(
+    answer(policy!.contentVi),
+    /bằng 0[^\n]+5 triệu đồng[^\n]+bằng 0/,
+  );
+  for (const body of [availability!.content, availability!.contentVi])
+    assert.match(
+      answer(body),
+      /38\/40 = 95%[^\n]+30\/40 = 75%[^\n]+33\/40 = 82[.,]5%/,
+    );
+  assert.match(answer(adoption!.content), /different events/);
+  assert.match(answer(adoption!.contentVi), /hai sự kiện khác nhau/);
+  assert.equal(
+    fintechDraft.find(({ key }) => key === "ecosystem")?.lessons.length,
+    17,
+  );
+});
+
+test("batch reconciliation keeps duplicate and split credits, cutoffs, and unmatched entries distinct", () => {
+  const provider = fixtureRows("payout-batches.csv");
+  const bank = fixtureRows("payout-bank-entries.csv");
+  const key = (row: string[]) => JSON.stringify(row.slice(0, 3));
+  const posted = new Map<string, string[]>();
+  for (const row of bank) {
+    const id = row[3]!;
+    const earlier = posted.get(id);
+    if (earlier) assert.deepEqual(earlier, row);
+    else posted.set(id, row);
+  }
+  assert.equal(posted.size, bank.length - 1);
+  const expected = provider.map((row) => {
+    const [gross, refund, fee, hold, released] = row.slice(3).map(Number);
+    return gross! - refund! - fee! - hold! + released!;
+  });
+  assert.deepEqual(
+    expected,
+    [830_000, 625_000, 520_000, 620_000, 390_000, 292_000],
+  );
+  const sum = (values: number[]) => values.reduce((total, n) => total + n, 0);
+  const report = (cutoff: string) => {
+    const rows = [...posted.values()].filter((row) => row[4]! <= cutoff);
+    const matched = provider.map((batch) =>
+      sum(
+        rows
+          .filter((row) => key(row) === key(batch))
+          .map((row) => Number(row[5])),
+      ),
+    );
+    const unmatched = rows.filter((row) =>
+      provider.every((batch) => key(batch) !== key(row)),
+    );
+    return {
+      matched,
+      unmatched: unmatched.map((row) => [row[1], Number(row[5])]),
+      bankTotal: sum(rows.map((row) => Number(row[5]))),
+    };
+  };
+  const may = report("2026-05-31");
+  const june = report("2026-06-01");
+  assert.deepEqual(may, {
+    matched: [830_000, 0, 510_000, 620_000, 390_000, 0],
+    unmatched: [["X09", 180_000]],
+    bankTotal: 2_530_000,
+  });
+  assert.deepEqual(
+    june.matched,
+    [830_000, 625_000, 510_000, 620_000, 390_000, 0],
+  );
+  assert.deepEqual(
+    [sum(expected), sum(may.matched), sum(june.matched)],
+    [3_277_000, 2_350_000, 2_975_000],
+  );
+  assert.deepEqual(
+    expected.map((amount, index) => amount - june.matched[index]!),
+    [0, 0, 10_000, 0, 0, 292_000],
+  );
+  const paths = ["payout-batches.csv", "payout-bank-entries.csv"].map(
+    (name) => `${fintechPractice}/${name}`,
+  );
+  for (const body of [payoutWorkshop.content, payoutWorkshop.contentVi]) {
+    const blocks = readingBlocks(body);
+    const answer = blocks.find(({ kind }) => kind === "answer")?.content ?? "";
+    assert.match(
+      answer,
+      /3[.,]277[.,]000[^\n]+2[.,]350[.,]000[^\n]+927[.,]000[^\n]+2[.,]975[.,]000[^\n]+302[.,]000/,
+    );
+    for (const path of paths) {
+      assert.ok(
+        blocks.some(
+          ({ kind, content }) => kind === "text" && content.includes(path),
+        ),
+      );
+      assert.ok(!answer.includes(path));
+    }
+  }
+  for (const path of paths)
+    assert.deepEqual(
+      lessons
+        .filter(({ content }) => content.includes(path))
+        .map(({ key }) => key),
+      [payoutWorkshop.key],
+    );
+});
 
 test("partner exit rehearsal keeps technical and authorization gates separate", () => {
   const rows = fixtureRows("partner-exit.csv");

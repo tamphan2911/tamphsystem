@@ -1,0 +1,7 @@
+merchant,batch,currency,gross,posted_refunds,fees,new_hold,hold_released
+stall_1,B01,VND,900000,50000,20000,0,0
+stall_1,B02,VND,700000,0,15000,60000,0
+stall_1,B03,VND,560000,30000,10000,0,0
+stall_2,B03,VND,600000,0,15000,0,35000
+stall_2,B04,VND,400000,0,10000,0,0
+stall_2,B05,VND,300000,0,8000,0,0

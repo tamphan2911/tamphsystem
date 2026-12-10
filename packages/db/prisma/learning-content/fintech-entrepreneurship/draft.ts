@@ -13,7 +13,9 @@ import { discoveryWorkshop } from "./discovery-workshop";
 import { economics } from "./economics";
 import { ecosystem } from "./ecosystem";
 import { ecosystemAccess } from "./ecosystem-access";
+import { ecosystemLedgers } from "./ecosystem-ledgers";
 import { ecosystemRoles } from "./ecosystem-roles";
+import { ecosystemServiceEvidence } from "./ecosystem-service-evidence";
 import { experiments } from "./experiments";
 import { financingSequence } from "./financing-sequence";
 import { financingWorkshop } from "./financing-workshop";
@@ -28,6 +30,7 @@ import { monitoringDiagnostics } from "./monitoring-diagnostics";
 import { opportunity } from "./opportunity";
 import { originationEvidence } from "./origination-evidence";
 import { paymentAdjustments } from "./payment-adjustments";
+import { payoutWorkshop } from "./payout-workshop";
 import { partnerContracts } from "./partner-contracts";
 import { partnerExit } from "./partner-exit";
 import { pilotControls } from "./pilot-controls";
@@ -47,11 +50,21 @@ import { underwritingWorkshop } from "./underwriting-workshop";
 
 const authored = {
   ecosystem: [
-    ...ecosystem,
+    ecosystem[0]!,
+    ecosystemLedgers[0]!,
+    ecosystem[1]!,
     paymentAdjustments,
-    ...ecosystemRoles,
-    ...sectors,
-    ...opportunity,
+    ecosystemRoles[0]!,
+    ...ecosystemLedgers.slice(1),
+    payoutWorkshop,
+    ecosystemServiceEvidence[1]!,
+    sectors[0]!,
+    ecosystemServiceEvidence[0]!,
+    ecosystemRoles[1]!,
+    sectors[1]!,
+    opportunity[0]!,
+    ecosystemServiceEvidence[2]!,
+    opportunity[1]!,
     ecosystemAccess,
   ],
   competition: [
