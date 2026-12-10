@@ -1,0 +1,5 @@
+loan,principal_million_vnd,full_net_million_vnd,default_net_million_vnd,default_percent,customer_group
+L01,40,44,16,5,shared
+L02,30,34.5,21,12,shared
+L03,20,21.8,12,8,independent_a
+L04,10,11.6,2,15,independent_b

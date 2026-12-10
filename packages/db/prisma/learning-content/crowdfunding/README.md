@@ -29,4 +29,10 @@ Eight bilingual sessions cover same-side and cross-side effects, fee allocation,
 
 Only the Foundry worksheet uses the original synthetic marketplace-cohorts.csv. Learners compare four separate rates across matched windows. The reference checks distinguish an unmatched search, a failed payment, a future settlement, and a settled but unpaid order. The 32-minute review draws ten questions from 100 bilingual items. It has its own IDs and has been checked for ten non-repeating attempts and matching answer keys.
 
-The assembled draft now has 15 instructional sessions in two sections and two independent timed review banks. The next section follows Chapters 4–5 on lending and investment. No lessons are published.
+## Lending and investment
+
+Eight bilingual sessions follow Chapters 4–5 from borrower and lender cash flows and financing roles through expected credit outcomes, liquidity, shared exposure and ownership dilution. Chapter 4 is assigned only for the loan process and the risk assessment discussion. Chapter 5 is assigned only where learners distinguish ownership and potential returns from the ability to resell.
+
+Only the portfolio workshop uses the synthetic one-year-loan-cases.csv. It contrasts a probability-weighted result with an unweighted shared-default scenario and uses principal amounts rather than the number of loans to measure exposure. Tests verify the underlying cash amounts and full-precision calculations, isolate attachment links, and check ten non-repeating attempts from the independent 100-item review bank.
+
+The assembled draft has 23 instructional sessions across three sections, each with a separate timed review. Governance and controls is next. No lessons are published.
