@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "services": [
+    {
+      "id": "library",
+      "label": { "en": "Library", "vi": "Thư viện" },
+      "room": "A1",
+      "hours": { "open": 8, "close": 17 }
+    },
+    {
+      "id": "help-desk",
+      "label": { "en": "Help desk", "vi": "Quầy hỗ trợ" },
+      "room": "A2",
+      "hours": { "open": 9, "close": 16 }
+    }
+  ]
+}

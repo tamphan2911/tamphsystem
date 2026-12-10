@@ -29,6 +29,7 @@ import {
   htmlSection,
   internetSection,
   javascriptSection,
+  jsonMigrationSection,
 } from "../packages/db/prisma/learning-content/web-design-and-security/draft";
 import { localDirectoryLab } from "../packages/db/prisma/learning-content/web-design-and-security/internet-lab";
 import { internetReview } from "../packages/db/prisma/learning-content/web-design-and-security/internet-review";
@@ -37,6 +38,7 @@ import { htmlReview } from "../packages/db/prisma/learning-content/web-design-an
 import { cssReview } from "../packages/db/prisma/learning-content/web-design-and-security/css-review";
 import { javascriptReview } from "../packages/db/prisma/learning-content/web-design-and-security/js-review";
 import { domAsyncReview } from "../packages/db/prisma/learning-content/web-design-and-security/dom-review";
+import { catalogMigrationReview } from "../packages/db/prisma/learning-content/web-design-and-security/catalog-review";
 import {
   asyncFiles,
   asyncWorkshop,
@@ -68,6 +70,7 @@ for (const [name, build] of [
   ["CSS and responsive layout", cssReview],
   ["JavaScript and browser behavior", javascriptReview],
   ["DOM and asynchronous requests", domAsyncReview],
+  ["JSON contracts and legacy migration", catalogMigrationReview],
 ] as const) {
   test(`the ${name} review supports ten fresh bilingual attempts`, () => {
     const { blueprint, questions } = build();
@@ -111,6 +114,7 @@ test("Internet foundations teach before examples and link localized source downl
     ...cssSection.lessons,
     ...javascriptSection.lessons,
     ...domAsyncSection.lessons,
+    ...jsonMigrationSection.lessons,
   ]) {
     const check = readCompletionCheck(lesson.completionCheck);
     assert.ok(check?.explanation && check.explanationVi, lesson.key);
@@ -181,6 +185,8 @@ test("Internet foundations teach before examples and link localized source downl
     javascriptSection.practice.contentVi,
     domAsyncSection.practice.content,
     domAsyncSection.practice.contentVi,
+    jsonMigrationSection.practice.content,
+    jsonMigrationSection.practice.contentVi,
   ])
     assert.equal(
       readingBlocks(body).filter((part) => part.kind === "answer").length,

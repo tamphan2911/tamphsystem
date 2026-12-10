@@ -1,0 +1,26 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { catalogView, normalizeCatalog } from "./catalog-migration.mjs";
+
+const [oldFile, newFile] = await Promise.all(
+  ["catalog-v1.json", "catalog-v2.json"].map(async (name) =>
+    JSON.parse(await readFile(new URL(name, import.meta.url), "utf8"))),
+);
+
+// So các bản ghi đã chuẩn hóa và các hàng theo từng ngôn ngữ trước khi chuyển tệp.
+assert.deepEqual(normalizeCatalog(oldFile), normalizeCatalog(newFile));
+for (const language of ["en", "vi"]) {
+  assert.deepEqual(catalogView(oldFile, language), catalogView(newFile, language));
+}
+assert.deepEqual(catalogView(newFile, "en").map(({ id }) => id), ["library", "help-desk"]);
+assert.equal(catalogView(newFile, "vi")[0].title, "Thư viện");
+assert.equal(catalogView(newFile, "en")[0].hours, "08:00 - 17:00");
+assert.deepEqual(catalogView({ version: 2, services: [] }, "en"), []);
+
+// Từ chối phiên bản chưa biết, mã trùng và nhãn bị thiếu.
+assert.throws(() => normalizeCatalog({ ...newFile, version: 3 }), TypeError);
+assert.throws(() => normalizeCatalog({ ...newFile, services: [newFile.services[0], newFile.services[0]] }), TypeError);
+assert.throws(() => normalizeCatalog({ ...newFile, services: [
+  { ...newFile.services[0], label: { en: "Library" } },
+] }), TypeError);
+console.log("Đã đạt 10 phép kiểm danh mục.");

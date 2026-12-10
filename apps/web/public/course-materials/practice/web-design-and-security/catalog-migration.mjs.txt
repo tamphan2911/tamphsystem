@@ -1,0 +1,50 @@
+const isRecord = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+const hasText = (value) => typeof value === "string" && value.trim().length > 0;
+
+export function normalizeCatalog(input) {
+  if (!isRecord(input)) throw new TypeError("Expected a catalog document");
+
+  let rows;
+  if (input.version === 1 && Array.isArray(input.entries)) {
+    // Translate old field names at the boundary, not in the renderer.
+    rows = input.entries.map((entry) => ({
+      id: entry?.code,
+      label: { en: entry?.titleEn, vi: entry?.titleVi },
+      room: entry?.room,
+      hours: { open: entry?.opens, close: entry?.closes },
+    }));
+  } else if (input.version === 2 && Array.isArray(input.services)) {
+    rows = input.services.map((service) => ({
+      id: service?.id,
+      label: { en: service?.label?.en, vi: service?.label?.vi },
+      room: service?.room,
+      hours: { open: service?.hours?.open, close: service?.hours?.close },
+    }));
+  } else {
+    throw new TypeError("Unsupported catalog version or record list");
+  }
+
+  const ids = new Set();
+  for (const { id, label, room, hours } of rows) {
+    if (![id, label.en, label.vi, room].every(hasText)) {
+      throw new TypeError("Missing service text");
+    }
+    if (ids.has(id)) throw new TypeError("Duplicate service ID");
+    ids.add(id);
+    if (!Number.isInteger(hours.open) || !Number.isInteger(hours.close) ||
+      hours.open < 0 || hours.close > 23 || hours.open >= hours.close) {
+      throw new RangeError("Expected whole hours in one day, with open before close");
+    }
+  }
+  return rows;
+}
+
+export function catalogView(input, language) {
+  if (language !== "en" && language !== "vi") throw new TypeError("Unsupported language");
+  return normalizeCatalog(input).map(({ id, label, room, hours }) => ({
+    id,
+    title: label[language],
+    room,
+    hours: [hours.open, hours.close].map((hour) => String(hour).padStart(2, "0") + ":00").join(" - "),
+  }));
+}

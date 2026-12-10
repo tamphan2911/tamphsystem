@@ -1,3 +1,9 @@
+import {
+  catalogLessons,
+  catalogPractice,
+  catalogSources,
+  catalogWorkshop,
+} from "./catalog-data";
 import { cssFoundations, cssSources } from "./css-foundations";
 import { cssLayout } from "./css-layout";
 import { cssPractice, cssWorkshop } from "./css-workshop";
@@ -155,4 +161,23 @@ export const domAsyncSection = {
   },
   lessons: [...domFoundations, asyncWorkshop, ...xmlLessons, xmlWorkshop],
   practice: asyncPractice,
+};
+
+export const jsonMigrationSection = {
+  key: "json-migration",
+  title: p(
+    "JSON contracts and legacy migration",
+    "Cấu trúc JSON và chuyển đổi mã cũ",
+  ),
+  introduction: {
+    key: "json-migration-introduction",
+    title: "Section introduction: JSON contracts and legacy migration",
+    titleVi: "Giới thiệu chương: cấu trúc JSON và chuyển đổi mã cũ",
+    type: "LESSON_INTRODUCTION" as const,
+    estimatedMinutes: 5,
+    content: `Use the [JSON specification](${catalogSources.json}) alongside the textbook's JavaScript frameworks chapter. Read the historic AngularJS example, define the behavior worth retaining, and test a versioned replacement in Node.js. No legacy runtime is required.`,
+    contentVi: `Dùng [chuẩn JSON](${catalogSources.json}) (tiếng Anh) cùng chương framework JavaScript của giáo trình. Đọc ví dụ AngularJS cũ, xác định hành vi cần giữ và kiểm cách thay thế hỗ trợ hai phiên bản bằng Node.js. Không cần cài môi trường cũ.`,
+  },
+  lessons: [...catalogLessons, catalogWorkshop],
+  practice: catalogPractice,
 };

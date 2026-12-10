@@ -1,0 +1,31 @@
+Historical AngularJS reference / Ví dụ AngularJS cũ để đọc
+Do not install or run AngularJS for this workshop.
+Không cần cài hoặc chạy AngularJS trong bài thực hành.
+
+The old controller assigned the decoded version-1 file's entries to its view model:
+Bộ điều khiển cũ gán entries từ tệp phiên bản 1 vào dữ liệu của giao diện:
+
+function CatalogController($scope, payload) {
+  $scope.entries = payload.entries;
+}
+
+The template rendered a row per entry. The stable key came from code:
+Mẫu giao diện tạo một hàng cho mỗi bản ghi. Khóa ổn định lấy từ code:
+
+<tr ng-repeat="entry in entries track by entry.code">
+  <th scope="row">{{ entry.titleEn }}</th>
+  <td>{{ entry.room }}</td>
+  <td>{{ entry.opens }}:00 - {{ entry.closes }}:00</td>
+</tr>
+
+What to preserve / Điều phải giữ:
+- The row order and the stable service ID.
+- Thứ tự hàng và mã dịch vụ ổn định.
+- The displayed service name, room, and meaning of the hour interval.
+- Tên dịch vụ, phòng và ý nghĩa khoảng giờ hiển thị.
+
+What to improve / Điều cần cải thiện:
+- Read a version explicitly, validate fields, and select the label by language.
+- Đọc rõ phiên bản, kiểm các trường và chọn nhãn theo ngôn ngữ.
+- Add a leading zero for morning hours, without changing the underlying value.
+- Thêm số không đầu cho giờ buổi sáng mà không đổi giá trị gốc.

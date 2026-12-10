@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "code": "library",
+      "titleEn": "Library",
+      "titleVi": "Thư viện",
+      "room": "A1",
+      "opens": 8,
+      "closes": 17
+    },
+    {
+      "code": "help-desk",
+      "titleEn": "Help desk",
+      "titleVi": "Quầy hỗ trợ",
+      "room": "A2",
+      "opens": 9,
+      "closes": 16
+    }
+  ]
+}
