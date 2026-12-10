@@ -1,0 +1,4 @@
+plan,base_paid_orders,stress_paid_orders,contribution_before_delivery_thousand_vnd,base_delivery_each_thousand_vnd,stress_delivery_each_thousand_vnd,fixed_commitments_thousand_vnd,deliverable_kits
+Harbor,100,78,210,55,82,10500,102
+Terrace,95,84,216,65,75,10500,95
+Summit,110,94,204,50,86,10800,105

@@ -30,7 +30,7 @@ test("the platform draft keeps stable bilingual sessions and restricts the pilot
     count: lessons.length,
   }));
   assert.deepEqual(sections, [
-    { key: "crowd-financing-models", count: 23 },
+    { key: "crowd-financing-models", count: 31 },
     { key: "platforms-and-matching", count: 25 },
     { key: "lending-and-investment", count: 26 },
     { key: "governance-and-controls", count: 24 },

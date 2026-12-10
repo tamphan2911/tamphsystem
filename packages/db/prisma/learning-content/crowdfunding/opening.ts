@@ -4,7 +4,18 @@ import { readingFundingTrigger } from "./funding-trigger";
 import { readingLaunchBreakEven } from "./launch-break-even";
 import { readingLaunchCancellation } from "./launch-cancellation";
 import { readingLaunchChangeConsent } from "./launch-change-consent";
+import {
+  readingPaidAddOns,
+  readingStretchCommitment,
+  readingSupplierCredit,
+} from "./launch-commitments";
 import { readingLaunchDemand } from "./launch-demand";
+import {
+  readingJointDisruption,
+  readingPackagingSteps,
+  readingStopOrContinue,
+  readingTopContributorExposure,
+} from "./launch-downside";
 import { readingLaunchFeeBasis } from "./launch-fee-basis";
 import { readingLaunchMatchingGrant } from "./launch-matching-grant";
 import { readingLaunchMilestones } from "./launch-milestones";
@@ -16,6 +27,7 @@ import { readingLaunchReplacements } from "./launch-replacements";
 import { readingLaunchReservationWorkshop } from "./launch-reservation-workshop";
 import { readingLaunchRestricted } from "./launch-restricted";
 import { readingLaunchShipping } from "./launch-shipping";
+import { readingLaunchStressWorkshop } from "./launch-stress-workshop";
 import { readingLaunchTierCapacity } from "./launch-tier-capacity";
 import { readingLaunchWorkshop } from "./launch-workshop";
 import { crowdIntroduction, t } from "./model";
@@ -55,6 +67,10 @@ const topics = [
     "Compare launch plans under both budget and cash-timing constraints",
     "So phương án triển khai theo cả ngân sách và ngày thu chi",
   ),
+  t(
+    "Test combined disruptions before making commitments",
+    "Thử các sự cố đi cùng nhau trước khi cam kết",
+  ),
 ];
 
 export const crowdOpening = {
@@ -84,6 +100,7 @@ export const crowdOpening = {
     readingLaunchRestricted,
     readingLaunchDemand,
     readingFundingTrigger,
+    readingTopContributorExposure,
     readingCampaignCash,
     readingLaunchFeeBasis,
     readingSettlementLedger,
@@ -92,14 +109,21 @@ export const crowdOpening = {
     readingLaunchMilestones,
     readingLaunchBreakEven,
     readingLaunchProcurement,
+    readingSupplierCredit,
     readingLaunchTierCapacity,
+    readingPaidAddOns,
+    readingStretchCommitment,
     readingLaunchQualityYield,
     readingLaunchShipping,
+    readingPackagingSteps,
+    readingJointDisruption,
     readingLaunchReplacements,
     readingLaunchCancellation,
+    readingStopOrContinue,
     readingLaunchChangeConsent,
     readingLaunchReservationWorkshop,
     readingLaunchProcurementWorkshop,
+    readingLaunchStressWorkshop,
     readingLaunchWorkshop,
   ],
 } as const;

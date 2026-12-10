@@ -22,7 +22,7 @@ test("the opening has original bilingual standalone lessons and an isolated work
   const { lessons } = crowdOpening;
   const url = crowdPractice + "/workshop-campaigns.csv";
   assert(isLessonPracticeFile(url));
-  assert.equal(lessons.length, 23);
+  assert.equal(lessons.length, 31);
   assert.equal(new Set(lessons.map(({ key }) => key)).size, lessons.length);
   assert.equal(lessons[0].type, "LESSON_INTRODUCTION");
   assert.equal(lessons.at(-1)?.type, "LESSON_WORKSHOP");
@@ -143,7 +143,7 @@ test("the opening review supports ten fresh bilingual draws without exposing ans
   assert(validRules(blueprint) && isProgressive(blueprint));
   assert(hasRotationCapacity(blueprint, questions));
   assert.equal(seconds, 1920);
-  assert.equal(new Set(questions.map(({ id }) => id)).size, 125);
+  assert.equal(new Set(questions.map(({ id }) => id)).size, 135);
   for (const q of questions) {
     assert(q.promptVi && q.definitionVi);
     assert(!q.prompt.includes("course-materials"));

@@ -601,6 +601,100 @@ export const crowdOpeningBank = analyticsPool(
             ),
           ),
       ),
+      family(
+        "stretch-cost-includes-earlier-orders",
+        ({ project: [en, vi], goal, paid }) => {
+          const earlier = goal;
+          const added = goal / 5;
+          const totalCost = paid * (earlier + added);
+          const extraContribution = totalCost - 50;
+          return both(
+            t(
+              en +
+                " reaches a stretch target with " +
+                earlier +
+                " earlier paid orders and " +
+                added +
+                " new ones. The new orders leave " +
+                extraContribution +
+                " thousand VND after their usual costs. Each paid order is eligible for an extra item costing " +
+                paid +
+                " thousand. Which two statements describe the change?",
+              vi +
+                " đạt mốc mở rộng với " +
+                earlier +
+                " đơn cũ đã trả và " +
+                added +
+                " đơn mới. Các đơn mới còn " +
+                extraContribution +
+                " nghìn đồng sau chi phí thường. Mỗi đơn đã trả được thêm một món giá " +
+                paid +
+                " nghìn. Hai nhận định nào mô tả đúng thay đổi?",
+            ),
+            t(
+              "The extra items cost " + totalCost + " thousand in total.",
+              "Tổng chi cho món thêm là " + totalCost + " nghìn.",
+            ),
+            t(
+              "The plan leaves 50 thousand less after the new obligation.",
+              "Sau khi tính nghĩa vụ mới, phần còn lại giảm 50 nghìn.",
+            ),
+            t(
+              "The extra items cost only " + added * paid + " thousand.",
+              "Chi cho món thêm chỉ là " + added * paid + " nghìn.",
+            ),
+            t(
+              "Earlier orders are never eligible for a stretch reward.",
+              "Đơn cũ không bao giờ được nhận phần thưởng mở rộng.",
+            ),
+          );
+        },
+      ),
+      family("dated-supplier-credit", ({ project: [en, vi], paid, failed }) => {
+        const cash = paid + 6;
+        const due = cash + 2;
+        const invoice = 16;
+        return both(
+          t(
+            en +
+              " has " +
+              cash +
+              " million VND in cash and owes " +
+              due +
+              " tomorrow. A different supplier offers a " +
+              failed +
+              " credit against its " +
+              invoice +
+              " invoice due next week. No transfer, other cash flow or invoice change occurs before tomorrow. Which two statements are correct?",
+            vi +
+              " có " +
+              cash +
+              " triệu đồng và phải trả " +
+              due +
+              " vào ngày mai. Nhà cung cấp khác đồng ý giảm " +
+              failed +
+              " trên hóa đơn " +
+              invoice +
+              " đến hạn tuần sau. Trước ngày mai không chuyển tiền, không có dòng tiền khác và không đổi hóa đơn đến hạn ngày mai. Hai nhận định nào đúng?",
+          ),
+          t(
+            "Tomorrow's cash gap is still 2 million.",
+            "Ngày mai vẫn thiếu 2 triệu.",
+          ),
+          t(
+            "The next-week invoice becomes " + (invoice - failed) + " million.",
+            "Hóa đơn tuần sau còn " + (invoice - failed) + " triệu.",
+          ),
+          t(
+            "Cash increases by " + failed + " today.",
+            "Tiền mặt hôm nay tăng " + failed + " triệu.",
+          ),
+          t(
+            "The credit reduces the unrelated payment due tomorrow.",
+            "Khoản giảm làm số phải trả ngày mai cho bên khác giảm theo.",
+          ),
+        );
+      }),
     ],
     match: [
       [

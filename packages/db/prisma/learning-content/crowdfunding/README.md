@@ -20,7 +20,7 @@ The UEL outline is a coverage checklist, not a required chapter order. Keep pred
 
 ## Opening section
 
-Twenty-three bilingual sessions start with contributor claims and model choice,
+Thirty-one bilingual sessions start with contributor claims and model choice,
 then apply restrictions, collection thresholds, net cash and time cutoffs.
 New worked readings compare a break-even goal with the production ceiling,
 derive a cap for each reward mix, isolate shipping geography, and budget for
@@ -44,7 +44,15 @@ refund fee bases, sponsor timing, capacity after quality inspection, committed
 costs after cancellation and consent for substitute rewards. Each CSV is
 linked solely to its own workshop.
 
-The 32-minute opening review draws ten questions from 125 bilingual items,
+Students also check a funding trigger that depends on a major pending
+contribution, a paid add-on with its own production bottleneck, and a stretch
+reward owed to existing backers. Further cases trace a supplier credit to the
+correct bill, distinguish sunk costs from future cash, and account for
+packaging costs that jump at capacity boundaries. The separate
+campaign-joint-stress.csv worksheet compares paid demand and delivery costs
+under a shared disruption and checks capacity before ranking alternatives.
+
+The 32-minute opening review draws ten questions from 135 bilingual items,
 including the permitted-use gap and capacity versus funding distinction.
 Tests reproduce the worksheet and reading calculations, cutoff accounting,
 and ten non-repeating review draws.
@@ -181,7 +189,7 @@ submits two PDFs, checks no AI grading job is scheduled, and records completion
 after an instructor passes the project. The capstone is not yet provisioned
 in the catalog.
 
-The midterm follows the first three sections at 61% of the current teaching
+The midterm follows the first three sections at 63% of the current teaching
 sequence; it draws nine questions from 90. The final draws 15 from 150 across
 all five sections. Recompute the placement and expand the banks as the
 sections grow. Separate scenarios distinguish the timed reviews, midterm and
@@ -190,11 +198,11 @@ public question payloads that omit the answers.
 
 ## Release readiness
 
-Local PostgreSQL provisioned 130 activity records: 122 teaching sessions, seven
-timed assessments and a project. The seven banks have 850 question records.
+Local PostgreSQL provisioned 138 activity records: 130 teaching sessions, seven
+timed assessments and a project. The seven banks have 860 question records.
 Rehearsing the draft a second time did not replace an instructor-created
 course, a Vietnamese lesson edit, a custom question, a frozen draft attempt,
-or existing enrollment and completion. Seventeen distinct original CSVs are
+or existing enrollment and completion. Eighteen distinct original CSVs are
 linked only where used, with the same targets in both languages.
 
 Public release remains gated by the authoring standard of at least 150
