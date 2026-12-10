@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<notices>
+  <notice room="A1">
+    <en>Library: use entrance A</en>
+    <vi>Thư viện: đi lối A</vi>
+  </notice>
+  <notice room="A2">
+    <en>Help desk: bring your ticket number</en>
+    <vi>Quầy hỗ trợ: chuẩn bị mã phiếu</vi>
+  </notice>
+</notices>

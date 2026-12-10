@@ -36,10 +36,15 @@ import { designReview } from "../packages/db/prisma/learning-content/web-design-
 import { htmlReview } from "../packages/db/prisma/learning-content/web-design-and-security/html-review";
 import { cssReview } from "../packages/db/prisma/learning-content/web-design-and-security/css-review";
 import { javascriptReview } from "../packages/db/prisma/learning-content/web-design-and-security/js-review";
+import { domAsyncReview } from "../packages/db/prisma/learning-content/web-design-and-security/dom-review";
 import {
   asyncFiles,
   asyncWorkshop,
 } from "../packages/db/prisma/learning-content/web-design-and-security/dom-async";
+import {
+  xmlFiles,
+  xmlWorkshop,
+} from "../packages/db/prisma/learning-content/web-design-and-security/dom-xml";
 import {
   browserFiles,
   jsBrowserWorkshop,
@@ -62,6 +67,7 @@ for (const [name, build] of [
   ["Semantic HTML", htmlReview],
   ["CSS and responsive layout", cssReview],
   ["JavaScript and browser behavior", javascriptReview],
+  ["DOM and asynchronous requests", domAsyncReview],
 ] as const) {
   test(`the ${name} review supports ten fresh bilingual attempts`, () => {
     const { blueprint, questions } = build();
@@ -96,6 +102,8 @@ test("Internet foundations teach before examples and link localized source downl
   assert.equal(cssSection.lessons.at(-1)?.key, cssWorkshop.key);
   assert.equal(javascriptSection.lessons.length, 10);
   assert.equal(javascriptSection.lessons.at(-1)?.key, jsBrowserWorkshop.key);
+  assert.equal(domAsyncSection.lessons.length, 7);
+  assert.equal(domAsyncSection.lessons.at(-1)?.key, xmlWorkshop.key);
   for (const lesson of [
     ...internetSection.lessons,
     ...designSection.lessons,
@@ -261,17 +269,19 @@ async function localServer(dir: string) {
   }
 }
 
-test("async workshop links the correct page and both original JSON fixtures", async () => {
-  for (const [locale, body] of [
-    ["en", asyncWorkshop.content],
-    ["vi", asyncWorkshop.contentVi],
+test("async workshops link the localized page and the correct original fixtures", async () => {
+  for (const [locale, body, attachments] of [
+    ["en", asyncWorkshop.content, []],
+    ["vi", asyncWorkshop.contentVi, []],
+    ["en", xmlWorkshop.content, xmlFiles],
+    ["vi", xmlWorkshop.contentVi, xmlFiles],
   ] as const) {
     const paths = [
       ...body.matchAll(/\]\((\/course-materials\/practice\/[^)]+)\)/g),
     ].map((match) => match[1]!);
     assert.deepEqual(
       paths.map((path) => path.split("/").at(-1)),
-      [...asyncFiles(locale)],
+      [...asyncFiles(locale), ...attachments],
     );
     for (const path of paths) {
       assert.ok(isLessonPracticeFile(path));
@@ -283,7 +293,7 @@ test("async workshop links the correct page and both original JSON fixtures", as
 });
 
 test(
-  "real async workshop distinguishes pending, empty, unavailable, malformed and recovered data",
+  "real async workshop distinguishes pending, empty, unavailable, malformed and recovered JSON and XML",
   { skip: !playwrightPath || !browserPath },
   async () => {
     const { chromium } = createRequire(import.meta.url)(playwrightPath!);
@@ -320,6 +330,7 @@ test(
             [cssName, "directory.css"],
             [moduleName, "directory-notices.mjs"],
             [dataName, dataName],
+            [xmlFiles[0], "directory-notices.xml"],
           ] as const)
             await copyFile(
               fileURLToPath(new URL(source, folder)),
@@ -328,8 +339,12 @@ test(
           const dataPath = join(dir, dataName);
           const original = await readFile(dataPath, "utf8");
           const empty = await readFile(new URL(emptyName, folder), "utf8");
+          const xmlPath = join(dir, "directory-notices.xml");
+          const xml = await readFile(xmlPath, "utf8");
+          const emptyXml = await readFile(new URL(xmlFiles[1], folder), "utf8");
           server = await localServer(dir);
           const dataUrl = server.base + "/" + dataName;
+          const xmlUrl = server.base + "/directory-notices.xml";
           let requests = 0;
           let release!: () => void;
           const hold = new Promise<void>((resolve) => {
@@ -346,25 +361,33 @@ test(
           const url = server.base + "/notices.html";
           await page.goto(url);
           const button = page.getByRole("button");
+          const format = page.getByRole("combobox");
           const status = page.getByRole("status");
           const items = page.getByRole("listitem");
           const withStatus = (text: string) =>
             page.getByRole("status").filter({ hasText: text }).waitFor();
-          const load = async (code: number, message: string, count: number) => {
+          const load = async (
+            code: number,
+            message: string,
+            count: number,
+            file = dataUrl,
+          ) => {
             const response = page.waitForResponse(
-              (result: { url(): string }) => result.url() === dataUrl,
+              (result: { url(): string }) => result.url() === file,
             );
             await button.press("Enter");
             assert.equal((await response).status(), code);
             await withStatus(message);
             assert.equal(await items.count(), count);
             assert.equal(await button.getAttribute("aria-disabled"), null);
+            assert.equal(await format.isEnabled(), true);
           };
           await button.waitFor();
           try {
             await button.press("Enter");
             await withStatus(expected[0]!);
             assert.equal(await button.getAttribute("aria-disabled"), "true");
+            assert.equal(await format.isEnabled(), false);
             assert.equal(
               await button.evaluate(
                 (element: Element) => document.activeElement === element,
@@ -378,10 +401,35 @@ test(
           }
           await withStatus(expected[1]!);
           assert.equal(await items.count(), 2);
+          assert.equal(requests, 1);
+          const initialRows = await items.allTextContents();
+          await format.selectOption("xml");
+          assert.equal(await items.count(), 0);
+          assert.equal(await status.textContent(), "");
+          await load(200, expected[1]!, 2, xmlUrl);
+          assert.deepEqual(await items.allTextContents(), initialRows);
+          await writeFile(xmlPath, emptyXml);
+          await load(200, expected[2]!, 0, xmlUrl);
+          await writeFile(xmlPath, xml.replace("</notices>", ""));
+          await load(200, expected[3]!, 0, xmlUrl);
+          await writeFile(xmlPath, xml.replace('room="A1"', ""));
+          await load(200, expected[3]!, 0, xmlUrl);
+          await writeFile(xmlPath, "<inventory/>");
+          await load(200, expected[3]!, 0, xmlUrl);
+          await rename(xmlPath, join(dir, "offline.xml"));
+          await load(404, expected[3]!, 0, xmlUrl);
+          await format.selectOption("json");
           await load(200, expected[1]!, 2);
           await writeFile(dataPath, empty);
           await load(200, expected[2]!, 0);
+          await writeFile(dataPath, "[");
+          await load(200, expected[3]!, 0);
           await writeFile(dataPath, JSON.stringify({ rows: [] }));
+          await load(200, expected[3]!, 0);
+          await writeFile(
+            dataPath,
+            JSON.stringify([{ label: { en: "Library" }, room: "A1" }]),
+          );
           await load(200, expected[3]!, 0);
           await rename(dataPath, join(dir, "offline.json"));
           await load(404, expected[3]!, 0);
@@ -400,6 +448,17 @@ test(
             await items.last().textContent(),
             changed[2].label[locale] + " (B2)",
           );
+          const changedRows = await items.allTextContents();
+          await writeFile(
+            xmlPath,
+            xml.replace(
+              "</notices>",
+              `<notice room="B2"><en>${changed[2].label.en}</en><vi>${changed[2].label.vi}</vi></notice></notices>`,
+            ),
+          );
+          await format.selectOption("xml");
+          await load(200, expected[1]!, 3, xmlUrl);
+          assert.deepEqual(await items.allTextContents(), changedRows);
           assert.equal(await status.textContent(), expected[1]);
           assert.ok(
             await page.evaluate(
@@ -411,6 +470,7 @@ test(
           try {
             await noScript.goto(url);
             assert.equal(await noScript.getByRole("button").count(), 0);
+            assert.equal(await noScript.getByRole("combobox").count(), 0);
             assert.match(
               await noScript.locator("main").textContent(),
               /A1.*A2/s,

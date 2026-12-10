@@ -53,6 +53,10 @@ test("web workshop source downloads are scoped text files, not active HTML", () 
   assert(isLessonPracticeFile(dir + "semantic-route.svg.txt"));
   assert(isLessonPracticeFile(dir + "directory-hours.mjs.txt"));
   assert(!isLessonPracticeFile(dir + "directory-hours.mjs"));
+  assert(isLessonPracticeFile(dir + "directory-notices.xml.txt"));
+  assert(isLessonPracticeFile(dir + "directory-notices-empty.xml.txt"));
+  assert(!isLessonPracticeFile(dir + "directory-notices.xml"));
+  assert(!isLessonPracticeFile(dir + "unrelated.xml.txt"));
   assert(!isLessonPracticeFile(dir + "semantic-route.svg"));
   assert(!isLessonPracticeFile(dir + "another.svg.txt"));
   assert(!isLessonPracticeFile(dir + "local-index.html"));

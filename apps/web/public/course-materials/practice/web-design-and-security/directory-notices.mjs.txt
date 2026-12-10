@@ -2,11 +2,49 @@ const section = document.querySelector("[data-notices]");
 const button = section?.querySelector("button");
 const status = section?.querySelector('[role="status"]');
 const list = section?.querySelector("ul");
+const picker = section?.querySelector("[data-format-picker]");
+const format = picker?.querySelector("select");
 const lang = document.documentElement.lang === "vi" ? "vi" : "en";
 
-if (button && status && list) {
+function readNoticesXml(text) {
+  const xml = new DOMParser().parseFromString(text, "application/xml");
+  const root = xml.documentElement;
+  if (xml.querySelector("parsererror") || root.localName !== "notices" || root.namespaceURI) {
+    throw new Error("Unexpected XML document");
+  }
+
+  // Read only the defined record, attribute, and direct child elements.
+  // Chỉ đọc bản ghi, thuộc tính và phần tử con đã quy định.
+  return Array.from(root.children, (notice) => {
+    const labels = Array.from(notice.children);
+    const en = labels.filter((label) => label.localName === "en" && !label.namespaceURI);
+    const vi = labels.filter((label) => label.localName === "vi" && !label.namespaceURI);
+    if (notice.localName !== "notice" || notice.namespaceURI ||
+      labels.length !== 2 || en.length !== 1 || vi.length !== 1 ||
+      en[0].children.length || vi[0].children.length) {
+      throw new Error("Unexpected notice element");
+    }
+    return {
+      label: { en: en[0].textContent, vi: vi[0].textContent },
+      room: notice.getAttribute("room"),
+    };
+  });
+}
+
+function isNotice(row) {
+  return [row?.label?.en, row?.label?.vi, row?.room]
+    .every((value) => typeof value === "string" && value.trim().length > 0);
+}
+
+if (button && status && list && picker && format) {
   button.hidden = false;
+  picker.hidden = false;
   let loading = false;
+
+  format.addEventListener("change", () => {
+    status.textContent = "";
+    list.replaceChildren();
+  });
 
   button.addEventListener("click", async () => {
     if (loading) return;
@@ -14,14 +52,16 @@ if (button && status && list) {
     // Keep the trigger focusable while ignoring duplicate activations.
     // Giữ tiêu điểm trên nút và bỏ qua thao tác lặp khi đang tải.
     button.setAttribute("aria-disabled", "true");
+    format.disabled = true;
     status.textContent = status.dataset.loading;
     list.replaceChildren();
     try {
-      const response = await fetch("./directory-notices.json", { cache: "no-store" });
+      const isXml = format.value === "xml";
+      const filename = isXml ? "./directory-notices.xml" : "./directory-notices.json";
+      const response = await fetch(filename, { cache: "no-store" });
       if (!response.ok) throw new Error("Unexpected HTTP status");
-      const rows = await response.json();
-      if (!Array.isArray(rows) || rows.some((row) =>
-        typeof row?.label?.[lang] !== "string" || typeof row?.room !== "string")) {
+      const rows = isXml ? readNoticesXml(await response.text()) : await response.json();
+      if (!Array.isArray(rows) || !rows.every(isNotice)) {
         throw new Error("Unexpected notice format");
       }
 
@@ -36,6 +76,7 @@ if (button && status && list) {
       status.textContent = status.dataset.error;
     } finally {
       button.removeAttribute("aria-disabled");
+      format.disabled = false;
       loading = false;
     }
   });

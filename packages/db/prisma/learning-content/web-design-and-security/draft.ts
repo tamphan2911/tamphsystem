@@ -11,6 +11,7 @@ import {
   asyncWorkshop,
   domFoundations,
 } from "./dom-async";
+import { xmlLessons, xmlSources, xmlWorkshop } from "./dom-xml";
 import { htmlFoundations } from "./html-foundations";
 import { htmlContent, htmlSources } from "./html-content";
 import { htmlControls, htmlPractice, htmlWorkshop } from "./html-workshop";
@@ -149,9 +150,9 @@ export const domAsyncSection = {
     titleVi: "Giới thiệu chương: DOM và yêu cầu bất đồng bộ",
     type: "LESSON_INTRODUCTION" as const,
     estimatedMinutes: 5,
-    content: `Extend the local directory with a notice list. Follow Chapter 24 of Learning Web Design for element creation and the [MDN Fetch guide](${asyncSources.fetch}) for HTTP status and asynchronous body decoding. Test loading, success, empty and error without relying on a remote service.`,
-    contentVi: `Thêm danh sách thông báo vào danh mục cục bộ. Dùng chương 24 của Learning Web Design để học tạo phần tử, rồi đọc [hướng dẫn Fetch của MDN](${asyncSources.fetch}) (tiếng Anh) về trạng thái HTTP và đọc nội dung bất đồng bộ. Thử đang tải, thành công, rỗng và lỗi mà không dùng dịch vụ từ xa.`,
+    content: `Extend the directory with a notice list. Use [Learning Web Design](${xmlSources.book}), Chapter 24 for DOM elements and the SVG/XML chapter for document structure. The [MDN Fetch guide](${asyncSources.fetch}) covers asynchronous responses. Compare original JSON and XML fixtures and distinguish success, empty and error without a remote service.`,
+    contentVi: `Thêm danh sách thông báo vào danh mục. Dùng [Learning Web Design](${xmlSources.book}) (tiếng Anh), chương 24 để học phần tử DOM và chương SVG/XML để học cấu trúc tài liệu. [Hướng dẫn Fetch của MDN](${asyncSources.fetch}) (tiếng Anh) giải thích phản hồi bất đồng bộ. So sánh tệp JSON và XML gốc, phân biệt thành công, rỗng và lỗi mà không dùng dịch vụ từ xa.`,
   },
-  lessons: [...domFoundations, asyncWorkshop],
+  lessons: [...domFoundations, asyncWorkshop, ...xmlLessons, xmlWorkshop],
   practice: asyncPractice,
 };

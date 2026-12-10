@@ -13,6 +13,13 @@
       <section aria-labelledby="notices" data-notices>
         <h2 id="notices">Thông báo dịch vụ</h2>
         <p>Thư viện: phòng A1. Quầy hỗ trợ: phòng A2.</p>
+        <div data-format-picker hidden>
+          <label for="notice-format">Định dạng tệp thông báo</label>
+          <select id="notice-format">
+            <option value="json">JSON</option>
+            <option value="xml">XML</option>
+          </select>
+        </div>
         <button type="button" hidden>Tải thông báo</button>
         <p role="status" data-loading="Đang tải thông báo."
           data-ready="Đã tải thông báo." data-empty="Không có thông báo nào."

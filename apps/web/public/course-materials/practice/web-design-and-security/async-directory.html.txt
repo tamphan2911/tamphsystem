@@ -13,6 +13,13 @@
       <section aria-labelledby="notices" data-notices>
         <h2 id="notices">Service notices</h2>
         <p>Library: room A1. Help desk: room A2.</p>
+        <div data-format-picker hidden>
+          <label for="notice-format">Notice file format</label>
+          <select id="notice-format">
+            <option value="json">JSON</option>
+            <option value="xml">XML</option>
+          </select>
+        </div>
         <button type="button" hidden>Load notices</button>
         <p role="status" data-loading="Loading notices."
           data-ready="Notices loaded." data-empty="There are no notices."
