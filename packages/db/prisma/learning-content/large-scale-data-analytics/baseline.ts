@@ -42,8 +42,8 @@ export const shipmentBaseline = note(
   ),
   bilingual((lang) => {
     const method = b(
-      `[Download shipments.csv](${source}) and run the example locally in the same folder with Python 3.12 and pandas 2.2.3. Use \`python -m pip install pandas==2.2.3\` in an isolated environment. Import the ID as a string so 001 stays distinct from 1. Promised and elapsed hours are measured in hours; nullable integers let blank elapsed values remain missing. Check the ID is unique before grouping; otherwise one duplicated shipment can count twice.`,
-      `[Tải shipments.csv](${source}) và chạy ví dụ trên máy trong cùng thư mục với Python 3.12 và pandas 2.2.3. Trong môi trường riêng, cài bằng \`python -m pip install pandas==2.2.3\`. Đọc mã dưới dạng chuỗi để 001 không thành 1. Hai cột thời gian tính theo giờ; kiểu số nguyên chấp nhận giá trị thiếu cho phép ô thời gian thực tế tiếp tục bỏ trống. Kiểm tra mã không trùng trước khi phân nhóm, nếu không một vận đơn có thể bị đếm hai lần.`,
+      `[Download shipments.csv](${source}) to your notebook folder. In your Anaconda environment for this course, install pandas 2.2.3 with \`python -m pip install pandas==2.2.3\`. Launch Jupyter Notebook from Anaconda Navigator, use that environment's Python 3.12 kernel and run the example next to the CSV. Import the ID as a string so 001 stays distinct from 1. Promised and elapsed times are in hours; nullable integers preserve missing elapsed times. Check that IDs are unique before grouping so no shipment is counted twice.`,
+      `[Tải shipments.csv](${source}) vào thư mục chứa notebook. Trong môi trường Anaconda của khóa học, cài pandas 2.2.3 bằng \`python -m pip install pandas==2.2.3\`. Mở Jupyter Notebook từ Anaconda Navigator, chọn kernel Python 3.12 của môi trường đó rồi chạy ví dụ trong cùng thư mục với CSV. Đọc mã dưới dạng chuỗi để phân biệt 001 với 1. Hai cột thời gian đều tính bằng giờ; dùng kiểu số nguyên cho phép giữ giá trị thiếu. Trước khi nhóm, kiểm tra mã không trùng để không đếm hai lần một vận đơn.`,
     );
     return readingBody(
       {

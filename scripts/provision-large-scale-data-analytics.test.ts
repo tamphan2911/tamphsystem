@@ -6,6 +6,14 @@ import { validateCourseAssessments } from "../apps/web/sites/learn/lib/assessmen
 import { redeemEnrollmentCode } from "../apps/web/sites/learn/lib/enrollmentCodes";
 import { projectSlotsFor } from "../apps/web/sites/learn/lib/projectRules";
 import { isLessonPracticeFile } from "../apps/web/sites/learn/lib/lessonDownloads";
+import { analyticsFoundations } from "../packages/db/prisma/learning-content/large-scale-data-analytics/foundations";
+import { readingHeadings } from "../packages/db/prisma/learning-content/reading-structure";
+import {
+  drawQuestions,
+  validRules,
+  type BankQuestion,
+} from "../apps/web/sites/learn/lib/exerciseRules";
+import { provisionAnalyticsFoundations } from "./provision-analytics-foundations";
 import {
   analyticsCourseId,
   buildAnalyticsModules,
@@ -56,6 +64,209 @@ test("assembled lesson links match in both languages and point to existing local
     }
   }
 });
+
+test("concept instruction and the assigned foundations precede the worked examples in both languages", () => {
+  const modules = buildAnalyticsModules();
+  let found = 0;
+  for (const module of modules) {
+    const lessons = module.sessions!.create as Array<{
+      id: string;
+      content: string;
+      contentVi: string;
+      type: string;
+    }>;
+    assert(lessons[1]?.content.startsWith("## Foundations"), module.id);
+    for (const lesson of lessons) {
+      const key = lesson.id.slice(module.id!.length + 1);
+      const target = Object.hasOwn(analyticsFoundations, key);
+      for (const lang of [0, 1] as const) {
+        const body = lang ? lesson.contentVi : lesson.content;
+        const concept = body.indexOf("## " + readingHeadings.concept[lang]);
+        if (concept < 0) {
+          assert(!target, lesson.id);
+          continue;
+        }
+        const worked = body.indexOf("## " + readingHeadings.worked[lang]);
+        assert(
+          concept < worked && worked < body.indexOf("::reading-answer"),
+          lesson.id,
+        );
+        if (!target) continue;
+        assert(
+          body.startsWith(lang ? "## Kiến thức nền" : "## Foundations"),
+          lesson.id,
+        );
+        assert(!body.slice(worked).includes("https://"), lesson.id);
+        if (lang === 0) found++;
+      }
+    }
+  }
+  assert.equal(found, Object.keys(analyticsFoundations).length);
+});
+
+const populated = process.env.LEARN_ANALYTICS_THEORY_DATABASE_URL;
+test(
+  "the live-shaped course retains its lessons, test banks, progress and frozen midterm",
+  { skip: !populated },
+  async () => {
+    assert.equal(
+      new URL(populated!).hostname,
+      "127.0.0.1",
+      "Use local PostgreSQL",
+    );
+    const db = new PrismaClient({ datasourceUrl: populated });
+    class Rollback extends Error {}
+    try {
+      await assert.rejects(
+        db.$transaction(
+          async (tx) => {
+            const courseId = analyticsCourseId;
+            const snapshot = () =>
+              tx.session.findMany({
+                where: { module: { courseId } },
+                orderBy: [{ module: { order: "asc" } }, { order: "asc" }],
+                include: {
+                  learnExercise: true,
+                  learnBank: {
+                    include: { questions: { orderBy: { id: "asc" } } },
+                  },
+                },
+              });
+            const before = await snapshot();
+            assert.equal(before.length, 160);
+            assert.equal(before.filter(({ learnBank }) => learnBank).length, 8);
+            const edited = before.find(({ id }) =>
+              id.endsWith("-explain-before-running"),
+            );
+            const midterm = before.find(
+              ({ assessmentKind }) => assessmentKind === "MIDTERM",
+            );
+            const rules = midterm?.learnExercise?.blueprint;
+            assert(
+              edited?.content &&
+                edited.contentVi &&
+                midterm?.learnExercise &&
+                midterm.learnBank &&
+                validRules(rules),
+            );
+            const draw = drawQuestions(
+              rules,
+              midterm.learnBank.questions as BankQuestion[],
+              new Set(),
+              (rows) => rows,
+            );
+            assert.equal(draw.length, 12);
+            const { id: userId } = await tx.user.create({
+              data: {
+                email: "analytics-foundations-rehearsal@example.test",
+                passwordHash: "not-a-login",
+              },
+            });
+            const enrollment = await tx.enrollment.create({
+              data: { userId, courseId, progressPercentage: 28 },
+            });
+            const completion = await tx.sessionCompletion.create({
+              data: {
+                userId,
+                courseId,
+                sessionId: edited.id,
+                method: "READING_CHECK",
+              },
+            });
+            const progress = await tx.learnSessionProgress.create({
+              data: { userId, sessionId: edited.id, readingSeconds: 90 },
+            });
+            const attempt = await tx.learnExerciseAttempt.create({
+              data: {
+                userId,
+                exerciseId: midterm.learnExercise.id,
+                questions: JSON.parse(JSON.stringify(draw)),
+                answers: {},
+                deadlineAt: new Date(Date.now() + 120_000),
+              },
+            });
+            const custom = edited.contentVi + "\n\nGhi chú của giảng viên.";
+            await tx.session.update({
+              where: { id: edited.id },
+              data: { contentVi: custom },
+            });
+            assert.equal(await provisionAnalyticsFoundations(tx), 15);
+            assert.equal(await provisionAnalyticsFoundations(tx), 0);
+            const retained = await tx.session.findUniqueOrThrow({
+              where: { id: edited.id },
+            });
+            assert.equal(retained.contentVi, custom);
+            assert.equal(retained.content, edited.content);
+            await tx.session.update({
+              where: { id: edited.id },
+              data: { contentVi: edited.contentVi },
+            });
+            assert.equal(await provisionAnalyticsFoundations(tx), 1);
+            assert.equal(await provisionAnalyticsFoundations(tx), 0);
+            const after = await snapshot();
+            assert.equal(after.length, before.length);
+            const code = (body: string | null) =>
+              body?.match(/```(?:python|sql|text)\n[\s\S]*?\n```/g) ?? [];
+            const changed = new Set<string>();
+            for (const [
+              i,
+              { content, contentVi, ...original },
+            ] of before.entries()) {
+              const { content: en, contentVi: vi, ...row } = after[i]!;
+              assert.deepEqual(row, original, original.id);
+              if (en !== content || vi !== contentVi) {
+                assert(
+                  en?.startsWith("## Foundations") &&
+                    vi?.startsWith("## Kiến thức nền"),
+                  original.id,
+                );
+                assert.deepEqual(code(en), code(content), original.id);
+                assert.deepEqual(code(vi), code(contentVi), original.id);
+                changed.add(original.id.slice(original.moduleId.length + 1));
+              }
+            }
+            assert.deepEqual(
+              changed,
+              new Set(Object.keys(analyticsFoundations)),
+            );
+            assert.deepEqual(
+              await tx.enrollment.findUnique({ where: { id: enrollment.id } }),
+              enrollment,
+            );
+            assert.deepEqual(
+              await tx.sessionCompletion.findUnique({
+                where: { id: completion.id },
+              }),
+              completion,
+            );
+            assert.deepEqual(
+              await tx.learnSessionProgress.findUnique({
+                where: { userId_sessionId: { userId, sessionId: edited.id } },
+              }),
+              progress,
+            );
+            assert.deepEqual(
+              await tx.learnExerciseAttempt.findUnique({
+                where: { id: attempt.id },
+              }),
+              attempt,
+            );
+            const { isPublished } = await tx.course.findUniqueOrThrow({
+              where: { id: courseId },
+            });
+            assert(isPublished);
+            await validateCourseAssessments(tx, courseId);
+            throw new Rollback();
+          },
+          { timeout: 30_000 },
+        ),
+        Rollback,
+      );
+    } finally {
+      await db.$disconnect();
+    }
+  },
+);
 
 const url = process.env.LEARN_DRAFT_TEST_DATABASE_URL;
 test(

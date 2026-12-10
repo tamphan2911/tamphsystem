@@ -16,7 +16,7 @@ be checked against the actual course order before deciding what to change.
 | Microeconomics | Scarcity, opportunity cost and assumptions; demand vs. quantity demanded; elasticity; marginal choice; costs and market structures | Reviewed the saved sequence in all ten modules. Expanded twelve foundations and moved five readings to earlier instruction. Authenticated production review remains open. |
 | Macroeconomics I | Stocks and flows; real vs. nominal; accounting identities vs. behavioral relations; monetary, fiscal and open-economy mechanisms | Reconciled twelve existing workshops and readings across all eight modules. Rehearsed earlier source placements and preserved the assessment path. Authenticated production review remains open. |
 | Macroeconomics II | Baseline models, identifying assumptions, adjustment and policy transmission, limits of the models | Reordered 31 readings and clarified one model's limits in each of the eight modules. Rehearsed preservation of the published path and all ten timed assessments. Authenticated production review remains open. |
-| Large-Scale Data Analytics | Data grain and partitions; execution vs. logical plans; storage, reproducibility and failure/retry semantics | Re-audit pending. Check the required foundations before each executable lab. |
+| Large-Scale Data Analytics | Data grain and partitions; execution vs. logical plans; storage, reproducibility and failure/retry semantics | Traced the 160-session path. Expanded 16 existing foundations and placed primary-text passages and supporting references before the relevant labs. Rehearsed preservation of grading and learner records. Authenticated production review remains open. |
 | R for Finance and Python for Finance | Basic language types, evaluation and data operations before financial assumptions, metrics and practice | Check the existing reference paths as benchmarks; revise any uncovered gaps without replacing tested code or progress. |
 
 For each completed section, record the first learner-facing explanation and
@@ -206,3 +206,35 @@ The rollout preserves all 51 session IDs, the original worked and independent
 practice, the capstone, and the ten banks. The populated PostgreSQL rehearsal
 also retained enrollment, reading time, a completed lesson, an instructor
 translation and a frozen midterm. The study path still requires no coding.
+
+## Large-Scale Data Analytics before the labs
+
+Checked the 160 saved session IDs against the six-module path. Reopened the
+Drive copy of Perrin's *Spark in Action*, second edition, to confirm section
+assignments; the course links to Manning, not the copy from Drive. Java
+examples in the textbook are for reading; the course exercises use Python
+and SQL. The first local pandas example now starts in Jupyter Notebook
+through Anaconda Navigator. The local Spark and terminal exercises retain
+their specific runtime requirements.
+
+Compared the sequence with UEL outline 56 in Drive. The syllabus's
+“Graphs in Spark” means plotting reduced Spark results, not graph
+algorithms; the local coverage charts, bounded DataFrame handoff and
+notebook address that objective.
+
+| Module | Foundations before application | First lab and assessment evidence |
+| --- | --- | --- |
+| Local baseline | Row grain, ID types and denominators (§7.3); eligibility window versus evidence cutoff | Count measured and missing shipments; the bank tests an unmeasured shipment and a fixed cohort |
+| Distributed execution | HDFS blocks versus Spark partitions (§2.1); logical plan, physical plan and action (§4.2.1); task versus attempt; mergeable counts (§15.1) | Read an Exchange and reproduce grouped rows; the bank distinguishes retry attempts and accepted business output |
+| Ingestion and storage | Parsing, schemas and business validation (§§7.4–7.5); transactions versus idempotence; projection, pruning and filtering (§§7.8–7.9) | Classify a JSON Lines record before acceptance; the bank distinguishes valid missing values, rollback and replay |
+| DataFrame transformations | Left-join cardinality and lookup keys (§§12.3.1, 12.3.3); row count versus clock interval | Preserve shipment grain when joining routes; the section review and midterm include grain and join checks |
+| SQL and exploration | Parity at fixed input and grain (§11.3); Pearson correlation on complete pairs; design weights and unresolved outcomes | Compare grouped SQL and DataFrame counts; the bank tests denominator and evidence interpretation |
+| Repeatable reporting | Reproducibility versus independent validation (§§17.1.1, 17.1.4); version preparation, validation and publication | Verify a fresh multi-source report; the bank and capstone test whether the evidence supports the proposed action |
+
+The populated rehearsal preserved all eight timed assessments, session order,
+completed work, active reading time, an instructor translation and a frozen
+midterm draw. All code and outputs in the affected Python and SQL examples
+are unchanged. A check of assigned sources found the Statistics Canada
+weighting page returned HTTP 403; the revised sampling lesson points to the
+estimation section in Penn State STAT 506. All 68 distinct external links
+resolved after the update.

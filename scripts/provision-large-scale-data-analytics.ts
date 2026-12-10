@@ -16,6 +16,7 @@ import {
 import { analyticsOpening } from "../packages/db/prisma/learning-content/large-scale-data-analytics/opening";
 import { analyticsReport } from "../packages/db/prisma/learning-content/large-scale-data-analytics/reproducibility";
 import { analyticsReview } from "../packages/db/prisma/learning-content/large-scale-data-analytics/reviews";
+import { withAnalyticsFoundation } from "../packages/db/prisma/learning-content/large-scale-data-analytics/foundations";
 
 export const analyticsCourseId = "large-scale-data-analytics";
 const draftMarker = `${analyticsCourseId}-draft-v1`;
@@ -34,19 +35,25 @@ export const analyticsCourse = {
   isPublished: false,
 } as const;
 
-const sequence = [...analyticsOpening, ...analyticsAnalysis, analyticsReport];
+export const analyticsSequence = [
+  ...analyticsOpening,
+  ...analyticsAnalysis,
+  analyticsReport,
+];
 
 export function buildAnalyticsModules(): Prisma.ModuleCreateWithoutCourseInput[] {
-  const scope = sequence.map(({ title: [title, titleVi] }, index) => ({
+  const scope = analyticsSequence.map(({ title: [title, titleVi] }, index) => ({
     id: analyticsDraftSequence[index]!.id,
     title,
     titleVi,
   }));
-  return sequence.map(({ key, lessons }, index) => {
+  return analyticsSequence.map(({ key, lessons }, index) => {
     const module = scope[index]!;
     const sessions: Prisma.SessionCreateWithoutModuleInput[] = lessons.map(
       ({ key, ...lesson }, i) => ({
         ...lesson,
+        content: withAnalyticsFoundation(key, lesson.content, 0),
+        contentVi: withAnalyticsFoundation(key, lesson.contentVi, 1),
         id: `${module.id}-${key}`,
         order: i + 1,
       }),

@@ -98,6 +98,7 @@ import { provisionMacroeconomicsMediaPractice } from "./provision-macroeconomics
 import { provisionMacroeconomicsFoundations } from "./provision-macroeconomics-foundations";
 import { provisionMacroeconomicsTwoAssessments, provisionMacroeconomicsTwoDraft, provisionMacroeconomicsTwoIntroductions, releaseMacroeconomicsTwo } from "./provision-macroeconomics-2";
 import { provisionMacroeconomicsTwoTheory } from "./provision-macroeconomics-2-theory";
+import { provisionAnalyticsFoundations } from "./provision-analytics-foundations";
 import {
   provisionAnalyticsDraft,
   releaseAnalyticsCourse,
@@ -685,6 +686,7 @@ async function main() {
       await provisionMacroeconomicsTwoTheory(tx);
       await provisionAnalyticsDraft(tx, author?.id);
       await releaseAnalyticsCourse(tx);
+      await provisionAnalyticsFoundations(tx);
       await provisionPythonWorkspace(tx);
       for (const courseId of [
         ...(macroCreated ? [macroeconomics.id] : []),
