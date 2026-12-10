@@ -10,6 +10,11 @@ import { readingBlocks } from "../apps/web/sites/learn/lib/readingBlocks";
 import { economicDataReview } from "../packages/db/prisma/learning-content/econometrics/economic-data-review";
 import { inferenceReview } from "../packages/db/prisma/learning-content/econometrics/inference-review";
 import { diagnosticsReview } from "../packages/db/prisma/learning-content/econometrics/diagnostics-review";
+import { timeSeriesReview } from "../packages/db/prisma/learning-content/econometrics/time-series-review";
+import {
+  timeSeries,
+  timeSeriesRows,
+} from "../packages/db/prisma/learning-content/econometrics/time-series";
 import { functionalFormsReview } from "../packages/db/prisma/learning-content/econometrics/functional-forms-review";
 import {
   functionalForms,
@@ -72,6 +77,11 @@ test("bilingual chapter drafts teach concepts, point to matching scripts and dis
       ...regressionDiagnosticsRows(),
       stem: "regression-diagnostics",
     },
+    {
+      section: timeSeries,
+      ...timeSeriesRows(),
+      stem: "monthly-lags",
+    },
   ];
   for (const {
     section,
@@ -131,6 +141,7 @@ for (const [chapter, build] of [
   ["Regression inference", inferenceReview],
   ["Functional forms", functionalFormsReview],
   ["Regression diagnostics", diagnosticsReview],
+  ["Time-series regression", timeSeriesReview],
 ] as const) {
   test(`${chapter} supports ten non-repeating timed forms with aligned bilingual answer keys`, () => {
     const { blueprint, questions, seconds } = build();
