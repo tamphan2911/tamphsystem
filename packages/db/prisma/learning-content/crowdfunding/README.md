@@ -35,4 +35,23 @@ Eight bilingual sessions follow Chapters 4–5 from borrower and lender cash flo
 
 Only the portfolio workshop uses the synthetic one-year-loan-cases.csv. It contrasts a probability-weighted result with an unweighted shared-default scenario and uses principal amounts rather than the number of loans to measure exposure. Tests verify the underlying cash amounts and full-precision calculations, isolate attachment links, and check ten non-repeating attempts from the independent 100-item review bank.
 
-The assembled draft has 23 instructional sessions across three sections, each with a separate timed review. Governance and controls is next. No lessons are published.
+## Governance and payout controls
+
+Eight bilingual sessions cover disclosure and recusal, verification of changed
+payment instructions, both total and campaign-level reconciliation, dispute
+records, the difference between policy and public law, accurate return figures,
+and a payout review workshop. Chapters 8 and 9 are linked only where a lesson
+asks learners to analyze ethics or distinguish formal institutions from trust.
+The platform's rules and money movements are fictional.
+
+Only the workshop links to the synthetic payout-review-cases.csv. It includes
+a case for each failed check, a request exactly at the entry's recorded amount,
+and a row with multiple holds. Learners must produce a reason log, not just a
+yes/no column. The audit reproduces the separate and concurrent failures, the
+cash timing bridge, the offsetting allocations, and the return correction.
+The 32-minute review draws ten questions from 100 bilingual items and was
+checked for ten non-repeating attempts, scoring, and answer privacy.
+
+The draft has 31 instructional sessions across four sections, each with a timed
+review. Outcomes, network evidence, the capstone and cumulative assessments
+are still to be built. No lessons are published.

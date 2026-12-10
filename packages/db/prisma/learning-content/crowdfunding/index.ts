@@ -1,3 +1,5 @@
+import { crowdGovernance } from "./governance";
+import { crowdGovernanceReview } from "./governance-review";
 import { crowdLending } from "./lending";
 import { crowdLendingReview } from "./lending-review";
 import { crowdOpening } from "./opening";
@@ -9,4 +11,5 @@ export const crowdDraft = [
   { ...crowdOpening, review: crowdOpeningReview },
   { ...crowdPlatform, review: crowdPlatformReview },
   { ...crowdLending, review: crowdLendingReview },
+  { ...crowdGovernance, review: crowdGovernanceReview },
 ] as const;
