@@ -7,6 +7,7 @@ import {
   type Pair,
 } from "../large-scale-data-analytics/review-builder";
 import { baCourseId, t } from "./model";
+import { professionEvidenceReview } from "./evidence-review";
 
 const poolId = baCourseId + "-profession";
 const distinction = [
@@ -867,6 +868,7 @@ export function professionReview() {
       { key: "decision", cases: decision },
     ],
     hard: [
+      { key: "scope-and-safeguards", cases: professionEvidenceReview },
       {
         key: "recommend",
         cases: scenarios.map(({ name, input, first, second }) =>

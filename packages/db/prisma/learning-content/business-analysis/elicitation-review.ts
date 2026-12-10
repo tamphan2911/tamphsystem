@@ -7,6 +7,7 @@ import {
   type Text,
 } from "../large-scale-data-analytics/review-builder";
 import { baCourseId, t } from "./model";
+import { elicitationEvidenceReview } from "./evidence-review";
 
 type Judgment = readonly [Text, Text, Text, Text, Text];
 const methods: readonly Judgment[] = [
@@ -556,6 +557,7 @@ export function elicitationReview() {
     hard: [
       { key: "confirm", cases: choose(confirmations) },
       { key: "contradictions", cases: choose(confirmationCases) },
+      { key: "evidence-coverage", cases: elicitationEvidenceReview },
     ],
     match: observed,
     diagnose: corrections,

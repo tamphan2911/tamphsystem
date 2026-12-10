@@ -2,7 +2,7 @@
 
 Status: in development. All eight modules have teaching sessions and a
 section review. The midterm, final, and instructor-graded capstone are
-implemented. The course currently has 116 teaching sessions. Do not
+implemented. The course currently has 124 teaching sessions. Do not
 provision this incomplete course.
 
 Primary textbook: Debra Paul, James Cadle, Malcolm Eva, Craig Rollason, and
@@ -26,12 +26,12 @@ with different, clearly bounded samples for different lessons.
 
 | Module | Primary passage in BCS 4e | Learner evidence | Status |
 | --- | --- | --- | --- |
-| Needs, stakeholders and decisions | Ch. 1, range of analysis activities and role variants; ch. 6, stakeholder perspectives and responsibility charts; ch. 10, types of requirement | Classify a proposal, verify evidence and authority, reproduce the pilot indicators, then defend an adoption decision | 12 sessions and the section review |
+| Needs, stakeholders and decisions | Ch. 1, range of analysis activities and role variants; ch. 4, situation investigation; ch. 6, stakeholder perspectives and responsibility charts; ch. 10, types of requirement | Define a measurable problem, distinguish cause from symptoms, and use safeguards and proportional evidence to inform a decision | 15 teaching sessions and the section review |
 | Current operations and the target state | Ch. 3, strategic alignment; ch. 7, enterprise level, process hierarchy, and measurement; ch. 8, gap analysis and POPIT | Trace a case across roles, compare queue measures, verify a guardrail with a spreadsheet and rehearse exceptions | 17 teaching sessions and the section review |
 | Feasibility, risk and quantitative reasoning | Ch. 9, assessing feasibility, investment appraisal, and structure of a business case; ch. 5, quantitative approaches | Compare options under risk, reconcile interim funding, and diagnose forecast errors before making a recommendation | 18 teaching sessions and the section review |
 | Planning requirements work | Ch. 4, the analysis service framework; ch. 6, role assignments; ch. 13, delivery lifecycles and roles | Decompose work, reconcile specialist capacity, protect approval cutoffs and qualify fallback evidence | 16 teaching sessions and the section review |
 | Requirements scope and change control | Ch. 12, managing requirements; ch. 11, requirements catalogues | Trace a baseline, resolve conflicts, reassess outstanding work, and plan a rollback without erasing business decisions | 13 teaching sessions and the section review |
-| Elicitation and evidence | Ch. 5, investigation techniques and applicability; ch. 10, requirements elicitation | Compare interviews, observation, workshops, focus groups and record/interface evidence | 12 teaching sessions and the section review |
+| Elicitation and evidence | Ch. 5, investigation techniques, quantitative approaches and applicability; ch. 10, requirements elicitation | Design non-leading questions, reconcile survey coverage, limit personal data and distinguish independent from derivative records | 17 teaching sessions and the section review |
 | Prototyping and existing systems | Ch. 5, scenarios and prototyping; ch. 8, formulating options and design thinking | Compare test orders, audit first exposure and check mandatory conditions before choosing the next test | 13 teaching sessions and the section review |
 | Model, verify and validate requirements | Ch. 11, modelling functional and data requirements and cross-checking models; ch. 12, requirements validation; ch. 13, deliverables | Link models to versioned tests; verify permissions, release boundaries, and documented sign-off | 15 teaching sessions and the section review |
 
@@ -52,6 +52,9 @@ counts only eligible cases observed for the full period and distinguishes
 incidence from call workload and the error guardrail. It is the sole lesson
 that downloads `receipt-evidence.csv`. The integrative brief requires a
 specific decision and authority, not merely a description of the pilot.
+New lessons ask learners to separate observed symptoms from proposed
+causes, set an owner and response for a safeguard, and scale the required
+evidence to the consequences and reversibility of the decision.
 
 The timed section bank uses separate settings and figures. It assesses
 requirement categories, authority, conflicting observations, comparable
@@ -118,6 +121,10 @@ links to the synthetic `elicitation-evidence-log.csv`. The test reconstructs
 the four matched waits and excludes incomplete, reversed and non-event
 records. The section bank uses separate evidence and covers technique choice,
 source conflicts, authorization, sampling limits and matched records.
+Only the survey workshop uses `elicitation-survey-reach.csv`. The checks
+distinguish the denominator at invitation, reply and question level and
+do not turn absent responses into zero reported problems. The quiz tests
+survey wording and coverage, data minimization and traceable corroboration.
 
 ## Prototyping Audit
 

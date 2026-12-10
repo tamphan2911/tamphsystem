@@ -38,6 +38,7 @@ const prototypeDownload = baPractice + "/prototype-legacy-cases.csv";
 const acceptanceDownload = baPractice + "/validation-acceptance.csv";
 const cashDownload = baPractice + "/feasibility-cash-timetable.csv";
 const exposureDownload = baPractice + "/prototype-first-exposure.csv";
+const surveyDownload = baPractice + "/elicitation-survey-reach.csv";
 
 test("the draft teaches definitions and method before cases in both languages", () => {
   const modules = [
@@ -52,7 +53,7 @@ test("the draft teaches definitions and method before cases in both languages", 
   ];
   assert.deepEqual(
     modules.map(({ lessons }) => lessons.length),
-    [12, 17, 18, 16, 13, 12, 13, 15],
+    [15, 17, 18, 16, 13, 17, 13, 15],
   );
   for (const { lessons } of modules) {
     assert.equal(lessons[0].type, "LESSON_INTRODUCTION");
@@ -104,6 +105,9 @@ test("the draft teaches definitions and method before cases in both languages", 
               "audit-the-payment-timetable-under-late-receipts": [cashDownload],
               "audit-first-exposure-before-selecting-a-prototype": [
                 exposureDownload,
+              ],
+              "audit-recruitment-and-valid-answers-by-channel": [
+                surveyDownload,
               ],
             } as Record<string, string[]>
           )[lesson.key] ?? [],
@@ -651,6 +655,55 @@ test("the prototype log keeps first exposures separate and checks disclosure on 
   });
 });
 
+test("the survey worksheet reconciles invitations, replies and item-level missingness", () => {
+  const [header, ...lines] = readFileSync(
+    new URL("../../../../../apps/web/public" + surveyDownload, import.meta.url),
+    "utf8",
+  )
+    .trim()
+    .split(/\r?\n/);
+  assert.equal(
+    header,
+    "channel,shift,known_eligible,invited,replies,valid_clarity,unclear",
+  );
+  const rows = lines.map((line) => {
+    const [channel, shift, ...columns] = line.split(",");
+    const counts = columns.map(Number);
+    assert(
+      counts.every(
+        (value, i) =>
+          Number.isInteger(value) &&
+          value >= 0 &&
+          (i === 0 || value <= counts[i - 1]!),
+      ),
+    );
+    return { channel, shift, counts };
+  });
+  assert.equal(
+    new Set(rows.map(({ channel, shift }) => channel + ":" + shift)).size,
+    4,
+  );
+  const total = (selection: typeof rows) =>
+    [0, 1, 2, 3, 4].map((i) =>
+      selection.reduce((sum, row) => sum + row.counts[i]!, 0),
+    );
+  const counterEvening = rows.find(
+    (row) => row.channel === "counter" && row.shift === "evening",
+  )!;
+  const ratio = (n: number, d: number) => (d ? n / d : null);
+  assert.deepEqual(total(rows), [100, 50, 31, 26, 8]);
+  assert.deepEqual(
+    total(rows.filter(({ channel }) => channel === "counter")),
+    [30, 10, 6, 5, 2],
+  );
+  assert.equal(
+    ratio(counterEvening.counts[4]!, counterEvening.counts[3]!),
+    null,
+  );
+  counterEvening.counts = [10, 6, 2, 1, 1];
+  assert.deepEqual(total(rows), [100, 56, 33, 27, 9]);
+});
+
 for (const review of [
   professionReview,
   enterpriseReview,
@@ -668,9 +721,11 @@ for (const review of [
         ? 7
         : review === planningReview
           ? 5
-          : review === prototypeReview
-            ? 3
-            : 0;
+          : review === elicitationReview
+            ? 5
+            : review === prototypeReview || review === professionReview
+              ? 3
+              : 0;
     assert.equal(questions.length, 100 + additional);
     assert.equal(seconds, 32 * 60);
     assert(isProgressive(blueprint));

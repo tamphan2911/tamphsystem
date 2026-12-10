@@ -2,6 +2,8 @@ import { baIntroduction, baLesson, chapter, t } from "./model";
 import { elicitationObservation } from "./elicitation-observation";
 import { elicitationGroups } from "./elicitation-groups";
 import { elicitationConfirmation } from "./elicitation-confirmation";
+import { elicitationSurveys } from "./elicitation-surveys";
+import { elicitationPractice } from "./elicitation-practice";
 
 export const businessElicitation = {
   key: "elicitation",
@@ -27,6 +29,10 @@ export const businessElicitation = {
         t(
           "Read records and interfaces; confirm results and preserve disagreements.",
           "Đọc tài liệu và điểm kết nối; xác nhận kết quả, lưu cả chỗ bất đồng.",
+        ),
+        t(
+          "Check questionnaire wording, coverage, and the origin of corroborating evidence.",
+          "Rà cách hỏi, nhóm khảo sát có thể tiếp cận và nguồn gốc của bằng chứng đối chiếu.",
         ),
       ],
       t(
@@ -160,6 +166,8 @@ export const businessElicitation = {
     }),
     ...elicitationObservation,
     ...elicitationGroups,
+    ...elicitationSurveys,
+    ...elicitationPractice,
     ...elicitationConfirmation,
   ],
 } as const;
