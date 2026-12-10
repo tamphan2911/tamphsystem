@@ -1,17 +1,39 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { readCompletionCheck } from "../../../../../apps/web/sites/learn/lib/completionRules";
 import { ecosystem } from "./ecosystem";
 import { funding } from "./funding";
 import { credit } from "./credit";
+import { capacity, concentration } from "./credit-decisions";
 import { fintechPractice } from "./model";
 import { economics } from "./economics";
 import { monitoring } from "./monitoring";
 import { ecosystemReviewDraft } from "./ecosystem-review";
+import { competitionReviewDraft } from "./competition-review";
+import { competition } from "./competition";
+import { capital } from "./capital";
+import { experiments } from "./experiments";
+import { opportunity } from "./opportunity";
+import { runway } from "./runway";
+import { sectors } from "./sectors";
+import { segments } from "./segments";
 import { fintechDraft } from "./draft";
 
 const lessons = fintechDraft.flatMap(({ lessons }) => lessons);
+const publicFile = (path: string) =>
+  new URL(`../../../../../apps/web/public${path}`, import.meta.url);
+
+function fixtureRows(name: string) {
+  const [, ...lines] = readFileSync(
+    publicFile(`${fintechPractice}/${name}`),
+    "utf8",
+  )
+    .trim()
+    .split(/\r?\n/);
+  // Course fixtures use unquoted codes and numbers, with blanks where values are unknown.
+  return lines.map((line) => line.split(","));
+}
 
 test("the draft starts in all eight sections of the course map", () => {
   assert.deepEqual(
@@ -30,20 +52,44 @@ test("the draft starts in all eight sections of the course map", () => {
   assert.ok(fintechDraft.every(({ lessons }) => lessons.length >= 1));
 });
 
-test("draft review questions keep bilingual choices aligned without reusing quick-check prompts", () => {
-  assert.equal(ecosystemReviewDraft.questions.length, 8);
-  for (const question of ecosystemReviewDraft.questions) {
-    assert.ok(question.promptVi && question.definitionVi);
-    assert.ok(
-      lessons.every(
-        (lesson) => lesson.completionCheck?.prompt !== question.prompt,
-      ),
-    );
-    if ("correct" in question.definition && "correct" in question.definitionVi)
-      assert.deepEqual(
-        question.definition.correct,
-        question.definitionVi.correct,
+test("draft reviews keep bilingual answers aligned without reusing quick-check prompts", () => {
+  for (const [pool, count] of [
+    [ecosystemReviewDraft, 8],
+    [competitionReviewDraft, 17],
+  ] as const) {
+    assert.equal(pool.questions.length, count);
+    assert.equal(new Set(pool.questions.map(({ id }) => id)).size, count);
+    for (const question of pool.questions) {
+      const { definition: en, definitionVi: vi } = question;
+      assert.ok(question.promptVi && vi, question.id);
+      assert.ok(
+        lessons.every(
+          ({ completionCheck }) =>
+            completionCheck?.prompt !== question.prompt &&
+            completionCheck?.promptVi !== question.promptVi,
+        ),
       );
+      if (en.correct) {
+        assert.ok(vi.correct && en.options && vi.options);
+        assert.deepEqual(en.correct, vi.correct);
+        assert.equal(
+          en.correct.length,
+          question.kind === "SINGLE_CHOICE" ? 1 : 2,
+        );
+        assert.ok(
+          en.correct.every((position) => position >= 0 && position < 4),
+        );
+        assert.equal(new Set(en.options).size, 4);
+        assert.equal(new Set(vi.options).size, 4);
+      } else {
+        assert.ok(en.pairs && vi.pairs);
+        for (const pairs of [en.pairs, vi.pairs]) {
+          assert.equal(pairs.length, 3);
+          assert.equal(new Set(pairs.map(({ left }) => left)).size, 3);
+          assert.equal(new Set(pairs.map(({ right }) => right)).size, 3);
+        }
+      }
+    }
   }
 });
 
@@ -79,18 +125,21 @@ test("opening lessons teach a foundation, give a distinct transfer task and hide
         previous = next;
       }
     }
+    const localMaterials = (body: string) =>
+      Array.from(
+        body.matchAll(/\]\((\/course-materials\/[^)]+)\)/g),
+        ([, path]) => path!,
+      );
+    const localFiles = localMaterials(lesson.content);
+    assert.deepEqual(localFiles, localMaterials(lesson.contentVi), lesson.key);
+    for (const path of localFiles)
+      assert.ok(existsSync(publicFile(path)), path);
   }
 });
 
 test("the spreadsheet case reproduces the bilingual answers from the published fixture", () => {
   const filename = `${fintechPractice}/merchant-payout-events.csv`;
-  const file = readFileSync(
-    new URL(`../../../../../apps/web/public${filename}`, import.meta.url),
-    "utf8",
-  );
-  const [, ...raw] = file.trim().split(/\r?\n/);
-  // The fixture contains only unquoted IDs, codes, dates and integer amounts.
-  const rows = raw.map((line) => line.split(","));
+  const rows = fixtureRows("merchant-payout-events.csv");
   const sum = (event: string) =>
     rows
       .filter(([, , type]) => type === event)
@@ -151,4 +200,113 @@ test("monitoring uses the original roster for bounds, not the observed case coun
     [15, 80, 12, 32],
   );
   assert.match(monitoring[0]!.contentVi, /15%[\s\S]+80%[\s\S]+12%[\s\S]+32%/);
+});
+
+test("discovery separates operator attempts from buyer payments", () => {
+  const independent = fixtureRows("discovery-observations.csv").filter(
+    ([, segment]) => segment === "independent",
+  );
+  const operators = independent.filter(([, , role]) => role === "operator");
+  const owners = independent.filter(([, , role]) => role === "owner");
+  assert.equal(operators.length, 3);
+  assert.equal(owners.length, 3);
+  assert.deepEqual(
+    operators.filter((row) => row[5] === "unassisted").map(([id]) => id),
+    ["I01"],
+  );
+  assert.ok(operators.every((row) => row[7] === ""));
+  assert.deepEqual(
+    owners.filter((row) => Number(row[7]) > 0).map(([id]) => id),
+    ["I04"],
+  );
+  for (const body of [segments[0]!.content, segments[0]!.contentVi])
+    assert.match(body, /I01[^\n]+1\/3[^\n]+I04[^\n]+1\/3/);
+});
+
+test("remittance, verified backlog and channel examples reproduce their model answers", () => {
+  const net = (
+    budget: number,
+    senderFee: number,
+    rate: number,
+    receiverFee: number,
+  ) => (budget - senderFee) * rate - receiverFee;
+  const a = net(150, 3, 25_100, 0);
+  const b = net(150, 0, 24_800, 15_000);
+  assert.deepEqual([a, b, b - a], [3_689_700, 3_705_000, 15_300]);
+  assert.match(
+    sectors[1]!.content,
+    /3,689,700 VND[\s\S]+3,705,000 VND[\s\S]+15,300 VND/,
+  );
+  const backlog = 72 + 18 - 50;
+  assert.deepEqual([backlog, backlog - 35], [40, 5]);
+  assert.match(competition[1]!.contentVi, /50 = 40, cao hơn trần 5 khoản/);
+  assert.deepEqual(
+    [10 / 50, 16 / 80, 400_000 / 10, 960_000 / 16],
+    [0.2, 0.2, 40_000, 60_000],
+  );
+  assert.match(opportunity[1]!.contentVi, /40\.000 đồng[\s\S]+60\.000 đồng/);
+  assert.deepEqual(
+    [11 / 24, 19 / 24].map((value) => (value * 100).toFixed(1)),
+    ["45.8", "79.2"],
+  );
+  assert.match(experiments[0]!.contentVi, /45,8%[\s\S]+79,2%/);
+});
+
+test("the delayed receipt moves the cash trough without changing the total collected", () => {
+  const rows = fixtureRows("cash-forecast.csv").map((row) => row.map(Number));
+  const forecast = (receipts: number[]) => {
+    let closing = 12_000_000;
+    return rows.map((row, index) => (closing += receipts[index]! - row[3]!));
+  };
+  const base = rows.map((row) => row[2]!);
+  const delay = [base[0]!, base[1]!, 0, base[2]! + base[3]!];
+  assert.deepEqual(
+    forecast(base),
+    [4_000_000, 5_000_000, 6_000_000, 7_000_000],
+  );
+  const stressed = forecast(delay);
+  assert.deepEqual(stressed, [4_000_000, 5_000_000, -6_000_000, 7_000_000]);
+  assert.equal(stressed.findIndex((closing) => closing < 3_000_000) + 1, 3);
+  assert.equal(3_000_000 - stressed[2]!, 9_000_000);
+  assert.match(
+    runway[0]!.contentVi,
+    /Tuần 3 lần đầu[\s\S]+cần thêm 9 triệu đồng/,
+  );
+  assert.equal(1_500_000 - (10 + 5 + 2) * 80_000, 140_000);
+  assert.match(runway[1]!.content, /1,360,000 VND, leaving 140,000 VND/);
+});
+
+test("funding offers are compared after payments due before the milestone", () => {
+  assert.deepEqual(
+    [65 + 80 - 115 - 19, 65 + 70 - 115, 65 + 80 - 110 - 19],
+    [11, 20, 16],
+  );
+  assert.match(
+    capital[0]!.contentVi,
+    /11 triệu đồng; E còn[^\n]+20 triệu[^\n]+16 triệu/,
+  );
+});
+
+test("credit practice checks stress coverage and the projected portfolio share separately", () => {
+  const debtService = 5 + 8;
+  const coverage = [70, 62].map(
+    (receipts) => (receipts - 44 - 6) / debtService,
+  );
+  assert.deepEqual(
+    coverage.map((value) => value.toFixed(2)),
+    ["1.54", "0.92"],
+  );
+  assert.ok(coverage[1]! < 1.1);
+  assert.match(capacity.contentVi, /20\/13 ≈ 1,54 và 12\/13 ≈ 0,92/);
+
+  const shares = [90 + 30, 90].map((group) => group / (300 + 30));
+  assert.ok(shares[0]! > 0.35 && shares[1]! < 0.35);
+  assert.deepEqual(
+    shares.map((share) => (100 * share).toFixed(1)),
+    ["36.4", "27.3"],
+  );
+  assert.match(
+    concentration.content,
+    /120\/330 ≈ 36\.4%[^\n]+90\/330 ≈ 27\.3%/,
+  );
 });

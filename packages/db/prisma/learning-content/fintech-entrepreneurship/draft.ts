@@ -1,23 +1,31 @@
 import { outlineFor } from "../uel/outlines";
 import { canvas } from "./canvas";
+import { capital } from "./capital";
+import { competition } from "./competition";
 import { credit } from "./credit";
+import { capacity, concentration } from "./credit-decisions";
 import { discovery } from "./discovery";
 import { economics } from "./economics";
 import { ecosystem } from "./ecosystem";
+import { experiments } from "./experiments";
 import { funding } from "./funding";
 import { governance } from "./governance";
 import { fintechCourseId } from "./model";
 import { monitoring } from "./monitoring";
+import { opportunity } from "./opportunity";
+import { runway } from "./runway";
+import { segments } from "./segments";
+import { sectors } from "./sectors";
 
 const authored = {
-  ecosystem,
-  competition: governance,
-  discovery,
-  canvas,
-  economics,
-  funding,
-  underwriting: credit,
-  risk: monitoring,
+  ecosystem: [...ecosystem, ...sectors, ...opportunity],
+  competition: [...competition, ...governance],
+  discovery: [...discovery, ...segments],
+  canvas: [...canvas, ...experiments],
+  economics: [...economics, ...runway],
+  funding: [...capital, ...funding],
+  underwriting: [capacity, ...credit],
+  risk: [...monitoring, concentration],
 };
 
 // This is the editorial order, not a publishable curriculum.

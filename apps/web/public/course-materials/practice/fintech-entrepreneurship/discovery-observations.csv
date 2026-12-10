@@ -1,0 +1,10 @@
+observation_id,segment,role,shop_id,elapsed_minutes,completion_state,needed_owner,paid_pilot_deposit_vnd
+I01,independent,operator,S01,19,unassisted,no,
+I02,independent,owner,S01,,not_observed,,0
+I03,independent,operator,S02,32,assisted,yes,
+I04,independent,owner,S02,,not_observed,,50000
+I05,independent,operator,S03,27,abandoned,yes,
+I06,independent,owner,S03,,not_observed,,0
+I07,chain,operator,C01,8,unassisted,no,
+I08,chain,operator,C02,12,unassisted,no,
+I09,chain,area_manager,C01,,not_observed,,0
