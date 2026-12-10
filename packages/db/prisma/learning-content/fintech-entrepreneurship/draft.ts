@@ -13,16 +13,20 @@ import { experiments } from "./experiments";
 import { funding } from "./funding";
 import { governance } from "./governance";
 import { investmentTerms } from "./investment-terms";
+import { mixAndCapacity } from "./mix-and-capacity";
 import { fintechCourseId } from "./model";
 import { monitoring } from "./monitoring";
 import { opportunity } from "./opportunity";
 import { pilotControls } from "./pilot-controls";
 import { pitchEvidence } from "./pitch-evidence";
+import { pricing } from "./pricing";
+import { pricingWorkshop } from "./pricing-workshop";
 import { runway } from "./runway";
 import { riskTriggers } from "./risk-triggers";
 import { segments } from "./segments";
 import { sectors } from "./sectors";
 import { statusMovement } from "./status-movement";
+import { throughput } from "./throughput";
 import { underwritingPolicy } from "./underwriting-policy";
 
 const authored = {
@@ -30,7 +34,15 @@ const authored = {
   competition: [...competition, ...governance],
   discovery: [...discovery, ...segments],
   canvas: [...canvasDesign, ...canvas, ...experiments, canvasWorkshop],
-  economics: [...economics, ...runway],
+  economics: [
+    ...pricing.slice(0, 1),
+    ...economics,
+    ...pricing.slice(1),
+    ...mixAndCapacity,
+    throughput,
+    pricingWorkshop,
+    ...runway,
+  ],
   funding: [...capital, ...funding, ...investmentTerms, ...pitchEvidence],
   underwriting: [capacity, ...underwritingPolicy, ...credit],
   risk: [

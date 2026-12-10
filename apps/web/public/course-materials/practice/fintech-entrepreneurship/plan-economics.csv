@@ -1,0 +1,7 @@
+scenario,plan,active_paid_accounts,earned_price_vnd,variable_cost_per_account_vnd,support_minutes_per_account
+base,standard,92,170000,90000,8
+base,plus,22,285000,130000,17
+promo,standard,118,150000,90000,8
+promo,plus,26,285000,130000,17
+promo_downside,standard,112,150000,90000,8
+promo_downside,plus,22,285000,130000,17

@@ -20,6 +20,11 @@ import { credit } from "./credit";
 import { capacity, concentration } from "./credit-decisions";
 import { fintechPractice } from "./model";
 import { economics } from "./economics";
+import { economicsReview } from "./economics-review";
+import { mixAndCapacity } from "./mix-and-capacity";
+import { pricing } from "./pricing";
+import { pricingWorkshop } from "./pricing-workshop";
+import { throughput } from "./throughput";
 import { monitoring } from "./monitoring";
 import { investmentTerms } from "./investment-terms";
 import { pitchEvidence } from "./pitch-evidence";
@@ -78,6 +83,7 @@ test("draft reviews keep bilingual answers aligned without reusing quick-check p
     [canvasReview, 100],
     [fundingReviewDraft, 21],
     [riskReviewDraft, 21],
+    [economicsReview, 100],
   ] as const) {
     assert.equal(pool.questions.length, count);
     assert.equal(new Set(pool.questions.map(({ id }) => id)).size, count);
@@ -416,48 +422,51 @@ test("the pilot file stays visible and only the workshop solution starts hidden"
   );
 });
 
-test("the Canvas section review supports ten disjoint timed draws with bilingual scoring", () => {
-  const { blueprint, questions, seconds } = composeAssessment(
-    "fintech-entrepreneurship-canvas-review",
-    [canvasReview],
-    "SECTION_REVIEW",
-  );
-  assert.equal(questions.length, 100);
-  assert.equal(seconds, 32 * 60);
-  const used = new Set<string>();
-  for (let attempt = 0; attempt < 10; attempt++) {
-    const drawn = drawQuestions(blueprint, questions, used, (items) =>
-      attempt % 2 ? items : [...items].reverse(),
+for (const pool of [canvasReview, economicsReview])
+  test(`${pool.id} supports ten disjoint timed draws with bilingual scoring`, () => {
+    const { blueprint, questions, seconds } = composeAssessment(
+      `${pool.id}-review`,
+      [pool],
+      "SECTION_REVIEW",
     );
-    assert.equal(drawn.length, 10);
-    const answers: Answers = {};
-    for (const question of drawn) {
-      assert.ok(!used.has(question.id));
-      used.add(question.id);
-      assert.ok(question.vi?.prompt && question.vi.prompt !== question.prompt);
-      if (question.kind === "MATCHING") {
-        assert.equal(question.vi.left.length, 3);
-        answers[question.id] = Object.fromEntries(
-          question.matchIds.map((id, index) => [String(index), id]),
+    assert.equal(questions.length, 100);
+    assert.equal(seconds, 32 * 60);
+    const used = new Set<string>();
+    for (let attempt = 0; attempt < 10; attempt++) {
+      const drawn = drawQuestions(blueprint, questions, used, (items) =>
+        attempt % 2 ? items : [...items].reverse(),
+      );
+      assert.equal(drawn.length, 10);
+      const answers: Answers = {};
+      for (const question of drawn) {
+        assert.ok(!used.has(question.id));
+        used.add(question.id);
+        assert.ok(
+          question.vi?.prompt && question.vi.prompt !== question.prompt,
         );
-      } else {
-        assert.equal(question.vi.options.length, 4);
-        const correct = question.definition.correct!;
-        answers[question.id] =
-          question.kind === "SINGLE_CHOICE"
-            ? String(correct[0])
-            : correct.map(String);
+        if (question.kind === "MATCHING") {
+          assert.equal(question.vi.left.length, 3);
+          answers[question.id] = Object.fromEntries(
+            question.matchIds.map((id, index) => [String(index), id]),
+          );
+        } else {
+          assert.equal(question.vi.options.length, 4);
+          const correct = question.definition.correct!;
+          answers[question.id] =
+            question.kind === "SINGLE_CHOICE"
+              ? String(correct[0])
+              : correct.map(String);
+        }
       }
+      assert.equal(
+        drawn.reduce((total, question) => total + question.points, 0),
+        22,
+      );
+      assert.equal(scoreAttempt(drawn, answers), 10);
+      assert.equal(scoreAttempt(drawn, {}), 0);
     }
-    assert.equal(
-      drawn.reduce((total, question) => total + question.points, 0),
-      22,
-    );
-    assert.equal(scoreAttempt(drawn, answers), 10);
-    assert.equal(scoreAttempt(drawn, {}), 0);
-  }
-  assert.equal(used.size, 100);
-});
+    assert.equal(used.size, 100);
+  });
 
 test("option reserves and preference rules change the comparison even at the same headline price", () => {
   const start = 600_000;
@@ -700,6 +709,121 @@ test("the capstone is separate from worked lessons and both languages use its ow
   assert.doesNotMatch(
     fintechCapstoneDraft.contentVi,
     /::reading-answer|CAPSTONE-KEY/,
+  );
+});
+
+test("pricing exercises reconcile fee bases, promotion thresholds, mix and step costs", () => {
+  const processed = 500_000_000;
+  const earned = processed * 0.008;
+  const cost = processed * 0.0044 + 500 * 900;
+  assert.deepEqual(
+    [earned, cost, earned - cost],
+    [4_000_000, 2_650_000, 1_350_000],
+  );
+  assert.match(
+    pricing[0]!.contentVi,
+    /4 triệu đồng[^\n]+2,65 triệu[^\n]+1,35 triệu/,
+  );
+
+  const target = 80 * (210_000 - 90_000);
+  const discountMargin = 180_000 - 90_000;
+  assert.equal(Math.ceil((target + 450_000) / discountMargin), 112);
+  assert.equal(108 * discountMargin - 450_000 - target, -330_000);
+  assert.match(pricing[1]!.contentVi, /112\.[^\n]+thiếu 330\.000 đồng/);
+
+  const mix1 = Math.ceil(7_600_000 / (40_000 + 100_000));
+  const mix2 = Math.ceil(7_600_000 / (3 * 40_000 + 100_000));
+  assert.deepEqual([mix1 * 2, mix2 * 4], [110, 140]);
+  assert.match(
+    mixAndCapacity[0]!.contentVi,
+    /tổng 110 khách[^\n]+tổng 140 khách/,
+  );
+  assert.deepEqual(
+    [90 * 95_000 - 7_600_000, 91 * 95_000 - 11_400_000],
+    [950_000, -2_755_000],
+  );
+  assert.match(
+    mixAndCapacity[1]!.contentVi,
+    /950\.000 đồng[^\n]+2\.755\.000 đồng/,
+  );
+  const newPaid = 110 - (96 - 12 + 3);
+  assert.deepEqual(
+    [newPaid, Math.ceil(newPaid / 0.25), Math.ceil(newPaid / 0.15)],
+    [23, 92, 154],
+  );
+  assert.match(
+    throughput.contentVi,
+    /23 quầy trả lần đầu[^\n]+92 quầy[^\n]+154 quầy/,
+  );
+});
+
+test("the pricing workbook uses all paid plans in each scenario and applies the capacity jump once", () => {
+  const rows = fixtureRows("plan-economics.csv");
+  const band = (minutes: number) =>
+    minutes <= 1200 ? 9_800_000 : minutes <= 1550 ? 11_500_000 : undefined;
+  const simulate = (scenario: string) => {
+    const records = rows.filter((row) => row[0] === scenario);
+    assert.equal(records.length, 2);
+    assert.equal(new Set(records.map((row) => row[1])).size, records.length);
+    const totals = records.reduce(
+      (sum, row) => {
+        const [accounts, price, perAccount, minutes] = row.slice(2).map(Number);
+        return {
+          accounts: sum.accounts + accounts!,
+          revenue: sum.revenue + accounts! * price!,
+          costs: sum.costs + accounts! * perAccount!,
+          minutes: sum.minutes + accounts! * minutes!,
+        };
+      },
+      { accounts: 0, revenue: 0, costs: 0, minutes: 0 },
+    );
+    const fixed = band(totals.minutes);
+    assert.ok(fixed !== undefined);
+    const contribution = totals.revenue - totals.costs;
+    const operating =
+      contribution - fixed - (scenario === "base" ? 0 : 450_000);
+    return [
+      totals.accounts,
+      totals.revenue,
+      totals.costs,
+      contribution,
+      totals.minutes,
+      operating,
+    ];
+  };
+  assert.deepEqual(
+    [band(1200), band(1201), band(1550), band(1551)],
+    [9_800_000, 11_500_000, 11_500_000, undefined],
+  );
+  assert.deepEqual(
+    simulate("base"),
+    [114, 21_910_000, 11_140_000, 10_770_000, 1110, 970_000],
+  );
+  assert.deepEqual(
+    simulate("promo"),
+    [144, 25_110_000, 14_000_000, 11_110_000, 1386, -840_000],
+  );
+  assert.deepEqual(
+    simulate("promo_downside"),
+    [134, 23_070_000, 12_940_000, 10_130_000, 1270, -1_820_000],
+  );
+  const file = `${fintechPractice}/plan-economics.csv`;
+  for (const body of [pricingWorkshop.content, pricingWorkshop.contentVi]) {
+    const blocks = readingBlocks(body);
+    assert.ok(
+      blocks.some(
+        ({ kind, content }) => kind === "text" && content.includes(file),
+      ),
+    );
+    const answer = blocks.find(({ kind }) => kind === "answer")?.content ?? "";
+    assert.doesNotMatch(answer, /plan-economics\.csv/);
+    assert.match(answer, /970[,.]000[^\n]+840[,.]000[^\n]+1[,.]82/);
+  }
+  assert.deepEqual(
+    lessons
+      .filter(({ content }) => content.includes(file))
+      .map(({ key }) => key),
+    [pricingWorkshop.key],
   );
 });
 
