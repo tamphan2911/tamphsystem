@@ -17,6 +17,8 @@ import {
 } from "lucide-react";
 import { CourseArtwork } from "@/sites/learn/components/CourseArtwork";
 import { CourseProgress } from "@/sites/learn/components/CourseProgress";
+import { CourseEnrollmentTime } from "@/sites/learn/components/CourseEnrollmentTime";
+import { courseAssessmentFinishes } from "@/sites/learn/lib/courseEnrollmentTime";
 import { TextbookExcerpts } from "@/sites/learn/components/TextbookExcerpts";
 import { beginnerPythonTextbook } from "@repo/db/prisma/learning-content/python-finance-lessons/remaster-cases";
 import { machineLearningTextbook } from "@repo/db/prisma/learning-content/uel/machine-learning-remaster-types";
@@ -80,7 +82,10 @@ export default async function CourseDetailPage({
         level: true,
         author: { select: { name: true } },
         enrollments: userId
-          ? { where: { userId }, select: { progressPercentage: true } }
+          ? {
+              where: { userId },
+              select: { progressPercentage: true, enrolledAt: true },
+            }
           : false,
         modules: {
           orderBy: { order: "asc" },
@@ -123,6 +128,12 @@ export default async function CourseDetailPage({
   if (!course) notFound();
 
   const enrollment = course.enrollments?.[0];
+  const finishedAt =
+    enrollment && userId
+      ? (await courseAssessmentFinishes(prisma, userId, [courseId])).get(
+          courseId,
+        ) ?? null
+      : null;
   const completed = new Set(completions.map(({ sessionId }) => sessionId));
   const started = new Set(progress.map(({ sessionId }) => sessionId));
   const sessions = course.modules.flatMap((module) => module.sessions);
@@ -248,6 +259,12 @@ export default async function CourseDetailPage({
             {enrollment ? (
               <>
                 <CourseProgress value={enrollment.progressPercentage} />
+                <CourseEnrollmentTime
+                  enrolledAt={enrollment.enrolledAt}
+                  finishedAt={finishedAt}
+                  now={new Date()}
+                  language={language}
+                />
                 {nextSession ? (
                   <Link
                     href={`${courseHref}/sessions/${nextSession.id}`}

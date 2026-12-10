@@ -12,6 +12,8 @@ import {
 } from "lucide-react";
 import { CourseArtwork } from "@/sites/learn/components/CourseArtwork";
 import { CourseProgress } from "@/sites/learn/components/CourseProgress";
+import { CourseEnrollmentTime } from "@/sites/learn/components/CourseEnrollmentTime";
+import { courseAssessmentFinishes } from "@/sites/learn/lib/courseEnrollmentTime";
 import { HeroSearchBox } from "@/sites/learn/components/HeroSearchBox";
 import { auth } from "../../../../auth";
 import { prisma } from "@repo/db";
@@ -91,11 +93,24 @@ export default async function CoursesListingPage({
       level: true,
       modules: { select: { _count: { select: { sessions: true } } } },
       enrollments: userId
-        ? { where: { userId }, select: { progressPercentage: true } }
+        ? {
+            where: { userId },
+            select: { progressPercentage: true, enrolledAt: true },
+          }
         : false,
     },
     orderBy: { updatedAt: "desc" },
   });
+  const finished = userId
+    ? await courseAssessmentFinishes(
+        prisma,
+        userId,
+        courses
+          .filter(({ enrollments }) => enrollments?.length)
+          .map(({ id }) => id),
+      )
+    : null;
+  const now = new Date();
 
   return (
     <div className="mx-auto max-w-[72rem] pb-12 pt-6 sm:pt-12">
@@ -209,8 +224,8 @@ export default async function CoursesListingPage({
               data-course-layout={layout}
               className={
                 list
-                  ? "grid min-w-0 items-center gap-x-6 gap-y-3 px-3 py-4 sm:grid-cols-[minmax(0,1fr)_minmax(8rem,auto)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_minmax(9rem,auto)]"
-                  : "grid min-w-0 grid-rows-[minmax(8.5rem,1fr)_6.5rem_4.5rem] rounded-lg border border-learn-border bg-learn-panel"
+                  ? "grid min-w-0 items-center gap-x-6 gap-y-3 px-3 py-4 sm:grid-cols-[minmax(0,1fr)_minmax(13rem,auto)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_minmax(13rem,auto)]"
+                  : "grid min-w-0 grid-rows-[minmax(8.5rem,1fr)_6.5rem_minmax(4.5rem,auto)] rounded-lg border border-learn-border bg-learn-panel"
               }
             >
               <div
@@ -266,27 +281,33 @@ export default async function CoursesListingPage({
               </div>
               <div
                 className={
-                  list
-                    ? "flex min-w-0 flex-wrap items-center gap-2 sm:flex-col sm:items-end"
-                    : "flex min-w-0 items-center justify-between gap-3 border-t border-learn-border px-3"
+                  list ? "min-w-0" : "min-w-0 border-t border-learn-border p-3"
                 }
               >
-                {enrollment && (
-                  <div
-                    className={
-                      list ? "w-full max-w-40" : "min-w-0 max-w-40 flex-1"
-                    }
+                <div className="flex min-w-0 items-center gap-3">
+                  {enrollment && (
+                    <div className="min-w-0 max-w-40 flex-1">
+                      <CourseProgress value={enrollment.progressPercentage} />
+                    </div>
+                  )}
+                  <Link
+                    href={href}
+                    className="learn-action ml-auto inline-flex min-h-9 shrink-0 items-center gap-2 rounded-md px-2 text-[14px] font-semibold text-learn-accent hover:bg-learn-hover"
                   >
-                    <CourseProgress value={enrollment.progressPercentage} />
+                    {enrollment ? t("Continue") : t("View course")}{" "}
+                    <ArrowRight aria-hidden="true" className="size-4" />
+                  </Link>
+                </div>
+                {enrollment && (
+                  <div className="mt-2">
+                    <CourseEnrollmentTime
+                      enrolledAt={enrollment.enrolledAt}
+                      finishedAt={finished?.get(course.id) ?? null}
+                      now={now}
+                      language={language}
+                    />
                   </div>
                 )}
-                <Link
-                  href={href}
-                  className="learn-action inline-flex min-h-9 shrink-0 items-center gap-2 rounded-md px-2 text-[14px] font-semibold text-learn-accent hover:bg-learn-hover"
-                >
-                  {enrollment ? t("Continue") : t("View course")}{" "}
-                  <ArrowRight aria-hidden="true" className="size-4" />
-                </Link>
               </div>
             </article>
           );
