@@ -72,6 +72,7 @@ import { provisionBeginnerPythonMedia } from "./provision-beginner-python-media"
 import { provisionBeginnerPythonTheory } from "./provision-beginner-python-theory";
 import { provisionBeginnerPythonApplicationTheory } from "./provision-beginner-python-application-theory";
 import { provisionPythonWorkspace } from "./provision-python-workspace";
+import { provisionDesktopSetup } from "./provision-desktop-setup";
 import { pythonSetupBody, pythonSetupTitles } from "../packages/db/prisma/learning-content/python-finance-lessons/notebook-setup";
 import { provisionBeginnerPythonWalkthroughs } from "./provision-beginner-python-walkthroughs";
 import { provisionBeginnerReconciliation } from "./provision-beginner-python-reconciliation";
@@ -692,6 +693,7 @@ async function main() {
       await extendCrowdfundingDraft(tx);
       await releaseCrowdfundingCourse(tx);
       await provisionPythonWorkspace(tx);
+      await provisionDesktopSetup(tx);
       for (const courseId of [
         ...(macroCreated ? [macroeconomics.id] : []),
         ...(researchCreated ? [researchMethods.id] : []),
