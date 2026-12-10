@@ -136,6 +136,121 @@ export function crowdPlatformReview() {
           ),
         ),
       ),
+      {
+        key: "mechanism-and-output",
+        cases: [
+          one(
+            t(
+              "A workshop wants residents to submit prototype drawings, but it does not need capital or outcome estimates. Which mechanism fits?",
+              "Một xưởng muốn người dân nộp bản vẽ nguyên mẫu, không cần vốn hay ước tính kết quả. Cách nào phù hợp?",
+            ),
+            t(
+              "An open call for designs with judging and reuse terms.",
+              "Lời mời nộp bản vẽ có tiêu chí chấm và điều khoản sử dụng lại.",
+            ),
+            t(
+              "A campaign offering rewards for settled pledges.",
+              "Chiến dịch hứa trả thưởng để nhận tiền góp.",
+            ),
+            t(
+              "A simulated claim about the opening date.",
+              "Hợp đồng mô phỏng về ngày khai trương.",
+            ),
+            t(
+              "An account that reports only post-approval payouts.",
+              "Tài khoản chỉ báo khoản đã chuyển sau duyệt.",
+            ),
+          ),
+          one(
+            t(
+              "A public call collected 40 design entries. No money was requested. What can the organizer report?",
+              "Đợt mời công khai thu 40 bản thiết kế và không kêu gọi tiền. Bên tổ chức có thể báo gì?",
+            ),
+            t(
+              "Forty submissions were received, with no funding collected through the call.",
+              "Đã nhận 40 bài nộp; đợt này không thu tiền góp.",
+            ),
+            t(
+              "Forty projects reached their funding targets.",
+              "Bốn mươi dự án đạt mục tiêu gọi vốn.",
+            ),
+            t(
+              "Forty independent forecasts agreed.",
+              "Bốn mươi dự báo độc lập đã đồng ý với nhau.",
+            ),
+            t(
+              "Forty prototypes passed the test.",
+              "Bốn mươi nguyên mẫu đã vượt kiểm tra.",
+            ),
+          ),
+          one(
+            t(
+              "A simulated claim pays 100 points if a project delivers by June 30. It trades at 62 before the date. What is 62?",
+              "Hợp đồng mô phỏng trả 100 điểm nếu dự án giao trước hoặc đúng 30/6. Trước hạn, giá là 62 điểm. Số 62 biểu thị gì?",
+            ),
+            t(
+              "A market signal under the stated assumptions, not a verified delivery.",
+              "Tín hiệu từ thị trường theo các giả định, không phải xác nhận đã giao.",
+            ),
+            t(
+              "Sixty-two million VND in cash for production.",
+              "Sáu mươi hai triệu đồng vốn sản xuất.",
+            ),
+            t(
+              "Sixty-two verified deliveries.",
+              "Sáu mươi hai lượt giao được xác minh.",
+            ),
+            t(
+              "A guarantee of payment to suppliers.",
+              "Bảo đảm nhà cung cấp được thanh toán.",
+            ),
+          ),
+          one(
+            t(
+              "A design call is public but accepts only a file format costing contributors money to produce. What does this show about access?",
+              "Cuộc mời thiết kế công khai nhưng chỉ nhận định dạng mà người nộp phải trả phí để tạo. Điều này cho thấy gì về khả năng tham gia?",
+            ),
+            t(
+              "Anyone may see the call, while the format still limits practical participation.",
+              "Ai cũng có thể đọc lời mời, nhưng định dạng vẫn hạn chế khả năng tham gia thực tế.",
+            ),
+            t(
+              "Everyone has equal practical access because the page is public.",
+              "Ai cũng có khả năng tham gia như nhau vì trang công khai.",
+            ),
+            t(
+              "A public call is necessarily a funding campaign.",
+              "Lời mời công khai nhất thiết là một chiến dịch gọi vốn.",
+            ),
+            t(
+              "The constraint disappears once the results are announced.",
+              "Rào cản tự mất đi khi công bố kết quả.",
+            ),
+          ),
+          one(
+            t(
+              "Residents propose funding a workshop and separately forecasting inspection. What rule makes the forecast outcome auditable?",
+              "Người dân muốn tài trợ một xưởng và dự báo kết quả kiểm tra riêng. Quy tắc nào giúp kiểm chứng kết quả dự báo?",
+            ),
+            t(
+              "Name the exact event, date and verifier before people participate.",
+              "Xác định trước sự kiện cụ thể, ngày và người xác minh.",
+            ),
+            t(
+              "Use total pledges instead of the inspection result.",
+              "Lấy tổng cam kết góp để thay kết quả kiểm tra.",
+            ),
+            t(
+              "Change the passing criteria after predictions arrive.",
+              "Đổi chuẩn đạt sau khi nhận dự báo.",
+            ),
+            t(
+              "Count each payment as one correct forecast regardless of outcome.",
+              "Tính mỗi khoản thanh toán là một dự báo đúng bất kể kết quả.",
+            ),
+          ),
+        ],
+      },
     ],
     medium: [
       family("read-opposing-rates", ({ town, count }) =>

@@ -18,6 +18,7 @@ import {
 import { crowdGovernanceReview } from "./governance-review";
 import { readingGovernanceRules, institutionsSource } from "./governance-rules";
 import { payoutFile, readingGovernanceWorkshop } from "./governance-workshop";
+import { crowdGovernance } from "./governance";
 import { crowdDraft } from "./index";
 
 test("governance readings and downloaded evidence appear only where they are directly used", () => {
@@ -147,7 +148,7 @@ test("governance review keeps assessment choices bilingual and scores ten distin
   assert.equal(bank.seconds, 1920);
   const previous = new Set(
     crowdDraft
-      .slice(0, -1)
+      .filter(({ key }) => key !== crowdGovernance.key)
       .flatMap(({ review }) => review().questions.map(({ id }) => id)),
   );
   const used = new Set<string>();

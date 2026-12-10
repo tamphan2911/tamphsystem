@@ -3,6 +3,7 @@ import { readingPlatformCases } from "./platform-cases";
 import { readingPlatformCohorts } from "./platform-cohorts";
 import { readingPlatformFees } from "./platform-fees";
 import { readingPlatformMatches } from "./platform-matches";
+import { readingPlatformMechanisms } from "./platform-mechanisms";
 import { readingPlatformNetwork } from "./platform-network";
 import { readingPlatformSettlement } from "./platform-settlement";
 import { readingPlatformWorkshop } from "./platform-workshop";
@@ -20,6 +21,10 @@ export const crowdPlatform = {
         "Giao dịch bị vướng ở đâu trên nền tảng gọi vốn?",
       ),
       topics: [
+        t(
+          "Choose among crowd work, funding and forecasting",
+          "Chọn giữa huy động công sức, gọi vốn và thu thập dự báo",
+        ),
         t(
           "Distinguish same-side and cross-side effects",
           "Phân biệt tác động cùng phía và chéo phía",
@@ -54,6 +59,7 @@ export const crowdPlatform = {
         "Dùng tỷ lệ trên các nhóm có thể so sánh và quy tắc phân bổ đơn giản để đưa ra đề xuất. Bài thực hành dùng bảng tính, không cần tài khoản nền tảng hay tiền thật.",
       ),
     }),
+    readingPlatformMechanisms,
     readingPlatformNetwork,
     readingPlatformFees,
     readingPlatformCohorts,

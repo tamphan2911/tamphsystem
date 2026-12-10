@@ -25,9 +25,9 @@ The 32-minute opening review draws ten questions from 105 bilingual items. Tests
 
 ## Marketplace participation and matching
 
-Eight bilingual sessions cover same-side and cross-side effects, fee allocation, visitor cohorts and standardization, matching under capacity, and the payment stages. The real-case comparison uses Kickstarter's historical testimony for the funding rule and Kiva's help article for partner net billing. It does not treat either case as a current regulatory rule or compare incompatible success metrics.
+Nine bilingual sessions cover crowdsourcing versus funding and forecasting, practical barriers to access, same-side and cross-side effects, fee allocation, visitor cohorts and standardization, matching under capacity, and the payment stages. The real-case comparison uses Kickstarter's historical testimony for the funding rule and Kiva's help article for partner net billing. It does not treat either case as a current regulatory rule or compare incompatible success metrics.
 
-Only the Foundry worksheet uses the original synthetic marketplace-cohorts.csv. Learners compare four separate rates across matched windows. The reference checks distinguish an unmatched search, a failed payment, a future settlement, and a settled but unpaid order. The 32-minute review draws ten questions from 100 bilingual items. It has its own IDs and has been checked for ten non-repeating attempts and matching answer keys.
+Only the Foundry worksheet uses the original synthetic marketplace-cohorts.csv. Learners compare four separate rates across matched windows. The reference checks distinguish an unmatched search, a failed payment, a future settlement, and a settled but unpaid order. The 32-minute review draws ten questions from 105 bilingual items, including decisions about crowd financing, open design calls and forecast claims. It has its own IDs and has been checked for ten non-repeating attempts and matching answer keys.
 
 ## Lending and investment
 
@@ -52,21 +52,22 @@ cash timing bridge, the offsetting allocations, and the return correction.
 The 32-minute review draws ten questions from 100 bilingual items and was
 checked for ten non-repeating attempts, scoring, and answer privacy.
 
-The draft has 31 instructional sessions across four sections, each with a timed
-review. Outcomes, network evidence, the capstone and cumulative assessments
-are still to be built. No lessons are published.
-
-## Outcomes and network evidence: coverage check
+## Outcomes and network evidence
 
 Drive contains the primary textbook in the course's shared reference folder.
 Use the publisher's open chapter links for learner access. The original UEL
 outline's analytics topics require performance measures, predictive and
-econometric models, applied network analysis, and alternative data. Two
-unassembled readings distinguish volume from project outcomes and show how
-missing repayments can reverse a comparison. Only the former assigns Chapter 3
-figures 3.1–3.2 for a specific interpretation task. Tests recompute all
-rates, enumerate possible missing outcomes and show why the ranking is
-unresolved. Follow these with prediction-time eligibility, cohort validation,
-selection, verified network edges, and limits of a causal interpretation. The
-launch and platform material still needs an explicit comparison of
-crowdsourcing and prediction markets with crowdfunding before release.
+econometric models, applied network analysis, and alternative data. Eight
+sessions cover these topics. Chapter 3 figures 3.1–3.2 support a comparison
+of historical volume measures; precise outside readings accompany only the
+confusion matrix and policy comparison. Distinguish a verified settled edge
+from its weight and unknown mention counts from genuine zeros.
+
+The sole new CSV is assigned to the workshop. It lets learners freeze a
+threshold on validation, apply a stable ordering and capacity cap to a later
+test, and compare selected shares with recall by channel. Tests reproduce
+both confusion matrices, possible rates when outcomes are missing, network
+overlap, and policy contrasts. The 32-minute review rotates ten bilingual
+questions from 100 items. The draft now has 40 instructional sessions in five
+sections. The independent capstone, separate cumulative assessments, and
+full-course provisioning and live verification still remain.

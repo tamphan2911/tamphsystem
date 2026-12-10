@@ -15,6 +15,10 @@ import { crowdDraft } from "./index";
 import { crowdPractice } from "./model";
 import { platformCaseSources, readingPlatformCases } from "./platform-cases";
 import { crowdPlatform } from "./platform";
+import {
+  predictionMarketSource,
+  readingPlatformMechanisms,
+} from "./platform-mechanisms";
 import { crowdPlatformReview } from "./platform-review";
 import { readingPlatformWorkshop } from "./platform-workshop";
 
@@ -27,9 +31,10 @@ test("the platform draft keeps stable bilingual sessions and restricts the pilot
   }));
   assert.deepEqual(sections, [
     { key: "crowd-financing-models", count: 7 },
-    { key: "platforms-and-matching", count: 8 },
+    { key: "platforms-and-matching", count: 9 },
     { key: "lending-and-investment", count: 8 },
     { key: "governance-and-controls", count: 8 },
+    { key: "outcomes-and-network-evidence", count: 8 },
   ]);
   assert(isLessonPracticeFile(pilotFile));
   const ids = new Set<string>();
@@ -48,6 +53,10 @@ test("the platform draft keeps stable bilingual sessions and restricts the pilot
           lesson.content !== lesson.contentVi,
       );
       assert.deepEqual(links(lesson.content), links(lesson.contentVi), id);
+      assert.equal(
+        links(lesson.content).includes(predictionMarketSource),
+        lesson.key === readingPlatformMechanisms.key,
+      );
       assert.equal(
         links(lesson.content).includes(pilotFile),
         lesson.key === readingPlatformWorkshop.key,
@@ -161,7 +170,11 @@ test("platform review draws ten disjoint attempts with bilingual public question
   const bank = crowdPlatformReview();
   assert(validRules(bank.blueprint) && isProgressive(bank.blueprint));
   assert(hasRotationCapacity(bank.blueprint, bank.questions));
-  assert.equal(bank.questions.length, 100);
+  assert.equal(bank.questions.length, 105);
+  assert.equal(
+    bank.questions.filter((q) => q.kind === "SINGLE_CHOICE").length,
+    25,
+  );
   assert.equal(bank.seconds, 1920);
   const openingIds = new Set(
     crowdDraft[0].review().questions.map(({ id }) => id),
