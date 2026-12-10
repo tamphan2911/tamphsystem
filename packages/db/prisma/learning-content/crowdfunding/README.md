@@ -218,3 +218,26 @@ without the repository's provenance marker is not changed or published.
 
 See the [theory-first audit](../THEORY-FIRST-AUDIT.md#crowdfunding-and-crowd-markets-before-application)
 for the topic and assessment map.
+
+## Textbook Chapter Practice
+
+The chapter update adds ten standalone readings at the front of the five
+sections and five optional practice sets before the timed section reviews.
+The existing case lessons remain after the foundations. The chapter maps
+assign the specific book topic, table, or figure that supports the theory.
+The questions and expandable bilingual explanations are original because the
+primary text is a research collection, not a workbook.
+
+| Section | Read before cases | Check before the review |
+| --- | --- | --- |
+| Funding models | Ch. 2: rights, model choice and release thresholds | Classify a hybrid claim; separate the funding threshold from usable cash |
+| Platform markets | Chs. 11 and 2: financial function, technology and intermediaries | Distinguish unique campaigns, compatible matches and completed trades |
+| Lending and investment | Chs. 4 and 5: allocation of credit risk, ownership and exit | Distinguish servicing from exposure, and dilution from a realized loss |
+| Governance | Ch. 8: stakeholder conflicts, disclosure and safeguards | Separate prevention from detection and connect evidence to an approval |
+| Outcomes | Ch. 3: scope and units of historical market figures | Separate volume from delivery; compare equal follow-up and report missing outcomes |
+
+This update keeps the existing session URLs and all seven timed assessments.
+Its PostgreSQL rehearsal verified a frozen attempt, all 915 bank items,
+reading progress, and an instructor-edited Vietnamese introduction. A passed
+section keeps credit after the new readings appear; optional practice never
+counts toward completion.
