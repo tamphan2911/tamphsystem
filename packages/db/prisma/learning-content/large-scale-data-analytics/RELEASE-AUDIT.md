@@ -28,14 +28,16 @@ The Parquet layout and Spark shuffle labs generate their inputs. The layout exer
 
 The distinct-customer and pooled-percentile labs have embedded input, not downloads. They independently compare Spark's exact operations with key deduplication and frequency-based aggregation. The browser exercise has separate data and checks a compact histogram representing a billion measured durations.
 
+The approximation labs generate their inputs directly in Spark and distinguish exact count error from rank tolerance. The separate browser audit uses integer basis-point comparisons, rejects rounded boundary decisions, and retains an unknown state for zero known customers.
+
 ## Instructional depth to build
 
-The current draft has 61 instructional sessions, plus one optional SQL diagnostic, eight timed assessments and the capstone. The repository's full-course plan calls for at least 150 substantive sessions. The following counts are planning targets, not a claim that these sessions exist. Count a session only after its objective, examples, practice, and checks have been audited.
+The current draft has 64 instructional sessions, plus one optional SQL diagnostic, eight timed assessments and the capstone. The repository's full-course plan calls for at least 150 substantive sessions. The following counts are planning targets, not a claim that these sessions exist. Count a session only after its objective, examples, practice, and checks have been audited.
 
 | Section                   | Draft instructional sessions | Planning target | Next substantive practice                                                                                                                                               |
 | ------------------------- | ---------------------------: | --------------: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Local baseline            |                           10 |              22 | Compare dispatch counts from successive extracts, test alternative verification policies, and bound fleet-wide performance when measurements remain missing.            |
-| Distributed execution     |                           20 |              25 | Compare approximate distinct and quantile estimators with exact references, interpret task-level spill, and contrast retry with durable output recovery.                |
+| Distributed execution     |                           23 |              25 | Interpret task-level spill and contrast retry with durable output recovery.                                                                                             |
 | Ingestion and storage     |                           12 |              26 | Extend the transactional ledger with explicit corrections and recovery checks; compare metadata pruning against row-group filtering.                                    |
 | DataFrame transformations |                            9 |              26 | Add null-safe domain checks, grouped windows with changing record cadence, replay/version invariants, and independent output contracts.                                 |
 | SQL and exploration       |                            6 |              27 | Build query parity tests across multiple grains; investigate missingness with coverage panels, paired observations, and competing explanations; plan a follow-up audit. |

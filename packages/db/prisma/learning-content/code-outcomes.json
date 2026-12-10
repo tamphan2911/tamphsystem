@@ -2024,6 +2024,24 @@
     "output": "EAST:0/2;median,p90,mean_of_medians,weighted_medians=NA,NA,NA,NA\nNORTH:6/7;median,p90,mean_of_medians,weighted_medians=17.0,21.0,11.0,13.7\nSOUTH:4/4;median,p90,mean_of_medians,weighted_medians=6.0,12.0,6.0,6.0",
     "runtime": "Python 3.12.10, PySpark 3.5.10, Java 17"
   },
+  "48e5579e3cdfca909045b414ec0864a17da39d6a6196493fc270763d6a2e173f": {
+    "kind": "console",
+    "note": [
+      "A 0.45% underestimate still changes NORTH's decision. EAST has no known customers, so the error and verdict are undefined.",
+      "Ước lượng thấp hơn 0,45% vẫn làm đổi kết luận của NORTH. EAST không có mã khách dùng được, nên không xác định sai số hay kết luận."
+    ],
+    "output": "EAST:identified=0/100;exact=0;threshold=1\n  rsd10:estimate=0;relative_error=NA;decision=unknown\n  rsd02:estimate=0;relative_error=NA;decision=unknown\nNORTH:identified=6000/6000;exact=2000;threshold=2000\n  rsd10:estimate=1898;relative_error=-5.10%;decision=hold,changed\n  rsd02:estimate=1991;relative_error=-0.45%;decision=hold,changed\nSOUTH:identified=600/900;exact=200;threshold=210\n  rsd10:estimate=199;relative_error=-0.50%;decision=hold,same\n  rsd02:estimate=198;relative_error=-1.00%;decision=hold,same",
+    "runtime": "Python 3.12.10, PySpark 3.5.10, Java 17"
+  },
+  "1e20667bf40ff5d6f81be3adabf6038437138b73a1a52287ab1049013d49d364": {
+    "kind": "console",
+    "note": [
+      "The wider rank band admits 100 minutes, reversing the exact 10-minute verdict. The rank check does not bound the difference in minutes.",
+      "Dải hạng rộng cho phép 100 phút, làm đảo kết luận của kết quả chính xác 10 phút. Kiểm tra hạng không giới hạn chênh lệch số phút."
+    ],
+    "output": "coverage:990/1000;exact_p90=10\neps=0.1:value=100;ranks=900-990;allowed=792-990;rank_check=True;decision=review,changed\neps=0.05:value=10;ranks=1-899;allowed=841-941;rank_check=True;decision=hold,same\neps=0.005:value=10;ranks=1-899;allowed=886-896;rank_check=True;decision=hold,same\nall_missing:[]",
+    "runtime": "Python 3.12.10, PySpark 3.5.10, Java 17"
+  },
   "fe902778cbb7b9c29439b810fd5e0a5ae250e83e2cc8bf37b45dd5a047f33c40": {
     "kind": "console",
     "note": [

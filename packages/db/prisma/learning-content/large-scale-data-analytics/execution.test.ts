@@ -9,6 +9,9 @@ import {
 } from "../../../../../apps/web/sites/learn/lib/completionRules";
 import { verifiedLessonOutcome } from "../../../../../apps/web/sites/learn/lib/lessonCodeOutcomes";
 import { adaptivePlanCode, adaptivePlanOutput } from "./adaptive-plan";
+import { approxAuditCoding } from "./approx-audit-coding";
+import { approxCustomersCode, approxCustomersOutput } from "./approx-customers";
+import { approxRankCode, approxRankOutput } from "./approx-rank";
 import { distinctMergeCode, distinctMergeOutput } from "./distinct-merge";
 import { executionAuditCoding } from "./execution-audit-coding";
 import { executionGrainCode, executionGrainOutput } from "./execution-grain";
@@ -93,6 +96,59 @@ function runSpark(code: string) {
     .filter((line) => line && !line.startsWith("SUCCESS: "))
     .join("\n");
 }
+
+test("approximation labs record the executed Spark outputs", () => {
+  assert.equal(
+    verifiedLessonOutcome("python", approxCustomersCode)?.output,
+    approxCustomersOutput,
+  );
+  assert.equal(
+    verifiedLessonOutcome("python", approxRankCode)?.output,
+    approxRankOutput,
+  );
+});
+
+test(
+  "approximate customer errors stay fixed when a policy threshold moves",
+  { skip: !spark },
+  () => {
+    assert.equal(runSpark(approxCustomersCode), approxCustomersOutput);
+    assert.equal(
+      runSpark(
+        approxCustomersCode.replace(
+          '"NORTH": 2000, "SOUTH": 210',
+          '"NORTH": 2001, "SOUTH": 210',
+        ),
+      ),
+      approxCustomersOutput
+        .replace("threshold=2000", "threshold=2001")
+        .replaceAll("hold,changed", "hold,same"),
+    );
+  },
+);
+
+test(
+  "small rank errors can admit widely separated values without a decision guarantee",
+  { skip: !spark },
+  () => {
+    assert.equal(runSpark(approxRankCode), approxRankOutput);
+    const extraTolerance = approxRankCode.replace(
+      "0.1, 0.05, 0.005",
+      "0.1, 0.05, 0.005, 0.01",
+    );
+    const expanded = runSpark(extraTolerance).split("\n");
+    const variant = expanded.find((line) => line.startsWith("eps=0.01:"));
+    assert.match(variant ?? "", /allowed=881-901;rank_check=True/);
+    assert.deepEqual(
+      expanded.filter((line) => line !== variant),
+      approxRankOutput.split("\n"),
+    );
+    const [, slowFirst] = /^eps=0\.1:value=100;ranks=(\d+)-/.exec(
+      expanded[1]!,
+    )!;
+    assert(Number(slowFirst) <= 901);
+  },
+);
 
 test("the distinct and percentile labs have verified outcomes", () => {
   assert.equal(
@@ -374,6 +430,73 @@ async function browserRunner() {
     }
   };
 }
+
+test(
+  "the approximation audit grader checks inclusive boundaries and avoids rounding",
+  { skip: !pyodide },
+  async () => {
+    const run = await browserRunner();
+    const reference = `${approxAuditCoding.initialCode}
+groups = data["groups"]
+for name, exact, estimate, threshold, tolerance in sorted(groups):
+    if exact == 0:
+        status = "UNKNOWN"
+    else:
+        too_far = 10000 * abs(estimate - exact) > tolerance * exact
+        changed = (exact >= threshold) != (estimate >= threshold)
+        status = (("BOTH" if changed else "ERROR") if too_far
+                  else ("DECISION" if changed else "PASS"))
+    print(f"{name}:{status}")
+if not groups:
+    print("NO GROUPS")`;
+    assert.equal(
+      await run(reference, ""),
+      "city:DECISION\nport:PASS\nunmeasured:UNKNOWN",
+    );
+    const cases = parseCodingTests(approxAuditCoding.completionTests);
+    assert.equal(cases.length, 5);
+    for (const [name, code, expected] of [
+      ["reference", reference, true],
+      [
+        "tolerance excludes equality",
+        reference.replace("> tolerance * exact", ">= tolerance * exact"),
+        false,
+      ],
+      [
+        "round before classifying",
+        reference.replace(
+          "10000 * abs(estimate - exact) > tolerance * exact",
+          "round(10000 * abs(estimate - exact) / exact) > tolerance",
+        ),
+        false,
+      ],
+      [
+        "only look at positive errors",
+        reference.replace("abs(estimate - exact)", "(estimate - exact)"),
+        false,
+      ],
+      [
+        "exclude equality from review",
+        reference.replaceAll(">= threshold", "> threshold"),
+        false,
+      ],
+      [
+        "do not separate decision failures",
+        reference.replace('("DECISION" if changed else "PASS")', '"PASS"'),
+        false,
+      ],
+      [
+        "take approximate result at zero reference",
+        reference.replace('"UNKNOWN"', '"PASS"'),
+        false,
+      ],
+    ] as const) {
+      const outputs = [];
+      for (const { input } of cases) outputs.push(await run(code, input));
+      assert.equal(passesCodingTests(cases, outputs), expected, name);
+    }
+  },
+);
 
 test(
   "the browser percentile grader requires merged frequencies and interpolation at scale",

@@ -1,4 +1,7 @@
 import { readingAdaptivePlan } from "./adaptive-plan";
+import { approxAuditCoding } from "./approx-audit-coding";
+import { readingApproxCustomers } from "./approx-customers";
+import { readingApproxRank } from "./approx-rank";
 import { readingPlan } from "./architecture";
 import { readingBatchReplay } from "./batch-replay";
 import { cohortCoding } from "./cohort-coding";
@@ -139,6 +142,10 @@ export const analyticsOpening = [
             "Gộp khóa không trùng và tần số chính xác thay vì gộp chỉ tiêu đã tính",
           ),
           b(
+            "Validate approximate results and their decisions against exact references",
+            "Đối chiếu kết quả gần đúng và kết luận với các mốc chính xác",
+          ),
+          b(
             "Diagnose partition skew and verify a two-stage aggregate",
             "Tìm phân vùng bị dồn dữ liệu và đối chiếu phép tổng hợp hai bước",
           ),
@@ -169,6 +176,9 @@ export const analyticsOpening = [
       readingDistinctMerge,
       readingPooledPercentiles,
       percentileFrequencyCoding,
+      readingApproxCustomers,
+      readingApproxRank,
+      approxAuditCoding,
       readingSkew,
       skewCoding,
     ],

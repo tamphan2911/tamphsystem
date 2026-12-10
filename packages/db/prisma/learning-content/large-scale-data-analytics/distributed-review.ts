@@ -20,6 +20,54 @@ const context = (hub: string, question: Text) =>
   b(`For ${hub}: ${question[0]}`, `Tại ${hub}: ${question[1]}`);
 
 const easy = [
+  family("close-estimate-different-verdict", (hub, i) =>
+    one(
+      b(
+        `At ${hub}, an exact count of ${i + 400} reaches the review threshold of the same value. The approximate count is one lower and within tolerance. What should the audit flag?`,
+        `Tại ${hub}, số chính xác ${i + 400} vừa chạm ngưỡng xem lại. Số ước lượng thấp hơn một nhưng sai số vẫn trong mức cho phép. Bảng kiểm định cần báo gì?`,
+      ),
+      b(
+        "Error is within tolerance, but the threshold decision changed.",
+        "Sai số trong mức cho phép nhưng kết luận tại ngưỡng đã đổi.",
+      ),
+      b(
+        "Both checks pass because the counts are close.",
+        "Cả hai kiểm tra đạt vì hai số đếm gần nhau.",
+      ),
+      b(
+        "Both checks fail because any nonzero error is unacceptable.",
+        "Cả hai kiểm tra không đạt vì sai số khác 0 đều không chấp nhận.",
+      ),
+      b(
+        "The exact and approximate decisions are unknown.",
+        "Không xác định được cả kết luận chính xác lẫn gần đúng.",
+      ),
+    ),
+  ),
+  family("rank-band-not-a-time-bound", (hub, i) =>
+    one(
+      b(
+        `At ${hub}, admissible ranks for an approximate p90 include deliveries of 10 minutes and ${i + 65} minutes. What follows from the rank guarantee alone?`,
+        `Tại ${hub}, dải hạng được phép của p90 gần đúng có các đơn giao trong 10 phút và ${i + 65} phút. Chỉ từ giới hạn hạng, có thể kết luận gì?`,
+      ),
+      b(
+        "Either value may fit the rank check, and the operational threshold can distinguish them.",
+        "Cả hai giá trị có thể đạt kiểm tra hạng, nhưng ngưỡng vận hành vẫn có thể cho hai kết luận.",
+      ),
+      b(
+        "The error in minutes cannot exceed the number of ranks allowed.",
+        "Sai số theo phút không thể vượt số hạng cho phép.",
+      ),
+      b(
+        "The smaller time must be the exact p90.",
+        "Số phút nhỏ hơn chắc chắn là p90 chính xác.",
+      ),
+      b(
+        "The average of the two times must be the approximate p90.",
+        "Trung bình hai số phút chắc chắn là p90 gần đúng.",
+      ),
+    ),
+  ),
   family("union-overlap-before-count", (hub, i) =>
     one(
       b(

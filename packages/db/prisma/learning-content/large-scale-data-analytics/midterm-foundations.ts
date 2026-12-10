@@ -201,10 +201,10 @@ export const midtermDistributed = examBank(
       "Truy vấn đã chạy mà không áp dụng quy tắc gộp đó.",
     ),
     pair(
-      "The laptop and one production run have different time profiles.",
-      "Máy cá nhân và một lần chạy thật có thời gian khác nhau.",
-      "Do not infer network performance from local timing.",
-      "Không suy hiệu năng mạng từ thời gian trên máy cá nhân.",
+      "An approximate count is close to the exact result but lands across a policy boundary.",
+      "Số đếm gần đúng sát kết quả chính xác nhưng nằm phía bên kia ngưỡng chính sách.",
+      "Flag the changed decision even when the numerical tolerance passes.",
+      "Báo kết luận bị đổi dù sai số số học trong mức cho phép.",
     ),
     pair(
       "One task handles almost all intermediate rows.",
