@@ -32,9 +32,14 @@ import { readingLaunchTierCapacity } from "./launch-tier-capacity";
 import { readingLaunchWorkshop } from "./launch-workshop";
 import { crowdIntroduction, t } from "./model";
 import { readingSettlementLedger } from "./settlement-ledger";
+import { crowdfundingTheory } from "./theory";
 import { readingTiming } from "./timing";
 
 const topics = [
+  t(
+    "Define crowdfunding and compare its participants, models and tradeoffs",
+    "Định nghĩa gọi vốn cộng đồng, phân biệt vai trò, mô hình và ưu nhược điểm",
+  ),
   t(
     "Distinguish a reward, a donation, a loan and an ownership stake",
     "Phân biệt phần thưởng, khoản ủng hộ, khoản vay và cổ phần",
@@ -95,6 +100,7 @@ export const crowdOpening = {
         "Phân loại quyền lợi của người góp, xác định có thu tiền không, rồi lập bảng tính có công thức để đề xuất mở hay tạm hoãn chiến dịch. Phần này dùng tỷ lệ phần trăm và số dư lũy kế, không cần lập trình.",
       ),
     }),
+    crowdfundingTheory,
     readingClaims,
     readingLaunchModelFit,
     readingLaunchRestricted,

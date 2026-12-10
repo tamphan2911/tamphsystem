@@ -11,10 +11,6 @@ import {
   type Answers,
 } from "../../../../../apps/web/sites/learn/lib/exerciseRules";
 import { isLessonPracticeFile } from "../../../../../apps/web/sites/learn/lib/lessonDownloads";
-import {
-  readingGovernanceConflicts,
-  ethicsSource,
-} from "./governance-conflicts";
 import { crowdGovernanceReview } from "./governance-review";
 import { readingGovernanceRules, institutionsSource } from "./governance-rules";
 import { payoutFile, readingGovernanceWorkshop } from "./governance-workshop";
@@ -25,7 +21,6 @@ test("governance readings and downloaded evidence appear only where they are dir
   assert(isLessonPracticeFile(payoutFile));
   for (const [source, owner] of [
     [payoutFile, readingGovernanceWorkshop],
-    [ethicsSource, readingGovernanceConflicts],
     [institutionsSource, readingGovernanceRules],
   ] as const) {
     for (const { lessons } of crowdDraft) {

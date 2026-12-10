@@ -1,8 +1,5 @@
 import { crowdLesson, t } from "./model";
 
-export const ethicsSource =
-  "https://link.springer.com/chapter/10.1007/978-3-030-46309-0_8";
-
 export const readingGovernanceConflicts = crowdLesson({
   key: "separate-platform-incentives-from-campaign-approval",
   title: t(
@@ -57,13 +54,5 @@ export const readingGovernanceConflicts = crowdLesson({
       "Xóa hóa đơn đã sửa khỏi hồ sơ.",
     ),
   ],
-  further: t(
-    "[Chapter 8: Ethical Considerations in Crowdfunding](" +
-      ethicsSource +
-      "): Read the discussion of ethical risks for different stakeholders. Identify one incentive that can conflict with a backer's need for reliable information.",
-    "[Chương 8: Các vấn đề đạo đức trong gọi vốn cộng đồng](" +
-      ethicsSource +
-      "): Đọc phần bàn về rủi ro đạo đức đối với các bên (tiếng Anh). Nêu một động cơ có thể đi ngược nhu cầu có thông tin đáng tin của người góp.",
-  ),
   minutes: 32,
 });

@@ -28,6 +28,7 @@ import { readingLendingUnderwriting } from "./lending-underwriting";
 import { readingLendingValuation } from "./lending-valuation";
 import { readingLendingWorkshop } from "./lending-workshop";
 import { crowdIntroduction, t } from "./model";
+import { lendingTheory } from "./theory";
 
 export const crowdLending = {
   key: "lending-and-investment",
@@ -42,6 +43,10 @@ export const crowdLending = {
         "Bên cho xưởng vay thực sự nhận được gì?",
       ),
       topics: [
+        t(
+          "Distinguish repayment claims, ownership rights and who bears risk",
+          "Phân biệt quyền đòi nợ, quyền sở hữu và bên chịu rủi ro",
+        ),
         t(
           "Trace fees and cash flows on both sides of a loan",
           "Theo dõi phí và dòng tiền ở cả hai bên khoản vay",
@@ -88,6 +93,7 @@ export const crowdLending = {
         "Đối chiếu tiền thu và phí, tách kết quả kỳ vọng khỏi tình huống căng thẳng, và nêu điều còn cần xác minh. Mọi đề nghị và số liệu đều giả định; không cần tài khoản hay tiền thật.",
       ),
     }),
+    lendingTheory,
     readingLendingCash,
     readingLendingParticipants,
     readingLendingServicing,

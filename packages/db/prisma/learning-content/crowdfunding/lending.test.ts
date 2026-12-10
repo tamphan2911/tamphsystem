@@ -18,7 +18,7 @@ import { lendingFile, readingLendingWorkshop } from "./lending-workshop";
 
 test("lending fixtures stay with the relevant bilingual workshop", () => {
   assert(isLessonPracticeFile(lendingFile));
-  assert.equal(crowdLending.lessons.length, 26);
+  assert.equal(crowdLending.lessons.length, 27);
   assert.equal(crowdLending.lessons.at(-1)?.type, "LESSON_WORKSHOP");
   for (const { lessons } of crowdDraft) {
     for (const lesson of lessons) {

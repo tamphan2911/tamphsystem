@@ -1,8 +1,5 @@
 import { crowdLesson, t } from "./model";
 
-export const volumeSource =
-  "https://link.springer.com/chapter/10.1007/978-3-030-46309-0_3";
-
 export const readingOutcomesMetrics = crowdLesson({
   key: "separate-market-volume-from-campaign-outcomes",
   title: t(
@@ -54,13 +51,5 @@ export const readingOutcomesMetrics = crowdLesson({
     ),
     t("The value of pledges in VND.", "Giá trị tiền cam kết tính bằng đồng."),
   ],
-  further: t(
-    "Open [Chapter 3](" +
-      volumeSource +
-      ") and compare figures 3.1 and 3.2. Write the date, measurement unit, and coverage next to each figure. Explain why a change in historical market volume does not tell you the share of projects that met a funding target.",
-    "Mở [Chương 3](" +
-      volumeSource +
-      ") và so Hình 3.1 với Hình 3.2. Ghi thời gian, đơn vị và phạm vi đo cho từng hình. Giải thích vì sao biến động quy mô thị trường trong quá khứ không cho biết tỷ lệ chiến dịch đạt mục tiêu.",
-  ),
   minutes: 37,
 });

@@ -26,6 +26,7 @@ import {
 import { readingGovernanceRules } from "./governance-rules";
 import { readingGovernanceWorkshop } from "./governance-workshop";
 import { crowdIntroduction, t } from "./model";
+import { governanceTheory } from "./theory";
 
 export const crowdGovernance = {
   key: "governance-and-controls",
@@ -40,6 +41,10 @@ export const crowdGovernance = {
         "Foundry phải kiểm tra gì trước khi chuyển tiền?",
       ),
       topics: [
+        t(
+          "Explain governance, conflicts of interest and types of control",
+          "Giải thích quản trị, xung đột lợi ích và các loại kiểm soát",
+        ),
         t(
           "Separate disclosure, review authority and access to sensitive evidence",
           "Tách việc khai báo lợi ích, quyền duyệt và quyền xem chứng từ nhạy cảm",
@@ -74,6 +79,7 @@ export const crowdGovernance = {
         "Lập bảng ghi mọi lý do tạm giữ tiền và một biên bản ngắn nêu bước xử lý tiếp theo. Đây là bài mô phỏng quyết định của nền tảng, không phải hướng dẫn chuyển tiền thật hay yêu cầu pháp luật của một nơi cụ thể.",
       ),
     }),
+    governanceTheory,
     readingGovernanceConflicts,
     readingGovernanceAccess,
     readingGovernanceEvidence,

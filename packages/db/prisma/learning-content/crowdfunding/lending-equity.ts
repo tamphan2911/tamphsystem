@@ -1,8 +1,5 @@
 import { crowdLesson, t } from "./model";
 
-export const equitySource =
-  "https://link.springer.com/chapter/10.1007/978-3-030-46309-0_5";
-
 export const readingLendingEquity = crowdLesson({
   key: "compare-an-equity-stake-with-a-fixed-repayment-claim",
   title: t(
@@ -57,13 +54,5 @@ export const readingLendingEquity = crowdLesson({
       "Xưởng phải mua lại cổ phần sau một năm.",
     ),
   ],
-  further: t(
-    "[Source](" +
-      equitySource +
-      "): Read the conclusion of Chapter 5 on returns and share liquidity. Identify which information the ownership calculation cannot provide.",
-    "[Source](" +
-      equitySource +
-      "): Đọc phần kết luận Chương 5 về lợi nhuận và khả năng bán cổ phần (tiếng Anh). Chỉ ra điều mà phép tính tỷ lệ sở hữu không cho biết.",
-  ),
   minutes: 36,
 });

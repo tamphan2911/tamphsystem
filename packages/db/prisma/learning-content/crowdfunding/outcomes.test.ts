@@ -12,7 +12,7 @@ import {
 import { isLessonPracticeFile } from "../../../../../apps/web/sites/learn/lib/lessonDownloads";
 import { crowdDraft } from "./index";
 import { crowdOutcomes } from "./outcomes";
-import { readingOutcomesMetrics, volumeSource } from "./outcomes-metrics";
+import { readingOutcomesMetrics } from "./outcomes-metrics";
 import { readingOutcomesMissing } from "./outcomes-missing";
 import { policySource, readingOutcomesPolicy } from "./outcomes-policy";
 import {
@@ -32,7 +32,6 @@ test("outcomes supports matched bilingual reading and workshop attachments witho
   assert(isLessonPracticeFile(reviewCohortsFile));
   const sourceOwners = [
     [reviewCohortsFile, readingOutcomesWorkshop],
-    [volumeSource, readingOutcomesMetrics],
     [policySource, readingOutcomesPolicy],
     [thresholdSource, readingOutcomesPrediction],
   ] as const;
@@ -223,7 +222,6 @@ test("volume, funded count, funding rate and delivery are not interchangeable", 
   assert(content.includes("56.25%") && contentVi.includes("56,25%"));
   assert(content.includes("80.8%") && contentVi.includes("80,8%"));
   for (const body of [content, contentVi]) {
-    assert(body.includes(volumeSource));
     for (const value of ["44%", "48%", "75%", "36%"])
       assert(body.includes(value));
   }
@@ -264,6 +262,5 @@ test("missing outcomes stay in the full-cohort denominator and permit ranking re
   ]) {
     for (const value of ["60%", "85%", "70%", "75%", "80%"])
       assert(body.includes(value));
-    assert(!body.includes(volumeSource));
   }
 });

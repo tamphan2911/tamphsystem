@@ -25,6 +25,7 @@ import { readingPlatformRetries } from "./platform-retries";
 import { readingPlatformSettlement } from "./platform-settlement";
 import { readingPlatformUnitEconomics } from "./platform-unit-economics";
 import { readingPlatformWorkshop } from "./platform-workshop";
+import { marketplaceTheory } from "./theory";
 
 export const crowdPlatform = {
   key: "platforms-and-matching",
@@ -39,6 +40,10 @@ export const crowdPlatform = {
         "Giao dịch bị vướng ở đâu trên nền tảng gọi vốn?",
       ),
       topics: [
+        t(
+          "Explain how two-sided platforms connect groups and allocate fees",
+          "Giải thích cách nền tảng hai phía kết nối các nhóm và phân bổ phí",
+        ),
         t(
           "Choose among crowd work, funding and forecasting",
           "Chọn giữa huy động công sức, gọi vốn và thu thập dự báo",
@@ -81,6 +86,7 @@ export const crowdPlatform = {
         "Dùng tỷ lệ trên các nhóm có thể so sánh và quy tắc phân bổ đơn giản để đưa ra đề xuất. Bài thực hành dùng bảng tính, không cần tài khoản nền tảng hay tiền thật.",
       ),
     }),
+    marketplaceTheory,
     readingPlatformMechanisms,
     readingPlatformAccess,
     readingPlatformNetwork,

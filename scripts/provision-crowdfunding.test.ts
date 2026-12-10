@@ -12,12 +12,12 @@ import {
   releaseCrowdfundingCourse,
 } from "./provision-crowdfunding";
 
-test("assembled draft has 130 teaching sessions, seven timed banks and its own project", () => {
+test("assembled draft has 135 teaching sessions, seven timed banks and its own project", () => {
   const modules = buildCrowdfundingModules();
   const sessions = modules.flatMap(({ sessions }) => sessions!.create!);
   assert.equal(modules.length, 5);
-  assert.equal(sessions.length, 138);
-  assert.equal(new Set(sessions.map(({ id }) => id)).size, 138);
+  assert.equal(sessions.length, 143);
+  assert.equal(new Set(sessions.map(({ id }) => id)).size, 143);
   assert.deepEqual(
     sessions
       .slice(-3)
@@ -143,7 +143,7 @@ test(
               0,
             );
             const inCourse = { module: { courseId: crowdCourseId } };
-            assert.equal(await tx.session.count({ where: inCourse }), 138);
+            assert.equal(await tx.session.count({ where: inCourse }), 143);
             assert.equal(
               await tx.learnBankQuestion.count({
                 where: { bank: { session: inCourse } },

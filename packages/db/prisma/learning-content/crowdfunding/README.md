@@ -18,9 +18,16 @@ Drive discovery: the synced UEL Ebook collection contains `Print/5/01. The Finte
 
 The UEL outline is a coverage checklist, not a required chapter order. Keep prediction markets and crowdsourcing as separate comparisons and cover the original credit, outcome-metric, and network-data topics before publication. Do not encode the book's historical country examples as live rules.
 
+Each section now teaches definitions, mechanisms and tradeoffs before its
+first applied lesson. The five foundations assign Chapter 1's stakeholders and
+process, Chapter 11's framework, Chapter 5's equity process, Chapter 8's
+platform risks, and Chapter 3's volume figures, respectively. Learners read
+the designated passage with a question to answer, then see a small
+illustration and check their understanding before the longer cases.
+
 ## Opening section
 
-Thirty-one bilingual sessions start with contributor claims and model choice,
+Thirty-two bilingual sessions start with contributor claims and model choice,
 then apply restrictions, collection thresholds, net cash and time cutoffs.
 New worked readings compare a break-even goal with the production ceiling,
 derive a cap for each reward mix, isolate shipping geography, and budget for
@@ -59,7 +66,7 @@ and ten non-repeating review draws.
 
 ## Marketplace participation and matching
 
-Twenty-five bilingual sessions cover crowdsourcing versus funding and forecasting,
+Twenty-six bilingual sessions cover crowdsourcing versus funding and forecasting,
 practical access, same-side and cross-side effects, unique supply across
 platforms, fee allocation, contribution after costs, and visitor cohorts. An
 allocation case shows who gets which slot, not just how many slots fill.
@@ -91,7 +98,7 @@ reconciliation, with ten non-repeating attempts and matching keys checked.
 
 ## Lending and investment
 
-Twenty-six bilingual sessions follow Chapters 4–5 from borrower and lender
+Twenty-seven bilingual sessions follow Chapters 4–5 from borrower and lender
 cash flows through loan servicing, repayment schedules, effective fees,
 and dated cash coverage. Learners separate exposure at default, loss
 severity and expected loss; compare recoveries at a common date; simulate
@@ -104,7 +111,7 @@ from cash, overdue installments from affected balances, and distributions
 from estimated remaining value. A follow-on issue adds the cash cost of
 keeping an ownership share. Chapter 4 is
 assigned only for the loan process and risk assessment discussion.
-Chapter 5 is assigned where learners distinguish ownership from resale.
+Chapter 5 is assigned in the foundation where learners study the share issue process.
 
 Only the portfolio workshop uses one-year-loan-cases.csv to compare a
 probability-weighted outcome with a shared-default stress. The separate
@@ -121,7 +128,7 @@ attempts from the 120-item lending review bank.
 
 ## Governance and payout controls
 
-Twenty-four bilingual sessions cover disclosure and recusal, access by role,
+Twenty-five bilingual sessions cover disclosure and recusal, access by role,
 verification of changed payment instructions and evidence age, reconciliation
 and reversals, dispute reserves, and investigation priorities. They
 distinguish platform policy from public law and show how to interpret hold
@@ -130,8 +137,8 @@ track paid and queued commitments against one obligation, and account for
 verified overlap in reserves. Learners apply a dated policy change and test
 whether both reviews can finish before closing. Other examples preserve
 appeal history and distinguish backlog repairs from defects on new files.
-Chapters 8 and 9 are linked only for the lessons on
-ethics and formal institutions. The controls, cutoffs and money movements are
+Chapters 8 and 9 are linked for control design and formal institutions,
+respectively. The controls, cutoffs and money movements are
 fictional, not rules of a real payment provider.
 
 Three data files are assigned independently. Payout-review-cases.csv tests
@@ -151,7 +158,7 @@ non-repeating attempts, scoring and answer privacy.
 Drive contains the primary textbook in the course's shared reference folder.
 Use the publisher's open chapter links for learner access. The original UEL
 outline's analytics topics require performance measures, predictive and
-econometric models, applied network analysis, and alternative data. Twenty-four
+econometric models, applied network analysis, and alternative data. Twenty-five
 sessions cover follow-up windows, coverage, case mix, missing outcomes,
 calibration and prevalence, shared-backer networks, and differences between
 assignment, adherence, and observed outcomes. New cases reconstruct
@@ -198,7 +205,7 @@ public question payloads that omit the answers.
 
 ## Release readiness
 
-Local PostgreSQL provisioned 138 activity records: 130 teaching sessions, seven
+Local PostgreSQL provisioned 143 activity records: 135 teaching sessions, seven
 timed assessments and a project. The seven banks have 860 question records.
 Rehearsing the draft a second time did not replace an instructor-created
 course, a Vietnamese lesson edit, a custom question, a frozen draft attempt,

@@ -34,6 +34,9 @@ from the assumptions. No timed assessment was replaced in this first pass.
 
 ## Guide for each course
 
+- Apply the [theory-first audit](../THEORY-FIRST-AUDIT.md). For each main idea,
+  check the definition, mechanism, relevant tradeoffs and textbook passage
+  before the first substantive example, lab or assessment.
 - Read the learner path in Vietnamese and English, including inherited sessions,
   not only new chapters. Keep stable session IDs and fix, merge, or distinguish
   overlapping explanations instead of multiplying short sessions.

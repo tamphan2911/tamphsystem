@@ -90,6 +90,11 @@ practice, supporting materials, and assessments can be used as a complete course
 
 ## Release gate
 
+Follow the [theory-before-application standard](README.md#theory-before-application)
+for all 17 courses. Definitions, mechanisms, characteristics, tradeoffs and
+limitations come before the applied case. Record which textbook passage
+helps learners understand each foundation and verify both language paths.
+
 Apply the teaching-quality checklist from the audit. For each course, read
 the actual student path in both languages, reproduce each worked result, and
 test independent practice and banks for transfer to a new context. Use original

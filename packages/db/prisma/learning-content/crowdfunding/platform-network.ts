@@ -60,10 +60,10 @@ export const readingPlatformNetwork = crowdLesson({
   further: t(
     "[Source](" +
       source +
-      "): Read the abstract of Rochet and Tirole's working paper for the need to attract both sides. [Source](https://link.springer.com/chapter/10.1007/978-3-030-46309-0_11): In Griffiths's chapter, read the introduction to the FinTech sector framework and identify where a platform that matches funders and organizers fits.",
+      "): Read the abstract of Rochet and Tirole's working paper. Explain why attracting only one side is insufficient.",
     "[Source](" +
       source +
-      "): Đọc tóm tắt bài của Rochet và Tirole về việc thu hút cả hai phía. [Source](https://link.springer.com/chapter/10.1007/978-3-030-46309-0_11): Trong chương của Griffiths, đọc đoạn giới thiệu khung phân loại FinTech và xác định vị trí của nền tảng kết nối người góp với bên tổ chức. Cả hai bài đọc bằng tiếng Anh.",
+      "): Đọc tóm tắt bài của Rochet và Tirole (tiếng Anh). Giải thích vì sao chỉ thu hút một phía là chưa đủ.",
   ),
   minutes: 30,
 });

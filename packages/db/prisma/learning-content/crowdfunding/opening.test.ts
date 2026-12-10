@@ -22,7 +22,7 @@ test("the opening has original bilingual standalone lessons and an isolated work
   const { lessons } = crowdOpening;
   const url = crowdPractice + "/workshop-campaigns.csv";
   assert(isLessonPracticeFile(url));
-  assert.equal(lessons.length, 31);
+  assert.equal(lessons.length, 32);
   assert.equal(new Set(lessons.map(({ key }) => key)).size, lessons.length);
   assert.equal(lessons[0].type, "LESSON_INTRODUCTION");
   assert.equal(lessons.at(-1)?.type, "LESSON_WORKSHOP");

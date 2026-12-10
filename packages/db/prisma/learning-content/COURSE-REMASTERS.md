@@ -10,6 +10,12 @@ course. The 17 expansion courses follow their primary texts without requiring
 external syllabi. The table below tracks the earlier batch; the expansion plan
 tracks the rest.
 
+**Theory-first reconciliation is part of the active batch.** Reopen published
+courses where cases or tools precede required foundations. Apply the
+[authoring standard](README.md#theory-before-application) to inherited and
+new content, and track the [course-by-course reconciliation](THEORY-FIRST-AUDIT.md).
+A course being live does not mean this audit is complete.
+
 | Order | Course                            | State                                                                |
 | ----- | --------------------------------- | -------------------------------------------------------------------- |
 | 1     | Introduction to Python in Finance | First remaster: 8 sections, 24 new sessions, 26 default timed banks  |
@@ -19,7 +25,7 @@ tracks the rest.
 | 5     | Macroeconomics I                  | Remastered: eight policy cases, 26 timed banks, synthesis            |
 | 6     | Macroeconomics II                 | Live: eight sections, 40 lessons, 10 timed banks and policy memo     |
 | 7     | Large-Scale Data Analytics        | Live: 150 lessons, eight assessments, and a capstone                 |
-| 8     | Crowdfunding and Crowd Markets    | Unpublished: 130 lessons, seven timed banks and a tested capstone    |
+| 8     | Crowdfunding and Crowd Markets    | Unpublished: 135 lessons, seven timed banks and a tested capstone    |
 | 9     | Business Analysis                 | Syllabus map only                                                    |
 | 10    | FinTech Entrepreneurship          | Syllabus map only                                                    |
 | 11    | Web Design and Security           | Syllabus map only; defensive teaching                                |

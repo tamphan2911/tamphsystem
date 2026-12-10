@@ -26,6 +26,7 @@ import { readingOutcomesPrevalence } from "./outcomes-prevalence";
 import { readingRolloutEvidence } from "./outcomes-rollout-workshop";
 import { readingOutcomesValue } from "./outcomes-value";
 import { readingOutcomesWorkshop } from "./outcomes-workshop";
+import { evidenceTheory } from "./theory";
 
 export const crowdOutcomes = {
   key: "outcomes-and-network-evidence",
@@ -40,6 +41,10 @@ export const crowdOutcomes = {
         "Foundry có thể kết luận gì từ hồ sơ hiện có?",
       ),
       topics: [
+        t(
+          "Distinguish description, prediction and causal evaluation",
+          "Phân biệt mô tả, dự báo và đánh giá nhân quả",
+        ),
         t(
           "Align follow-up windows, denominators and changes in cohort mix",
           "So cùng thời gian theo dõi, mẫu số và thay đổi cơ cấu nhóm",
@@ -78,6 +83,7 @@ export const crowdOutcomes = {
         "Lập bảng so sánh ghi rõ mẫu số và áp dụng một quy tắc đã chốt trước lên dữ liệu giả định của bài. Nêu từng kết quả cho biết điều gì và không cho biết điều gì.",
       ),
     }),
+    evidenceTheory,
     readingOutcomesMetrics,
     readingCampaignDollarOutcome,
     readingOutcomesFollowup,
