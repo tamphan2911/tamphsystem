@@ -15,7 +15,7 @@ be checked against the actual course order before deciding what to change.
 | Data Mining | Unit of analysis and data quality; mining tasks; distance and feature scaling; validation, text and web data | Reviewed the ordered concept path in all nine modules; repaired eleven concept readings and two earlier prerequisites. Rehearsed the no-code path and retained all banks. Authenticated production review remains open. |
 | Microeconomics | Scarcity, opportunity cost and assumptions; demand vs. quantity demanded; elasticity; marginal choice; costs and market structures | Reviewed the saved sequence in all ten modules. Expanded twelve foundations and moved five readings to earlier instruction. Authenticated production review remains open. |
 | Macroeconomics I | Stocks and flows; real vs. nominal; accounting identities vs. behavioral relations; monetary, fiscal and open-economy mechanisms | Reconciled twelve existing workshops and readings across all eight modules. Rehearsed earlier source placements and preserved the assessment path. Authenticated production review remains open. |
-| Macroeconomics II | Baseline models, identifying assumptions, adjustment and policy transmission, limits of the models | Re-audit pending. Trace the CORE text and technical supplements before each policy memo or simulation. |
+| Macroeconomics II | Baseline models, identifying assumptions, adjustment and policy transmission, limits of the models | Reordered 31 readings and clarified one model's limits in each of the eight modules. Rehearsed preservation of the published path and all ten timed assessments. Authenticated production review remains open. |
 | Large-Scale Data Analytics | Data grain and partitions; execution vs. logical plans; storage, reproducibility and failure/retry semantics | Re-audit pending. Check the required foundations before each executable lab. |
 | R for Finance and Python for Finance | Basic language types, evaluation and data operations before financial assumptions, metrics and practice | Check the existing reference paths as benchmarks; revise any uncovered gaps without replacing tested code or progress. |
 
@@ -182,3 +182,27 @@ first related case. The old stored assignments remain compatible with earlier
 provisioning, but the learner sees only the current placement. The populated
 rehearsal preserved all 26 banks, timing, session order and IDs, enrollment,
 reading time, a completion, an instructor translation and a frozen midterm.
+
+## Macroeconomics II before the policy cases
+
+Reviewed all 32 teaching sessions. Each of the 31 assigned passages now
+appears after the explanation and before the example, with its original
+reading prompt. The final household exercise synthesizes the prior lessons
+using its CSV and does not repeat a reading. The main text remains CORE
+Econ's *The Economy 2.0: Macroeconomics*.
+
+| Existing session suffix | Foundation and reading before the case | Application and assessment evidence |
+| --- | --- | --- |
+| `labor-wage-price-lab` | WS–PS versus clearing in a labor supply-and-demand model; CORE §1.8 | Check feasible employment and compare intersections; the bank tests how a change shifts the intersection |
+| `demand-borrowing-lab` | When the borrowing cap binds with zero interest; CORE §3.10 | Compare the same household under two limits; the bank tests today's spending and the repayment trade-off |
+| `inflation-monetary-response-lag` | Target versus expectation, and output gap versus output growth; CORE Figure 5.7 | Compare two quarterly paths under the same cost shock; the bank tests lagged tightening and persistence |
+| `fiscal-debt-ratio-reconciliation` | Stock-flow adjustments, current nominal GDP, and what the domestic-currency case omits; IMF Technical Notes 2021/005 §III.A–B | Reconcile a rising debt stock with a falling ratio; the bank tests growth and primary-balance contributions separately |
+| `banking-liquidity-capital` | Cash due dates versus credible asset values; CORE §6.7 | Compare reserve lending with loss absorption; the bank tests which entries change equity |
+| `open-economy-float-or-defend` | Mobile capital, equal risk and the conditions for a credible peg; CORE §7.9 | Solve for the adjusting rate; the bank tests reserves versus the interest-rate response |
+| `crisis-fire-sale-feedback` | Forced selling and price effects as conditions for feedback; CORE §8.5 | Separate realized sale losses from valuation changes at another firm; the bank tests the collateral channel |
+| `growth-steady-state-level-growth` | Positive fixed point under fixed labor and productivity, not necessarily maximum consumption; MIT 14.05 Lecture 4 | Compare consumption on impact and after adjustment; the bank tests level versus growth |
+
+The rollout preserves all 51 session IDs, the original worked and independent
+practice, the capstone, and the ten banks. The populated PostgreSQL rehearsal
+also retained enrollment, reading time, a completed lesson, an instructor
+translation and a frozen midterm. The study path still requires no coding.

@@ -46,6 +46,8 @@ export function readingBody(
   parts: {
     concept: string;
     method?: string;
+    limits?: string;
+    assignedReading?: string;
     worked: string;
     visual?: string;
     variation: string;
@@ -58,6 +60,8 @@ export function readingBody(
   return [
     readingSection(readingHeadings.concept, parts.concept, lang),
     parts.method && readingSection(readingHeadings.method, parts.method, lang),
+    parts.limits && readingSection(readingLimitsHeading, parts.limits, lang),
+    parts.assignedReading,
     readingSection(readingHeadings.worked, parts.worked, lang),
     parts.visual,
     readingSection(

@@ -1,6 +1,7 @@
 import type { Bilingual } from "../../../../../apps/web/sites/learn/lib/economicsModels";
 import { bilingual, note } from "../economics-sessions";
 import { readingBody, type ReadingPractice } from "../reading-structure";
+import { macroTwoModelLimits } from "./model-limits";
 
 export const t = (en: string, vi: string): Bilingual => [en, vi];
 export const macroTwoId = "macroeconomics-2";
@@ -55,12 +56,13 @@ export function macroTwoLesson(input: {
         {
           concept: concept[lang],
           method: method[lang],
+          limits: macroTwoModelLimits[key]?.[lang],
           worked: worked[lang],
           variation: variation[lang],
           variationHeading: variationTitle,
           practice,
           visual: lab ? `::economics-lab ${lab}` : undefined,
-          further:
+          assignedReading:
             reading &&
             `${lang ? "Bài đọc (tiếng Anh)" : "Assigned reading"}: [${"path" in reading ? "CORE Econ, " : ""}${reading.label}](${"path" in reading ? core + reading.path : reading.url}). ${reading.task[lang]}`,
         },
