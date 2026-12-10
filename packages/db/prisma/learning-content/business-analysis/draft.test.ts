@@ -15,6 +15,7 @@ import { businessEnterprise } from "./enterprise";
 import { enterpriseReview } from "./enterprise-review";
 import { businessFeasibility } from "./feasibility";
 import { feasibilityReview } from "./feasibility-review";
+import { businessPlanning } from "./planning";
 import { baPractice } from "./model";
 import { businessProfession } from "./profession";
 import { professionReview } from "./profession-review";
@@ -23,10 +24,15 @@ const download = baPractice + "/receipt-evidence.csv";
 const enterpriseDownload = baPractice + "/enterprise-service-pilot.csv";
 
 test("the draft teaches definitions and method before cases in both languages", () => {
-  const modules = [businessProfession, businessEnterprise, businessFeasibility];
+  const modules = [
+    businessProfession,
+    businessEnterprise,
+    businessFeasibility,
+    businessPlanning,
+  ];
   assert.deepEqual(
     modules.map(({ lessons }) => lessons.length),
-    [12, 17, 13],
+    [12, 17, 13, 3],
   );
   for (const { lessons } of modules) {
     assert.equal(lessons[0].type, "LESSON_INTRODUCTION");
