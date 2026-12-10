@@ -38,6 +38,7 @@ import { macroTwoOutcomes } from "../packages/db/prisma/learning-content/textboo
 import type { macroTwoDraft } from "../packages/db/prisma/learning-content/macroeconomics-2";
 import { microFoundations } from "../packages/db/prisma/learning-content/textbook-path/micro-foundations";
 import { microModels } from "../packages/db/prisma/learning-content/textbook-path/micro-models";
+import { microTextbookDepth } from "../packages/db/prisma/learning-content/textbook-path/micro-depth";
 import { miningFoundations } from "../packages/db/prisma/learning-content/textbook-path/mining-foundations";
 import { miningModels } from "../packages/db/prisma/learning-content/textbook-path/mining-models";
 import { miningApplications } from "../packages/db/prisma/learning-content/textbook-path/mining-applications";
@@ -53,6 +54,7 @@ import {
   type TextbookSection,
 } from "../packages/db/prisma/learning-content/textbook-path/model";
 import { recalculateProvisionedProgress } from "./provision-course-assessments";
+import { lessonContentFingerprint } from "./lesson-content-fingerprint";
 import { macroTwoStockIntroduction } from "./provision-macroeconomics-2";
 
 export const textbookPaths = {
@@ -346,8 +348,246 @@ export async function provisionTextbookPaths(tx: Prisma.TransactionClient) {
 export async function provisionCoreTextbookPaths(tx: Prisma.TransactionClient) {
   return (
     (await provisionTextbookPaths(tx)) +
+    (await provisionMicroTextbookDepth(tx)) +
     (await provisionBasicDataTextbookPath(tx))
   );
+}
+
+const microPracticeHashes: Readonly<Record<string, string>> = {
+  "microeconomics-foundations":
+    "238119d9c3eca2774e540460d2987c8316b05773083738f37666a314e82994fd",
+  "microeconomics-markets":
+    "54e124cf9613b1742c06674c37290d62e6a9def2e858e4ecb8ccae6bf6954a5a",
+  "microeconomics-consumer":
+    "b0b1658b81157a6cbed812eb0796cb070a08443fca7ecba0f118e160b8a1793e",
+  "microeconomics-production":
+    "f0acb422c7a40e43ccab7b355d5458540ef8d389e2abbcc16cb0bbeb8fbb1d77",
+  "microeconomics-costs":
+    "ab99bfaf3ba9193b816c8688fc4d52e773a0c87c0542dc6a17f672712a16ea96",
+  "microeconomics-competition":
+    "44bb1bde4771382accc2650f7ea3654da4e44e9d7f7f36c2d844f5905da4a740",
+  "microeconomics-monopoly":
+    "051c9063306bd4e923526f9dd977a36b912b54271540b78f8ed22bbc44d680fe",
+  "microeconomics-imperfect":
+    "8b8cd6b755bb49733ea99d7f194daf3c0b61f031923b942eda01f1f972eb11f9",
+  "microeconomics-factors":
+    "4fd5ccd1395b0e4ef2f244325e743d38cd2c86ec24adc3deed6ea30390a86e70",
+  "microeconomics-review":
+    "2e7e7981c6e81fc9da7a1d54da00b18c95a84d9be7b279b856f0da2c268b2dfe",
+};
+
+export async function provisionMicroTextbookDepth(
+  tx: Prisma.TransactionClient,
+) {
+  const courseId = "microeconomics";
+  const marker = `${courseId}-textbook-depth-v2`;
+  if (
+    !(await tx.learnProvisioning.findUnique({
+      where: { key: `${courseId}-textbook-path-v1` },
+    })) ||
+    (await tx.learnProvisioning.findUnique({ where: { key: marker } }))
+  )
+    return 0;
+
+  const modules = await courseSequence(tx, courseId);
+  if (
+    modules.map(({ id }) => id).join() !==
+    microTextbookDepth.map(({ next }) => next.moduleId).join()
+  )
+    return 0;
+  const drills = await tx.session.findMany({
+    where: {
+      id: { in: modules.map(({ id }) => id + "-new-calculation-practice") },
+      type: "LESSON_WORKSHOP",
+      assessmentKind: null,
+      learnExercise: null,
+    },
+    select: {
+      moduleId: true,
+      id: true,
+      content: true,
+      contentVi: true,
+      title: true,
+      titleVi: true,
+      estimatedMinutes: true,
+      completionCheck: true,
+    },
+  });
+  const plans = microTextbookDepth.map(({ previous, next }, index) => {
+    const module = modules[index]!;
+    const id = (key: string) => `${module.id}-${key}`;
+    const saved = new Map(module.sessions.map((row) => [row.id, row]));
+    const prior = lessonRows(previous);
+    const authored = lessonRows(next);
+    const intro = saved.get(id(next.introKey));
+    const practice = saved.get(id(prior.review.key));
+    const review = module.sessions.find(
+      ({ assessmentKind }) => assessmentKind === "SECTION_REVIEW",
+    );
+    if (
+      intro?.type !== "LESSON_INTRODUCTION" ||
+      practice?.type !== "LESSON_EXPLORATION" ||
+      !review ||
+      prior.texts.some(({ key }) => saved.get(id(key))?.type !== "LESSON_TEXT")
+    )
+      return null;
+    const newReadings = new Map(
+      authored.texts
+        .filter(({ key }) => !prior.texts.some((row) => row.key === key))
+        .map(({ key, after: _, ...data }) => [id(key), data]),
+    );
+    if ([...newReadings.keys()].some((key) => saved.has(key))) return null;
+    const theory = authored.texts.map(
+      ({ key }) =>
+        saved.get(id(key)) ?? {
+          id: id(key),
+          type: "LESSON_TEXT" as const,
+          assessmentKind: null,
+        },
+    );
+    const draft = drills.find(
+      (row) => row.id === id("new-calculation-practice"),
+    );
+    const optionalDrill =
+      draft &&
+      lessonContentFingerprint(draft) === microPracticeHashes[module.id]
+        ? draft
+        : undefined;
+    const anchored = new Set([
+      intro.id,
+      practice.id,
+      ...theory.map(({ id }) => id),
+    ]);
+    const tail = module.sessions.filter(({ id }) => !anchored.has(id));
+    tail.splice(
+      tail.findIndex(({ id }) => id === review.id),
+      0,
+      practice,
+    );
+    const sequence = [intro, ...theory, ...tail].map((row, index) => ({
+      ...row,
+      ...(row.id === optionalDrill?.id && {
+        type: "LESSON_EXPLORATION" as const,
+      }),
+      order: index + 1,
+    }));
+    return {
+      module,
+      previous,
+      next,
+      intro,
+      practice,
+      review,
+      prior,
+      authored,
+      sequence,
+      saved,
+      newReadings,
+      optionalDrill,
+    };
+  });
+  const ready = plans.filter((plan) => plan !== null);
+  if (ready.length !== modules.length) return 0;
+  const before = assessmentPlacement(modules);
+  const after = assessmentPlacement(
+    ready.map(({ module, sequence }) => ({ ...module, sessions: sequence })),
+  );
+  if (
+    !before ||
+    !after ||
+    before.midtermScope.join() !== after.midtermScope.join()
+  ) {
+    console.warn(
+      "Microeconomics textbook depth skipped: exam coverage would change.",
+    );
+    return 0;
+  }
+
+  let added = 0;
+  for (const {
+    module,
+    previous,
+    next,
+    intro,
+    practice,
+    review,
+    prior,
+    authored,
+    sequence,
+    saved,
+    newReadings,
+    optionalDrill,
+  } of ready) {
+    await tx.session.updateMany({
+      where: {
+        id: intro.id,
+        content: textbookMap(previous, 0),
+        contentVi: textbookMap(previous, 1),
+      },
+      data: { content: textbookMap(next, 0), contentVi: textbookMap(next, 1) },
+    });
+    await tx.session.updateMany({
+      where: {
+        id: practice.id,
+        content: prior.review.content,
+        contentVi: prior.review.contentVi,
+      },
+      data: {
+        content: authored.review.content,
+        contentVi: authored.review.contentVi,
+        estimatedMinutes: 22,
+      },
+    });
+    if (optionalDrill) {
+      // Change the required path, not the material, its quick check, or saved work.
+      const { completionCheck, ...drill } = optionalDrill;
+      await tx.session.updateMany({
+        where: {
+          ...drill,
+          type: "LESSON_WORKSHOP",
+          ...(completionCheck !== null && {
+            completionCheck: { equals: completionCheck },
+          }),
+        },
+        data: { type: "LESSON_EXPLORATION" },
+      });
+    }
+    for (const { id, type, order } of sequence) {
+      const reading = newReadings.get(id);
+      if (reading) {
+        await tx.session.create({
+          data: { ...reading, id, moduleId: module.id, type, order },
+        });
+        await creditPassedSection(tx, courseId, review.id, id);
+        added++;
+      } else if (saved.get(id)!.order !== order) {
+        await tx.session.update({ where: { id }, data: { order } });
+      }
+    }
+  }
+  const intro = courseIntroductions.microeconomics;
+  const revised = {
+    ...intro,
+    coverage: [
+      "Follow the selected chapters of OpenStax Principles of Microeconomics 3e, beginning with economic models, scarcity and choice. Read the foundations of supply and demand before elasticity, then study consumers, production and costs, market structures, factor markets and external costs. Every section teaches concepts and assumptions before worked applications. Finish with untimed chapter practice and explained solutions before each graded review.",
+      "Khóa học đi theo các chương được chọn trong giáo trình Principles of Microeconomics 3e của OpenStax, bắt đầu từ mô hình kinh tế, khan hiếm và lựa chọn. Học cung cầu trước độ co giãn, rồi đến hành vi người tiêu dùng, sản xuất và chi phí, cấu trúc thị trường, thị trường yếu tố và chi phí ngoại tác. Mỗi phần trình bày khái niệm và giả định trước khi vận dụng. Cuối mỗi phần có bài luyện tập không giới hạn thời gian, kèm lời giải, trước bài ôn tập tính điểm.",
+    ] as const,
+  };
+  for (const [field, lang] of [
+    ["description", 0],
+    ["descriptionVi", 1],
+  ] as const)
+    await tx.course.updateMany({
+      where: { id: courseId, [field]: formatCourseIntroduction(intro, lang) },
+      data: { [field]: formatCourseIntroduction(revised, lang) },
+    });
+  await validateCourseAssessments(tx, courseId);
+  await recalculateProvisionedProgress(tx, courseId);
+  await tx.learnProvisioning.create({ data: { key: marker } });
+  console.info(
+    `Microeconomics textbook depth: ${added} theory readings and ${ready.length} chapter practice sets.`,
+  );
+  return added;
 }
 
 async function provisionMacroDepth(
