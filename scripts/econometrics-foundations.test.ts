@@ -21,6 +21,7 @@ import {
 import { economicDataReview } from "../packages/db/prisma/learning-content/econometrics/economic-data-review";
 import {
   econometricsExam,
+  finalScope,
   midtermScope,
 } from "../packages/db/prisma/learning-content/econometrics/exams";
 import { inferenceReview } from "../packages/db/prisma/learning-content/econometrics/inference-review";
@@ -68,85 +69,93 @@ import {
   regressionDiagnosticsRows,
 } from "../packages/db/prisma/learning-content/econometrics/regression-diagnostics";
 
-test("midterm assesses the first six chapters without reusing chapter-review questions", () => {
-  const bank = econometricsExam("MIDTERM", midtermScope);
-  assert.equal(bank.seconds, 48 * 60);
-  assert.equal(bank.questions.length, 280);
-  assert.deepEqual(
-    [...new Set(bank.blueprint.map(({ poolKey }) => poolKey))],
-    [...midtermScope],
-  );
-  for (const malformed of [
-    midtermScope.slice(0, -1),
-    [...midtermScope, "econometrics-time"],
-    [...midtermScope].reverse(),
-  ]) {
-    assert.throws(
-      () => econometricsExam("MIDTERM", malformed),
-      /midterm scope/,
+for (const [kind, scope, entries] of [
+  ["MIDTERM", midtermScope, 280],
+  ["FINAL", finalScope, 420],
+] as const) {
+  test(`${kind} rotates its complete scope without reusing chapter-review questions`, () => {
+    const bank = econometricsExam(kind, scope);
+    assert.equal(bank.seconds, scope.length * 8 * 60);
+    assert.equal(bank.questions.length, entries);
+    assert.deepEqual(
+      [...new Set(bank.blueprint.map(({ poolKey }) => poolKey))],
+      [...scope],
     );
-  }
-  const signature = (question: (typeof bank.questions)[number]) =>
-    JSON.stringify([question.kind, question.prompt, question.definition]);
-  const reviews = [
-    economicDataReview,
-    simpleRegressionReview,
-    multipleRegressionReview,
-    inferenceReview,
-    functionalFormsReview,
-    diagnosticsReview,
-  ];
-  const chapterQuestions = new Set(
-    reviews.flatMap((review) => review().questions.map(signature)),
-  );
-  for (const question of bank.questions) {
-    assert.ok(!chapterQuestions.has(signature(question)));
-    assert.notEqual(question.prompt, question.promptVi);
-    for (const definition of [question.definition, question.definitionVi!]) {
-      if (definition.pairs) {
-        assert.equal(new Set(definition.pairs.map(({ left }) => left)).size, 3);
-        assert.equal(
-          new Set(definition.pairs.map(({ right }) => right)).size,
-          3,
-        );
-      } else {
-        assert.equal(new Set(definition.options).size, 4, question.id);
-        assert.deepEqual(definition.correct, question.definition.correct);
+    for (const malformed of [
+      scope.slice(0, -1),
+      [...scope, "econometrics-extra"],
+      [...scope].reverse(),
+    ]) {
+      assert.throws(() => econometricsExam(kind, malformed), /scope/);
+    }
+    const signature = (question: (typeof bank.questions)[number]) =>
+      JSON.stringify([question.kind, question.prompt, question.definition]);
+    const reviews = [
+      economicDataReview,
+      simpleRegressionReview,
+      multipleRegressionReview,
+      inferenceReview,
+      functionalFormsReview,
+      diagnosticsReview,
+      timeSeriesReview,
+      panelDataReview,
+      binaryOutcomesReview,
+    ];
+    const chapterQuestions = new Set(
+      reviews.flatMap((review) => review().questions.map(signature)),
+    );
+    for (const question of bank.questions) {
+      assert.ok(!chapterQuestions.has(signature(question)));
+      assert.notEqual(question.prompt, question.promptVi);
+      for (const definition of [question.definition, question.definitionVi!]) {
+        if (definition.pairs) {
+          assert.equal(
+            new Set(definition.pairs.map(({ left }) => left)).size,
+            3,
+          );
+          assert.equal(
+            new Set(definition.pairs.map(({ right }) => right)).size,
+            3,
+          );
+        } else {
+          assert.equal(new Set(definition.options).size, 4, question.id);
+          assert.deepEqual(definition.correct, question.definition.correct);
+        }
       }
     }
-  }
-  const used = new Set<string>();
-  for (let attempt = 0; attempt < 10; attempt++) {
-    const form = drawQuestions(
-      bank.blueprint,
-      bank.questions,
-      used,
-      (items) => items,
-    );
-    assert.equal(form.length, 18);
-    assert.equal(
-      form.reduce((points, question) => points + question.points, 0),
-      36,
-    );
-    const answers: Answers = {};
-    for (const question of form) {
-      assert.ok(question.vi?.prompt);
-      assert.ok(!used.has(question.id));
-      used.add(question.id);
-      answers[question.id] =
-        question.kind === "MATCHING"
-          ? Object.fromEntries(
-              question.matchIds.map((id, index) => [String(index), id]),
-            )
-          : question.kind === "SINGLE_CHOICE"
-            ? String(question.definition.correct![0])
-            : question.definition.correct!.map(String);
+    const used = new Set<string>();
+    for (let attempt = 0; attempt < 10; attempt++) {
+      const form = drawQuestions(
+        bank.blueprint,
+        bank.questions,
+        used,
+        (items) => items,
+      );
+      assert.equal(form.length, scope.length * 3);
+      assert.equal(
+        form.reduce((points, question) => points + question.points, 0),
+        scope.length * 6,
+      );
+      const answers: Answers = {};
+      for (const question of form) {
+        assert.ok(question.vi?.prompt);
+        assert.ok(!used.has(question.id));
+        used.add(question.id);
+        answers[question.id] =
+          question.kind === "MATCHING"
+            ? Object.fromEntries(
+                question.matchIds.map((id, index) => [String(index), id]),
+              )
+            : question.kind === "SINGLE_CHOICE"
+              ? String(question.definition.correct![0])
+              : question.definition.correct!.map(String);
+      }
+      assert.equal(scoreAttempt(form, {}), 0);
+      assert.equal(scoreAttempt(form, answers), 10);
     }
-    assert.equal(scoreAttempt(form, {}), 0);
-    assert.equal(scoreAttempt(form, answers), 10);
-  }
-  assert.equal(used.size, 180);
-});
+    assert.equal(used.size, scope.length * 30);
+  });
+}
 
 test("bilingual chapter drafts teach concepts, point to matching scripts and disclose solutions separately", () => {
   const data = economicDataRows();

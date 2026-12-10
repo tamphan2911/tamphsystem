@@ -1,6 +1,10 @@
 import { baTextbook } from "@repo/db/prisma/learning-content/business-analysis/model";
 import { crowdTextbook } from "@repo/db/prisma/learning-content/crowdfunding/textbook";
 import {
+  econometricsCompanion,
+  econometricsTextbook,
+} from "@repo/db/prisma/learning-content/econometrics/textbook";
+import {
   fintechTextbook,
   sources as fintechSources,
 } from "@repo/db/prisma/learning-content/fintech-entrepreneurship/model";
@@ -216,6 +220,34 @@ const catalog: Record<string, CourseReadings> = {
   "macroeconomics-1": {
     book: macroTextbook,
     groups: [economicsGroup("macro")],
+  },
+  econometrics: {
+    book: econometricsTextbook,
+    groups: [
+      onlineGroup([
+        online(
+          pair(
+            "Hanck et al., Ch. 4: Simple regression",
+            "Hanck và cộng sự, chương 4: Hồi quy đơn",
+          ),
+          `${econometricsCompanion}4-lrwor.html`,
+        ),
+        online(
+          pair(
+            "Hanck et al., Ch. 10: Panel data",
+            "Hanck và cộng sự, chương 10: Dữ liệu bảng",
+          ),
+          `${econometricsCompanion}10-rwpd.html`,
+        ),
+        online(
+          pair(
+            "Hanck et al., Ch. 11: Binary outcomes",
+            "Hanck và cộng sự, chương 11: Kết quả nhị phân",
+          ),
+          `${econometricsCompanion}11-rwabdv.html`,
+        ),
+      ]),
+    ],
   },
   "macroeconomics-2": {
     book: {

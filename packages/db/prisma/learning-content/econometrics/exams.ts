@@ -6,12 +6,15 @@ import {
   type Pair,
 } from "../large-scale-data-analytics/review-builder";
 import { p } from "../textbook-path/model";
+import { binaryExam } from "./exam-binary";
 import { crossSectionExams } from "./exam-cross-section";
 import type { ExamSection } from "./exam-design";
 import { diagnosticsExam } from "./exam-diagnostics";
 import { functionalExam } from "./exam-functional";
 import { inferenceExam } from "./exam-inference";
 import { modelExams } from "./exam-models";
+import { panelExam } from "./exam-panel";
+import { timeExam } from "./exam-time";
 
 const examMaterial: Readonly<Record<string, ExamSection>> = {
   ...crossSectionExams,
@@ -19,6 +22,9 @@ const examMaterial: Readonly<Record<string, ExamSection>> = {
   ...inferenceExam,
   ...functionalExam,
   ...diagnosticsExam,
+  ...timeExam,
+  ...panelExam,
+  ...binaryExam,
 };
 
 export const midtermScope = [
@@ -28,6 +34,13 @@ export const midtermScope = [
   "econometrics-inference",
   "econometrics-forms",
   "econometrics-diagnostics",
+] as const;
+
+export const finalScope = [
+  ...midtermScope,
+  "econometrics-time",
+  "econometrics-panel",
+  "econometrics-binary",
 ] as const;
 
 function examPool(id: string, kind: "MIDTERM" | "FINAL") {
@@ -149,6 +162,11 @@ export function econometricsExam(
   if (kind === "MIDTERM" && scope.join() !== midtermScope.join()) {
     throw new Error(
       "Econometrics I midterm scope must end at regression diagnostics.",
+    );
+  }
+  if (kind === "FINAL" && scope.join() !== finalScope.join()) {
+    throw new Error(
+      "Econometrics I final scope must include all nine chapters in order.",
     );
   }
   return composeAssessment(
