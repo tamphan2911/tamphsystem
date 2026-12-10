@@ -10,6 +10,9 @@ import {
 } from "../../../../../apps/web/sites/learn/lib/exerciseRules";
 import { composeAssessment } from "../assessment-banks";
 import { canvasDesign } from "./canvas-design";
+import { canvasDecisionWorkshop } from "./canvas-decision-workshop";
+import { canvasDelivery } from "./canvas-delivery";
+import { canvasExperimentDesign } from "./canvas-experiment-design";
 import { canvasReview } from "./canvas-review";
 import { canvasWorkshop } from "./canvas-workshop";
 import { fintechCapstoneDraft } from "./capstone-draft";
@@ -128,6 +131,105 @@ function fixtureRows(name: string) {
   // Course fixtures use unquoted codes and numbers, with blanks where values are unknown.
   return lines.map((line) => line.split(","));
 }
+
+test("canvas trial keeps faster task completion separate from critical accuracy and scope", () => {
+  const rows = fixtureRows("canvas-variants.csv");
+  assert.equal(new Set(rows.map(([id]) => id)).size, 16);
+  const compare = (variant: string) => {
+    const invited = rows.filter((row) => row[1] === variant);
+    const starters = invited.filter((row) => row[2] === "yes");
+    const correct = starters.filter((row) => row[3] === "yes");
+    assert.ok(correct.every((row) => row[4] === "0" && Number(row[5]) > 0));
+    const times = correct.map((row) => Number(row[5])).sort((a, b) => a - b);
+    const median =
+      (times[Math.floor((times.length - 1) / 2)]! +
+        times[Math.floor(times.length / 2)]!) /
+      2;
+    const falseAccepts = starters.reduce((n, row) => n + Number(row[4]), 0);
+    const support = starters.reduce((n, row) => n + Number(row[6]), 0);
+    const setup = starters.reduce((n, row) => n + Number(row[7]), 0);
+    const gates = [
+      5 * correct.length >= 4 * starters.length,
+      median <= 12,
+      falseAccepts === 0,
+      starters.every((row) => row[8] === "yes"),
+    ];
+    return {
+      inputs: [
+        invited.length,
+        starters.length,
+        correct.length,
+        median,
+        falseAccepts,
+        support,
+        setup,
+      ],
+      gates,
+    };
+  };
+  assert.deepEqual(compare("baseline"), {
+    inputs: [8, 6, 4, 14.5, 0, 26, 120_000],
+    gates: [false, false, true, false],
+  });
+  assert.deepEqual(compare("guided"), {
+    inputs: [8, 6, 5, 9, 1, 20, 240_000],
+    gates: [true, true, false, false],
+  });
+  const path = `${fintechPractice}/canvas-variants.csv`;
+  for (const body of [
+    canvasDecisionWorkshop.content,
+    canvasDecisionWorkshop.contentVi,
+  ]) {
+    const blocks = readingBlocks(body);
+    const solution =
+      blocks.find(({ kind }) => kind === "answer")?.content ?? "";
+    assert.ok(
+      blocks.some(
+        ({ kind, content }) => kind === "text" && content.includes(path),
+      ),
+    );
+    assert.ok(!solution.includes(path));
+    assert.match(
+      solution,
+      /6\/8 = 75%[^\n]+4\/6 ≈ 66[.,]7%[^\n]+14[.,]5[^\n]+26[^\n]+120[.,]000[^\n]+5\/6 ≈ 83[.,]3%[^\n]+9[^\n]+20[^\n]+240[.,]000/,
+    );
+  }
+  assert.deepEqual(
+    lessons
+      .filter(({ content }) => content.includes(path))
+      .map(({ key }) => key),
+    [canvasDecisionWorkshop.key],
+  );
+  assert.equal(
+    fintechDraft.find(({ key }) => key === "canvas")?.lessons.length,
+    18,
+  );
+});
+
+test("canvas decision examples reconcile unique buyers, funnel denominators and staffed capacity", () => {
+  const coOp = new Set(["a", "b", "c", "d"]);
+  const workshop = new Set(["c", "d", "e", "f"]);
+  assert.equal(new Set([...coOp, ...workshop]).size, 6);
+  assert.deepEqual([480_000 / 3, 360_000 / 3], [160_000, 120_000]);
+  assert.deepEqual([20 / 40, 15 / 20, 3 / 15, 3 / 40], [0.5, 0.75, 0.2, 0.075]);
+  assert.deepEqual([300 - 18 * 15, 25 * 15 - 300, 300 / 25], [30, 75, 12]);
+  const results = [
+    [canvasExperimentDesign[0]!, /160[.,]000[^\n]+120[.,]000/],
+    [
+      canvasDelivery[0]!,
+      /20\/40 = 50%[^\n]+15\/20 = 75%[^\n]+3\/15 = 20%[^\n]+3\/40 = 7[.,]5%/,
+    ],
+    [canvasDelivery[1]!, /270[^\n]+30[^\n]+375[^\n]+75[^\n]+12/],
+  ] as const;
+  for (const [lesson, values] of results) {
+    for (const body of [lesson.content, lesson.contentVi])
+      assert.match(
+        readingBlocks(body).find(({ kind }) => kind === "answer")?.content ??
+          "",
+        values,
+      );
+  }
+});
 
 test("discovery follow-up requires independent task evidence and net authorized payment", () => {
   const rows = fixtureRows("discovery-decisions.csv");

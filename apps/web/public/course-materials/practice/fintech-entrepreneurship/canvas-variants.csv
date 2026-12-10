@@ -1,0 +1,17 @@
+case_id,version,started,unassisted_correct,critical_false_accepts,verified_minutes,support_minutes,paid_setup_vnd,live_data_approved
+A01,baseline,yes,yes,0,12,0,0,no
+A02,baseline,yes,yes,0,14,0,0,no
+A03,baseline,yes,yes,0,15,0,120000,no
+A04,baseline,yes,yes,0,17,0,0,no
+A05,baseline,yes,no,0,,12,0,no
+A06,baseline,yes,no,0,,14,0,no
+A07,baseline,no,,0,,0,0,no
+A08,baseline,no,,0,,0,0,no
+B01,guided,yes,yes,0,7,0,0,no
+B02,guided,yes,yes,0,9,0,0,no
+B03,guided,yes,yes,0,9,0,120000,no
+B04,guided,yes,yes,0,11,0,0,no
+B05,guided,yes,yes,0,14,0,120000,no
+B06,guided,yes,no,1,,20,0,no
+B07,guided,no,,0,,0,0,no
+B08,guided,no,,0,,0,0,no

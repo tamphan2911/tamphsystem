@@ -1,6 +1,10 @@
 import { outlineFor } from "../uel/outlines";
 import { canvas } from "./canvas";
+import { canvasDecisionWorkshop } from "./canvas-decision-workshop";
+import { canvasDelivery } from "./canvas-delivery";
 import { canvasDesign } from "./canvas-design";
+import { canvasEvidence } from "./canvas-evidence";
+import { canvasExperimentDesign } from "./canvas-experiment-design";
 import { canvasWorkshop } from "./canvas-workshop";
 import { capital } from "./capital";
 import { commitmentLimits } from "./commitment-limits";
@@ -110,7 +114,22 @@ const authored = {
     discoveryCommitments[1]!,
     discoveryDecisions,
   ],
-  canvas: [...canvasDesign, ...canvas, ...experiments, canvasWorkshop],
+  canvas: [
+    ...canvasDesign.slice(0, 2),
+    canvasEvidence[0]!,
+    ...canvasDesign.slice(2, 4),
+    canvasExperimentDesign[0]!,
+    canvasDelivery[0]!,
+    ...canvas,
+    canvasEvidence[1]!,
+    canvasDesign[4]!,
+    ...canvasExperimentDesign.slice(1),
+    ...experiments,
+    canvasDelivery[1]!,
+    canvasWorkshop,
+    canvasEvidence[2]!,
+    canvasDecisionWorkshop,
+  ],
   economics: [
     ...pricing.slice(0, 1),
     ...economics,
