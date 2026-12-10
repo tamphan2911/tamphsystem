@@ -7,6 +7,7 @@ import { canvasEvidence } from "./canvas-evidence";
 import { canvasExperimentDesign } from "./canvas-experiment-design";
 import { canvasWorkshop } from "./canvas-workshop";
 import { capital } from "./capital";
+import { cohortCashWorkshop } from "./cohort-cash-workshop";
 import { commitmentLimits } from "./commitment-limits";
 import { competitiveEvidence } from "./competitive-evidence";
 import { competition } from "./competition";
@@ -20,6 +21,8 @@ import { discoveryMeasures } from "./discovery-measures";
 import { discoveryRecords } from "./discovery-records";
 import { discoveryWorkshop } from "./discovery-workshop";
 import { economics } from "./economics";
+import { economicsCohorts } from "./economics-cohorts";
+import { economicsDrivers } from "./economics-drivers";
 import { ecosystem } from "./ecosystem";
 import { ecosystemAccess } from "./ecosystem-access";
 import { ecosystemLedgers } from "./ecosystem-ledgers";
@@ -132,12 +135,17 @@ const authored = {
   ],
   economics: [
     ...pricing.slice(0, 1),
+    ...economicsDrivers.slice(0, 3),
     ...economics,
     ...pricing.slice(1),
     ...mixAndCapacity,
+    economicsDrivers[3]!,
     throughput,
+    economicsCohorts[0]!,
     pricingWorkshop,
     ...runway,
+    ...economicsCohorts.slice(1),
+    cohortCashWorkshop,
   ],
   funding: [
     ...capital,

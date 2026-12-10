@@ -1,0 +1,11 @@
+plan,month,active_accounts,list_price_vnd,discounts_vnd,earned_refunds_vnd,delivery_cost_vnd,verified_collections_vnd,cash_refunds_vnd,acquisition_paid_vnd
+direct,0,0,0,0,0,0,0,0,1200000
+direct,1,10,200000,100000,0,800000,1900000,0,0
+direct,2,8,200000,0,200000,640000,1600000,200000,0
+direct,3,6,200000,0,0,480000,1200000,0,0
+direct,4,0,0,0,0,0,0,0,0
+invoice,0,0,0,0,0,0,0,0,900000
+invoice,1,8,240000,0,0,840000,0,0,0
+invoice,2,7,240000,0,240000,735000,1920000,0,0
+invoice,3,6,240000,0,0,630000,1680000,240000,0
+invoice,4,0,0,0,0,0,1440000,0,0

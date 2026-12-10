@@ -24,6 +24,9 @@ import { credit } from "./credit";
 import { capacity, concentration } from "./credit-decisions";
 import { fintechPractice } from "./model";
 import { economics } from "./economics";
+import { economicsDrivers } from "./economics-drivers";
+import { economicsCohorts } from "./economics-cohorts";
+import { cohortCashWorkshop } from "./cohort-cash-workshop";
 import { economicsReview } from "./economics-review";
 import { discoveryReview } from "./discovery-review";
 import { discoveryDecisions } from "./discovery-decisions";
@@ -131,6 +134,134 @@ function fixtureRows(name: string) {
   // Course fixtures use unquoted codes and numbers, with blanks where values are unknown.
   return lines.map((line) => line.split(","));
 }
+
+test("cohort schedules separate earned recovery, cash recovery and the minimum balance", () => {
+  const schedule = (plan: string, advance = 0) => {
+    const rows = fixtureRows("cohort-cash.csv").filter(
+      (row) => row[0] === plan,
+    );
+    let earnedNet = 0;
+    let cashNet = 0;
+    const measures = rows.map((row) => {
+      const [
+        month,
+        active,
+        list,
+        discount,
+        accrualRefund,
+        delivery,
+        receipt,
+        cashRefund,
+        acquisition,
+      ] = row.slice(1).map(Number);
+      const contribution =
+        active! * list! - discount! - accrualRefund! - delivery!;
+      earnedNet += contribution - acquisition!;
+      const shift = month === 1 ? advance : month === 2 ? -advance : 0;
+      cashNet += receipt! + shift - cashRefund! - delivery! - acquisition!;
+      return {
+        month,
+        contribution,
+        earnedNet,
+        cashNet,
+        closing: 2_500_000 + cashNet,
+      };
+    });
+    const closing = measures.map((row) => row.closing);
+    return {
+      contribution: measures.map((row) => row.contribution),
+      earnedPayback: measures.find((row) => row.earnedNet >= 0)?.month,
+      cashPayback: measures.find((row) => row.cashNet >= 0)?.month,
+      closing,
+      minimum: Math.min(...closing),
+    };
+  };
+  assert.deepEqual(schedule("direct"), {
+    contribution: [0, 1_100_000, 760_000, 720_000, 0],
+    earnedPayback: 2,
+    cashPayback: 2,
+    closing: [1_300_000, 2_400_000, 3_160_000, 3_880_000, 3_880_000],
+    minimum: 1_300_000,
+  });
+  const invoice = schedule("invoice");
+  assert.deepEqual(invoice, {
+    contribution: [0, 1_080_000, 705_000, 810_000, 0],
+    earnedPayback: 1,
+    cashPayback: 3,
+    closing: [1_600_000, 760_000, 1_945_000, 2_755_000, 4_195_000],
+    minimum: 760_000,
+  });
+  assert.equal(1_000_000 - invoice.minimum, 240_000);
+  assert.deepEqual(schedule("invoice", 300_000), {
+    ...invoice,
+    closing: [1_600_000, 1_060_000, ...invoice.closing.slice(2)],
+    minimum: 1_060_000,
+  });
+  const path = `${fintechPractice}/cohort-cash.csv`;
+  for (const body of [
+    cohortCashWorkshop.content,
+    cohortCashWorkshop.contentVi,
+  ]) {
+    const blocks = readingBlocks(body);
+    const answer = blocks.find(({ kind }) => kind === "answer")?.content ?? "";
+    assert.ok(
+      blocks.some(
+        ({ kind, content }) => kind === "text" && content.includes(path),
+      ),
+    );
+    assert.ok(!answer.includes(path));
+    assert.match(
+      answer,
+      /1[.,]100[.,]000[^\n]+1[.,]080[.,]000[^\n]+3[.,]880[.,]000[^\n]+760[.,]000[^\n]+4[.,]195[.,]000[^\n]+240[.,]000[^\n]+1[.,]060[.,]000/,
+    );
+  }
+  assert.deepEqual(
+    lessons
+      .filter(({ content }) => content.includes(path))
+      .map(({ key }) => key),
+    [cohortCashWorkshop.key],
+  );
+  assert.equal(
+    fintechDraft.find(({ key }) => key === "economics")?.lessons.length,
+    18,
+  );
+});
+
+test("economics examples reproduce net billing, fee tiers, per-plan cost and finite scenarios", () => {
+  assert.equal(8 * 250_000 - 3 * 20_000 - 250_000 - 8 * 90_000, 970_000);
+  assert.equal(80 * 18_000 + 15 * 12_000 - 95 * 12_000, 480_000);
+  assert.deepEqual(
+    [(24 * 3000) / 8, (52 * 3000) / 4, ((24 + 52) * 3000) / 12],
+    [9000, 39000, 19000],
+  );
+  assert.equal((75 - 60) * 70_000 + 75 * (62_000 - 70_000), 450_000);
+  assert.deepEqual([60 - 12 + 8 + 5, (60 - 12) / 60, 8], [61, 0.8, 8]);
+  assert.equal(900_000 - (-100_000 + 450_000 + 500_000), 50_000);
+  assert.deepEqual(
+    [0, 7, 3].map((n) => (1_600_000 + 90_000 * n) / 10),
+    [160_000, 223_000, 187_000],
+  );
+  assert.deepEqual([15, 12 - 2 - 3, 19 - 3], [15, 7, 16]);
+  const checks = [
+    [economicsDrivers[0]!, /1[.,]690[.,]000[^\n]+970[.,]000/],
+    [
+      economicsDrivers[1]!,
+      /1[.,]620[.,]000[^\n]+1[.,]140[.,]000[^\n]+480[.,]000/,
+    ],
+    [economicsDrivers[2]!, /9[.,]000[^\n]+39[.,]000[^\n]+19[.,]000/],
+    [economicsDrivers[3]!, /4[.,]65[^\n]+600[.,]000[^\n]+450[.,]000/],
+    [economicsCohorts[2]!, /160[.,]000[^\n]+223[.,]000[^\n]+187[.,]000/],
+    [economicsCohorts[3]!, /15, 10, 19[^\n]+15, 9, 16[^\n]+15, 7, 16/],
+  ] as const;
+  for (const [lesson, pattern] of checks) {
+    for (const body of [lesson.content, lesson.contentVi])
+      assert.match(
+        readingBlocks(body).find(({ kind }) => kind === "answer")?.content ??
+          "",
+        pattern,
+      );
+  }
+});
 
 test("canvas trial keeps faster task completion separate from critical accuracy and scope", () => {
   const rows = fixtureRows("canvas-variants.csv");

@@ -27,7 +27,7 @@ A course being live does not mean this audit is complete.
 | 7     | Large-Scale Data Analytics        | Live: 150 lessons, eight assessments, and a capstone                 |
 | 8     | Crowdfunding and Crowd Markets    | 150 bilingual teaching sessions, seven timed banks and a capstone    |
 | 9     | Business Analysis                 | [Release](business-analysis/README.md): 150 teaching/workshop sessions, eight introductions, eight reviews, midterm, final and capstone; local student-path rehearsal passed |
-| 10    | FinTech Entrepreneurship          | [109 draft lessons, eight tested reviews, two draft exams and capstone](fintech-entrepreneurship/README.md) |
+| 10    | FinTech Entrepreneurship          | [118 draft lessons, eight tested reviews, two draft exams and capstone](fintech-entrepreneurship/README.md) |
 | 11    | Web Design and Security           | Syllabus map only; defensive teaching                                |
 | 12    | Econometrics I                    | Existing Econometrics outline; merge into the textbook-led sequence  |
 | 13    | Business Information Systems      | Syllabus map only                                                    |
