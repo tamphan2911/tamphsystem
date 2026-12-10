@@ -19,6 +19,7 @@ import { businessPlanning } from "./planning";
 import { planningReview } from "./planning-review";
 import { businessChangeControl } from "./change-control";
 import { changeControlReview } from "./change-review";
+import { businessElicitation } from "./elicitation";
 import { baPractice } from "./model";
 import { businessProfession } from "./profession";
 import { professionReview } from "./profession-review";
@@ -35,10 +36,11 @@ test("the draft teaches definitions and method before cases in both languages", 
     businessFeasibility,
     businessPlanning,
     businessChangeControl,
+    businessElicitation,
   ];
   assert.deepEqual(
     modules.map(({ lessons }) => lessons.length),
-    [12, 17, 13, 11, 10],
+    [12, 17, 13, 11, 10, 6],
   );
   for (const { lessons } of modules) {
     assert.equal(lessons[0].type, "LESSON_INTRODUCTION");
