@@ -1,0 +1,15 @@
+claim_id,period,received_minute,review_start_minute,decision_minute,due_minute,check_recorded,scope
+C01,baseline,0,20,31,40,1,standard
+C02,baseline,2,32,44,42,1,standard
+C03,baseline,4,,,44,0,standard
+C04,baseline,16,22,35,56,1,standard
+C05,baseline,33,,,73,0,standard
+C06,baseline,10,21,29,50,1,revision
+C07,baseline,20,46,59,60,1,standard
+P01,pilot,0,9,26,40,1,standard
+P02,pilot,2,14,33,42,1,standard
+P03,pilot,4,17,39,44,0,standard
+P04,pilot,16,,,56,0,standard
+P05,pilot,33,,,73,0,standard
+P06,pilot,10,15,22,50,1,revision
+P07,pilot,20,29,49,60,1,standard

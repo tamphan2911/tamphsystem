@@ -12,17 +12,20 @@ import {
 import { isLessonPracticeFile } from "../../../../../apps/web/sites/learn/lib/lessonDownloads";
 import { readingHeadings } from "../reading-structure";
 import { businessEnterprise } from "./enterprise";
+import { enterpriseReview } from "./enterprise-review";
+import { businessFeasibility } from "./feasibility";
 import { baPractice } from "./model";
 import { businessProfession } from "./profession";
 import { professionReview } from "./profession-review";
 
 const download = baPractice + "/receipt-evidence.csv";
+const enterpriseDownload = baPractice + "/enterprise-service-pilot.csv";
 
 test("the draft teaches definitions and method before cases in both languages", () => {
-  const modules = [businessProfession, businessEnterprise];
+  const modules = [businessProfession, businessEnterprise, businessFeasibility];
   assert.deepEqual(
     modules.map(({ lessons }) => lessons.length),
-    [12, 6],
+    [12, 17, 8],
   );
   for (const { lessons } of modules) {
     assert.equal(lessons[0].type, "LESSON_INTRODUCTION");
@@ -53,9 +56,15 @@ test("the draft teaches definitions and method before cases in both languages", 
           );
         assert(body.indexOf("::reading-answer") > sections.at(-1)!, lesson.key);
         assert(body.endsWith("::end-reading-answer"), lesson.key);
-        assert.equal(
-          links(body).includes(download),
-          lesson.key === "audit-receipt-evidence-in-a-worksheet",
+        const assignedDownloads = links(body).filter(isLessonPracticeFile);
+        assert.deepEqual(
+          assignedDownloads,
+          (
+            {
+              "audit-receipt-evidence-in-a-worksheet": [download],
+              "audit-the-enterprise-pilot-in-a-worksheet": [enterpriseDownload],
+            } as Record<string, string[]>
+          )[lesson.key] ?? [],
         );
       }
     }
@@ -125,40 +134,105 @@ test("enterprise examples distinguish active effort, waiting and a mandatory con
   assert.equal(Math.ceil(0.9 * 80) - 54, 18);
 });
 
-test("the Business Analysis section bank rotates ten distinct bilingual draws", () => {
-  const { blueprint, questions, seconds } = professionReview();
-  assert.equal(questions.length, 100);
-  assert.equal(seconds, 32 * 60);
-  assert(isProgressive(blueprint));
-  assert(hasRotationCapacity(blueprint, questions));
-  const history = new Set<string>();
-  for (let i = 0; i < 10; i++) {
-    const draw = drawQuestions(blueprint, questions, history, (items) =>
-      i % 2 ? items.toReversed() : items,
-    );
-    assert.equal(draw.length, 10);
-    const answers: Answers = {};
-    for (const question of draw) {
-      assert(question.vi && !history.has(question.id), question.id);
-      history.add(question.id);
-      if (question.kind === "MATCHING") {
-        answers[question.id] = Object.fromEntries(
-          question.matchIds.map((id, index) => [String(index), id]),
-        );
-      } else {
-        assert.equal(new Set(question.vi.options).size, 4);
-        answers[question.id] =
-          question.kind === "SINGLE_CHOICE"
-            ? String(question.definition.correct![0])
-            : question.definition.correct!.map(String);
-      }
-    }
-    assert.equal(scoreAttempt(draw, answers), 10);
-    assert(
-      publicQuestions(draw).every(
-        (q) => !("correct" in q) && !("definition" in q),
-      ),
-    );
-  }
-  assert.equal(history.size, 100);
+test("feasibility examples reconcile cash, capacity, discounting and rolling forecast errors", () => {
+  assert.equal(50 + 8 + 5 - (24 + 12), 27);
+  assert.equal((5 * 240) / 60 - 6, 14);
+  assert.equal(6 * 150_000 - 300_000, 600_000);
+  const npv = (cost: number, flow: number) =>
+    Math.round(100 * (-cost + flow / 1.1 + flow / 1.1 ** 2)) / 100;
+  assert.equal(npv(45, 30), 7.07);
+  assert.equal(npv(36, 22), 2.18);
+  assert.equal(Math.ceil(4_300_000 / 18_000), 239);
+  assert.equal(230 * 18_000 - 4_300_000, -160_000);
+  const forecastErrors = (series: number[], lag: number) =>
+    series
+      .slice(4)
+      .map((actual, index) => Math.abs(actual - series[4 + index - lag]!));
+  assert.deepEqual(forecastErrors([28, 55, 30, 59, 31, 64], 1), [28, 33]);
+  assert.deepEqual(forecastErrors([28, 55, 30, 59, 31, 64], 2), [1, 5]);
+  assert.deepEqual(forecastErrors([22, 47, 24, 54, 25, 57], 1), [29, 32]);
+  assert.deepEqual(forecastErrors([22, 47, 24, 54, 25, 57], 2), [1, 3]);
 });
+
+test("the enterprise worksheet keeps overdue cases and checks two different denominators", () => {
+  const records = readFileSync(
+    new URL(
+      "../../../../../apps/web/public" + enterpriseDownload,
+      import.meta.url,
+    ),
+    "utf8",
+  )
+    .trim()
+    .split(/\r?\n/)
+    .slice(1)
+    .map((line) => {
+      const [id, period, , , decision, due, check, scope] = line.split(",");
+      return {
+        id,
+        period,
+        decision: decision ? Number(decision) : null,
+        due: Number(due),
+        check: check === "1",
+        scope,
+      };
+    });
+  assert.equal(new Set(records.map(({ id }) => id)).size, records.length);
+  function measure(period: string, cutoff: number) {
+    const eligible = records.filter(
+      (r) => r.period === period && r.scope === "standard",
+    );
+    const due = eligible.filter((r) => r.due <= cutoff);
+    const decided = eligible.filter(
+      (r) => r.decision !== null && r.decision <= cutoff,
+    );
+    return [
+      due.length,
+      due.filter((r) => r.decision !== null && r.decision <= r.due).length,
+      decided.length,
+      decided.filter((r) => !r.check).length,
+    ];
+  }
+  assert.deepEqual(measure("baseline", 60), [5, 3, 4, 0]);
+  assert.deepEqual(measure("pilot", 60), [5, 4, 4, 1]);
+  assert.deepEqual(measure("baseline", 45), [3, 1, 3, 0]);
+  assert.deepEqual(measure("pilot", 45), [3, 3, 3, 1]);
+});
+
+for (const review of [professionReview, enterpriseReview])
+  test(`${review.name} rotates ten distinct bilingual draws`, () => {
+    const { blueprint, questions, seconds } = review();
+    assert.equal(questions.length, 100);
+    assert.equal(seconds, 32 * 60);
+    assert(isProgressive(blueprint));
+    assert(hasRotationCapacity(blueprint, questions));
+    const history = new Set<string>();
+    for (let i = 0; i < 10; i++) {
+      const draw = drawQuestions(blueprint, questions, history, (items) =>
+        i % 2 ? items.toReversed() : items,
+      );
+      assert.equal(draw.length, 10);
+      const answers: Answers = {};
+      for (const question of draw) {
+        assert(question.vi && !history.has(question.id), question.id);
+        history.add(question.id);
+        if (question.kind === "MATCHING") {
+          answers[question.id] = Object.fromEntries(
+            question.matchIds.map((id, index) => [String(index), id]),
+          );
+        } else {
+          assert.equal(new Set(question.vi.options).size, 4);
+          answers[question.id] =
+            question.kind === "SINGLE_CHOICE"
+              ? String(question.definition.correct![0])
+              : question.definition.correct!.map(String);
+        }
+      }
+      assert.equal(scoreAttempt(draw, answers), 10);
+      assert(
+        publicQuestions(draw).every(
+          (q) => !("correct" in q) && !("definition" in q),
+        ),
+      );
+    }
+    assert.equal(history.size, 100);
+  });

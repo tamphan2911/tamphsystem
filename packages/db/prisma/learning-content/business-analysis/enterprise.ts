@@ -1,5 +1,8 @@
 import { baIntroduction, baLesson, chapter, t } from "./model";
 import { enterpriseWorkshop } from "./enterprise-workshop";
+import { enterpriseFlow } from "./enterprise-flow";
+import { enterpriseDesign, enterpriseRehearsal } from "./enterprise-change";
+import { enterpriseEvidence } from "./enterprise-evidence";
 
 export const businessEnterprise = {
   key: "enterprise",
@@ -29,6 +32,10 @@ export const businessEnterprise = {
         t(
           "Read queue and handoff evidence; check whether local improvements help the whole process.",
           "Đọc số liệu hàng chờ và bàn giao; kiểm tra cải thiện một bước có ích cho cả quy trình không.",
+        ),
+        t(
+          "Model workflow decisions and test exceptions before recommending adoption.",
+          "Vẽ các nhánh quyết định và thử ngoại lệ trước khi đề xuất áp dụng.",
         ),
       ],
       t(
@@ -262,6 +269,10 @@ export const businessEnterprise = {
         t("42 minutes / 27 minutes.", "42 phút / 27 phút."),
       ],
     }),
+    ...enterpriseFlow,
+    ...enterpriseDesign,
     enterpriseWorkshop,
+    ...enterpriseEvidence,
+    enterpriseRehearsal,
   ],
 } as const;
