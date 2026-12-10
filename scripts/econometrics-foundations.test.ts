@@ -1,0 +1,132 @@
+import assert from "node:assert/strict";
+import { statSync } from "node:fs";
+import { test } from "node:test";
+import {
+  drawQuestions,
+  hasRotationCapacity,
+} from "../apps/web/sites/learn/lib/exerciseRules";
+import { isLessonPracticeFile } from "../apps/web/sites/learn/lib/lessonDownloads";
+import { readingBlocks } from "../apps/web/sites/learn/lib/readingBlocks";
+import { economicDataReview } from "../packages/db/prisma/learning-content/econometrics/economic-data-review";
+import {
+  economicDataRows,
+  economicDataSection,
+} from "../packages/db/prisma/learning-content/econometrics/economic-data";
+import { simpleRegressionReview } from "../packages/db/prisma/learning-content/econometrics/regression-review";
+import { multipleRegressionReview } from "../packages/db/prisma/learning-content/econometrics/multiple-regression-review";
+import {
+  simpleRegression,
+  simpleRegressionRows,
+} from "../packages/db/prisma/learning-content/econometrics/simple-regression";
+import {
+  multipleRegression,
+  multipleRegressionRows,
+} from "../packages/db/prisma/learning-content/econometrics/multiple-regression";
+
+test("bilingual chapter drafts teach concepts, point to matching scripts and disclose solutions separately", () => {
+  const data = economicDataRows();
+  const regression = simpleRegressionRows();
+  const chapters = [
+    {
+      section: economicDataSection,
+      ...data,
+      stem: "panel-keys",
+    },
+    {
+      section: simpleRegression,
+      ...regression,
+      stem: "simple-ols",
+    },
+    {
+      section: multipleRegression,
+      ...multipleRegressionRows(),
+      stem: "multiple-ols",
+    },
+  ];
+  for (const {
+    section,
+    introduction,
+    readings,
+    lab,
+    practice,
+    stem,
+  } of chapters) {
+    assert.equal(readings.length, 5);
+    assert.equal(introduction.type, "LESSON_INTRODUCTION");
+    assert.equal(lab.type, "LESSON_WORKSHOP");
+    assert.equal(practice.type, "LESSON_EXPLORATION");
+    assert.ok(
+      section.reviewLinks.every(
+        ([, url]) => new URL(url).hostname === "www.econometrics-with-r.org",
+      ),
+    );
+    for (const field of ["content", "contentVi"] as const) {
+      for (const row of readings) {
+        assert.equal(row.type, "LESSON_TEXT");
+        assert.match(row[field], /^## /);
+        assert.equal(row[field].match(/^## /gm)?.length, 4);
+        assert.doesNotMatch(
+          row[field],
+          /::reading-answer|\/course-materials\/practice\//,
+        );
+      }
+      const localPath = `/course-materials/practice/econometrics/${stem}${field === "contentVi" ? "-vi" : ""}.r`;
+      assert.ok(lab[field].includes(localPath));
+      assert.ok(isLessonPracticeFile(localPath));
+      assert.ok(
+        statSync(new URL("../apps/web/public" + localPath, import.meta.url))
+          .size > 0,
+      );
+      assert.equal(
+        readingBlocks(lab[field]).filter(({ kind }) => kind === "answer")
+          .length,
+        1,
+      );
+      assert.equal(
+        readingBlocks(practice[field]).filter(({ kind }) => kind === "answer")
+          .length,
+        section.review.length,
+      );
+    }
+  }
+});
+
+for (const [chapter, build] of [
+  ["Economic data", economicDataReview],
+  ["Simple regression", simpleRegressionReview],
+  ["Multiple regression", multipleRegressionReview],
+] as const) {
+  test(`${chapter} supports ten non-repeating timed forms with aligned bilingual answer keys`, () => {
+    const { blueprint, questions, seconds } = build();
+    assert.equal(seconds, 32 * 60);
+    assert.equal(questions.length, 100);
+    assert.ok(hasRotationCapacity(blueprint, questions));
+    const taken = new Set<string>();
+    for (let attempt = 0; attempt < 10; attempt++) {
+      const form = drawQuestions(blueprint, questions, taken, (items) => items);
+      assert.equal(form.length, 10);
+      for (const item of form) {
+        assert.ok(item.vi?.prompt);
+        assert.ok(!taken.has(item.id));
+        taken.add(item.id);
+      }
+    }
+    assert.equal(taken.size, 100);
+    for (const item of questions) {
+      assert.notEqual(item.prompt, item.promptVi);
+      assert.ok(item.definitionVi, item.id);
+      if (item.definition.pairs) {
+        assert.equal(item.definitionVi.pairs?.length, 3);
+        for (const { left, right } of [
+          item.definition,
+          item.definitionVi,
+        ].flatMap((x) => x.pairs ?? []))
+          assert.ok(left && right);
+      } else {
+        assert.deepEqual(item.definition.correct, item.definitionVi.correct);
+        for (const definition of [item.definition, item.definitionVi])
+          assert.equal(new Set(definition.options).size, 4);
+      }
+    }
+  });
+}
