@@ -183,10 +183,10 @@ export const midtermDistributed = examBank(
   ],
   [
     pair(
-      "A late-record filter is placed before aggregation.",
-      "Đặt bộ lọc đơn trễ trước bước tổng hợp.",
-      "Only qualifying orders enter the grouped computation.",
-      "Chỉ các đơn thỏa điều kiện đi vào phép nhóm.",
+      "A worker appends to a separate database, then its task fails.",
+      "Tác vụ ghi thêm vào cơ sở dữ liệu riêng rồi lỗi.",
+      "Check how outside writes are committed before relying on a retry.",
+      "Kiểm tra cách xác nhận lượt ghi bên ngoài trước khi dựa vào việc chạy lại.",
     ),
     pair(
       "The final output has one record per regional hub.",

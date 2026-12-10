@@ -1970,6 +1970,24 @@
     "output": "filtered:occupied=3/8;loads=0,0,0,0,0,12,12,12;counts=(36, 27, 18)\ncoalesce_one:occupied=1/1;loads=36;counts=(36, 27, 18)\nhash_shift:occupied=1/8;loads=0,0,0,0,0,0,0,36;counts=(36, 27, 18)\nround_robin:occupied=4/4;loads=9,9,9,9;counts=(36, 27, 18)",
     "runtime": "Python 3.12.10, PySpark 3.5.10, Java 17"
   },
+  "7721bcd3d594ad479ec94549147c0778cd53dddbb158569ca8e9ad0a1249c2f9": {
+    "kind": "console",
+    "note": [
+      "The intentional failure appears in the monitoring output, but only the successful retry contributes to the report.",
+      "Lần cố tình báo lỗi xuất hiện trong bảng theo dõi, nhưng chỉ lần chạy lại thành công đóng góp vào báo cáo."
+    ],
+    "output": "attempt:0.0=SUCCESS\nattempt:1.0=FAILED\nattempt:1.1=SUCCESS\nattempt:2.0=SUCCESS\nresult:0.0=3,2,1\nresult:1.1=3,2,1\nresult:2.0=3,3,2\nreport:9,7,4",
+    "runtime": "Python 3.12.10, PySpark 3.5.10, Java 17"
+  },
+  "4ea832277a1bda271eb97cedb8265d266bed791e17736016ef69559f79440991": {
+    "kind": "console",
+    "note": [
+      "The two scan tasks each read 12 records, but the larger file requires 45 times as many input bytes.",
+      "Hai tác vụ đều đọc 12 bản ghi, nhưng số byte đầu vào của tệp lớn gấp 45 lần."
+    ],
+    "output": "read:rows=12,bytes=216\nread:rows=12,bytes=9720\nreport:large=12,small=12",
+    "runtime": "Python 3.12.10, PySpark 3.5.10, Java 17"
+  },
   "fe902778cbb7b9c29439b810fd5e0a5ae250e83e2cc8bf37b45dd5a047f33c40": {
     "kind": "console",
     "note": [

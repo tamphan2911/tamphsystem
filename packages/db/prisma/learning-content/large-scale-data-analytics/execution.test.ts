@@ -12,6 +12,9 @@ import { adaptivePlanCode, adaptivePlanOutput } from "./adaptive-plan";
 import { executionAuditCoding } from "./execution-audit-coding";
 import { executionGrainCode, executionGrainOutput } from "./execution-grain";
 import { executionReuseCode, executionReuseOutput } from "./execution-reuse";
+import { taskAttemptCoding } from "./task-attempt-coding";
+import { taskBytesCode, taskBytesOutput } from "./task-bytes";
+import { taskRetryCode, taskRetryOutput } from "./task-retry";
 import { partitionOccupancyCoding } from "./partition-occupancy-coding";
 import {
   partitionOccupancyCode,
@@ -38,6 +41,14 @@ test("the plan, reuse and partition labs have verified outcomes", () => {
   assert.equal(
     verifiedLessonOutcome("python", partitionOccupancyCode)?.output,
     partitionOccupancyOutput,
+  );
+  assert.equal(
+    verifiedLessonOutcome("python", taskRetryCode)?.output,
+    taskRetryOutput,
+  );
+  assert.equal(
+    verifiedLessonOutcome("python", taskBytesCode)?.output,
+    taskBytesOutput,
   );
 });
 
@@ -253,6 +264,114 @@ async function browserRunner() {
     }
   };
 }
+
+test(
+  "Spark retries only the failing partition and retains the correct report",
+  { skip: !spark },
+  () => {
+    assert.equal(runSpark(taskRetryCode), taskRetryOutput);
+    const moved = taskRetryCode
+      .replace("partition == 1 and attempt", "partition == 2 and attempt")
+      .replace("reading partition 1", "reading partition 2");
+    assert.equal(
+      runSpark(moved),
+      [
+        "attempt:0.0=SUCCESS",
+        "attempt:1.0=SUCCESS",
+        "attempt:2.0=FAILED",
+        "attempt:2.1=SUCCESS",
+        "result:0.0=3,2,1",
+        "result:1.0=3,2,1",
+        "result:2.1=3,3,2",
+        "report:9,7,4",
+      ].join("\n"),
+    );
+  },
+);
+
+test(
+  "Spark records a changed byte load without a changed row count",
+  { skip: !spark },
+  () => {
+    assert.equal(runSpark(taskBytesCode), taskBytesOutput);
+    const narrower = taskBytesCode.replace('("large", 800)', '("large", 400)');
+    assert.equal(runSpark(narrower), taskBytesOutput.replace("9720", "4920"));
+  },
+);
+
+test(
+  "the browser grader requires exactly one accepted result per partition",
+  { skip: !pyodide },
+  async () => {
+    const run = await browserRunner();
+    const solution = `${taskAttemptCoding.initialCode}
+accepted = [[] for _ in range(data["partitions"])]
+other = 0
+for pid, attempt, status, rows, size in data["events"]:
+    if status == "accepted":
+        accepted[pid].append((rows, size))
+    else:
+        other += 1
+def emit(report, ids):
+    print(report + ":" + ",".join(map(str, ids)))
+
+ambiguous = [pid for pid, group in enumerate(accepted) if len(group) > 1]
+missing = [pid for pid, group in enumerate(accepted) if not group]
+if ambiguous:
+    emit("AMBIGUOUS", ambiguous)
+elif missing:
+    emit("INCOMPLETE", missing)
+else:
+    chosen = [group[0] for group in accepted]
+    emit("report", [sum(x[0] for x in chosen), sum(x[1] for x in chosen)])
+    emit("other_attempts", [other])
+    top = min(range(len(chosen)), key=lambda pid: (-chosen[pid][1], pid), default="none")
+    emit("heaviest", [top])`;
+    assert.equal(
+      await run(solution, ""),
+      "report:4,240\nother_attempts:1\nheaviest:1",
+    );
+    const cases = parseCodingTests(taskAttemptCoding.completionTests);
+    assert.equal(cases.length, 5);
+    for (const [name, code, expected] of [
+      ["reference", solution, true],
+      [
+        "discarded accepted",
+        solution.replace('status == "accepted"', 'status != "failed"'),
+        false,
+      ],
+      [
+        "overwrite an existing accepted attempt",
+        solution.replace(
+          "accepted[pid].append((rows, size))",
+          "accepted[pid] = [(rows, size)]",
+        ),
+        false,
+      ],
+      [
+        "check missing before duplicates",
+        solution
+          .replaceAll("if ambiguous:", "if missing:")
+          .replaceAll("elif missing:", "elif ambiguous:"),
+        false,
+      ],
+      [
+        "peak by rows",
+        solution.replace("-chosen[pid][1]", "-chosen[pid][0]"),
+        false,
+      ],
+      [
+        "prefer larger partition on a tie",
+        solution.replace("-chosen[pid][1], pid", "-chosen[pid][1], -pid"),
+        false,
+      ],
+    ] as const) {
+      const outputs = [];
+      for (const { input } of cases) outputs.push(await run(code, input));
+      assert.equal(passesCodingTests(cases, outputs), expected, name);
+    }
+  },
+);
 
 test(
   "the browser grader requires observed evidence and the original execution order",

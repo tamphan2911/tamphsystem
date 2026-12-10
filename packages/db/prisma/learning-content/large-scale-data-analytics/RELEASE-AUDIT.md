@@ -22,14 +22,16 @@ Status: unpublished. This records draft evidence and missing work; it is not a r
 
 The adaptive and occupancy labs generate their own tables and attach no files. The occupancy coding exercise supplies partition metrics internally; it does not imply those metrics came from a student Spark installation.
 
+The task retry and source-byte labs also generate their inputs and attach no files. Their monitored evidence comes from each script's own localhost Spark UI. The normalized attempt exercise uses independent inputs, including an ambiguous commit, a missing partition and a valid zero.
+
 ## Instructional depth to build
 
-The current draft has 52 instructional sessions, plus one optional SQL diagnostic, eight timed assessments and the capstone. The repository's full-course plan calls for at least 150 substantive sessions. The following counts are planning targets, not a claim that these sessions exist. Count a session only after its objective, examples, practice, and checks have been audited.
+The current draft has 55 instructional sessions, plus one optional SQL diagnostic, eight timed assessments and the capstone. The repository's full-course plan calls for at least 150 substantive sessions. The following counts are planning targets, not a claim that these sessions exist. Count a session only after its objective, examples, practice, and checks have been audited.
 
 | Section                   | Draft instructional sessions | Planning target | Next substantive practice                                                                                                                                               |
 | ------------------------- | ---------------------------: | --------------: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Local baseline            |                           10 |              22 | Compare dispatch counts from successive extracts, test alternative verification policies, and bound fleet-wide performance when measurements remain missing.            |
-| Distributed execution     |                           13 |              25 | Trace worker failure and recomputation, compare bytes against row counts, and distinguish storage layout from shuffle decisions.                                        |
+| Distributed execution     |                           16 |              25 | Compare storage layout against shuffle decisions, investigate shuffle spill separately from read bytes, and contrast task retry with durable output recovery.           |
 | Ingestion and storage     |                           10 |              26 | Build on normalized batches and the transactional ledger with explicit corrections, recovery checks, and comparisons of storage layouts for realistic query patterns.   |
 | DataFrame transformations |                            9 |              26 | Add null-safe domain checks, grouped windows with changing record cadence, replay/version invariants, and independent output contracts.                                 |
 | SQL and exploration       |                            6 |              27 | Build query parity tests across multiple grains; investigate missingness with coverage panels, paired observations, and competing explanations; plan a follow-up audit. |

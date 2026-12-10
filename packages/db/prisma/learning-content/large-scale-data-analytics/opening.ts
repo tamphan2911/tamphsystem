@@ -29,6 +29,9 @@ import { sourceReconciliationCoding } from "./source-reconciliation-coding";
 import { readingSourceReconciliation } from "./source-reconciliation";
 import { readingStorage } from "./storage";
 import { sqlReadiness } from "./sql-readiness";
+import { taskAttemptCoding } from "./task-attempt-coding";
+import { readingTaskBytes } from "./task-bytes";
+import { readingTaskRetry } from "./task-retry";
 
 export const analyticsOpening = [
   {
@@ -114,6 +117,10 @@ export const analyticsOpening = [
             "So kế hoạch AQE trước và sau khi chạy, rồi đo số phân vùng có dữ liệu",
           ),
           b(
+            "Read task attempts and compare rows with bytes",
+            "Xem các lần chạy tác vụ và so số dòng với số byte",
+          ),
+          b(
             "Merging counts rather than averaging rates",
             "Gộp số đếm thay vì lấy trung bình tỷ lệ",
           ),
@@ -139,6 +146,9 @@ export const analyticsOpening = [
       readingAdaptivePlan,
       readingPartitionOccupancy,
       partitionOccupancyCoding,
+      readingTaskRetry,
+      readingTaskBytes,
+      taskAttemptCoding,
       readingPartials,
       partialsCoding,
       readingSkew,

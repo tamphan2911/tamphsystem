@@ -20,6 +20,54 @@ const context = (hub: string, question: Text) =>
   b(`For ${hub}: ${question[0]}`, `Tại ${hub}: ${question[1]}`);
 
 const easy = [
+  family("successful-retry-not-a-new-partition", (hub, i) =>
+    one(
+      b(
+        `In one report for ${hub}, partition ${i} fails at attempt 0 and returns a result at attempt 1. How should the report and diagnostic count it?`,
+        `Trong báo cáo tại ${hub}, phân vùng ${i} lỗi ở lần 0 và trả kết quả ở lần 1. Báo cáo và bảng theo dõi nên đếm thế nào?`,
+      ),
+      b(
+        "One partition result and two attempt events.",
+        "Một kết quả phân vùng và hai sự kiện lần chạy.",
+      ),
+      b(
+        "Two partition results, because the first task handled rows.",
+        "Hai kết quả phân vùng vì tác vụ đầu đã xử lý dòng.",
+      ),
+      b(
+        "No partition result, because the first attempt failed.",
+        "Không có kết quả vì lần đầu lỗi.",
+      ),
+      b(
+        "Two new dispatch batches, each with a new business key.",
+        "Hai lô vận đơn mới, mỗi lô dùng khóa nghiệp vụ mới.",
+      ),
+    ),
+  ),
+  family("same-rows-different-source-bytes", (hub, i) =>
+    one(
+      b(
+        `Two source tasks for ${hub} each read ${i + 12} records. One reads much more input data in bytes. What further comparison would help explain a difference in task duration?`,
+        `Hai tác vụ đọc nguồn tại ${hub} cùng đọc ${i + 12} bản ghi. Một tác vụ đọc nhiều byte hơn hẳn. Nên xem thêm gì để giải thích chênh lệch thời gian chạy?`,
+      ),
+      b(
+        "Compare task durations and other relevant stage metrics, such as spill and shuffle reads.",
+        "So thời gian tác vụ và chỉ số liên quan của giai đoạn, như ghi tạm ra đĩa và lượng đọc sau trao đổi.",
+      ),
+      b(
+        "Use row counts alone, since equal counts rule out different costs.",
+        "Chỉ dùng số dòng, vì số dòng bằng nhau loại trừ chênh lệch chi phí.",
+      ),
+      b(
+        "Treat the source bytes as the exact bytes transferred during a shuffle.",
+        "Coi số byte nguồn là số byte thực tế trao đổi qua shuffle.",
+      ),
+      b(
+        "Count the higher-byte task twice in the business report.",
+        "Đếm tác vụ có nhiều byte hơn hai lần trong báo cáo nghiệp vụ.",
+      ),
+    ),
+  ),
   family("same-count-sparse-partitions", (hub, i) =>
     one(
       b(

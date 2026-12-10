@@ -18,7 +18,7 @@ tracks the rest.
 | 4     | Microeconomics                    | Remastered: 10 applied section cases, 28 timed banks, focused PDFs |
 | 5     | Macroeconomics I                  | Remastered: eight policy cases, 26 timed banks, synthesis           |
 | 6     | Macroeconomics II                 | Live: eight sections, 40 lessons, 10 timed banks and policy memo     |
-| 7     | Large-Scale Data Analytics        | Textbook verified; pandas/Spark teaching fixture tested              |
+| 7     | Large-Scale Data Analytics        | Unpublished: 55 draft lessons, eight assessments and a capstone      |
 | 8     | Crowdfunding and Crowd Markets    | Syllabus map only                                                    |
 | 9     | Business Analysis                 | Syllabus map only                                                    |
 | 10    | FinTech Entrepreneurship          | Syllabus map only                                                    |
@@ -117,8 +117,10 @@ Final deliverable: a policy memo using an original quarterly dataset. Compare a 
 
 The [course source map](large-scale-data-analytics/README.md) records the
 verified Drive textbook, chapter coverage, and local and browser runtimes.
-Six sections have draft lessons and timed reviews, including a query that
-runs in SQLite and a separate Spark SQL lab. The midterm and final have
-independent banks. The final project has dedicated synthetic input files
-and an instructor rubric. The course is not published; the remaining
-teaching and complete release audit are required.
+Six sections have draft lessons and timed reviews. Local labs cover population
+reconciliation, typed ingestion, shuffle plans, task retries, joins, Spark SQL,
+and a reproducible notebook. Browser exercises use separate inputs. The midterm
+and final have independent banks; the capstone has dedicated synthetic inputs
+and an instructor rubric. The [release audit](large-scale-data-analytics/RELEASE-AUDIT.md)
+records the remaining lesson depth, database rehearsal, and live checks. The
+course is not published.
