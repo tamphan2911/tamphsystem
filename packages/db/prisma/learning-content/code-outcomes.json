@@ -2042,6 +2042,24 @@
     "output": "coverage:990/1000;exact_p90=10\neps=0.1:value=100;ranks=900-990;allowed=792-990;rank_check=True;decision=review,changed\neps=0.05:value=10;ranks=1-899;allowed=841-941;rank_check=True;decision=hold,same\neps=0.005:value=10;ranks=1-899;allowed=886-896;rank_check=True;decision=hold,same\nall_missing:[]",
     "runtime": "Python 3.12.10, PySpark 3.5.10, Java 17"
   },
+  "1dd10b7677383e66e83a94ae203b5c76282d4ed3f96f6bf835ffcb389efaca35": {
+    "kind": "console",
+    "note": [
+      "Cache release leaves the original parent available for recomputation. The materialized local checkpoint replaces that path without creating a durable file.",
+      "Giải phóng bộ nhớ đệm vẫn còn RDD nguồn để tính lại. Checkpoint cục bộ đã tạo thay đường phụ thuộc đó nhưng không sinh tệp bền vững."
+    ],
+    "output": "cached_before:original_parent=True;local_parent=False;materialized=False\ncached_after:original_parent=True;local_parent=False;materialized=False\nafter_release_same:True\nlocal_before:original_parent=True;local_parent=False;materialized=False\nlocal_after:original_parent=False;local_parent=True;materialized=True\ndurable_path:None\nreport:N=1,S=2",
+    "runtime": "Python 3.12.10, PySpark 3.5.10, Java 17"
+  },
+  "be9b2d36cd0ec840a481cbeee2e2ccaf2c57cc7fcc4f15dfa65566ec21efd8e6": {
+    "kind": "console",
+    "note": [
+      "The incomplete and changed candidates never replace CURRENT. Activation and retry expose the same complete revision.",
+      "Bản thiếu tệp và bản có tệp bị sửa không thay CURRENT. Kích hoạt rồi làm lại vẫn cho cùng bản cập nhật đầy đủ."
+    ],
+    "output": "initial:v1:N,6,3;close\nrejected:v2-incomplete:FileNotFoundError\nvisible:v1:N,6,3;close\nrejected:v2-corrupt:ValueError\nvisible:v1:N,6,3;close\npublished:v2:N,6,4;revised\nretry:v2:N,6,4;revised",
+    "runtime": "Python 3.12.10"
+  },
   "fe902778cbb7b9c29439b810fd5e0a5ae250e83e2cc8bf37b45dd5a047f33c40": {
     "kind": "console",
     "note": [

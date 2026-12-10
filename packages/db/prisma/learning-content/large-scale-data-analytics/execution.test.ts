@@ -22,6 +22,16 @@ import {
   pooledPercentileOutput,
 } from "./pooled-percentiles";
 import { layoutWorkloadCoding } from "./layout-workload-coding";
+import {
+  lineageCheckpointCode,
+  lineageCheckpointOutput,
+} from "./lineage-checkpoint";
+import { publishVersionCoding } from "./publish-version-coding";
+import {
+  publishVersionCode,
+  publishVersionOutput,
+  readingPublishVersion,
+} from "./publish-version";
 import { layoutWorkloadCode, layoutWorkloadOutput } from "./layout-workload";
 import { shuffleWorkloadCode, shuffleWorkloadOutput } from "./shuffle-workload";
 import { taskAttemptCoding } from "./task-attempt-coding";
@@ -96,6 +106,57 @@ function runSpark(code: string) {
     .filter((line) => line && !line.startsWith("SUCCESS: "))
     .join("\n");
 }
+
+test("the recovery labs have recorded outcomes and publication needs no fixture", () => {
+  assert.equal(
+    verifiedLessonOutcome("python", lineageCheckpointCode)?.output,
+    lineageCheckpointOutput,
+  );
+  assert.equal(
+    verifiedLessonOutcome("python", publishVersionCode)?.output,
+    publishVersionOutput,
+  );
+  for (const text of [
+    readingPublishVersion.content,
+    readingPublishVersion.contentVi,
+    publishVersionCoding.content,
+    publishVersionCoding.contentVi,
+  ]) {
+    assert.doesNotMatch(text, /\/course-materials\/practice\//);
+  }
+});
+
+test(
+  "Spark changes reported counts without changing the checkpoint transition",
+  { skip: !spark },
+  () => {
+    assert.equal(runSpark(lineageCheckpointCode), lineageCheckpointOutput);
+    assert.equal(
+      runSpark(lineageCheckpointCode.replace("row[1] <= 6", "row[1] < 6")),
+      lineageCheckpointOutput.replace("report:N=1,S=2", "report:N=1,S=1"),
+    );
+  },
+);
+
+test(
+  "an invalid publish never changes the reader and rollback only changes the pointer",
+  { skip: !python },
+  () => {
+    assert.equal(runSpark(publishVersionCode), publishVersionOutput);
+    const rollback =
+      publishVersionCode +
+      `
+    all_files = [root / v / filename for v in ("v1", "v2") for filename in (*FILES, "manifest.json")]
+    before = [p.read_bytes() for p in all_files]
+    activate(root, "v1")
+    assert before == [p.read_bytes() for p in all_files]
+    print("rollback:" + read_visible(root))`;
+    assert.equal(
+      runSpark(rollback),
+      publishVersionOutput + "\nrollback:v1:N,6,3;close",
+    );
+  },
+);
 
 test("approximation labs record the executed Spark outputs", () => {
   assert.equal(
@@ -430,6 +491,94 @@ async function browserRunner() {
     }
   };
 }
+
+test(
+  "report-version grading rejects partial, staged, unordered and duplicate evidence",
+  { skip: !pyodide },
+  async () => {
+    const run = await browserRunner();
+    const reference = `${publishVersionCoding.initialCode}
+from collections import defaultdict
+
+required = set(data["required"])
+observations = defaultdict(list)
+for version, filename, checksum in data["observed"]:
+    observations[version].append((filename, checksum))
+
+visible = "NONE"
+skipped = []
+for version in reversed(data["commits"]):
+    manifest = data["manifests"].get(version)
+    found = observations[version]
+    if (manifest is not None and set(manifest) == required
+            and len(found) == len(required) and dict(found) == manifest):
+        visible = version
+        break
+    skipped.append(version)
+print("VISIBLE:" + visible)
+print("SKIPPED:" + (",".join(skipped) or "NONE"))`;
+    assert.equal(await run(reference, ""), "VISIBLE:v1\nSKIPPED:v2");
+    const cases = parseCodingTests(publishVersionCoding.completionTests);
+    assert.equal(cases.length, 5);
+    for (const [name, code, expected] of [
+      ["reference", reference, true],
+      [
+        "sort version strings",
+        reference.replace(
+          'reversed(data["commits"])',
+          'sorted(data["commits"], reverse=True)',
+        ),
+        false,
+      ],
+      [
+        "allow staged versions",
+        reference.replace(
+          'reversed(data["commits"])',
+          'reversed(data["manifests"])',
+        ),
+        false,
+      ],
+      [
+        "collapse duplicate observations",
+        reference.replace(
+          "len(found) == len(required)",
+          "len(dict(found)) == len(required)",
+        ),
+        false,
+      ],
+      [
+        "only compare filenames",
+        reference.replace(
+          "dict(found) == manifest",
+          "set(dict(found)) == set(manifest)",
+        ),
+        false,
+      ],
+      [
+        "allow a larger manifest",
+        reference
+          .replace("set(manifest) == required", "required <= set(manifest)")
+          .replace(
+            "len(found) == len(required)",
+            "len(found) == len(manifest)",
+          ),
+        false,
+      ],
+      [
+        "ignore unexpected observed names",
+        reference.replace(
+          "found = observations[version]",
+          "found = [(f, h) for f, h in observations[version] if f in required]",
+        ),
+        false,
+      ],
+    ] as const) {
+      const outputs = [];
+      for (const { input } of cases) outputs.push(await run(code, input));
+      assert.equal(passesCodingTests(cases, outputs), expected, name);
+    }
+  },
+);
 
 test(
   "the approximation audit grader checks inclusive boundaries and avoids rounding",

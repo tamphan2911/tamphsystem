@@ -242,10 +242,10 @@ export const finalReport = examBank(
         "Xác minh kết quả của đơn chưa đo trước khi đổi ưu tiên nhân sự.",
       ),
       pair(
-        "Two fresh reports start with different source revisions.",
-        "Hai báo cáo mới dùng hai bản dữ liệu nguồn khác nhau.",
-        "Reconcile the revisions before blaming the transformation.",
-        "Đối chiếu phiên bản nguồn trước khi quy lỗi biến đổi dữ liệu.",
+        "A new report version has all filenames, but one checksum differs from its manifest.",
+        "Bản báo cáo mới có đủ tên tệp nhưng một giá trị kiểm tra khác danh mục.",
+        "Keep readers on the current version until the candidate is verified.",
+        "Giữ người đọc ở phiên bản hiện hành cho đến khi đối chiếu đạt bản mới.",
       ),
       pair(
         "A join leads to both repeated states and unexpected missing orders.",

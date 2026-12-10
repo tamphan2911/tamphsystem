@@ -30,18 +30,20 @@ The distinct-customer and pooled-percentile labs have embedded input, not downlo
 
 The approximation labs generate their inputs directly in Spark and distinguish exact count error from rank tolerance. The separate browser audit uses integer basis-point comparisons, rejects rounded boundary decisions, and retains an unknown state for zero known customers.
 
+The checkpoint and report publication labs have embedded fixtures. The first verifies Spark's local lineage transition, not durable recovery. The second verifies single-writer local publication, repeated activation and rollback; it does not claim power-loss or multi-writer safety. The browser exercise checks separate synthetic versions, including duplicate, stale, incomplete and corrupted evidence.
+
 ## Instructional depth to build
 
-The current draft has 64 instructional sessions, plus one optional SQL diagnostic, eight timed assessments and the capstone. The repository's full-course plan calls for at least 150 substantive sessions. The following counts are planning targets, not a claim that these sessions exist. Count a session only after its objective, examples, practice, and checks have been audited.
+The current draft has 67 instructional sessions, plus one optional SQL diagnostic, eight timed assessments and the capstone. The repository's full-course plan calls for at least 150 substantive sessions. The following counts are planning targets, not a claim that these sessions exist. Count a session only after its objective, examples, practice, and checks have been audited.
 
 | Section                   | Draft instructional sessions | Planning target | Next substantive practice                                                                                                                                               |
 | ------------------------- | ---------------------------: | --------------: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Local baseline            |                           10 |              22 | Compare dispatch counts from successive extracts, test alternative verification policies, and bound fleet-wide performance when measurements remain missing.            |
-| Distributed execution     |                           23 |              25 | Interpret task-level spill and contrast retry with durable output recovery.                                                                                             |
+| Distributed execution     |                           24 |              25 | Interpret task-level spill and distinguish pressure from high but expected shuffle traffic.                                                                             |
 | Ingestion and storage     |                           12 |              26 | Extend the transactional ledger with explicit corrections and recovery checks; compare metadata pruning against row-group filtering.                                    |
 | DataFrame transformations |                            9 |              26 | Add null-safe domain checks, grouped windows with changing record cadence, replay/version invariants, and independent output contracts.                                 |
 | SQL and exploration       |                            6 |              27 | Build query parity tests across multiple grains; investigate missingness with coverage panels, paired observations, and competing explanations; plan a follow-up audit. |
-| Reproducible reporting    |                            4 |              24 | Compare clean runs under corrected extracts and shifted assumptions; package evidence and document versioned deliveries; prepare for the independent capstone.          |
+| Reproducible reporting    |                            6 |              24 | Compare clean runs under corrected extracts; document concurrent publication and retention trade-offs; prepare for the independent capstone.                            |
 
 Provisioning must not use the planning target as evidence of implemented lessons.
 

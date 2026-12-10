@@ -22,6 +22,30 @@ const family = (
 
 export const reportBank: Bank = {
   easy: [
+    family("one-version-per-reader", ([hub, id]) =>
+      one(
+        b(
+          `A reader at ${hub} opens the counts for report ${id}. CURRENT changes before the reader opens its notes. How does the reader avoid mixing versions?`,
+          `Ở ${hub}, người đọc mở số đếm của báo cáo ${id}. CURRENT đổi trước khi họ mở ghi chú. Đọc thế nào để không trộn phiên bản?`,
+        ),
+        b(
+          "Read CURRENT once and use that immutable version for both files.",
+          "Đọc CURRENT một lần rồi lấy cả hai tệp từ phiên bản đó, với nội dung không bị sửa.",
+        ),
+        b(
+          "Read CURRENT separately for every filename.",
+          "Đọc CURRENT lại trước khi mở từng tệp.",
+        ),
+        b(
+          "Choose the newest counts and the oldest notes.",
+          "Chọn số đếm mới nhất và ghi chú cũ nhất.",
+        ),
+        b(
+          "Accept any notes file if both counts tables contain the same hub.",
+          "Chấp nhận ghi chú bất kỳ nếu hai bảng số đếm có cùng điểm.",
+        ),
+      ),
+    ),
     family("population", ([hub, id]) =>
       one(
         b(

@@ -20,6 +20,30 @@ const context = (hub: string, question: Text) =>
   b(`For ${hub}: ${question[0]}`, `Tại ${hub}: ${question[1]}`);
 
 const easy = [
+  family("cache-or-local-checkpoint", (hub, i) =>
+    one(
+      b(
+        `A report for ${hub} has ${i + 2} cached partitions. Their original inputs are unchanged. What distinguishes releasing an inherited cache from losing the blocks of a materialized local checkpoint?`,
+        `Báo cáo tại ${hub} có ${i + 2} phân vùng lưu đệm, đầu vào gốc không đổi. Xóa bộ nhớ đệm còn quan hệ phụ thuộc khác gì với mất khối của checkpoint cục bộ đã tạo?`,
+      ),
+      b(
+        "The cache can be recomputed through its parent; a local checkpoint may already have dropped that parent.",
+        "Bộ nhớ đệm có thể tính lại từ nguồn; checkpoint cục bộ có thể đã bỏ quan hệ phụ thuộc đó.",
+      ),
+      b(
+        "Both always restart from a durable published file.",
+        "Cả hai luôn chạy lại từ tệp bền vững đã công bố.",
+      ),
+      b(
+        "The local checkpoint necessarily keeps all original dependencies.",
+        "Checkpoint cục bộ chắc chắn giữ mọi phụ thuộc ban đầu.",
+      ),
+      b(
+        "Releasing a cache necessarily changes the business predicate.",
+        "Giải phóng bộ nhớ đệm chắc chắn làm đổi điều kiện nghiệp vụ.",
+      ),
+    ),
+  ),
   family("close-estimate-different-verdict", (hub, i) =>
     one(
       b(

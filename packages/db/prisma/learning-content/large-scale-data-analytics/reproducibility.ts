@@ -11,6 +11,8 @@ import {
 import { reportCode, reportOutput } from "./report-code";
 import { readingNotebookToScript } from "./notebook-lab";
 import { reconcileCoding } from "./reconcile-coding";
+import { publishVersionCoding } from "./publish-version-coding";
+import { readingPublishVersion } from "./publish-version";
 
 export const readingReport = note(
   "repeatable-shipment-report",
@@ -113,6 +115,10 @@ export const analyticsReport = {
           "Rerun notebook logic from a fresh command-line process",
           "Chạy lại logic notebook từ một tiến trình dòng lệnh mới",
         ),
+        b(
+          "Verify a complete report version before switching readers to it",
+          "Đối chiếu đủ tệp của phiên bản trước khi chuyển người đọc sang bản đó",
+        ),
       ],
       b(
         "Two teams must reproduce a hub report before using it to decide what to investigate.",
@@ -126,5 +132,7 @@ export const analyticsReport = {
     readingReport,
     reconcileCoding,
     readingNotebookToScript,
+    readingPublishVersion,
+    publishVersionCoding,
   ],
 } as const;

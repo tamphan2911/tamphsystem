@@ -21,6 +21,7 @@ import { scanCoding } from "./ingestion-coding";
 import { readingIngestion } from "./ingestion";
 import { layoutWorkloadCoding } from "./layout-workload-coding";
 import { readingLayoutWorkload } from "./layout-workload";
+import { readingLineageCheckpoint } from "./lineage-checkpoint";
 import { partialsCoding, readingPartials } from "./partials";
 import { partitionOccupancyCoding } from "./partition-occupancy-coding";
 import { readingPartitionOccupancy } from "./partition-occupancy";
@@ -130,6 +131,10 @@ export const analyticsOpening = [
             "Xem các lần chạy tác vụ và so số dòng với số byte",
           ),
           b(
+            "Separate recomputation from local checkpointing",
+            "Phân biệt tính lại dữ liệu với tạo checkpoint cục bộ",
+          ),
+          b(
             "Measure the partial results or raw records written by a shuffle",
             "Đo số kết quả tạm hoặc dòng thô được ghi để trao đổi",
           ),
@@ -168,6 +173,7 @@ export const analyticsOpening = [
       readingPartitionOccupancy,
       partitionOccupancyCoding,
       readingTaskRetry,
+      readingLineageCheckpoint,
       readingTaskBytes,
       taskAttemptCoding,
       readingShuffleWorkload,
