@@ -24,6 +24,30 @@ const sql = (en: string, vi: string, query: string) =>
 
 export const sqlBank: Bank = {
   easy: [
+    family("scan-panel-denominator", ([hub]) =>
+      one(
+        b(
+          `The event export contains no rows for the night shift at ${hub}, but the manifest contains shipments. How should the coverage panel treat that shift?`,
+          `Tệp sự kiện không có dòng của ca đêm ở ${hub}, nhưng danh sách điều phối có vận đơn. Bảng đối chiếu nên ghi ca đó thế nào?`,
+        ),
+        b(
+          "Keep the shift with its manifest total and count all of its shipments under neither stage.",
+          "Giữ ca với tổng đơn theo danh sách, xếp tất cả vào nhóm không có lượt quét nào.",
+        ),
+        b(
+          "Drop the shift because it is absent from the export.",
+          "Bỏ ca vì không có trong tệp sự kiện.",
+        ),
+        b(
+          "Count every shipment in that shift as delivered late.",
+          "Coi mọi đơn của ca đó là giao trễ.",
+        ),
+        b(
+          "Use the day shift's event count as the denominator.",
+          "Lấy số dòng quét của ca ngày làm mẫu số.",
+        ),
+      ),
+    ),
     family("detail-versus-hub-parity", ([hub]) =>
       one(
         b(
@@ -225,6 +249,30 @@ export const sqlBank: Bank = {
     ),
   ],
   hard: [
+    family("paired-capture-checks", ([hub]) =>
+      both(
+        b(
+          `Both capture methods were tried on each shipment at ${hub}. Some trials have no recorded result for one method. Which two choices fit an exact conditional paired comparison?`,
+          `Ở ${hub}, mỗi vận đơn được thử với cả hai cách ghi nhận. Một số đơn không có kết quả ở một cách. Hai cách xử lý nào phù hợp với phép kiểm định chính xác theo cặp có điều kiện?`,
+        ),
+        b(
+          "Report incomplete pairs separately instead of treating unknown results as failures.",
+          "Báo riêng các cặp thiếu kết quả, không coi chưa biết là thất bại.",
+        ),
+        b(
+          "Under the independent-pair assumption, compare the two discordant directions among complete pairs.",
+          "Với giả định các cặp độc lập, so hai chiều bất đồng trong các cặp đủ kết quả.",
+        ),
+        b(
+          "Run a test for two unrelated groups, ignoring which results belong to the same shipment.",
+          "Dùng kiểm định cho hai nhóm không liên quan, bỏ qua kết quả thuộc cùng vận đơn.",
+        ),
+        b(
+          "Use only trials where both methods succeed to test the direction of the difference.",
+          "Chỉ dùng cặp cả hai cách đều thành công để kiểm định chiều chênh lệch.",
+        ),
+      ),
+    ),
     family("common-mix-missing-service", ([hub]) =>
       both(
         b(

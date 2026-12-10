@@ -1,0 +1,13 @@
+shipment_id,stage
+01,start
+01,end
+01,end
+02,start
+04,end
+05,start
+05,end
+06,start
+07,end
+08,start
+08,end
+99,end

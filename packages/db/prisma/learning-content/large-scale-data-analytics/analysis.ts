@@ -17,9 +17,12 @@ import { readingJoin } from "./joins";
 import { readingMeasurementBias } from "./measurement-bias";
 import { readingNestedItems } from "./nested-items";
 import { readingNotebook } from "./notebook-lab";
+import { readingPairedCapture } from "./paired-capture";
 import { readingPairs } from "./paired-exploration";
 import { routeCoding } from "./route-coding";
 import { readingRowContract } from "./row-contract";
+import { readingScanPanel } from "./scan-coverage-panel";
+import { scanPanelCoding } from "./scan-panel-coding";
 import { readingServiceRollup } from "./service-rollup";
 import { snapshotCoding } from "./snapshot-coding";
 import { sqlCoding } from "./sql-coding";
@@ -162,6 +165,10 @@ export const analyticsAnalysis = [
             "Đối chiếu mức độ có số đo giữa các nhóm và chọn danh sách lấy mẫu",
           ),
           b(
+            "Find missing scan stages and compare capture methods on the same shipments",
+            "Tìm lượt quét còn thiếu và so các cách ghi nhận trên cùng vận đơn",
+          ),
+          b(
             "Investigate a weekly reporting anomaly in a notebook",
             "Dùng notebook điều tra một tuần có số liệu bất thường",
           ),
@@ -182,6 +189,9 @@ export const analyticsAnalysis = [
       readingRateMix,
       readingPairs,
       readingMeasurementBias,
+      readingScanPanel,
+      scanPanelCoding,
+      readingPairedCapture,
       readingNotebook,
     ],
   },

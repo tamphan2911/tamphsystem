@@ -59,10 +59,10 @@ export const finalSql = examBank(
       "Có đủ hai trường để phân tích theo cặp.",
     ),
     pair(
-      "The team lists the missingness flags by hub.",
-      "Nhóm liệt kê cờ thiếu dữ liệu theo điểm.",
-      "This shows how coverage differs among hubs.",
-      "Bảng cho thấy mức độ có dữ liệu khác nhau giữa các điểm.",
+      "An end scan is missing although an independent recipient confirmation arrived within the fixed observation window.",
+      "Thiếu lượt quét cuối dù đã có xác nhận độc lập từ người nhận trong khoảng theo dõi đã định.",
+      "Investigate capture or export failure before classifying the delivery as unfinished.",
+      "Kiểm tra khâu ghi nhận hoặc xuất tệp trước khi xếp đơn vào nhóm chưa giao xong.",
     ),
     pair(
       "The query sums a CASE with 1 for on time and ELSE 0.",

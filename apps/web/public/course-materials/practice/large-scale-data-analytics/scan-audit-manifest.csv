@@ -1,0 +1,11 @@
+shipment_id,hub,shift
+01,N,day
+02,N,day
+03,N,day
+04,N,night
+05,N,night
+06,N,night
+07,S,day
+08,S,day
+09,S,night
+10,S,night

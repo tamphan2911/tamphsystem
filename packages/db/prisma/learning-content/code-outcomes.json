@@ -1,4 +1,22 @@
 {
+  "bb8ac594e6e81612a34a8e7d7f10e9175c832e85d87b67847a8fef7210369321": {
+    "kind": "console",
+    "note": [
+      "S night retains both manifest shipments even though neither has a scan. N day and N night have the same complete-pair rate but different missing stage patterns.",
+      "Ca đêm S vẫn giữ hai đơn trong danh sách dù cả hai không có lượt quét. Hai ca ở N có cùng tỷ lệ đủ lượt nhưng thiếu các lượt khác nhau."
+    ],
+    "output": "N,day:3,1,1,0,1\nN,night:3,1,1,1,0\nS,day:2,1,0,1,0\nS,night:2,0,0,0,2\nrepeat_flags:1\norphan_ids:1",
+    "runtime": "Python 3.12.10 · SQLite"
+  },
+  "ea8eebbffc4d527512b9acd138cf21a5ac928ec1b741cbec24baa4861d9aa70c": {
+    "kind": "console",
+    "note": [
+      "Twenty-eight complete pairs identify a 25-point observed gap. The exact binomial calculation uses only the 11 discordant pairs.",
+      "Hai mươi tám cặp đầy đủ cho chênh lệch quan sát 25 điểm phần trăm. Phép tính nhị thức chính xác chỉ dùng 11 cặp bất đồng."
+    ],
+    "output": "paired:28,excluded_unknown:3\nold:14/28,new:21/28\nnew_minus_old:25.0 percentage points\nold_only:2,new_only:9,two_sided_p:0.0654",
+    "runtime": "Python 3.12.10"
+  },
   "baae9b99c0ae451f3cd39f70f2c7d841a6ad21baeeabc59f5759b84f2276a9cc": {
     "kind": "console",
     "note": [

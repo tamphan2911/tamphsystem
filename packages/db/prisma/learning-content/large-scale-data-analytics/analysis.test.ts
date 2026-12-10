@@ -33,9 +33,12 @@ import { intervalCoding } from "./interval-coding";
 import { intervalCode, intervalOutput } from "./interval-coverage";
 import { joinCode, joinOutput } from "./joins";
 import { nestedItemsCode, nestedItemsOutput } from "./nested-items";
+import { pairedCaptureCode, pairedCaptureOutput } from "./paired-capture";
 import { pairedCode, pairedOutput } from "./paired-exploration";
 import { routeCoding } from "./route-coding";
 import { rowContractCode, rowContractOutput } from "./row-contract";
+import { scanPanelCode, scanPanelOutput } from "./scan-coverage-panel";
+import { scanPanelCoding, scanPanelPlaceholder } from "./scan-panel-coding";
 import { rollupCode, rollupOutput } from "./service-rollup";
 import { snapshotCoding } from "./snapshot-coding";
 import { sqlCoding, sqlStarter } from "./sql-coding";
@@ -112,6 +115,26 @@ const paritySolution = sqlParityCoding.initialCode.replace(
     SELECT level, hub, service, rt, rm, ro, ct, cm, co
     FROM counts WHERE rt <> ct OR rm <> cm OR ro <> co
     ORDER BY level, hub, service`,
+);
+
+const panelSolution = scanPanelCoding.initialCode.replace(
+  scanPanelPlaceholder,
+  `
+    WITH flags AS (
+        SELECT shipment_id,
+               MAX(CASE WHEN stage = 'start' THEN 1 ELSE 0 END) AS s,
+               MAX(CASE WHEN stage = 'end' THEN 1 ELSE 0 END) AS e
+        FROM events GROUP BY shipment_id
+    ), cohort AS (
+        SELECT m.hub, m.shift, COALESCE(f.s, 0) AS s, COALESCE(f.e, 0) AS e
+        FROM manifest m LEFT JOIN flags f ON f.shipment_id = m.shipment_id
+    )
+    SELECT hub, shift, COUNT(*),
+           COUNT(CASE WHEN s = 1 AND e = 1 THEN 1 END),
+           COUNT(CASE WHEN s = 1 AND e = 0 THEN 1 END),
+           COUNT(CASE WHEN s = 0 AND e = 1 THEN 1 END),
+           COUNT(CASE WHEN s = 0 AND e = 0 THEN 1 END)
+    FROM cohort GROUP BY hub, shift ORDER BY hub, shift`,
 );
 
 const snapshotSolution = `${snapshotCoding.initialCode}
@@ -208,6 +231,10 @@ for hub, intervals in sorted(groups.items()):
 
 test("transformation and exploration lessons have verified outcomes and exact fixture links", () => {
   const downloads = new Map([
+    [
+      "locate-missing-scan-stages-before-comparing-rates",
+      ["scan-audit-events.csv", "scan-audit-manifest.csv"],
+    ],
     ["audit-load-totals-after-expanding-items", ["nested-load-items.jsonl"]],
     ["protect-shipment-grain", ["routes.csv", "shipments.csv"]],
     ["sql-and-dataframe-parity", ["shipments.csv"]],
@@ -240,12 +267,13 @@ test("transformation and exploration lessons have verified outcomes and exact fi
     "label-rollup-rows-without-hiding-missing-categories",
     "test-sql-parity-at-detail-and-subtotal-grains",
     "compare-observed-rates-at-a-common-service-mix",
+    "compare-capture-methods-on-the-same-shipments",
   ]);
   for (const { key, lessons } of analyticsAnalysis) {
     assert.equal(lessons[0].type, "LESSON_INTRODUCTION");
     assert.equal(
       lessons.filter((lesson) => lesson.type === "EXERCISE_CODING").length,
-      key === "dataframe-transforms" ? 9 : 2,
+      key === "dataframe-transforms" ? 9 : 3,
     );
     for (const lesson of lessons) {
       const fences = (body: string) =>
@@ -282,6 +310,7 @@ test("transformation and exploration lessons have verified outcomes and exact fi
     routeCoding,
     sqlCoding,
     sqlParityCoding,
+    scanPanelCoding,
     handoffCoding,
     snapshotCoding,
     clockCoding,
@@ -316,6 +345,19 @@ test(
       }
     }
     for (const [exercise, correct, wrong] of [
+      [
+        scanPanelCoding,
+        panelSolution,
+        panelSolution.replace("LEFT JOIN flags", "JOIN flags"),
+      ],
+      [
+        scanPanelCoding,
+        panelSolution,
+        panelSolution.replace(
+          "f.shipment_id = m.shipment_id",
+          "CAST(f.shipment_id AS INTEGER) = CAST(m.shipment_id AS INTEGER)",
+        ),
+      ],
       [
         sqlParityCoding,
         paritySolution,
@@ -434,6 +476,10 @@ test(
     }
     assert.equal(await execute(sqlStarter, ""), "NO SHIPMENTS");
     assert.equal(
+      await execute(panelSolution, ""),
+      "N,day:2,1,1,0,0\nS,night:1,0,0,0,1",
+    );
+    assert.equal(
       await execute(paritySolution, ""),
       "0,N,local:1,1,1|1,1,0\n0,N,regional:1,1,0|1,1,1",
     );
@@ -478,6 +524,57 @@ test(
       "EAST:3,2\nWEST:1,1",
     );
     assert.equal(sqlReadiness.type, "LESSON_EXPLORATION");
+  },
+);
+
+test(
+  "Python reproduces the scan coverage and paired-capture checks and their variants",
+  { skip: !python },
+  () => {
+    const cwd = mkdtempSync(join(tmpdir(), "analytics-missing-stages-"));
+    const run = (code: string) =>
+      execFileSync(python!, ["-c", code], {
+        cwd,
+        encoding: "utf8",
+        stdio: ["pipe", "pipe", "pipe"],
+        timeout: 30_000,
+      })
+        .trim()
+        .replace(/\r\n/g, "\n");
+    try {
+      const manifest = "scan-audit-manifest.csv",
+        events = "scan-audit-events.csv";
+      for (const fixture of [manifest, events])
+        copyFileSync(new URL(fixture, files), join(cwd, fixture));
+      assert.equal(run(scanPanelCode), scanPanelOutput);
+      const eventsPath = join(cwd, events);
+      writeFileSync(
+        eventsPath,
+        readFileSync(eventsPath, "utf8").trimEnd() + "\n09,end\n",
+      );
+      assert.equal(
+        run(scanPanelCode),
+        scanPanelOutput.replace("S,night:2,0,0,0,2", "S,night:2,0,0,1,1"),
+      );
+      const manifestPath = join(cwd, manifest);
+      writeFileSync(
+        manifestPath,
+        readFileSync(manifestPath, "utf8").trimEnd() + "\n01,N,night\n",
+      );
+      assert.throws(() => run(scanPanelCode), /UNIQUE constraint failed/);
+      assert.equal(run(pairedCaptureCode), pairedCaptureOutput);
+      const added = pairedCaptureCode.replace("(1, 1): 12", "(1, 1): 22");
+      assert.notEqual(added, pairedCaptureCode);
+      assert.equal(
+        run(added),
+        pairedCaptureOutput
+          .replace("paired:28", "paired:38")
+          .replace("old:14/28,new:21/28", "old:24/38,new:31/38")
+          .replace("25.0 percentage", "18.4 percentage"),
+      );
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+    }
   },
 );
 
