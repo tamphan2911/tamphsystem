@@ -78,6 +78,7 @@ export const analyticsProjectSessionId = "large-scale-data-analytics-report";
 export const crowdCapstoneId = "crowdfunding-and-crowd-markets-operations-memo";
 export const businessAnalysisCapstoneId =
   "business-analysis-requirements-capstone";
+export const fintechCapstoneId = "fintech-entrepreneurship-capstone";
 const policyMemoSlots = [
   { kind: "PROPOSAL", label: "Policy memo", extension: "pdf", maxMB: 8 },
   {
@@ -266,8 +267,60 @@ const businessAnalysisRubric = [
   detail: string;
 }[];
 
+const fintechSlots = [
+  { kind: "PROPOSAL", label: "Investor brief", extension: "pdf", maxMB: 8 },
+  {
+    kind: "LITERATURE_REVIEW",
+    label: "Risk and calculation appendix",
+    extension: "pdf",
+    maxMB: 4,
+  },
+] as const;
+const fintechRubric = [
+  {
+    key: "question",
+    label: "Customer evidence and test",
+    detail:
+      "State the nine-box canvas, separate buyer and user evidence, and define a test with a guardrail.",
+  },
+  {
+    key: "literature",
+    label: "Cash and financing",
+    detail:
+      "Reconcile all three cash schedules, compare funding dates and conditions, and define a measurable milestone.",
+  },
+  {
+    key: "methods",
+    label: "Portfolio reconciliation",
+    detail:
+      "Use the correct age groups and denominators for coverage, lateness bounds, and exposure concentration before and after the correction.",
+  },
+  {
+    key: "search",
+    label: "Decision and restart rule",
+    detail:
+      "Justify the software scope and the separate credit decision, name servicing actions, and identify required restart evidence and authority.",
+  },
+  {
+    key: "references",
+    label: "Reproducible calculations",
+    detail:
+      "Keep the original inputs and provide reconstructible formulas, units and before-and-after tables.",
+  },
+] as const;
+
 function instructorProject(sessionId: string) {
   switch (sessionId) {
+    case fintechCapstoneId:
+      return {
+        slots: fintechSlots,
+        rubric: fintechRubric,
+        filenames: ["investor-brief", "risk-calculation-appendix"],
+        uploadError:
+          "Upload the investor brief and risk and calculation appendix as PDFs within the listed limits.",
+        instructions:
+          "An instructor grades this project. Submit the investor brief and risk and calculation appendix as separate PDFs.",
+      };
     case businessAnalysisCapstoneId:
       return {
         slots: businessAnalysisSlots,

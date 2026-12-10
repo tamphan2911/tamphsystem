@@ -19,6 +19,7 @@ import {
   analyticsProjectSessionId,
   crowdCapstoneId,
   businessAnalysisCapstoneId,
+  fintechCapstoneId,
   projectDownloadName,
   projectInstructionsFor,
   projectUploadErrorFor,
@@ -178,6 +179,35 @@ test("crowdfunding uses a fully localized two-PDF instructor project", () => {
     assert(Object.hasOwn(vi, phrase), phrase);
 });
 
+test("the FinTech capstone has translated instructor-only requirements and two PDF slots", () => {
+  assert.ok(requiresProjectInstructor(fintechCapstoneId));
+  const slots = projectSlotsFor(fintechCapstoneId);
+  assert.deepEqual(
+    slots.map(({ kind, extension }) => [kind, extension]),
+    [
+      ["PROPOSAL", "pdf"],
+      ["LITERATURE_REVIEW", "pdf"],
+    ],
+  );
+  assert.deepEqual(
+    slots.map(({ kind }) => projectDownloadName(fintechCapstoneId, kind)),
+    ["investor-brief.pdf", "risk-calculation-appendix.pdf"],
+  );
+  const rubric = projectRubricFor(fintechCapstoneId);
+  assert.deepEqual(
+    rubric.map(({ key }) => key),
+    ["question", "literature", "methods", "search", "references"],
+  );
+  const translations: Record<string, string> = vi;
+  for (const key of [
+    ...slots.map(({ label }) => label),
+    ...rubric.flatMap(({ label, detail }) => [label, detail]),
+    projectInstructionsFor(fintechCapstoneId),
+    projectUploadErrorFor(fintechCapstoneId),
+  ])
+    assert.ok(translations[key], key);
+});
+
 const database = process.env.LEARN_TEST_DATABASE_URL;
 
 for (const sessionId of [
@@ -185,6 +215,7 @@ for (const sessionId of [
   analyticsProjectSessionId,
   crowdCapstoneId,
   businessAnalysisCapstoneId,
+  fintechCapstoneId,
 ])
   test(
     `${sessionId} is graded by an instructor and completes on a passing score`,

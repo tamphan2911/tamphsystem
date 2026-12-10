@@ -23,4 +23,6 @@ The draft has 44 bilingual lessons. The Lean Canvas section teaches all nine box
 
 The merchant payout, customer discovery, Lean Canvas pilot, cash forecast, funding milestones and credit pilot CSVs are synthetic. Each is linked only from the lesson that needs it.
 
+The [draft capstone](capstone-draft.ts) supplies two separate case datasets, one for funding and one for portfolio risk. It uses the instructor-only rubric and two PDF submission slots. The [instructor key](CAPSTONE-KEY.md) is kept outside the public directory. The assignment is not provisioned or counted as a teaching session.
+
 Do not publish until all eight sections have at least 150 substantive lessons collectively, cumulative section reviews, a midterm and final, and a capstone with its own unseen inputs. The midterm should come after approximately 70% of the teaching sequence. Require an explanation for each bilingual quick check, hide practice solutions by default, and check the actual relevance of every assigned passage. Draw timed banks repeatedly under the actual assessment rules. Rehearse idempotent release and retain any instructor changes and learner activity on repeat runs.

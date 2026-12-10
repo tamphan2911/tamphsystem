@@ -12,6 +12,7 @@ import { composeAssessment } from "../assessment-banks";
 import { canvasDesign } from "./canvas-design";
 import { canvasReview } from "./canvas-review";
 import { canvasWorkshop } from "./canvas-workshop";
+import { fintechCapstoneDraft } from "./capstone-draft";
 import { ecosystem } from "./ecosystem";
 import { funding } from "./funding";
 import { fundingReviewDraft } from "./funding-review";
@@ -676,4 +677,98 @@ test("the pilot workshop measures data coverage and portfolio concentration on d
       .map(({ key }) => key),
     [pilotControls.key],
   );
+});
+
+test("the capstone is separate from worked lessons and both languages use its own inputs", () => {
+  for (const filename of ["capstone-funding.csv", "capstone-portfolio.csv"]) {
+    const path = `${fintechPractice}/${filename}`;
+    assert.ok(existsSync(publicFile(path)));
+    assert.ok(fintechCapstoneDraft.content.includes(path));
+    assert.ok(fintechCapstoneDraft.contentVi.includes(path));
+    assert.ok(
+      lessons.every(
+        ({ content, contentVi }) =>
+          !content.includes(path) && !contentVi.includes(path),
+      ),
+    );
+  }
+  assert.ok(lessons.every(({ key }) => key !== fintechCapstoneDraft.id));
+  assert.doesNotMatch(
+    fintechCapstoneDraft.content,
+    /::reading-answer|CAPSTONE-KEY/,
+  );
+  assert.doesNotMatch(
+    fintechCapstoneDraft.contentVi,
+    /::reading-answer|CAPSTONE-KEY/,
+  );
+});
+
+test("the capstone's financing and portfolio cases independently reproduce the instructor key", () => {
+  const key = readFileSync(
+    new URL("./CAPSTONE-KEY.md", import.meta.url),
+    "utf8",
+  );
+  const forecast = (receipt: number, defer: boolean) => {
+    let balance = 52_000_000;
+    return fixtureRows("capstone-funding.csv").map((raw) => {
+      const row = raw.map(Number);
+      balance += row[receipt]! - row[1]! + (defer ? row[2]! : 0);
+      return balance / 1_000_000;
+    });
+  };
+  const schedules = [forecast(3, false), forecast(4, false), forecast(4, true)];
+  assert.deepEqual(schedules, [
+    [26, 1, -7, 5],
+    [23, -11, -31, -35],
+    [23, -3, -17, -21],
+  ]);
+  assert.deepEqual(
+    schedules.map((values) => 18 - Math.min(...values)),
+    [25, 53, 39],
+  );
+  assert.match(
+    key,
+    /\| Base, full scope\s+\|\s+26\s+\|\s+1\s+\|\s+-7\s+\|\s+5\s+\|\s+25\s+\|/,
+  );
+  assert.match(
+    key,
+    /\| Downside, narrower scope\s+\|\s+23\s+\|\s+-3\s+\|\s+-17\s+\|\s+-21\s+\|\s+39\s+\|/,
+  );
+  const loans = fixtureRows("capstone-portfolio.csv");
+  assert.equal(new Set(loans.map(([id]) => id)).size, loans.length);
+  const total = loans.reduce((sum, row) => sum + Number(row[3]), 0);
+  const shared = loans
+    .filter((row) => row[2] === "yes")
+    .reduce((sum, row) => sum + Number(row[3]), 0);
+  assert.deepEqual([shared, total], [47_000_000, 100_000_000]);
+  const before = loans.filter((row) => row[1] === "30").map((row) => row[4]);
+  const after = loans
+    .filter((row) => row[1] === "30")
+    .map((row) => (row[0] === "F03" ? "on_time" : row[4]));
+  const metrics = (outcomes: (string | undefined)[]) => {
+    const size = outcomes.length;
+    const unknown = outcomes.filter((status) => status === "unresolved").length;
+    const late = outcomes.filter((status) => status === "late").length;
+    const coverage = (size - unknown) / size;
+    const observed = late / (size - unknown);
+    return {
+      rates: [
+        coverage,
+        observed,
+        late / size,
+        (late + unknown) / size,
+        shared / total,
+      ],
+      gates: [coverage < 0.8, observed > 0.3, shared / total > 0.45],
+    };
+  };
+  assert.deepEqual(metrics(before), {
+    rates: [0.75, 2 / 6, 0.25, 0.5, 0.47],
+    gates: [true, true, true],
+  });
+  assert.deepEqual(metrics(after), {
+    rates: [0.875, 2 / 7, 0.25, 0.375, 0.47],
+    gates: [false, false, true],
+  });
+  assert.match(key, /87\.5%[^\n]+28\.6%[^\n]+37\.5%[^\n]+47%/);
 });

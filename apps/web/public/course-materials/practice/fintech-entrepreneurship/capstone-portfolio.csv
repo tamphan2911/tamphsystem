@@ -1,0 +1,12 @@
+credit_id,age_days_at_cutoff,shared_buyer,exposure_vnd,payment_status_at_cutoff
+F01,30,yes,14000000,on_time
+F02,30,yes,10000000,late
+F03,30,yes,11000000,unresolved
+F04,30,no,8000000,late
+F05,30,no,9000000,on_time
+F06,30,no,7000000,on_time
+F07,30,no,6000000,on_time
+F08,30,no,5000000,unresolved
+F09,16,yes,12000000,not_mature
+F10,16,no,8000000,not_mature
+F11,16,no,10000000,not_mature
