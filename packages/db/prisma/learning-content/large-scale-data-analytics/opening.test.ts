@@ -179,6 +179,10 @@ test("opening has unique bilingual sessions with verified code and relevant down
         "trace-materialized-reuse-and-release",
       ],
     ],
+    [
+      "/course-materials/practice/large-scale-data-analytics/mixed-unit-feed.csv",
+      ["classify-exact-units-before-rounding"],
+    ],
   ]);
   const scores = new Set<string>();
   let snippets = 0;
@@ -209,7 +213,7 @@ test("opening has unique bilingual sessions with verified code and relevant down
       }
     }
   }
-  assert.equal(snippets, 32);
+  assert.equal(snippets, 34);
   for (const exercise of exercises) {
     const tests = parseCodingTests(exercise.completionTests);
     assert.equal(tests.length, 5);

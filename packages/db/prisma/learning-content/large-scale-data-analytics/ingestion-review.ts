@@ -22,6 +22,54 @@ const family = (
 ): ChoiceFamily => ({ key, cases: runs.map(make) });
 
 const easy = [
+  family("threshold-before-display-rounding", ([hub, , id, limit]) =>
+    one(
+      b(
+        `After converting to seconds, shipment ${id} at ${hub} took ${limit}.001 seconds against a promise of ${limit}. The display rounds to whole seconds. How should it be classified?`,
+        `Đổi về giây, mã ${id} tại ${hub} mất ${limit},001 giây so với cam kết ${limit} giây. Bảng hiển thị làm tròn đến giây nguyên. Đơn thuộc nhóm nào?`,
+      ),
+      b(
+        "Late, because the exact value exceeds the promise.",
+        "Trễ vì giá trị chính xác vượt cam kết.",
+      ),
+      b(
+        "On time, because the display shows equal values.",
+        "Đúng hẹn vì hai giá trị hiển thị giống nhau.",
+      ),
+      b(
+        "Unmeasured, because the value contains a fraction.",
+        "Chưa đo vì giá trị có phần lẻ.",
+      ),
+      b(
+        "A rejected record, because a measured duration cannot exceed the promise.",
+        "Dòng bị loại vì số đo không được vượt cam kết.",
+      ),
+    ),
+  ),
+  family("gate-remembers-required-feed", ([hub, , , n]) =>
+    one(
+      b(
+        `An optional feed for ${hub} contributes ${n} clean records. Its required partner contributes no rows. The overall rejection rate is zero. What must the release gate do?`,
+        `Nguồn tùy chọn tại ${hub} gửi ${n} dòng sạch. Nguồn đối tác bắt buộc không gửi dòng nào. Tỷ lệ loại chung bằng 0. Bước xét công bố phải làm gì?`,
+      ),
+      b(
+        "Hold the batch and identify the missing required feed.",
+        "Giữ lô và ghi rõ nguồn bắt buộc đang thiếu.",
+      ),
+      b(
+        "Publish because no input row was rejected.",
+        "Công bố vì không có dòng đầu vào bị loại.",
+      ),
+      b(
+        "Count the missing feed as one accepted placeholder row.",
+        "Tính nguồn vắng là một dòng giữ chỗ đã được nhận.",
+      ),
+      b(
+        "Add unmeasured rows until the empty source exceeds its threshold.",
+        "Thêm dòng chưa đo cho đến khi nguồn vắng vượt ngưỡng.",
+      ),
+    ),
+  ),
   family("compaction-parity-beyond-counts", ([hub, , id]) =>
     one(
       b(

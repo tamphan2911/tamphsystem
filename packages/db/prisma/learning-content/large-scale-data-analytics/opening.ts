@@ -23,6 +23,8 @@ import { readingHdfs } from "./hdfs-storage";
 import { incrementalCoding } from "./incremental-coding";
 import { readingIncremental } from "./incremental-load";
 import { scanCoding } from "./ingestion-coding";
+import { ingestionGateCoding } from "./ingestion-gate-coding";
+import { readingIngestionGate } from "./ingestion-gate";
 import { readingIngestion } from "./ingestion";
 import { readingParquetEvolution } from "./parquet-evolution";
 import { readingParquetCompaction } from "./parquet-compaction";
@@ -48,6 +50,7 @@ import { sourceReconciliationCoding } from "./source-reconciliation-coding";
 import { readingSourceReconciliation } from "./source-reconciliation";
 import { readingStorage } from "./storage";
 import { sqlReadiness } from "./sql-readiness";
+import { readingUnitContract } from "./unit-contract";
 import { taskAttemptCoding } from "./task-attempt-coding";
 import { readingTaskBytes } from "./task-bytes";
 import { readingTaskRetry } from "./task-retry";
@@ -236,6 +239,10 @@ export const analyticsOpening = [
             "Ghi bản sửa thành phiên bản mới và giữ dữ liệu đọc nhất quán",
           ),
           b(
+            "Check feed units and audit quarantined rows before release",
+            "Kiểm tra đơn vị theo nguồn và đối chiếu dòng bị loại trước khi công bố",
+          ),
+          b(
             "Column selection and partition pruning in Parquet",
             "Chọn cột và bỏ qua phân vùng khi đọc Parquet",
           ),
@@ -262,6 +269,9 @@ export const analyticsOpening = [
         ),
       ),
       readingIngestion,
+      readingUnitContract,
+      readingIngestionGate,
+      ingestionGateCoding,
       readingRawText,
       rawTextCoding,
       readingBatchReplay,

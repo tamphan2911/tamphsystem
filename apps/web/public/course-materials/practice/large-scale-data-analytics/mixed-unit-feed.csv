@@ -1,0 +1,11 @@
+id,feed,value,unit,promise_seconds
+001,scanner,60000,ms,60
+1,scanner,60001,ms,60
+002,partner,1.5,min,90
+003,partner,1.500000000000000001,min,90
+004,scanner,0,ms,0
+005,partner,,min,90
+006,partner,-0.1,min,90
+007,scanner,1,s,60
+008,partner,NaN,min,90
+009,external,30,s,60

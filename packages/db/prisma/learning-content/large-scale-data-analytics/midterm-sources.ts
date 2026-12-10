@@ -70,10 +70,10 @@ export const midtermIngestion = examBank(
       "Xem kích thước tệp và chỉ số đọc trước khi so chi phí.",
     ),
     pair(
-      "The time field has a value of zero.",
-      "Trường thời gian có giá trị 0.",
-      "Do not treat this value as an absent field.",
-      "Không coi giá trị này là trường bị thiếu.",
+      "A large clean source masks a partner whose rejection rate exceeds its limit.",
+      "Nguồn lớn có dữ liệu sạch che mất việc đối tác vượt ngưỡng tỷ lệ loại riêng.",
+      "Hold the batch even when the global rate passes.",
+      "Giữ lô dù tỷ lệ loại chung vẫn đạt.",
     ),
     pair(
       "The status is in transit and elapsed hours are absent.",

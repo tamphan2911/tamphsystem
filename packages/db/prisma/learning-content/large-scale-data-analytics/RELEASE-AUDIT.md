@@ -38,15 +38,17 @@ The schema-evolution and row-group labs generate temporary Parquet files. The fi
 
 The compaction lab verifies schema and logical row equality rather than raw byte identity. The bounded backfill lab and its separate browser test preserve the manifest, enforce an exclusive end date, and check unaffected rows directly. Both labs generate their own source data; the browser exercise requires no packages or downloads.
 
+Only the exact-duration unit lab attaches mixed-unit-feed.csv. The quarantine gate embeds separate, already-classified rows and tests both required-source presence and source-specific rejection limits. Its browser exercise uses synthetic aggregate inputs; it needs no file or external package.
+
 ## Instructional depth to build
 
-The current draft has 76 instructional sessions, plus one optional SQL diagnostic, eight timed assessments and the capstone. The repository's full-course plan calls for at least 150 substantive sessions. The following counts are planning targets, not a claim that these sessions exist. Count a session only after its objective, examples, practice, and checks have been audited.
+The current draft has 79 instructional sessions, plus one optional SQL diagnostic, eight timed assessments and the capstone. The repository's full-course plan calls for at least 150 substantive sessions. The following counts are planning targets, not a claim that these sessions exist. Count a session only after its objective, examples, practice, and checks have been audited.
 
 | Section                   | Draft instructional sessions | Planning target | Next substantive practice                                                                                                                                               |
 | ------------------------- | ---------------------------: | --------------: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Local baseline            |                           10 |              22 | Compare dispatch counts from successive extracts, test alternative verification policies, and bound fleet-wide performance when measurements remain missing.            |
 | Distributed execution     |                           24 |              25 | Interpret task-level spill and distinguish pressure from high but expected shuffle traffic.                                                                             |
-| Ingestion and storage     |                           21 |              26 | Validate unit conversions across feeds, compare handling of rejected records, and audit input coverage before publishing a batch.                                       |
+| Ingestion and storage     |                           24 |              26 | Reconcile corrected quarantine replays and track intake completeness against independently expected file counts.                                                        |
 | DataFrame transformations |                            9 |              26 | Add null-safe domain checks, grouped windows with changing record cadence, replay/version invariants, and independent output contracts.                                 |
 | SQL and exploration       |                            6 |              27 | Build query parity tests across multiple grains; investigate missingness with coverage panels, paired observations, and competing explanations; plan a follow-up audit. |
 | Reproducible reporting    |                            6 |              24 | Compare clean runs under corrected extracts; document concurrent publication and retention trade-offs; prepare for the independent capstone.                            |

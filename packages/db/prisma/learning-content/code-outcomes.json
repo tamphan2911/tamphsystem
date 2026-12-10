@@ -2114,6 +2114,24 @@
     "output": "rejected:dispatch outside backfill\nchanged:003,005,1\noutside_unchanged:001,004\nbefore:5,4,1\nafter:5,4,3",
     "runtime": "Python 3.12.10, pandas 2.2.3"
   },
+  "5bed32382a8e0a8d7cf8daa625632135fb5d6f8a08cf30a412a1dbb8709cf26f": {
+    "kind": "console",
+    "note": [
+      "Comparisons use exact seconds before rounding. Blank valid measurements stay unmeasured; malformed or mismatched units are quarantined.",
+      "So theo số giây chính xác trước khi làm tròn. Ô trống hợp lệ vẫn là chưa đo; giá trị sai dạng hoặc sai đơn vị bị loại."
+    ],
+    "output": "001:on_time:60\n1:late:60001/1000\n002:on_time:90\n003:late:4500000000000000003/50000000000000000\n004:on_time:0\n005:unmeasured\n006:negative_duration\n007:wrong_unit\n008:invalid_number\n009:unknown_feed\ninput=10;accepted=6;quarantined=4;measured=5;on_time=3",
+    "runtime": "Python 3.12.10"
+  },
+  "599170a05a32fe43c27af99cd59a4d4a43c2029d4714538a8a2aff89dbf2d91c": {
+    "kind": "console",
+    "note": [
+      "The batch passes the overall rejection limit but is held because two of six records from a required partner were rejected.",
+      "Lô đạt ngưỡng loại chung nhưng vẫn bị giữ vì hai trong sáu dòng của nguồn đối tác bắt buộc bị loại."
+    ],
+    "output": "manual:received=0;accepted=0;measured=0;rejects=0;ABSENT\npartner:received=6;accepted=4;measured=3;rejects=2;OVER\nscanner:received=40;accepted=40;measured=36;rejects=0;OK\nglobal:2/46;OK\ndecision:HOLD:partner",
+    "runtime": "Python 3.12.10"
+  },
   "fe902778cbb7b9c29439b810fd5e0a5ae250e83e2cc8bf37b45dd5a047f33c40": {
     "kind": "console",
     "note": [
