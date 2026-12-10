@@ -10,7 +10,7 @@ be checked against the actual course order before deciding what to change.
 | Course | Foundations to trace before the first applied task | State |
 | --- | --- | --- |
 | Crowdfunding and Crowd Markets | Contract rights and funding models; two-sided platforms and fees; debt and equity; governance and controls; descriptive, predictive and causal evidence | Five foundations inserted before application in the draft. Topic-level sequencing, timed exam alignment and public release still open. |
-| Introduction to Python in Finance | Types and conversion, expression evaluation, control flow, functions, collections, file/CSV structure and exceptions | All eight opening readings reconciled and rehearsed. Review the remaining lesson-level transitions and exam coverage before closing the audit. |
+| Introduction to Python in Finance | Types and conversion, expression evaluation, control flow, functions, collections, file/CSV structure and exceptions | Eight openings and nine later concept readings reconciled and rehearsed. Full learner-path and authenticated release review remains open. |
 | Machine Learning | Target, features and data splits; estimator vs. prediction; regression, probability, neighbors, margins and trees; assumptions and failure modes | Re-audit pending. Verify that objective, mechanism and baseline precede library use and scenarios. |
 | Data Mining | Unit of analysis and data quality; mining tasks; distance and feature scaling; validation, text and web data | Re-audit pending. Compare the Witten text to the required no-code Weka and spreadsheet path. |
 | Microeconomics | Scarcity, opportunity cost and assumptions; demand vs. quantity demanded; elasticity; marginal choice; costs and market structures | Re-audit pending. Inspect OpenStax definitions and diagrams before the campus examples. |
@@ -50,6 +50,32 @@ checks both stock bodies before writing. The populated rehearsal confirmed
 idempotence and retention of an edited translation, progress, completion,
 enrollment, and a frozen attempt. The wider lesson-by-lesson review remains
 open.
+
+## Introductory Python concept transitions
+
+These existing readings now teach the general rule, its mechanism and limits
+before the original code. Each reading names the exact passage and asks
+what to look for. The newly assigned URLs are distinct from those in the
+later ledger walkthroughs.
+
+| Session suffix after python-finance- | Concept before the existing example | Passage |
+| --- | --- | --- |
+| setup-debug-first-program | Distinguish syntax, runtime and logic errors; read a traceback | Python tutorial, Exceptions |
+| numbers-operators-and-units | Precedence, percent units, quotient and remainder | Severance, Ch. 2, Modulus operator |
+| control-compound-nested-rules | Compound tests, short-circuiting and nested branches | Ch. 3, Logical operators |
+| control-while-target | State, repeated condition and progress toward termination | Ch. 5, The while statement |
+| control-loop-control | Distinguish skip, stop and normal completion | Python tutorial, else clauses on loops |
+| functions-lambda-and-recursion | One-expression function vs. recurrence with a base case | Python tutorial, Lambda Expressions |
+| lists-slicing-and-sorting | Selection by position vs. ranking; new list vs. mutation | Ch. 8, List slices |
+| files-csv-schema | Parse rows, then check columns, conversion and business rules | Python CSV reference, reader |
+| tkinter-callback-and-validation | Conversion, valid ranges, and targeted exception handling | Python tutorial, Handling Exceptions |
+
+The ordered database path already pairs the later applications with readings
+on string extraction, function contracts and CSV file modes. This pass keeps
+those lessons and all grading rules. The existing timed banks exercise whole
+unit allocation, loop termination and skips, list order, CSV parsing, invalid
+values and deferred callbacks. Retest banks with their existing code traces;
+do not infer coverage of every concept from a green rotation test.
 
 ## Other source findings
 

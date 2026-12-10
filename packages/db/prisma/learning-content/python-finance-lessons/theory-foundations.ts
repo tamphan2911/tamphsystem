@@ -2,7 +2,7 @@ import { readingSection, type Locale } from "../reading-structure";
 import { py4eRoot, type LedgerKey } from "./remaster-cases";
 
 type Text = readonly [string, string];
-type Foundation = {
+export type PythonTheory = {
   concept: Text;
   mechanism: Text;
   limits: Text;
@@ -163,14 +163,21 @@ export const pythonFoundations = {
       "TkDocs, mục vòng lặp sự kiện bị chặn (tiếng Anh). So các dòng thời gian: giao diện đang chờ gì nếu hàm xử lý chạy quá lâu?",
     ],
   },
-} satisfies Record<LedgerKey, Foundation>;
+} satisfies Record<LedgerKey, PythonTheory>;
 
 export function addPythonFoundation(
   key: LedgerKey,
   original: string,
   lang: Locale,
 ) {
-  const theory = pythonFoundations[key];
+  return addPythonTheory(pythonFoundations[key], original, lang);
+}
+
+export function addPythonTheory(
+  theory: PythonTheory,
+  original: string,
+  lang: Locale,
+) {
   return [
     readingSection(
       ["Definition and scope", "Định nghĩa và phạm vi"],
