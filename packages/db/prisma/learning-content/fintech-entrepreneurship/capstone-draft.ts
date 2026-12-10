@@ -1,7 +1,7 @@
 import { fintechCapstoneId } from "../../../../../apps/web/sites/learn/lib/projectRules";
 import { fintechPractice } from "./model";
 
-// Authoring draft. Leave the project out of provisioning until the full course is ready.
+// Scored project; the detailed instructor key is not a learner download.
 export const fintechCapstoneDraft = {
   id: fintechCapstoneId,
   type: "PROJECT" as const,

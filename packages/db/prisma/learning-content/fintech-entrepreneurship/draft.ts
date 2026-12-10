@@ -42,7 +42,9 @@ import { mixAndCapacity } from "./mix-and-capacity";
 import { fintechCourseId } from "./model";
 import { monitoring } from "./monitoring";
 import { monitoringDiagnostics } from "./monitoring-diagnostics";
+import { monitoringDecisions } from "./monitoring-decisions";
 import { monitoringFoundations } from "./monitoring-foundations";
+import { monitoringPortfolio } from "./monitoring-portfolio";
 import { opportunity } from "./opportunity";
 import { originationCash } from "./origination-cash";
 import { originationControls } from "./origination-controls";
@@ -190,17 +192,23 @@ const authored = {
     riskTriggers[0]!,
     monitoringFoundations[3]!,
     monitoringDiagnostics[2]!,
+    ...monitoringPortfolio.slice(0, 3),
     ...monitoring,
     ...monitoringDiagnostics.slice(0, 2),
     statusMovement,
+    monitoringPortfolio[3]!,
     concentration,
-    ...riskTriggers.slice(1),
+    riskTriggers[1]!,
+    monitoringDecisions[0]!,
+    riskTriggers[2]!,
+    ...monitoringDecisions.slice(1, 3),
     pilotControls,
+    monitoringDecisions[3]!,
     restartWorkshop,
   ],
 };
 
-// This is the editorial order, not a publishable curriculum.
+// This is the editorial order. Release assembly adds reviews, exams and the capstone.
 export const fintechDraft = outlineFor(fintechCourseId).chapters.map(
   ([key, title]) => {
     if (!Object.hasOwn(authored, key))

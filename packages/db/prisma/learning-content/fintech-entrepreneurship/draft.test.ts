@@ -1095,6 +1095,33 @@ test("credit origination follows evidence, exposure, authorization, then the wor
   );
 });
 
+test("monitoring distinguishes exposure, missing outcomes, strict thresholds, and recovery cash", () => {
+  const section = fintechDraft.find(({ key }) => key === "risk")!;
+  assert.equal(section.lessons.length, 23);
+  assert.equal(section.lessons.at(-1)?.key, restartWorkshop.key);
+  const body = (key: string) => section.lessons.find((row) => row.key === key)!;
+  const outcomes = body("explain-why-observed-lateness-is-not-a-cohort-rate");
+  for (const text of [outcomes.content, outcomes.contentVi]) {
+    assert.match(text, /20\/25 = 80%/);
+    assert.match(text, /5\/20 = 25%/);
+    assert.match(text, /5\/25.*10\/25.*20%.*40%/);
+  }
+  const threshold = body("design-a-watch-floor-and-a-separate-stop-rule");
+  assert.ok(13 / 51 > 0.25 && 51 / 55 >= 0.9);
+  assert.match(threshold.content, /13 × 4 = 52 > 51/);
+  assert.match(threshold.contentVi, /13 × 4 = 52 > 51/);
+  const recovery = body("separate-problem-loan-recovery-from-write-off");
+  assert.match(recovery.content, /20 − 3 − 9 = 8 million/);
+  assert.match(recovery.contentVi, /20 − 3 − 9 = 8 triệu/);
+  assert.ok(
+    section.lessons.findIndex(
+      (row) =>
+        row.key === "define-restart-evidence-independently-of-metric-repair",
+    ) <
+      section.lessons.length - 1,
+  );
+});
+
 test("draft reviews keep bilingual answers aligned without reusing quick-check prompts", () => {
   for (const [pool, count] of [
     [ecosystemReview, 100],

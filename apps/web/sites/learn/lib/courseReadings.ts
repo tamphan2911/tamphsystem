@@ -1,5 +1,9 @@
 import { baTextbook } from "@repo/db/prisma/learning-content/business-analysis/model";
 import { crowdTextbook } from "@repo/db/prisma/learning-content/crowdfunding/textbook";
+import {
+  fintechTextbook,
+  sources as fintechSources,
+} from "@repo/db/prisma/learning-content/fintech-entrepreneurship/model";
 import { core } from "@repo/db/prisma/learning-content/macroeconomics-2/model";
 import { macroTextbook } from "@repo/db/prisma/learning-content/macroeconomics/policy-briefs";
 import { microeconomicsTextbook } from "@repo/db/prisma/learning-content/microeconomics/campus-cases";
@@ -320,6 +324,33 @@ const catalog: Record<string, CourseReadings> = {
             "IIBA: Chuẩn phân tích nghiệp vụ",
           ),
           "https://www.iiba.org/globalassets/business-analysis-resources/the-business-analysis-standard/files/the-business-analysis-standard.pdf",
+        ),
+      ]),
+    ],
+  },
+  "fintech-entrepreneurship": {
+    book: fintechTextbook,
+    groups: [
+      onlineGroup([
+        online(
+          pair("Running Lean: existing alternatives", "Running Lean: cách làm hiện tại của khách"),
+          fintechSources.alternatives,
+        ),
+        online(
+          pair("Running Lean: feasibility", "Running Lean: tính khả thi"),
+          fintechSources.feasibility,
+        ),
+        online(
+          pair("Running Lean: validation cycles", "Running Lean: các chu kỳ kiểm chứng"),
+          fintechSources.validation,
+        ),
+        online(
+          pair("Basel CRI10: bank credit-risk benchmark", "Basel CRI10: tài liệu tham khảo về rủi ro tín dụng ngân hàng"),
+          fintechSources.credit,
+        ),
+        online(
+          pair("OpenStax: Lean startup (open access)", "OpenStax: Khởi nghiệp tinh gọn (đọc miễn phí)"),
+          "https://openstax.org/books/entrepreneurship/pages/10-1-launching-the-imperfect-business-lean-startup",
         ),
       ]),
     ],
