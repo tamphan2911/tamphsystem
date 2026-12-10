@@ -71,10 +71,10 @@ export const finalSql = examBank(
       "Tổng là số dòng xác nhận đúng hẹn.",
     ),
     pair(
-      "SQL and DataFrame reports have the same total only.",
-      "SQL và DataFrame chỉ khớp tổng.",
-      "Compare individual grouped results before claiming parity.",
-      "So kết quả của từng nhóm trước khi khẳng định hai cách khớp.",
+      "The ranking changes when all hubs use the same reference weights for services.",
+      "Thứ hạng thay đổi khi áp cùng trọng số dịch vụ cho các điểm.",
+      "The comparisons use different service mixes; neither isolates a causal effect.",
+      "Hai cách so dùng cơ cấu dịch vụ khác nhau; không cách nào tách được tác động nhân quả.",
     ),
     pair(
       "An observed coefficient is positive.",

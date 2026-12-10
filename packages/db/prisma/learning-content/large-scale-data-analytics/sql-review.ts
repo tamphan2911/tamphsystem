@@ -24,6 +24,30 @@ const sql = (en: string, vi: string, query: string) =>
 
 export const sqlBank: Bank = {
   easy: [
+    family("detail-versus-hub-parity", ([hub]) =>
+      one(
+        b(
+          `At ${hub}, a mapping error moves one measured shipment to another service. Which check can find this when the hub totals still agree?`,
+          `Ở ${hub}, lỗi gán nhãn chuyển một đơn có số đo sang dịch vụ khác. Kiểm tra nào có thể phát hiện lỗi dù tổng theo điểm vẫn khớp?`,
+        ),
+        b(
+          "Compare the rows grouped by hub and service.",
+          "Đối chiếu các dòng nhóm theo điểm và dịch vụ.",
+        ),
+        b(
+          "Compare only the grand total for all hubs.",
+          "Chỉ đối chiếu tổng chung của tất cả điểm.",
+        ),
+        b(
+          "Sort the same hub subtotals in descending order.",
+          "Sắp các dòng tổng theo điểm theo thứ tự giảm dần.",
+        ),
+        b(
+          "Drop the service label before checking detail output.",
+          "Bỏ nhãn dịch vụ trước khi kiểm tra bảng chi tiết.",
+        ),
+      ),
+    ),
     family("count", ([hub, service, , elapsed]) =>
       one(
         sql(
@@ -201,6 +225,30 @@ export const sqlBank: Bank = {
     ),
   ],
   hard: [
+    family("common-mix-missing-service", ([hub]) =>
+      both(
+        b(
+          `At ${hub}, a service carries positive reference weight but has no recorded outcomes. Which two choices keep pooled and common-mix reporting interpretable?`,
+          `Ở ${hub}, một dịch vụ có trọng số tham chiếu dương nhưng chưa ghi nhận kết quả nào. Hai cách nào giúp đọc đúng tỷ lệ gộp và tỷ lệ theo cơ cấu chung?`,
+        ),
+        b(
+          "Report the common-mix result as unavailable under the fixed reference.",
+          "Ghi tỷ lệ theo cơ cấu chung là chưa xác định theo bộ trọng số đã chọn.",
+        ),
+        b(
+          "Report the pooled rate only among measured orders, with coverage shown separately.",
+          "Chỉ tính tỷ lệ gộp trên các đơn có số đo và công bố riêng mức độ có số đo.",
+        ),
+        b(
+          "Impute a zero service rate and describe it as observed.",
+          "Gán tỷ lệ 0 cho dịch vụ rồi mô tả như đã quan sát.",
+        ),
+        b(
+          "Drop that service only at this hub and claim a common reference was used.",
+          "Bỏ dịch vụ ấy riêng tại điểm này rồi nói rằng đã dùng chung cơ cấu tham chiếu.",
+        ),
+      ),
+    ),
     family("where-before-group", ([hub, service]) =>
       both(
         sql(

@@ -23,6 +23,9 @@ import { readingRowContract } from "./row-contract";
 import { readingServiceRollup } from "./service-rollup";
 import { snapshotCoding } from "./snapshot-coding";
 import { sqlCoding } from "./sql-coding";
+import { readingGrainParity } from "./sql-grain-parity";
+import { sqlParityCoding } from "./sql-parity-coding";
+import { readingRateMix } from "./sql-rate-mix";
 import { readingSqlReport } from "./sql-report";
 import { readingTagBridge } from "./tag-bridge";
 import { temporalCoding } from "./temporal-coding";
@@ -147,6 +150,10 @@ export const analyticsAnalysis = [
             "Đối chiếu kết quả SQL với DataFrame",
           ),
           b(
+            "Verify detail and subtotal rows independently, then compare rates at a common service mix",
+            "Kiểm tra riêng dòng chi tiết và dòng tổng, rồi so tỷ lệ khi dùng cùng cơ cấu dịch vụ",
+          ),
+          b(
             "Separate reporting coverage from measured association",
             "Tách mức độ có dữ liệu khỏi mối liên hệ tính trên số đo",
           ),
@@ -170,6 +177,9 @@ export const analyticsAnalysis = [
       ),
       readingSqlReport,
       sqlCoding,
+      readingGrainParity,
+      sqlParityCoding,
+      readingRateMix,
       readingPairs,
       readingMeasurementBias,
       readingNotebook,

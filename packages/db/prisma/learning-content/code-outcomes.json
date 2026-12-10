@@ -1,4 +1,22 @@
 {
+  "baae9b99c0ae451f3cd39f70f2c7d841a6ad21baeeabc59f5759b84f2276a9cc": {
+    "kind": "console",
+    "note": [
+      "The service swap changes two detail rows without changing either hub subtotal. The missing-service row remains distinct from the subtotal.",
+      "Đổi dịch vụ làm thay đổi hai dòng chi tiết nhưng không đổi tổng của điểm nào. Dòng thiếu tên dịch vụ vẫn khác dòng tổng."
+    ],
+    "output": "correct,level=0:missing=0,extra=0\ncorrect,level=1:missing=0,extra=0\nswapped,level=0:missing=2,extra=2\nswapped,level=1:missing=0,extra=0\nN,missing:1,0,0\nN,express:2,2,2\nN,standard:1,1,0\nN,all:4,3,2",
+    "runtime": "Python 3.12.10 · PySpark 3.5.10 · Java 17"
+  },
+  "de91f90675d2c6027b18a8f1ac3df0a792188446e339c1e7383601747423a4f2": {
+    "kind": "console",
+    "note": [
+      "N ranks below S on the pooled observed rate and above S under a common service mix. W lacks local measurements, so its common-mix rate is unavailable.",
+      "N thấp hơn S theo tỷ lệ gộp trên số đo, nhưng cao hơn khi dùng cùng cơ cấu dịch vụ. W thiếu số đo nội vùng nên chưa xác định được tỷ lệ theo cơ cấu chung."
+    ],
+    "output": "N:coverage=100/112,pooled=63.0%,common_mix=75.0%\nS:coverage=100/118,pooled=77.0%,common_mix=65.0%\nW:coverage=10/25,pooled=70.0%,common_mix=NA",
+    "runtime": "Python 3.12.10 · PySpark 3.5.10 · Java 17"
+  },
   "bb13b6ceccd22831ae7c5499427f26bcaa1cfc14f4aad22d13d6a382cfe6e115": {
     "kind": "console",
     "note": [

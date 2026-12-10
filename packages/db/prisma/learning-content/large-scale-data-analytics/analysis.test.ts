@@ -39,6 +39,9 @@ import { rowContractCode, rowContractOutput } from "./row-contract";
 import { rollupCode, rollupOutput } from "./service-rollup";
 import { snapshotCoding } from "./snapshot-coding";
 import { sqlCoding, sqlStarter } from "./sql-coding";
+import { grainParityCode, grainParityOutput } from "./sql-grain-parity";
+import { sqlParityCoding, sqlParityPlaceholder } from "./sql-parity-coding";
+import { rateMixCode, rateMixOutput } from "./sql-rate-mix";
 import { readinessStarter, sqlReadiness } from "./sql-readiness";
 import { sqlReportCode, sqlReportOutput } from "./sql-report";
 import { tagBridgeCode, tagBridgeOutput } from "./tag-bridge";
@@ -83,6 +86,32 @@ const query = `SELECT hub, service, COUNT(*), COUNT(elapsed_hours),
 const sqlSolution = sqlStarter.replace(
   "SELECT hub, service, 0, 0, 0 FROM shipments WHERE 1 = 0",
   query,
+);
+
+const paritySolution = sqlParityCoding.initialCode.replace(
+  sqlParityPlaceholder,
+  `
+    WITH tagged AS (
+        SELECT 0 AS side, hub, service, on_time FROM reference
+        UNION ALL
+        SELECT 1 AS side, hub, service, on_time FROM candidate
+    ), grains AS (
+        SELECT 0 AS level, side, hub, service, on_time FROM tagged
+        UNION ALL
+        SELECT 1 AS level, side, hub, NULL AS service, on_time FROM tagged
+    ), counts AS (
+        SELECT level, hub, service,
+               COUNT(CASE WHEN side = 0 THEN 1 END) AS rt,
+               COUNT(CASE WHEN side = 0 THEN on_time END) AS rm,
+               COUNT(CASE WHEN side = 0 AND on_time = 1 THEN 1 END) AS ro,
+               COUNT(CASE WHEN side = 1 THEN 1 END) AS ct,
+               COUNT(CASE WHEN side = 1 THEN on_time END) AS cm,
+               COUNT(CASE WHEN side = 1 AND on_time = 1 THEN 1 END) AS co
+        FROM grains GROUP BY level, hub, service
+    )
+    SELECT level, hub, service, rt, rm, ro, ct, cm, co
+    FROM counts WHERE rt <> ct OR rm <> cm OR ro <> co
+    ORDER BY level, hub, service`,
 );
 
 const snapshotSolution = `${snapshotCoding.initialCode}
@@ -209,12 +238,14 @@ test("transformation and exploration lessons have verified outcomes and exact fi
     "merge-interruptions-without-double-counting-minutes",
     "separate-tag-membership-from-shipment-totals",
     "label-rollup-rows-without-hiding-missing-categories",
+    "test-sql-parity-at-detail-and-subtotal-grains",
+    "compare-observed-rates-at-a-common-service-mix",
   ]);
   for (const { key, lessons } of analyticsAnalysis) {
     assert.equal(lessons[0].type, "LESSON_INTRODUCTION");
     assert.equal(
       lessons.filter((lesson) => lesson.type === "EXERCISE_CODING").length,
-      key === "dataframe-transforms" ? 9 : 1,
+      key === "dataframe-transforms" ? 9 : 2,
     );
     for (const lesson of lessons) {
       const fences = (body: string) =>
@@ -250,6 +281,7 @@ test("transformation and exploration lessons have verified outcomes and exact fi
   for (const exercise of [
     routeCoding,
     sqlCoding,
+    sqlParityCoding,
     handoffCoding,
     snapshotCoding,
     clockCoding,
@@ -284,6 +316,22 @@ test(
       }
     }
     for (const [exercise, correct, wrong] of [
+      [
+        sqlParityCoding,
+        paritySolution,
+        paritySolution.replace(
+          "SELECT 0 AS side, hub, service, on_time FROM reference\n        UNION ALL",
+          "SELECT 0 AS side, hub, service, on_time FROM reference\n        UNION",
+        ),
+      ],
+      [
+        sqlParityCoding,
+        paritySolution,
+        paritySolution.replace(
+          "WHERE rt <> ct OR rm <> cm OR ro <> co",
+          "WHERE level = 1 AND (rt <> ct OR rm <> cm OR ro <> co)",
+        ),
+      ],
       [
         intervalCoding,
         intervalSolution,
@@ -385,6 +433,10 @@ test(
       assert(!passesCodingTests(tests, wrongOutputs), exercise.key);
     }
     assert.equal(await execute(sqlStarter, ""), "NO SHIPMENTS");
+    assert.equal(
+      await execute(paritySolution, ""),
+      "0,N,local:1,1,1|1,1,0\n0,N,regional:1,1,0|1,1,1",
+    );
     assert.equal(await execute(sqlSolution, ""), "EAST,express:3,2,1");
     assert.equal(await execute(routeSolution, ""), "EAST:1,1,0,1,1");
     assert.equal(await execute(allocationSolution, ""), "B:1,0");
@@ -426,6 +478,51 @@ test(
       "EAST:3,2\nWEST:1,1",
     );
     assert.equal(sqlReadiness.type, "LESSON_EXPLORATION");
+  },
+);
+
+test(
+  "Spark verifies both report grains and standardizes the service mix without imputing missing strata",
+  { skip: !spark },
+  () => {
+    const run = (code: string) =>
+      execFileSync(python!, ["-c", code], {
+        env: {
+          ...process.env,
+          PYTHONUTF8: "1",
+          SPARK_LOCAL_IP: "127.0.0.1",
+          PYSPARK_PYTHON: python,
+        },
+        encoding: "utf8",
+        stdio: ["pipe", "pipe", "pipe"],
+        timeout: 100_000,
+      })
+        .split(/\r?\n/)
+        .filter((line) => line && !line.startsWith("SUCCESS: "))
+        .join("\n");
+    assert.equal(run(grainParityCode), grainParityOutput);
+    const bothOnTime = grainParityCode.replace(
+      '("002", "N", "standard", 3, 4)',
+      '("002", "N", "standard", 3, 3)',
+    );
+    assert.notEqual(bothOnTime, grainParityCode);
+    assert.equal(
+      run(bothOnTime),
+      grainParityOutput
+        .replace(
+          "swapped,level=0:missing=2,extra=2",
+          "swapped,level=0:missing=0,extra=0",
+        )
+        .replace("N,standard:1,1,0", "N,standard:1,1,1")
+        .replace("N,all:4,3,2", "N,all:4,3,3"),
+    );
+    assert.equal(run(rateMixCode), rateMixOutput);
+    const newMix = rateMixCode.replace('("local", 1)', '("local", 3)');
+    assert.notEqual(newMix, rateMixCode);
+    assert.equal(
+      run(newMix),
+      rateMixOutput.replace("75.0%", "82.5%").replace("65.0%", "72.5%"),
+    );
   },
 );
 
