@@ -67,10 +67,10 @@ export const finalBaseline = examBank(
       "Tính vào tổng số đơn nhưng không tính vào số có số đo.",
     ),
     pair(
-      "A measured duration is just above the promise.",
-      "Số giờ thực tế lớn hơn cam kết một chút.",
-      "It could be classified as confirmed late.",
-      "Có thể xác nhận đơn giao trễ.",
+      "Even if every unresolved shipment were on time, the fleet would still fall short of the target.",
+      "Ngay cả nếu mọi đơn chưa rõ đều đúng hẹn, toàn bộ vẫn thấp hơn mục tiêu.",
+      "The upper bound rules out meeting the target on this roster.",
+      "Cận trên loại trừ khả năng đạt mục tiêu trên danh sách này.",
     ),
     pair(
       "The delivered parcel arrived at its promised time.",

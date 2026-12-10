@@ -50,6 +50,30 @@ const family = (
 ): ChoiceFamily => ({ key, cases: variants.map(build) });
 
 const easy = [
+  family("promise-boundary-before-tolerance", ({ hub, deadline }) =>
+    one(
+      b(
+        `Two sources at ${hub} report ${deadline} and ${deadline + 1} minutes for a promise of ${deadline}. The rule allows a two-minute difference only if on-time status agrees. How is the shipment classified?`,
+        `Hai nguồn ở ${hub} báo ${deadline} và ${deadline + 1} phút cho cam kết ${deadline} phút. Quy tắc cho lệch tối đa hai phút nếu cùng kết luận đúng hay trễ. Đơn thuộc nhóm nào?`,
+      ),
+      b(
+        "Unresolved because the measurements fall on opposite sides of the promise.",
+        "Chưa xác minh vì hai số đo dẫn tới hai kết luận khác nhau về cam kết.",
+      ),
+      b(
+        "On time because the smaller number meets the promise.",
+        "Đúng hẹn vì số nhỏ hơn đạt cam kết.",
+      ),
+      b(
+        "Late because all tolerated differences automatically count as late.",
+        "Trễ vì mọi chênh lệch trong mức cho phép đều tính là trễ.",
+      ),
+      b(
+        "On time because the difference is within two minutes.",
+        "Đúng hẹn vì hai số lệch không quá hai phút.",
+      ),
+    ),
+  ),
   family("same-count-different-roster", ({ hub, zeroId, plainId }) =>
     one(
       b(
@@ -293,6 +317,30 @@ const medium = [
 ];
 
 const hard = [
+  family("fixed-fleet-bounds-update", ({ hub }) =>
+    both(
+      b(
+        `For ${hub}, the fleet bound treats every unresolved shipment as late at one endpoint and on time at the other. An unresolved shipment is confirmed late without changing the roster. Which two things follow?`,
+        `Ở ${hub}, một cận coi mọi đơn chưa rõ là trễ, cận kia coi đều đúng hẹn. Sau đó xác nhận một đơn chưa rõ là trễ, giữ nguyên danh sách. Hai kết quả nào đúng?`,
+      ),
+      b(
+        "The upper bound falls because one fewer unresolved shipment could be on time.",
+        "Cận trên giảm vì bớt một đơn chưa rõ có khả năng đúng hẹn.",
+      ),
+      b(
+        "The lower bound and fleet denominator stay the same.",
+        "Cận dưới và mẫu số toàn bộ không đổi.",
+      ),
+      b(
+        "The lower bound rises because another record is verified.",
+        "Cận dưới tăng vì có thêm một dòng đã xác minh.",
+      ),
+      b(
+        "The fleet denominator falls by one because the order was late.",
+        "Mẫu số toàn bộ giảm một vì đơn giao trễ.",
+      ),
+    ),
+  ),
   family("fixed-promise-comparison", ({ hub }) =>
     both(
       b(

@@ -24,6 +24,8 @@ import { readingExecutionReuse } from "./execution-reuse";
 import { readingExtractMembership } from "./extract-membership";
 import { extractMembershipCoding } from "./extract-membership-coding";
 import { readingExtractRateParity } from "./extract-rate-parity";
+import { readingFleetBounds } from "./fleet-bounds";
+import { fleetBoundsCoding } from "./fleet-bounds-coding";
 import { readingHdfs } from "./hdfs-storage";
 import { incrementalCoding } from "./incremental-coding";
 import { readingIncremental } from "./incremental-load";
@@ -60,6 +62,7 @@ import { readingUnitContract } from "./unit-contract";
 import { taskAttemptCoding } from "./task-attempt-coding";
 import { readingTaskBytes } from "./task-bytes";
 import { readingTaskRetry } from "./task-retry";
+import { readingVerificationPolicy } from "./verification-policy";
 
 export const analyticsOpening = [
   {
@@ -96,6 +99,10 @@ export const analyticsOpening = [
             "Reconcile two sources and chart the size of verified delays",
             "Đối chiếu hai nguồn và vẽ phân bố độ trễ đã xác nhận",
           ),
+          b(
+            "Compare verification rules and bound fleet performance without imputing unknown outcomes",
+            "So quy tắc xác minh và tính cận tỷ lệ toàn bộ mà không tự điền kết quả chưa rõ",
+          ),
         ],
         b(
           "A courier needs a hub report that distinguishes delayed orders from unmeasured orders.",
@@ -119,6 +126,9 @@ export const analyticsOpening = [
       readingSourceReconciliation,
       readingDelayDistribution,
       sourceReconciliationCoding,
+      readingVerificationPolicy,
+      readingFleetBounds,
+      fleetBoundsCoding,
     ],
   },
   {

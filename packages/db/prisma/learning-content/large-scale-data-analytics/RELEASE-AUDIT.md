@@ -68,13 +68,15 @@ Only the independent-cohort lab reads followup-cohort-audit.csv. It checks a fro
 
 Only the two successive-extract labs attach dispatch-extract-first.csv and dispatch-extract-corrected.csv. One reconciles additions, removals and hub transfers; the other compares fixed-promise measured pairs without mistaking a reporting correction for an operational change. The browser audit has independent extracts and rejects duplicate shipment IDs.
 
+The policy comparison and fleet bounds labs embed separate inputs. The former preserves disagreement at the promise boundary; the latter uses the fixed manifest and distinguishes an unresolved target from a ruled-out target. The browser bounds exercise uses independent aggregate inputs, including a zero roster and an entirely unresolved hub. None use the earlier source downloads.
+
 ## Instructional depth to build
 
-The current draft has 123 instructional sessions, plus one optional SQL diagnostic, eight timed assessments and the capstone. The repository's full-course plan calls for at least 150 substantive sessions. The following counts are planning targets, not a claim that these sessions exist. Count a session only after its objective, examples, practice, and checks have been audited.
+The current draft has 126 instructional sessions, plus one optional SQL diagnostic, eight timed assessments and the capstone. The repository's full-course plan calls for at least 150 substantive sessions. The following counts are planning targets, not a claim that these sessions exist. Count a session only after its objective, examples, practice, and checks have been audited.
 
 | Section                   | Draft instructional sessions | Planning target | Next substantive practice                                                                                                                    |
 | ------------------------- | ---------------------------: | --------------: | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Local baseline            |                           13 |              22 | Test alternative verification policies and bound fleet-wide performance when measurements remain missing.                                    |
+| Local baseline            |                           16 |              22 | Compare bounds under revised evidence, identify decision-sensitive strata, and package a local validation handoff.                           |
 | Distributed execution     |                           24 |              25 | Interpret task-level spill and distinguish pressure from high but expected shuffle traffic.                                                  |
 | Ingestion and storage     |                           27 |              26 | Meets the planning count. During release review, check progression and the relevance of each assigned download.                              |
 | DataFrame transformations |                           26 |              26 | Meets the planning count. During release review, test both languages and verify ordering and assignment of practice links.                   |

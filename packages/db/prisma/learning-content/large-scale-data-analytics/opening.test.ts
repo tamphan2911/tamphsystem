@@ -23,12 +23,17 @@ import {
   extractMembershipOutput,
 } from "./extract-membership";
 import { extractRateCode, extractRateOutput } from "./extract-rate-parity";
+import { fleetBoundsCode, fleetBoundsOutput } from "./fleet-bounds";
 import { ingestionCode, ingestionOutput } from "./ingestion";
 import { scanCoding } from "./ingestion-coding";
 import { analyticsOpening } from "./opening";
 import { partialsCoding } from "./partials";
 import { shipmentCoding } from "./shipments-coding";
 import { parquetCode, parquetOutput } from "./storage";
+import {
+  verificationPolicyCode,
+  verificationPolicyOutput,
+} from "./verification-policy";
 
 const publicDir = new URL("../../../../../apps/web/public/", import.meta.url);
 const python = process.env.COURSE_ANALYTICS_PYTHON;
@@ -229,7 +234,7 @@ test("opening has unique bilingual sessions with verified code and relevant down
       }
     }
   }
-  assert.equal(snippets, 38);
+  assert.equal(snippets, 40);
   for (const exercise of exercises) {
     const tests = parseCodingTests(exercise.completionTests);
     assert.equal(tests.length, 5);
@@ -242,6 +247,57 @@ test("opening has unique bilingual sessions with verified code and relevant down
     );
   }
 });
+
+test(
+  "Python compares verification rules and checks fixed-roster fleet bounds",
+  { skip: !python },
+  () => {
+    withFixtures((cwd) => {
+      assert.equal(run(verificationPolicyCode, cwd), verificationPolicyOutput);
+      const crossing = verificationPolicyCode.replace(
+        '("03", 40, 39, 40)',
+        '("03", 40, 39, 42)',
+      );
+      assert.notEqual(crossing, verificationPolicyCode);
+      assert.equal(
+        run(crossing, cwd),
+        verificationPolicyOutput
+          .replace(
+            "duration_dispute=3,boundary_dispute=1",
+            "duration_dispute=2,boundary_dispute=2",
+          )
+          .replace(
+            "resolved=4/8,on_time=3/4,duration_dispute=1,boundary_dispute=1",
+            "resolved=3/8,on_time=2/3,duration_dispute=1,boundary_dispute=2",
+          )
+          .replace("accepted:01,02,03,07", "accepted:01,02,07")
+          .replace(
+            "resolved=5/8,on_time=4/5,duration_dispute=0,boundary_dispute=1",
+            "resolved=4/8,on_time=3/4,duration_dispute=0,boundary_dispute=2",
+          )
+          .replace("accepted:01,02,03,07,08", "accepted:01,02,07,08"),
+      );
+      assert.equal(run(fleetBoundsCode, cwd), fleetBoundsOutput);
+      const late = fleetBoundsCode.replace(
+        '(\"W\", 20, 0, 0)',
+        '(\"W\", 20, 0, 20)',
+      );
+      assert.notEqual(late, fleetBoundsCode);
+      assert.equal(
+        run(late, cwd),
+        fleetBoundsOutput
+          .replace(
+            "W:measured_rate=NA,bounds=0..1,decision=unresolved",
+            "W:measured_rate=0,bounds=0..0,decision=below",
+          )
+          .replace(
+            "ALL:measured_rate=111/125,bounds=37/60..83/90",
+            "ALL:measured_rate=111/145,bounds=37/60..73/90",
+          ),
+      );
+    });
+  },
+);
 
 test(
   "pandas reconciles successive dispatch extracts and excludes changed promises from the paired view",

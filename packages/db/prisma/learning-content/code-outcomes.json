@@ -1,4 +1,22 @@
 {
+  "ea93f938811bd4eb5781731d02b3e712de2f0bacb339ea41a46bf2c4d116fb5a": {
+    "kind": "console",
+    "note": [
+      "All rules use the same eight shipments. A one-minute disagreement across the promise stays unresolved even under the relaxed rules.",
+      "Cả ba quy tắc dùng cùng tám đơn. Hai số đo lệch một phút nhưng kết luận khác nhau ở mốc cam kết thì vẫn chưa xác minh, kể cả khi nới quy tắc."
+    ],
+    "output": "exact:resolved=2/8,on_time=2/2,duration_dispute=3,boundary_dispute=1,missing_source=2\naccepted:01,07\nwithin_two:resolved=4/8,on_time=3/4,duration_dispute=1,boundary_dispute=1,missing_source=2\naccepted:01,02,03,07\nstatus_only:resolved=5/8,on_time=4/5,duration_dispute=0,boundary_dispute=1,missing_source=2\naccepted:01,02,03,07,08",
+    "runtime": "Python 3.12.10"
+  },
+  "98af451ba9c95a4b1a54a806751ecbf63e481a4a0e6a17d808c28345fe9513c7": {
+    "kind": "console",
+    "note": [
+      "The measured fleet rate exceeds the target, but the bounds on the complete manifest do not establish it. An entirely unresolved hub still contributes to the roster.",
+      "Tỷ lệ toàn bộ trong nhóm đã biết vượt mục tiêu, nhưng hai cận trên danh sách đầy đủ chưa xác lập được việc đạt mục tiêu. Điểm chưa rõ kết quả của mọi đơn vẫn được tính vào danh sách."
+    ],
+    "output": "N:measured_rate=33/35,bounds=33/40..19/20,decision=meets\nS:measured_rate=13/15,bounds=13/20..9/10,decision=unresolved\nW:measured_rate=NA,bounds=0..1,decision=unresolved\nALL:measured_rate=111/125,bounds=37/60..83/90,decision=unresolved\nadditional_on_time_to_reach_target:33",
+    "runtime": "Python 3.12.10"
+  },
   "8ca1b7732a843fe7a347b07f9440bc13c15f108f3caf3cedcec691fe7ec8962a": {
     "kind": "console",
     "note": [

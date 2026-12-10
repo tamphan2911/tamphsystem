@@ -38,6 +38,7 @@ import { correlationCoding } from "./correlation-coding";
 import { snapshotCode, snapshotOutput } from "./dock-snapshots";
 import { dockCode, dockOutput } from "./dock-validation";
 import { extractMembershipCoding } from "./extract-membership-coding";
+import { fleetBoundsCoding } from "./fleet-bounds-coding";
 import { followupCoding } from "./followup-coding";
 import { followupCode, followupOutput } from "./followup-sample";
 import { handoffCoding } from "./handoff-coding";
@@ -368,6 +369,24 @@ else:
     for hub, values in sorted(summary.items()):
         print(f"{hub}:" + ",".join(map(str, values)))`;
 
+const boundsSolution = `${fleetBoundsCoding.initialCode}
+target = Fraction(*data["target"])
+
+def report(hub, total, on_time, late):
+    if total == 0:
+        print(f"{hub}:measured=NA,bounds=NA,decision=unknown")
+        return
+    known = on_time + late
+    measured = Fraction(on_time, known) if known else "NA"
+    low, high = Fraction(on_time, total), Fraction(total - late, total)
+    decision = "meets" if low >= target else "below" if high < target else "unresolved"
+    print(f"{hub}:measured={measured},bounds={low}..{high},decision={decision}")
+
+hubs = data["hubs"]
+for row in sorted(hubs):
+    report(*row)
+report("ALL", *(sum(row[i] for row in hubs) for i in (1, 2, 3)))`;
+
 const workloadSolution = alertWorkloadCoding.initialCode.replace(
   workloadPlaceholder,
   `
@@ -530,6 +549,19 @@ test(
       }
     }
     for (const [exercise, correct, wrong] of [
+      [
+        fleetBoundsCoding,
+        boundsSolution,
+        boundsSolution.replace("high < target", "high <= target"),
+      ],
+      [
+        fleetBoundsCoding,
+        boundsSolution,
+        boundsSolution.replace(
+          "Fraction(total - late, total)",
+          "Fraction(on_time, total)",
+        ),
+      ],
       [
         extractMembershipCoding,
         extractSolution,
@@ -756,6 +788,10 @@ test(
       assert(!passesCodingTests(tests, wrongOutputs), exercise.key);
     }
     assert.equal(await execute(sqlStarter, ""), "NO SHIPMENTS");
+    assert.equal(
+      await execute(boundsSolution, ""),
+      "N:measured=1,bounds=4/5..1,decision=meets\nS:measured=1/2,bounds=2/5..3/5,decision=below\nALL:measured=3/4,bounds=3/5..4/5,decision=unresolved",
+    );
     assert.equal(
       await execute(extractSolution, ""),
       "N:2,2,1,0,0,1\nS:1,1,0,1,1,0",
