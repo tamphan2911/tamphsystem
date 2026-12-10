@@ -7,6 +7,7 @@ import { shipmentBaseline } from "./baseline";
 import { b, sectionBrief } from "./contract";
 import { readingCoverage } from "./coverage";
 import { readingDelayDistribution } from "./delay-distribution";
+import { readingDistinctMerge } from "./distinct-merge";
 import { executionAuditCoding } from "./execution-audit-coding";
 import { readingExecutionGrain } from "./execution-grain";
 import { readingExecutionReuse } from "./execution-reuse";
@@ -20,6 +21,8 @@ import { readingLayoutWorkload } from "./layout-workload";
 import { partialsCoding, readingPartials } from "./partials";
 import { partitionOccupancyCoding } from "./partition-occupancy-coding";
 import { readingPartitionOccupancy } from "./partition-occupancy";
+import { percentileFrequencyCoding } from "./percentile-frequency-coding";
+import { readingPooledPercentiles } from "./pooled-percentiles";
 import { readingRawText } from "./raw-text";
 import { rawTextCoding } from "./raw-text-coding";
 import { replayCoding } from "./replay-coding";
@@ -132,6 +135,10 @@ export const analyticsOpening = [
             "Gộp số đếm thay vì lấy trung bình tỷ lệ",
           ),
           b(
+            "Merge distinct keys and exact frequencies rather than final statistics",
+            "Gộp khóa không trùng và tần số chính xác thay vì gộp chỉ tiêu đã tính",
+          ),
+          b(
             "Diagnose partition skew and verify a two-stage aggregate",
             "Tìm phân vùng bị dồn dữ liệu và đối chiếu phép tổng hợp hai bước",
           ),
@@ -159,6 +166,9 @@ export const analyticsOpening = [
       readingShuffleWorkload,
       readingPartials,
       partialsCoding,
+      readingDistinctMerge,
+      readingPooledPercentiles,
+      percentileFrequencyCoding,
       readingSkew,
       skewCoding,
     ],

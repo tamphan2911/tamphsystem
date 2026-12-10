@@ -24,7 +24,7 @@ test("the current midterm follows ingestion and the final covers the full draft"
     analyticsExamPlacement.midtermModuleId,
     "large-scale-data-analytics-ingestion-and-storage",
   );
-  assert.equal(analyticsExamPlacement.midtermPercent, 67);
+  assert.equal(analyticsExamPlacement.midtermPercent, 69);
   assert.equal(
     analyticsExamPlacement.finalModuleId,
     "large-scale-data-analytics-reproducible-report",

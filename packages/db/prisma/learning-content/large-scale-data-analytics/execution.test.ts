@@ -9,9 +9,15 @@ import {
 } from "../../../../../apps/web/sites/learn/lib/completionRules";
 import { verifiedLessonOutcome } from "../../../../../apps/web/sites/learn/lib/lessonCodeOutcomes";
 import { adaptivePlanCode, adaptivePlanOutput } from "./adaptive-plan";
+import { distinctMergeCode, distinctMergeOutput } from "./distinct-merge";
 import { executionAuditCoding } from "./execution-audit-coding";
 import { executionGrainCode, executionGrainOutput } from "./execution-grain";
 import { executionReuseCode, executionReuseOutput } from "./execution-reuse";
+import { percentileFrequencyCoding } from "./percentile-frequency-coding";
+import {
+  pooledPercentileCode,
+  pooledPercentileOutput,
+} from "./pooled-percentiles";
 import { layoutWorkloadCoding } from "./layout-workload-coding";
 import { layoutWorkloadCode, layoutWorkloadOutput } from "./layout-workload";
 import { shuffleWorkloadCode, shuffleWorkloadOutput } from "./shuffle-workload";
@@ -87,6 +93,52 @@ function runSpark(code: string) {
     .filter((line) => line && !line.startsWith("SUCCESS: "))
     .join("\n");
 }
+
+test("the distinct and percentile labs have verified outcomes", () => {
+  assert.equal(
+    verifiedLessonOutcome("python", distinctMergeCode)?.output,
+    distinctMergeOutput,
+  );
+  assert.equal(
+    verifiedLessonOutcome("python", pooledPercentileCode)?.output,
+    pooledPercentileOutput,
+  );
+});
+
+test(
+  "exact distinct counts preserve string IDs and still include unmeasured hubs",
+  { skip: !spark },
+  () => {
+    assert.equal(runSpark(distinctMergeCode), distinctMergeOutput);
+    const repeated = distinctMergeCode.replace(
+      '("NORTH", "B", "002")',
+      '("NORTH", "B", "1")',
+    );
+    assert.equal(
+      runSpark(repeated),
+      distinctMergeOutput.replace("sum_local=4;exact=3", "sum_local=4;exact=2"),
+    );
+  },
+);
+
+test(
+  "Spark percentiles from pooled rows and weighted bins agree after a zero is observed",
+  { skip: !spark },
+  () => {
+    assert.equal(runSpark(pooledPercentileCode), pooledPercentileOutput);
+    const zero = pooledPercentileCode.replace(
+      '("NORTH", "A", None)',
+      '("NORTH", "A", 0)',
+    );
+    assert.equal(
+      runSpark(zero),
+      pooledPercentileOutput.replace(
+        "NORTH:6/7;median,p90,mean_of_medians,weighted_medians=17.0,21.0,11.0,13.7",
+        "NORTH:7/7;median,p90,mean_of_medians,weighted_medians=16.0,20.8,10.5,11.7",
+      ),
+    );
+  },
+);
 
 test(
   "partitioned Parquet layouts preserve projected rows and prune different files",
@@ -322,6 +374,96 @@ async function browserRunner() {
     }
   };
 }
+
+test(
+  "the browser percentile grader requires merged frequencies and interpolation at scale",
+  { skip: !pyodide },
+  async () => {
+    const run = await browserRunner();
+    const reference = `${percentileFrequencyCoding.initialCode}
+from collections import Counter
+
+totals = Counter()
+frequencies = {}
+for hub, total, entries in data["batches"]:
+    totals[hub] += total
+    histogram = frequencies.setdefault(hub, Counter())
+    for minute, frequency in entries:
+        histogram[minute] += frequency
+
+def percentile(bins, n, numerator):
+    if not n:
+        return "NA"
+    left, remainder = divmod((n - 1) * numerator, 10)
+    right = left + bool(remainder)
+    def at(rank):
+        cumulative = 0
+        for minute, count in bins:
+            cumulative += count
+            if rank < cumulative:
+                return minute
+        raise ValueError("rank beyond observations")
+    a, b = at(left), at(right)
+    return f"{(10 * a + remainder * (b - a)) / 10:.1f}"
+
+for hub in sorted(totals):
+    bins = sorted(frequencies[hub].items())
+    n = sum(count for _, count in bins)
+    print(f"{hub}:{n}/{totals[hub]},{percentile(bins, n, 5)},{percentile(bins, n, 9)}")`;
+    assert.equal(
+      await run(reference, ""),
+      "NORTH:4/5,11.0,19.4\nSOUTH:0/2,NA,NA",
+    );
+    const cases = parseCodingTests(percentileFrequencyCoding.completionTests);
+    assert.equal(cases.length, 5);
+    for (const [name, code, expected] of [
+      ["reference", reference, true],
+      [
+        "overwrite repeated minute",
+        reference.replace(
+          "histogram[minute] += frequency",
+          "histogram[minute] = frequency",
+        ),
+        false,
+      ],
+      [
+        "interpolate from the wrong rank",
+        reference.replace("right = left + bool(remainder)", "right = left"),
+        false,
+      ],
+      [
+        "treat rank as one-based",
+        reference.replace("rank < cumulative", "rank <= cumulative"),
+        false,
+      ],
+      [
+        "estimate from distinct minute values only",
+        reference.replace(
+          "histogram[minute] += frequency",
+          "histogram[minute] = 1",
+        ),
+        false,
+      ],
+      [
+        "drop measured zeros",
+        reference.replace(
+          "histogram[minute] += frequency",
+          "if minute:\n            histogram[minute] += frequency",
+        ),
+        false,
+      ],
+      [
+        "lose days with no measurements",
+        reference.replace("    print(f", "    if n:\n        print(f"),
+        false,
+      ],
+    ] as const) {
+      const outputs = [];
+      for (const { input } of cases) outputs.push(await run(code, input));
+      assert.equal(passesCodingTests(cases, outputs), expected, name);
+    }
+  },
+);
 
 test(
   "the browser checker applies only shared keys and keeps the file budget and tie rules",

@@ -20,6 +20,51 @@ const context = (hub: string, question: Text) =>
   b(`For ${hub}: ${question[0]}`, `Tại ${hub}: ${question[1]}`);
 
 const easy = [
+  family("union-overlap-before-count", (hub, i) =>
+    one(
+      b(
+        `Two ${hub} batches each have ${i + 3} distinct known customers and share one ID. Which operation gives the exact count for the whole hub?`,
+        `Hai lô tại ${hub} mỗi lô có ${i + 3} khách đã biết không trùng; có một mã chung. Phép nào cho số đếm chính xác của cả điểm?`,
+      ),
+      b(
+        "Union the distinct IDs, then count the union.",
+        "Hợp các tập mã không trùng rồi đếm tập hợp.",
+      ),
+      b(
+        "Add the two batch distinct counts.",
+        "Cộng số khách không trùng của hai lô.",
+      ),
+      b("Keep only the common ID.", "Chỉ giữ mã chung."),
+      b(
+        "Use the number of dispatches as the customer count.",
+        "Dùng số vận đơn làm số khách.",
+      ),
+    ),
+  ),
+  family("frequency-not-percentile", (hub, i) =>
+    one(
+      b(
+        `At ${hub}, two batches have different measured counts and different p90 values. The original whole-minute frequencies are retained for ${i + 2} distinct values. Which summary can recover the exact pooled p90?`,
+        `Tại ${hub}, hai lô khác số đơn có số đo và khác p90. Bảng tần số gốc còn lưu ${i + 2} giá trị phút khác nhau. Thông tin nào giúp tính p90 chung chính xác?`,
+      ),
+      b(
+        "Add frequencies for each exact minute and locate the pooled rank.",
+        "Cộng tần số của từng số phút chính xác rồi tìm hạng trên toàn bộ số đo.",
+      ),
+      b(
+        "Average the two p90 values, weighted only by row counts.",
+        "Lấy trung bình hai p90, dùng số dòng làm trọng số.",
+      ),
+      b(
+        "Take the smaller p90 because it covers more observations.",
+        "Lấy p90 nhỏ hơn vì bao quát nhiều số đo hơn.",
+      ),
+      b(
+        "Average the two batch minima and label it p90.",
+        "Lấy trung bình hai giá trị nhỏ nhất rồi ghi là p90.",
+      ),
+    ),
+  ),
   family("shuffle-write-not-disk-spill", (hub, i) =>
     one(
       b(

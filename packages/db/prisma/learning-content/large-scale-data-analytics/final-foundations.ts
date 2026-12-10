@@ -192,10 +192,10 @@ export const finalDistributed = examBank(
   ],
   [
     pair(
-      "A terminal count returns a result.",
-      "Lệnh đếm cuối trả về kết quả.",
-      "The applicable upstream plan has been evaluated.",
-      "Các bước trước đó cần cho kết quả đã được thực thi.",
+      "A frequency table keeps exact minutes and their occurrence counts.",
+      "Bảng tần số giữ từng giá trị số phút chính xác cùng số lần xuất hiện.",
+      "Use the merged frequencies to recover the positions of pooled percentiles.",
+      "Dùng tần số đã gộp để xác định vị trí phân vị trên toàn bộ số đo.",
     ),
     pair(
       "The group has contributions from separate partitions.",

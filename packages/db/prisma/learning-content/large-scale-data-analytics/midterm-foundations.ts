@@ -189,10 +189,10 @@ export const midtermDistributed = examBank(
       "Kiểm tra cách xác nhận lượt ghi bên ngoài trước khi dựa vào việc chạy lại.",
     ),
     pair(
-      "The final output has one record per regional hub.",
-      "Kết quả cuối có mỗi điểm một dòng.",
-      "The result can be bounded by the number of hubs.",
-      "Có thể giới hạn kích thước theo số điểm.",
+      "A customer places an order in each of two batches for the same hub.",
+      "Một khách đặt đơn trong cả hai lô tại cùng một điểm.",
+      "Count that ID once in the hub's distinct customer result.",
+      "Chỉ đếm mã đó một lần trong kết quả khách không trùng của điểm.",
     ),
     pair(
       "One shuffle run has a final adaptive plan, but no coalesced reader.",

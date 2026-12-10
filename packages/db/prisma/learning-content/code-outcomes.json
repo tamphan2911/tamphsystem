@@ -2006,6 +2006,24 @@
     "output": "direct:records=16;wrote_bytes=True;disk_spill=False\nforced:records=240;wrote_bytes=True;disk_spill=False\nforced_shuffle_bytes:higher\n0=60,48,31;1=60,48,31;2=60,48,31;3=60,48,30",
     "runtime": "Python 3.12.10, PySpark 3.5.10, Java 17"
   },
+  "3e95ede5c583af85af6013c61fe4b6ff2666b6041c3d4fa82408ead9c912af34": {
+    "kind": "console",
+    "note": [
+      "NORTH has three distinct known customers. Adding the batch counts gives four because one customer is in both.",
+      "NORTH có ba khách đã biết không trùng. Cộng hai lô ra bốn vì một khách có mặt ở cả hai."
+    ],
+    "output": "EAST:dispatches=2;identified=0;sum_local=0;exact=0\nNORTH:dispatches=6;identified=5;sum_local=4;exact=3\nSOUTH:dispatches=3;identified=3;sum_local=2;exact=2",
+    "runtime": "Python 3.12.10, PySpark 3.5.10, Java 17"
+  },
+  "49dda136cf6f126a317aebdf2591f9126e24c3ede64acf74882906d7f88a2231": {
+    "kind": "console",
+    "note": [
+      "The exact pooled median for NORTH is 17 minutes; even a weighted average of batch medians does not recover it.",
+      "Trung vị chung chính xác tại NORTH là 17 phút; ngay cả trung bình có trọng số của các trung vị theo lô cũng không ra kết quả này."
+    ],
+    "output": "EAST:0/2;median,p90,mean_of_medians,weighted_medians=NA,NA,NA,NA\nNORTH:6/7;median,p90,mean_of_medians,weighted_medians=17.0,21.0,11.0,13.7\nSOUTH:4/4;median,p90,mean_of_medians,weighted_medians=6.0,12.0,6.0,6.0",
+    "runtime": "Python 3.12.10, PySpark 3.5.10, Java 17"
+  },
   "fe902778cbb7b9c29439b810fd5e0a5ae250e83e2cc8bf37b45dd5a047f33c40": {
     "kind": "console",
     "note": [
