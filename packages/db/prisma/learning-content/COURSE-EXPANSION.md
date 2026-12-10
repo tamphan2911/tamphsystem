@@ -6,9 +6,10 @@ Completion means delivering the five re-audits, Macroeconomics II, the
 remaining syllabus backlog, **and all 17 courses below**. Count Econometrics I
 once, in place of the previous Econometrics backlog item. Build Econometrics II
 as its own course. The established syllabus is a coverage check for the old
-backlog only; new courses follow the verified primary text. Check Drive first,
-then use publisher, author, or open course sources for any gaps. A curriculum
-map or textbook selection is not a completed course.
+backlog only; new courses follow the verified primary text. Finish the current
+course before opening the next release. Check Drive first, then use publisher,
+author, or open course sources for any gaps. A curriculum map or textbook
+selection is not a completed course.
 
 All 17 courses below are queued, not live. Levels are the requested catalog levels.
 Use the primary text's progression to sequence the material. These courses do
@@ -34,11 +35,11 @@ practice, supporting materials, and assessments can be used as a complete course
 
 | Course | Level | Primary text | Teaching progression |
 | --- | --- | --- | --- |
-| Statistics | Basic | Diez, Çetinkaya-Rundel, and Barr, [OpenIntro Statistics](https://www.openintro.org/book/os/), 4e | Data collection and study design, descriptive statistics, probability, sampling distributions, confidence intervals, tests, simple regression. Use spreadsheets or simulation widgets for foundational work. Distinct from the Weka workflow in Foundations of Data Analysis. |
+| Statistics | Basic | Diez, Çetinkaya-Rundel, and Barr, [OpenIntro Statistics](https://www.openintro.org/book/os/), 4e | Data collection and study design, descriptive statistics, probability, sampling distributions, confidence intervals, tests, simple regression. Use spreadsheets or simulation widgets for foundational work. Distinct from the Weka workflow in Foundations of Data Analysis. The publisher offers a free PDF and draft Vietnamese translations of chapters 1–6; use the drafts as optional language references, not as replacements for original Vietnamese lessons. |
 | SQL | Intermediate | Anthony DeBarros, [Practical SQL](https://nostarch.com/practical-sql-2nd-edition/), 2e | Brief PostgreSQL refresher, joins and keys, aggregation, dates and NULLs, subqueries and CTEs, window functions, constraints and indexing basics. Require executable queries against small synthetic databases with hidden duplicate and missing-row cases. |
 | Data Visualization | Intermediate | Claus O. Wilke, [Fundamentals of Data Visualization](https://clauswilke.com/dataviz/) | Encodings and scales, comparisons, distributions and uncertainty, relationships, time series, and multiple panels. Students revise misleading charts and explain what the corrected version supports. Include accessible labels and a downloadable dataset. |
-| Econometrics I | Intermediate | Jeffrey M. Wooldridge, [Introductory Econometrics: A Modern Approach](https://www.stata.com/bookstore/introductory-econometrics/), 8e | Start with cross-sectional OLS, then multiple regression, inference, indicators and interactions, heteroskedasticity, and specification. Include basic logit/probit and a time-series and panel bridge from the earlier outline; reserve deeper identification, time-series and panel work for II. Build and interpret models in R. |
-| Econometrics II | Advanced | Scott Cunningham, [Causal Inference: The Remix](https://mixtape.scunning.com/), 2e; Wooldridge for time-series and nonlinear-model supplements | Estimands and research design, unconfoundedness, IV, regression discontinuity, panel designs, difference-in-differences and event studies, synthetic control. Add applied time-series inference separately; do not attribute it to Cunningham. Require replication, diagnostics, and a defensible account of what the evidence does not identify. |
+| Econometrics I | Intermediate | Jeffrey M. Wooldridge, [Introductory Econometrics: A Modern Approach](https://www.cengage.com/c/introductory-econometrics-a-modern-approach-8e-wooldridge/9780357900161), 8e; Hanck et al., [Introduction to Econometrics with R](https://www.econometrics-with-r.org/) for open lab readings | Start with cross-sectional OLS, then multiple regression, inference, indicators and interactions, heteroskedasticity, and specification. Include basic logit/probit and a time-series and panel bridge from the earlier outline; reserve deeper identification, time-series and panel work for II. Build and interpret models in R. Map the R companion by topic, not by Wooldridge chapter number; required labs must not depend on the paid text. |
+| Econometrics II | Advanced | Scott Cunningham, [Causal Inference: The Remix](https://yalebooks.yale.edu/book/9780300272444/causal-inference/), 2e ([author's web edition](https://mixtape.scunning.com/)); Wooldridge for time-series and nonlinear-model supplements | Estimands and research design, unconfoundedness, IV, regression discontinuity, panel designs, difference-in-differences and event studies, synthetic control. Add applied time-series inference separately; do not attribute it to Cunningham. Require replication, diagnostics, and a defensible account of what the evidence does not identify. Check exact anchors when assigning the author's work-in-progress web edition. |
 
 ## Machine learning and generative AI
 
@@ -80,9 +81,11 @@ practice, supporting materials, and assessments can be used as a complete course
   source and applicability before using any file. The UEH textbook listing
   is verified online; a local copy has not been confirmed.
 - The other main texts above are verified online candidates. No claim is
-  made that they were found in Drive. Verify title page, edition, chapter and
-  access terms before assigning any Drive copy. Publish original worksheets
-  or authorized readings; a PDF being in Drive does not establish redistribution
+  made that they were found in Drive. A follow-up title search in accessible
+  Drive and the synced `UEL/Ebook` folder did not confirm copies of OpenIntro,
+  Wooldridge, or Cunningham. Verify title page, edition, chapter and access
+  terms before assigning any Drive copy. Publish original worksheets or
+  authorized readings; a PDF being in Drive does not establish redistribution
   rights.
 
 ## Release gate
