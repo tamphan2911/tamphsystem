@@ -3,10 +3,16 @@ import {
   both,
   one,
 } from "../large-scale-data-analytics/review-builder";
+import {
+  fundingEasyCases,
+  fundingHardCases,
+  fundingMediumCases,
+} from "./funding-review-cases";
 import { fintechCourseId, t } from "./model";
 
-export const fundingReviewDraft = analyticsPool(fintechCourseId + "-funding", {
+export const fundingReview = analyticsPool(fintechCourseId + "-funding", {
   easy: [
+    ...fundingEasyCases,
     {
       key: "identify-the-term-or-evidence",
       cases: [
@@ -112,6 +118,7 @@ export const fundingReviewDraft = analyticsPool(fintechCourseId + "-funding", {
     },
   ],
   medium: [
+    ...fundingMediumCases,
     {
       key: "compare-the-decision-inputs",
       cases: [
@@ -204,6 +211,7 @@ export const fundingReviewDraft = analyticsPool(fintechCourseId + "-funding", {
     },
   ],
   hard: [
+    ...fundingHardCases,
     {
       key: "evaluate-terms-together",
       cases: [
@@ -298,6 +306,23 @@ export const fundingReviewDraft = analyticsPool(fintechCourseId + "-funding", {
   match: [
     [
       t(
+        "A signed agreement lists a second payment that requires acceptance of the pilot report",
+        "Thỏa thuận đã ký ghi khoản thứ hai chỉ trả khi báo cáo thử nghiệm được nghiệm thu",
+      ),
+      t("Conditional tranche", "Đợt giải ngân có điều kiện"),
+    ],
+    [
+      t(
+        "A fee is deducted before the loan amount reaches the bank account",
+        "Khoản phí bị trừ trước khi tiền vay vào tài khoản",
+      ),
+      t(
+        "A difference between contracted principal and net proceeds",
+        "Chênh lệch giữa tiền gốc theo hợp đồng và tiền thực nhận",
+      ),
+    ],
+    [
+      t(
         "Issue new shares in exchange for cash paid to the company",
         "Phát hành cổ phần mới và tiền chuyển vào doanh nghiệp",
       ),
@@ -326,6 +351,26 @@ export const fundingReviewDraft = analyticsPool(fintechCourseId + "-funding", {
     ],
   ],
   diagnose: [
+    [
+      t(
+        "Counts money limited to equipment as coverage for payroll",
+        "Tính khoản chỉ được mua thiết bị vào tiền trả lương",
+      ),
+      t(
+        "Separate the restriction and recompute unrestricted cash",
+        "Tách khoản bị giới hạn mục đích rồi tính lại tiền dùng chung",
+      ),
+    ],
+    [
+      t(
+        "Stops the funding comparison before the last installment falls due",
+        "Dừng so sánh nguồn vốn trước khi đến hạn kỳ trả nợ cuối",
+      ),
+      t(
+        "List repayment obligations that survive the pilot",
+        "Liệt kê khoản trả nợ vẫn còn sau đợt thử",
+      ),
+    ],
     [
       t(
         "Uses 5 billion pre-money as the denominator for the new owner's stake",

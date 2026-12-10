@@ -14,8 +14,9 @@ import { canvasReview } from "./canvas-review";
 import { canvasWorkshop } from "./canvas-workshop";
 import { fintechCapstoneDraft } from "./capstone-draft";
 import { ecosystem } from "./ecosystem";
+import { financingWorkshop } from "./financing-workshop";
 import { funding } from "./funding";
-import { fundingReviewDraft } from "./funding-review";
+import { fundingReview } from "./funding-review";
 import { credit } from "./credit";
 import { capacity, concentration } from "./credit-decisions";
 import { fintechPractice } from "./model";
@@ -302,7 +303,7 @@ test("draft reviews keep bilingual answers aligned without reusing quick-check p
     [competitionReview, 100],
     [underwritingReview, 100],
     [canvasReview, 100],
-    [fundingReviewDraft, 21],
+    [fundingReview, 100],
     [riskReviewDraft, 21],
     [economicsReview, 100],
     [discoveryReview, 100],
@@ -651,6 +652,7 @@ for (const pool of [
   ecosystemReview,
   competitionReview,
   underwritingReview,
+  fundingReview,
 ])
   test(`${pool.id} supports ten disjoint timed draws with bilingual scoring`, () => {
     const { blueprint, questions, seconds } = composeAssessment(
@@ -786,15 +788,111 @@ test("the milestone workbook reconciles balances and minimum raises in both lang
   );
 });
 
-test("draft funding questions are not provisionable as a timed review yet", () => {
-  assert.throws(
-    () =>
-      composeAssessment(
-        "fintech-entrepreneurship-funding-review",
-        [fundingReviewDraft],
-        "SECTION_REVIEW",
+test("financing offers preserve the cash low, conditionality and post-pilot obligations", () => {
+  const rows = fixtureRows("financing-offers.csv").map((row) =>
+    row.map(Number),
+  );
+  const million = 1_000_000;
+  const forecast = (
+    offer: "loan" | "staged" | "accepted" | "equity" | "late",
+    shifted = 0,
+  ) => {
+    let cash = 32 * million;
+    return rows
+      .slice(0, 5)
+      .map(
+        ([
+          week,
+          receipts,
+          costs,
+          gross,
+          fee,
+          repayment,
+          confirmed,
+          conditional,
+          equity,
+        ]) => {
+          cash += receipts! - costs!;
+          switch (offer) {
+            case "loan":
+              cash += gross! - fee! - repayment!;
+              break;
+            case "staged":
+              cash += confirmed!;
+              break;
+            case "accepted":
+              cash += confirmed! + conditional!;
+              break;
+            case "equity":
+              cash += equity!;
+              break;
+            case "late":
+              cash += equity!;
+              if (week === 1) cash += (-10 + shifted) * million;
+              if (week === 2) cash -= shifted * million;
+              if (week === 3) cash += 10 * million;
+              break;
+          }
+          return cash / million;
+        },
+      );
+  };
+  const paths = [
+    forecast("loan"),
+    forecast("staged"),
+    forecast("accepted"),
+    forecast("equity"),
+    forecast("late"),
+  ];
+  assert.deepEqual(paths, [
+    [65, 41, 8, -19, -17],
+    [59, 35, 16, 3, 19],
+    [59, 35, 16, 39, 55],
+    [20, 51, 32, 19, 35],
+    [10, 41, 32, 19, 35],
+  ]);
+  assert.deepEqual(
+    paths.map((path) => [
+      path.findIndex((cash) => cash < 12) + 1,
+      Math.max(0, 12 - Math.min(...path)),
+    ]),
+    [
+      [3, 31],
+      [4, 9],
+      [0, 0],
+      [0, 0],
+      [1, 2],
+    ],
+  );
+  assert.deepEqual(forecast("late", 2), [12, 41, 32, 19, 35]);
+  assert.ok(forecast("late", 1)[0]! < 12);
+  const net = rows.reduce((sum, row) => sum + row[3]! - row[4]!, 0);
+  const payments = rows.reduce((sum, row) => sum + row[5]!, 0);
+  assert.deepEqual(
+    [net, payments, payments - net, rows[5]![5]],
+    [45, 56, 11, 14].map((n) => n * million),
+  );
+  const path = `${fintechPractice}/financing-offers.csv`;
+  for (const body of [financingWorkshop.content, financingWorkshop.contentVi]) {
+    const blocks = readingBlocks(body);
+    assert.ok(
+      blocks.some(
+        ({ kind, content }) => kind === "text" && content.includes(path),
       ),
-    /Incomplete assessment bank/,
+    );
+    const solution =
+      blocks.find(({ kind }) => kind === "answer")?.content ?? "";
+    assert.match(
+      solution,
+      /65, 41, 8, −19[^\n]+59, 35, 16, 3[^\n]+59, 35, 16, 39[^\n]+20, 51, 32, 19[^\n]+10, 41, 32, 19/,
+    );
+    assert.ok(!solution.includes(path));
+  }
+  assert.deepEqual(
+    lessons
+      .filter(({ content }) => content.includes(path))
+      .map(({ key }) => key),
+    [financingWorkshop.key],
   );
 });
 

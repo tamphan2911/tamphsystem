@@ -15,6 +15,8 @@ import { ecosystem } from "./ecosystem";
 import { ecosystemAccess } from "./ecosystem-access";
 import { ecosystemRoles } from "./ecosystem-roles";
 import { experiments } from "./experiments";
+import { financingSequence } from "./financing-sequence";
+import { financingWorkshop } from "./financing-workshop";
 import { funding } from "./funding";
 import { governance } from "./governance";
 import { investmentTerms } from "./investment-terms";
@@ -74,7 +76,15 @@ const authored = {
     pricingWorkshop,
     ...runway,
   ],
-  funding: [...capital, ...funding, ...investmentTerms, ...pitchEvidence],
+  funding: [
+    ...capital,
+    ...funding,
+    ...financingSequence.slice(0, 2),
+    ...investmentTerms,
+    ...financingSequence.slice(2),
+    ...pitchEvidence,
+    financingWorkshop,
+  ],
   underwriting: [
     originationEvidence[0]!,
     capacity,
