@@ -2,6 +2,7 @@ import type { Bilingual } from "../../../../../apps/web/sites/learn/lib/economic
 import { bilingual, note } from "../economics-sessions";
 import { readingBody, type ReadingPractice } from "../reading-structure";
 import { macroTwoModelLimits } from "./model-limits";
+import type { MacroTwoKey } from "./review";
 
 export const t = (en: string, vi: string): Bilingual => [en, vi];
 export const macroTwoId = "macroeconomics-2";
@@ -76,7 +77,7 @@ export function macroTwoLesson(input: {
 }
 
 export type MacroTwoModule = {
-  key: string;
+  key: MacroTwoKey;
   title: Bilingual;
   lessons: ReturnType<typeof macroTwoLesson>[];
 };

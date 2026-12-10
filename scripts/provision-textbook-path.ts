@@ -55,6 +55,7 @@ function modulePlan(section: TextbookSection, module: SavedModule) {
     return null;
 
   const authored = lessonRows(section);
+  const { key: practiceKey, ...practiceBody } = authored.review;
   const added = [
     ...authored.texts.map(({ key, after: _, ...row }) => ({
       ...row,
@@ -62,8 +63,8 @@ function modulePlan(section: TextbookSection, module: SavedModule) {
       type: "LESSON_TEXT" as const,
     })),
     {
-      ...authored.review,
-      id: id(authored.review.key),
+      ...practiceBody,
+      id: id(practiceKey),
       type: "LESSON_EXPLORATION" as const,
     },
   ];
@@ -85,7 +86,7 @@ function modulePlan(section: TextbookSection, module: SavedModule) {
   const frontIds = new Set(front.map((row) => row.id));
   const tail = module.sessions.filter((row) => !frontIds.has(row.id));
   const practice = {
-    id: id(authored.review.key),
+    id: id(practiceKey),
     type: "LESSON_EXPLORATION" as const,
     assessmentKind: null,
   };
@@ -189,9 +190,8 @@ async function rollOutPath(tx: Prisma.TransactionClient, courseId: Path) {
     for (const row of sequence) {
       const entry = addedById.get(row.id);
       if (entry) {
-        const { key: _, ...fields } = entry;
         await tx.session.create({
-          data: { ...fields, order: row.order, moduleId: section.moduleId },
+          data: { ...entry, order: row.order, moduleId: section.moduleId },
         });
         added++;
       } else if (saved.get(row.id)!.order !== row.order) {
