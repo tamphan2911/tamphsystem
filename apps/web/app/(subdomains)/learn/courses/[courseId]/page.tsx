@@ -17,7 +17,6 @@ import {
 } from "lucide-react";
 import { CourseArtwork } from "@/sites/learn/components/CourseArtwork";
 import { CourseProgress } from "@/sites/learn/components/CourseProgress";
-import { CourseEnrollmentTime } from "@/sites/learn/components/CourseEnrollmentTime";
 import { courseAssessmentFinishes } from "@/sites/learn/lib/courseEnrollmentTime";
 import { TextbookExcerpts } from "@/sites/learn/components/TextbookExcerpts";
 import { beginnerPythonTextbook } from "@repo/db/prisma/learning-content/python-finance-lessons/remaster-cases";
@@ -130,9 +129,9 @@ export default async function CourseDetailPage({
   const enrollment = course.enrollments?.[0];
   const finishedAt =
     enrollment && userId
-      ? (await courseAssessmentFinishes(prisma, userId, [courseId])).get(
+      ? ((await courseAssessmentFinishes(prisma, userId, [courseId])).get(
           courseId,
-        ) ?? null
+        ) ?? null)
       : null;
   const completed = new Set(completions.map(({ sessionId }) => sessionId));
   const started = new Set(progress.map(({ sessionId }) => sessionId));
@@ -258,13 +257,20 @@ export default async function CourseDetailPage({
           <div className="space-y-4 p-5">
             {enrollment ? (
               <>
-                <CourseProgress value={enrollment.progressPercentage} />
-                <CourseEnrollmentTime
+                <CourseProgress
+                  value={enrollment.progressPercentage}
                   enrolledAt={enrollment.enrolledAt}
                   finishedAt={finishedAt}
                   now={new Date()}
                   language={language}
                 />
+                {!finishedAt && (
+                  <p className="text-[13px] leading-5 text-learn-muted">
+                    {t(
+                      "To finish the course, pass every section review, the midterm, and the final exam.",
+                    )}
+                  </p>
+                )}
                 {nextSession ? (
                   <Link
                     href={`${courseHref}/sessions/${nextSession.id}`}
@@ -272,9 +278,11 @@ export default async function CourseDetailPage({
                   >
                     {requiredDone >= required.length
                       ? t("Review course")
-                      : requiredDone
-                        ? t("Continue course")
-                        : t("Start course")}
+                      : finishedAt
+                        ? t("Continue sessions")
+                        : requiredDone
+                          ? t("Continue course")
+                          : t("Start course")}
                     <ArrowRight aria-hidden="true" className="size-4" />
                   </Link>
                 ) : (

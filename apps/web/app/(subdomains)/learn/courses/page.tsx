@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import { CourseArtwork } from "@/sites/learn/components/CourseArtwork";
 import { CourseProgress } from "@/sites/learn/components/CourseProgress";
-import { CourseEnrollmentTime } from "@/sites/learn/components/CourseEnrollmentTime";
 import { courseAssessmentFinishes } from "@/sites/learn/lib/courseEnrollmentTime";
 import { HeroSearchBox } from "@/sites/learn/components/HeroSearchBox";
 import { auth } from "../../../../auth";
@@ -212,6 +211,7 @@ export default async function CoursesListingPage({
             0,
           );
           const enrollment = course.enrollments?.[0];
+          const finishedAt = finished?.get(course.id) ?? null;
           const href = `/courses/${course.id}`;
           const title = localized(language, course.title, course.titleVi);
           const { summary } = splitCourseDescription(
@@ -284,30 +284,24 @@ export default async function CoursesListingPage({
                   list ? "min-w-0" : "min-w-0 border-t border-learn-border p-3"
                 }
               >
-                <div className="flex min-w-0 items-center gap-3">
-                  {enrollment && (
-                    <div className="min-w-0 max-w-40 flex-1">
-                      <CourseProgress value={enrollment.progressPercentage} />
-                    </div>
-                  )}
+                {enrollment && (
+                  <CourseProgress
+                    value={enrollment.progressPercentage}
+                    enrolledAt={enrollment.enrolledAt}
+                    finishedAt={finishedAt}
+                    now={now}
+                    language={language}
+                  />
+                )}
+                <div className={`flex justify-end${enrollment ? " mt-2" : ""}`}>
                   <Link
                     href={href}
-                    className="learn-action ml-auto inline-flex min-h-9 shrink-0 items-center gap-2 rounded-md px-2 text-[14px] font-semibold text-learn-accent hover:bg-learn-hover"
+                    className="learn-action inline-flex min-h-9 items-center gap-2 rounded-md px-2 text-[14px] font-semibold text-learn-accent hover:bg-learn-hover"
                   >
-                    {enrollment ? t("Continue") : t("View course")}{" "}
+                    {t(enrollment && !finishedAt ? "Continue" : "View course")}{" "}
                     <ArrowRight aria-hidden="true" className="size-4" />
                   </Link>
                 </div>
-                {enrollment && (
-                  <div className="mt-2">
-                    <CourseEnrollmentTime
-                      enrolledAt={enrollment.enrolledAt}
-                      finishedAt={finished?.get(course.id) ?? null}
-                      now={now}
-                      language={language}
-                    />
-                  </div>
-                )}
               </div>
             </article>
           );
