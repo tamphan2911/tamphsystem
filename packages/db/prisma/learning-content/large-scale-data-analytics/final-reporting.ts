@@ -71,10 +71,10 @@ export const finalSql = examBank(
       "Giữ trọng số thiết kế khác nhau và báo riêng các đơn chưa xác minh được.",
     ),
     pair(
-      "The ranking changes when all hubs use the same reference weights for services.",
-      "Thứ hạng thay đổi khi áp cùng trọng số dịch vụ cho các điểm.",
-      "The comparisons use different service mixes; neither isolates a causal effect.",
-      "Hai cách so dùng cơ cấu dịch vụ khác nhau; không cách nào tách được tác động nhân quả.",
+      "The report shows identical observed recall in two hubs, but one hub has far fewer scored incidents.",
+      "Hai điểm có cùng tỷ lệ phát hiện quan sát, nhưng một điểm có ít sự cố được chấm hơn hẳn.",
+      "Show the incident denominator and uncertainty rather than treating the evidence as equally precise.",
+      "Báo mẫu số sự cố và độ bất định thay vì coi hai kết quả có cùng độ chính xác.",
     ),
     pair(
       "A pooled coefficient is negative while separately measured service groups have positive coefficients.",

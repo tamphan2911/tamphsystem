@@ -24,6 +24,24 @@ const sql = (en: string, vi: string, query: string) =>
 
 export const sqlBank: Bank = {
   easy: [
+    family("pending-is-still-work", ([hub]) =>
+      one(
+        b(
+          `An alert at ${hub} gets assigned to an analyst but has no independent incident label yet. Which reported count increases immediately?`,
+          `Một cảnh báo ở ${hub} đã giao cho người kiểm tra nhưng chưa có nhãn sự cố độc lập. Số đếm nào tăng ngay?`,
+        ),
+        b("The review workload count.", "Số lượt phải kiểm tra."),
+        b(
+          "The confirmed true-positive count.",
+          "Số cảnh báo đúng đã xác minh.",
+        ),
+        b(
+          "The confirmed false-positive count.",
+          "Số cảnh báo nhầm đã xác minh.",
+        ),
+        b("The count of low-volume weeks.", "Số tuần ít đơn."),
+      ),
+    ),
     family("pending-alert-is-not-false", ([hub]) =>
       one(
         b(
@@ -321,6 +339,30 @@ export const sqlBank: Bank = {
     ),
   ],
   hard: [
+    family("small-denominator-wilson-interpretation", ([hub]) =>
+      both(
+        b(
+          `At ${hub}, there are no false alarms in the small set of scored non-incident weeks. Which two checks support a defensible summary?`,
+          `Ở ${hub}, trong số ít tuần đã chấm và không có sự cố, chưa có cảnh báo nhầm. Hai việc nào giúp tóm tắt đúng bằng chứng?`,
+        ),
+        b(
+          "Report the denominator with the zero count and use an interval appropriate to the binomial assumptions.",
+          "Báo mẫu số cùng số đếm bằng 0 và dùng khoảng phù hợp với các giả định nhị thức.",
+        ),
+        b(
+          "Check whether shared outages or selective adjudication undermine those assumptions or the scope of the estimate.",
+          "Kiểm tra sự cố chung hoặc việc xác minh có chọn lọc có làm sai giả định hay giới hạn phạm vi ước lượng không.",
+        ),
+        b(
+          "Claim the true rate is zero because no false alarm was observed.",
+          "Kết luận tỷ lệ thật bằng 0 vì không quan sát thấy cảnh báo nhầm.",
+        ),
+        b(
+          "Use the number of eligible incident weeks as the false-alarm denominator.",
+          "Dùng số tuần có sự cố đủ điều kiện làm mẫu số tỷ lệ báo nhầm.",
+        ),
+      ),
+    ),
     family("keep-time-held-out", ([hub]) =>
       both(
         b(

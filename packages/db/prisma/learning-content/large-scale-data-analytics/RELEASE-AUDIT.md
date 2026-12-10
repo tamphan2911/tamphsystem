@@ -62,9 +62,11 @@ Only the pooled-versus-service correlation lab uses service-pair-audit.csv. It c
 
 Only the alert holdout uses weekly-alert-audit.csv. It separates threshold selection on the early weeks from a frozen evaluation on later weeks, with independent labels and unscored cases reported separately. The SQLite evidence lab embeds separate records; the browser scorecard receives an already frozen rule and independent inputs.
 
+Only the hub workload lab reads hub-alert-workload.csv. Pending alerts count toward work but not precision, and low-volume weeks stay outside scored denominators. Its browser SQL task uses independent rows. The uncertainty lab embeds binomial counts and states the conditions for its Wilson intervals, including that no denominator means no estimate.
+
 ## Instructional depth to build
 
-The current draft has 114 instructional sessions, plus one optional SQL diagnostic, eight timed assessments and the capstone. The repository's full-course plan calls for at least 150 substantive sessions. The following counts are planning targets, not a claim that these sessions exist. Count a session only after its objective, examples, practice, and checks have been audited.
+The current draft has 117 instructional sessions, plus one optional SQL diagnostic, eight timed assessments and the capstone. The repository's full-course plan calls for at least 150 substantive sessions. The following counts are planning targets, not a claim that these sessions exist. Count a session only after its objective, examples, practice, and checks have been audited.
 
 | Section                   | Draft instructional sessions | Planning target | Next substantive practice                                                                                                                                    |
 | ------------------------- | ---------------------------: | --------------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -72,7 +74,7 @@ The current draft has 114 instructional sessions, plus one optional SQL diagnost
 | Distributed execution     |                           24 |              25 | Interpret task-level spill and distinguish pressure from high but expected shuffle traffic.                                                                  |
 | Ingestion and storage     |                           27 |              26 | Meets the planning count. During release review, check progression and the relevance of each assigned download.                                              |
 | DataFrame transformations |                           26 |              26 | Meets the planning count. During release review, test both languages and verify ordering and assignment of practice links.                                   |
-| SQL and exploration       |                           21 |              27 | Quantify monitoring uncertainty, compare detection and review workloads across hubs, and write an exploratory brief with explicit decision limits.           |
+| SQL and exploration       |                           24 |              27 | Build an exploratory brief with explicit decision limits and verify the pipeline on an independent follow-up cohort.                                         |
 | Reproducible reporting    |                            6 |              24 | Compare clean runs under corrected extracts; document concurrent publication and retention trade-offs; prepare for the independent capstone.                 |
 
 Provisioning must not use the planning target as evidence of implemented lessons.

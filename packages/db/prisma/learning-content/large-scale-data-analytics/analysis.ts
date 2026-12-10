@@ -1,5 +1,7 @@
 import { readingAlertHoldout } from "./alert-holdout";
 import { alertScoringCoding } from "./alert-scoring-coding";
+import { readingAlertWorkload } from "./alert-workload";
+import { alertWorkloadCoding } from "./alert-workload-coding";
 import { allocationCoding } from "./allocation-coding";
 import { readingAllocationRevisions } from "./allocation-revisions";
 import { readingBusinessDay } from "./business-day";
@@ -21,6 +23,7 @@ import { intervalCoding } from "./interval-coding";
 import { readingIntervalCoverage } from "./interval-coverage";
 import { readingJoin } from "./joins";
 import { readingMeasurementBias } from "./measurement-bias";
+import { readingMonitoringIntervals } from "./monitoring-intervals";
 import { readingNestedItems } from "./nested-items";
 import { readingNotebook } from "./notebook-lab";
 import { readingObservationWindow } from "./observation-window";
@@ -190,6 +193,10 @@ export const analyticsAnalysis = [
             "Đối chiếu cách giải thích bằng nguồn độc lập và kiểm tra quy tắc cảnh báo đã chốt trên các tuần sau",
           ),
           b(
+            "Show monitoring uncertainty and compare review workload with detection quality",
+            "Trình bày độ bất định của chỉ tiêu giám sát và so khối lượng kiểm tra với khả năng phát hiện",
+          ),
+          b(
             "Investigate a weekly reporting anomaly in a notebook",
             "Dùng notebook điều tra một tuần có số liệu bất thường",
           ),
@@ -222,6 +229,9 @@ export const analyticsAnalysis = [
       readingIncidentTriangulation,
       readingAlertHoldout,
       alertScoringCoding,
+      readingMonitoringIntervals,
+      readingAlertWorkload,
+      alertWorkloadCoding,
       readingNotebook,
     ],
   },

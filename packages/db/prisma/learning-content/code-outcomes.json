@@ -1,4 +1,22 @@
 {
+  "e8b7eb8d6fec6f79201a7dbfefe44a770fae24cf894a0f4e6c71ca2f6407412f": {
+    "kind": "console",
+    "note": [
+      "Both observed recalls are 80 percent, but the smaller evaluation has a much wider interval. A hub without scored incidents has no recall estimate.",
+      "Hai tỷ lệ phát hiện quan sát đều là 80%, nhưng mẫu nhỏ hơn có khoảng rộng hơn nhiều. Điểm không có sự cố nào được chấm thì chưa ước lượng được tỷ lệ phát hiện."
+    ],
+    "output": "N:recall=4/5,80.0%,95%=[37.6,96.4];false_alarm=0/8,0.0%,95%=[0.0,32.4]\nS:recall=40/50,80.0%,95%=[67.0,88.8];false_alarm=4/80,5.0%,95%=[2.0,12.2]\nW:recall=0/0,NA;false_alarm=2/10,20.0%,95%=[5.7,51.0]",
+    "runtime": "Python 3.12.10"
+  },
+  "210b21e0a027fd2e9fddf18f30fafdaa2ef6617a6c451186a0a852a02c1ddc0a": {
+    "kind": "console",
+    "note": [
+      "One of four reviews is pending. The work exists already, but that case does not enter precision. Pool the known counts rather than averaging hub rates.",
+      "Một trong bốn cảnh báo còn chờ xác minh. Việc kiểm tra đã phát sinh nhưng ca đó chưa tính vào tỷ lệ cảnh báo đúng. Khi gộp, cộng các số đếm thay vì lấy trung bình tỷ lệ từng điểm."
+    ],
+    "output": "N:coverage=4/5,alerts=3/5,pending_alerts=1,precision=1/2,recall=1/1\nS:coverage=4/4,alerts=1/4,pending_alerts=0,precision=1/1,recall=1/2\nW:coverage=2/3,alerts=0/3,pending_alerts=0,precision=NA,recall=NA\nALL:coverage=10/12,alerts=4/12,pending_alerts=1,precision=2/3,recall=2/3",
+    "runtime": "Python 3.12.10 · SQLite"
+  },
   "737fb93fe72ac0f86b953aa85497a10dc1826fcb1bd893174756a41325cc527a": {
     "kind": "console",
     "note": [

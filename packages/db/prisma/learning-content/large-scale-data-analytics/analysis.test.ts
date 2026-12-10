@@ -19,6 +19,11 @@ import { verifiedLessonOutcome } from "../../../../../apps/web/sites/learn/lib/l
 import { isLessonPracticeFile } from "../../../../../apps/web/sites/learn/lib/lessonDownloads";
 import { alertHoldoutCode, alertHoldoutOutput } from "./alert-holdout";
 import { alertScoringCoding } from "./alert-scoring-coding";
+import { alertWorkloadCode, alertWorkloadOutput } from "./alert-workload";
+import {
+  alertWorkloadCoding,
+  workloadPlaceholder,
+} from "./alert-workload-coding";
 import { allocationCoding } from "./allocation-coding";
 import { allocationCode, allocationOutput } from "./allocation-revisions";
 import { analyticsAnalysis } from "./analysis";
@@ -41,6 +46,10 @@ import {
 import { intervalCoding } from "./interval-coding";
 import { intervalCode, intervalOutput } from "./interval-coverage";
 import { joinCode, joinOutput } from "./joins";
+import {
+  monitoringIntervalsCode,
+  monitoringIntervalsOutput,
+} from "./monitoring-intervals";
 import { nestedItemsCode, nestedItemsOutput } from "./nested-items";
 import { observationCode, observationOutput } from "./observation-window";
 import { pairedCaptureCode, pairedCaptureOutput } from "./paired-capture";
@@ -295,8 +304,32 @@ for total, incomplete, actual in data["weeks"]:
         counts[group[alert, actual]] += 1
 print(",".join(f"{key}={counts[key]}" for key in keys))`;
 
+const workloadSolution = alertWorkloadCoding.initialCode.replace(
+  workloadPlaceholder,
+  `
+    WITH audited AS (
+        SELECT hub, incident, CASE WHEN total >= 20 THEN 1 ELSE 0 END AS eligible,
+               CASE WHEN total >= 20 AND 5 * incomplete >= total THEN 1 ELSE 0 END AS alert
+        FROM activity
+    ), grains AS (
+        SELECT 0 AS level, hub, incident, eligible, alert FROM audited
+        UNION ALL
+        SELECT 1 AS level, 'ALL', incident, eligible, alert FROM audited
+    )
+    SELECT level, hub, COUNT(*), SUM(eligible), SUM(alert),
+           COUNT(CASE WHEN alert = 1 AND incident IS NULL THEN 1 END),
+           COUNT(CASE WHEN alert = 1 AND incident IS NOT NULL THEN 1 END),
+           COUNT(CASE WHEN eligible = 1 AND incident = 1 THEN 1 END),
+           COUNT(CASE WHEN alert = 1 AND incident = 1 THEN 1 END)
+    FROM grains GROUP BY level, hub ORDER BY level, hub`,
+);
+
 test("transformation and exploration lessons have verified outcomes and exact fixture links", () => {
   const downloads = new Map([
+    [
+      "separate-review-workload-from-alert-accuracy",
+      ["hub-alert-workload.csv"],
+    ],
     [
       "choose-an-alert-threshold-before-checking-later-weeks",
       ["weekly-alert-audit.csv"],
@@ -346,12 +379,13 @@ test("transformation and exploration lessons have verified outcomes and exact fi
     "draw-and-weight-a-stratified-followup-sample",
     "audit-influential-pairs-with-leave-one-out",
     "test-competing-scan-failure-explanations",
+    "show-uncertainty-in-held-out-alert-rates",
   ]);
   for (const { key, lessons } of analyticsAnalysis) {
     assert.equal(lessons[0].type, "LESSON_INTRODUCTION");
     assert.equal(
       lessons.filter((lesson) => lesson.type === "EXERCISE_CODING").length,
-      key === "dataframe-transforms" ? 9 : 6,
+      key === "dataframe-transforms" ? 9 : 7,
     );
     for (const lesson of lessons) {
       const fences = (body: string) =>
@@ -392,6 +426,7 @@ test("transformation and exploration lessons have verified outcomes and exact fi
     followupCoding,
     correlationCoding,
     alertScoringCoding,
+    alertWorkloadCoding,
     handoffCoding,
     snapshotCoding,
     clockCoding,
@@ -426,6 +461,22 @@ test(
       }
     }
     for (const [exercise, correct, wrong] of [
+      [
+        alertWorkloadCoding,
+        workloadSolution,
+        workloadSolution.replace(
+          "alert = 1 AND incident IS NOT NULL",
+          "alert = 1",
+        ),
+      ],
+      [
+        alertWorkloadCoding,
+        workloadSolution,
+        workloadSolution.replace(
+          "eligible = 1 AND incident = 1",
+          "incident = 1",
+        ),
+      ],
       [
         alertScoringCoding,
         alertSolution,
@@ -609,6 +660,10 @@ test(
     }
     assert.equal(await execute(sqlStarter, ""), "NO SHIPMENTS");
     assert.equal(
+      await execute(workloadSolution, ""),
+      "N:coverage=2/2,alerts=2/2,pending=1,precision=1/1,recall=1/1\nS:coverage=0/1,alerts=0/1,pending=0,precision=NA,recall=NA\nALL:coverage=2/3,alerts=2/3,pending=1,precision=1/1,recall=1/1",
+    );
+    assert.equal(
       await execute(alertSolution, ""),
       "TP=1,FP=0,FN=1,TN=0,low_support=1,pending=1,pending_alert=1",
     );
@@ -669,6 +724,59 @@ test(
       "EAST:3,2\nWEST:1,1",
     );
     assert.equal(sqlReadiness.type, "LESSON_EXPLORATION");
+  },
+);
+
+test(
+  "Python reproduces Wilson intervals and separates alert review workload from accuracy",
+  { skip: !python },
+  () => {
+    const cwd = mkdtempSync(join(tmpdir(), "analytics-alert-workload-"));
+    const run = (code: string) =>
+      execFileSync(python!, ["-c", code], {
+        cwd,
+        encoding: "utf8",
+        stdio: ["pipe", "pipe", "pipe"],
+        timeout: 30_000,
+      })
+        .trim()
+        .replace(/\r\n/g, "\n");
+    try {
+      assert.equal(run(monitoringIntervalsCode), monitoringIntervalsOutput);
+      const narrower = monitoringIntervalsCode.replace(
+        '("N", 4, 1, 0, 8)',
+        '("N", 4, 1, 0, 80)',
+      );
+      assert.notEqual(narrower, monitoringIntervalsCode);
+      assert.equal(
+        run(narrower),
+        monitoringIntervalsOutput.replace(
+          "0/8,0.0%,95%=[0.0,32.4]",
+          "0/80,0.0%,95%=[0.0,4.6]",
+        ),
+      );
+      const fixture = "hub-alert-workload.csv";
+      const file = join(cwd, fixture);
+      copyFileSync(new URL(fixture, files), file);
+      assert.equal(run(alertWorkloadCode), alertWorkloadOutput);
+      const data = readFileSync(file, "utf8");
+      assert(data.includes("N,3,80,20,"));
+      writeFileSync(file, data.replace("N,3,80,20,", "N,3,80,20,0"));
+      assert.equal(
+        run(alertWorkloadCode),
+        alertWorkloadOutput
+          .replace(
+            "pending_alerts=1,precision=1/2",
+            "pending_alerts=0,precision=1/3",
+          )
+          .replace(
+            "pending_alerts=1,precision=2/3",
+            "pending_alerts=0,precision=2/4",
+          ),
+      );
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+    }
   },
 );
 
