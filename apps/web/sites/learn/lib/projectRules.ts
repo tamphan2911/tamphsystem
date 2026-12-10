@@ -1,5 +1,6 @@
 import type { LearnProjectFileKind } from "@repo/db";
 import { PASS_SCORE } from "./exerciseRules";
+import { econometricsCapstoneId } from "@repo/db/prisma/learning-content/econometrics/capstone";
 
 export const projectPassScore = PASS_SCORE;
 
@@ -352,8 +353,61 @@ const webDesignRubric = [
   },
 ] as const;
 
+const econometricsSlots = [
+  { kind: "PROPOSAL", label: "Analytical report", extension: "pdf", maxMB: 8 },
+  {
+    kind: "LITERATURE_REVIEW",
+    label: "Reproducibility appendix",
+    extension: "pdf",
+    maxMB: 4,
+  },
+] as const;
+
+const econometricsRubric = [
+  {
+    key: "question",
+    label: "Data integrity",
+    detail:
+      "Verify firm-year coverage, unique keys, missingness, event labels and the common estimation sample.",
+  },
+  {
+    key: "literature",
+    label: "Regression comparisons",
+    detail:
+      "Explain pooled and fixed-effects training slopes in units and report the changed-sample sensitivity without making a causal claim.",
+  },
+  {
+    key: "methods",
+    label: "Chronological forecast evaluation",
+    detail:
+      "Keep 2024 out of estimation, use the same scored branches, and interpret the comparison with the last-observation baseline.",
+  },
+  {
+    key: "search",
+    label: "Binary probability evidence",
+    detail:
+      "Predict both specified profiles with the two models and report percentage-point differences and support limitations.",
+  },
+  {
+    key: "references",
+    label: "Reproducibility and limitations",
+    detail:
+      "Provide runnable, selectable R code, actual outputs, run steps, and honest limits for the fictional evidence.",
+  },
+] as const;
+
 function instructorProject(sessionId: string) {
   switch (sessionId) {
+    case econometricsCapstoneId:
+      return {
+        slots: econometricsSlots,
+        rubric: econometricsRubric,
+        filenames: ["analytical-report", "reproducibility-appendix"],
+        uploadError:
+          "Upload the analytical report and reproducibility appendix as PDFs within the listed limits.",
+        instructions:
+          "An instructor grades this project. Submit the analytical report and the reproducibility appendix as separate PDFs.",
+      };
     case webDesignCapstoneId:
       return {
         slots: webDesignSlots,

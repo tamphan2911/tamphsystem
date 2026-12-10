@@ -7,6 +7,15 @@ import {
 } from "../apps/web/sites/learn/lib/exerciseRules";
 import { isLessonPracticeFile } from "../apps/web/sites/learn/lib/lessonDownloads";
 import { readingBlocks } from "../apps/web/sites/learn/lib/readingBlocks";
+import {
+  projectRubricFor,
+  projectSlotsFor,
+  requiresProjectInstructor,
+} from "../apps/web/sites/learn/lib/projectRules";
+import {
+  econometricsCapstone,
+  econometricsCapstoneId,
+} from "../packages/db/prisma/learning-content/econometrics/capstone";
 import { economicDataReview } from "../packages/db/prisma/learning-content/econometrics/economic-data-review";
 import { inferenceReview } from "../packages/db/prisma/learning-content/econometrics/inference-review";
 import { diagnosticsReview } from "../packages/db/prisma/learning-content/econometrics/diagnostics-review";
@@ -151,6 +160,32 @@ test("bilingual chapter drafts teach concepts, point to matching scripts and dis
         section.review.length,
       );
     }
+  }
+});
+
+test("the econometrics capstone uses the instructor's two-PDF workflow and localized datasets", () => {
+  assert.ok(requiresProjectInstructor(econometricsCapstoneId));
+  assert.deepEqual(
+    projectSlotsFor(econometricsCapstoneId).map(({ extension }) => extension),
+    ["pdf", "pdf"],
+  );
+  assert.equal(
+    new Set(projectRubricFor(econometricsCapstoneId).map(({ key }) => key))
+      .size,
+    5,
+  );
+  for (const [body, filename] of [
+    [econometricsCapstone.content, "branch-study.r"],
+    [econometricsCapstone.contentVi, "branch-study-vi.r"],
+  ]) {
+    const path = `/course-materials/practice/econometrics/${filename}`;
+    assert.ok(body!.includes(path));
+    assert.ok(isLessonPracticeFile(path));
+    assert.ok(
+      statSync(new URL("../apps/web/public" + path, import.meta.url)).size > 0,
+    );
+    assert.match(body!, /2019–2023/);
+    assert.match(body!, /2024/);
   }
 });
 
