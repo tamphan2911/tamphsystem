@@ -9,6 +9,7 @@ import { isLessonPracticeFile } from "../apps/web/sites/learn/lib/lessonDownload
 import { readingBlocks } from "../apps/web/sites/learn/lib/readingBlocks";
 import { economicDataReview } from "../packages/db/prisma/learning-content/econometrics/economic-data-review";
 import { inferenceReview } from "../packages/db/prisma/learning-content/econometrics/inference-review";
+import { diagnosticsReview } from "../packages/db/prisma/learning-content/econometrics/diagnostics-review";
 import { functionalFormsReview } from "../packages/db/prisma/learning-content/econometrics/functional-forms-review";
 import {
   functionalForms,
@@ -32,6 +33,10 @@ import {
   regressionInference,
   regressionInferenceRows,
 } from "../packages/db/prisma/learning-content/econometrics/regression-inference";
+import {
+  regressionDiagnostics,
+  regressionDiagnosticsRows,
+} from "../packages/db/prisma/learning-content/econometrics/regression-diagnostics";
 
 test("bilingual chapter drafts teach concepts, point to matching scripts and disclose solutions separately", () => {
   const data = economicDataRows();
@@ -61,6 +66,11 @@ test("bilingual chapter drafts teach concepts, point to matching scripts and dis
       section: functionalForms,
       ...functionalFormsRows(),
       stem: "functional-forms",
+    },
+    {
+      section: regressionDiagnostics,
+      ...regressionDiagnosticsRows(),
+      stem: "regression-diagnostics",
     },
   ];
   for (const {
@@ -120,6 +130,7 @@ for (const [chapter, build] of [
   ["Multiple regression", multipleRegressionReview],
   ["Regression inference", inferenceReview],
   ["Functional forms", functionalFormsReview],
+  ["Regression diagnostics", diagnosticsReview],
 ] as const) {
   test(`${chapter} supports ten non-repeating timed forms with aligned bilingual answer keys`, () => {
     const { blueprint, questions, seconds } = build();
