@@ -18,7 +18,7 @@ import { lendingFile, readingLendingWorkshop } from "./lending-workshop";
 
 test("lending fixtures stay with the relevant bilingual workshop", () => {
   assert(isLessonPracticeFile(lendingFile));
-  assert.equal(crowdLending.lessons.length, 8);
+  assert.equal(crowdLending.lessons.length, 10);
   assert.equal(crowdLending.lessons.at(-1)?.type, "LESSON_WORKSHOP");
   for (const { lessons } of crowdDraft) {
     for (const lesson of lessons) {
@@ -91,6 +91,25 @@ test("the loan worksheet reconciles full precision expected and stressed cash", 
   assert.deepEqual([97 - 100 + 3, -112 + 110 + 2], [0, 0]);
   assert.equal(((112 / 97 - 1) * 100).toFixed(2), "15.46");
   assert.equal(125 * (20 / 1250), 2);
+});
+
+test("equal principal installments reduce total interest but require more cash initially", () => {
+  const payments = (principal: number, amortizing: boolean) =>
+    [0, 1, 2].map((i) => {
+      const principalPaid = amortizing
+        ? principal / 3
+        : i === 2
+          ? principal
+          : 0;
+      const opening = amortizing ? principal - i * principalPaid : principal;
+      return [principalPaid, opening / 100];
+    });
+  const totals = (timeline: number[][]) =>
+    timeline.map(([principal, interest]) => (principal + interest).toFixed(2));
+  assert.deepEqual(totals(payments(60, false)), ["0.60", "0.60", "60.60"]);
+  assert.deepEqual(totals(payments(60, true)), ["20.60", "20.40", "20.20"]);
+  assert.deepEqual(totals(payments(90, true)), ["30.90", "30.60", "30.30"]);
+  assert.equal((30.9 - 27).toFixed(2), "3.90");
 });
 
 test("the independent lending bank supports ten non-repeating draws in both languages", () => {

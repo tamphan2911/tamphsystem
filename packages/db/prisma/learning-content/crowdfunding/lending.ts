@@ -4,6 +4,7 @@ import { readingLendingEquity } from "./lending-equity";
 import { readingLendingLiquidity } from "./lending-liquidity";
 import { readingLendingParticipants } from "./lending-participants";
 import { readingLendingPricing } from "./lending-pricing";
+import { readingLendingServicing } from "./lending-servicing";
 import { readingLendingWorkshop } from "./lending-workshop";
 import { crowdIntroduction, t } from "./model";
 
@@ -27,6 +28,10 @@ export const crowdLending = {
         t(
           "Identify the source of capital and the bearer of losses",
           "Xác định nguồn vốn và bên chịu lỗ",
+        ),
+        t(
+          "Trace a repayment across partners and compare repayment calendars",
+          "Đối chiếu một khoản trả qua các đối tác và so các lịch trả nợ",
         ),
         t(
           "Compare the quoted return with expected credit outcomes",
@@ -56,6 +61,8 @@ export const crowdLending = {
     }),
     readingLendingCash,
     readingLendingParticipants,
+    readingLendingServicing,
+    readingLendingAmortization,
     readingLendingPricing,
     readingLendingLiquidity,
     readingLendingConcentration,
@@ -63,3 +70,4 @@ export const crowdLending = {
     readingLendingWorkshop,
   ],
 } as const;
+import { readingLendingAmortization } from "./lending-amortization";
