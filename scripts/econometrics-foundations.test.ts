@@ -8,6 +8,12 @@ import {
 import { isLessonPracticeFile } from "../apps/web/sites/learn/lib/lessonDownloads";
 import { readingBlocks } from "../apps/web/sites/learn/lib/readingBlocks";
 import { economicDataReview } from "../packages/db/prisma/learning-content/econometrics/economic-data-review";
+import { inferenceReview } from "../packages/db/prisma/learning-content/econometrics/inference-review";
+import { functionalFormsReview } from "../packages/db/prisma/learning-content/econometrics/functional-forms-review";
+import {
+  functionalForms,
+  functionalFormsRows,
+} from "../packages/db/prisma/learning-content/econometrics/functional-forms";
 import {
   economicDataRows,
   economicDataSection,
@@ -51,6 +57,11 @@ test("bilingual chapter drafts teach concepts, point to matching scripts and dis
       ...regressionInferenceRows(),
       stem: "joint-f",
     },
+    {
+      section: functionalForms,
+      ...functionalFormsRows(),
+      stem: "functional-forms",
+    },
   ];
   for (const {
     section,
@@ -60,7 +71,10 @@ test("bilingual chapter drafts teach concepts, point to matching scripts and dis
     practice,
     stem,
   } of chapters) {
-    assert.equal(readings.length, stem === "joint-f" ? 4 : 5);
+    assert.equal(
+      readings.length,
+      ["joint-f", "functional-forms"].includes(stem) ? 4 : 5,
+    );
     assert.equal(introduction.type, "LESSON_INTRODUCTION");
     assert.equal(lab.type, "LESSON_WORKSHOP");
     assert.equal(practice.type, "LESSON_EXPLORATION");
@@ -104,6 +118,8 @@ for (const [chapter, build] of [
   ["Economic data", economicDataReview],
   ["Simple regression", simpleRegressionReview],
   ["Multiple regression", multipleRegressionReview],
+  ["Regression inference", inferenceReview],
+  ["Functional forms", functionalFormsReview],
 ] as const) {
   test(`${chapter} supports ten non-repeating timed forms with aligned bilingual answer keys`, () => {
     const { blueprint, questions, seconds } = build();
