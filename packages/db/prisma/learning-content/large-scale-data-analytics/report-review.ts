@@ -236,6 +236,54 @@ export const reportBank: Bank = {
     ),
   ],
   hard: [
+    family("typed-report-equivalence", ([hub, id]) =>
+      both(
+        b(
+          `Report ${id} for ${hub} uses the same pinned records after a writer upgrade. The new CSV changes column order and percentage formatting. Which two checks belong before release?`,
+          `Báo cáo ${id} tại ${hub} vẫn dùng đúng bản dữ liệu cũ sau khi đổi công cụ ghi tệp. CSV mới đổi thứ tự cột và cách ghi tỷ lệ. Hai bước nào cần làm trước khi phát hành?`,
+        ),
+        b(
+          "Match named, typed count fields by unique hub key.",
+          "Đối chiếu các cột số đếm theo tên, đúng kiểu và theo mã điểm không trùng.",
+        ),
+        b(
+          "Check displays separately, including the missing rate at zero coverage.",
+          "Kiểm tra riêng cách hiển thị, kể cả tỷ lệ không xác định khi không có số đo.",
+        ),
+        b(
+          "Demand the same file bytes even when the layout was deliberately changed.",
+          "Đòi tệp giống từng byte dù bố cục được chủ ý thay đổi.",
+        ),
+        b(
+          "Ignore changed denominators whenever the rounded labels match.",
+          "Bỏ qua mẫu số thay đổi nếu nhãn đã làm tròn trùng nhau.",
+        ),
+      ),
+    ),
+    family("negative-release-control", ([hub, id]) =>
+      both(
+        b(
+          `Release ${id} at ${hub} passed on clean data. Which two checks would demonstrate that it rejects a wrong-scope report without making it visible?`,
+          `Bản ${id} tại ${hub} đã qua kiểm tra với dữ liệu sạch. Hai việc nào chứng minh báo cáo sai phạm vi bị chặn và không được đưa lên?`,
+        ),
+        b(
+          "Replace one valid manifest ID with a unique outside ID and expect a scope failure.",
+          "Đổi một mã hợp lệ thành mã ngoài danh sách không trùng và dự kiến lỗi phạm vi.",
+        ),
+        b(
+          "Confirm the visible pointer still references the last passing release.",
+          "Xác nhận con trỏ hiện hành vẫn trỏ tới bản đạt gần nhất.",
+        ),
+        b(
+          "Approve the altered candidate because the row count is unchanged.",
+          "Duyệt bản đã đổi vì số dòng không đổi.",
+        ),
+        b(
+          "Remove the check for ID membership and verify only the chart.",
+          "Bỏ kiểm tra mã thuộc danh sách hay không rồi chỉ xem biểu đồ.",
+        ),
+      ),
+    ),
     family("revision-and-generation", ([hub, id]) =>
       both(
         b(

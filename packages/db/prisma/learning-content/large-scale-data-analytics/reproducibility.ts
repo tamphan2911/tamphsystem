@@ -14,7 +14,11 @@ import { reconcileCoding } from "./reconcile-coding";
 import { publishVersionCoding } from "./publish-version-coding";
 import { readingPublishVersion } from "./publish-version";
 import { readingReportChangeAudit } from "./report-change-audit";
+import { reportEvidenceCoding } from "./report-evidence-coding";
+import { readingReportFormatParity } from "./report-format-parity";
 import { reportHeadCoding } from "./report-head-coding";
+import { readingReportIndependentCheck } from "./report-independent-check";
+import { readingReportNegativeControls } from "./report-negative-controls";
 import { readingReportPublishCas } from "./report-publish-cas";
 import { readingReportRetention } from "./report-retention";
 
@@ -127,6 +131,10 @@ export const analyticsReport = {
           "Check the approved change by hub, then protect the current head and in-flight reads",
           "Đối chiếu lần sửa đã duyệt theo điểm, rồi bảo vệ bản hiện hành và các lượt đọc đang chạy",
         ),
+        b(
+          "Separate format drift from changed results and audit release checks with independent evidence",
+          "Phân biệt đổi định dạng với đổi số liệu và kiểm tra bước chặn công bố bằng bằng chứng độc lập",
+        ),
       ],
       b(
         "Two teams must reproduce a hub report before using it to decide what to investigate.",
@@ -140,11 +148,15 @@ export const analyticsReport = {
     readingReport,
     reconcileCoding,
     readingNotebookToScript,
+    readingReportFormatParity,
     readingReportChangeAudit,
+    readingReportIndependentCheck,
+    reportEvidenceCoding,
     readingPublishVersion,
     publishVersionCoding,
     readingReportPublishCas,
     readingReportRetention,
+    readingReportNegativeControls,
     reportHeadCoding,
   ],
 } as const;

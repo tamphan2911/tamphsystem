@@ -28,7 +28,20 @@ import {
   reportChangeAuditCode,
   reportChangeAuditOutput,
 } from "./report-change-audit";
+import { reportEvidenceCoding } from "./report-evidence-coding";
+import {
+  reportFormatParityCode,
+  reportFormatParityOutput,
+} from "./report-format-parity";
 import { reportHeadCoding } from "./report-head-coding";
+import {
+  reportIndependentCheckCode,
+  reportIndependentCheckOutput,
+} from "./report-independent-check";
+import {
+  reportNegativeControlsCode,
+  reportNegativeControlsOutput,
+} from "./report-negative-controls";
 import {
   reportPublishCasCode,
   reportPublishCasOutput,
@@ -88,6 +101,21 @@ main()`;
 
 const reportingChecks = [
   [
+    "separate-report-format-changes-from-changes-in-meaning",
+    reportFormatParityCode,
+    reportFormatParityOutput,
+  ],
+  [
+    "reconcile-report-evidence-against-an-independent-reference",
+    reportIndependentCheckCode,
+    reportIndependentCheckOutput,
+  ],
+  [
+    "test-report-release-checks-with-deliberately-bad-input",
+    reportNegativeControlsCode,
+    reportNegativeControlsOutput,
+  ],
+  [
     "compare-clean-report-runs-against-an-approved-correction",
     reportChangeAuditCode,
     reportChangeAuditOutput,
@@ -131,6 +159,33 @@ test(
         .trimEnd();
     for (const [, code, output] of reportingChecks)
       assert.equal(run(code), output);
+    assert.throws(
+      () =>
+        run(
+          reportFormatParityCode + '\nread_counts(NEW + "0.3333,1,3,N,9\\n")',
+        ),
+      /invalid row: N/,
+    );
+    assert.equal(
+      run(
+        reportIndependentCheckCode +
+          '\ndifferences(reference, [*candidate[:2], candidate[3], ("099", "S", "UNKNOWN")])',
+      )
+        .split("\n")
+        .slice(-4)
+        .join("\n"),
+      "004: N/ON -> N/LATE\n015: S/UNKNOWN -> ABSENT\n099: ABSENT -> S/UNKNOWN\n4: N/LATE -> N/ON",
+    );
+    assert.throws(
+      () =>
+        run(
+          reportNegativeControlsCode.replace(
+            "if measured < minimum_measured:",
+            "if False:",
+          ),
+        ),
+      /missing-evidence: expected coverage, got publish/,
+    );
     assert.equal(
       run(reportChangeAuditCode + '\ncheck("not-applied", prior)')
         .split("\n")
@@ -164,15 +219,13 @@ test(
 );
 
 test(
-  "the report head exercise grades state transitions in the editor runtime",
+  "the reporting exercises grade state transitions and independent ID checks in the editor runtime",
   { skip: !pyodideDir },
   async () => {
     const { loadPyodide } = await import(
       pathToFileURL(join(pyodideDir!, "pyodide.mjs")).href
     );
     const runtime = await loadPyodide({ indexURL: pyodideDir });
-    const cases = parseCodingTests(reportHeadCoding.completionTests);
-    assert.equal(cases.length, 5);
     const solution = `${reportHeadCoding.initialCode}
 generation, version, revision = data["head"]
 requests = data["requests"]
@@ -190,24 +243,30 @@ for expected, candidate, incoming in requests:
         generation += 1
         result = "published"
     print(f"{result}:g{generation}:{version}:r{revision}")`;
-    async function grade(code: string) {
-      const results: string[] = [];
-      for (const { input } of cases) {
-        const lines = input.split(/\r?\n/);
-        const output: string[] = [];
-        runtime.setStdin({ stdin: () => lines.shift() });
-        runtime.setStdout({ batched: (line: string) => output.push(line) });
-        const globals = runtime.toPy({});
-        try {
-          assert.equal(
-            await runtime.runPythonAsync(code, { globals }),
-            undefined,
-          );
-          results.push(output.join("\n"));
-        } finally {
-          globals.destroy();
-        }
+    async function execute(code: string, input: string) {
+      const lines = input.split(/\r?\n/);
+      const output: string[] = [];
+      runtime.setStdin({ stdin: () => lines.shift() });
+      runtime.setStdout({ batched: (line: string) => output.push(line) });
+      const globals = runtime.toPy({});
+      try {
+        assert.equal(
+          await runtime.runPythonAsync(code, { globals }),
+          undefined,
+        );
+        return output.join("\n");
+      } finally {
+        globals.destroy();
       }
+    }
+    async function grade(
+      code: string,
+      fixtures = reportHeadCoding.completionTests,
+    ) {
+      const cases = parseCodingTests(fixtures);
+      assert.equal(cases.length, 5);
+      const results: string[] = [];
+      for (const { input } of cases) results.push(await execute(code, input));
       return passesCodingTests(cases, results);
     }
     assert(await grade(solution));
@@ -221,6 +280,45 @@ for expected, candidate, incoming in requests:
       solution.replace("incoming <= revision", "False"),
     ])
       assert(!(await grade(wrong)));
+    const reconcile = `${reportEvidenceCoding.initialCode}
+def main():
+    sides = []
+    for source in ("reference", "report"):
+        rows = data[source]
+        mapped = dict(rows)
+        if len(mapped) != len(rows):
+            print("INVALID:" + source)
+            return
+        sides.append(mapped)
+    old, new = sides
+    changed = False
+    for key in sorted(old.keys() | new.keys()):
+        left, right = old.get(key, "ABSENT"), new.get(key, "ABSENT")
+        if left != right:
+            print(f"{key}:{left}->{right}")
+            changed = True
+    if not changed:
+        print("MATCH")
+
+main()`;
+    assert(await grade(reconcile, reportEvidenceCoding.completionTests));
+    assert.equal(
+      await execute(reconcile, '{"reference":[],"report":[]}'),
+      "MATCH",
+    );
+    for (const wrong of [
+      reconcile.replace(
+        "mapped = dict(rows)",
+        'mapped = {key.lstrip("0"): value for key, value in rows}',
+      ),
+      reconcile.replace("old.keys() | new.keys()", "old.keys() & new.keys()"),
+      reconcile.replace(
+        'old.get(key, "ABSENT"), new.get(key, "ABSENT")',
+        'old.get(key, "UNKNOWN"), new.get(key, "UNKNOWN")',
+      ),
+      reconcile.replace("if len(mapped) != len(rows):", "if False:"),
+    ])
+      assert(!(await grade(wrong, reportEvidenceCoding.completionTests)));
   },
 );
 

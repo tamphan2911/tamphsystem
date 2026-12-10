@@ -74,18 +74,20 @@ The evidence-revision and follow-up labs embed separate inputs. One audits withd
 
 The correction, competing-publisher and retention labs embed independent inputs. The correction compares expected versus observed deltas by hub, including compensating errors. The SQLite lab uses two connections with deliberately interleaved actions and verifies generation, input revision and retry behavior on one database. The retention lab computes eligibility without deleting files. The browser exercise models the request queue with separate inputs and no SQLite dependency.
 
+The format-parity, independent-reference and negative-control labs embed distinct synthetic inputs. They test typed metric parity separately from display, compare states by exact shipment IDs, and demonstrate that invalid candidates do not replace the visible release in the simulation. The separate browser exercise distinguishes absent from unresolved and rejects even identical duplicates. It does not use capstone inputs.
+
 ## Instructional depth to build
 
-The current draft has 134 instructional sessions, plus one optional SQL diagnostic, eight timed assessments and the capstone. The repository's full-course plan calls for at least 150 substantive sessions. The following counts are planning targets, not a claim that these sessions exist. Count a session only after its objective, examples, practice, and checks have been audited.
+The current draft has 138 instructional sessions, plus one optional SQL diagnostic, eight timed assessments and the capstone. The repository's full-course plan calls for at least 150 substantive sessions. The following counts are planning targets, not a claim that these sessions exist. Count a session only after its objective, examples, practice, and checks have been audited.
 
-| Section                   | Draft instructional sessions | Planning target | Next substantive practice                                                                                                                |
-| ------------------------- | ---------------------------: | --------------: | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Local baseline            |                           20 |              22 | Diagnose how late-arriving evidence affects different groups, then reconcile a candidate report against an independent local baseline.   |
-| Distributed execution     |                           24 |              25 | Interpret task-level spill and distinguish pressure from high but expected shuffle traffic.                                              |
-| Ingestion and storage     |                           27 |              26 | Meets the planning count. During release review, check progression and the relevance of each assigned download.                          |
-| DataFrame transformations |                           26 |              26 | Meets the planning count. During release review, test both languages and verify ordering and assignment of practice links.               |
-| SQL and exploration       |                           27 |              27 | Meets the planning count. Verify that the final evidence and decision tasks work as standalone sessions in both languages.               |
-| Reproducible reporting    |                           10 |              24 | Check reproducibility across tool changes and failures, then prepare an independent validation plan and decision brief for the capstone. |
+| Section                   | Draft instructional sessions | Planning target | Next substantive practice                                                                                                              |
+| ------------------------- | ---------------------------: | --------------: | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Local baseline            |                           20 |              22 | Diagnose how late-arriving evidence affects different groups, then reconcile a candidate report against an independent local baseline. |
+| Distributed execution     |                           24 |              25 | Interpret task-level spill and distinguish pressure from high but expected shuffle traffic.                                            |
+| Ingestion and storage     |                           27 |              26 | Meets the planning count. During release review, check progression and the relevance of each assigned download.                        |
+| DataFrame transformations |                           26 |              26 | Meets the planning count. During release review, test both languages and verify ordering and assignment of practice links.             |
+| SQL and exploration       |                           27 |              27 | Meets the planning count. Verify that the final evidence and decision tasks work as standalone sessions in both languages.             |
+| Reproducible reporting    |                           14 |              24 | Prepare a decision brief, verify its display and independent evidence, and rehearse a complete capstone handoff.                       |
 
 Provisioning must not use the planning target as evidence of implemented lessons.
 

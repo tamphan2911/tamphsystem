@@ -259,6 +259,12 @@ export const finalReport = examBank(
         "Compare each hub with its approved change before publishing.",
         "So từng điểm với mức chênh đã duyệt trước khi công bố.",
       ),
+      pair(
+        "The hub counts match an independent reference, but two shipments have swapped on-time and late statuses.",
+        "Số đếm theo điểm khớp bảng đối chiếu độc lập, nhưng hai vận đơn đổi trạng thái theo chiều ngược nhau.",
+        "Audit the exact shipment identifiers and trace both discrepancies to source evidence.",
+        "Đối chiếu đúng từng mã vận đơn và truy cả hai sai lệch về bằng chứng gốc.",
+      ),
     ],
   },
 );
