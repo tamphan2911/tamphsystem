@@ -13,6 +13,11 @@ import {
 import { enterpriseReview } from "../packages/db/prisma/learning-content/business-information-systems/enterprise-review";
 import { enterpriseRows } from "../packages/db/prisma/learning-content/business-information-systems/enterprise-workshop";
 import { fulfillmentReview } from "../packages/db/prisma/learning-content/business-information-systems/fulfillment-review";
+import { integrationReview } from "../packages/db/prisma/learning-content/business-information-systems/integration-review";
+import {
+  integrationFixture,
+  integrationRows,
+} from "../packages/db/prisma/learning-content/business-information-systems/integration-workshop";
 import {
   fulfillmentFixture,
   fulfillmentRows,
@@ -405,6 +410,47 @@ test("delivery-to-cash balances distinguish issue, billing, applied cash, quaran
   }
 });
 
+test("the stock transfer conserves total quantity and late supply does not cover the earlier need", () => {
+  const f = integrationFixture;
+  const free = (site: typeof f.north | typeof f.south) =>
+    site.physical - site.blocked - site.reserved;
+  const demand = f.production.kits * f.production.filtersPerKit;
+  const gap = (transferDay: number) =>
+    demand -
+    free(f.north) -
+    (transferDay <= f.due ? f.transfer.quantity : 0) -
+    (f.purchase.usable <= f.due ? f.purchase.quantity : 0);
+  assert.equal(demand, 14);
+  assert.equal(free(f.south), f.transfer.quantity);
+  assert.equal(gap(f.transfer.usable), 0);
+  assert.equal(gap(f.transfer.delayed), 4);
+  assert.deepEqual(
+    [
+      f.north.physical + f.transfer.quantity,
+      f.south.physical - f.transfer.quantity,
+    ],
+    [22, 6],
+  );
+  assert.equal(f.north.physical + f.south.physical, 28);
+  assert.equal(f.purchase.quantity * f.purchase.price, 1140);
+  const rows = integrationRows();
+  for (const field of ["content", "contentVi"] as const) {
+    const lab = rows.find(({ type }) => type === "LESSON_WORKSHOP")![field];
+    assert.match(lab, /GR-93.+PO-880\/10/);
+    assert.match(lab, /1[,.]140/);
+    assert.match(lab, /\*\*28\*\*/);
+    assert.equal(
+      readingBlocks(lab).filter(({ kind }) => kind === "answer").length,
+      1,
+    );
+    assert.equal(
+      readingBlocks(rows.at(-1)![field]).filter(({ kind }) => kind === "answer")
+        .length,
+      4,
+    );
+  }
+});
+
 for (const [name, review] of [
   ["Organization", organizationReview],
   ["Enterprise", enterpriseReview],
@@ -413,6 +459,7 @@ for (const [name, review] of [
   ["Payables", payablesReview],
   ["Sales", salesReview],
   ["Fulfillment", fulfillmentReview],
+  ["Integration", integrationReview],
 ] as const) {
   test(`${name} timed review contains ten disjoint bilingual forms`, () => {
     const { blueprint, questions } = review();

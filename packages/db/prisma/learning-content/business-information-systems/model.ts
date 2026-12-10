@@ -76,6 +76,14 @@ export const bisOpen = {
     "SAP Learning: Managing Customer Payments",
     "https://learning.sap.com/courses/exploring-end-to-end-business-processes-in-sap-business-suite/managing-customer-payments_a450820a-8266-40ea-b571-247b89ce003d",
   ],
+  production: [
+    "SAP Learning: The Production Process",
+    `${sapRoot}identifying-the-areas-in-production_a5ab59c6-90b0-4ec0-a0bc-cd688264e0ce`,
+  ],
+  planning: [
+    "SAP Learning: Material Requirements Planning",
+    `${sapRoot}analyzing-material-requirements-planning-mrp-_cf433b5f-83cf-4c45-a9f8-54c0e6ca0aa5`,
+  ],
 } as const;
 
 type Text = ReturnType<typeof p>;
