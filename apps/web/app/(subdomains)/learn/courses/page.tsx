@@ -94,7 +94,7 @@ export default async function CoursesListingPage({
       enrollments: userId
         ? {
             where: { userId },
-            select: { progressPercentage: true, enrolledAt: true },
+            select: { progressPercentage: true },
           }
         : false,
     },
@@ -109,8 +109,6 @@ export default async function CoursesListingPage({
           .map(({ id }) => id),
       )
     : null;
-  const now = new Date();
-
   return (
     <div className="mx-auto max-w-[72rem] pb-12 pt-6 sm:pt-12">
       <header className="grid items-end gap-5 border-b border-learn-border pb-6 md:grid-cols-[minmax(0,1fr)_minmax(0,25rem)]">
@@ -287,9 +285,7 @@ export default async function CoursesListingPage({
                 {enrollment && (
                   <CourseProgress
                     value={enrollment.progressPercentage}
-                    enrolledAt={enrollment.enrolledAt}
                     finishedAt={finishedAt}
-                    now={now}
                     language={language}
                   />
                 )}

@@ -265,9 +265,8 @@ export default async function CourseDetailPage({
               <>
                 <CourseProgress
                   value={enrollment.progressPercentage}
-                  enrolledAt={enrollment.enrolledAt}
                   finishedAt={finishedAt}
-                  now={new Date()}
+                  timeline={{ enrolledAt: enrollment.enrolledAt, now: new Date() }}
                   language={language}
                 />
                 {!finishedAt && (
