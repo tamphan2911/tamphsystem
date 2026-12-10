@@ -24,6 +24,30 @@ const sql = (en: string, vi: string, query: string) =>
 
 export const sqlBank: Bank = {
   easy: [
+    family("fixed-maturity-cohort", ([hub]) =>
+      one(
+        b(
+          `At ${hub}, a shipment departed 45 minutes before export. The report compares fixed-cohort results at ages 30 and 60 minutes. Should this shipment be counted in the comparison?`,
+          `Ở ${hub}, một đơn xuất phát 45 phút trước lúc chốt tệp. Báo cáo so cùng một nhóm đơn ở mốc 30 và 60 phút. Có đưa đơn này vào không?`,
+        ),
+        b(
+          "No; it has not had the full 60-minute observation opportunity.",
+          "Không; đơn chưa đủ 60 phút theo dõi.",
+        ),
+        b(
+          "Yes at both ages; every manifest shipment already had 60 minutes.",
+          "Có ở cả hai mốc; mọi đơn trong danh sách đều đã đủ 60 phút.",
+        ),
+        b(
+          "Yes at age 30 only; changing the cohort does not affect comparability.",
+          "Chỉ tính ở mốc 30 phút; đổi nhóm đơn không ảnh hưởng việc so sánh.",
+        ),
+        b(
+          "Only if the confirmation says it was on time.",
+          "Chỉ tính nếu xác nhận ghi đơn đúng hẹn.",
+        ),
+      ),
+    ),
     family("scan-panel-denominator", ([hub]) =>
       one(
         b(
@@ -249,6 +273,30 @@ export const sqlBank: Bank = {
     ),
   ],
   hard: [
+    family("followup-weighting-and-uncertainty", ([hub]) =>
+      both(
+        b(
+          `Investigators at ${hub} randomly sample the same number of shipments from two strata of different sizes. Some sampled outcomes are unresolved. Which two choices preserve the interpretation?`,
+          `Nhóm ở ${hub} rút ngẫu nhiên cùng số đơn ở hai tầng có quy mô khác nhau. Một số đơn trong mẫu chưa xác minh được. Hai cách nào giữ đúng ý nghĩa của kết quả?`,
+        ),
+        b(
+          "Use the inverse selection probability from each stratum for a combined point estimate.",
+          "Dùng nghịch đảo xác suất được chọn trong từng tầng khi ước lượng chung.",
+        ),
+        b(
+          "Separate uncertainty from unresolved outcomes from uncertainty due to drawing a sample.",
+          "Tách phần chưa rõ do thiếu xác minh khỏi độ bất định do rút mẫu.",
+        ),
+        b(
+          "Give every selected shipment the same weight because the strata contribute the same sample size.",
+          "Gán mọi đơn được chọn cùng trọng số vì hai tầng rút cùng số đơn.",
+        ),
+        b(
+          "Call the range from unresolved outcomes a confidence interval without estimating sampling uncertainty.",
+          "Gọi khoảng do thiếu xác minh là khoảng tin cậy mà không đánh giá độ bất định do rút mẫu.",
+        ),
+      ),
+    ),
     family("paired-capture-checks", ([hub]) =>
       both(
         b(

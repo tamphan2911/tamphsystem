@@ -65,10 +65,10 @@ export const finalSql = examBank(
       "Kiểm tra khâu ghi nhận hoặc xuất tệp trước khi xếp đơn vào nhóm chưa giao xong.",
     ),
     pair(
-      "The query sums a CASE with 1 for on time and ELSE 0.",
-      "Truy vấn tính SUM trên CASE, đúng hẹn là 1, còn lại là 0.",
-      "The sum counts confirmed on-time rows.",
-      "Tổng là số dòng xác nhận đúng hẹn.",
+      "The follow-up sample gives smaller shifts a higher chance of selection, but some audited cases remain unresolved.",
+      "Mẫu xác minh cho ca ít đơn xác suất được chọn cao hơn, nhưng một số đơn được kiểm tra vẫn chưa rõ kết quả.",
+      "Retain the unequal design weights and show unresolved evidence separately.",
+      "Giữ trọng số thiết kế khác nhau và báo riêng các đơn chưa xác minh được.",
     ),
     pair(
       "The ranking changes when all hubs use the same reference weights for services.",

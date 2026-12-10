@@ -19,12 +19,12 @@ import {
 import { finalSql } from "./final-reporting";
 import { analyticsReview, analyticsReviewBanks } from "./reviews";
 
-test("the current midterm follows ingestion and the final covers the full draft", () => {
+test("the current midterm follows transformations and the final covers the full draft", () => {
   assert.equal(
     analyticsExamPlacement.midtermModuleId,
-    "large-scale-data-analytics-ingestion-and-storage",
+    "large-scale-data-analytics-dataframe-transforms",
   );
-  assert.equal(analyticsExamPlacement.midtermPercent, 58);
+  assert.equal(analyticsExamPlacement.midtermPercent, 81);
   assert.equal(
     analyticsExamPlacement.finalModuleId,
     "large-scale-data-analytics-reproducible-report",
@@ -34,7 +34,7 @@ test("the current midterm follows ingestion and the final covers the full draft"
   ];
   assert.deepEqual(
     scope("MIDTERM"),
-    analyticsDraftSequence.slice(0, 3).map(({ id }) => id),
+    analyticsDraftSequence.slice(0, 4).map(({ id }) => id),
   );
   assert.deepEqual(
     scope("FINAL"),
@@ -82,7 +82,7 @@ test("exam questions are independent of section reviews and of each other", () =
 });
 
 for (const [kind, size, minutes] of [
-  ["MIDTERM", 9, 32],
+  ["MIDTERM", 12, 32],
   ["FINAL", 18, 48],
 ] as const) {
   test(`${kind} has ten fresh bilingual draws with correct weighting and private keys`, () => {

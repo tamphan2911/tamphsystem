@@ -28,11 +28,14 @@ import { clockCoverageCode, clockCoverageOutput } from "./clock-coverage";
 import { clockCode, clockOutput } from "./clock-windows";
 import { snapshotCode, snapshotOutput } from "./dock-snapshots";
 import { dockCode, dockOutput } from "./dock-validation";
+import { followupCoding } from "./followup-coding";
+import { followupCode, followupOutput } from "./followup-sample";
 import { handoffCoding } from "./handoff-coding";
 import { intervalCoding } from "./interval-coding";
 import { intervalCode, intervalOutput } from "./interval-coverage";
 import { joinCode, joinOutput } from "./joins";
 import { nestedItemsCode, nestedItemsOutput } from "./nested-items";
+import { observationCode, observationOutput } from "./observation-window";
 import { pairedCaptureCode, pairedCaptureOutput } from "./paired-capture";
 import { pairedCode, pairedOutput } from "./paired-exploration";
 import { routeCoding } from "./route-coding";
@@ -229,6 +232,20 @@ for hub, intervals in sorted(groups.items()):
         print(f"{hub}:{start}-{end}")
     print(f"{hub}:total={sum(end - start for start, end in spans)}")`;
 
+const followupSolution = `${followupCoding.initialCode}
+if not rows:
+    print("NO FRAME")
+else:
+    resolved = lower = upper = Fraction(0)
+    total = sum(size for _, size, _, _, _ in rows)
+    for _, size, sampled, on_time, unknown in rows:
+        weight = Fraction(size, sampled)
+        resolved += weight * (sampled - unknown)
+        lower += weight * on_time
+        upper += weight * (on_time + unknown)
+    print(f"resolved:{resolved / total}")
+    print(f"estimate:{lower / total}..{upper / total}")`;
+
 test("transformation and exploration lessons have verified outcomes and exact fixture links", () => {
   const downloads = new Map([
     [
@@ -268,12 +285,14 @@ test("transformation and exploration lessons have verified outcomes and exact fi
     "test-sql-parity-at-detail-and-subtotal-grains",
     "compare-observed-rates-at-a-common-service-mix",
     "compare-capture-methods-on-the-same-shipments",
+    "compare-confirmations-at-fixed-shipment-ages",
+    "draw-and-weight-a-stratified-followup-sample",
   ]);
   for (const { key, lessons } of analyticsAnalysis) {
     assert.equal(lessons[0].type, "LESSON_INTRODUCTION");
     assert.equal(
       lessons.filter((lesson) => lesson.type === "EXERCISE_CODING").length,
-      key === "dataframe-transforms" ? 9 : 3,
+      key === "dataframe-transforms" ? 9 : 4,
     );
     for (const lesson of lessons) {
       const fences = (body: string) =>
@@ -311,6 +330,7 @@ test("transformation and exploration lessons have verified outcomes and exact fi
     sqlCoding,
     sqlParityCoding,
     scanPanelCoding,
+    followupCoding,
     handoffCoding,
     snapshotCoding,
     clockCoding,
@@ -345,6 +365,22 @@ test(
       }
     }
     for (const [exercise, correct, wrong] of [
+      [
+        followupCoding,
+        followupSolution,
+        followupSolution.replace(
+          "weight = Fraction(size, sampled)",
+          "weight = Fraction(1)",
+        ),
+      ],
+      [
+        followupCoding,
+        followupSolution,
+        followupSolution.replace(
+          "upper += weight * (on_time + unknown)",
+          "upper += weight * on_time",
+        ),
+      ],
       [
         scanPanelCoding,
         panelSolution,
@@ -476,6 +512,10 @@ test(
     }
     assert.equal(await execute(sqlStarter, ""), "NO SHIPMENTS");
     assert.equal(
+      await execute(followupSolution, ""),
+      "resolved:2/3\nestimate:1/2..5/6",
+    );
+    assert.equal(
       await execute(panelSolution, ""),
       "N,day:2,1,1,0,0\nS,night:1,0,0,0,1",
     );
@@ -524,6 +564,50 @@ test(
       "EAST:3,2\nWEST:1,1",
     );
     assert.equal(sqlReadiness.type, "LESSON_EXPLORATION");
+  },
+);
+
+test(
+  "Python verifies fixed observation windows and the stratified follow-up case",
+  { skip: !python },
+  () => {
+    const run = (code: string) =>
+      execFileSync(python!, ["-c", code], {
+        encoding: "utf8",
+        stdio: ["pipe", "pipe", "pipe"],
+        timeout: 30_000,
+      })
+        .trim()
+        .replace(/\r\n/g, "\n");
+    assert.equal(run(observationCode), observationOutput);
+    const later = observationCode.replace("cutoff = 180", "cutoff = 190");
+    assert.notEqual(later, observationCode);
+    assert.equal(
+      run(later),
+      observationOutput
+        .replace(
+          "N,30:known=1/3,late_log=0,unconfirmed=2",
+          "N,30:known=2/3,late_log=1,unconfirmed=1",
+        )
+        .replace(
+          "N,60:known=2/3,late_log=1,unconfirmed=1",
+          "N,60:known=3/3,late_log=2,unconfirmed=0",
+        ),
+    );
+    assert.equal(run(followupCode), followupOutput);
+    const resolved = followupCode.replace('"D07": "unknown"', '"D07": "late"');
+    assert.notEqual(resolved, followupCode);
+    assert.equal(
+      run(resolved),
+      followupOutput
+        .replace("weight=4,on_time=1,unknown=1", "weight=4,on_time=1,unknown=0")
+        .replace("weighted_resolved:8/12", "weighted_resolved:12/12")
+        .replace("1/2..5/6", "1/2..1/2"),
+    );
+    assert.throws(
+      () => run(followupCode.replace('"D07": "unknown"', '"D08": "unknown"')),
+      /evidence does not match sampled IDs/,
+    );
   },
 );
 

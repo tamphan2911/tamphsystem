@@ -10,6 +10,8 @@ import { b, sectionBrief } from "./contract";
 import { readingHandoff } from "./dataframe-handoff";
 import { readingDockSnapshots } from "./dock-snapshots";
 import { readingDock } from "./dock-validation";
+import { followupCoding } from "./followup-coding";
+import { readingFollowupSample } from "./followup-sample";
 import { handoffCoding } from "./handoff-coding";
 import { intervalCoding } from "./interval-coding";
 import { readingIntervalCoverage } from "./interval-coverage";
@@ -17,6 +19,7 @@ import { readingJoin } from "./joins";
 import { readingMeasurementBias } from "./measurement-bias";
 import { readingNestedItems } from "./nested-items";
 import { readingNotebook } from "./notebook-lab";
+import { readingObservationWindow } from "./observation-window";
 import { readingPairedCapture } from "./paired-capture";
 import { readingPairs } from "./paired-exploration";
 import { routeCoding } from "./route-coding";
@@ -169,6 +172,10 @@ export const analyticsAnalysis = [
             "Tìm lượt quét còn thiếu và so các cách ghi nhận trên cùng vận đơn",
           ),
           b(
+            "Compare fixed observation windows and audit a stratified follow-up sample",
+            "So các khoảng theo dõi cố định và kiểm tra mẫu xác minh phân tầng",
+          ),
+          b(
             "Investigate a weekly reporting anomaly in a notebook",
             "Dùng notebook điều tra một tuần có số liệu bất thường",
           ),
@@ -192,6 +199,9 @@ export const analyticsAnalysis = [
       readingScanPanel,
       scanPanelCoding,
       readingPairedCapture,
+      readingObservationWindow,
+      readingFollowupSample,
+      followupCoding,
       readingNotebook,
     ],
   },
