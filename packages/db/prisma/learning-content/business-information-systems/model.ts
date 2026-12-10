@@ -73,8 +73,8 @@ export const bisOpen = {
     `${sapRoot}describing-customer-billing_babef18b-01ed-4b71-b54b-c2e9b0588768`,
   ],
   customerPayments: [
-    "SAP Learning: Managing Customer Payments",
-    "https://learning.sap.com/courses/exploring-end-to-end-business-processes-in-sap-business-suite/managing-customer-payments_a450820a-8266-40ea-b571-247b89ce003d",
+    "SAP Learning: Posting Manual Incoming Payments",
+    "https://learning.sap.com/courses/customer-payments-in-receivables-management/posting-manual-incoming-payments_f94d8e0d-e36c-4efe-8779-bdf601c13106",
   ],
   production: [
     "SAP Learning: The Production Process",
