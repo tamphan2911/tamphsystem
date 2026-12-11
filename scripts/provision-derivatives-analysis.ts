@@ -1,14 +1,25 @@
-import type { Prisma } from "@prisma/client";
+import type { LearnAssessmentKind, Prisma } from "@prisma/client";
 import {
   assessmentContent,
+  assessmentPlacement,
   assessmentTitle,
+  courseSequence,
+  validateCourseAssessments,
 } from "../apps/web/sites/learn/lib/assessmentStructure";
+import { createEnrollmentCode } from "../apps/web/sites/learn/lib/enrollmentCodes";
 import { derivativeBinomialReview } from "../packages/db/prisma/learning-content/derivatives-analysis/binomial-review";
 import { derivativeBinomial } from "../packages/db/prisma/learning-content/derivatives-analysis/binomial";
 import { derivativeBsmReview } from "../packages/db/prisma/learning-content/derivatives-analysis/bsm-review";
 import { derivativeBsm } from "../packages/db/prisma/learning-content/derivatives-analysis/bsm";
+import { derivativesCapstone } from "../packages/db/prisma/learning-content/derivatives-analysis/capstone";
 import { derivativeControlsReview } from "../packages/db/prisma/learning-content/derivatives-analysis/controls-review";
 import { derivativeControls } from "../packages/db/prisma/learning-content/derivatives-analysis/controls";
+import {
+  derivativesExam,
+  derivativesExamId,
+  derivativesFinalScope,
+  derivativesMidtermScope,
+} from "../packages/db/prisma/learning-content/derivatives-analysis/exams";
 import { derivativeForwardReview } from "../packages/db/prisma/learning-content/derivatives-analysis/forward-review";
 import { derivativeForward } from "../packages/db/prisma/learning-content/derivatives-analysis/forward";
 import { derivativeHedgingReview } from "../packages/db/prisma/learning-content/derivatives-analysis/hedging-review";
@@ -29,6 +40,19 @@ import {
   derivativeSwapsId,
   derivativesAnalysisId,
 } from "../packages/db/prisma/learning-content/derivatives-analysis/textbook";
+
+const units = [
+  derivativeMechanics,
+  derivativeHedging,
+  derivativeForward,
+  derivativeSwaps,
+  derivativeOptions,
+  derivativeBinomial,
+  derivativeBsm,
+  derivativeControls,
+];
+const completionKey = `learn-content:${derivativesAnalysisId}:assessed-draft-v1`;
+const releaseKey = `learn-content:${derivativesAnalysisId}:published-v1`;
 
 export function buildDerivativeMechanics(): Prisma.ModuleCreateWithoutCourseInput {
   return buildUnit(derivativeMechanics, derivativeMechanicsReview(), 1);
@@ -64,15 +88,9 @@ export function buildDerivativeControls(): Prisma.ModuleCreateWithoutCourseInput
 
 function buildUnit(
   { lessons, ...module }: typeof derivativeMechanics,
-  {
-    seconds,
-    blueprint,
-    questions,
-  }: ReturnType<typeof derivativeMechanicsReview>,
+  bank: ReturnType<typeof derivativeMechanicsReview>,
   order: number,
 ): Prisma.ModuleCreateWithoutCourseInput {
-  const kind = "SECTION_REVIEW" as const;
-  const title = assessmentTitle(kind, module);
   return {
     ...module,
     order,
@@ -83,34 +101,181 @@ function buildUnit(
           id: `${module.id}-${key}`,
           order: index + 1,
         })),
-        {
-          ...title,
-          ...assessmentContent([module], kind),
-          id: `${module.id}-review`,
-          order: lessons.length + 1,
-          type: "EXERCISE_QUIZ",
-          assessmentKind: kind,
-          learnExercise: { create: { seconds, blueprint } },
-          learnBank: {
-            create: {
-              ...title,
-              questions: {
-                createMany: {
-                  data: questions.map(({ definition, definitionVi, ...q }) => ({
-                    ...q,
-                    definition: definition as Prisma.InputJsonValue,
-                    ...(definitionVi && {
-                      definitionVi: definitionVi as Prisma.InputJsonValue,
-                    }),
-                  })),
-                },
-              },
-            },
-          },
-        },
+        buildAssessment(
+          `${module.id}-review`,
+          "SECTION_REVIEW",
+          [module],
+          bank,
+          lessons.length + 1,
+        ),
       ],
     },
   };
+}
+
+function buildAssessment(
+  id: string,
+  kind: LearnAssessmentKind,
+  scope: readonly { title: string; titleVi: string | null }[],
+  {
+    seconds,
+    blueprint,
+    questions,
+  }: ReturnType<typeof derivativeMechanicsReview>,
+  order: number,
+  percent?: number,
+): Prisma.SessionCreateWithoutModuleInput {
+  const title = assessmentTitle(kind, scope[0]!);
+  return {
+    ...title,
+    ...assessmentContent(scope, kind, percent),
+    id,
+    order,
+    type: "EXERCISE_QUIZ",
+    assessmentKind: kind,
+    learnExercise: { create: { seconds, blueprint } },
+    learnBank: {
+      create: {
+        ...title,
+        questions: {
+          createMany: {
+            data: questions.map(
+              ({ definition, definitionVi, ...question }) => ({
+                ...question,
+                definition: definition as Prisma.InputJsonValue,
+                ...(definitionVi && {
+                  definitionVi: definitionVi as Prisma.InputJsonValue,
+                }),
+              }),
+            ),
+          },
+        },
+      },
+    },
+  };
+}
+
+export async function assessedDerivativesSequence(
+  tx: Prisma.TransactionClient,
+  includeExams: boolean,
+) {
+  const sequence = await courseSequence(tx, derivativesAnalysisId);
+  const placement = assessmentPlacement(sequence);
+  if (
+    !placement ||
+    sequence.map(({ id }) => id).join() !== derivativesFinalScope.join() ||
+    placement.midtermScope.join() !== derivativesMidtermScope.join()
+  )
+    return null;
+  const ordered = await tx.module.findMany({
+    where: { courseId: derivativesAnalysisId },
+    orderBy: { order: "asc" },
+    select: { order: true },
+  });
+  if (ordered.some(({ order }, i) => order !== i + 1)) return null;
+  for (const [i, unit] of units.entries()) {
+    const expected: Array<{
+      id: string;
+      type: string;
+      assessmentKind: LearnAssessmentKind | null;
+    }> = [
+      ...unit.lessons.map(({ key, type }) => ({
+        id: `${unit.id}-${key}`,
+        type,
+        assessmentKind: null,
+      })),
+      {
+        id: `${unit.id}-review`,
+        type: "EXERCISE_QUIZ",
+        assessmentKind: "SECTION_REVIEW",
+      },
+    ];
+    if (includeExams && unit.id === placement.midtermModuleId)
+      expected.push({
+        id: derivativesExamId("MIDTERM"),
+        type: "EXERCISE_QUIZ",
+        assessmentKind: "MIDTERM",
+      });
+    if (includeExams && unit.id === placement.finalModuleId)
+      expected.push(
+        {
+          id: derivativesExamId("FINAL"),
+          type: "EXERCISE_QUIZ",
+          assessmentKind: "FINAL",
+        },
+        { id: derivativesCapstone.id, type: "PROJECT", assessmentKind: null },
+      );
+    const sessions = sequence[i]!.sessions;
+    if (
+      sessions.length !== expected.length ||
+      sessions.some(
+        (s, j) =>
+          s.id !== expected[j]!.id ||
+          s.type !== expected[j]!.type ||
+          s.assessmentKind !== expected[j]!.assessmentKind ||
+          s.order !== j + 1,
+      )
+    )
+      return null;
+  }
+  return { sequence, placement };
+}
+
+export async function completeDerivativesAnalysisDraft(
+  tx: Prisma.TransactionClient,
+) {
+  const id = derivativesAnalysisId;
+  await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${"learn-provision:" + id}))`;
+  const [course, done] = await Promise.all([
+    tx.course.findUnique({ where: { id }, select: { isPublished: true } }),
+    tx.learnProvisioning.findUnique({ where: { key: completionKey } }),
+  ]);
+  if (!course || course.isPublished || done) return false;
+  const ready = await assessedDerivativesSequence(tx, false);
+  if (!ready) return false;
+  const { sequence, placement } = ready;
+  const scope = sequence.slice(0, placement.midtermScope.length);
+  const mid = scope.at(-1)!;
+  const tail = sequence.at(-1)!;
+  await tx.module.update({
+    where: { id: mid.id },
+    data: {
+      sessions: {
+        create: buildAssessment(
+          derivativesExamId("MIDTERM"),
+          "MIDTERM",
+          scope,
+          derivativesExam("MIDTERM"),
+          mid.sessions.length + 1,
+          placement.midtermPercent,
+        ),
+      },
+    },
+  });
+  await tx.module.update({
+    where: { id: tail.id },
+    data: {
+      sessions: {
+        create: [
+          buildAssessment(
+            derivativesExamId("FINAL"),
+            "FINAL",
+            sequence,
+            derivativesExam("FINAL"),
+            tail.sessions.length + 1,
+          ),
+          { ...derivativesCapstone, order: tail.sessions.length + 2 },
+        ],
+      },
+    },
+  });
+  if (!(await assessedDerivativesSequence(tx, true)))
+    throw new Error(
+      "Derivatives Analysis assessment sequence changed during provisioning.",
+    );
+  await validateCourseAssessments(tx, id);
+  await tx.learnProvisioning.create({ data: { key: completionKey } });
+  return true;
 }
 
 export async function provisionDerivativesAnalysisDraft(
@@ -137,6 +302,54 @@ export async function provisionDerivativesAnalysisDraft(
       modules: { create: buildDerivativeMechanics() },
     },
   });
+  return true;
+}
+
+export async function releaseDerivativesAnalysis(tx: Prisma.TransactionClient) {
+  const id = derivativesAnalysisId;
+  await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${"learn-provision:" + id}))`;
+  const [course, complete, released] = await Promise.all([
+    tx.course.findUnique({ where: { id }, select: { isPublished: true } }),
+    tx.learnProvisioning.findUnique({ where: { key: completionKey } }),
+    tx.learnProvisioning.findUnique({ where: { key: releaseKey } }),
+  ]);
+  if (!course || course.isPublished || !complete || released) return false;
+  if (!(await assessedDerivativesSequence(tx, true)))
+    throw new Error(
+      "Derivatives Analysis is missing required lessons, exams or its capstone.",
+    );
+  await validateCourseAssessments(tx, id);
+  const code = await tx.learnEnrollmentCode.findFirst({
+    where: {
+      courseId: id,
+      revokedAt: null,
+      AND: [
+        { OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
+        {
+          OR: [
+            { maxUses: null },
+            { maxUses: { gt: tx.learnEnrollmentCode.fields.usedCount } },
+          ],
+        },
+      ],
+    },
+    select: { id: true },
+  });
+  await tx.course.update({
+    where: { id },
+    data: {
+      isPublished: true,
+      ...(!code && {
+        enrollmentCodes: {
+          create: {
+            code: createEnrollmentCode(),
+            label: "Default enrollment code",
+          },
+        },
+      }),
+    },
+  });
+  await tx.learnProvisioning.create({ data: { key: releaseKey } });
   return true;
 }
 

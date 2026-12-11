@@ -9,6 +9,7 @@ import { accountingCapstoneId } from "@repo/db/prisma/learning-content/principle
 import { financeCapstoneId } from "@repo/db/prisma/learning-content/corporate-finance/capstone";
 import { securitiesCapstoneId } from "@repo/db/prisma/learning-content/securities-analysis/capstone";
 import { investmentCapstoneId } from "@repo/db/prisma/learning-content/financial-investment/capstone";
+import { derivativesCapstoneId } from "@repo/db/prisma/learning-content/derivatives-analysis/capstone";
 
 export const projectPassScore = PASS_SCORE;
 
@@ -538,8 +539,29 @@ const investmentRubric = [
   { key: "references", label: "Decision, monitoring and conflicts", detail: "Defend the conditional recommendation with measurable triggers, a review owner and independent conflict handling." },
 ] as const;
 
+const derivativesSlots = [
+  { kind: "PROPOSAL", label: "Hedge decision memo", extension: "pdf", maxMB: 4 },
+  { kind: "LITERATURE_REVIEW", label: "Dated hedge and liquidity appendix", extension: "pdf", maxMB: 8 },
+] as const;
+
+const derivativesRubric = [
+  { key: "question", label: "Exposure, policy and benchmark", detail: "Identify the sale exposure, instrument signs, basis convention, and separate revenue and cash mandates." },
+  { key: "literature", label: "Contract and receipts reconciliation", detail: "Reconcile both futures paths, put premium and payoff, and the combined net receipts without double counting collateral." },
+  { key: "methods", label: "Dated liquidity and funded hedge", detail: "Show the first deficit by cutoff, distinguish payment from reserve breaches, and derive funded and target quantities." },
+  { key: "search", label: "Bridge and delayed settlement sensitivity", detail: "Quantify the smallest bridge and repayment for each viable alternative, and recheck the revenue deadline if the put is late." },
+  { key: "references", label: "Decision controls and evidence", detail: "Support a conditional decision with auditable inputs, named owners, measurable triggers and relevant limitations." },
+] as const;
+
 function instructorProject(sessionId: string) {
   switch (sessionId) {
+    case derivativesCapstoneId:
+      return {
+        slots: derivativesSlots,
+        rubric: derivativesRubric,
+        filenames: ["hedge-decision-memo", "dated-hedge-liquidity-appendix"],
+        uploadError: "Upload the hedge decision memo and dated hedge and liquidity appendix as separate PDFs within the listed limits.",
+        instructions: "An instructor grades this project. Submit the hedge decision memo and dated hedge and liquidity appendix as separate PDFs.",
+      };
     case investmentCapstoneId:
       return {
         slots: investmentSlots,

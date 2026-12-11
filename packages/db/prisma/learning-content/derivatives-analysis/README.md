@@ -29,11 +29,10 @@ are hosted.
 | 7. Black–Scholes–Merton and Greeks | Chapters 15 and 19–20 | Model inputs and units, delta/gamma/vega/theta, implied volatility and model limits | Compare repricing with a Greek approximation and explain residual exposure |
 | 8. Hedge performance and controls | Chapters 3 and 19–20, with risk cases | Hedge P&L decomposition, discrete rebalancing, costs, model and liquidity limits | Explain why a nominally effective hedge might miss a cash cutoff; produce a hedge decision memo |
 
-Build separate midterm and cumulative final banks after the assessed scope is
-known. The instructor-graded capstone must reconcile exposure, hedge sizing,
-contract cash flows, shock outcomes, and funding limits with an original
-dated evidence appendix. Do not publish before checking all lessons, both
-languages, resources, timed attempts and preservation of existing records.
+The midterm follows Unit 6 (51 of 69 instructional sessions). The cumulative
+final follows the Unit 8 review. The capstone is a separate submission after
+the final. Each unit includes a theory-first sequence, original workshops,
+independent checks with explanations, and a timed review.
 
 ## Unit 1: Contract Mechanics
 
@@ -239,6 +238,33 @@ the exposure left open and identify what evidence would permit a change.
 
 Eight independent self-checks precede a 100-item bilingual section bank.
 The 50 numerical choices are audited from the displayed inputs, and
-the append preserves earlier content, dated progress and exercise
-attempts. Midterm, cumulative final and instructor-graded capstone remain
-separate release gates.
+the append preserves earlier content, dated progress and exercise attempts.
+
+## Exams and Capstone
+
+| Assessment | Scope | Per attempt | Bank |
+| --- | --- | --- | --- |
+| Midterm | Units 1–6 | 18 questions, 48 minutes | 180 bilingual items |
+| Final | Units 1–8 | 24 questions, 64 minutes | 240 bilingual items |
+
+Both exams draw three questions per unit on each of ten non-overlapping
+forms. The release tests recalculate 230 numeric keys from the question
+inputs and verify that the exams have no repeated complete items.
+
+The capstone asks learners to compare an unhedged sale, a short futures
+position, and a protective put for the same coffee sale. The sales-receipts
+target and the operating-cash reserve are separate constraints. Learners
+examine when cash is usable, whether a bridge can be repaid, and whether a
+delayed option payment meets the stated deadline. The only built-in check
+verifies setup figures. An instructor grades a short decision memo and a
+separate dated evidence appendix, both submitted as PDFs.
+
+## Release Checks
+
+The release requires the canonical 88 sessions, including eight timed unit
+reviews, the two exams and the capstone, in their intended order. The
+provisioner leaves existing lessons and learner records in place and keeps an
+existing usable enrollment code. It does not republish after an instructor
+unpublishes the course. The local rehearsal verifies dated completion,
+progress, a customized lesson, a frozen attempt and the instructor-only
+submissions path. Linked source destinations were checked at release.
