@@ -8,6 +8,7 @@ export const derivativeSwapsId = `${derivativesAnalysisId}-swaps`;
 export const derivativeOptionsId = `${derivativesAnalysisId}-option-rights`;
 export const derivativeBinomialId = `${derivativesAnalysisId}-binomial`;
 export const derivativeBsmId = `${derivativesAnalysisId}-continuous-valuation`;
+export const derivativeControlsId = `${derivativesAnalysisId}-hedge-controls`;
 
 export const derivativesBook = {
   author: "John C. Hull",
@@ -187,5 +188,32 @@ export const derivativeBsmReadings = {
   limitations: [
     "OIC: Greeks as local theoretical estimates",
     "https://www.optionseducation.org/advancedconcepts/understanding-options-greeks",
+  ],
+} as const;
+
+export const derivativeControlsReadings = {
+  mandate: [
+    "Iowa State Extension: Defining and evaluating a crop hedge",
+    "https://www.extension.iastate.edu/agdm/crops/html/a2-60.html",
+  ],
+  attribution: [
+    "Iowa State Extension: Basis and net cash sale results",
+    "https://www.extension.iastate.edu/agdm/crops/html/a2-61.html",
+  ],
+  rebalance: [
+    "OIC: Gamma and the changing delta hedge",
+    "https://www.optionseducation.org/advancedconcepts/gamma",
+  ],
+  funding: [
+    "BIS: Variation and initial margin in commodity stress",
+    "https://www.bis.org/publications/financial-implications-volatile-commodity-markets",
+  ],
+  stress: [
+    "Bank of England: Stress testing margin and liquidity together",
+    "https://www.bankofengland.co.uk/financial-stability/boe-system-wide-exploratory-scenario-exercise/boe-swes-exercise-final-report",
+  ],
+  controls: [
+    "BIS Financial Stability Institute: Liquidity readiness and governance",
+    "https://www.bis.org/publications/fsi-summary-liquidity-preparedness-margin-and-collateral-calls-executive-summary",
   ],
 } as const;

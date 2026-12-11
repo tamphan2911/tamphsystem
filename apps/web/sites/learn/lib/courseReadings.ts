@@ -8,7 +8,7 @@ import { crowdTextbook } from "@repo/db/prisma/learning-content/crowdfunding/tex
 import { corporateFinanceBook, corporateFinanceId, financeBudgetReadings, financeFoundationsReadings, financeLiquidityReadings, financeRiskReadings, financeStructureReadings, financeTimeValueReadings, financeValuationReadings } from "@repo/db/prisma/learning-content/corporate-finance/textbook";
 import { financialInvestmentId, investmentBook, investmentPolicyReadings, investmentReturnsId, investmentReturnReadings, investmentDiversificationId, investmentDiversificationReadings, investmentFactorsId, investmentFactorReadings, investmentBondCurrencyId, investmentBondCurrencyReadings, investmentRebalancingId, investmentRebalancingReadings, investmentPerformanceId, investmentPerformanceReadings, investmentGovernanceId, investmentGovernanceReadings } from "@repo/db/prisma/learning-content/financial-investment/textbook";
 import { dataVisualizationId, visualBook } from "@repo/db/prisma/learning-content/data-visualization/model";
-import { derivativeBinomialId, derivativeBinomialReadings, derivativeBsmId, derivativeBsmReadings, derivativeForwardId, derivativeForwardReadings, derivativeHedgingId, derivativeHedgingReadings, derivativeMechanicsReadings, derivativeOptionsId, derivativeOptionsReadings, derivativeSwapsId, derivativeSwapsReadings, derivativesAnalysisId, derivativesBook } from "@repo/db/prisma/learning-content/derivatives-analysis/textbook";
+import { derivativeBinomialId, derivativeBinomialReadings, derivativeBsmId, derivativeBsmReadings, derivativeControlsId, derivativeControlsReadings, derivativeForwardId, derivativeForwardReadings, derivativeHedgingId, derivativeHedgingReadings, derivativeMechanicsReadings, derivativeOptionsId, derivativeOptionsReadings, derivativeSwapsId, derivativeSwapsReadings, derivativesAnalysisId, derivativesBook } from "@repo/db/prisma/learning-content/derivatives-analysis/textbook";
 import {
   econometricsCompanion,
   econometricsTextbook,
@@ -341,6 +341,17 @@ const catalog: Record<string, CourseReadings> = {
         online(pair("OIC: Vega and theta units", "OIC: Đơn vị của vega và theta"), derivativeBsmReadings.units[1]),
         online(pair("OIC: Implied volatility and the smile", "OIC: Biến động hàm ý theo giá thực hiện"), derivativeBsmReadings.implied[1]),
         online(pair("OIC: Greeks as local estimates", "OIC: Độ nhạy dùng để ước lượng cục bộ"), derivativeBsmReadings.limitations[1]),
+      ],
+    }, {
+      id: "derivative-controls-readings",
+      title: pair("Hedge performance, funding and decision controls", "Hiệu quả phòng hộ, nguồn tiền và kiểm soát quyết định"),
+      items: [
+        online(pair("Iowa State: Defining a crop hedge", "Iowa State: Mục tiêu phòng hộ nông sản"), derivativeControlsReadings.mandate[1]),
+        online(pair("Iowa State: Basis and net sale receipts", "Iowa State: Chênh lệch cơ sở và tiền bán ròng"), derivativeControlsReadings.attribution[1]),
+        online(pair("OIC: Gamma and changes in the delta hedge", "OIC: Gamma và thay đổi phòng hộ delta"), derivativeControlsReadings.rebalance[1]),
+        online(pair("BIS: Commodity margins in stress", "BIS: Ký quỹ hàng hóa khi thị trường căng thẳng"), derivativeControlsReadings.funding[1]),
+        online(pair("Bank of England: Stress testing margin and liquidity", "Ngân hàng Trung ương Anh: Thử sức chịu đựng về ký quỹ và thanh khoản"), derivativeControlsReadings.stress[1]),
+        online(pair("BIS: Liquidity governance and readiness", "BIS: Quản trị và chuẩn bị nguồn thanh khoản"), derivativeControlsReadings.controls[1]),
       ],
     }],
   },
@@ -1066,7 +1077,8 @@ export function courseReadings(
         (id !== "derivative-swaps-readings" || moduleIds.includes(derivativeSwapsId)) &&
         (id !== "derivative-option-readings" || moduleIds.includes(derivativeOptionsId)) &&
         (id !== "derivative-binomial-readings" || moduleIds.includes(derivativeBinomialId)) &&
-        (id !== "derivative-bsm-readings" || moduleIds.includes(derivativeBsmId)),
+        (id !== "derivative-bsm-readings" || moduleIds.includes(derivativeBsmId)) &&
+        (id !== "derivative-controls-readings" || moduleIds.includes(derivativeControlsId)),
       ),
     };
   if (courseId === financialInvestmentId)

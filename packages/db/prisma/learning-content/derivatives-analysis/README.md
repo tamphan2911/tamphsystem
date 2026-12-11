@@ -215,3 +215,30 @@ with complete collapsed solutions. Eight formative checks precede
 ten timed forms from the 100-item bank; 50 numeric items are audited
 from the shown inputs. Appending checks all six prior units, without
 rewriting saved content, progress or attempts.
+
+## Unit 8: Hedge Performance, Funding and Decision Controls
+
+| Theory lesson | Reference | Assigned companion |
+| --- | --- | --- |
+| Objective, benchmark and effectiveness | Hull §3.1, p. 70 | Iowa State Extension, crop hedge objectives |
+| Signed P&L, costs and basis | Hull §§3.3–3.4 and 3.6, pp. 75, 79 and 89 | Iowa State Extension, basis and net receipts |
+| Static versus dynamic hedge ledger | Hull §§19.4 and 19.10, pp. 421 and 437 | OIC, gamma and delta changes |
+| Cash and collateral by deadline | Hull Chapter 2 and §19.10 | BIS, margin calls in commodity stress |
+| Joint stress and first breach | Hull §19.11, p. 437 | Bank of England, margin and liquidity stress |
+| Governance, approval and memo | Hull §§19.10–19.11, p. 437 | BIS Financial Stability Institute, liquidity readiness |
+
+In the rebalancing workshop the planned stock trade misses its cash
+limit by 12.70 thousand VND. The funded alternative buys 13 rather
+than 14 shares, leaves one short share equivalent of delta, and yields
+305.70 thousand VND net instead of the counterfactual 291.60.
+In the futures practice the two paths have identical terminal prices
+but different cash calls. The robust limit is six contracts; receipts
+miss the base target by 1.20 million VND and a weaker-basis target by
+61.20 million. The recommendation must keep the cash limit, quantify
+the exposure left open and identify what evidence would permit a change.
+
+Eight independent self-checks precede a 100-item bilingual section bank.
+The 50 numerical choices are audited from the displayed inputs, and
+the append preserves earlier content, dated progress and exercise
+attempts. Midterm, cumulative final and instructor-graded capstone remain
+separate release gates.

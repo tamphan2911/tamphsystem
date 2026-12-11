@@ -7,6 +7,8 @@ import { derivativeBinomialReview } from "../packages/db/prisma/learning-content
 import { derivativeBinomial } from "../packages/db/prisma/learning-content/derivatives-analysis/binomial";
 import { derivativeBsmReview } from "../packages/db/prisma/learning-content/derivatives-analysis/bsm-review";
 import { derivativeBsm } from "../packages/db/prisma/learning-content/derivatives-analysis/bsm";
+import { derivativeControlsReview } from "../packages/db/prisma/learning-content/derivatives-analysis/controls-review";
+import { derivativeControls } from "../packages/db/prisma/learning-content/derivatives-analysis/controls";
 import { derivativeForwardReview } from "../packages/db/prisma/learning-content/derivatives-analysis/forward-review";
 import { derivativeForward } from "../packages/db/prisma/learning-content/derivatives-analysis/forward";
 import { derivativeHedgingReview } from "../packages/db/prisma/learning-content/derivatives-analysis/hedging-review";
@@ -20,6 +22,7 @@ import { derivativeSwaps } from "../packages/db/prisma/learning-content/derivati
 import {
   derivativeForwardId,
   derivativeBinomialId,
+  derivativeBsmId,
   derivativeHedgingId,
   derivativeMechanicsId,
   derivativeOptionsId,
@@ -53,6 +56,10 @@ export function buildDerivativeBinomial(): Prisma.ModuleCreateWithoutCourseInput
 
 export function buildDerivativeBsm(): Prisma.ModuleCreateWithoutCourseInput {
   return buildUnit(derivativeBsm, derivativeBsmReview(), 7);
+}
+
+export function buildDerivativeControls(): Prisma.ModuleCreateWithoutCourseInput {
+  return buildUnit(derivativeControls, derivativeControlsReview(), 8);
 }
 
 function buildUnit(
@@ -196,6 +203,22 @@ export function provisionDerivativeBsm(tx: Prisma.TransactionClient) {
       derivativeBinomialId,
     ],
     buildDerivativeBsm,
+  );
+}
+
+export function provisionDerivativeControls(tx: Prisma.TransactionClient) {
+  return appendDerivativeUnit(
+    tx,
+    [
+      derivativeMechanicsId,
+      derivativeHedgingId,
+      derivativeForwardId,
+      derivativeSwapsId,
+      derivativeOptionsId,
+      derivativeBinomialId,
+      derivativeBsmId,
+    ],
+    buildDerivativeControls,
   );
 }
 
