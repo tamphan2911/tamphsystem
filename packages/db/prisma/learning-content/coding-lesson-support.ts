@@ -6,6 +6,7 @@ import {
   mlCompanion,
   rCompanion,
 } from "./coding-companions";
+import { currentLedgerCase } from "./python-finance-lessons/ledger-contract-audit";
 import { ledgerCases } from "./python-finance-lessons/remaster-cases";
 import { financePythonLabs } from "./uel/finance-python-labs";
 import { mlCasework, modelProgram } from "./uel/machine-learning-remaster";
@@ -87,8 +88,13 @@ export function withCodingLessonSupport(
   }
   if (courseId === "introduction-to-python-in-finance") {
     const match = /^python-finance-([a-z]+)-ledger-submit-v1$/.exec(id)?.[1];
-    const plan = ledgerCases[match as keyof typeof ledgerCases];
+    const key =
+      match && Object.hasOwn(ledgerCases, match)
+        ? (match as keyof typeof ledgerCases)
+        : undefined;
+    const plan = key ? currentLedgerCase(key) : undefined;
     if (
+      key &&
       plan &&
       initialCode?.includes(
         "def solve(data):\n    raise NotImplementedError",
@@ -97,7 +103,7 @@ export function withCodingLessonSupport(
     )
       return addCodingCompanion(
         body,
-        introCompanion(match!),
+        introCompanion(key),
         lang,
         plan.explanation,
       );

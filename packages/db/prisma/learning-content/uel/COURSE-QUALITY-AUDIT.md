@@ -278,6 +278,18 @@ verification preserved all 188 positions, instructor-edited material,
 completion questions and options, a saved answer, enrollment, and a frozen
 midterm attempt.
 
+The ledger sequence now has runnable practice in the seven earlier worked
+lessons and in the clean CSV walkthrough. The eight existing submission
+notebooks now run all five grader inputs instead of only the first sample.
+The Strings submission tests case preservation in mixed-case identifiers.
+The Files submission tests a quoted comma before the amount, a multiline
+quoted note, and reordered columns. In testing, uppercasing the whole label
+and reading the second comma-separated field both passed the old suites
+but failed the revised suites. The clean walkthrough continues to use its
+assigned CSV and reconciles five posted rows with no rejections. All 64
+notebook files ran; the update retained the original starter code, session
+positions, instructor edits, saved completions and final attempt.
+
 Microeconomics: six original slider labs now connect their equations to a
 worked comparison and a new no-code case. Students interpret feasibility,
 surplus at a fixed price, budget constraints, shutdown, lost surplus, and

@@ -7,7 +7,8 @@ import {
   mlCompanion,
   rCompanion,
 } from "../packages/db/prisma/learning-content/coding-companions";
-import { ledgerCases } from "../packages/db/prisma/learning-content/python-finance-lessons/remaster-cases";
+import { ledgerCases, type LedgerKey } from "../packages/db/prisma/learning-content/python-finance-lessons/remaster-cases";
+import { currentLedgerCase, type LedgerTrial } from "../packages/db/prisma/learning-content/python-finance-lessons/ledger-contract-audit";
 import {
   controlAndFunctionReadings,
 } from "../packages/db/prisma/learning-content/python-finance-lessons/control-audit";
@@ -25,6 +26,7 @@ import {
   introConsoleNotebooks,
 } from "../packages/db/prisma/learning-content/python-finance-lessons/applied-notebooks";
 import { readingNotebook, type NotebookReading } from "../packages/db/prisma/learning-content/python-finance-lessons/notebook-reading";
+import { ledgerWorkedReadings } from "../packages/db/prisma/learning-content/python-finance-lessons/ledger-worked-audit";
 import { studioNotebook, studioTraceNotebooks, studioWorkshopNotebooks } from "../packages/db/prisma/learning-content/python-finance-lessons/studio-practice-notebooks";
 import {
   legacyNotebook,
@@ -108,6 +110,7 @@ function exercise(
   sample: readonly [unknown, unknown],
   explanation?: Text,
   packages: readonly string[] = [],
+  additional: readonly LedgerTrial[] = [],
 ) {
   for (const lang of [0, 1] as const) {
     for (const solution of [false, true]) {
@@ -120,33 +123,43 @@ function exercise(
             ? `## 1. Chuẩn bị và đọc dữ liệu mẫu\nMở tệp trong Jupyter Notebook và chạy theo thứ tự. ${packages.length ? `Cần cài ${packages.join(", ")} vào môi trường của kernel đang chọn.` : "Không cần cài thêm thư viện."} Ô bên dưới đưa dữ liệu mẫu và kết quả cần đối chiếu vào biến Python.`
             : `## 1. Set up and read the sample\nOpen the file in Jupyter Notebook and run the cells in order. ${packages.length ? `Install ${packages.join(", ")} in the environment for the selected kernel.` : "No extra packages are required."} The cell below loads the sample and expected result as Python values.`,
         ),
-        code(sampleCode(sample)),
+        code(additional.length
+          ? `import json\n\ncases = json.loads(${pythonLiteralJson([sample, ...additional])})`
+          : sampleCode(sample)),
         markdown(
           `${lang ? "## 2. Viết hàm xử lý" : "## 2. Implement the function"}\n${solution ? (explanation?.[lang] ?? (lang ? "Đọc từ đầu vào đến từng giá trị trả về; đối chiếu với quy tắc ở đầu tệp." : "Trace the input through each operation and match the returned values to the contract.")) : lang ? "Thay `return NotImplemented` bằng mã của bạn. Giữ tên hàm và không sửa dữ liệu mẫu để khớp kết quả." : "Replace `return NotImplemented` with your code. Keep the function name and do not change the sample simply to match the output."}`,
         ),
         code(solution ? mlFunction(body) : start),
         markdown(
-          lang
+          additional.length
+            ? lang
+              ? "## 3. Chạy đủ các ca kiểm thử\nÔ dưới chạy cùng bộ đầu vào với trình chấm trên Learn. Đọc dòng báo lỗi để biết ca nào chưa đúng. Khi nộp, chỉ chuyển phần thân hàm, không chép dữ liệu kiểm thử."
+              : "## 3. Run all test cases\nThis cell uses the same inputs as the Learn grader. Read the assertion to identify a failing case. When submitting, transfer only the function body, not the test data."
+            : lang
             ? "## 3. Kiểm tra trước khi nộp\nChạy ô này để so kết quả với mẫu. Nếu thử bộ dữ liệu khác, hãy cập nhật cả `data` và `expected` rồi chạy lại. Khi đưa mã vào Learn, chỉ chuyển phần thân của hàm, không chép dữ liệu mẫu."
             : "## 3. Check before submitting\nRun this cell to compare with the sample. For a new trial, update both `data` and `expected`, then rerun. When you submit in Learn, transfer only the function body, not the sample inputs.",
         ),
-        code(
-          "result = solve(data)\nif result is not NotImplemented:\n    print(json.dumps(result, ensure_ascii=False))\n    assert result == expected, (result, expected)",
-        ),
+        code(additional.length
+          ? "for data, expected in cases:\n    result = solve(data)\n    if result is NotImplemented:\n        print('TODO')\n        break\n    assert result == expected, (data, result, expected)\n    print(json.dumps(result, ensure_ascii=False))"
+          : "result = solve(data)\nif result is not NotImplemented:\n    print(json.dumps(result, ensure_ascii=False))\n    assert result == expected, (result, expected)"),
       ]);
     }
   }
 }
 
-for (const [key, item] of Object.entries(ledgerCases))
+for (const key of Object.keys(ledgerCases) as LedgerKey[]) {
+  const item = currentLedgerCase(key);
   exercise(
     introCompanion(key),
     item.title,
     item.contract,
     item.solution,
-    item.cases[0],
+    item.cases[0]!,
     item.explanation,
+    [],
+    item.cases.slice(1),
   );
+}
 
 for (const plan of legacyPractice) {
   const examples = [plan.cases[0], plan.cases[1]];
@@ -260,6 +273,7 @@ const pythonReadings: Record<string, NotebookReading> = {
   ...guidedReadings,
   ...boundaryBasicsReadings,
   ...boundaryDataReadings,
+  ...ledgerWorkedReadings,
 };
 for (const [key, topic] of Object.entries(pythonReadings)) {
   for (const lang of [0, 1] as const) {
