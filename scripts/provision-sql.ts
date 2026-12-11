@@ -4,6 +4,8 @@ import {
   assessmentTitle,
 } from "../apps/web/sites/learn/lib/assessmentStructure";
 import { sqlCourse } from "../packages/db/prisma/learning-content/sql/model";
+import { sqlAggregateReview } from "../packages/db/prisma/learning-content/sql/aggregate-review";
+import { sqlAggregateUnit } from "../packages/db/prisma/learning-content/sql/aggregate-unit";
 import { sqlImportReview } from "../packages/db/prisma/learning-content/sql/import-review";
 import { sqlImportUnit } from "../packages/db/prisma/learning-content/sql/import-unit";
 import { sqlJoinReview } from "../packages/db/prisma/learning-content/sql/join-review";
@@ -16,7 +18,11 @@ export function buildSqlFoundations(): Prisma.ModuleCreateWithoutCourseInput {
 }
 
 function buildSqlSection(
-  unit: typeof sqlQueryFoundations | typeof sqlImportUnit | typeof sqlJoinUnit,
+  unit:
+    | typeof sqlQueryFoundations
+    | typeof sqlImportUnit
+    | typeof sqlJoinUnit
+    | typeof sqlAggregateUnit,
   bank: ReturnType<typeof sqlQueryReview>,
   order: number,
 ): Prisma.ModuleCreateWithoutCourseInput {
@@ -104,6 +110,15 @@ export async function provisionSqlJoinUnit(tx: Prisma.TransactionClient) {
     [sqlQueryFoundations.id, sqlImportUnit.id],
     sqlJoinUnit,
     sqlJoinReview,
+  );
+}
+
+export async function provisionSqlAggregateUnit(tx: Prisma.TransactionClient) {
+  return appendSqlUnit(
+    tx,
+    [sqlQueryFoundations.id, sqlImportUnit.id, sqlJoinUnit.id],
+    sqlAggregateUnit,
+    sqlAggregateReview,
   );
 }
 

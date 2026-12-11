@@ -428,6 +428,13 @@ const catalog: Record<string, CourseReadings> = {
           pair("PostgreSQL 16: Table constraints", "PostgreSQL 16: Ràng buộc của bảng"),
           pgDocs("ddl-constraints"),
         ),
+        online(
+          pair(
+            "PostgreSQL 16: Grouping, aggregates and group filters",
+            "PostgreSQL 16: Gộp nhóm, hàm tổng hợp và lọc nhóm",
+          ),
+          pgDocs("tutorial-agg"),
+        ),
       ]),
     ],
   },

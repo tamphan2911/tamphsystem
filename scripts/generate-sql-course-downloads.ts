@@ -1,4 +1,5 @@
 import { mkdirSync, writeFileSync } from "node:fs";
+import { aggregateDownload } from "../packages/db/prisma/learning-content/sql/aggregate-lab";
 import { queryDownload } from "../packages/db/prisma/learning-content/sql/query-lab";
 import { joinDownload } from "../packages/db/prisma/learning-content/sql/join-lab";
 import {
@@ -15,6 +16,7 @@ for (const [name, generate] of [
   ["filter-posted", queryDownload],
   ["filter-import", importDownload],
   ["branch-join", joinDownload],
+  ["payment-coverage", aggregateDownload],
 ] as const)
   for (const mode of ["starter", "solution"] as const)
     for (const [i, locale] of ["en", "vi"].entries())
