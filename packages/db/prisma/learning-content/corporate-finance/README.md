@@ -16,7 +16,7 @@ VND and hypothetical tax amounts do not imply Canadian or Vietnamese tax rules.
 | --- | --- | --- | --- |
 | 1 | Financial decisions and cash from the business | Ch. 1–3, especially §§1.1, 2.3 and 3.1 | Authored: decisions, profit vs. cash, operating working capital, FCFF and investor cash bridge; VND workshop, five ungraded checks, and section review |
 | 2 | Time value of money and dated cash flows | Ch. 5–6 | Authored: single and dated cash flows, annuities and perpetuities, rate conversion and loan amortization; two VND workshops, five ungraded checks, and section review |
-| 3 | Capital budgeting and project cash flows | Ch. 9–10 | Planned: NPV, IRR limits, incremental cash flows, replacement and working capital recovery |
+| 3 | Capital budgeting and project cash flows | Ch. 9–10 | Authored: NPV, payback, IRR limits, choice across projects, incremental and after-tax cash flows; two VND workshops, five ungraded checks, and section review |
 | 4 | Project uncertainty and risk | Ch. 11–13 | Planned: sensitivity, scenarios, break-even, diversification and required return |
 | 5 | Cost of capital and valuation | Ch. 14 and Ch. 7–8 as needed | Planned: debt/equity inputs, WACC assumptions and cash-flow consistency |
 | 6 | Financing structure and payout | Ch. 15–17 | Planned: raising capital, leverage, distress and payout effects |
@@ -35,6 +35,15 @@ VND in total interest. Desktop English and mobile Vietnamese rehearsals cover
 all nine lessons, the assigned readings, both workshop tables and hidden
 solutions, and the timed review. Provisioning tests confirm that adding the
 unit leaves existing draft edits and progress in place.
+
+Capital budgeting checks: the exclusive-project NPVs tie at 10% but the
+individual IRRs differ. Independently valuing the Keep and Replace timelines
+reconciles to 16.47 million VND of incremental NPV, falling to 5.96 million
+after the late cleanup charge. The assessments rotate 100 bilingual variants
+without repeats across ten draws. Desktop English and mobile Vietnamese
+rehearsals covered the reading sidebar, ten lessons, tables, hidden solutions
+and timed review. The draft migration preserves prior sessions, banks,
+enrollment and completion records, and does not publish the course.
 
 Place separate timed exams using the LMS's instructional boundary and author a
 capstone with a project's economic value, an explicit funding choice, and a cash

@@ -3,6 +3,8 @@ import {
   assessmentContent,
   assessmentTitle,
 } from "../apps/web/sites/learn/lib/assessmentStructure";
+import { corporateFinanceBudget } from "../packages/db/prisma/learning-content/corporate-finance/capital-budgeting";
+import { financeBudgetReview } from "../packages/db/prisma/learning-content/corporate-finance/capital-budgeting-review";
 import { corporateFinanceFoundations } from "../packages/db/prisma/learning-content/corporate-finance/foundations";
 import { corporateFinanceFoundationsReview } from "../packages/db/prisma/learning-content/corporate-finance/foundations-review";
 import { corporateFinanceId as id } from "../packages/db/prisma/learning-content/corporate-finance/textbook";
@@ -19,6 +21,10 @@ export function buildCorporateFinanceFoundations(): Prisma.ModuleCreateWithoutCo
 
 export function buildCorporateFinanceTimeValue(): Prisma.ModuleCreateWithoutCourseInput {
   return buildUnit(corporateFinanceTimeValue, financeTimeValueReview(), 2);
+}
+
+export function buildCorporateFinanceBudget(): Prisma.ModuleCreateWithoutCourseInput {
+  return buildUnit(corporateFinanceBudget, financeBudgetReview(), 3);
 }
 
 function buildUnit(
@@ -101,29 +107,49 @@ export async function provisionCorporateFinanceDraft(
   return true;
 }
 
-export async function provisionCorporateFinanceTimeValue(
+export function provisionCorporateFinanceTimeValue(
   tx: Prisma.TransactionClient,
+) {
+  return appendUnit(
+    tx,
+    [corporateFinanceFoundations.id],
+    buildCorporateFinanceTimeValue,
+  );
+}
+
+export function provisionCorporateFinanceBudget(tx: Prisma.TransactionClient) {
+  return appendUnit(
+    tx,
+    [corporateFinanceFoundations.id, corporateFinanceTimeValue.id],
+    buildCorporateFinanceBudget,
+  );
+}
+
+async function appendUnit(
+  tx: Prisma.TransactionClient,
+  preceding: readonly string[],
+  build: () => Prisma.ModuleCreateWithoutCourseInput,
 ) {
   await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${"learn-provision:" + id}))`;
   const course = await tx.course.findUnique({
     where: { id },
     select: {
       isPublished: true,
-      modules: { select: { id: true, order: true } },
+      modules: { orderBy: { order: "asc" }, select: { id: true, order: true } },
     },
   });
-  const first = course?.modules[0];
   if (
     !course ||
     course.isPublished ||
-    course.modules.length !== 1 ||
-    first?.id !== corporateFinanceFoundations.id ||
-    first.order !== 1
+    course.modules.length !== preceding.length ||
+    !course.modules.every(
+      (module, i) => module.id === preceding[i] && module.order === i + 1,
+    )
   )
     return false;
   await tx.course.update({
     where: { id },
-    data: { modules: { create: buildCorporateFinanceTimeValue() } },
+    data: { modules: { create: build() } },
   });
   return true;
 }

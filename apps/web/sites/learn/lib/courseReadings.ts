@@ -5,7 +5,7 @@ import {
   bisTextbook,
 } from "@repo/db/prisma/learning-content/business-information-systems/model";
 import { crowdTextbook } from "@repo/db/prisma/learning-content/crowdfunding/textbook";
-import { corporateFinanceBook, corporateFinanceId, financeFoundationsReadings, financeTimeValueReadings } from "@repo/db/prisma/learning-content/corporate-finance/textbook";
+import { corporateFinanceBook, corporateFinanceId, financeBudgetReadings, financeFoundationsReadings, financeTimeValueReadings } from "@repo/db/prisma/learning-content/corporate-finance/textbook";
 import { dataVisualizationId, visualBook } from "@repo/db/prisma/learning-content/data-visualization/model";
 import {
   econometricsCompanion,
@@ -260,6 +260,12 @@ const catalog: Record<string, CourseReadings> = {
       online(pair("8.4: Nominal and effective rates", "8.4: Lãi suất danh nghĩa và hiệu dụng"), financeTimeValueReadings.rates[1]),
       online(pair("8.3: Loan amortization", "8.3: Lịch trả nợ gốc và lãi"), financeTimeValueReadings.loan[1]),
       online(pair("Chapter 8: Practice problems", "Chương 8: Bài tập"), financeTimeValueReadings.practice[1]),
+      online(pair("16.2: Net present value", "16.2: Giá trị hiện tại ròng"), financeBudgetReadings.npv[1]),
+      online(pair("16.1: The payback period", "16.1: Thời gian hoàn vốn"), financeBudgetReadings.payback[1]),
+      online(pair("16.3: Internal rate of return", "16.3: Tỷ suất hoàn vốn nội bộ"), financeBudgetReadings.irr[1]),
+      online(pair("16.5: Choosing between projects", "16.5: Lựa chọn giữa các dự án"), financeBudgetReadings.choices[1]),
+      online(pair("Damodaran: Incremental cash flows", "Damodaran: Dòng tiền tăng thêm"), financeBudgetReadings.incremental[1]),
+      online(pair("Chapter 16: Practice problems", "Chương 16: Bài tập"), financeBudgetReadings.practice[1]),
     ])],
   },
   [accountingId]: {

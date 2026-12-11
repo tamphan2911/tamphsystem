@@ -42,3 +42,15 @@ export const financeTimeValueReadings = {
   loan: open("OpenStax §8.3", "8-3-loan-amortization"),
   practice: open("OpenStax Chapter 8 problems", "8-problems"),
 };
+
+export const financeBudgetReadings = {
+  npv: open("OpenStax §16.2", "16-2-net-present-value-npv-method"),
+  payback: open("OpenStax §16.1", "16-1-payback-period-method"),
+  irr: open("OpenStax §16.3", "16-3-internal-rate-of-return-irr-method"),
+  choices: open("OpenStax §16.5", "16-5-choosing-between-projects"),
+  incremental: [
+    "Damodaran, Chapter 5: Measuring Investment Returns",
+    "https://pages.stern.nyu.edu/~adamodar/pdfiles/acf3E/book/ch5.pdf#page=10",
+  ] as const,
+  practice: open("OpenStax Chapter 16 problems", "16-problems"),
+};
