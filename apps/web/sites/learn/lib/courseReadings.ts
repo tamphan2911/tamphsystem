@@ -27,7 +27,7 @@ import {
 import { core } from "@repo/db/prisma/learning-content/macroeconomics-2/model";
 import { macroTextbook } from "@repo/db/prisma/learning-content/macroeconomics/policy-briefs";
 import { microeconomicsTextbook } from "@repo/db/prisma/learning-content/microeconomics/campus-cases";
-import { accountingAdjustmentReadings, accountingFoundationsReadings, accountingId, accountingTextbook, accountingTransactionReadings } from "@repo/db/prisma/learning-content/principles-of-accounting/textbook";
+import { accountingAdjustmentReadings, accountingClosingReadings, accountingFoundationsReadings, accountingId, accountingTextbook, accountingTransactionReadings } from "@repo/db/prisma/learning-content/principles-of-accounting/textbook";
 import {
   beginnerPythonTextbook,
   ledgerCases,
@@ -264,6 +264,10 @@ const catalog: Record<string, CourseReadings> = {
       online(pair("4.3: Recording adjustments and depreciation", "4.3: Ghi bút toán điều chỉnh và khấu hao"), accountingAdjustmentReadings.posting[1]),
       online(pair("4.4: Preparing the adjusted trial balance", "4.4: Lập bảng cân đối thử sau điều chỉnh"), accountingAdjustmentReadings.balance[1]),
       online(pair("Chapter 4: Exercise Set A", "Chương 4: Bộ bài tập A"), accountingAdjustmentReadings.practice[1]),
+      online(pair("5.1: Closing temporary accounts", "5.1: Kết chuyển các tài khoản tạm thời"), accountingClosingReadings.entries[1]),
+      online(pair("5.2: Checking the post-closing trial balance", "5.2: Kiểm tra bảng cân đối thử sau khóa sổ"), accountingClosingReadings.trial[1]),
+      online(pair("5.4: The accounting cycle from start to finish", "5.4: Toàn bộ chu trình kế toán"), accountingClosingReadings.cycle[1]),
+      online(pair("Chapter 5: Exercise Set A", "Chương 5: Bộ bài tập A"), accountingClosingReadings.practice[1]),
     ])],
   },
   [econometricsTwoId]: {

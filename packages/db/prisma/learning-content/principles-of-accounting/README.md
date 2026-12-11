@@ -13,7 +13,7 @@ teach Vietnam's statutory forms, taxes, or reporting requirements.
 | What financial statements tell us | Ch. 1–2 | Authored: purpose and users, four statements, accounting equation, accrual versus cash, equity changes; workshop, five ungraded checks, and section review |
 | From transaction to trial balance | Ch. 3 | Authored: source evidence, normal balances, journal, ledger, unadjusted trial balance; print-shop workshop, five ungraded checks, and section review |
 | Adjusting entries and the reporting period | Ch. 4 | Authored: cut-off, accruals and deferrals, depreciation, adjusted trial balance; extended print-shop workshop, five ungraded checks, and section review |
-| Completing the cycle | Ch. 5 | Planned: prepare statements, close temporary accounts and check the post-closing trial balance; midterm |
+| Completing the accounting cycle | Ch. 5 | Authored: linked reports, closing profit, loss and withdrawals, post-closing trial balance; print-shop workshop, five ungraded checks, and section review |
 | Merchandising and inventory | Ch. 6, 10 | Planned: cost of goods sold, gross margin, inventory records and cost flows |
 | Cash, controls and receivables | Ch. 8–9 | Planned: separate custody, authorization and recording; reconcile bank and book balances and account for uncollectible amounts |
 | Long-term assets, liabilities and equity | Ch. 11–14 | Planned: acquisition, depreciation and disposal, current and long-term obligations, owner and corporate equity |
@@ -37,6 +37,17 @@ stays at 24 million VND; the adjusted trial balance totals 62.5 million per side
 profit is 10.5 million, and the machine's carrying amount is 17.5 million.
 Both languages and the collapsed solutions were rehearsed in the browser;
 local database tests verify ten review forms and preserve prior progress.
+
+Chapter 5 checks: adjusted balances produce 10.5 million VND profit, 40.5
+million ending equity, and 56.5 million total assets. Closing keeps cash at
+24 million and leaves 57 million on each side of the post-closing trial balance.
+The loss-and-withdrawal practice offers a different closing direction. Both
+language paths, collapsed solutions, ten review forms, and the draft append
+were checked without changing existing progress.
+
+Place the midterm only once the full teaching sequence is ready, using the
+LMS's placement rule (nearest section boundary to 70% of instruction). Keep
+its bank separate from the section reviews and assess only the covered units.
 
 Do not enable publication until the planned units and assessments have been
 authored, rehearsed against production-shaped data, and reviewed in both languages.

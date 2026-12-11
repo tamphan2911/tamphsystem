@@ -5,7 +5,7 @@ import {
 } from "../reading-structure";
 import { p } from "../textbook-path/model";
 
-const accounts = {
+export const adjustmentAccounts = {
   cash: p("Cash", "Tiền"),
   receivable: p("Accounts receivable", "Phải thu khách hàng"),
   insurance: p("Prepaid insurance", "Bảo hiểm trả trước"),
@@ -21,7 +21,7 @@ const accounts = {
   wageExpense: p("Wages expense", "Chi phí lương"),
   depreciation: p("Depreciation expense", "Chi phí khấu hao"),
 };
-type Account = keyof typeof accounts;
+type Account = keyof typeof adjustmentAccounts;
 type Line = readonly [account: Account, amount: number];
 
 // All amounts are VND millions; positive amounts are debits and negative amounts credits.
@@ -98,7 +98,15 @@ export const juneAdjustments = [
   lines: readonly Line[];
 }[];
 
+export function juneAdjustedLedger() {
+  const adjusted = { ...juneBeforeAdjustments };
+  for (const { lines } of juneAdjustments)
+    for (const [account, amount] of lines) adjusted[account] += amount;
+  return adjusted;
+}
+
 export function adjustmentWorkshop(lang: Locale) {
+  const accounts = adjustmentAccounts;
   const t = (en: string, vi: string) => p(en, vi)[lang];
   const format = (n: number) =>
     new Intl.NumberFormat(lang ? "vi-VN" : "en-US", {
@@ -129,9 +137,7 @@ export function adjustmentWorkshop(lang: Locale) {
         `| ${index + 1} | ${accounts[dr][lang]} | ${accounts[cr][lang]} | ${format(amount)} |`,
     ),
   ].join("\n");
-  const adjusted = { ...juneBeforeAdjustments };
-  for (const { lines } of juneAdjustments)
-    for (const [account, amount] of lines) adjusted[account] += amount;
+  const adjusted = juneAdjustedLedger();
   const adjustedTable = [
     accountHeader,
     separator,

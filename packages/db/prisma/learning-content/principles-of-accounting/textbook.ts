@@ -80,3 +80,17 @@ export const accountingAdjustmentReadings = {
   ),
   practice: passage("OpenStax Ch. 4, Exercise Set A", "4-exercise-set-a"),
 };
+
+export const accountingClosingReadings = {
+  statements: accountingFoundationsReadings.preparation,
+  entries: passage(
+    "OpenStax §5.1",
+    "5-1-describe-and-prepare-closing-entries-for-a-business",
+  ),
+  trial: passage("OpenStax §5.2", "5-2-prepare-a-post-closing-trial-balance"),
+  cycle: passage(
+    "OpenStax §5.4",
+    "5-4-appendix-complete-a-comprehensive-accounting-cycle-for-a-business",
+  ),
+  practice: passage("OpenStax Ch. 5, Exercise Set A", "5-exercise-set-a"),
+};

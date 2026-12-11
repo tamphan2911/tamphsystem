@@ -5,6 +5,8 @@ import {
 } from "../apps/web/sites/learn/lib/assessmentStructure";
 import { accountingAdjustments } from "../packages/db/prisma/learning-content/principles-of-accounting/adjustments";
 import { accountingAdjustmentsReview } from "../packages/db/prisma/learning-content/principles-of-accounting/adjustments-review";
+import { accountingClosing } from "../packages/db/prisma/learning-content/principles-of-accounting/closing";
+import { accountingClosingReview } from "../packages/db/prisma/learning-content/principles-of-accounting/closing-review";
 import { accountingFoundations } from "../packages/db/prisma/learning-content/principles-of-accounting/foundations";
 import { accountingFoundationsReview } from "../packages/db/prisma/learning-content/principles-of-accounting/foundations-review";
 import { accountingTransactions } from "../packages/db/prisma/learning-content/principles-of-accounting/transactions";
@@ -24,6 +26,10 @@ export function buildAccountingTransactions(): Prisma.ModuleCreateWithoutCourseI
 
 export function buildAccountingAdjustments(): Prisma.ModuleCreateWithoutCourseInput {
   return buildUnit(accountingAdjustments, accountingAdjustmentsReview(), 3);
+}
+
+export function buildAccountingClosing(): Prisma.ModuleCreateWithoutCourseInput {
+  return buildUnit(accountingClosing, accountingClosingReview(), 4);
 }
 
 function buildUnit(
@@ -129,6 +135,18 @@ export async function provisionAccountingAdjustments(
     tx,
     [accountingFoundations.id, accountingTransactions.id],
     buildAccountingAdjustments,
+  );
+}
+
+export async function provisionAccountingClosing(tx: Prisma.TransactionClient) {
+  return appendAccountingUnit(
+    tx,
+    [
+      accountingFoundations.id,
+      accountingTransactions.id,
+      accountingAdjustments.id,
+    ],
+    buildAccountingClosing,
   );
 }
 
