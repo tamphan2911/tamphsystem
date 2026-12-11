@@ -11,6 +11,7 @@ import { macroTwoFoundations } from "../packages/db/prisma/learning-content/text
 import {
   lessonRows,
   textbookMap,
+  type TextbookSection,
 } from "../packages/db/prisma/learning-content/textbook-path/model";
 import {
   macroTwoOpeningEvidence,
@@ -19,19 +20,36 @@ import {
 import { recalculateProvisionedProgress } from "./provision-course-assessments";
 
 const courseId = "macroeconomics-2";
-const marker = `${courseId}-opening-depth-v1`;
 const json = (value: unknown) => value as Prisma.InputJsonValue;
 
-export async function provisionMacroTwoOpeningDepth(
+export function provisionMacroTwoOpeningDepth(tx: Prisma.TransactionClient) {
+  return provisionMacroTwoDepth(tx, {
+    version: "opening-depth-v1",
+    previous: macroTwoFoundations,
+    target: macroTwoOpeningDepth,
+    optionalKeys: ["textbook-intertemporal-budget-at-interest-v1"],
+  });
+}
+
+export async function provisionMacroTwoDepth(
   tx: Prisma.TransactionClient,
+  options: {
+    version: string;
+    previous: readonly TextbookSection[];
+    target: readonly TextbookSection[];
+    optionalKeys: readonly string[];
+  },
 ) {
+  const marker = `${courseId}-${options.version}`;
   if (await tx.learnProvisioning.findUnique({ where: { key: marker } }))
     return 0;
   const modules = await courseSequence(tx, courseId);
-  const plan = macroTwoOpeningDepth.map((target, index) => {
-    const previous = macroTwoFoundations[index]!;
+  const plan = options.target.map((target) => {
+    const previous = options.previous.find(
+      ({ moduleId }) => moduleId === target.moduleId,
+    );
     const module = modules.find(({ id }) => id === target.moduleId);
-    if (!module) return null;
+    if (!module || !previous) return null;
     const fullId = (key: string) => `${module.id}-${key}`;
     const original = lessonRows(previous);
     const updated = lessonRows(target);
@@ -74,11 +92,9 @@ export async function provisionMacroTwoOpeningDepth(
         .map(({ key }) => ({
           id: fullId(key),
           order: 0,
-          // A third required reading would change the published midterm scope.
-          type:
-            key === "textbook-intertemporal-budget-at-interest-v1"
-              ? ("LESSON_EXPLORATION" as const)
-              : ("LESSON_TEXT" as const),
+          type: options.optionalKeys.includes(key)
+            ? ("LESSON_EXPLORATION" as const)
+            : ("LESSON_TEXT" as const),
           assessmentKind: null,
         })),
     ]);
@@ -204,16 +220,38 @@ export async function provisionMacroTwoOpeningDepth(
     }
   }
   await validateCourseAssessments(tx, courseId);
-  await recalculateProvisionedProgress(tx, courseId);
+  if (
+    changes.some(({ updates }) =>
+      updates.some(({ key }) => !options.optionalKeys.includes(key)),
+    )
+  )
+    await recalculateProvisionedProgress(tx, courseId);
   await tx.learnProvisioning.create({ data: { key: marker } });
-  console.info(`Macroeconomics II opening: ${added} theory readings added.`);
+  console.info(
+    `Macroeconomics II ${options.version}: ${added} theory readings added.`,
+  );
   return added;
 }
 
-export async function provisionMacroTwoOpeningBank(
+export function provisionMacroTwoOpeningBank(tx: Prisma.TransactionClient) {
+  return provisionMacroTwoReasoningBank<OpeningPool>(
+    tx,
+    "opening-depth-v1",
+    macroTwoOpeningEvidence,
+    [
+      "Match each independent observation to the result justified by the stated model.",
+      "Ghép từng quan sát độc lập với kết luận phù hợp với các giả định đã nêu.",
+    ],
+  );
+}
+
+export async function provisionMacroTwoReasoningBank<Pool extends string>(
   tx: Prisma.TransactionClient,
+  version: string,
+  evidence: Record<Pool, Parameters<typeof macroMatchingQuestions>[4]>,
+  prompt: Parameters<typeof macroMatchingQuestions>[5],
 ) {
-  const pools = Object.keys(macroTwoOpeningEvidence) as OpeningPool[];
+  const pools = Object.keys(evidence) as Pool[];
   const banks = await tx.learnTestBank.findMany({
     where: {
       session: {
@@ -270,12 +308,9 @@ export async function provisionMacroTwoOpeningBank(
         session.id,
         pool,
         scope,
-        "opening-depth-v1",
-        macroTwoOpeningEvidence[pool],
-        [
-          "Match each independent observation to the result justified by the stated model.",
-          "Ghép từng quan sát độc lập với kết luận phù hợp với các giả định đã nêu.",
-        ],
+        version,
+        evidence[pool],
+        prompt,
       ))
         pending.push({
           ...rest,
@@ -293,7 +328,7 @@ export async function provisionMacroTwoOpeningBank(
   if (count) {
     await validateCourseAssessments(tx, courseId);
     console.info(
-      `Macroeconomics II opening: ${count} reasoning questions added.`,
+      `Macroeconomics II ${version}: ${count} reasoning questions added.`,
     );
   }
   return count;

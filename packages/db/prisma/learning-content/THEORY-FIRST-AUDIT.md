@@ -714,3 +714,30 @@ Signed-in local checks confirmed both language versions of the new
 readings, expanded practice with solutions closed, and the two existing
 workshop CSV links. Both CSV endpoints returned HTTP 200 in production.
 The later Macroeconomics II sections are outside this opening pass.
+
+### Macroeconomics II: Inflation and fiscal policy
+
+Expanded the required inflation foundations and fiscal-instruments
+reading, then added two optional theory readings before the existing
+workshops. The course still teaches the three Phillips channels, policy
+timing, and debt reconciliation on the required path. The optional
+readings develop the persistence calculation and derive the debt ratio
+from the opening and closing accounts. CORE Econ remains the primary
+textbook; the IMF guide is assigned only to the new debt-accounting
+reading. The original workshop datasets remain attached to their tasks.
+
+| Objective | Lesson and source | Ungraded and timed checks |
+| --- | --- | --- |
+| Distinguish competing claims, demand pressure and supply costs | Conflicting Claims on Output and Inflation; CORE Econ §§4.4–4.6 | Inflation practice 1–3 and 5; bank items on Phillips-curve shifts, movement, and potential output |
+| Separate temporary price changes from persistent inflation and distinguish forecast horizons | Anchored Expectations and Disinflation; CORE Econ §§5.5 and 5.10 | Inflation practice 4–6; Figure 5.7; bank items on disinflation, forecast horizons, and model comparisons |
+| Distinguish automatic stabilization, approval, implementation and transmission | Fiscal Instruments and Monetary Instruments; CORE Econ §§5.2 and 5.6–5.8 | Fiscal practice 1–2 and 4; Exercise 5.5; bank items on transfers, timing and the counterfactual |
+| Keep the primary balance, interest, debt stocks and refinancing exposure separate | From the Primary Balance to the Debt Stock; IMF TNM 2021/005 §§III.A–D, after CORE Econ; required Debt Ratio Reconciliation | Fiscal practice 3 and 5–6; bank items on balances, rates, currency exposure and the ratio denominator |
+
+Each chapter has six bilingual original self-checks with collapsed
+explanations, plus selected CORE Econ activities. Added 15 matching items
+to each affected section review and 30 to each cumulative exam. The
+populated rollout test verified that the assessment placement, old
+questions, a frozen attempt, an instructor translation, and existing
+enrollment and completion records were unchanged. All four updated
+banks drew ten non-repeating attempts in the fixture. Banking, open
+economy, financial crises and growth are outside this pass.
