@@ -39,8 +39,8 @@ OpenStax 2e [risk and return across assets](https://openstax.org/books/principle
 and CFA Institute's [performance evaluation](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/portfolio-performance-evaluation).
 Assign further materials only to lessons that actually rely on them.
 
-Status: portfolio policy, return/allocation, and diversification are provisioned
-as a private draft. For each later unit, write standalone bilingual
+Status: portfolio policy, return/allocation, diversification, and factor risk
+are provisioned as a private draft. For each later unit, write standalone bilingual
 theory before one worked example and a
 separate practice case with a collapsed solution. End with chapter-aligned
 self-checks and a distinct timed review. Require separate midterm and
@@ -119,3 +119,25 @@ the CSV figures and frontier results, and drew ten non-repeating forms from
 the 100-question bilingual review. A database rehearsal confirmed that only
 the exact two-unit private draft accepts the append, without replacing edited
 lessons or questions, an existing enrollment, a completion, or a saved attempt.
+
+## Unit 4: Beta, factors and tracking risk
+
+| Theory lesson | Textbook reference | Assigned companion |
+| --- | --- | --- |
+| Beta, the index model and residual variance | §§8.1–8.3 | CFA Institute, Portfolio Risk and Return, Part II |
+| CAPM versus historical regression | §§9.1–9.2 | MIT OpenCourseWare, The CAPM and APT |
+| Several factors and active exposures | §§10.1–10.5 | CFA Institute, Using Multifactor Models |
+| Matched active returns and tracking error | §8.5 and preview of Ch. 24 | CFA Institute, Measuring and Managing Market Risk |
+| Alpha versus evidence of skill | §9.3 and selected Ch. 13 | CFA Institute, Portfolio Performance Evaluation |
+
+The original six-row CSV belongs only to the paired-return workshop. Actual
+and policy have the same fitted beta (0.80), intercept (0.10 points per month)
+and zero mean active return, but monthly tracking error is 0.4733%. The separate
+two-factor case reconciles an active loss of 0.59 points to market and currency
+sensitivity, then tests a revised allocation that trails policy by 0.335 points
+against a 0.50-point limit. Neither case supports a skill or trading claim.
+The readings, original CSV and workshop figures were checked independently.
+Both workshops and seven self-checks have collapsed solutions. The timed
+review uses ten questions in 32 minutes from 100 bilingual questions spanning
+ten non-repeating forms. The private append checks all three predecessors and
+preserves earlier lesson and bank edits, enrollments, completions and attempts.

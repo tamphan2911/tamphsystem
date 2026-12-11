@@ -5,12 +5,15 @@ import {
 } from "../apps/web/sites/learn/lib/assessmentStructure";
 import { investmentDiversificationReview } from "../packages/db/prisma/learning-content/financial-investment/diversification-review";
 import { investmentDiversification } from "../packages/db/prisma/learning-content/financial-investment/diversification";
+import { investmentFactorReview } from "../packages/db/prisma/learning-content/financial-investment/factor-review";
+import { investmentFactors } from "../packages/db/prisma/learning-content/financial-investment/factors";
 import { investmentPolicyReview } from "../packages/db/prisma/learning-content/financial-investment/policy-review";
 import { investmentPolicy } from "../packages/db/prisma/learning-content/financial-investment/policy";
 import { investmentReturnReview } from "../packages/db/prisma/learning-content/financial-investment/return-review";
 import { investmentReturns } from "../packages/db/prisma/learning-content/financial-investment/returns";
 import {
   financialInvestmentId,
+  investmentDiversificationId,
   investmentPolicyId,
   investmentReturnsId,
 } from "../packages/db/prisma/learning-content/financial-investment/textbook";
@@ -29,6 +32,10 @@ export function buildInvestmentDiversification(): Prisma.ModuleCreateWithoutCour
     investmentDiversificationReview(),
     3,
   );
+}
+
+export function buildInvestmentFactors(): Prisma.ModuleCreateWithoutCourseInput {
+  return buildUnit(investmentFactors, investmentFactorReview(), 4);
 }
 
 function buildUnit(
@@ -118,6 +125,14 @@ export function provisionInvestmentDiversification(
     tx,
     [investmentPolicyId, investmentReturnsId],
     buildInvestmentDiversification,
+  );
+}
+
+export function provisionInvestmentFactors(tx: Prisma.TransactionClient) {
+  return appendInvestmentUnit(
+    tx,
+    [investmentPolicyId, investmentReturnsId, investmentDiversificationId],
+    buildInvestmentFactors,
   );
 }
 

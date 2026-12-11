@@ -4,6 +4,7 @@ export const financialInvestmentId = "financial-investment";
 export const investmentPolicyId = `${financialInvestmentId}-policy`;
 export const investmentReturnsId = `${financialInvestmentId}-returns-and-allocation`;
 export const investmentDiversificationId = `${financialInvestmentId}-diversification`;
+export const investmentFactorsId = `${financialInvestmentId}-factor-exposures`;
 
 export const investmentBook = {
   author: "Zvi Bodie, Alex Kane, and Alan J. Marcus",
@@ -87,3 +88,26 @@ export const investmentDiversificationReadings = {
 
 export const investmentPairedReturnsCsv =
   "/course-materials/practice/financial-investment/paired-monthly-returns.csv";
+
+export const investmentFactorReadings = {
+  beta: cfa(
+    "CFA Institute: Portfolio Risk and Return, Part II",
+    "portfolio-risk-return-part-2",
+  ),
+  capm: [
+    "MIT OpenCourseWare: The CAPM and APT",
+    "https://ocw.mit.edu/courses/15-401-finance-theory-i-fall-2008/pages/video-lectures-and-slides/the-capm-and-apt/",
+  ] as const,
+  multifactor: cfa(
+    "CFA Institute: Using Multifactor Models",
+    "using-multifactor-models",
+  ),
+  tracking: cfa(
+    "CFA Institute: Measuring and Managing Market Risk",
+    "measuring-managing-market-risk",
+  ),
+  appraisal: investmentPolicyReadings.benchmark,
+};
+
+export const investmentFactorReturnsCsv =
+  "/course-materials/practice/financial-investment/factor-monthly-returns.csv";
