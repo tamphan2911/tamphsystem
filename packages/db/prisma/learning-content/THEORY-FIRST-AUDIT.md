@@ -355,3 +355,23 @@ path. The update preserves session IDs, saved reading time, section credit,
 instructor-edited material, assessment banks, midterm scope and a frozen
 attempt. The expansion does not replace the graded banks or independently
 sign off on the remaining theory-led courses.
+
+### Microeconomics: inherited foundations and final review
+
+Inventoried the inherited text sessions in the saved ten-section sequence.
+Revised the two foundations on economic claims and economic systems: each
+now states the distinctions first, connects them to the corresponding
+OpenStax passage (§§2.3 and 1.2/1.4), and provides an original prompt and
+collapsed bilingual explanation. The final review no longer repeats the
+market tax and Cournot calculation workshops from earlier sections. The
+same session IDs now ask students to compare welfare under different
+externality charges (§12.1) and compare best responses before and after a
+payoff change (§10.2). The earlier workshops still teach their original
+methods.
+
+The complete local setup revised all four stock sessions. A populated
+rollback rehearsal retained a Vietnamese-only instructor edit, a custom
+title, section and assessment order, an exam attempt, completion and
+reading records, and enrollment. Independent checks reproduced both
+welfare comparisons and the pure-strategy equilibria. The rest of the
+inherited readings and full authenticated production review remain open.
