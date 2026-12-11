@@ -420,6 +420,14 @@ const catalog: Record<string, CourseReadings> = {
           pair("PostgreSQL 16: CSV import with COPY", "PostgreSQL 16: Nhập CSV bằng COPY"),
           pgDocs("sql-copy"),
         ),
+        online(
+          pair("PostgreSQL 16: Joining tables", "PostgreSQL 16: Nối bảng"),
+          pgDocs("tutorial-join"),
+        ),
+        online(
+          pair("PostgreSQL 16: Table constraints", "PostgreSQL 16: Ràng buộc của bảng"),
+          pgDocs("ddl-constraints"),
+        ),
       ]),
     ],
   },

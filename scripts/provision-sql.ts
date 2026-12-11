@@ -6,6 +6,8 @@ import {
 import { sqlCourse } from "../packages/db/prisma/learning-content/sql/model";
 import { sqlImportReview } from "../packages/db/prisma/learning-content/sql/import-review";
 import { sqlImportUnit } from "../packages/db/prisma/learning-content/sql/import-unit";
+import { sqlJoinReview } from "../packages/db/prisma/learning-content/sql/join-review";
+import { sqlJoinUnit } from "../packages/db/prisma/learning-content/sql/join-unit";
 import { sqlQueryFoundations } from "../packages/db/prisma/learning-content/sql/query-foundations";
 import { sqlQueryReview } from "../packages/db/prisma/learning-content/sql/query-review";
 
@@ -14,7 +16,7 @@ export function buildSqlFoundations(): Prisma.ModuleCreateWithoutCourseInput {
 }
 
 function buildSqlSection(
-  unit: typeof sqlQueryFoundations | typeof sqlImportUnit,
+  unit: typeof sqlQueryFoundations | typeof sqlImportUnit | typeof sqlJoinUnit,
   bank: ReturnType<typeof sqlQueryReview>,
   order: number,
 ): Prisma.ModuleCreateWithoutCourseInput {
@@ -88,28 +90,52 @@ export async function provisionSqlDraft(
 }
 
 export async function provisionSqlImportUnit(tx: Prisma.TransactionClient) {
-  const marker = "sql-types-and-import-v1";
+  return appendSqlUnit(
+    tx,
+    [sqlQueryFoundations.id],
+    sqlImportUnit,
+    sqlImportReview,
+  );
+}
+
+export async function provisionSqlJoinUnit(tx: Prisma.TransactionClient) {
+  return appendSqlUnit(
+    tx,
+    [sqlQueryFoundations.id, sqlImportUnit.id],
+    sqlJoinUnit,
+    sqlJoinReview,
+  );
+}
+
+async function appendSqlUnit(
+  tx: Prisma.TransactionClient,
+  previous: readonly string[],
+  unit: Parameters<typeof buildSqlSection>[0],
+  review: () => ReturnType<typeof sqlQueryReview>,
+) {
+  const marker = `${unit.id}-v1`;
   if (await tx.learnProvisioning.findUnique({ where: { key: marker } }))
     return false;
   const course = await tx.course.findUnique({
     where: { id: sqlCourse.id },
     select: {
       isPublished: true,
-      modules: { select: { id: true, order: true } },
+      modules: { orderBy: { order: "asc" }, select: { id: true, order: true } },
     },
   });
   if (
     !course ||
     course.isPublished ||
-    course.modules.length !== 1 ||
-    course.modules[0]!.id !== sqlQueryFoundations.id ||
-    course.modules[0]!.order !== 1
+    course.modules.length !== previous.length ||
+    course.modules.some(
+      ({ id, order }, i) => id !== previous[i] || order !== i + 1,
+    )
   )
     return false;
   await tx.course.update({
     where: { id: sqlCourse.id },
     data: {
-      modules: { create: buildSqlSection(sqlImportUnit, sqlImportReview(), 2) },
+      modules: { create: buildSqlSection(unit, review(), previous.length + 1) },
     },
   });
   await tx.learnProvisioning.create({ data: { key: marker } });
