@@ -16,7 +16,7 @@ for labs. Econometrics I or equivalent regression and inference is expected.
 | Ch. 4 | Causal graphs and adjustment (draft) | Read three annotated DAGs; reproduce the effect of adjusting for a common cause, mediator and collider in base R. |
 | Ch. 5 | Unconfoundedness and overlap (draft) | Compare exact matching, normalized propensity weights and regression standardization for ATE and ATT; check balance, weight concentration and a missing comparison stratum. |
 | Ch. 6 | Regression discontinuity (draft) | Verify sharp assignment and the local estimand, fit two limits in R, and check bandwidth, support, baseline outcomes and competing policies. |
-| Ch. 7 | Instrumental variables | Separate first stage, reduced form and local effect; identify weak instruments and defend the exclusion restriction. |
+| Ch. 7 | Instrumental variables (draft) | Derive Wald, 2SLS and LATE; compare strong and weak invitation designs and recover a fuzzy cutoff effect in R. |
 | Ch. 8 | Causal panel designs | Separate within-unit comparisons from pooled comparisons and report time-varying concerns. |
 | Ch. 9–10 | Difference-in-differences and event studies | Compare appropriate cohorts, test design implications, and qualify anticipation, staggered timing and pretrend evidence. |
 | Ch. 11 | Synthetic control | Build weights, inspect prefit and run placebo or leave-one-out analyses. |
@@ -74,3 +74,11 @@ that leaves the baseline smooth. Each script saves a language-matched PNG locall
 do not report empirical confidence intervals from the constructed observations.
 Regenerate with `node --import tsx scripts/generate-econometrics-two-discontinuity.ts`
 and test with `node --import tsx --test scripts/provision-econometrics-two-discontinuity.test.ts`.
+
+The fifth lab separates assignment, participation and weekly orders. Both
+simulated lotteries have a complier effect of six orders per week, but the
+first stages differ (0.50 vs. 0.125), so a direct invitation effect distorts
+the weak design more. The fuzzy cutoff has separate jumps of 0.50 and 3.
+Use the same score window for both, and interpret the ratio for compliers at
+the cutoff. Regenerate with `node --import tsx scripts/generate-econometrics-two-instruments.ts`
+and test with `node --import tsx --test scripts/provision-econometrics-two-instruments.test.ts`.

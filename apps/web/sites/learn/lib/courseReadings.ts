@@ -14,6 +14,7 @@ import { advancedEconometricsBook, econometricsTwoId, potentialOutcomesChapter }
 import { graphsChapter } from "@repo/db/prisma/learning-content/econometrics-2/graphs-data";
 import { overlapChapter } from "@repo/db/prisma/learning-content/econometrics-2/overlap-data";
 import { discontinuityChapter } from "@repo/db/prisma/learning-content/econometrics-2/discontinuity-data";
+import { instrumentsChapter } from "@repo/db/prisma/learning-content/econometrics-2/instruments-data";
 import {
   fintechTextbook,
   sources as fintechSources,
@@ -254,6 +255,10 @@ const catalog: Record<string, CourseReadings> = {
       online(pair("Chapter 6: Continuity at the cutoff", "Chương 6: Tính liên tục tại ngưỡng"), discontinuityChapter + "#smoothness-assumption"),
       online(pair("Chapter 6: Estimation and inference", "Chương 6: Ước lượng và suy luận"), discontinuityChapter + "#estimation"),
       online(pair("Chapter 6: Diagnostic checks", "Chương 6: Kiểm tra chẩn đoán"), discontinuityChapter + "#challenges-to-identification"),
+      online(pair("Chapter 7: The Wald estimator", "Chương 7: Ước lượng Wald"), instrumentsChapter + "#iv-and-the-wald-estimator"),
+      online(pair("Chapter 7: Two-stage least squares", "Chương 7: Bình phương tối thiểu hai giai đoạn"), instrumentsChapter + "#two-stage-least-squares"),
+      online(pair("Chapter 7: Weak instruments and local effects", "Chương 7: Công cụ yếu và tác động cục bộ"), instrumentsChapter + "#weak-instruments"),
+      online(pair("Chapter 7: Fuzzy discontinuity", "Chương 7: Hồi quy gián đoạn ngưỡng mềm"), instrumentsChapter + "#fuzzy-rdd"),
     ])],
   },
   econometrics: {

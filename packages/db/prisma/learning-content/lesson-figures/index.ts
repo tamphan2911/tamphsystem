@@ -12,6 +12,7 @@ import { randomizationFigures } from "../econometrics-2/randomization-figures";
 import { graphFigures } from "../econometrics-2/graphs-figures";
 import { overlapFigures } from "../econometrics-2/overlap-figures";
 import { discontinuityFigures } from "../econometrics-2/discontinuity-figures";
+import { instrumentsFigures } from "../econometrics-2/instruments-figures";
 
 const periods = [1, 2, 3, 4, 5, 6, 7, 8];
 const trend = [100, 104, 108, 112, 116, 120, 124, 128];
@@ -38,6 +39,7 @@ export const readingFigureCatalog = {
   ...graphFigures,
   ...overlapFigures,
   ...discontinuityFigures,
+  ...instrumentsFigures,
   ...readingSampleFigures,
   ...structuredReadingFigures,
   "crowd-risk-calibration": {
