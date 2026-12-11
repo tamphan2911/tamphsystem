@@ -466,6 +466,9 @@ const catalog: Record<string, CourseReadings> = {
       online(pair("Chapter 6: Visualizing amounts", "Chương 6: Biểu diễn số lượng"), visualBook.url + "visualizing-amounts.html"),
       online(pair("Chapter 10: Visualizing proportions", "Chương 10: Biểu diễn tỷ trọng"), visualBook.url + "visualizing-proportions.html"),
       online(pair("Chapter 11: Nested proportions", "Chương 11: Tỷ trọng trong nhóm lồng nhau"), visualBook.url + "nested-proportions.html"),
+      online(pair("Chapter 7: Histograms and density plots", "Chương 7: Histogram và đồ thị mật độ"), visualBook.url + "histograms-density-plots.html"),
+      online(pair("Chapter 8: ECDF and Q–Q plots", "Chương 8: ECDF và đồ thị Q–Q"), visualBook.url + "ecdf-qq.html"),
+      online(pair("Chapter 9: Compare distributions", "Chương 9: So sánh nhiều phân bố"), visualBook.url + "boxplots-violins.html"),
     ])],
   },
   [statisticsCourseId]: {

@@ -131,18 +131,29 @@ export function LearnPlot({
           }))
         : (frame.points ?? []).map(({ at: [a, b], tone }, index) => ({
             label:
-              data.kind === "interval"
-                ? ([
-                    lang ? "Cận dưới" : "Lower bound",
-                    lang ? "Cận trên" : "Upper bound",
-                    lang ? "Ước lượng" : "Estimate",
-                  ][index] ?? "")
-                : (data.xTicks?.find(([value]) => value === a)?.[1][lang] ??
-                  data.legend?.[tone]?.[lang] ??
-                  ""),
+              data.kind === "ecdf"
+                ? (data.legend?.[tone]?.[lang] ?? "")
+                : data.kind === "interval"
+                  ? ([
+                      lang ? "Cận dưới" : "Lower bound",
+                      lang ? "Cận trên" : "Upper bound",
+                      lang ? "Ước lượng" : "Estimate",
+                    ][index] ?? "")
+                  : (data.xTicks?.find(([value]) => value === a)?.[1][lang] ??
+                    data.legend?.[tone]?.[lang] ??
+                    ""),
             first:
-              data.kind === "categorical-dot" ? `${format(b)}%` : format(a),
-            second: strip || data.kind === "categorical-dot" ? "" : format(b),
+              data.kind === "ecdf"
+                ? lang
+                  ? `${format(b)}% không quá ${format(a)} phút`
+                  : `${format(b)}% at or below ${format(a)} minutes`
+                : data.kind === "categorical-dot"
+                  ? `${format(b)}%`
+                  : format(a),
+            second:
+              strip || data.kind === "categorical-dot" || data.kind === "ecdf"
+                ? ""
+                : format(b),
           }));
   return (
     <div className="space-y-3">

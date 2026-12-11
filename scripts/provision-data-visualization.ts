@@ -6,6 +6,8 @@ import {
 import { encodingsReview } from "../packages/db/prisma/learning-content/data-visualization/encodings-review";
 import { comparisonsReview } from "../packages/db/prisma/learning-content/data-visualization/comparisons-review";
 import { comparisonsUnit } from "../packages/db/prisma/learning-content/data-visualization/comparisons-unit";
+import { distributionsReview } from "../packages/db/prisma/learning-content/data-visualization/distributions-review";
+import { distributionsUnit } from "../packages/db/prisma/learning-content/data-visualization/distributions-unit";
 import { encodingsUnit } from "../packages/db/prisma/learning-content/data-visualization/encodings-unit";
 import { dataVisualizationId as id } from "../packages/db/prisma/learning-content/data-visualization/model";
 
@@ -98,26 +100,47 @@ export async function provisionDataVisualizationDraft(
 export async function provisionDataVisualizationComparisons(
   tx: Prisma.TransactionClient,
 ) {
+  return appendUnit(tx, [encodingsUnit.id], comparisonsUnit, comparisonsReview);
+}
+
+export async function provisionDataVisualizationDistributions(
+  tx: Prisma.TransactionClient,
+) {
+  return appendUnit(
+    tx,
+    [encodingsUnit.id, comparisonsUnit.id],
+    distributionsUnit,
+    distributionsReview,
+  );
+}
+
+async function appendUnit(
+  tx: Prisma.TransactionClient,
+  previous: readonly string[],
+  source: typeof encodingsUnit,
+  bank: typeof encodingsReview,
+) {
   await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${"learn-provision:" + id}))`;
   const course = await tx.course.findUnique({
     where: { id },
     select: {
       isPublished: true,
-      modules: { select: { id: true, order: true } },
+      modules: { orderBy: { order: "asc" }, select: { id: true, order: true } },
     },
   });
   if (
     !course ||
     course.isPublished ||
-    course.modules.length !== 1 ||
-    course.modules[0]?.id !== encodingsUnit.id ||
-    course.modules[0]?.order !== 1
+    course.modules.length !== previous.length ||
+    course.modules.some(
+      ({ id, order }, i) => id !== previous[i] || order !== i + 1,
+    )
   )
     return false;
   await tx.course.update({
     where: { id },
     data: {
-      modules: { create: buildUnit(comparisonsUnit, comparisonsReview(), 2) },
+      modules: { create: buildUnit(source, bank(), previous.length + 1) },
     },
   });
   return true;

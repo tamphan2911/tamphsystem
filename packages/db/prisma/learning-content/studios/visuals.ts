@@ -23,6 +23,7 @@ export type StudioVisual = {
     | "bar-chart"
     | "stacked-bar"
     | "categorical-dot"
+    | "ecdf"
     | "response-curve"
     | "waterfall"
     | "interval"

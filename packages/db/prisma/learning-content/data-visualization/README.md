@@ -8,7 +8,7 @@ Primary text: Claus O. Wilke, [Fundamentals of Data Visualization](https://claus
 | --- | --- | --- |
 | 2–4, 6, 19 | Encodings, scales, and honest comparisons (draft) | Diagnose cropped magnitude bars, verify common scales, and reproduce a labeled position comparison from the same rates and counts. |
 | 6, 10–11 | Comparing amounts, proportions and parts of a whole (draft) | Compare ranked bars, aligned dots, and a 100% stack; explain how channel weights affect combined rates. |
-| 7–9 | Visualizing distributions | Fit histogram bin choices to the question; verify density for unequal widths; compare distributions without hiding denominators or outliers. |
+| 7–9 | Visualizing distributions (draft) | Compare unequal-bin density histograms, cumulative threshold rates and box plots with recorded observations. |
 | 12, 16 | Relationships and uncertainty | Read scatterplots, distinguish association from explanation, and pair estimates and intervals with their assumptions and units. |
 | 13–14, 21 | Time series and small multiples | Keep period meaning and missing dates visible, compare independently scaled panels honestly, and use a reference or normalized series where justified. |
 | 18–20, 22–23, 28–29 | Readability and a chart audit capstone | Rebuild a set of potentially misleading charts, publish exact values and accessible alternatives, and explain what the corrected figures do not establish. |
@@ -25,4 +25,8 @@ The timed review supports ten distinct bilingual forms. A local PostgreSQL test 
 
 The branch-by-channel dataset reconciles to every first-unit branch count and rate. Separate ranked panels reproduce the different volume and outcome rankings. The site stack shows textures and exact shares; the notebooks compute full denominators, visualize the within-channel comparison, and test an additional open cohort without changing source data. Both solved notebooks and edited starters ran in both locales. The ten-form review tests interpretation, denominator choice, chart repair, and aggregation; the append test preserves earlier lessons, enrollments and completions.
 
-Regenerate with `node --import tsx scripts/generate-dataviz-encodings.ts` and `node --import tsx scripts/generate-dataviz-comparisons.ts`. Run `node --import tsx --test scripts/provision-data-visualization.test.ts scripts/provision-dataviz-comparisons.test.ts` with Python, matplotlib and nbformat available. Set `DATAVIZ_DATABASE_URL` to a migrated, disposable PostgreSQL database on `127.0.0.1` for the draft tests.
+## Distribution unit audit
+
+The third unit uses a separate pilot week and an original 31-row wait log. Ten desk and 18 online waits are recorded; three rows have blank times. Common histogram bins and density scales preserve area for unequal widths. The exact 20-minute shares are 9/10 and 8/18; the added 60-minute scenario changes the online share to 8/19 and checks inclusion in the last bin. Local Jupyter checks run both notebook languages, reject the unedited calculations, verify the figures and include every observed dot. The timed review draws ten distinct bilingual forms. The append test confirms that the previous units, edited teaching text and student progress are preserved.
+
+Regenerate with `node --import tsx scripts/generate-dataviz-encodings.ts`, `node --import tsx scripts/generate-dataviz-comparisons.ts`, and `node --import tsx scripts/generate-dataviz-distributions.ts`. Run `node --import tsx --test scripts/provision-data-visualization.test.ts 'scripts/provision-dataviz-*.test.ts'` with Python, NumPy, Matplotlib 3.10+ and nbformat available. Set `DATAVIZ_DATABASE_URL` to a migrated, disposable PostgreSQL database on `127.0.0.1` for the draft tests.
