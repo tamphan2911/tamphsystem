@@ -60,3 +60,23 @@ export const accountingTransactionReadings = {
   trial: passage("OpenStax §3.6", "3-6-prepare-a-trial-balance"),
   practice: passage("OpenStax Ch. 3, Exercise Set A", "3-exercise-set-a"),
 };
+
+export const accountingAdjustmentReadings = {
+  cutOff: passage(
+    "OpenStax §4.1",
+    "4-1-explain-the-concepts-and-guidelines-affecting-adjusting-entries",
+  ),
+  types: passage(
+    "OpenStax §4.2",
+    "4-2-discuss-the-adjustment-process-and-illustrate-common-types-of-adjusting-entries",
+  ),
+  posting: passage(
+    "OpenStax §4.3",
+    "4-3-record-and-post-the-common-types-of-adjusting-entries",
+  ),
+  balance: passage(
+    "OpenStax §4.4",
+    "4-4-use-the-ledger-balances-to-prepare-an-adjusted-trial-balance",
+  ),
+  practice: passage("OpenStax Ch. 4, Exercise Set A", "4-exercise-set-a"),
+};

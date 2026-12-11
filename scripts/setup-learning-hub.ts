@@ -129,7 +129,7 @@ import { provisionEconometricsDraft, releaseEconometricsCourse } from "./provisi
 import { completeEconometricsTwoDraft, provisionEconometricsTwoDid, provisionEconometricsTwoDiscontinuity, provisionEconometricsTwoDraft, provisionEconometricsTwoGraphs, provisionEconometricsTwoInstruments, provisionEconometricsTwoOverlap, provisionEconometricsTwoPanel, provisionEconometricsTwoStaggered, provisionEconometricsTwoSynthetic, provisionEconometricsTwoTimeSeries, releaseEconometricsTwo } from "./provision-econometrics-two";
 import { provisionBusinessInformationSystems } from "./provision-business-information-systems";
 import { provisionStatistics } from "./provision-statistics";
-import { provisionAccountingDraft, provisionAccountingTransactions } from "./provision-principles-of-accounting";
+import { provisionAccountingAdjustments, provisionAccountingDraft, provisionAccountingTransactions } from "./provision-principles-of-accounting";
 import { completeDataVisualizationDraft, provisionDataVisualizationComparisons, provisionDataVisualizationDistributions, provisionDataVisualizationDraft, provisionDataVisualizationRelationships, provisionDataVisualizationTimeSeries, releaseDataVisualization } from "./provision-data-visualization";
 import {
   provisionSqlAggregateUnit,
@@ -760,6 +760,7 @@ async function main() {
       await provisionStatistics(tx, author?.id);
       await provisionAccountingDraft(tx, author?.id);
       await provisionAccountingTransactions(tx);
+      await provisionAccountingAdjustments(tx);
       await provisionSqlDraft(tx, author?.id);
       await provisionSqlImportUnit(tx);
       await provisionSqlJoinUnit(tx);

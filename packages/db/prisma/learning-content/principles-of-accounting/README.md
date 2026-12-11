@@ -12,7 +12,7 @@ teach Vietnam's statutory forms, taxes, or reporting requirements.
 | --- | --- | --- |
 | What financial statements tell us | Ch. 1–2 | Authored: purpose and users, four statements, accounting equation, accrual versus cash, equity changes; workshop, five ungraded checks, and section review |
 | From transaction to trial balance | Ch. 3 | Authored: source evidence, normal balances, journal, ledger, unadjusted trial balance; print-shop workshop, five ungraded checks, and section review |
-| Adjusting entries | Ch. 4 | Planned: accruals and deferrals, depreciation, adjusted trial balance |
+| Adjusting entries and the reporting period | Ch. 4 | Authored: cut-off, accruals and deferrals, depreciation, adjusted trial balance; extended print-shop workshop, five ungraded checks, and section review |
 | Completing the cycle | Ch. 5 | Planned: prepare statements, close temporary accounts and check the post-closing trial balance; midterm |
 | Merchandising and inventory | Ch. 6, 10 | Planned: cost of goods sold, gross margin, inventory records and cost flows |
 | Cash, controls and receivables | Ch. 8–9 | Planned: separate custody, authorization and recording; reconcile bank and book balances and account for uncollectible amounts |
@@ -31,6 +31,12 @@ and credits and 50 million VND in each net trial-balance column. Misclassifying
 the customer advance still gives 50 and 50; the independent wrong-side posting
 instead gives 22 and 28. Both language paths, the sidebar links, collapsed
 solutions, ten review rotations and the append-only draft update were rehearsed.
+
+Chapter 4 checks: five entries build on the expanded Chapter 3 ledger. Cash
+stays at 24 million VND; the adjusted trial balance totals 62.5 million per side,
+profit is 10.5 million, and the machine's carrying amount is 17.5 million.
+Both languages and the collapsed solutions were rehearsed in the browser;
+local database tests verify ten review forms and preserve prior progress.
 
 Do not enable publication until the planned units and assessments have been
 authored, rehearsed against production-shaped data, and reviewed in both languages.

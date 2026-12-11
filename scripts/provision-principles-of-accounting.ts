@@ -3,6 +3,8 @@ import {
   assessmentContent,
   assessmentTitle,
 } from "../apps/web/sites/learn/lib/assessmentStructure";
+import { accountingAdjustments } from "../packages/db/prisma/learning-content/principles-of-accounting/adjustments";
+import { accountingAdjustmentsReview } from "../packages/db/prisma/learning-content/principles-of-accounting/adjustments-review";
 import { accountingFoundations } from "../packages/db/prisma/learning-content/principles-of-accounting/foundations";
 import { accountingFoundationsReview } from "../packages/db/prisma/learning-content/principles-of-accounting/foundations-review";
 import { accountingTransactions } from "../packages/db/prisma/learning-content/principles-of-accounting/transactions";
@@ -18,6 +20,10 @@ export function buildAccountingFoundations(): Prisma.ModuleCreateWithoutCourseIn
 
 export function buildAccountingTransactions(): Prisma.ModuleCreateWithoutCourseInput {
   return buildUnit(accountingTransactions, accountingTransactionsReview(), 2);
+}
+
+export function buildAccountingAdjustments(): Prisma.ModuleCreateWithoutCourseInput {
+  return buildUnit(accountingAdjustments, accountingAdjustmentsReview(), 3);
 }
 
 function buildUnit(
@@ -109,26 +115,49 @@ export async function provisionAccountingDraft(
 export async function provisionAccountingTransactions(
   tx: Prisma.TransactionClient,
 ) {
+  return appendAccountingUnit(
+    tx,
+    [accountingFoundations.id],
+    buildAccountingTransactions,
+  );
+}
+
+export async function provisionAccountingAdjustments(
+  tx: Prisma.TransactionClient,
+) {
+  return appendAccountingUnit(
+    tx,
+    [accountingFoundations.id, accountingTransactions.id],
+    buildAccountingAdjustments,
+  );
+}
+
+async function appendAccountingUnit(
+  tx: Prisma.TransactionClient,
+  expected: readonly string[],
+  build: () => Prisma.ModuleCreateWithoutCourseInput,
+) {
   await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${"learn-provision:" + id}))`;
   const course = await tx.course.findUnique({
     where: { id },
     select: {
       isPublished: true,
-      modules: { select: { id: true, order: true } },
+      modules: { orderBy: { order: "asc" }, select: { id: true, order: true } },
     },
   });
-  const first = course?.modules[0];
   if (
     !course ||
     course.isPublished ||
-    course.modules.length !== 1 ||
-    first?.id !== accountingFoundations.id ||
-    first.order !== 1
+    course.modules.length !== expected.length ||
+    course.modules.some(
+      (module, index) =>
+        module.id !== expected[index] || module.order !== index + 1,
+    )
   )
     return false;
   await tx.course.update({
     where: { id },
-    data: { modules: { create: buildAccountingTransactions() } },
+    data: { modules: { create: build() } },
   });
   return true;
 }
