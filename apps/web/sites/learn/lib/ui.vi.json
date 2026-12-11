@@ -741,5 +741,19 @@
   "Release decision and repeat-posting controls": "Kiến nghị triển khai và kiểm soát ghi trùng",
   "Distinguish observed mismatch from suspected cause; show qualified normal and retry tests and an approval gate.": "Phân biệt sai lệch đã thấy với nguyên nhân nghi ngờ; trình bày phép thử ghi bình thường, gửi lại và điều kiện duyệt triển khai.",
   "Upload the release decision and reconciliation and testing appendix as PDFs within the listed limits.": "Tải kiến nghị triển khai và phụ lục đối chiếu, kiểm thử dưới dạng PDF trong giới hạn dung lượng đã nêu.",
-  "An instructor grades this project. Submit the release decision and a separate reconciliation and testing appendix.": "Giảng viên chấm bài này. Nộp kiến nghị triển khai và phụ lục đối chiếu, kiểm thử riêng."
+  "An instructor grades this project. Submit the release decision and a separate reconciliation and testing appendix.": "Giảng viên chấm bài này. Nộp kiến nghị triển khai và phụ lục đối chiếu, kiểm thử riêng.",
+  "Replication brief": "Báo cáo tái lập",
+  "R evidence appendix": "Phụ lục bằng chứng R",
+  "Design and data audit": "Thiết kế và kiểm tra dữ liệu",
+  "Verify depot-period keys, timing, eligible donors and the cohort-time estimand in the stated outcome units.": "Kiểm tra khóa điểm–kỳ, thời điểm triển khai, đối chứng đủ điều kiện và đại lượng đích nhóm–kỳ theo đúng đơn vị đo.",
+  "Correct replication": "Tái lập đúng kết quả",
+  "Reproduce all six effects, the first interaction coefficient and the treated-count-weighted event profile.": "Tái lập sáu tác động, hệ số tương tác cho ô đầu và đường sự kiện gộp theo số điểm đã nhận.",
+  "Spillover and support checks": "Kiểm tra lan tỏa và dữ liệu đối chứng",
+  "Predict and verify affected cells, interpret the manual placebo and leave cells missing when clean controls are absent.": "Dự đoán và kiểm tra các ô đổi, diễn giải phép giả dược ở luồng thủ công và để thiếu khi không còn đối chứng sạch.",
+  "Assumptions and recommendation": "Giả định và khuyến nghị",
+  "Distinguish the simulated contrast from empirical causal or significance claims, and name a concrete assumption to investigate.": "Phân biệt chênh lệch mô phỏng với kết luận nhân quả hoặc ý nghĩa thống kê trong thực tế, rồi nêu giả định cụ thể cần kiểm tra.",
+  "Reproducible R evidence": "Bằng chứng R có thể chạy lại",
+  "Include runnable selectable code, exact outputs, the comparison plot and a check that source data did not change.": "Nộp mã chạy được dưới dạng văn bản chọn được, kết quả chính xác, đồ thị so sánh và kiểm tra dữ liệu gốc không đổi.",
+  "Upload the replication brief and R evidence appendix as PDFs within the listed limits.": "Tải báo cáo tái lập và phụ lục bằng chứng R dưới dạng PDF đúng giới hạn dung lượng.",
+  "An instructor grades this project. Submit a replication brief and a separate R evidence appendix.": "Giảng viên chấm bài này. Nộp báo cáo tái lập và phụ lục bằng chứng R thành hai tệp riêng."
 }

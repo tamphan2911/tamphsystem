@@ -1,6 +1,7 @@
 import type { LearnProjectFileKind } from "@repo/db";
 import { PASS_SCORE } from "./exerciseRules";
 import { econometricsCapstoneId } from "@repo/db/prisma/learning-content/econometrics/capstone";
+import { replicationCapstoneId } from "@repo/db/prisma/learning-content/econometrics-2/capstone-data";
 import { bisCapstoneId } from "@repo/db/prisma/learning-content/business-information-systems/capstone";
 import { sqlCapstoneId } from "@repo/db/prisma/learning-content/sql/reconciliation-unit";
 import { capstoneId as chartAuditCapstoneId } from "@repo/db/prisma/learning-content/data-visualization/readability-data";
@@ -399,6 +400,19 @@ const econometricsRubric = [
   },
 ] as const;
 
+const replicationSlots = [
+  { kind: "PROPOSAL", label: "Replication brief", extension: "pdf", maxMB: 4 },
+  { kind: "LITERATURE_REVIEW", label: "R evidence appendix", extension: "pdf", maxMB: 8 },
+] as const;
+
+const replicationRubric = [
+  { key: "question", label: "Design and data audit", detail: "Verify depot-period keys, timing, eligible donors and the cohort-time estimand in the stated outcome units." },
+  { key: "literature", label: "Correct replication", detail: "Reproduce all six effects, the first interaction coefficient and the treated-count-weighted event profile." },
+  { key: "methods", label: "Spillover and support checks", detail: "Predict and verify affected cells, interpret the manual placebo and leave cells missing when clean controls are absent." },
+  { key: "search", label: "Assumptions and recommendation", detail: "Distinguish the simulated contrast from empirical causal or significance claims, and name a concrete assumption to investigate." },
+  { key: "references", label: "Reproducible R evidence", detail: "Include runnable selectable code, exact outputs, the comparison plot and a check that source data did not change." },
+] as const;
+
 const bisSlots = [
   { kind: "PROPOSAL", label: "Release decision", extension: "pdf", maxMB: 4 },
   {
@@ -470,6 +484,14 @@ const chartAuditRubric = [
 
 function instructorProject(sessionId: string) {
   switch (sessionId) {
+    case replicationCapstoneId:
+      return {
+        slots: replicationSlots,
+        rubric: replicationRubric,
+        filenames: ["replication-brief", "r-evidence-appendix"],
+        uploadError: "Upload the replication brief and R evidence appendix as PDFs within the listed limits.",
+        instructions: "An instructor grades this project. Submit a replication brief and a separate R evidence appendix.",
+      };
     case chartAuditCapstoneId:
       return {
         slots: chartAuditSlots,

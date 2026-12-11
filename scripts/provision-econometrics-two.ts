@@ -1,8 +1,14 @@
-import type { Prisma } from "@prisma/client";
+import type { LearnAssessmentKind, Prisma } from "@prisma/client";
 import {
   assessmentContent,
+  assessmentPlacement,
   assessmentTitle,
+  courseSequence,
+  validateCourseAssessments,
 } from "../apps/web/sites/learn/lib/assessmentStructure";
+import { createEnrollmentCode } from "../apps/web/sites/learn/lib/enrollmentCodes";
+import { replicationCapstone } from "../packages/db/prisma/learning-content/econometrics-2/capstone";
+import { econometricsTwoExam, econometricsTwoExamId, econometricsTwoFinalScope, econometricsTwoMidtermScope } from "../packages/db/prisma/learning-content/econometrics-2/exams";
 import { econometricsTwoId as id } from "../packages/db/prisma/learning-content/econometrics-2/model";
 import { randomizationReview } from "../packages/db/prisma/learning-content/econometrics-2/randomization-review";
 import { randomizationUnit } from "../packages/db/prisma/learning-content/econometrics-2/randomization-unit";
@@ -25,17 +31,21 @@ import { syntheticUnit } from "../packages/db/prisma/learning-content/econometri
 import { timeSeriesReview } from "../packages/db/prisma/learning-content/econometrics-2/time-series-review";
 import { timeSeriesUnit } from "../packages/db/prisma/learning-content/econometrics-2/time-series-unit";
 
+const units = [randomizationUnit, graphsUnit, overlapUnit, discontinuityUnit,
+  instrumentsUnit, panelUnit, didUnit, staggeredUnit, syntheticUnit, timeSeriesUnit];
+const completionKey = `${id}-curriculum-v1`;
+const releaseKey = `${id}-release-v1`;
+
 export function buildEconometricsTwoFoundations(): Prisma.ModuleCreateWithoutCourseInput {
   return buildUnit(randomizationUnit, randomizationReview(), 1);
 }
 
 function buildUnit(
   source: typeof randomizationUnit,
-  { blueprint, questions, seconds }: ReturnType<typeof randomizationReview>,
+  review: ReturnType<typeof randomizationReview>,
   order: number,
 ): Prisma.ModuleCreateWithoutCourseInput {
   const { lessons, ...unit } = source;
-  const title = assessmentTitle("SECTION_REVIEW", unit);
   return {
     ...unit,
     order,
@@ -46,34 +56,42 @@ function buildUnit(
           id: `${unit.id}-${key}`,
           order: index + 1,
         })),
-        {
-          ...title,
-          ...assessmentContent([unit], "SECTION_REVIEW"),
-          id: `${unit.id}-review`,
-          order: lessons.length + 1,
-          type: "EXERCISE_QUIZ",
-          assessmentKind: "SECTION_REVIEW",
-          learnExercise: { create: { blueprint, seconds } },
-          learnBank: {
-            create: {
-              ...title,
-              questions: {
-                createMany: {
-                  data: questions.map(
-                    ({ definition, definitionVi, ...question }) => ({
-                      ...question,
-                      definition: definition as Prisma.InputJsonValue,
-                      ...(definitionVi && {
-                        definitionVi: definitionVi as Prisma.InputJsonValue,
-                      }),
-                    }),
-                  ),
-                },
-              },
-            },
+        examSession(`${unit.id}-review`, "SECTION_REVIEW", [unit], review, lessons.length + 1),
+      ],
+    },
+  };
+}
+
+function examSession(
+  sessionId: string,
+  kind: LearnAssessmentKind,
+  scope: readonly { title: string; titleVi: string | null }[],
+  { blueprint, questions, seconds }: ReturnType<typeof randomizationReview>,
+  order: number,
+  percent?: number,
+): Prisma.SessionCreateWithoutModuleInput {
+  const title = assessmentTitle(kind, scope[0]!);
+  return {
+    ...title,
+    ...assessmentContent(scope, kind, percent),
+    id: sessionId,
+    order,
+    type: "EXERCISE_QUIZ",
+    assessmentKind: kind,
+    learnExercise: { create: { blueprint, seconds } },
+    learnBank: {
+      create: {
+        ...title,
+        questions: {
+          createMany: {
+            data: questions.map(({ definition, definitionVi, ...question }) => ({
+              ...question,
+              definition: definition as Prisma.InputJsonValue,
+              ...(definitionVi && { definitionVi: definitionVi as Prisma.InputJsonValue }),
+            })),
           },
         },
-      ],
+      },
     },
   };
 }
@@ -226,5 +244,80 @@ async function appendUnit(
       modules: { create: buildUnit(source, review(), previous.length + 1) },
     },
   });
+  return true;
+}
+
+async function releaseSequence(tx: Prisma.TransactionClient, assessed: boolean) {
+  const sequence = await courseSequence(tx, id);
+  if (sequence.length !== units.length) return null;
+  const placement = assessmentPlacement(sequence);
+  if (
+    !placement ||
+    placement.midtermScope.join() !== econometricsTwoMidtermScope.join() ||
+    sequence.map(({ id }) => id).join() !== econometricsTwoFinalScope.join()
+  ) throw new Error("Econometrics II assessment scopes do not match the course sequence.");
+  for (const [i, unit] of units.entries()) {
+    const expected = [
+      ...unit.lessons.map(({ key }) => `${unit.id}-${key}`),
+      `${unit.id}-review`,
+      ...(assessed && unit.id === placement.midtermModuleId ? [econometricsTwoExamId("MIDTERM")] : []),
+      ...(assessed && unit.id === placement.finalModuleId ? [econometricsTwoExamId("FINAL"), replicationCapstone.id] : []),
+    ];
+    if (sequence[i]!.sessions.map(({ id }) => id).join() !== expected.join()) {
+      throw new Error(`Econometrics II lesson sequence changed in ${unit.id}.`);
+    }
+  }
+  return { sequence, placement };
+}
+
+export async function completeEconometricsTwoDraft(tx: Prisma.TransactionClient) {
+  await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${"learn-provision:" + id}))`;
+  const course = await tx.course.findUnique({ where: { id }, select: { isPublished: true } });
+  if (!course || course.isPublished || await tx.learnProvisioning.findUnique({ where: { key: completionKey } })) return false;
+  const ready = await releaseSequence(tx, false);
+  if (!ready) return false;
+  const { placement, sequence } = ready;
+  const midterm = sequence.find(({ id }) => id === placement.midtermModuleId)!;
+  const final = sequence.find(({ id }) => id === placement.finalModuleId)!;
+  const nextOrder = (module: typeof midterm) => Math.max(0, ...module.sessions.map(({ order }) => order)) + 1;
+  await tx.module.update({
+    where: { id: midterm.id },
+    data: { sessions: { create: examSession(econometricsTwoExamId("MIDTERM"), "MIDTERM", sequence.slice(0, econometricsTwoMidtermScope.length), econometricsTwoExam("MIDTERM"), nextOrder(midterm), placement.midtermPercent) } },
+  });
+  await tx.module.update({
+    where: { id: final.id },
+    data: { sessions: { create: [
+      examSession(econometricsTwoExamId("FINAL"), "FINAL", sequence, econometricsTwoExam("FINAL"), nextOrder(final)),
+      { ...replicationCapstone, order: nextOrder(final) + 1 },
+    ] } },
+  });
+  await validateCourseAssessments(tx, id);
+  await tx.learnProvisioning.create({ data: { key: completionKey } });
+  return true;
+}
+
+export async function releaseEconometricsTwo(tx: Prisma.TransactionClient) {
+  await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${"learn-provision:" + id}))`;
+  const [course, ready, released] = await Promise.all([
+    tx.course.findUnique({ where: { id }, select: { isPublished: true } }),
+    tx.learnProvisioning.findUnique({ where: { key: completionKey } }),
+    tx.learnProvisioning.findUnique({ where: { key: releaseKey } }),
+  ]);
+  if (!course || course.isPublished || !ready || released) return false;
+  if (!(await releaseSequence(tx, true))) throw new Error("Econometrics II is missing required units.");
+  await validateCourseAssessments(tx, id);
+  const now = new Date();
+  const usable = await tx.learnEnrollmentCode.findFirst({
+    where: { courseId: id, revokedAt: null, AND: [
+      { OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
+      { OR: [{ maxUses: null }, { maxUses: { gt: tx.learnEnrollmentCode.fields.usedCount } }] },
+    ] },
+    select: { id: true },
+  });
+  await tx.course.update({
+    where: { id },
+    data: { isPublished: true, ...(!usable && { enrollmentCodes: { create: { code: createEnrollmentCode(), label: "Default enrollment code" } } }) },
+  });
+  await tx.learnProvisioning.create({ data: { key: releaseKey } });
   return true;
 }

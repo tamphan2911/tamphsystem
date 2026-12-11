@@ -12,16 +12,16 @@ for labs. Econometrics I or equivalent regression and inference is expected.
 
 | Reading | Planned unit | Learning evidence |
 | --- | --- | --- |
-| Cunningham Ch. 1 and §§3.1–3.5, 3.7 | Potential outcomes and randomized assignment (draft) | Define the estimand, decompose a selection gap, and reproduce exact inference under two assignment protocols. |
-| Ch. 4 | Causal graphs and adjustment (draft) | Read three annotated DAGs; reproduce the effect of adjusting for a common cause, mediator and collider in base R. |
-| Ch. 5 | Unconfoundedness and overlap (draft) | Compare exact matching, normalized propensity weights and regression standardization for ATE and ATT; check balance, weight concentration and a missing comparison stratum. |
-| Ch. 6 | Regression discontinuity (draft) | Verify sharp assignment and the local estimand, fit two limits in R, and check bandwidth, support, baseline outcomes and competing policies. |
-| Ch. 7 | Instrumental variables (draft) | Derive Wald, 2SLS and LATE; compare strong and weak invitation designs and recover a fuzzy cutoff effect in R. |
-| Ch. 8 | Causal panel designs (draft) | Use pooled, within and two-way regressions; test balance, residual treatment variation and time-varying confounding. |
-| Ch. 9 | Difference-in-differences fundamentals (draft) | Derive the two-by-two contrast, reconstruct a missing untreated path, and diagnose anticipation and a concurrent shock in R. |
-| Ch. 10 | Staggered adoption and event studies (draft) | Audit contaminated comparisons, recover cohort-time estimates, and trace contributors and weights across event horizons. |
-| Ch. 11 | Synthetic control (draft) | Fit an eligible weighted comparison, audit held-out prefit and assess spillovers, placebos and donor sensitivity. |
-| Wooldridge 8e, Ch. 10–12; [Hanck et al., Ch. 14–15](https://www.econometrics-with-r.org/14-ittsraf.html), [rolling-origin supplement](https://otexts.com/fpp3/tscv.html) | Applied time series (draft) | Backtest forecasts by origin and regime, then contrast dynamic effects with scheduled and endogenous inputs and compare usual versus HAC inference. |
+| Cunningham Ch. 1 and §§3.1–3.5, 3.7 | Potential outcomes and randomized assignment | Define the estimand, decompose a selection gap, and reproduce exact inference under two assignment protocols. |
+| Ch. 4 | Causal graphs and adjustment | Read three annotated DAGs; reproduce the effect of adjusting for a common cause, mediator and collider in base R. |
+| Ch. 5 | Unconfoundedness and overlap | Compare exact matching, normalized propensity weights and regression standardization for ATE and ATT; check balance, weight concentration and a missing comparison stratum. |
+| Ch. 6 | Regression discontinuity | Verify sharp assignment and the local estimand, fit two limits in R, and check bandwidth, support, baseline outcomes and competing policies. |
+| Ch. 7 | Instrumental variables | Derive Wald, 2SLS and LATE; compare strong and weak invitation designs and recover a fuzzy cutoff effect in R. |
+| Ch. 8 | Causal panel designs | Use pooled, within and two-way regressions; test balance, residual treatment variation and time-varying confounding. |
+| Ch. 9 | Difference-in-differences fundamentals | Derive the two-by-two contrast, reconstruct a missing untreated path, and diagnose anticipation and a concurrent shock in R. |
+| Ch. 10 | Staggered adoption and event studies | Audit contaminated comparisons, recover cohort-time estimates, and trace contributors and weights across event horizons. |
+| Ch. 11 | Synthetic control | Fit an eligible weighted comparison, audit held-out prefit and assess spillovers, placebos and donor sensitivity. |
+| Wooldridge 8e, Ch. 10–12; [Hanck et al., Ch. 14–15](https://www.econometrics-with-r.org/14-ittsraf.html), [rolling-origin supplement](https://otexts.com/fpp3/tscv.html) | Applied time series | Backtest forecasts by origin and regime, then contrast dynamic effects with scheduled and endogenous inputs and compare usual versus HAC inference. |
 
 The opening task uses an original fixed population of eight simulated shops.
 Both potential outcomes are available only because this is a simulation.
@@ -34,9 +34,7 @@ draws equals the simulated ATE. The timed review uses separate scenarios in
 both languages. Section practice answers and the R solution are collapsed on
 the lesson page.
 
-The course remains unpublished until the planned theory, code, chapter checks,
-timed reviews, midterm, final, and instructor replication capstone pass the
-release audit. Regenerate opening assets with
+Regenerate opening assets with
 `node --import tsx scripts/generate-econometrics-two-randomization.ts`.
 Run `node --import tsx --test scripts/provision-econometrics-two.test.ts`.
 Set `ECONOMETRICS_TWO_RSCRIPT` if Rscript is not on PATH (on Windows the test
@@ -127,3 +125,24 @@ existing predictions do not change, and verify full-matrix HAC uncertainty
 for a cumulative coefficient. The exercise requires no packages or real
 market data. Regenerate with `node --import tsx scripts/generate-econometrics-two-time-series.ts`
 and test with `node --import tsx --test scripts/provision-econometrics-two-time-series.test.ts`.
+
+## Cumulative assessments and release audit
+
+The [course](https://learn.tamph.com/courses/econometrics-2) has ten section
+reviews, a 21-question midterm after basic DiD (68% of instruction), a 30-question
+final, and a separately instructor-graded replication capstone. The two exams
+do not share items. Each has a fixed bilingual topic mix and enough questions
+for ten nonrepeating forms. Standard assessment completion dates are based on
+passing every section review and both exams; overall platform progress also
+includes the required lessons and passing the project.
+
+The capstone uses 80 fictional depot-period observations and two language-matched
+base R starters. Students reproduce six cohort-time contrasts, validate one
+with a regression, compare two event profiles, and audit a deliberately
+contaminated donor and missing control support. Two PDFs are submitted to a
+five-criterion instructor rubric. The release test reproduces both scripts,
+the diagnostic and unsupported cases, tests grading through 100% progress,
+and checks that edited content, enrollment, history and frozen attempts survive.
+The course-wide audit checked 73 distinct reading links and 50 lab downloads
+across 83 bilingual teaching and practice sessions, before the project downloads.
+Rehearse with `node --import tsx --test scripts/provision-econometrics-two-release.test.ts`.
