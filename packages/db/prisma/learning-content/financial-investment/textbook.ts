@@ -2,6 +2,7 @@ import { p, type Passage } from "../textbook-path/model";
 
 export const financialInvestmentId = "financial-investment";
 export const investmentPolicyId = `${financialInvestmentId}-policy`;
+export const investmentReturnsId = `${financialInvestmentId}-returns-and-allocation`;
 
 export const investmentBook = {
   author: "Zvi Bodie, Alex Kane, and Alan J. Marcus",
@@ -36,4 +37,29 @@ export const investmentPolicyReadings = {
     "CFA Institute Research and Policy Center: Four Considerations for Strong Investment Policy Statements",
     "https://rpc.cfainstitute.org/blogs/enterprising-investor/2021/four-considerations-for-strong-investment-policy-statements",
   ] as const,
+};
+
+const finance = (title: string, slug: string): Passage => [
+  `OpenStax 2e ${title}`,
+  `https://openstax.org/books/principles-finance-2e/pages/${slug}`,
+];
+
+export const investmentReturnReadings = {
+  holding: [
+    "OpenStax 2e §15.1: Individual Investment Realized Return",
+    `${investmentPolicyReadings.objectives[1]}#sect-00003`,
+  ] as const,
+  compounding: finance(
+    "§8.4: Stated versus Effective Rates",
+    "8-4-stated-versus-effective-rates",
+  ),
+  probabilities: finance(
+    "§13.5: Probability Distributions",
+    "13-5-probability-distributions",
+  ),
+  allocation: cfa(
+    "CFA Institute: Portfolio Risk and Return, Part I",
+    "portfolio-risk-return-part-1",
+  ),
+  practice: finance("Chapter 15: Problems", "15-problems"),
 };

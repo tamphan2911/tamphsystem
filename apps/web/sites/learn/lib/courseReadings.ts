@@ -6,7 +6,7 @@ import {
 } from "@repo/db/prisma/learning-content/business-information-systems/model";
 import { crowdTextbook } from "@repo/db/prisma/learning-content/crowdfunding/textbook";
 import { corporateFinanceBook, corporateFinanceId, financeBudgetReadings, financeFoundationsReadings, financeLiquidityReadings, financeRiskReadings, financeStructureReadings, financeTimeValueReadings, financeValuationReadings } from "@repo/db/prisma/learning-content/corporate-finance/textbook";
-import { financialInvestmentId, investmentBook, investmentPolicyReadings } from "@repo/db/prisma/learning-content/financial-investment/textbook";
+import { financialInvestmentId, investmentBook, investmentPolicyReadings, investmentReturnsId, investmentReturnReadings } from "@repo/db/prisma/learning-content/financial-investment/textbook";
 import { dataVisualizationId, visualBook } from "@repo/db/prisma/learning-content/data-visualization/model";
 import {
   econometricsCompanion,
@@ -276,6 +276,16 @@ const catalog: Record<string, CourseReadings> = {
         online(pair("CFA Institute: Suitability and investor constraints", "CFA Institute: Tính phù hợp và ràng buộc của nhà đầu tư"), investmentPolicyReadings.suitability[1]),
         online(pair("CFA Institute: Benchmark selection and evaluation", "CFA Institute: Chọn chuẩn và đánh giá kết quả"), investmentPolicyReadings.benchmark[1]),
         online(pair("CFA Institute: Writing and monitoring an investment policy", "CFA Institute: Soạn và theo dõi chính sách đầu tư"), investmentPolicyReadings.governance[1]),
+      ],
+    }, {
+      id: "investment-return-readings",
+      title: pair("Returns and capital allocation", "Tỷ suất sinh lời và phân bổ vốn"),
+      items: [
+        online(pair("OpenStax 2e §15.1: Realized investment return", "OpenStax 2e mục 15.1: Tỷ suất đầu tư thực tế"), investmentReturnReadings.holding[1]),
+        online(pair("OpenStax 2e §8.4: Stated and effective rates", "OpenStax 2e mục 8.4: Lãi suất công bố và hiệu dụng"), investmentReturnReadings.compounding[1]),
+        online(pair("OpenStax 2e §13.5: Probability distributions", "OpenStax 2e mục 13.5: Phân phối xác suất"), investmentReturnReadings.probabilities[1]),
+        online(pair("CFA Institute: Portfolio risk and return, Part I", "CFA Institute: Rủi ro và tỷ suất danh mục, phần I"), investmentReturnReadings.allocation[1]),
+        online(pair("OpenStax Chapter 15: Practice problems 2–4", "OpenStax chương 15: Bài tập 2–4"), investmentReturnReadings.practice[1]),
       ],
     }],
   },
@@ -908,6 +918,11 @@ export function courseReadings(
 ): CourseReadings {
   if (!Object.hasOwn(catalog, courseId)) return { groups: [] };
   const entry = catalog[courseId]!;
+  if (courseId === financialInvestmentId)
+    return {
+      ...entry,
+      groups: entry.groups.filter(({ id }) => id !== "investment-return-readings" || moduleIds.includes(investmentReturnsId)),
+    };
   if (courseId === securitiesAnalysisId)
     return {
       ...entry,

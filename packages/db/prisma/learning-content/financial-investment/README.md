@@ -39,8 +39,8 @@ OpenStax 2e [risk and return across assets](https://openstax.org/books/principle
 and CFA Institute's [performance evaluation](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/portfolio-performance-evaluation).
 Assign further materials only to lessons that actually rely on them.
 
-Status: the opening portfolio policy unit is provisioned as a private draft;
-the course is not published. For each later unit, write standalone bilingual
+Status: the portfolio policy and return/allocation units are provisioned as a
+private draft. For each later unit, write standalone bilingual
 theory before one worked example and a
 separate practice case with a collapsed solution. End with chapter-aligned
 self-checks and a distinct timed review. Require separate midterm and
@@ -70,3 +70,28 @@ a 100-item bilingual bank spanning five assessment slots and ten distinct
 forms. Guest catalog and direct-route checks keep the draft private. The
 opening provision also preserves edited lessons, customized bank prompts,
 the timed attempt, enrollment progress and the dated completion on rerun.
+
+## Unit 2: Returns, risk and capital allocation
+
+| Theory lesson | Textbook reference | Assigned companion |
+| --- | --- | --- |
+| Holding return and purchasing power | §§5.1–5.3 | OpenStax 2e §15.1, realized return subsection |
+| Compounding and averaging | §§5.2 and 5.5 | OpenStax 2e §8.4, effective-rate calculation |
+| Scenario risk and estimation | §§5.4–5.7 | OpenStax 2e §13.5, probability-weighted returns |
+| Cash and the capital allocation line | §§6.2–6.4 | CFA Institute, Portfolio Risk and Return, Part I |
+| Risk aversion and constrained utility | §§6.1 and 6.5 | Same CFA Institute reading, preference and allocation summary |
+| Chapter practice | Chapters 5–6 review | OpenStax chapter 15, exercises 2–4, plus seven original checks |
+
+The first workshop reconciles a 2.00% cumulative nominal return with a
+2.50% arithmetic mean, 1.00% annual compounded return and a 4.78% real loss.
+The independent allocation case gives risky weights of 56.82% and 65% with
+the same minimum cash, and 25.77% and 51.53% after varying state probabilities.
+Students compare the preferences and the binding limit without treating a
+modeled cash rate or scenario distribution as a market prediction.
+
+Both workshops and all seven quick checks provide collapsed solutions. The
+separate 32-minute bank contains 100 bilingual questions across ten distinct
+forms, with both binding and nonbinding cash caps. Five distinct source URLs
+were checked, including the realized-return subsection anchor. A database
+rehearsal verified private sequence, an idempotent append and preservation of
+the prior edited lesson and question, saved attempt, enrollment, and completion.

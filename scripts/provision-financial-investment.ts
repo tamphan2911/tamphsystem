@@ -5,16 +5,31 @@ import {
 } from "../apps/web/sites/learn/lib/assessmentStructure";
 import { investmentPolicyReview } from "../packages/db/prisma/learning-content/financial-investment/policy-review";
 import { investmentPolicy } from "../packages/db/prisma/learning-content/financial-investment/policy";
-import { financialInvestmentId } from "../packages/db/prisma/learning-content/financial-investment/textbook";
+import { investmentReturnReview } from "../packages/db/prisma/learning-content/financial-investment/return-review";
+import { investmentReturns } from "../packages/db/prisma/learning-content/financial-investment/returns";
+import {
+  financialInvestmentId,
+  investmentPolicyId,
+} from "../packages/db/prisma/learning-content/financial-investment/textbook";
 
 export function buildInvestmentPolicy(): Prisma.ModuleCreateWithoutCourseInput {
-  const { lessons, ...module } = investmentPolicy;
+  return buildUnit(investmentPolicy, investmentPolicyReview(), 1);
+}
+
+export function buildInvestmentReturns(): Prisma.ModuleCreateWithoutCourseInput {
+  return buildUnit(investmentReturns, investmentReturnReview(), 2);
+}
+
+function buildUnit(
+  { lessons, ...module }: typeof investmentPolicy,
+  { seconds, blueprint, questions }: ReturnType<typeof investmentPolicyReview>,
+  order: number,
+): Prisma.ModuleCreateWithoutCourseInput {
   const kind = "SECTION_REVIEW" as const;
   const title = assessmentTitle(kind, module);
-  const { seconds, blueprint, questions } = investmentPolicyReview();
   return {
     ...module,
-    order: 1,
+    order,
     sessions: {
       create: [
         ...lessons.map(({ key, ...lesson }, index) => ({
@@ -77,6 +92,31 @@ export async function provisionFinancialInvestmentDraft(
         "Lập chính sách đầu tư, xây dựng danh mục phù hợp với giới hạn rủi ro và nhu cầu chi tiền, rồi giải thích điều gì tạo ra kết quả. Khóa học theo giáo trình Investments của Bodie, Kane và Marcus, ấn bản thứ 11. Nên học Phân tích chứng khoán và nắm thống kê cơ bản. Không cần tài khoản giao dịch hay lập trình.",
       modules: { create: buildInvestmentPolicy() },
     },
+  });
+  return true;
+}
+
+export async function provisionInvestmentReturns(tx: Prisma.TransactionClient) {
+  const id = financialInvestmentId;
+  await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${"learn-provision:" + id}))`;
+  const draft = await tx.course.findUnique({
+    where: { id },
+    select: {
+      isPublished: true,
+      modules: { select: { id: true, order: true } },
+    },
+  });
+  if (
+    !draft ||
+    draft.isPublished ||
+    draft.modules.length !== 1 ||
+    draft.modules[0]?.id !== investmentPolicyId ||
+    draft.modules[0].order !== 1
+  )
+    return false;
+  await tx.course.update({
+    where: { id },
+    data: { modules: { create: buildInvestmentReturns() } },
   });
   return true;
 }
