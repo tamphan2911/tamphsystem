@@ -189,3 +189,24 @@ export const accountingCapitalReadings = {
     "14-exercise-set-a",
   ),
 };
+
+export const accountingCashFlowReadings = {
+  purpose: passage(
+    "OpenStax §16.1",
+    "16-1-explain-the-purpose-of-the-statement-of-cash-flows",
+  ),
+  categories: passage(
+    "OpenStax §16.2",
+    "16-2-differentiate-between-operating-investing-and-financing-activities",
+  ),
+  indirect: passage(
+    "OpenStax §16.3",
+    "16-3-prepare-the-statement-of-cash-flows-using-the-indirect-method",
+  ),
+  direct: passage(
+    "OpenStax §16.6",
+    "16-6-appendix-prepare-a-completed-statement-of-cash-flows-using-the-direct-method",
+  ),
+  ratios: passage("OpenStax Appendix A", "a-financial-statement-analysis"),
+  practice: passage("OpenStax Ch. 16, Exercise Set A", "16-exercise-set-a"),
+};

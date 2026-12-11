@@ -27,7 +27,7 @@ import {
 import { core } from "@repo/db/prisma/learning-content/macroeconomics-2/model";
 import { macroTextbook } from "@repo/db/prisma/learning-content/macroeconomics/policy-briefs";
 import { microeconomicsTextbook } from "@repo/db/prisma/learning-content/microeconomics/campus-cases";
-import { accountingAdjustmentReadings, accountingCapitalReadings, accountingCashReadings, accountingClosingReadings, accountingFoundationsReadings, accountingId, accountingInventoryReadings, accountingTextbook, accountingTransactionReadings } from "@repo/db/prisma/learning-content/principles-of-accounting/textbook";
+import { accountingAdjustmentReadings, accountingCapitalReadings, accountingCashFlowReadings, accountingCashReadings, accountingClosingReadings, accountingFoundationsReadings, accountingId, accountingInventoryReadings, accountingTextbook, accountingTransactionReadings } from "@repo/db/prisma/learning-content/principles-of-accounting/textbook";
 import {
   beginnerPythonTextbook,
   ledgerCases,
@@ -291,6 +291,12 @@ const catalog: Record<string, CourseReadings> = {
       online(pair("14.3: Cash dividend examples", "14.3: Ví dụ cổ tức tiền mặt"), accountingCapitalReadings.dividends[1]),
       online(pair("Chapter 11: Exercise Set A", "Chương 11: Bộ bài tập A"), accountingCapitalReadings.assetPractice[1]),
       online(pair("Chapter 14: Exercise Set A", "Chương 14: Bộ bài tập A"), accountingCapitalReadings.equityPractice[1]),
+      online(pair("16.1: What the cash-flow statement explains", "16.1: Mục đích của báo cáo lưu chuyển tiền tệ"), accountingCashFlowReadings.purpose[1]),
+      online(pair("16.2: Operating, investing and financing", "16.2: Dòng tiền kinh doanh, đầu tư và tài chính"), accountingCashFlowReadings.categories[1]),
+      online(pair("16.3: Indirect operating cash flow", "16.3: Dòng tiền kinh doanh theo phương pháp gián tiếp"), accountingCashFlowReadings.indirect[1]),
+      online(pair("16.6: Direct operating cash flow", "16.6: Dòng tiền kinh doanh theo phương pháp trực tiếp"), accountingCashFlowReadings.direct[1]),
+      online(pair("Appendix A: Financial statement analysis", "Phụ lục A: Phân tích báo cáo tài chính"), accountingCashFlowReadings.ratios[1]),
+      online(pair("Chapter 16: Exercise Set A", "Chương 16: Bộ bài tập A"), accountingCashFlowReadings.practice[1]),
     ])],
   },
   [econometricsTwoId]: {

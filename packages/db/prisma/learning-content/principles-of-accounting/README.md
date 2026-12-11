@@ -17,7 +17,7 @@ teach Vietnam's statutory forms, taxes, or reporting requirements.
 | Merchandising, inventory and gross margin | Ch. 6, 10 | Authored: stock and margin, purchase/sale/return entries, perpetual vs. periodic, FIFO and weighted-average methods; stationery workshop, five ungraded checks, and section review |
 | Cash controls, bank reconciliation and receivables | Ch. 8–9 | Authored: separate authorization, custody, recording and review; bank vs. book adjustments; receivable aging, allowance, write-offs and recovery; two workshops, five ungraded checks, and section review |
 | Long-term assets, borrowing and equity | Ch. 11–14 | Authored: acquisition, depreciation and disposal; principal, interest and maturity; loan and bond cash patterns; share issuance, retained earnings and dividends; two workshops, five ungraded checks, and section review |
-| Cash flow and statement analysis | Ch. 16 and relevant prior passages | Planned: direct and indirect operating cash flow, classification, ratios with limits; cumulative final and reconciliation capstone |
+| Cash-flow statements and financial analysis | Ch. 16 and Appendix A | Authored: classification, direct and indirect operating cash flow, noncash disclosure, liquidity and gross margin; workshop, five ungraded checks, and section review |
 
 Opening unit checks: every March event balances; the statements reconcile to
 VND 12 million profit, 47 million equity, and 45 million cash. PostgreSQL rehearsal
@@ -65,9 +65,16 @@ equal liabilities of 55.5 million and equity of 65.5 million. Both language
 paths, the sidebar, separate collapsed practice solutions, and ten review
 rotations were checked. The new unit leaves earlier course records intact.
 
-Place the midterm only once the full teaching sequence is ready, using the
-LMS's placement rule (nearest section boundary to 70% of instruction). Keep
-its bank separate from the section reviews and assess only the covered units.
+Chapter 16 checks: the wholesale example reconciles 53 million VND of operating
+cash by both methods, an investing outflow of 20 million, a financing inflow of
+3 million, and 76 million ending cash. The note-funded acquisition stays out of
+cash totals, and both balance sheets, the asset and debt schedules, and the
+ratios reconcile. Both languages and the collapsed solutions were rehearsed.
+
+The completed instructional sequence places the midterm after Cash controls,
+bank reconciliation and receivables (72% of instructional sessions), with all
+eight units in scope for the final. The midterm, final and instructor-graded
+reconciliation capstone still need their own tasks and assessment checks.
 
 Do not enable publication until the planned units and assessments have been
 authored, rehearsed against production-shaped data, and reviewed in both languages.
