@@ -12,6 +12,104 @@ const overviewId = macroId + "-overview";
 const indicatorsId = overviewId + "-indicators";
 const shocksId = overviewId + "-shocks";
 
+const structuredDatabase = process.env.MACRO_STRUCTURED_TEST_DATABASE_URL;
+test(
+  "previously formatted Macro I lessons upgrade without overwriting an instructor edit",
+  { skip: !structuredDatabase },
+  async () => {
+    assert.equal(new URL(structuredDatabase!).hostname, "127.0.0.1");
+    const prisma = new PrismaClient({ datasourceUrl: structuredDatabase });
+    const rollback = new Error(
+      "roll back earlier Macro I formatting rehearsal",
+    );
+    try {
+      await assert.rejects(
+        prisma.$transaction(
+          async (tx) => {
+            const indicator = await tx.session.findUniqueOrThrow({
+              where: { id: indicatorsId },
+            });
+            const shock = await tx.session.findUniqueOrThrow({
+              where: { id: shocksId },
+            });
+            assert.match(indicator.content ?? "", /particular graduate/);
+            const edited = await tx.session.update({
+              where: { id: shocksId },
+              data: {
+                contentVi: shock.contentVi + "\n\nGhi chú do giảng viên soạn.",
+              },
+            });
+            const overviewIds = [indicatorsId, shocksId];
+            assert.deepEqual(
+              (await provisionTheoryCoherence(tx)).filter((id) =>
+                overviewIds.includes(id),
+              ),
+              [indicatorsId],
+            );
+            assert.deepEqual(
+              await tx.session.findUnique({ where: { id: shocksId } }),
+              edited,
+            );
+            const revised = await tx.session.findUniqueOrThrow({
+              where: { id: indicatorsId },
+            });
+            assert.equal(
+              revised.title,
+              "Real GDP, inflation, and unemployment",
+            );
+            assert.equal(revised.titleVi, "GDP thực, lạm phát và thất nghiệp");
+            assert.equal(revised.order, indicator.order);
+            assert.deepEqual(
+              revised.completionCheck,
+              indicator.completionCheck,
+            );
+            assert.doesNotMatch(revised.content ?? "", /particular graduate/);
+            assert.match(revised.content ?? "", /5\.88%/);
+            assert.match(revised.contentVi ?? "", /5,88%/);
+
+            await tx.session.update({
+              where: { id: shocksId },
+              data: { contentVi: shock.contentVi },
+            });
+            assert.deepEqual(
+              (await provisionTheoryCoherence(tx)).filter((id) =>
+                overviewIds.includes(id),
+              ),
+              [shocksId],
+            );
+            const revisedShock = await tx.session.findUniqueOrThrow({
+              where: { id: shocksId },
+            });
+            assert.equal(
+              revisedShock.title,
+              "Aggregate demand, supply shocks, and policy",
+            );
+            assert.deepEqual(
+              revisedShock.completionCheck,
+              shock.completionCheck,
+            );
+            assert.match(
+              revisedShock.content ?? "",
+              /::economics-lab supply-shock/,
+            );
+            assert.deepEqual(
+              (await provisionTheoryCoherence(tx)).filter((id) =>
+                overviewIds.includes(id),
+              ),
+              [],
+            );
+            throw rollback;
+          },
+          { timeout: 60_000 },
+        ),
+        (error) => error === rollback,
+      );
+    } finally {
+      await prisma.$disconnect();
+    }
+  },
+);
+
 test("theory and targeted readings precede the case in both languages", () => {
   const macro = buildMacroeconomics().find(({ key }) => key === "overview")!;
   const research = buildResearchMethods().find(({ key }) => key === "design")!;

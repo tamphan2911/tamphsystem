@@ -532,3 +532,20 @@ questions, timing, and score weights are unchanged. Populated rollout
 tests checked prior questions byte-for-byte, existing reading progress
 and self-check answers, an instructor-edited translation, a frozen final
 with an answer, and ten non-repeating draws in the affected banks.
+
+The public Microeconomics outline showed all four revised session titles
+in both languages after `a31a17c2` deployed. A signed-in local rehearsal
+rendered the revised readings, asset practice, and six-question chapter
+set in both languages with the solutions closed by default.
+
+### Macroeconomics I: Earlier overview stock versions
+
+The live outline was still showing the old Indicators and Shocks titles.
+The populated copy of the earlier structured-reading rollout contained
+those same titles, including the unrelated graduate-job example, and its
+bilingual body hashes were not in the migration's stock allowlist.
+Recognized those two exact versions rather than matching by title.
+The full setup rehearsal now upgrades both, preserves their position,
+self-checks, and the supply-shock lab, and leaves a one-language
+instructor edit intact. The remainder of the Macroeconomics I editorial
+audit is still open.
