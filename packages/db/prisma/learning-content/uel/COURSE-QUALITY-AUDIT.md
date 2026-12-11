@@ -173,6 +173,16 @@ transaction without rewriting the source. All 28 localized starter and
 solution notebooks execute in Python. The rollout rehearsal preserves
 an instructor's custom file, saved self-checks and a frozen final.
 
+The opening and numbers review revises six existing readings. Students
+distinguish a stale result from a fresh run, use a nonzero input to test
+the sign of a formula, retain IDs as strings, and convert percentages
+before computing. The keyboard lesson separates conversion of decimal
+amounts from formatting and tests a fractional share count explicitly.
+The 24 localized starter and solution notebooks run in Python, including
+the two-line terminal-input example. A populated rehearsal preserves
+customized wording, the original self-check, completion and exam attempt
+without moving a session.
+
 Microeconomics: six original slider labs now connect their equations to a
 worked comparison and a new no-code case. Students interpret feasibility,
 surplus at a fixed price, budget constraints, shutdown, lost surplus, and

@@ -12,6 +12,7 @@ import {
   controlAndFunctionReadings,
 } from "../packages/db/prisma/learning-content/python-finance-lessons/control-audit";
 import { dataReadings } from "../packages/db/prisma/learning-content/python-finance-lessons/data-audit";
+import { basicsReadings } from "../packages/db/prisma/learning-content/python-finance-lessons/basics-audit";
 import { readingNotebook, type NotebookReading } from "../packages/db/prisma/learning-content/python-finance-lessons/notebook-reading";
 import {
   legacyNotebook,
@@ -194,6 +195,7 @@ for (const plan of legacyPractice) {
   }
 }
 const pythonReadings: Record<string, NotebookReading> = {
+  ...basicsReadings,
   ...controlAndFunctionReadings,
   ...dataReadings,
 };

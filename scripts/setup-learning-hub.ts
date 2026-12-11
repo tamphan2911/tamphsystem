@@ -74,6 +74,7 @@ import { provisionBeginnerPythonApplicationTheory } from "./provision-beginner-p
 import { provisionBeginnerPythonStrings } from "./provision-beginner-python-strings";
 import { provisionBeginnerPythonControl } from "./provision-beginner-python-control";
 import { provisionBeginnerPythonData } from "./provision-beginner-python-data";
+import { provisionBeginnerPythonBasics } from "./provision-beginner-python-basics";
 import { provisionPythonWorkspace } from "./provision-python-workspace";
 import { provisionPythonKernelLesson } from "./provision-python-kernel-lesson";
 import { provisionDesktopSetup } from "./provision-desktop-setup";
@@ -711,6 +712,7 @@ async function main() {
       await provisionBeginnerPythonStrings(tx);
       await provisionBeginnerPythonControl(tx);
       await provisionBeginnerPythonData(tx);
+      await provisionBeginnerPythonBasics(tx);
       await provisionMachineLearningRemaster(tx);
       await provisionMlTeachingDepth(tx);
       await provisionMlEvidenceBank(tx);
