@@ -5,6 +5,8 @@ import {
 } from "../apps/web/sites/learn/lib/assessmentStructure";
 import { corporateFinanceBudget } from "../packages/db/prisma/learning-content/corporate-finance/capital-budgeting";
 import { financeBudgetReview } from "../packages/db/prisma/learning-content/corporate-finance/capital-budgeting-review";
+import { corporateFinanceStructure } from "../packages/db/prisma/learning-content/corporate-finance/financing-structure";
+import { financeStructureReview } from "../packages/db/prisma/learning-content/corporate-finance/financing-structure-review";
 import { corporateFinanceFoundations } from "../packages/db/prisma/learning-content/corporate-finance/foundations";
 import { corporateFinanceFoundationsReview } from "../packages/db/prisma/learning-content/corporate-finance/foundations-review";
 import { corporateFinanceRisk } from "../packages/db/prisma/learning-content/corporate-finance/project-risk";
@@ -37,6 +39,10 @@ export function buildCorporateFinanceRisk(): Prisma.ModuleCreateWithoutCourseInp
 
 export function buildCorporateFinanceValuation(): Prisma.ModuleCreateWithoutCourseInput {
   return buildUnit(corporateFinanceValuation, financeValuationReview(), 5);
+}
+
+export function buildCorporateFinanceStructure(): Prisma.ModuleCreateWithoutCourseInput {
+  return buildUnit(corporateFinanceStructure, financeStructureReview(), 6);
 }
 
 function buildUnit(
@@ -161,6 +167,22 @@ export function provisionCorporateFinanceValuation(
       corporateFinanceRisk.id,
     ],
     buildCorporateFinanceValuation,
+  );
+}
+
+export function provisionCorporateFinanceStructure(
+  tx: Prisma.TransactionClient,
+) {
+  return appendUnit(
+    tx,
+    [
+      corporateFinanceFoundations.id,
+      corporateFinanceTimeValue.id,
+      corporateFinanceBudget.id,
+      corporateFinanceRisk.id,
+      corporateFinanceValuation.id,
+    ],
+    buildCorporateFinanceStructure,
   );
 }
 

@@ -5,7 +5,7 @@ import {
   bisTextbook,
 } from "@repo/db/prisma/learning-content/business-information-systems/model";
 import { crowdTextbook } from "@repo/db/prisma/learning-content/crowdfunding/textbook";
-import { corporateFinanceBook, corporateFinanceId, financeBudgetReadings, financeFoundationsReadings, financeRiskReadings, financeTimeValueReadings, financeValuationReadings } from "@repo/db/prisma/learning-content/corporate-finance/textbook";
+import { corporateFinanceBook, corporateFinanceId, financeBudgetReadings, financeFoundationsReadings, financeRiskReadings, financeStructureReadings, financeTimeValueReadings, financeValuationReadings } from "@repo/db/prisma/learning-content/corporate-finance/textbook";
 import { dataVisualizationId, visualBook } from "@repo/db/prisma/learning-content/data-visualization/model";
 import {
   econometricsCompanion,
@@ -282,6 +282,13 @@ const catalog: Record<string, CourseReadings> = {
       online(pair("Damodaran: Firm and equity valuation", "Damodaran: Định giá doanh nghiệp và vốn chủ sở hữu"), financeValuationReadings.bridge[1]),
       online(pair("Damodaran: Terminal value", "Damodaran: Giá trị cuối kỳ"), financeValuationReadings.terminal[1]),
       online(pair("Chapter 17: Practice problems", "Chương 17: Bài tập"), financeValuationReadings.practice[1]),
+      online(pair("17.6: Alternative funding sources", "17.6: Các nguồn vốn thay thế"), financeStructureReadings.raising[1]),
+      online(pair("Financial Accounting 14.1: Issuing shares", "Kế toán tài chính 14.1: Phát hành cổ phiếu"), financeStructureReadings.rights[1]),
+      online(pair("17.4: Capital structure and leverage", "17.4: Cơ cấu vốn và đòn bẩy"), financeStructureReadings.leverage[1]),
+      online(pair("17.5: Tax shields and financial distress", "17.5: Lợi ích thuế và kiệt quệ tài chính"), financeStructureReadings.distress[1]),
+      online(pair("Financial Accounting 14.3: Cash dividends", "Kế toán tài chính 14.3: Cổ tức bằng tiền"), financeStructureReadings.dividend[1]),
+      online(pair("Damodaran: Dividends and buybacks", "Damodaran: Cổ tức và mua lại cổ phiếu"), financeStructureReadings.repurchase[1]),
+      online(pair("Damodaran: Residual payout", "Damodaran: Chi trả phần tiền còn lại"), financeStructureReadings.practice[1]),
     ])],
   },
   [accountingId]: {

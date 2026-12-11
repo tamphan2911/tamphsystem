@@ -19,7 +19,7 @@ VND and hypothetical tax amounts do not imply Canadian or Vietnamese tax rules.
 | 3 | Capital budgeting and project cash flows | Ch. 9–10 | Authored: NPV, payback, IRR limits, choice across projects, incremental and after-tax cash flows; two VND workshops, five ungraded checks, and section review |
 | 4 | Project uncertainty, risk and required returns | Ch. 11–13 | Authored: forecasts, scenario and sensitivity analysis, three break-even thresholds, operating leverage, diversification and CAPM; two workshops, five ungraded checks, and section review |
 | 5 | Cost of capital and valuation | Ch. 14 and Ch. 7–8 as needed | Authored: costs of debt and equity, project hurdles, WACC assumptions, FCFF/FCFE and terminal value; two workshops, five ungraded checks, and section review |
-| 6 | Financing structure and payout | Ch. 15–17 | Planned: raising capital, leverage, distress and payout effects |
+| 6 | Financing structure and payout | Ch. 15–17 | Authored: funding sources and rights, leverage, tax and distress, dividends and repurchases; two workshops, five checks and a section review |
 | 7 | Financial planning and operating liquidity | Ch. 4 and Ch. 18–20 | Planned: cash budgets, financing gaps, operating cycle and trade-offs |
 
 Opening unit checks: net income is 87 million VND, reported operating cash is
@@ -62,6 +62,15 @@ cash flows reconcile to the perpetuity result. Desktop English and mobile
 Vietnamese rehearsals covered ten lessons, the reading sidebar, workshop
 tables, collapsed solutions and timed review. Tests draw ten non-repeating
 forms from the 100-item bilingual bank and preserve earlier records.
+
+Financing and payout checks: the plans have equal EPS at EBIT of 19.20
+million VND, but the weak debt case lacks 6 million at the payment date
+despite interest coverage of 1.50 times. The high-price buyback transfers
+15 million VND from continuing holders while the modeled EPS rises. All
+ten lessons, both workshop tables and closed answers, assigned readings,
+and the timed review were checked in desktop English and mobile Vietnamese.
+The 100-item bilingual bank draws ten non-repeating forms. Provisioning
+preserves existing lesson edits, questions, enrollment, and completions.
 
 Place separate timed exams using the LMS's instructional boundary and author a
 capstone with a project's economic value, an explicit funding choice, and a cash

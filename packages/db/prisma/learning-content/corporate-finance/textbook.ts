@@ -91,3 +91,13 @@ export const financeValuationReadings = {
   ] as const,
   practice: open("OpenStax Chapter 17 problems", "17-problems"),
 };
+
+export const financeStructureReadings = {
+  raising: open("OpenStax §17.6", "17-6-alternative-sources-of-funds"),
+  rights: ["OpenStax Financial Accounting §14.1", "https://openstax.org/books/principles-financial-accounting/pages/14-1-explain-the-process-of-securing-equity-financing-through-the-issuance-of-stock"] as const,
+  leverage: open("OpenStax §17.4", "17-4-capital-structure-choices"),
+  distress: open("OpenStax §17.5", "17-5-optimal-capital-structure"),
+  dividend: ["OpenStax Financial Accounting §14.3", "https://openstax.org/books/principles-financial-accounting/pages/14-3-record-transactions-and-the-effects-on-financial-statements-for-cash-dividends-property-dividends-stock-dividends-and-stock-splits"] as const,
+  repurchase: ["Damodaran: Dividends versus stock buybacks", "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/AppldCF/derivn/ch10deriv.html#:~:text=Dividends%20versus%20Stock%20Buybacks"] as const,
+  practice: ["Damodaran: Residual payout and cash needs", "https://pages.stern.nyu.edu/~adamodar/podcasts/cfspr24/session22slides.pdf#page=3"] as const,
+};
