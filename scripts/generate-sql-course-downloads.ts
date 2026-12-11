@@ -1,14 +1,23 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { queryDownload } from "../packages/db/prisma/learning-content/sql/query-lab";
+import {
+  importCsv,
+  importDownload,
+} from "../packages/db/prisma/learning-content/sql/import-lab";
 
 const target = new URL(
   "../apps/web/public/course-materials/practice/sql/",
   import.meta.url,
 );
 mkdirSync(target, { recursive: true });
-for (const mode of ["starter", "solution"] as const)
-  for (const [i, locale] of ["en", "vi"].entries())
-    writeFileSync(
-      new URL(`filter-posted-${mode}-${locale}.sql`, target),
-      queryDownload(mode, i === 0 ? 0 : 1),
-    );
+for (const [name, generate] of [
+  ["filter-posted", queryDownload],
+  ["filter-import", importDownload],
+] as const)
+  for (const mode of ["starter", "solution"] as const)
+    for (const [i, locale] of ["en", "vi"].entries())
+      writeFileSync(
+        new URL(`${name}-${mode}-${locale}.sql`, target),
+        generate(mode, i === 0 ? 0 : 1),
+      );
+writeFileSync(new URL("import-batch.csv", target), importCsv());

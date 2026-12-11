@@ -412,6 +412,14 @@ const catalog: Record<string, CourseReadings> = {
           pair("PostgreSQL 16: Querying a table", "PostgreSQL 16: Truy vấn một bảng"),
           pgDocs("tutorial-select"),
         ),
+        online(
+          pair("PostgreSQL 16: Numeric types", "PostgreSQL 16: Các kiểu số"),
+          pgDocs("datatype-numeric"),
+        ),
+        online(
+          pair("PostgreSQL 16: CSV import with COPY", "PostgreSQL 16: Nhập CSV bằng COPY"),
+          pgDocs("sql-copy"),
+        ),
       ]),
     ],
   },

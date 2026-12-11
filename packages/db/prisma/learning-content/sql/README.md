@@ -7,7 +7,7 @@ Primary text: Anthony DeBarros, [Practical SQL, 2nd edition](https://nostarch.co
 | Book chapters | Learn unit | What an executed query must show |
 | --- | --- | --- |
 | 1–3 | Workspace, grain, filters and sorting (private draft) | Return posted payments that meet the threshold or have unknown amounts. Preserve payment IDs and make ties deterministic. |
-| 4–5 | Types, NULL and data import | Load a batch into typed columns, preserve missing values and reconcile accepted and rejected records. |
+| 4–5 | Types, NULL and data import (private draft) | Load a CSV into a staging table, preserve its source values, classify every record, and reconcile accepted and rejected records. |
 | 7–8 | Keys, joins and constraints | Return all branches, including those with no matching payments; explain why a join can multiply rows. |
 | 6, 9, 11 | Aggregation and data quality | Aggregate at a stated grain and distinguish all rows, rows with known amounts and known zeros. |
 | 12 | Date boundaries and reporting periods | Audit a reporting window with a half-open interval and explicit timezone assumptions. |
@@ -19,8 +19,10 @@ Use PostgreSQL for the downloadable scripts and for engine-specific behavior. Th
 
 ## Release status
 
-The first unit is provisioned as an unpublished draft with no enrollment code. It has a setup lesson, three concept readings, one executable lab, ungraded practice, and a timed review. The remaining units, course exams, capstone and complete student-path rehearsal are release prerequisites. Do not publish the draft.
+The first two units are provisioned as an unpublished draft with no enrollment code. Each has concept readings, one executable lab, ungraded practice, and a timed review. The second unit also has a local PostgreSQL workshop that imports the supplied CSV through psql. The remaining units, course exams, capstone and complete student-path rehearsal are release prerequisites. Do not publish the draft.
 
 Verification for this unit: PostgreSQL reproduced all five datasets; the SQLite harness rejected six query mistakes and the unchanged starter; the timed review drew ten non-repeating bilingual forms. A local signed-in Chromium rehearsal verified that the draft was not publicly routable, that a fixture-only preview served the correct localized starter and collapsed solution, and that the Learn worker produced the expected sample in Pyodide. Static SQL files contain only synthetic practice data and the visible formative solution. They are not private files or timed assessment keys.
 
-Regenerate the first lab downloads with `node --import tsx scripts/generate-sql-course-downloads.ts`. Run `node --import tsx --test scripts/provision-sql.test.ts` with Python available. Set `SQL_COURSE_DATABASE_URL` to a migrated local test database on `127.0.0.1` to run the transactional PostgreSQL and draft tests. Do not use a production connection.
+The import chapter follows DeBarros's Chapters 4–5. The required readings explain exact money types, CSV quoting, staging and validation without relying on access to the paid text. The review links to the author's type-selection, casting and CSV exercises, using PostgreSQL 16 documentation where the second-edition sample was written against an older version. The new lab matched five batches in SQLite and PostgreSQL, rejected seven common query mistakes, and drew ten non-repeating review forms. PostgreSQL COPY parsed the actual CSV with the intended leading zeros, NULLs, empty strings and quoted comma, and both localized solutions reconciled to the same counts and amount.
+
+Regenerate the downloads with `node --import tsx scripts/generate-sql-course-downloads.ts`. Run `node --import tsx --test scripts/provision-sql.test.ts scripts/provision-sql-import.test.ts` with Python available. Set `SQL_COURSE_DATABASE_URL` to a migrated local test database on `127.0.0.1` to run the transactional PostgreSQL and draft tests. Run `uv run --no-project --with "psycopg[binary]" scripts/check-sql-import-copy.py` to test the actual COPY stream. Do not use a production connection.
