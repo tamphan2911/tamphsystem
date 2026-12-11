@@ -13,8 +13,8 @@ export const ledgerContractRevisions = {
       "Nhận một chuỗi gồm mã chi nhánh và mã giao dịch, ngăn cách bằng một dấu gạch ngang. Bỏ khoảng trắng ở hai đầu từng phần. Viết hoa mã chi nhánh; giữ nguyên mã giao dịch sau khi bỏ khoảng trắng, kể cả số 0 ở đầu và chữ hoa hay chữ thường. Ghép hai phần bằng một dấu gạch ngang.",
     ],
     cases: [
-      ledgerCases.strings.cases[0],
-      ledgerCases.strings.cases[1],
+      ledgerCases.strings.cases[0]!,
+      ledgerCases.strings.cases[1]!,
       [" DN-458 ", "DN-458"],
       [" q2 - 00aB ", "Q2-00aB"],
       ["ct - bX05", "CT-bX05"],
@@ -27,13 +27,13 @@ export const ledgerContractRevisions = {
     ],
     cases: [
       [csvSample, 300],
-      ledgerCases.files.cases[1],
-      ledgerCases.files.cases[2],
+      ledgerCases.files.cases[1]!,
+      ledgerCases.files.cases[2]!,
       [
         'amount,note,account\n-73,"first line\nsecond line",A\n-25,Debit,A',
         -98,
       ],
-      ledgerCases.files.cases[4],
+      ledgerCases.files.cases[4]!,
     ] satisfies readonly LedgerTrial[],
   },
 } as const;
