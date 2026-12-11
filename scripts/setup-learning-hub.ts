@@ -107,7 +107,11 @@ import {
 } from "./provision-ml-evidence-bank";
 import { provisionMlSyllabusLessons } from "./provision-ml-syllabus-lessons";
 import { provisionMlTheoryFirst } from "./provision-ml-theory-first";
-import { provisionDataMiningTeaching } from "./provision-data-mining-teaching";
+import {
+  provisionDataMiningTeaching,
+  provisionDataMiningWebQuestions,
+} from "./provision-data-mining-teaching";
+import { provisionDataMiningWebPractice } from "./provision-data-mining-web-practice";
 import { provisionDataMiningRemaster } from "./provision-data-mining-remaster";
 import { provisionDataMiningTheory } from "./provision-data-mining-theory";
 import { provisionDataMiningPracticeAids } from "./provision-data-mining-practice-aids";
@@ -891,6 +895,8 @@ async function main() {
       await provisionMacroTwoFinanceDepth(tx);
       await provisionMacroTwoOutcomeDepth(tx);
       await provisionDataMiningTextbookPath(tx);
+      await provisionDataMiningWebPractice(tx);
+      await provisionDataMiningWebQuestions(tx);
       for (const courseId of [
         ...(macroCreated ? [macroeconomics.id] : []),
         ...(researchCreated ? [researchMethods.id] : []),

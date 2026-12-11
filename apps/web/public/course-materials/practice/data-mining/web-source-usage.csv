@@ -1,0 +1,9 @@
+event_id,session_id,event_kind,from_page,to_page,channel,date
+E01,S1,link_click,home,returns,web,2026-03-03
+E01,S1,link_click,home,returns,web,2026-03-03
+E02,S1,link_click,help,returns,web,2026-03-03
+E03,S2,link_click,help,returns,web,2026-03-04
+E04,S1,page_view,,returns,web,2026-03-03
+E05,S2,page_view,,returns,web,2026-03-04
+E06,S3,page_view,,returns,web,2026-03-05
+E07,S4,link_click,home,shipping,web,2026-03-09

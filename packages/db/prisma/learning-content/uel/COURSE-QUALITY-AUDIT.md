@@ -185,9 +185,36 @@ The primary book remains Witten et al., [Data Mining, fourth
 edition](https://www.sciencedirect.com/book/monograph/9780128042915/data-mining),
 with the authors' [Weka Workbench appendix](https://ml.cms.waikato.ac.nz/weka/Witten_et_al_2016_appendix.pdf).
 Both support the existing textbook path. The supplied UEL outline (source
-41) spans all nine sections. Still to verify separately: a full signed-in
-production path, relevance of resources outside the revised workshops, and
-direct evidence for each outcome across the complete exam draws.
+41) maps to the nine sections below. The populated catalog audit found 204
+bilingual sessions, no required coding sessions or missing local download
+targets, and 1,968 active bilingual questions across eleven assessments with
+no short-answer items.
+
+### Data Mining: Syllabus Coverage
+
+| Syllabus topic | Evidence students use |
+| --- | --- |
+| Workflow | Define the decision and observation unit, preserve the cutoff, and compare queues at equal review capacity. |
+| Data preparation | Distinguish missing values from zero, standardize against training data, and interpret a lagged change or an outlier. |
+| Visualization | Compare rates and counts, interpret unequal-width histograms, and inspect grouped scatterplots and missing time periods. |
+| Feature selection and PCA | Compare rankings and acquisition costs on the same data, then distinguish selecting columns from forming components. |
+| Similarity and clustering | Compare scaled distances, choose a neighbor, and interpret linkage and group assignments. |
+| Generalization | Read the training–validation gap and a learning curve, then freeze a model before a later cohort. |
+| Model evaluation | Compare confusion counts, capacity and cost, and evaluate numerical forecasts on the same rows and scale. |
+| Web mining | Use stored page content, a directed link table and an authorized usage export; avoid substituting links or views for clicks and mark missing coverage. |
+| Text mining | Preserve negation and word order, compute term weights from training statistics, and assess performance by language or thread. |
+
+Section reviews draw from their own section. The midterm covers the first
+six sections; the final draws from all nine. The web section review has 24
+revised questions and the final has 18. Each web question slot now has page
+content, link structure or usage scenarios available, without requiring
+the same topic in every draw. The textbook lesson supplies three matching
+CSV files and a collapsed worked answer. Tests read the original
+question rows, verified rotation and scoring, and preserved custom copy,
+saved attempts, IDs, and progress. LO1–LO4 are supported by the graded
+questions and no-code artifacts; the self-paced course does not certify
+group participation or presentations (LO5). A signed-in production
+walkthrough is still outstanding.
 
 Introduction to Python in Finance: the CSV sequence now starts with the clean
 ledger and moves to a realistic export with duplicate IDs, corrected rows,

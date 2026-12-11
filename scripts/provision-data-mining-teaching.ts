@@ -9,6 +9,7 @@ import { dataMiningModules } from "../packages/db/prisma/learning-content/uel/da
 import { dataMiningBank } from "../packages/db/prisma/learning-content/uel/data-mining-bank";
 import { miningAppliedQuestion } from "../packages/db/prisma/learning-content/uel/data-mining-applied-questions";
 import { miningCompositeQuestion } from "../packages/db/prisma/learning-content/uel/data-mining-composite-questions";
+import { miningWebEvidenceQuestion } from "../packages/db/prisma/learning-content/uel/data-mining-web-evidence";
 import type { BankQuestion } from "../apps/web/sites/learn/lib/exerciseRules";
 import { miningEvidenceQuestion } from "../packages/db/prisma/learning-content/uel/data-mining-evidence-questions";
 import { buildUelCourse } from "../packages/db/prisma/learning-content/uel";
@@ -82,10 +83,21 @@ type QuestionRevision = Pick<
   BankQuestion,
   "prompt" | "promptVi" | "definition" | "definitionVi"
 >;
+
+export function provisionDataMiningWebQuestions(tx: Prisma.TransactionClient) {
+  return updateEvidenceQuestions(
+    tx,
+    "data-mining-web-evidence-v1",
+    miningWebEvidenceQuestion,
+    (stock) => miningCompositeQuestion(stock) ?? miningAppliedQuestion(stock),
+  );
+}
+
 async function updateEvidenceQuestions(
   tx: Prisma.TransactionClient,
   marker: string,
   revise: (stock: BankQuestion) => QuestionRevision | undefined,
+  previous?: (stock: BankQuestion) => QuestionRevision | undefined,
 ) {
   if (await tx.learnProvisioning.findUnique({ where: { key: marker } })) return;
   const courseId = "data-mining";
@@ -103,7 +115,7 @@ async function updateEvidenceQuestions(
       learnExercise: { select: { blueprint: true } },
     },
   });
-  if (!sessions.length) return;
+  if (!sessions.length) return 0;
   let count = 0;
   for (const session of sessions) {
     const { id, assessmentKind, learnBank, learnExercise } = session;
@@ -126,7 +138,7 @@ async function updateEvidenceQuestions(
       continue;
     const evidence = current.questions.flatMap((stock) => {
       const data = revise(stock);
-      return data ? [{ stock, data }] : [];
+      return data ? [{ stock: { ...stock, ...previous?.(stock) }, data }] : [];
     });
     if (!evidence.length) continue;
     // Compare the full original question at write time to preserve instructor edits.
@@ -144,9 +156,8 @@ async function updateEvidenceQuestions(
   }
   await validateCourseAssessments(tx, courseId);
   await tx.learnProvisioning.create({ data: { key: marker } });
-  console.info(
-    `Data Mining assessment revision: ${count} stock questions now use fresh evidence.`,
-  );
+  if (count) console.info(`${marker}: ${count} stock questions updated.`);
+  return count;
 }
 
 async function updateStock(

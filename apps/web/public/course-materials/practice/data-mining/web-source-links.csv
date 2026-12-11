@@ -1,0 +1,7 @@
+from_page,to_page,label
+home,help,Help center
+home,returns,Return an order
+home,shipping,Delivery options
+help,returns,Return an order
+help,refund-status,Refund status
+returns,refund-status,Check refund status
