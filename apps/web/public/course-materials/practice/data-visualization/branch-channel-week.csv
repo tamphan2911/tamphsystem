@@ -1,0 +1,7 @@
+branch,channel,on_time,late,open
+A,desk,88,10,2
+A,online,264,27,9
+B,desk,67,2,1
+B,online,25,3,2
+C,desk,114,3,3
+C,online,66,10,4

@@ -463,6 +463,9 @@ const catalog: Record<string, CourseReadings> = {
       online(pair("Chapter 2: Visual encodings", "Chương 2: Cách biểu diễn dữ liệu"), visualBook.url + "aesthetic-mapping.html"),
       online(pair("Chapter 3: Coordinate systems and axes", "Chương 3: Hệ tọa độ và trục"), visualBook.url + "coordinate-systems-axes.html"),
       online(pair("Chapter 4: Color scales", "Chương 4: Thang màu"), visualBook.url + "color-basics.html"),
+      online(pair("Chapter 6: Visualizing amounts", "Chương 6: Biểu diễn số lượng"), visualBook.url + "visualizing-amounts.html"),
+      online(pair("Chapter 10: Visualizing proportions", "Chương 10: Biểu diễn tỷ trọng"), visualBook.url + "visualizing-proportions.html"),
+      online(pair("Chapter 11: Nested proportions", "Chương 11: Tỷ trọng trong nhóm lồng nhau"), visualBook.url + "nested-proportions.html"),
     ])],
   },
   [statisticsCourseId]: {

@@ -4,16 +4,25 @@ import {
   assessmentTitle,
 } from "../apps/web/sites/learn/lib/assessmentStructure";
 import { encodingsReview } from "../packages/db/prisma/learning-content/data-visualization/encodings-review";
+import { comparisonsReview } from "../packages/db/prisma/learning-content/data-visualization/comparisons-review";
+import { comparisonsUnit } from "../packages/db/prisma/learning-content/data-visualization/comparisons-unit";
 import { encodingsUnit } from "../packages/db/prisma/learning-content/data-visualization/encodings-unit";
 import { dataVisualizationId as id } from "../packages/db/prisma/learning-content/data-visualization/model";
 
 export function buildDataVisualizationFoundations(): Prisma.ModuleCreateWithoutCourseInput {
-  const { lessons, ...unit } = encodingsUnit;
-  const bank = encodingsReview();
+  return buildUnit(encodingsUnit, encodingsReview(), 1);
+}
+
+function buildUnit(
+  source: typeof encodingsUnit,
+  bank: ReturnType<typeof encodingsReview>,
+  order: number,
+): Prisma.ModuleCreateWithoutCourseInput {
+  const { lessons, ...unit } = source;
   const title = assessmentTitle("SECTION_REVIEW", unit);
   return {
     ...unit,
-    order: 1,
+    order,
     sessions: {
       create: [
         ...lessons.map(({ key, ...lesson }, index) => ({
@@ -81,6 +90,34 @@ export async function provisionDataVisualizationDraft(
       learnIcon: used ? null : id,
       isPublished: false,
       modules: { create: buildDataVisualizationFoundations() },
+    },
+  });
+  return true;
+}
+
+export async function provisionDataVisualizationComparisons(
+  tx: Prisma.TransactionClient,
+) {
+  await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${"learn-provision:" + id}))`;
+  const course = await tx.course.findUnique({
+    where: { id },
+    select: {
+      isPublished: true,
+      modules: { select: { id: true, order: true } },
+    },
+  });
+  if (
+    !course ||
+    course.isPublished ||
+    course.modules.length !== 1 ||
+    course.modules[0]?.id !== encodingsUnit.id ||
+    course.modules[0]?.order !== 1
+  )
+    return false;
+  await tx.course.update({
+    where: { id },
+    data: {
+      modules: { create: buildUnit(comparisonsUnit, comparisonsReview(), 2) },
     },
   });
   return true;

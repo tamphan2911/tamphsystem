@@ -21,6 +21,8 @@ export type StudioVisual = {
   kind:
     | "time-series"
     | "bar-chart"
+    | "stacked-bar"
+    | "categorical-dot"
     | "response-curve"
     | "waterfall"
     | "interval"

@@ -90,46 +90,60 @@ export function LearnPlot({
     data.yTicks?.map(([value, label]) => [value, label[lang]] as const) ??
     numericTicks([y0, y1]).map((value) => [value, format(value)] as const);
   const marks =
-    data.kind === "bar-chart" ||
-    data.kind === "waterfall" ||
-    data.kind === "timeline" ||
-    data.kind === "bin-density"
-      ? (frame.rects ?? []).map(([start, end, bottom, top], index) => ({
-          label:
-            data.kind === "bar-chart" || data.kind === "waterfall"
-              ? (data.xTicks?.[index]?.[1][lang] ?? "")
-              : data.kind === "timeline"
-                ? (data.yTicks?.[index]?.[1][lang] ?? "")
-                : lang
-                  ? "Lớp quan sát"
-                  : "Observed bin",
-          first:
-            data.kind === "bin-density"
-              ? `${format(start)} to ${format(end)}`
-              : data.kind === "timeline"
-                ? format(start)
-                : format(data.kind === "bar-chart" ? top : bottom),
-          second:
-            data.kind === "bar-chart"
-              ? ""
-              : data.kind === "timeline"
-                ? format(end)
-                : format(top),
+    data.kind === "stacked-bar"
+      ? (frame.rects ?? []).map(([a, b, lower, upper, tone = 0]) => ({
+          label: [
+            data.xTicks?.find(
+              ([position]) => Math.abs(position - (a + b) / 2) < 1e-8,
+            )?.[1][lang],
+            data.legend?.[tone]?.[lang],
+          ]
+            .filter(Boolean)
+            .join(" · "),
+          first: `${format(upper - lower)}%`,
+          second: "",
         }))
-      : (frame.points ?? []).map(({ at: [a, b], tone }, index) => ({
-          label:
-            data.kind === "interval"
-              ? ([
-                  lang ? "Cận dưới" : "Lower bound",
-                  lang ? "Cận trên" : "Upper bound",
-                  lang ? "Ước lượng" : "Estimate",
-                ][index] ?? "")
-              : (data.xTicks?.find(([value]) => value === a)?.[1][lang] ??
-                data.legend?.[tone]?.[lang] ??
-                ""),
-          first: format(a),
-          second: strip ? "" : format(b),
-        }));
+      : data.kind === "bar-chart" ||
+          data.kind === "waterfall" ||
+          data.kind === "timeline" ||
+          data.kind === "bin-density"
+        ? (frame.rects ?? []).map(([start, end, bottom, top], index) => ({
+            label:
+              data.kind === "bar-chart" || data.kind === "waterfall"
+                ? (data.xTicks?.[index]?.[1][lang] ?? "")
+                : data.kind === "timeline"
+                  ? (data.yTicks?.[index]?.[1][lang] ?? "")
+                  : lang
+                    ? "Lớp quan sát"
+                    : "Observed bin",
+            first:
+              data.kind === "bin-density"
+                ? `${format(start)} to ${format(end)}`
+                : data.kind === "timeline"
+                  ? format(start)
+                  : format(data.kind === "bar-chart" ? top : bottom),
+            second:
+              data.kind === "bar-chart"
+                ? ""
+                : data.kind === "timeline"
+                  ? format(end)
+                  : format(top),
+          }))
+        : (frame.points ?? []).map(({ at: [a, b], tone }, index) => ({
+            label:
+              data.kind === "interval"
+                ? ([
+                    lang ? "Cận dưới" : "Lower bound",
+                    lang ? "Cận trên" : "Upper bound",
+                    lang ? "Ước lượng" : "Estimate",
+                  ][index] ?? "")
+                : (data.xTicks?.find(([value]) => value === a)?.[1][lang] ??
+                  data.legend?.[tone]?.[lang] ??
+                  ""),
+            first:
+              data.kind === "categorical-dot" ? `${format(b)}%` : format(a),
+            second: strip || data.kind === "categorical-dot" ? "" : format(b),
+          }));
   return (
     <div className="space-y-3">
       {hidden > 0 && (
@@ -150,6 +164,32 @@ export function LearnPlot({
         className={`mx-auto block w-full ${data.equalUnits ? "max-w-md" : "max-w-3xl"}`}
       >
         <defs>
+          {data.kind === "stacked-bar" && (
+            <>
+              <pattern
+                id={`${clipId}-stripe`}
+                width="6"
+                height="6"
+                patternUnits="userSpaceOnUse"
+              >
+                <rect width="6" height="6" fill={tones[1]} fillOpacity="0.4" />
+                <path
+                  d="M -1 1L 1 -1 M 0 6L 6 0 M 5 7L 7 5"
+                  stroke={tones[1]}
+                  strokeWidth="1.25"
+                />
+              </pattern>
+              <pattern
+                id={`${clipId}-dot`}
+                width="5"
+                height="5"
+                patternUnits="userSpaceOnUse"
+              >
+                <rect width="5" height="5" fill={tones[2]} fillOpacity="0.36" />
+                <circle cx="2.5" cy="2.5" r="1.2" fill={tones[2]} />
+              </pattern>
+            </>
+          )}
           <clipPath id={clipId}>
             <rect
               x={left - 5}
@@ -238,8 +278,12 @@ export function LearnPlot({
               y={y(Math.max(c, d))}
               width={x(b) - x(a)}
               height={Math.max(0.8, Math.abs(y(c) - y(d)))}
-              fill={tones[tone]}
-              fillOpacity={0.4}
+              fill={
+                data.kind === "stacked-bar" && tone
+                  ? `url(#${clipId}-${tone === 1 ? "stripe" : "dot"})`
+                  : tones[tone]
+              }
+              fillOpacity={data.kind === "stacked-bar" && tone ? 1 : 0.4}
               stroke={tones[tone]}
               strokeWidth={1.7}
             />
@@ -288,31 +332,54 @@ export function LearnPlot({
         <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-[13px] text-learn-muted">
           {data.legend.map((item, index) => (
             <li key={item[0]} className="flex min-w-0 items-center gap-2">
-              <span
-                aria-hidden="true"
-                className={
-                  data.kind === "coordinate-diagram" && frame.points?.length
-                    ? `size-2.5 shrink-0 border-2 ${index === 1 ? "rotate-45" : "rounded-full"}`
-                    : "w-4 shrink-0 border-t-2"
-                }
-                style={{
-                  borderColor: tones[index],
-                  backgroundColor:
-                    data.kind === "coordinate-diagram" &&
-                    frame.points?.length &&
-                    index !== 2
-                      ? tones[index]
-                      : undefined,
-                  borderStyle:
-                    data.kind !== "waterfall" &&
-                    data.kind !== "coordinate-diagram" &&
-                    frame.lines?.some(
-                      (line) => line.tone === index && line.dashed,
-                    )
-                      ? "dashed"
-                      : "solid",
-                }}
-              />
+              {data.kind === "stacked-bar" ? (
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 15 12"
+                  className="h-3 w-4 shrink-0"
+                >
+                  <rect
+                    x="1"
+                    y="1"
+                    width="13"
+                    height="10"
+                    rx="1"
+                    fill={
+                      index
+                        ? `url(#${clipId}-${index === 1 ? "stripe" : "dot"})`
+                        : tones[0]
+                    }
+                    fillOpacity={index ? 1 : 0.4}
+                    stroke={tones[index]}
+                  />
+                </svg>
+              ) : (
+                <span
+                  aria-hidden="true"
+                  className={
+                    data.kind === "coordinate-diagram" && frame.points?.length
+                      ? `size-2.5 shrink-0 border-2 ${index === 1 ? "rotate-45" : "rounded-full"}`
+                      : "w-4 shrink-0 border-t-2"
+                  }
+                  style={{
+                    borderColor: tones[index],
+                    backgroundColor:
+                      data.kind === "coordinate-diagram" &&
+                      frame.points?.length &&
+                      index !== 2
+                        ? tones[index]
+                        : undefined,
+                    borderStyle:
+                      data.kind !== "waterfall" &&
+                      data.kind !== "coordinate-diagram" &&
+                      frame.lines?.some(
+                        (line) => line.tone === index && line.dashed,
+                      )
+                        ? "dashed"
+                        : "solid",
+                  }}
+                />
+              )}
               {item[lang]}
             </li>
           ))}
