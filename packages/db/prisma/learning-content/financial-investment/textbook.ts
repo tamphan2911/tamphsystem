@@ -3,6 +3,7 @@ import { p, type Passage } from "../textbook-path/model";
 export const financialInvestmentId = "financial-investment";
 export const investmentPolicyId = `${financialInvestmentId}-policy`;
 export const investmentReturnsId = `${financialInvestmentId}-returns-and-allocation`;
+export const investmentDiversificationId = `${financialInvestmentId}-diversification`;
 
 export const investmentBook = {
   author: "Zvi Bodie, Alex Kane, and Alan J. Marcus",
@@ -63,3 +64,26 @@ export const investmentReturnReadings = {
   ),
   practice: finance("Chapter 15: Problems", "15-problems"),
 };
+
+export const investmentDiversificationReadings = {
+  diversification: finance(
+    "§15.2: Risk and Return to Multiple Assets",
+    "15-2-risk-and-return-to-multiple-assets",
+  ),
+  covariance: cfa(
+    "CFA Institute: Portfolio Mathematics",
+    "portfolio-mathematics",
+  ),
+  feasible: [
+    "MIT OpenCourseWare: Portfolio Theory",
+    "https://ocw.mit.edu/courses/15-401-finance-theory-i-fall-2008/pages/video-lectures-and-slides/portfolio-theory/",
+  ] as const,
+  frontier: investmentReturnReadings.allocation,
+  stress: cfa(
+    "CFA Institute: Asset Allocation with Real-World Constraints",
+    "asset-allocation-with-real-world-constraints",
+  ),
+};
+
+export const investmentPairedReturnsCsv =
+  "/course-materials/practice/financial-investment/paired-monthly-returns.csv";

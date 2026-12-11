@@ -3,6 +3,8 @@ import {
   assessmentContent,
   assessmentTitle,
 } from "../apps/web/sites/learn/lib/assessmentStructure";
+import { investmentDiversificationReview } from "../packages/db/prisma/learning-content/financial-investment/diversification-review";
+import { investmentDiversification } from "../packages/db/prisma/learning-content/financial-investment/diversification";
 import { investmentPolicyReview } from "../packages/db/prisma/learning-content/financial-investment/policy-review";
 import { investmentPolicy } from "../packages/db/prisma/learning-content/financial-investment/policy";
 import { investmentReturnReview } from "../packages/db/prisma/learning-content/financial-investment/return-review";
@@ -10,6 +12,7 @@ import { investmentReturns } from "../packages/db/prisma/learning-content/financ
 import {
   financialInvestmentId,
   investmentPolicyId,
+  investmentReturnsId,
 } from "../packages/db/prisma/learning-content/financial-investment/textbook";
 
 export function buildInvestmentPolicy(): Prisma.ModuleCreateWithoutCourseInput {
@@ -18,6 +21,14 @@ export function buildInvestmentPolicy(): Prisma.ModuleCreateWithoutCourseInput {
 
 export function buildInvestmentReturns(): Prisma.ModuleCreateWithoutCourseInput {
   return buildUnit(investmentReturns, investmentReturnReview(), 2);
+}
+
+export function buildInvestmentDiversification(): Prisma.ModuleCreateWithoutCourseInput {
+  return buildUnit(
+    investmentDiversification,
+    investmentDiversificationReview(),
+    3,
+  );
 }
 
 function buildUnit(
@@ -96,27 +107,46 @@ export async function provisionFinancialInvestmentDraft(
   return true;
 }
 
-export async function provisionInvestmentReturns(tx: Prisma.TransactionClient) {
+export function provisionInvestmentReturns(tx: Prisma.TransactionClient) {
+  return appendInvestmentUnit(tx, [investmentPolicyId], buildInvestmentReturns);
+}
+
+export function provisionInvestmentDiversification(
+  tx: Prisma.TransactionClient,
+) {
+  return appendInvestmentUnit(
+    tx,
+    [investmentPolicyId, investmentReturnsId],
+    buildInvestmentDiversification,
+  );
+}
+
+async function appendInvestmentUnit(
+  tx: Prisma.TransactionClient,
+  expected: readonly string[],
+  build: () => Prisma.ModuleCreateWithoutCourseInput,
+) {
   const id = financialInvestmentId;
   await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${"learn-provision:" + id}))`;
   const draft = await tx.course.findUnique({
     where: { id },
     select: {
       isPublished: true,
-      modules: { select: { id: true, order: true } },
+      modules: { orderBy: { order: "asc" }, select: { id: true, order: true } },
     },
   });
   if (
     !draft ||
     draft.isPublished ||
-    draft.modules.length !== 1 ||
-    draft.modules[0]?.id !== investmentPolicyId ||
-    draft.modules[0].order !== 1
+    draft.modules.length !== expected.length ||
+    draft.modules.some(
+      (module, i) => module.id !== expected[i] || module.order !== i + 1,
+    )
   )
     return false;
   await tx.course.update({
     where: { id },
-    data: { modules: { create: buildInvestmentReturns() } },
+    data: { modules: { create: build() } },
   });
   return true;
 }

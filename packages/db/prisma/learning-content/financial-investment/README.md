@@ -39,8 +39,8 @@ OpenStax 2e [risk and return across assets](https://openstax.org/books/principle
 and CFA Institute's [performance evaluation](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/portfolio-performance-evaluation).
 Assign further materials only to lessons that actually rely on them.
 
-Status: the portfolio policy and return/allocation units are provisioned as a
-private draft. For each later unit, write standalone bilingual
+Status: portfolio policy, return/allocation, and diversification are provisioned
+as a private draft. For each later unit, write standalone bilingual
 theory before one worked example and a
 separate practice case with a collapsed solution. End with chapter-aligned
 self-checks and a distinct timed review. Require separate midterm and
@@ -95,3 +95,27 @@ forms, with both binding and nonbinding cash caps. Five distinct source URLs
 were checked, including the realized-return subsection anchor. A database
 rehearsal verified private sequence, an idempotent append and preservation of
 the prior edited lesson and question, saved attempt, enrollment, and completion.
+
+## Unit 3: Diversification and the efficient frontier
+
+| Theory lesson | Textbook reference | Assigned companion |
+| --- | --- | --- |
+| Diversification and shared exposure | §7.1 | OpenStax 2e §15.2, Diversification |
+| Covariance, correlation and paired returns | §§7.1–7.2 | CFA Institute, Portfolio Mathematics |
+| Risk and return of two risky assets | §§7.2–7.3 | MIT OpenCourseWare, Portfolio Theory |
+| Minimum variance, dominance and the frontier | §7.4 | CFA Institute, Portfolio Risk and Return, Part I |
+| Constraints and unstable inputs | §7.4 and Unit 1 review | CFA Institute, Asset Allocation with Real-World Constraints |
+
+An original four-row CSV is assigned only to the paired-return workshop. The
+sample correlation is −0.80; the monthly volatility of its 60/40 mix is 2.36%,
+versus 3.27% with correlation set to zero. A separate one-year case compares
+the minimum-variance and minimum-return choices. A 40% Growth sleeve reaches
+7% expected return at 9.82% base volatility. When correlation rises to 0.80,
+that same target requires at least 12.53% volatility, above the 11% limit.
+Both workshops and seven original self-checks have collapsed solutions.
+
+Five assigned sources returned successfully. Independent checks reproduced
+the CSV figures and frontier results, and drew ten non-repeating forms from
+the 100-question bilingual review. A database rehearsal confirmed that only
+the exact two-unit private draft accepts the append, without replacing edited
+lessons or questions, an existing enrollment, a completion, or a saved attempt.

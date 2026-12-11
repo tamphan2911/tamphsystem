@@ -6,7 +6,7 @@ import {
 } from "@repo/db/prisma/learning-content/business-information-systems/model";
 import { crowdTextbook } from "@repo/db/prisma/learning-content/crowdfunding/textbook";
 import { corporateFinanceBook, corporateFinanceId, financeBudgetReadings, financeFoundationsReadings, financeLiquidityReadings, financeRiskReadings, financeStructureReadings, financeTimeValueReadings, financeValuationReadings } from "@repo/db/prisma/learning-content/corporate-finance/textbook";
-import { financialInvestmentId, investmentBook, investmentPolicyReadings, investmentReturnsId, investmentReturnReadings } from "@repo/db/prisma/learning-content/financial-investment/textbook";
+import { financialInvestmentId, investmentBook, investmentPolicyReadings, investmentReturnsId, investmentReturnReadings, investmentDiversificationId, investmentDiversificationReadings } from "@repo/db/prisma/learning-content/financial-investment/textbook";
 import { dataVisualizationId, visualBook } from "@repo/db/prisma/learning-content/data-visualization/model";
 import {
   econometricsCompanion,
@@ -286,6 +286,16 @@ const catalog: Record<string, CourseReadings> = {
         online(pair("OpenStax 2e §13.5: Probability distributions", "OpenStax 2e mục 13.5: Phân phối xác suất"), investmentReturnReadings.probabilities[1]),
         online(pair("CFA Institute: Portfolio risk and return, Part I", "CFA Institute: Rủi ro và tỷ suất danh mục, phần I"), investmentReturnReadings.allocation[1]),
         online(pair("OpenStax Chapter 15: Practice problems 2–4", "OpenStax chương 15: Bài tập 2–4"), investmentReturnReadings.practice[1]),
+      ],
+    }, {
+      id: "investment-diversification-readings",
+      title: pair("Diversification and efficient portfolios", "Đa dạng hóa và danh mục hiệu quả"),
+      items: [
+        online(pair("OpenStax 2e §15.2: Diversification", "OpenStax 2e mục 15.2: Đa dạng hóa"), investmentDiversificationReadings.diversification[1]),
+        online(pair("CFA Institute: Covariance and correlation", "CFA Institute: Hiệp phương sai và tương quan"), investmentDiversificationReadings.covariance[1]),
+        online(pair("MIT OpenCourseWare: Two-asset portfolio theory", "MIT OpenCourseWare: Lý thuyết danh mục hai tài sản"), investmentDiversificationReadings.feasible[1]),
+        online(pair("CFA Institute: Minimum-variance and efficient frontiers", "CFA Institute: Đường biên phương sai tối thiểu và đường biên hiệu quả"), investmentDiversificationReadings.frontier[1]),
+        online(pair("CFA Institute: Real-world allocation constraints", "CFA Institute: Ràng buộc khi phân bổ vốn trong thực tế"), investmentDiversificationReadings.stress[1]),
       ],
     }],
   },
@@ -921,7 +931,10 @@ export function courseReadings(
   if (courseId === financialInvestmentId)
     return {
       ...entry,
-      groups: entry.groups.filter(({ id }) => id !== "investment-return-readings" || moduleIds.includes(investmentReturnsId)),
+      groups: entry.groups.filter(({ id }) =>
+        (id !== "investment-return-readings" || moduleIds.includes(investmentReturnsId)) &&
+        (id !== "investment-diversification-readings" || moduleIds.includes(investmentDiversificationId)),
+      ),
     };
   if (courseId === securitiesAnalysisId)
     return {
