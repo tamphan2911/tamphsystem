@@ -9,6 +9,7 @@ import { buildBank } from "../packages/db/prisma/learning-content/uel/bank";
 import { machineLearningModules } from "../packages/db/prisma/learning-content/uel/machine-learning";
 import { machineLearningBank } from "../packages/db/prisma/learning-content/uel/machine-learning-remaster-bank";
 import { mlBankEvidence } from "../packages/db/prisma/learning-content/uel/ml-bank-evidence";
+import { mlRegressionBank } from "../packages/db/prisma/learning-content/uel/ml-regression-bank";
 
 const instructions = {
   en: [
@@ -22,7 +23,26 @@ const instructions = {
 } as const;
 
 export async function provisionMlEvidenceBank(tx: Prisma.TransactionClient) {
-  const marker = "machine-learning-evidence-bank-v1";
+  return await provisionMlBankRevision(
+    tx,
+    "machine-learning-evidence-bank-v1",
+    mlBankEvidence,
+  );
+}
+
+export async function provisionMlRegressionBank(tx: Prisma.TransactionClient) {
+  return await provisionMlBankRevision(
+    tx,
+    "machine-learning-regression-bank-v1",
+    mlRegressionBank,
+  );
+}
+
+async function provisionMlBankRevision(
+  tx: Prisma.TransactionClient,
+  marker: string,
+  revise: typeof mlBankEvidence,
+) {
   if (await tx.learnProvisioning.findUnique({ where: { key: marker } })) return;
   const courseId = "machine-learning";
   const { modules } = buildUelCourse(courseId, machineLearningModules);
@@ -59,7 +79,8 @@ export async function provisionMlEvidenceBank(tx: Prisma.TransactionClient) {
     );
     if (!isDeepStrictEqual(learnExercise.blueprint, original.blueprint))
       continue;
-    const evidence = mlBankEvidence(original.questions);
+    const evidence = revise(original.questions);
+    if (!evidence.length) continue;
     // Update only stock entries; frozen attempts retain their own question text.
     const updated = await tx.$executeRaw`
       UPDATE "LearnBankQuestion" AS q
@@ -85,7 +106,6 @@ export async function provisionMlEvidenceBank(tx: Prisma.TransactionClient) {
   }
   if (revised) await validateCourseAssessments(tx, courseId);
   await tx.learnProvisioning.create({ data: { key: marker } });
-  console.info(
-    `Machine Learning assessment revision: ${revised} stock items updated.`,
-  );
+  if (revised) console.info(`${marker}: ${revised} stock items updated.`);
+  return revised;
 }

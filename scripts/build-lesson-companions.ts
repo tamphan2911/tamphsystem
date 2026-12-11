@@ -56,6 +56,7 @@ import {
 import { courseFiles } from "../packages/db/prisma/learning-content/large-scale-data-analytics/contract";
 import { mlLessonCompanion, mlLessonNotebooks, mlNotebookTask } from "../packages/db/prisma/learning-content/uel/ml-lesson-notebooks";
 import { mlAppliedCompanion, mlAppliedNotebooks, mlAppliedSetup } from "../packages/db/prisma/learning-content/uel/ml-applied-notebooks";
+import { mlArimaOrdersNotebook } from "../packages/db/prisma/learning-content/uel/ml-regression-coverage";
 
 type Text = readonly [string, string];
 type NotebookCell = { cell_type: "markdown" | "code"; source: string };
@@ -376,7 +377,7 @@ for (const plan of mlLessonNotebooks) {
     }
   }
 }
-for (const plan of mlAppliedNotebooks) {
+for (const plan of [...mlAppliedNotebooks, mlArimaOrdersNotebook]) {
   for (const lang of [0, 1] as const) {
     for (const solution of [false, true]) {
       notebook(companionPath(mlAppliedCompanion(plan), lang, solution), [

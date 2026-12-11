@@ -106,8 +106,44 @@ not transcripts. An upgrade rehearsal preserved all 182 session positions,
 existing assessment configuration and keys, a saved completion, an
 instructor edit, and a frozen final attempt. The populated course contains
 2,640 active bilingual graded questions and no active short-answer items.
-The course still needs a signed-in production walkthrough and a final
-syllabus-to-assessment audit before treating it as fully reconciled.
+### Machine Learning: Syllabus Coverage
+
+Cross-checked the eight chapters and four learning outcomes in the supplied
+UEL syllabus (source 52). The primary text is [An Introduction to Statistical
+Learning with Applications in Python](https://www.statlearning.com/resources-python).
+Use Forecasting: Principles and Practice for ARIMA, OpenStax Principles of
+Finance for CAPM, and scikit-learn's Naive Bayes guide where ISLP does not
+provide dedicated coverage. Assign these readings only in the matching lessons.
+
+| Syllabus topic | Practice and assessed evidence |
+| --- | --- |
+| Learning problems and development | Define a target and its observation window, distinguish supervised and unsupervised learning, inspect label availability, and compare validation splits for new customers or later cohorts. |
+| Linear regression and applications | Fit and compare simple and multiple models, trace gradient steps, compare paired ARIMA forecasts, and distinguish the CAPM expected return from a fit conditional on a realized market return. |
+| Logistic regression | Interpret score and probability, choose thresholds under fixed capacity, and check measured cost and missing outcomes for synthetic credit or tax reviews. |
+| K-nearest neighbors | Trace votes, handle tied distances and distant cases, standardize from training data, and check accuracy together with prediction coverage. |
+| Naive Bayes | Use class priors and conditional likelihoods, compare text encodings, and interpret the effects of correlated evidence and changing prevalence. |
+| Support vector machines | Interpret margins and kernel behavior, choose settings on validation data, and diagnose a probability mapping scored on the data used to fit it. |
+| Decision trees | Trace predictions through splits, work with leaf size and pruning, and prefer the simpler tree when validation errors tie under that selection rule. |
+| Random forests | Distinguish per-tree bootstrap rows and per-split feature selection, check eligibility for out-of-bag voting, and interpret joint permutation of correlated features. |
+
+Each section has its own review pool. The midterm uses the existing
+Learning Hub placement rather than copying the syllabus week; the final
+draws from all eight sections. LO1 (algorithm principles) and LO3 (evaluation
+and tuning) are assessed in the timed banks; LO2 (building a financial model)
+is also practiced in executable notebooks and coding exercises. The optional
+synthesis presentation supports LO4 (teamwork and presentation); the
+self-paced LMS does not certify teamwork or apply the classroom grade weights.
+
+The regression review, midterm and final each have 36 stronger ARIMA/CAPM
+items in their existing linear-model slots. They test differencing and ARMA
+terms, fair comparisons, matched excess returns and cutoff reasoning, not
+just arithmetic. They retain the blueprint, scoring policy, rotation capacity
+and published question IDs. The four refreshed lessons keep their position,
+timing and completion rules. The upgraded ARIMA notebook uses two seeded
+series to show that adding the MA term does not always reduce out-of-sample
+error. Local tests executed both comparisons and rehearsed an existing
+course upgrade with an instructor edit, enrollment, completion and frozen
+final attempt. A signed-in production walkthrough is still outstanding.
 
 Data Mining: all nine sections now have a revised concept, worked example,
 and independent no-code practice sequence. The second pass covers order

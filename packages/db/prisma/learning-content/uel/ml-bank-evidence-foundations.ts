@@ -153,7 +153,7 @@ export const mlEvidenceFoundations = {
         "Ba mức đầu đã biết khi dự báo mức thứ tư. So cách dùng mức gần nhất với cách cộng mức thay đổi trung bình.",
       ),
       code: `history = [${10 + n}, ${12 + n}, ${16 + n}]\nlast = history[-1]\ndrift = (last - history[0]) // (len(history)-1)\nprint(last, last + drift)`,
-      ask: exactly(""),
+      ask: exactly(),
       answers: [
         s(`${16 + n} ${19 + n}`),
         s(`${16 + n} ${20 + n}`),
