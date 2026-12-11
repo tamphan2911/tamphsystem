@@ -9,6 +9,8 @@ import { investmentDiversificationReview } from "../packages/db/prisma/learning-
 import { investmentDiversification } from "../packages/db/prisma/learning-content/financial-investment/diversification";
 import { investmentFactorReview } from "../packages/db/prisma/learning-content/financial-investment/factor-review";
 import { investmentFactors } from "../packages/db/prisma/learning-content/financial-investment/factors";
+import { investmentPerformanceReview } from "../packages/db/prisma/learning-content/financial-investment/performance-review";
+import { investmentPerformance } from "../packages/db/prisma/learning-content/financial-investment/performance";
 import { investmentPolicyReview } from "../packages/db/prisma/learning-content/financial-investment/policy-review";
 import { investmentPolicy } from "../packages/db/prisma/learning-content/financial-investment/policy";
 import { investmentRebalancingReview } from "../packages/db/prisma/learning-content/financial-investment/rebalancing-review";
@@ -20,6 +22,7 @@ import {
   investmentBondCurrencyId,
   investmentDiversificationId,
   investmentFactorsId,
+  investmentRebalancingId,
   investmentPolicyId,
   investmentReturnsId,
 } from "../packages/db/prisma/learning-content/financial-investment/textbook";
@@ -50,6 +53,10 @@ export function buildInvestmentBondCurrency(): Prisma.ModuleCreateWithoutCourseI
 
 export function buildInvestmentRebalancing(): Prisma.ModuleCreateWithoutCourseInput {
   return buildUnit(investmentRebalancing, investmentRebalancingReview(), 6);
+}
+
+export function buildInvestmentPerformance(): Prisma.ModuleCreateWithoutCourseInput {
+  return buildUnit(investmentPerformance, investmentPerformanceReview(), 7);
 }
 
 function buildUnit(
@@ -174,6 +181,21 @@ export function provisionInvestmentRebalancing(tx: Prisma.TransactionClient) {
       investmentBondCurrencyId,
     ],
     buildInvestmentRebalancing,
+  );
+}
+
+export function provisionInvestmentPerformance(tx: Prisma.TransactionClient) {
+  return appendInvestmentUnit(
+    tx,
+    [
+      investmentPolicyId,
+      investmentReturnsId,
+      investmentDiversificationId,
+      investmentFactorsId,
+      investmentBondCurrencyId,
+      investmentRebalancingId,
+    ],
+    buildInvestmentPerformance,
   );
 }
 

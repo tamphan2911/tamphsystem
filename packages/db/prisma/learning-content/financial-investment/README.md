@@ -39,7 +39,7 @@ OpenStax 2e [risk and return across assets](https://openstax.org/books/principle
 and CFA Institute's [performance evaluation](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/portfolio-performance-evaluation).
 Assign further materials only to lessons that actually rely on them.
 
-Status: the first six units, through portfolio rebalancing and execution, are
+Status: the first seven units, through performance measurement and attribution, are
 provisioned as a private draft. For each later unit, write standalone bilingual
 theory before one worked example and a
 separate practice case with a collapsed solution. End with chapter-aligned
@@ -196,3 +196,30 @@ enrollment, completion and attempt, and recomputes the assessment's turnover,
 funding and signed opportunity costs independently.
 The browser rehearsal verified all ten routes, workshop tables, sidebar
 readings, and the timed review in desktop English and mobile Vietnamese.
+
+## Unit 7: Performance measurement and attribution
+
+| Theory lesson | Textbook reference | Assigned companion |
+| --- | --- | --- |
+| Time- and money-weighted returns | §24.1, from p. 811 | GIPS Handbook for Firms, section 2.A on cash flow timing, Modified Dietz and IRR |
+| Matching the benchmark and reporting fees | §§24.2–24.3, from pp. 823 and 826 | CFA Institute, Portfolio Performance Evaluation |
+| Absolute contribution versus attribution | §24.5, from p. 835 | CFA Institute, Guide for Return Attribution Reporting |
+| Arithmetic allocation, selection and interaction | §24.5 | Carl Bacon, Performance Attribution, Foundations, Brinson–Fachler convention |
+| Risk-adjusted appraisal | §24.1 and Ch. 27 | CFA Institute, Analysis of Active Portfolio Management |
+
+The first workshop links +10% and −5% to 4.50% TWR even though the
+investor earned 1.6013% MWR after adding capital just before the losing
+interval. A fee paid at the end reduces TWR to 3.95%, changing an advantage
+of 0.30 points against the policy index to a lag of 0.25 points. In the
+independent workshop, gross active return of +1.55 points reconciles to
++0.60 allocation, +0.65 selection and +0.30 interaction. A separate
+−0.20-point fee leaves +1.35 points net. The exercises supply both sets
+of data and have collapsed solutions. Neither a reconciled attribution
+nor a short sample establishes persistent skill.
+
+Independent tests verify the calculations and bilingual placement of the
+five readings, seven self-checks and a 100-item review across ten forms.
+All ten session routes, both collapsed workshop solutions and the timed
+review were rehearsed in desktop English and mobile Vietnamese.
+The append requires the original six units in order, keeps the course
+private, and preserves existing edits, enrollments, completions and attempts.

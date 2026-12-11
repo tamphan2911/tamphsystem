@@ -7,6 +7,7 @@ export const investmentDiversificationId = `${financialInvestmentId}-diversifica
 export const investmentFactorsId = `${financialInvestmentId}-factor-exposures`;
 export const investmentBondCurrencyId = `${financialInvestmentId}-bond-and-currency-risk`;
 export const investmentRebalancingId = `${financialInvestmentId}-rebalancing`;
+export const investmentPerformanceId = `${financialInvestmentId}-performance-attribution`;
 
 export const investmentBook = {
   author: "Zvi Bodie, Alex Kane, and Alan J. Marcus",
@@ -151,5 +152,25 @@ export const investmentRebalancingReadings = {
   execution: cfa(
     "CFA Institute: Trade Strategy and Execution",
     "trade-strategy-execution",
+  ),
+};
+
+export const investmentPerformanceReadings = {
+  measurement: [
+    "GIPS Standards Handbook for Firms: Input Data and Calculation Methodology",
+    "https://www.gipsstandards.org/standards/gips-standards-for-firms/gips-standards-handbook-for-firms/",
+  ] as const,
+  benchmark: investmentPolicyReadings.benchmark,
+  contribution: [
+    "CFA Institute Research and Policy Center: Guide for Return Attribution Reporting",
+    "https://rpc.cfainstitute.org/research/reports/2026/guide-return-attribution-reporting",
+  ] as const,
+  attribution: [
+    "Carl Bacon, CFA Institute Research Foundation: Performance Attribution, Foundations",
+    "https://rpc.cfainstitute.org/sites/default/files/-/media/documents/book/rf-lit-review/2019/rflr-performance-attribution.pdf#page=19",
+  ] as const,
+  appraisal: cfa(
+    "CFA Institute: Analysis of Active Portfolio Management",
+    "analysis-active-portfolio-management",
   ),
 };
