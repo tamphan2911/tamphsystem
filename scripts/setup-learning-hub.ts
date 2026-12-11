@@ -86,6 +86,7 @@ import { provisionDataMiningRemaster } from "./provision-data-mining-remaster";
 import { provisionDataMiningTheory } from "./provision-data-mining-theory";
 import { provisionMicroeconomicsRemaster } from "./provision-microeconomics-remaster";
 import { provisionMicroeconomicsBankDistractors } from "./provision-microeconomics-bank-distractors";
+import { provisionMicroeconomicsFirmBank } from "./provision-microeconomics-firm-bank";
 import { provisionMicroeconomicsGraphWalkthroughs } from "./provision-microeconomics-graph-walkthroughs";
 import { provisionMicroeconomicsWorkshopPractice } from "./provision-microeconomics-workshop-practice";
 import { provisionMicroeconomicsStudioInterpretation } from "./provision-microeconomics-studio-interpretation";
@@ -731,6 +732,7 @@ async function main() {
       await provisionCoreTextbookPaths(tx);
       await provisionMicroeconomicsInherited(tx);
       await provisionMicroeconomicsChapterPractice(tx);
+      await provisionMicroeconomicsFirmBank(tx);
       await provisionMacroTwoTextbookPath(tx);
       await provisionDataMiningTextbookPath(tx);
       for (const courseId of [

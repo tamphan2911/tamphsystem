@@ -426,3 +426,24 @@ should address these specific issues before signing off the sections:
 | Input choice, Intermediate Microeconomics §§8.3–8.4 | The same tangency diagram appears in the definition of the curves and in cost minimization. The saved isocost self-check does not state which input prices to use. | Teach what each curve holds fixed first; keep the worked tangency where it is used and make the self-check specify the prices or test the distinction directly. |
 | Short- and long-run costs, OpenStax §§7.3 and 7.5 | A short-run reading is left in the saved long-run cost and revenue/profit lessons. The long-run example chooses between two plants but needs a clearer distinction between switching plants and economies of scale. | Point students to the long-run average-cost passage for plant choice, and to the profit-maximization passage for output choice. Distinguish plant-level cost curves from the minimum across plants at each output. |
 | Graded section reviews | In the rehearsal bank, all 36 hard matching items in the Production section pool and all 48 in Costs use calculation templates. Both reviews draw two hard matching items. | Add hard prompts that distinguish assumptions, explain model choice, or diagnose an invalid inference. Preserve timing, score weights, existing attempts, and the supply of independent draws. Check the midterm and final coverage as well. |
+
+Revised seven inherited readings in both languages. Product measures and
+scale use separate fixed-input and all-input comparisons. The input-mix
+readings separate equal output from equal spending; the tangency diagram
+appears only in the optimization lesson. The stock isocost self-check now
+states both input prices and explains why the correct bundle is cheapest.
+Short-run cost retains its relevant §7.3 excerpt. Long-run cost now uses
+§7.5, and the revenue/profit lesson uses §9.2 as a preview of marginal
+revenue versus marginal cost, with capacity explicitly marked as an
+extension. The two chapter practice sets have six original checks each
+with collapsed explanations and specific OpenStax review numbers.
+
+Added 84 bilingual matching items built from sixteen independent
+observation/conclusion pairs: 18 hard items in each section review and
+12 medium items per topic in each of the midterm and final banks. The
+conceptual and numerical items draw from the existing matching pools.
+Both exams still include the original numerical short-answer draw for
+each topic. Existing questions, time limits, score weights and frozen
+attempts were not changed. The populated rehearsal ran ten non-repeating
+draws through each affected blueprint and verified preserved session
+order, progress, completion and instructor-edited text.

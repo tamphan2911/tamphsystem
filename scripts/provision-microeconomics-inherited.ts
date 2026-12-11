@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type { Prisma } from "@prisma/client";
 import { consumerReadingRevisions } from "../packages/db/prisma/learning-content/microeconomics/consumer-reading-revisions";
+import { firmReadingRevisions } from "../packages/db/prisma/learning-content/microeconomics/firm-reading-revisions";
 import { microInheritedLessons } from "../packages/db/prisma/learning-content/microeconomics/inherited-lessons";
 import { marketReadingRevisions } from "../packages/db/prisma/learning-content/microeconomics/market-reading-revisions";
 import stockLessons from "../packages/db/prisma/learning-content/microeconomics/stock-lesson-fingerprints.json";
@@ -13,6 +14,7 @@ const revisions = {
   ...microInheritedLessons,
   ...marketReadingRevisions,
   ...consumerReadingRevisions,
+  ...firmReadingRevisions,
 };
 type Topic = keyof typeof revisions;
 
@@ -59,6 +61,31 @@ const otherStockBodies: Partial<Record<Topic, readonly string[]>> = {
   "consumer-derived-demand": [
     "b49b26c5e0cdc5e3e590f526dbe609cb33bbc0f88878feab814e7a9a2e393d4c",
   ],
+  "production-productivity": [
+    "88704846d9a08b425c83444734dcafadcb2efd62aabb8f7ce67928df432c8856",
+    "6548c11670bb2c9ce3db98ac029d13e1f677f6528a6f9d8ecfb01ef69b96543c",
+  ],
+  "production-scale": [
+    "257c3e6c9d59b85e3d23f516838cb21e82ed0050f18fbc52f5d599022f114c92",
+  ],
+  "production-isocost": [
+    "a7691001d60119bafc4f6dec087f2bd82ce60754ab159521c3b803835a07f2ab",
+  ],
+  "production-min-cost": [
+    "a8f91c5680ed9c8419333f69d772e039aa2a0fd63e3071aff46e62cc4f265624",
+    "73037fa2da82fc80bfd96a09e7181dd208ca6fe0917fa31e399d65c840b17ae4",
+  ],
+  "costs-short-run-cost": [
+    "957f82a3b0b3d30c05821a9a8c46cd750dcd927bc518ed0e39b2958c2f7db4ea",
+    "15de5841174910ac313afc9064f8ce7c9f1c21aaf086df70c798ba875693e515",
+  ],
+  "costs-long-run-cost": [
+    "30ba3afd252c7863806f4b0a7fb64d873c4a405111f43da2606d06d005c455c7",
+  ],
+  "costs-revenue-profit": [
+    "be1942148325ea216ed2205073c689c1696c22cb4845d74c5f9cd183fca58fcc",
+    "dc621f969edd624e2390d2aab8510c90ea2a1c680ed24731ec924693ecbbd905",
+  ],
 };
 
 const stockTitles: Partial<Record<Topic, readonly [string, string]>> = {
@@ -97,6 +124,34 @@ const stockTitles: Partial<Record<Topic, readonly [string, string]>> = {
   "consumer-derived-demand": [
     "Derive individual demand and aggregate it horizontally",
     "Suy ra cầu cá nhân và cộng ngang thành cầu thị trường",
+  ],
+  "production-productivity": [
+    "Calculate total, average, and marginal product",
+    "Tính tổng sản phẩm, năng suất bình quân và năng suất biên",
+  ],
+  "production-scale": [
+    "Compare diminishing marginal product with returns to scale",
+    "So sánh năng suất biên giảm dần và lợi tức theo quy mô",
+  ],
+  "production-isocost": [
+    "Draw isoquants and isocost lines",
+    "Vẽ đường đồng lượng và đường đồng phí",
+  ],
+  "production-min-cost": [
+    "Minimize cost and compare a technological improvement",
+    "Tối thiểu chi phí và phân tích cải tiến công nghệ",
+  ],
+  "costs-short-run-cost": [
+    "Compute total, average, and marginal cost",
+    "Tính tổng chi phí, chi phí bình quân và chi phí biên",
+  ],
+  "costs-long-run-cost": [
+    "Compare plants and identify economies of scale",
+    "So sánh quy mô nhà xưởng và tính kinh tế theo quy mô",
+  ],
+  "costs-revenue-profit": [
+    "Separate revenue, profit, and constrained choices",
+    "Phân biệt doanh thu, lợi nhuận và lựa chọn có ràng buộc",
   ],
 };
 
@@ -156,6 +211,32 @@ export async function provisionMicroeconomicsInherited(
       },
     });
     if (result.count) changed.push(row.id);
+    if (result.count && topic === "production-isocost") {
+      const original = {
+        prompt:
+          "Which combination minimizes spending only after we compare costs?",
+        promptVi: "Phối hợp nào ít tốn chi phí nhất sau khi so sánh?",
+        correct: 1,
+        options: ["(6,6)", "(12,3)", "(18,2)"],
+        optionsVi: ["(6,6)", "(12,3)", "(18,2)"],
+      };
+      await tx.session.updateMany({
+        where: { ...scope, id: row.id, completionCheck: { equals: original } },
+        data: {
+          completionCheck: {
+            ...original,
+            prompt:
+              "If labor costs 2 and capital costs 8 per unit, which of these bundles with output 6 costs least? The coordinates are (labor, capital).",
+            promptVi:
+              "Nếu một đơn vị lao động có giá 2 và một đơn vị vốn có giá 8, tổ hợp nào trong ba phương án cùng cho sản lượng 6 có chi phí thấp nhất? Thứ tự tọa độ là (lao động, vốn).",
+            explanation:
+              "The three bundles cost 60, 48, and 52 respectively. Equal output does not mean equal cost.",
+            explanationVi:
+              "Ba tổ hợp lần lượt tốn 60, 48 và 52. Cùng sản lượng không có nghĩa là cùng chi phí.",
+          } satisfies Prisma.InputJsonObject,
+        },
+      });
+    }
   }
   if (changed.length)
     console.info(
@@ -183,6 +264,23 @@ const chapterPracticeRevisions = {
     earlierBodies: [
       "4eeb0376c2f5333d691f8df034acea4e12987e72e54587a2ab32354e8ec44b80",
       "36f7cbbb364cc8460eda6f644d434fbf3ec996cbd0ed911cdb17a73c45d14a3e",
+    ],
+  },
+  "microeconomics-production": {
+    title: "Chapter practice: Inputs, output, and returns to scale",
+    titleVi:
+      "Luyện tập cuối chương: Đầu vào, sản lượng và hiệu suất theo quy mô",
+    earlierBodies: [
+      "ac1924b98c84817c38ae53aeefcab5196d57f7f36c7bf5ef5ed89032b94a0529",
+      "f04f4430f690cd1cb7315ca4860a4570929de264b96370abac5a05d836d5d730",
+    ],
+  },
+  "microeconomics-costs": {
+    title: "Chapter practice: Cost measures, scale, and profit",
+    titleVi: "Luyện tập cuối chương: Thước đo chi phí, quy mô và lợi nhuận",
+    earlierBodies: [
+      "2bae0fed376d95820fadebfa32ed65e1249b12aef7d601e6a20e3d079a0f19b6",
+      "c162fc14d1c8f516a1d0784da9ff69346770a6a4d9463b9f38d7ae4dec658a71",
     ],
   },
 } satisfies Record<

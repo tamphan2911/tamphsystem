@@ -223,7 +223,11 @@ for (const { label, url } of fixtures) {
               );
               assert.deepEqual(await provisionMicroeconomicsInherited(tx), []);
               assert.deepEqual(
-                await provisionMicroeconomicsChapterPractice(tx),
+                (await provisionMicroeconomicsChapterPractice(tx)).filter(
+                  (sessionId) =>
+                    sessionId === marketPractice ||
+                    sessionId === consumerPractice,
+                ),
                 priorPractice ? [marketPractice] : [],
               );
               assert.deepEqual(

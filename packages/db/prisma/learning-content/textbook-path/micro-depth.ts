@@ -8,7 +8,7 @@ const topics = { ...microDepthFoundations, ...microDepthModels };
 type Unit = keyof typeof topics;
 type Pair = ReturnType<typeof p>;
 
-const addedChapterChecks = {
+const addedChapterChecks: Partial<Record<Unit, TextbookSection["review"]>> = {
   markets: [
     [
       p(
@@ -33,7 +33,51 @@ const addedChapterChecks = {
       ),
     ],
   ],
-} satisfies Partial<Record<Unit, TextbookSection["review"]>>;
+  production: [
+    [
+      p(
+        "Two input bundles lie on the same isoquant. Must they also lie on the same isocost?",
+        "Hai tổ hợp đầu vào cùng nằm trên một đường đồng lượng. Chúng có nhất thiết nằm trên cùng một đường đồng phí không?",
+      ),
+      p(
+        "No. They make the same output but can require different spending at the given input prices. Compare the cost of each bundle before choosing.",
+        "Không. Hai tổ hợp làm ra cùng sản lượng nhưng có thể có chi phí khác nhau với mức giá đầu vào đã cho. Cần so chi phí của từng tổ hợp trước khi chọn.",
+      ),
+    ],
+    [
+      p(
+        "Both inputs double and output doubles. Is it possible that adding labor alone gives successively smaller additions to output?",
+        "Khi gấp đôi cả hai đầu vào, sản lượng cũng gấp đôi. Nếu chỉ tăng lao động, sản lượng tăng thêm qua mỗi lần có thể nhỏ dần không?",
+      ),
+      p(
+        "Yes. The first result compares proportional changes in all inputs. The second holds nonlabor inputs fixed, so the two comparisons describe different properties of the same technology.",
+        "Có. Phép so thứ nhất thay đổi mọi đầu vào theo cùng tỷ lệ. Phép so thứ hai giữ các đầu vào ngoài lao động cố định. Hai phép so đo hai tính chất khác nhau của cùng một công nghệ.",
+      ),
+    ],
+  ],
+  costs: [
+    [
+      p(
+        "The same plant is cheapest at two output levels. Does that rule out economies of scale between those levels?",
+        "Một nhà xưởng rẻ nhất ở cả hai mức sản lượng. Điều đó có loại trừ tính kinh tế theo quy mô giữa hai mức không?",
+      ),
+      p(
+        "No. Compare the lowest total cost per unit at each level. It can fall even when the same plant remains cheapest.",
+        "Không. Cần so tổng chi phí thấp nhất tính trên mỗi đơn vị ở hai mức sản lượng. Chi phí bình quân vẫn có thể giảm dù không đổi xưởng.",
+      ),
+    ],
+    [
+      p(
+        "A firm's marginal revenue remains above marginal cost throughout the feasible range. Must it find an output where the two are equal to maximize profit?",
+        "Doanh thu cận biên luôn lớn hơn chi phí cận biên trong khoảng sản lượng có thể sản xuất. Muốn tối đa lợi nhuận có bắt buộc tìm mức làm hai đại lượng bằng nhau không?",
+      ),
+      p(
+        "No. Profit rises throughout that range, so among those feasible outputs the highest is best. If another option such as shutdown avoids a separate cost, compare its profit as well.",
+        "Không. Lợi nhuận tăng trong cả khoảng nên trong số các mức khả thi đó, mức cao nhất cho lợi nhuận lớn nhất. Nếu có phương án khác như tạm ngừng và nhờ đó tránh được một khoản chi riêng, cần so cả lợi nhuận của phương án ấy.",
+      ),
+    ],
+  ],
+};
 
 const chapters: Record<
   Unit,
@@ -87,8 +131,8 @@ const chapters: Record<
       "Chương 7, mục 7.2 và 7.4: trước hết thay đổi một đầu vào và giữ đầu vào khác cố định, rồi xét thay đổi quy mô. Phần chọn tổ hợp đầu vào của khóa học là nội dung mở rộng, học sau hai mục này.",
     ),
     tryNext: p(
-      "In Ch. 7, start with self-check 5 and the review questions on production horizons and marginal product. Save the cost tables for the next section.",
-      "Ở chương 7, bắt đầu bằng câu tự kiểm tra 5 và các câu ôn tập về thời hạn sản xuất và sản phẩm cận biên. Dành các bài bảng chi phí cho phần tiếp theo.",
+      "In Ch. 7, start with review 12–15 and self-check 5 on input horizons and marginal product. After the input-mix extension, use review 24–25 and self-check 6 to explain a change in relative input prices.",
+      "Ở chương 7, bắt đầu với câu ôn tập 12–15 và câu tự kiểm tra 5 về thời hạn điều chỉnh đầu vào và sản phẩm cận biên. Sau phần mở rộng về tổ hợp đầu vào, dùng câu ôn tập 24–25 và câu tự kiểm tra 6 để giải thích tác động khi giá tương đối của đầu vào thay đổi.",
     ),
   },
   costs: {
@@ -98,8 +142,8 @@ const chapters: Record<
       "Quay lại mục 7.1 để học chi phí hiện và chi phí ẩn, rồi so chi phí ngắn hạn ở mục 7.3 với chi phí dài hạn ở mục 7.5. Cần nắm các thước đo sản xuất ở phần trước.",
     ),
     tryNext: p(
-      "Choose Ch. 7 self-checks 1–4 on profit and cost measures. Use questions 6–8 for the choice of scale or technology. Explain what the result means before moving to another cost table.",
-      "Chọn câu tự kiểm tra 1–4 ở chương 7 về lợi nhuận và các thước đo chi phí. Dùng câu 6–8 để ôn lựa chọn quy mô hoặc công nghệ. Giải thích kết quả trước khi làm bảng chi phí khác.",
+      "Start with Ch. 7 review 9–11 and 17–23 on accounting, economic profit and cost measures. Use review 26–29 for long-run average cost. Then try self-checks 1–4 for calculations and interpretation.",
+      "Bắt đầu với câu ôn tập 9–11 và 17–23 ở chương 7 về kế toán, lợi nhuận kinh tế và thước đo chi phí. Dùng câu 26–29 cho chi phí bình quân dài hạn. Sau đó làm câu tự kiểm tra 1–4 để tính và giải thích kết quả.",
     ),
   },
   competition: {
@@ -185,9 +229,7 @@ export const microTextbookDepth = [...microFoundations, ...microModels].map(
       review: [
         ...previous.review,
         ...fresh.map(({ check }) => check),
-        ...(key === "markets" || key === "consumer"
-          ? addedChapterChecks[key]
-          : []),
+        ...(addedChapterChecks[key] ?? []),
       ],
       practiceSource: chapter.tryNext,
       reviewLinks:
