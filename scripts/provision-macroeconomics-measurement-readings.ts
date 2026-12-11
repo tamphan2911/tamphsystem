@@ -8,7 +8,10 @@ import {
   macroDetailedMeasurement,
   macroOverviewDepth,
 } from "../packages/db/prisma/learning-content/textbook-path/macro-measurement-depth";
-import { macroPolicyDepth } from "../packages/db/prisma/learning-content/textbook-path/macro-policy-depth";
+import {
+  macroOutcomesDepth,
+  macroPolicyDepth,
+} from "../packages/db/prisma/learning-content/textbook-path/macro-policy-depth";
 import {
   spendingFiscalReading,
   type SpendingFiscalKey,
@@ -16,6 +19,8 @@ import {
 import { lessonRows } from "../packages/db/prisma/learning-content/textbook-path/model";
 import { moneyIslmReading } from "../packages/db/prisma/learning-content/macroeconomics/money-islm-readings";
 import { moneyIslmStock } from "./macro-money-islm-stock";
+import { inflationOpenReading } from "../packages/db/prisma/learning-content/macroeconomics/inflation-open-readings";
+import { inflationOpenStock } from "./macro-inflation-open-stock";
 
 const courseId = "macroeconomics-1";
 type Stock = readonly [string, string, ...string[]];
@@ -159,6 +164,7 @@ const revisions = [
   ...readingRevisions(stock, macroMeasurementReading),
   ...readingRevisions(spendingFiscalStock, spendingFiscalReading),
   ...readingRevisions(moneyIslmStock, moneyIslmReading),
+  ...readingRevisions(inflationOpenStock, inflationOpenReading),
   ...(
     [
       [
@@ -185,6 +191,14 @@ const revisions = [
         macroPolicyDepth[3]!,
         "a090c80b6873453bdd93b16dc0389b8cdc453172a5c0cb735f449c545ef2f759",
       ],
+      [
+        macroOutcomesDepth[0]!,
+        "3bc0bd187cb763384597a5b3d27b937ef7ccba63d42baa23ed94e688740b7c13",
+      ],
+      [
+        macroOutcomesDepth[1]!,
+        "38fe3ce164243614335a03aeea6f924d80613d9344b3539a753aea997f9d69ea",
+      ],
     ] as const
   ).map(([section, hash]) => {
     const { key, content, contentVi } = lessonRows(section).review;
@@ -200,7 +214,16 @@ const revisions = [
 
 export async function provisionMacroeconomicsTheoryReadings(
   tx: Prisma.TransactionClient,
-  units = ["overview", "measurement", "expenditure", "fiscal", "money", "islm"],
+  units = [
+    "overview",
+    "measurement",
+    "expenditure",
+    "fiscal",
+    "money",
+    "islm",
+    "inflation",
+    "open",
+  ],
 ) {
   const targets = revisions.filter(({ id }) =>
     units.some((unit) => id.startsWith(`${courseId}-${unit}-`)),

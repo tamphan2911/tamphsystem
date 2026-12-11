@@ -626,3 +626,33 @@ non-repeating draws. Signed-in local rendering showed all eight revised
 readings and both practice sets in English and Vietnamese, with all
 solutions closed by default. The inflation and open-economy sections
 remain open.
+
+### Macroeconomics I: Inflation, labor markets, and the open economy
+
+Revised eight core readings in place, retaining existing session URLs,
+quick checks, lab links and positions. The inflation readings separate
+relative prices, index levels, inflation rates and realized purchasing
+power. The labor reading distinguishes explanations of unemployment from
+survey classifications. The open-economy readings distinguish net exports
+from the current account, reconcile both financial-account sign conventions,
+and explain why offsetting a peg intervention's domestic effect does not
+restore its foreign reserves.
+
+| Textbook placement | Reading objectives | Ungraded checks and assigned exercises |
+| --- | --- | --- |
+| OpenStax Ch. 9 | Price level versus inflation; nominal versus real pay; expected versus realized loan return | Inflation 1–2 and 7; Ch. 9 review 11–13 and 18–21 |
+| OpenStax §§8.3–8.4 and 12.3 | Diagnose unemployment; read along and across Phillips curves; distinguish a model implication from evidence of a specific shock | Inflation 3–6 and 8; Ch. 8 review 19, 22–23 and 26–29; Ch. 12 review 13–14 |
+| OpenStax Ch. 20 and Ch. 10, plus IMF accounting framework | Compare opportunity costs; classify transactions; interpret the current-account identity and both financing signs | Open economy 1, 3 and 7; Ch. 20 review 8–9 and 11–12; Ch. 10 review 22–23 and 26–29 |
+| OpenStax Ch. 16 | Quote units, nominal versus real depreciation, currency mismatch, and interventions under a peg | Open economy 2, 4–6 and 8; Ch. 16 review 13–14 and 19–22 |
+
+Each chapter practice now has eight original bilingual checks. Added 15
+matching items to each section review and 30 to the final via existing
+slots, without expanding midterm scope. The populated upgrade checked
+ten non-repeating draws, equivalent localized scoring, unchanged
+assessment rules and question definitions, saved reading progress and
+an in-progress final, and preservation of instructor-edited content.
+Signed-in local rendering confirmed the eight readings and both practice
+sets in English and Vietnamese, with all solutions collapsed by default.
+This finishes the eight-section core reading pass. A separate audit of
+remaining activity content and timed reasoning coverage in the two
+opening sections is still outstanding.

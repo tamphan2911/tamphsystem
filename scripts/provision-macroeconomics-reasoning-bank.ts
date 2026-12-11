@@ -12,17 +12,23 @@ import {
   moneyIslmQuestions,
   type MoneyIslmPool,
 } from "../packages/db/prisma/learning-content/macroeconomics/money-islm-bank";
+import {
+  inflationOpenEvidence,
+  inflationOpenQuestions,
+  type InflationOpenPool,
+} from "../packages/db/prisma/learning-content/macroeconomics/inflation-open-bank";
 
 const courseId = "macroeconomics-1";
 const spending = Object.keys(spendingFiscalEvidence) as SpendingFiscalPool[];
 const money = Object.keys(moneyIslmEvidence) as MoneyIslmPool[];
+const outcomes = Object.keys(inflationOpenEvidence) as InflationOpenPool[];
 const json = (value: unknown) => value as Prisma.InputJsonValue;
 
 export async function provisionMacroeconomicsReasoningBank(
   tx: Prisma.TransactionClient,
-  units = ["expenditure", "fiscal", "money", "islm"],
+  units = ["expenditure", "fiscal", "money", "islm", "inflation", "open"],
 ) {
-  const pools = [...spending, ...money].filter((pool) =>
+  const pools = [...spending, ...money, ...outcomes].filter((pool) =>
     units.some((unit) => pool === `${courseId}-${unit}`),
   );
   const banks = await tx.learnTestBank.findMany({
@@ -74,10 +80,14 @@ export async function provisionMacroeconomicsReasoningBank(
         )
       )
         continue;
-      for (const { definition, definitionVi, ...row } of pool ===
-        "macroeconomics-1-money" || pool === "macroeconomics-1-islm"
-        ? moneyIslmQuestions(session.id, pool, kind)
-        : spendingFiscalQuestions(session.id, pool, kind))
+      const variants =
+        pool === "macroeconomics-1-money" || pool === "macroeconomics-1-islm"
+          ? moneyIslmQuestions(session.id, pool, kind)
+          : pool === "macroeconomics-1-inflation" ||
+              pool === "macroeconomics-1-open"
+            ? inflationOpenQuestions(session.id, pool, kind)
+            : spendingFiscalQuestions(session.id, pool, kind);
+      for (const { definition, definitionVi, ...row } of variants)
         questions.push({
           ...row,
           bankId,

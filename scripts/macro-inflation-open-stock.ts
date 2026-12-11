@@ -1,0 +1,65 @@
+import type { InflationOpenKey } from "../packages/db/prisma/learning-content/macroeconomics/inflation-open-readings";
+
+export const inflationOpenStock = {
+  "inflation-inflation-types": [
+    "One price is not the price level",
+    "Giá một mặt hàng không phải mức giá chung",
+    "17946bf9187f16bcbfe2422b7d6c3930538cf3e44f23136b702803a3908eed98",
+    "70c9ec6a97ff212a266245da3b18c6b1ba1bcbdd0bb511c51a8443da420d00c9",
+    "2f57a3e2c3effe6b660c5eb9d8e86ce2ce2417b9a8cd50bdd19c328a3bba76bc",
+  ],
+  "inflation-redistribution": [
+    "Expected inflation, real income, and interest",
+    "Lạm phát kỳ vọng, thu nhập thực và lãi suất",
+    "5f8ab65eda53a5b4089341180741453f305551fdab231d450f217b0199cad9a0",
+    "9000ad481547f6448b2423eea3418de7486722de25b9723de01cbd00cfc83b6c",
+    "17aeac2138fb1dbc0583ebaf6e504c5a3d1f9fabf4cfcc33f08d6f53a8468161",
+    "4b64624d40fdb10745ff0d855f6241394cdbbc06de432e204b099ba70bea4afc",
+    "07489ceec734ca4cd8d0d2671930f99f92bba0f60eeaf8f2b72fecc44385af02",
+  ],
+  "inflation-unemployment-types": [
+    "Frictional, structural, and cyclical unemployment",
+    "Thất nghiệp tạm thời, cơ cấu và chu kỳ",
+    "3d26a53c8cf649cb6e3ac416205bc750d145774bbf6edad19b386cafc7e12154",
+    "5a965a6649987dcebd3de9e02e7dab30f2cc9d93811f79c8884c1cef7597eb30",
+    "b44b7c69bdc6350e19c380996ff0c114a832878eb5a260b4fa66da5a6c52ba98",
+    "a56f80287c529e9e826c46437689fafd222a186997c3963b0b73ab4d75d67af1",
+    "d1b57ebf5e7c79c8b0ccd1f3719604c0c19d6ac4a79c0be4d3a4f573aa40257a",
+  ],
+  "inflation-expectations": [
+    "The short-run Phillips curve can shift",
+    "Đường Phillips ngắn hạn có thể dịch chuyển",
+    "96dbe1f0ad49fdbc5a6666e70092e653e4bcc533fb2e96f35fb5cd62134b6af0",
+    "7a08f828e2f094b3a24aa1c477fbc3a844446371aaa58428ce890b4f7bd1e099",
+    "96eb8557da4c02c63718018527ba0194f0f91935ac1ba40c642e13acd281cf99",
+  ],
+  "open-trade": [
+    "Trade flows and policy trade-offs",
+    "Luồng thương mại và đánh đổi chính sách",
+    "4fc33205507ae6696f7029664a62b697d6caf8416a378f0afc367be09e1c5762",
+    "95b9298268e74f60c2d0e4a69f35c5309e27619ef4b3eeab25f62704cfd8705d",
+  ],
+  "open-exchange-rates": [
+    "Read an exchange rate and identify depreciation",
+    "Đọc tỷ giá và nhận ra mất giá",
+    "76b55356dc95d4a4c69b815b138f1ce9d980a117c872c496a9527fa0d6f9ed70",
+    "8059df9757433b948f32a2d0a605d7a8f29a5427aee9b550f1414f283eabe843",
+    "4cf5e433fe5d4ac472620d1fe7ecbf74f474e5c3b65bf522da781d86279eb579",
+  ],
+  "open-balance-of-payments": [
+    "Keep the balance of payments accounts separate",
+    "Phân biệt các tài khoản cán cân thanh toán",
+    "81e2fdbe86b54c3eee3bd66ebb9178ec999080d53a03cfaf4d52de74028b3460",
+    "33bb12dc17d1976f2be7ed5471c2894aaafd2afbee8d51356564ec99cc211aaa",
+    "d0614e7035bdd2e2c78c54fd491dac61e21ceb472fe7c82791ef109957a3a858",
+  ],
+  "open-regimes": [
+    "Policy under floating and fixed exchange rates",
+    "Chính sách dưới tỷ giá thả nổi và cố định",
+    "049af039338ca846c23d14b6a94985b53c65cfbea4f96cb83208d46266f9c96c",
+    "e4915ce26bac2ca55077abd7798636655d70baaa42a062589b4d0f85a9921fc4",
+    "27f29666598c105e9bc1735208442868cecce31eedc76a7679f7b31bd92a366e",
+    "0aa2cc5813816f00c00b4de8bae39c0e69c9a4e97746dd6120ffb17b46afe541",
+    "e89481657898afc0dcbdf7e3ba6213d55d913e8e8cd34a981bdaf9ddd93bf459",
+  ],
+} satisfies Record<InflationOpenKey, readonly [string, string, ...string[]]>;

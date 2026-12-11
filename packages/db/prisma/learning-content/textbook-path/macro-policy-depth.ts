@@ -1,5 +1,4 @@
 import {
-  chapterExercises,
   openStax,
   p,
   type Concept,
@@ -767,10 +766,37 @@ export const macroOutcomesDepth = [
           "Có. Cú sốc chi phí là yếu tố khác với kỳ vọng và vẫn có thể làm lạm phát tăng ở cùng mức nhàn rỗi.",
         ),
       ],
+      [
+        p(
+          "Fuel prices jumped last month and then stayed at the new level. Other prices did not change. What happens to the basket index and to this month's month-over-month inflation?",
+          "Giá nhiên liệu tăng mạnh tháng trước rồi giữ nguyên ở mức mới. Các giá khác không đổi. Tháng này chỉ số giá và lạm phát so với tháng trước thay đổi thế nào?",
+        ),
+        p(
+          "The index stays at its higher level, so this month's month-over-month inflation is zero. A comparison with a pre-jump month can still show positive inflation.",
+          "Chỉ số giá giữ ở mức cao hơn, nên lạm phát tháng này so với tháng trước bằng không. So với một tháng trước đợt tăng giá thì lạm phát vẫn có thể dương.",
+        ),
+      ],
+      [
+        p(
+          "Inflation rises while unemployment stays fixed. Why is that observation not enough to tell whether expectations changed?",
+          "Lạm phát tăng trong khi tỷ lệ thất nghiệp giữ nguyên. Vì sao chỉ riêng dữ kiện này chưa cho biết kỳ vọng đã thay đổi hay không?",
+        ),
+        p(
+          "Higher expected inflation and an adverse cost shock can both raise inflation at fixed unemployment. Look for separate evidence on expectations and costs before choosing an explanation.",
+          "Kỳ vọng lạm phát cao hơn và cú sốc chi phí bất lợi đều có thể làm lạm phát tăng tại cùng tỷ lệ thất nghiệp. Cần kiểm tra riêng số liệu về kỳ vọng và chi phí trước khi chọn cách giải thích.",
+        ),
+      ],
     ],
     p(
-      "Choose the Ch. 8 questions on unemployment mechanisms, the Ch. 9 questions on purchasing power, and the Ch. 12 questions on shifts versus movements on the Phillips curve.",
-      "Chọn bài về nguyên nhân thất nghiệp ở chương 8, sức mua ở chương 9 và phân biệt dịch chuyển với di chuyển dọc đường Phillips ở chương 12. Các bài gốc bằng tiếng Anh.",
+      "Try OpenStax Ch. 8 review 19, 22–23 and 26–29 for unemployment mechanisms; Ch. 9 review 11–13 and 18–21 for prices and purchasing power; and Ch. 12 review 13–14 for the Phillips curve.",
+      "Làm câu ôn tập 19, 22–23 và 26–29 ở chương 8 về nguyên nhân thất nghiệp; câu 11–13 và 18–21 ở chương 9 về giá cả và sức mua; câu 13–14 ở chương 12 về đường Phillips. Các bài gốc bằng tiếng Anh.",
+    ),
+    [8, 9, 12].map((chapter) =>
+      openStax(
+        "macro",
+        `${chapter}-review-questions`,
+        `Ch. ${chapter}: Review questions`,
+      ),
     ),
   ),
 
@@ -781,7 +807,6 @@ export const macroOutcomesDepth = [
         "OpenStax, *Principles of Macroeconomics 3e*: §20.1–20.2 for comparative advantage, Ch. 10 for trade and capital flows, and Ch. 16 for exchange rates.",
         "OpenStax, *Principles of Macroeconomics 3e*: §20.1–20.2 về lợi thế so sánh, chương 10 về thương mại và dòng vốn, chương 16 về tỷ giá.",
       ),
-      reviewLinks: chapterExercises("macro", 10, 16, 20),
     },
     [
       {
@@ -908,10 +933,37 @@ export const macroOutcomesDepth = [
           "Ở mức tỷ giá đó, nguồn cung ngoại tệ phải tăng hoặc nhu cầu phải giảm. Ngân hàng trung ương có thể bán dự trữ hoặc dùng biện pháp tác động đến nhu cầu, nhưng khả năng duy trì không phải vô hạn.",
         ),
       ],
+      [
+        p(
+          "A current-account deficit is financed entirely by new liabilities to nonresidents, with no other transactions. What signs do the official financial balance and the classroom net inflow have?",
+          "Thâm hụt vãng lai được tài trợ hoàn toàn bằng nghĩa vụ mới với người không cư trú, không có giao dịch nào khác. Số dư tài chính theo quy ước chính thức và vốn vào ròng theo quy ước lớp học mang dấu gì?",
+        ),
+        p(
+          "The official financial balance is negative: net acquisition of assets minus net incurrence of liabilities. Net inflow is positive. No reserve loss is required in this example.",
+          "Số dư tài chính chính thức âm vì lấy tài sản tài chính mua ròng trừ nghĩa vụ phát sinh ròng. Vốn vào ròng mang dấu dương. Ví dụ này không đòi hỏi dự trữ giảm.",
+        ),
+      ],
+      [
+        p(
+          "The central bank sells foreign reserves, then buys domestic securities to replace the withdrawn liquidity. Which effect was offset, and which was not?",
+          "Ngân hàng trung ương bán dự trữ ngoại hối, rồi mua chứng khoán trong nước để bơm lại thanh khoản đã rút. Tác động nào được bù, tác động nào không?",
+        ),
+        p(
+          "Buying domestic securities offsets the domestic-liquidity withdrawal. It does not replenish the foreign reserve assets already sold.",
+          "Mua chứng khoán trong nước bù phần thanh khoản nội tệ đã rút. Nghiệp vụ đó không khôi phục số tài sản dự trữ ngoại hối đã bán.",
+        ),
+      ],
     ],
     p(
-      "Use Ch. 20's comparative-advantage checks, Ch. 10's balance-of-trade questions, and Ch. 16's questions on currency quotation, debt and regimes. Label the rate convention before answering.",
-      "Dùng bài tự kiểm tra lợi thế so sánh ở chương 20, bài cán cân thương mại ở chương 10 và bài về cách yết tỷ giá, nợ ngoại tệ, cơ chế tỷ giá ở chương 16. Ghi rõ cách yết trước khi trả lời. Các bài gốc bằng tiếng Anh.",
+      "Try OpenStax Ch. 20 review 8–9 and 11–12 for opportunity costs, Ch. 10 review 22–23 and 26–29 for the external balance and saving, and Ch. 16 review 13–14 and 19–22 for currency exposure and regimes. Write out the quote units before interpreting a change.",
+      "Làm câu ôn tập 8–9 và 11–12 ở chương 20 về chi phí cơ hội; câu 22–23 và 26–29 ở chương 10 về cán cân đối ngoại và tiết kiệm; câu 13–14 và 19–22 ở chương 16 về rủi ro và cơ chế tỷ giá. Viết rõ đơn vị yết tỷ giá trước khi giải thích biến động. Các bài gốc bằng tiếng Anh.",
+    ),
+    [20, 10, 16].map((chapter) =>
+      openStax(
+        "macro",
+        `${chapter}-review-questions`,
+        `Ch. ${chapter}: Review questions`,
+      ),
     ),
   ),
 ] as const;
