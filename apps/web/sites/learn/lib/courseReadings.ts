@@ -435,6 +435,13 @@ const catalog: Record<string, CourseReadings> = {
           ),
           pgDocs("tutorial-agg"),
         ),
+        online(
+          pair(
+            "PostgreSQL 16: Date and time types",
+            "PostgreSQL 16: Kiểu dữ liệu ngày và thời gian",
+          ),
+          pgDocs("datatype-datetime"),
+        ),
       ]),
     ],
   },
