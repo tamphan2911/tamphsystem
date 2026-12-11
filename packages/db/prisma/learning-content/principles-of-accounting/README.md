@@ -1,6 +1,7 @@
 # Principles of Accounting
 
-Private draft: `principles-of-accounting`, Basic, no coding prerequisite.
+[Principles of Accounting](https://learn.tamph.com/courses/principles-of-accounting)
+(`principles-of-accounting`) is Basic and has no coding prerequisite.
 The Drive title search and synced `UEL/Ebook` folder did not turn up a financial
 accounting textbook under the checked titles. Use Franklin, Graybeal, and
 Cooper's [OpenStax Financial Accounting](https://openstax.org/details/books/principles-financial-accounting),
@@ -71,10 +72,20 @@ cash by both methods, an investing outflow of 20 million, a financing inflow of
 cash totals, and both balance sheets, the asset and debt schedules, and the
 ratios reconcile. Both languages and the collapsed solutions were rehearsed.
 
-The completed instructional sequence places the midterm after Cash controls,
-bank reconciliation and receivables (72% of instructional sessions), with all
-eight units in scope for the final. The midterm, final and instructor-graded
-reconciliation capstone still need their own tasks and assessment checks.
+## Release audit
 
-Do not enable publication until the planned units and assessments have been
-authored, rehearsed against production-shaped data, and reviewed in both languages.
+The 72-session sequence contains eight unit reviews, a separate 18-question
+midterm after Cash controls, bank reconciliation and receivables (72% of
+instructional sessions), a 24-question cumulative final and an instructor-graded
+accounting close. Each exam supports ten nonrepeating forms in both languages.
+The capstone reconciles adjusted cash of 35 million VND, operating cash of
+14 million, profit of 21 million and ending equity of 117 million. Reclassifying
+the receipt increases receivables and current liabilities by the same amount
+without changing cash or equity.
+
+The local PostgreSQL rehearsal ran all unit and release checks, kept prior
+instructor edits, enrollment and completions intact, and respected a later
+manual unpublish. Signed-in browser rehearsal covered all 72 sessions in English
+desktop and Vietnamese mobile, including readings, hidden solutions, both exams
+and both capstone uploads and downloads. The capstone requires instructor
+grading and creates no automated grading job.

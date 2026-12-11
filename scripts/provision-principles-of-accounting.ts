@@ -1,8 +1,19 @@
-import type { Prisma } from "@prisma/client";
+import type { LearnAssessmentKind, Prisma } from "@prisma/client";
 import {
   assessmentContent,
+  assessmentPlacement,
   assessmentTitle,
+  courseSequence,
+  validateCourseAssessments,
 } from "../apps/web/sites/learn/lib/assessmentStructure";
+import { createEnrollmentCode } from "../apps/web/sites/learn/lib/enrollmentCodes";
+import { accountingCapstone } from "../packages/db/prisma/learning-content/principles-of-accounting/capstone";
+import {
+  accountingExam,
+  accountingExamId,
+  accountingFinalScope,
+  accountingMidtermScope,
+} from "../packages/db/prisma/learning-content/principles-of-accounting/exams";
 import { accountingAdjustments } from "../packages/db/prisma/learning-content/principles-of-accounting/adjustments";
 import { accountingAdjustmentsReview } from "../packages/db/prisma/learning-content/principles-of-accounting/adjustments-review";
 import { accountingCapital } from "../packages/db/prisma/learning-content/principles-of-accounting/capital";
@@ -23,6 +34,19 @@ import {
   accountingId as id,
   accountingTitle,
 } from "../packages/db/prisma/learning-content/principles-of-accounting/textbook";
+
+const units = [
+  accountingFoundations,
+  accountingTransactions,
+  accountingAdjustments,
+  accountingClosing,
+  accountingInventory,
+  accountingCashReceivables,
+  accountingCapital,
+  accountingCashFlow,
+];
+const completionKey = `${id}-curriculum-v1`;
+const releaseKey = `${id}-release-v1`;
 
 export function buildAccountingFoundations(): Prisma.ModuleCreateWithoutCourseInput {
   return buildUnit(accountingFoundations, accountingFoundationsReview(), 1);
@@ -62,16 +86,10 @@ export function buildAccountingCashFlow(): Prisma.ModuleCreateWithoutCourseInput
 
 function buildUnit(
   source: typeof accountingFoundations,
-  {
-    seconds,
-    blueprint,
-    questions,
-  }: ReturnType<typeof accountingFoundationsReview>,
+  bank: ReturnType<typeof accountingFoundationsReview>,
   order: number,
 ): Prisma.ModuleCreateWithoutCourseInput {
   const { lessons, ...unit } = source;
-  const kind = "SECTION_REVIEW";
-  const title = assessmentTitle(kind, unit);
   return {
     ...unit,
     order,
@@ -82,34 +100,54 @@ function buildUnit(
           id: `${unit.id}-${key}`,
           order: index + 1,
         })),
-        {
-          ...title,
-          ...assessmentContent([unit], kind),
-          id: `${unit.id}-review`,
-          order: lessons.length + 1,
-          type: "EXERCISE_QUIZ",
-          assessmentKind: kind,
-          learnExercise: { create: { seconds, blueprint } },
-          learnBank: {
-            create: {
-              ...title,
-              questions: {
-                createMany: {
-                  data: questions.map(
-                    ({ definition, definitionVi, ...question }) => ({
-                      ...question,
-                      definition: definition as Prisma.InputJsonValue,
-                      ...(definitionVi && {
-                        definitionVi: definitionVi as Prisma.InputJsonValue,
-                      }),
-                    }),
-                  ),
-                },
-              },
-            },
+        assessment(
+          `${unit.id}-review`,
+          "SECTION_REVIEW",
+          [unit],
+          bank,
+          lessons.length + 1,
+        ),
+      ],
+    },
+  };
+}
+
+function assessment(
+  sessionId: string,
+  kind: LearnAssessmentKind,
+  scope: readonly { title: string; titleVi: string | null }[],
+  {
+    seconds,
+    blueprint,
+    questions,
+  }: ReturnType<typeof accountingFoundationsReview>,
+  order: number,
+  percent?: number,
+): Prisma.SessionCreateWithoutModuleInput {
+  const title = assessmentTitle(kind, scope[0]!);
+  return {
+    ...title,
+    ...assessmentContent(scope, kind, percent),
+    id: sessionId,
+    order,
+    type: "EXERCISE_QUIZ",
+    assessmentKind: kind,
+    learnExercise: { create: { seconds, blueprint } },
+    learnBank: {
+      create: {
+        ...title,
+        questions: {
+          createMany: {
+            data: questions.map(({ definition, definitionVi, ...item }) => ({
+              ...item,
+              definition: definition as Prisma.InputJsonValue,
+              ...(definitionVi && {
+                definitionVi: definitionVi as Prisma.InputJsonValue,
+              }),
+            })),
           },
         },
-      ],
+      },
     },
   };
 }
@@ -269,5 +307,145 @@ async function appendAccountingUnit(
     where: { id },
     data: { modules: { create: build() } },
   });
+  return true;
+}
+
+async function accountingReleaseSequence(
+  tx: Prisma.TransactionClient,
+  withExams: boolean,
+) {
+  const sequence = await courseSequence(tx, id);
+  if (sequence.length !== units.length) return null;
+  const placement = assessmentPlacement(sequence);
+  if (
+    !placement ||
+    placement.midtermScope.join() !== accountingMidtermScope.join() ||
+    sequence.map(({ id }) => id).join() !== accountingFinalScope.join()
+  ) {
+    throw new Error(
+      "Accounting assessment scopes and the instructional sequence disagree.",
+    );
+  }
+  for (const [i, unit] of units.entries()) {
+    const expected = [
+      ...unit.lessons.map(({ key }) => `${unit.id}-${key}`),
+      `${unit.id}-review`,
+    ];
+    if (withExams && unit.id === placement.midtermModuleId)
+      expected.push(accountingExamId("MIDTERM"));
+    if (withExams && unit.id === placement.finalModuleId)
+      expected.push(accountingExamId("FINAL"), accountingCapstone.id);
+    const stored = sequence[i]!.sessions;
+    if (
+      stored.some(({ order }, n) => order !== n + 1) ||
+      stored.map(({ id }) => id).join() !== expected.join() ||
+      (withExams &&
+        unit.id === placement.finalModuleId &&
+        stored.at(-1)?.type !== "PROJECT")
+    ) {
+      throw new Error(`Accounting lesson sequence changed in ${unit.id}.`);
+    }
+  }
+  return { sequence, placement };
+}
+
+export async function completeAccountingDraft(tx: Prisma.TransactionClient) {
+  await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${"learn-provision:" + id}))`;
+  const course = await tx.course.findUnique({
+    where: { id },
+    select: { isPublished: true },
+  });
+  if (
+    !course ||
+    course.isPublished ||
+    (await tx.learnProvisioning.findUnique({ where: { key: completionKey } }))
+  )
+    return false;
+  const ready = await accountingReleaseSequence(tx, false);
+  if (!ready) return false;
+  const { sequence, placement } = ready;
+  const mid = sequence.find(({ id }) => id === placement.midtermModuleId)!;
+  const last = sequence.find(({ id }) => id === placement.finalModuleId)!;
+  await tx.module.update({
+    where: { id: mid.id },
+    data: {
+      sessions: {
+        create: assessment(
+          accountingExamId("MIDTERM"),
+          "MIDTERM",
+          sequence.slice(0, accountingMidtermScope.length),
+          accountingExam("MIDTERM"),
+          mid.sessions.length + 1,
+          placement.midtermPercent,
+        ),
+      },
+    },
+  });
+  await tx.module.update({
+    where: { id: last.id },
+    data: {
+      sessions: {
+        create: [
+          assessment(
+            accountingExamId("FINAL"),
+            "FINAL",
+            sequence,
+            accountingExam("FINAL"),
+            last.sessions.length + 1,
+          ),
+          { ...accountingCapstone, order: last.sessions.length + 2 },
+        ],
+      },
+    },
+  });
+  await accountingReleaseSequence(tx, true);
+  await validateCourseAssessments(tx, id);
+  await tx.learnProvisioning.create({ data: { key: completionKey } });
+  return true;
+}
+
+export async function releaseAccountingCourse(tx: Prisma.TransactionClient) {
+  await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${"learn-provision:" + id}))`;
+  const [course, ready, released] = await Promise.all([
+    tx.course.findUnique({ where: { id }, select: { isPublished: true } }),
+    tx.learnProvisioning.findUnique({ where: { key: completionKey } }),
+    tx.learnProvisioning.findUnique({ where: { key: releaseKey } }),
+  ]);
+  if (!course || course.isPublished || !ready || released) return false;
+  if (!(await accountingReleaseSequence(tx, true)))
+    throw new Error("Accounting is missing required units.");
+  await validateCourseAssessments(tx, id);
+  const now = new Date();
+  const code = await tx.learnEnrollmentCode.findFirst({
+    where: {
+      courseId: id,
+      revokedAt: null,
+      AND: [
+        { OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
+        {
+          OR: [
+            { maxUses: null },
+            { maxUses: { gt: tx.learnEnrollmentCode.fields.usedCount } },
+          ],
+        },
+      ],
+    },
+    select: { id: true },
+  });
+  await tx.course.update({
+    where: { id },
+    data: {
+      isPublished: true,
+      ...(!code && {
+        enrollmentCodes: {
+          create: {
+            code: createEnrollmentCode(),
+            label: "Default enrollment code",
+          },
+        },
+      }),
+    },
+  });
+  await tx.learnProvisioning.create({ data: { key: releaseKey } });
   return true;
 }

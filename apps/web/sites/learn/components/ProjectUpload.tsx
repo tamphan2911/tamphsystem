@@ -4,16 +4,18 @@ import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Upload } from "lucide-react";
 import { projectSlotsFor, projectUploadErrorFor } from "../lib/projectRules";
-import { useLearnTranslator } from "./LearnLanguageToggle";
+import { translator, type LearnLanguage } from "../lib/language";
 
 export function ProjectUpload({
   sessionId,
   revision,
+  language,
 }: {
   sessionId: string;
   revision: boolean;
+  language: LearnLanguage;
 }) {
-  const t = useLearnTranslator();
+  const t = translator(language);
   const projectFileSlots = projectSlotsFor(sessionId);
   const projectUploadError = projectUploadErrorFor(sessionId);
   const router = useRouter();

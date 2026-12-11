@@ -23,7 +23,7 @@ type Card = { term: Bilingual; meaning: Bilingual };
 type ModuleBank = {
   id: string;
   questions: BankQuestion[];
-  hardKind?: "SHORT_ANSWER" | "MULTIPLE_CHOICE";
+  hardKind?: "SHORT_ANSWER" | "SINGLE_CHOICE" | "MULTIPLE_CHOICE";
 };
 const card = (
   en: string,

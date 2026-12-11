@@ -97,6 +97,7 @@ export async function StudentProject({
             key={versions[0]?.id ?? "new"}
             sessionId={sessionId}
             revision={!!versions[0]}
+            language={language}
           />
         )}
         {!!versions.length && (

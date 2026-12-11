@@ -5,6 +5,7 @@ import { replicationCapstoneId } from "@repo/db/prisma/learning-content/economet
 import { bisCapstoneId } from "@repo/db/prisma/learning-content/business-information-systems/capstone";
 import { sqlCapstoneId } from "@repo/db/prisma/learning-content/sql/reconciliation-unit";
 import { capstoneId as chartAuditCapstoneId } from "@repo/db/prisma/learning-content/data-visualization/readability-data";
+import { accountingCapstoneId } from "@repo/db/prisma/learning-content/principles-of-accounting/capstone-data";
 
 export const projectPassScore = PASS_SCORE;
 
@@ -482,8 +483,29 @@ const chartAuditRubric = [
   { key: "references", label: "Reproducible chart audit", detail: "Provide runnable Python, exact outputs, and a check of altered and unchanged results." },
 ] as const;
 
+const accountingSlots = [
+  { kind: "PROPOSAL", label: "Close decision brief", extension: "pdf", maxMB: 4 },
+  { kind: "LITERATURE_REVIEW", label: "Accounting schedules appendix", extension: "pdf", maxMB: 8 },
+] as const;
+
+const accountingRubric = [
+  { key: "question", label: "Source and journal checks", detail: "Tie opening balances and inventory, distinguish bank timing items, and post only supported adjustments." },
+  { key: "literature", label: "Linked statements and closing", detail: "Reconcile the adjusted trial balance, financial statements, capital, and temporary balances after closing." },
+  { key: "methods", label: "Cash flows and liquidity", detail: "Reconcile both operating methods and ending cash, and interpret ratios with a timing limitation." },
+  { key: "search", label: "Alternative receipt allocation", detail: "Show the changed receivable, advance liability and quick ratio; explain unchanged cash and equity." },
+  { key: "references", label: "Review and reproducibility", detail: "Use the source references, show checkable calculations and recommend an independent control." },
+] as const;
+
 function instructorProject(sessionId: string) {
   switch (sessionId) {
+    case accountingCapstoneId:
+      return {
+        slots: accountingSlots,
+        rubric: accountingRubric,
+        filenames: ["close-decision-brief", "accounting-schedules"],
+        uploadError: "Upload the close decision brief and accounting schedules appendix as PDFs within the listed limits.",
+        instructions: "An instructor grades this project. Submit the close decision brief and accounting schedules appendix as separate PDFs.",
+      };
     case replicationCapstoneId:
       return {
         slots: replicationSlots,
