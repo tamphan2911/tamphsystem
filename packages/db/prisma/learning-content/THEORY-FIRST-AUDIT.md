@@ -771,5 +771,36 @@ already passed the open-economy review receive credit for the new
 required reading; optional readings add no completion obligations.
 Added 15 conceptual matching items to each affected section review and
 30 to each cumulative exam. The fixture drew ten non-repeating forms in
-each of the four affected banks. Financial crises and growth remain to
-be reviewed at this depth.
+each of the four affected banks.
+
+### Macroeconomics II: Financial crises and growth
+
+Added four required theory readings before the relevant workshops. The
+crisis chapter now distinguishes an asset-price bubble from repricing
+on fundamentals and from a funding-driven sale. The household reading
+separates housing equity from cash flow and follows wealth and borrowing
+constraints through spending and back to credit losses. The growth
+chapter explains ratio-scale charts and per-person versus per-worker
+measures first. Before the convergence workshop it distinguishes
+relative from absolute catch-up, and average national outcomes from
+household income distributions. Environmental feedback in CORE Econ
+Unit 8 is outside this financial crises chapter.
+
+| Objective | Lesson and source | Ungraded and timed checks |
+| --- | --- | --- |
+| Identify price feedback without mistaking every rise for a bubble | Asset Prices and Expectations of Resale; CORE Econ §§8.2 and 8.4–8.5 | Crisis practice 1, 3–4; Exercise 8.3 and Question 8.3; bank items on demand feedback, fundamentals and forced sales |
+| Track collateral, spendable income, and the financial accelerator separately | Household Collateral, Credit, and Spending; CORE Econ §8.7 and Figure 8.22 | Crisis practice 2, 5–6; Exercise 8.6; bank items on negative equity, wealth, credit and feedback |
+| Read the level and the growth rate without changing units or denominators | Growth Rates, Levels, and Ratio Scales; CORE Econ §9.2 | Growth practice 4; Question 9.1; bank items on ratio scales, per-person output and compounding |
+| Distinguish convergence, an observed narrowing gap, and the distribution of gains | Catch-Up Growth and What Income Gaps Measure; CORE Econ §§9.6–9.7 and 9.11; the required steady-state reading retains MIT 14.05 | Growth practice 1–3 and 5–6; Exercises 9.6 and 9.13; bank items on absolute versus relative catch-up, steady states and income distribution |
+
+The two chapters have six original bilingual checks each. Added 15
+reasoning items to each review and 30 to the final; no changes to the
+midterm bank. Both exam boundaries and scopes are unchanged. Four new
+required readings after the midterm bring its share of instructional
+sessions to about 70%; only the stock description of that share changes.
+The populated fixture retained old bank items, instructor text and a
+frozen final. It credited the new readings for passed sections and
+preserved a graduate's 100% progress and original completion date.
+Signed-in local checks cover the new readings and closed explanations
+in both languages and the existing workshop and capstone file links.
+Authenticated production walkthrough remains open.

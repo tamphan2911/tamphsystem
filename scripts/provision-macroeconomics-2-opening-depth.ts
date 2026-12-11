@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import {
+  assessmentContent,
   assessmentPlacement,
   courseSequence,
   validateCourseAssessments,
@@ -220,6 +221,20 @@ export async function provisionMacroTwoDepth(
     }
   }
   await validateCourseAssessments(tx, courseId);
+  if (before.midtermPercent !== expected.midtermPercent) {
+    const midterm = modules
+      .find(({ id }) => id === before.midtermModuleId)
+      ?.sessions.find(({ assessmentKind }) => assessmentKind === "MIDTERM");
+    const scope = modules.filter(({ id }) => before.midtermScope.includes(id));
+    if (midterm)
+      await tx.session.updateMany({
+        where: {
+          id: midterm.id,
+          ...assessmentContent(scope, "MIDTERM", before.midtermPercent),
+        },
+        data: assessmentContent(scope, "MIDTERM", expected.midtermPercent),
+      });
+  }
   if (
     changes.some(({ updates }) =>
       updates.some(({ key }) => !options.optionalKeys.includes(key)),
