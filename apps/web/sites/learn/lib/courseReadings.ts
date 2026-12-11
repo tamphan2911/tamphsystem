@@ -6,7 +6,7 @@ import {
 } from "@repo/db/prisma/learning-content/business-information-systems/model";
 import { crowdTextbook } from "@repo/db/prisma/learning-content/crowdfunding/textbook";
 import { corporateFinanceBook, corporateFinanceId, financeBudgetReadings, financeFoundationsReadings, financeLiquidityReadings, financeRiskReadings, financeStructureReadings, financeTimeValueReadings, financeValuationReadings } from "@repo/db/prisma/learning-content/corporate-finance/textbook";
-import { financialInvestmentId, investmentBook, investmentPolicyReadings, investmentReturnsId, investmentReturnReadings, investmentDiversificationId, investmentDiversificationReadings, investmentFactorsId, investmentFactorReadings, investmentBondCurrencyId, investmentBondCurrencyReadings } from "@repo/db/prisma/learning-content/financial-investment/textbook";
+import { financialInvestmentId, investmentBook, investmentPolicyReadings, investmentReturnsId, investmentReturnReadings, investmentDiversificationId, investmentDiversificationReadings, investmentFactorsId, investmentFactorReadings, investmentBondCurrencyId, investmentBondCurrencyReadings, investmentRebalancingId, investmentRebalancingReadings } from "@repo/db/prisma/learning-content/financial-investment/textbook";
 import { dataVisualizationId, visualBook } from "@repo/db/prisma/learning-content/data-visualization/model";
 import {
   econometricsCompanion,
@@ -316,6 +316,16 @@ const catalog: Record<string, CourseReadings> = {
         online(pair("CFA Institute: Credit spread risk", "CFA Institute: Rủi ro chênh lệch tín dụng"), investmentBondCurrencyReadings.spread[1]),
         online(pair("CFA Institute: Liability-driven bond portfolios", "CFA Institute: Danh mục trái phiếu theo nghĩa vụ chi trả"), investmentBondCurrencyReadings.liabilities[1]),
         online(pair("CFA Institute: Currency translation and hedging", "CFA Institute: Quy đổi và phòng hộ tỷ giá"), investmentBondCurrencyReadings.currency[1]),
+      ],
+    }, {
+      id: "investment-rebalancing-readings",
+      title: pair("Portfolio implementation and rebalancing", "Triển khai và tái cân bằng danh mục"),
+      items: [
+        online(pair("CFA Institute: Principles of Asset Allocation", "CFA Institute: Nguyên tắc phân bổ tài sản"), investmentRebalancingReadings.policy[1]),
+        online(pair("CFA Institute: Asset allocation with practical constraints", "CFA Institute: Ràng buộc thực tế khi phân bổ"), investmentRebalancingReadings.bands[1]),
+        online(pair("Investor.gov: Ways to rebalance", "Investor.gov: Các cách tái cân bằng"), investmentRebalancingReadings.flows[1]),
+        online(pair("CFA Institute: Turnover and implementation costs", "CFA Institute: Vòng quay và chi phí thực thi"), investmentRebalancingReadings.turnover[1]),
+        online(pair("CFA Institute: Trade strategy and execution", "CFA Institute: Chiến lược và thực hiện lệnh"), investmentRebalancingReadings.execution[1]),
       ],
     }],
   },
@@ -955,7 +965,8 @@ export function courseReadings(
         (id !== "investment-return-readings" || moduleIds.includes(investmentReturnsId)) &&
         (id !== "investment-diversification-readings" || moduleIds.includes(investmentDiversificationId)) &&
         (id !== "investment-factor-readings" || moduleIds.includes(investmentFactorsId)) &&
-        (id !== "investment-bond-currency-readings" || moduleIds.includes(investmentBondCurrencyId)),
+        (id !== "investment-bond-currency-readings" || moduleIds.includes(investmentBondCurrencyId)) &&
+        (id !== "investment-rebalancing-readings" || moduleIds.includes(investmentRebalancingId)),
       ),
     };
   if (courseId === securitiesAnalysisId)

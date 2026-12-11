@@ -11,10 +11,13 @@ import { investmentFactorReview } from "../packages/db/prisma/learning-content/f
 import { investmentFactors } from "../packages/db/prisma/learning-content/financial-investment/factors";
 import { investmentPolicyReview } from "../packages/db/prisma/learning-content/financial-investment/policy-review";
 import { investmentPolicy } from "../packages/db/prisma/learning-content/financial-investment/policy";
+import { investmentRebalancingReview } from "../packages/db/prisma/learning-content/financial-investment/rebalancing-review";
+import { investmentRebalancing } from "../packages/db/prisma/learning-content/financial-investment/rebalancing";
 import { investmentReturnReview } from "../packages/db/prisma/learning-content/financial-investment/return-review";
 import { investmentReturns } from "../packages/db/prisma/learning-content/financial-investment/returns";
 import {
   financialInvestmentId,
+  investmentBondCurrencyId,
   investmentDiversificationId,
   investmentFactorsId,
   investmentPolicyId,
@@ -43,6 +46,10 @@ export function buildInvestmentFactors(): Prisma.ModuleCreateWithoutCourseInput 
 
 export function buildInvestmentBondCurrency(): Prisma.ModuleCreateWithoutCourseInput {
   return buildUnit(investmentBondCurrency, investmentBondCurrencyReview(), 5);
+}
+
+export function buildInvestmentRebalancing(): Prisma.ModuleCreateWithoutCourseInput {
+  return buildUnit(investmentRebalancing, investmentRebalancingReview(), 6);
 }
 
 function buildUnit(
@@ -153,6 +160,20 @@ export function provisionInvestmentBondCurrency(tx: Prisma.TransactionClient) {
       investmentFactorsId,
     ],
     buildInvestmentBondCurrency,
+  );
+}
+
+export function provisionInvestmentRebalancing(tx: Prisma.TransactionClient) {
+  return appendInvestmentUnit(
+    tx,
+    [
+      investmentPolicyId,
+      investmentReturnsId,
+      investmentDiversificationId,
+      investmentFactorsId,
+      investmentBondCurrencyId,
+    ],
+    buildInvestmentRebalancing,
   );
 }
 

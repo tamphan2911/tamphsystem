@@ -39,7 +39,7 @@ OpenStax 2e [risk and return across assets](https://openstax.org/books/principle
 and CFA Institute's [performance evaluation](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/portfolio-performance-evaluation).
 Assign further materials only to lessons that actually rely on them.
 
-Status: the first five units, through bond portfolio and currency risk, are
+Status: the first six units, through portfolio rebalancing and execution, are
 provisioned as a private draft. For each later unit, write standalone bilingual
 theory before one worked example and a
 separate practice case with a collapsed solution. End with chapter-aligned
@@ -167,3 +167,32 @@ seven chapter-end checks and the 100-item timed bank were verified. Both
 underhedges and overhedges appear in the bank. Database tests checked exact
 predecessor order, idempotency and preservation of existing edits, progress,
 completion and saved attempts.
+
+## Unit 6: Portfolio implementation and rebalancing
+
+| Theory lesson | Textbook anchor | Assigned companion |
+| --- | --- | --- |
+| Actual, strategic and tactical weights | §§28.1 and 28.3 | CFA Institute, Principles of Asset Allocation |
+| Review calendars, bands and reset destinations | §§28.2–28.3 | CFA Institute, Asset Allocation with Real-World Constraints |
+| Contributions, withdrawals and settled cash | §§28.2–28.3 | Investor.gov, Rebalancing 101 |
+| Financing orders, turnover and weights after fees | §§27.5–27.6; Ch. 3 | CFA Institute Research and Policy Center, turnover and implementation drag |
+| Liquidity, timing and implementation shortfall | Ch. 3; §27.6 as background | CFA Institute, Trade Strategy and Execution |
+
+With 650 million VND in stocks and 350 million in bonds, a fee-funded
+trade to 60% uses 10.0050% gross turnover, compared with 20.0050% for the
+55% target. Only the 60% option clears the 12% cap; using half-gross would
+incorrectly allow both. The independent practice shows that a settled
+100 million deposit buys 99.7506 million in bonds and leaves 59.10% in
+stocks. The same deposit arriving after the cure deadline is not a remedy.
+A separate order has 1.40 million of shortfall but only 0.10 million of
+explicit fees. Both workshops include collapsed explanations and all
+necessary inputs, with no external data dependency.
+
+Five distinct open reading destinations, seven self-checks and ten
+non-repeating review forms from a 100-item bilingual bank were checked.
+Adding the unit to the draft is transactional and requires all five preceding
+units in order. The test preserves an edited prior lesson and bank question,
+enrollment, completion and attempt, and recomputes the assessment's turnover,
+funding and signed opportunity costs independently.
+The browser rehearsal verified all ten routes, workshop tables, sidebar
+readings, and the timed review in desktop English and mobile Vietnamese.

@@ -6,6 +6,7 @@ export const investmentReturnsId = `${financialInvestmentId}-returns-and-allocat
 export const investmentDiversificationId = `${financialInvestmentId}-diversification`;
 export const investmentFactorsId = `${financialInvestmentId}-factor-exposures`;
 export const investmentBondCurrencyId = `${financialInvestmentId}-bond-and-currency-risk`;
+export const investmentRebalancingId = `${financialInvestmentId}-rebalancing`;
 
 export const investmentBook = {
   author: "Zvi Bodie, Alex Kane, and Alan J. Marcus",
@@ -130,5 +131,25 @@ export const investmentBondCurrencyReadings = {
   currency: cfa(
     "CFA Institute: Currency Management: An Introduction",
     "currency-management-introduction",
+  ),
+};
+
+export const investmentRebalancingReadings = {
+  policy: cfa(
+    "CFA Institute: Principles of Asset Allocation",
+    "principles-asset-allocation",
+  ),
+  bands: investmentDiversificationReadings.stress,
+  flows: [
+    "Investor.gov: Asset Allocation, Diversification, and Rebalancing",
+    "https://www.investor.gov/additional-resources/general-resources/publications-research/info-sheets/beginners-guide-asset",
+  ] as const,
+  turnover: [
+    "CFA Institute Research and Policy Center: Implementation Shortfalls Hamstring Factor Strategies",
+    "https://rpc.cfainstitute.org/blogs/enterprising-investor/2024/implementation-shortfalls-hamstring-factor-strategies",
+  ] as const,
+  execution: cfa(
+    "CFA Institute: Trade Strategy and Execution",
+    "trade-strategy-execution",
   ),
 };
