@@ -9,6 +9,11 @@ import {
 } from "../packages/db/prisma/learning-content/coding-companions";
 import { ledgerCases } from "../packages/db/prisma/learning-content/python-finance-lessons/remaster-cases";
 import {
+  controlAndFunctionReadings,
+  controlNotebook,
+  type ControlTopic,
+} from "../packages/db/prisma/learning-content/python-finance-lessons/control-audit";
+import {
   legacyNotebook,
   legacyPractice,
 } from "../packages/db/prisma/learning-content/python-finance-lessons/legacy-practice";
@@ -184,6 +189,31 @@ for (const plan of legacyPractice) {
             "    print(actual)",
           ].join("\n"),
         ),
+      ]);
+    }
+  }
+}
+for (const key of Object.keys(controlAndFunctionReadings) as ControlTopic[]) {
+  const topic = controlAndFunctionReadings[key];
+  for (const lang of [0, 1] as const) {
+    for (const solution of [false, true]) {
+      notebook(companionPath(controlNotebook(key), lang, solution), [
+        markdown(`# ${topic.title[lang]}\n\n${topic.foundation[lang]}`),
+        markdown(
+          (lang ? "## 1. Chạy ví dụ mẫu\n\n" : "## 1. Run the example\n\n") +
+            topic.worked.description[lang],
+        ),
+        code(topic.worked.code),
+        markdown(
+          (lang ? "## 2. Thử với đầu vào khác\n\n" : "## 2. Try a different input\n\n") +
+            topic.prompt[lang] +
+            (solution
+              ? "\n\n" + topic.answer.description[lang]
+              : lang
+                ? "\n\nViết phần thực hành trong ô mã riêng bên dưới."
+                : "\n\nUse the separate code cell below for your practice."),
+        ),
+        code(solution ? topic.answer.code : "# TODO"),
       ]);
     }
   }

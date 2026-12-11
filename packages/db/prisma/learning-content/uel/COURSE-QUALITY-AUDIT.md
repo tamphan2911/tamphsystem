@@ -148,6 +148,20 @@ The local signed-in browser checked the two language-specific download
 pairs and the rewritten two-field reading. The complete inherited lesson
 and authenticated production audit remains open.
 
+The conditions, loops and functions review rewrites ten inherited readings
+at their existing URLs. The five control-flow readings distinguish branch
+selection from output, short-circuiting from nested decisions, accumulation
+from display, zero iterations from an unreachable target, and a first match
+from normal loop completion. The five functions readings distinguish a
+returned value from a printed one, an explicit zero from an omitted
+argument, net cash from magnitude, and sorting keys from recursion.
+Every reading gives a specific task for its textbook or Python reference,
+an executable example and a new coding practice with a collapsed answer.
+The 40 Jupyter files use the same runnable code in both languages and
+explain what to change. The local upgrade rehearsal keeps all 188 session
+positions, an instructor edit, all exercise plans, a completion check,
+enrollment, dated progress and a frozen final attempt.
+
 Microeconomics: six original slider labs now connect their equations to a
 worked comparison and a new no-code case. Students interpret feasibility,
 surplus at a fixed price, budget constraints, shutdown, lost surplus, and
