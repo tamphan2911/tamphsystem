@@ -2,6 +2,7 @@ import { node, p, panel, value, type ReadingFigure } from "./model";
 import { readingSampleFigures } from "./reading-sample-figures";
 import { structuredReadingFigures } from "./structured-reading-figures";
 import { chartCosts } from "../uel/r-foundations-explorations";
+import { dataVisualizationFigures } from "../data-visualization/encodings-figures";
 
 const periods = [1, 2, 3, 4, 5, 6, 7, 8];
 const trend = [100, 104, 108, 112, 116, 120, 124, 128];
@@ -18,6 +19,7 @@ const ordered = (values: readonly number[], tone = 0) => ({
 });
 
 export const readingFigureCatalog = {
+  ...dataVisualizationFigures,
   ...readingSampleFigures,
   ...structuredReadingFigures,
   "crowd-risk-calibration": {

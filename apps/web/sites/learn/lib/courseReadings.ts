@@ -5,6 +5,7 @@ import {
   bisTextbook,
 } from "@repo/db/prisma/learning-content/business-information-systems/model";
 import { crowdTextbook } from "@repo/db/prisma/learning-content/crowdfunding/textbook";
+import { dataVisualizationId, visualBook } from "@repo/db/prisma/learning-content/data-visualization/model";
 import {
   econometricsCompanion,
   econometricsTextbook,
@@ -455,6 +456,14 @@ const catalog: Record<string, CourseReadings> = {
         ),
       ]),
     ],
+  },
+  [dataVisualizationId]: {
+    book: visualBook,
+    groups: [onlineGroup([
+      online(pair("Chapter 2: Visual encodings", "Chương 2: Cách biểu diễn dữ liệu"), visualBook.url + "aesthetic-mapping.html"),
+      online(pair("Chapter 3: Coordinate systems and axes", "Chương 3: Hệ tọa độ và trục"), visualBook.url + "coordinate-systems-axes.html"),
+      online(pair("Chapter 4: Color scales", "Chương 4: Thang màu"), visualBook.url + "color-basics.html"),
+    ])],
   },
   [statisticsCourseId]: {
     book: openIntroStatistics,

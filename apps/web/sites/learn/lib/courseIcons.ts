@@ -45,6 +45,7 @@ export const courseIcons = {
   spreadsheets: FileSpreadsheet,
   databases: Database,
   sql: Database,
+  "data-visualization": ChartColumn,
   proposals: FileText,
   regulation: Scale,
   fintech: CircleDollarSign,

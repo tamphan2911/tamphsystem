@@ -1,0 +1,24 @@
+# Data Visualization (Intermediate)
+
+Primary text: Claus O. Wilke, [Fundamentals of Data Visualization](https://clauswilke.com/dataviz/), O'Reilly, 2019. The first edition was verified in the synced `UEL/Ebook/Print` copy by its title and copyright pages. The assignments link to the author's accessible web edition. The PDF and its graphics are not redistributed. All Learn datasets, chart examples, and review questions are original.
+
+## Learning sequence
+
+| Book chapters | Unit | Evidence of learning |
+| --- | --- | --- |
+| 2–4, 6, 19 | Encodings, scales, and honest comparisons (draft) | Diagnose cropped magnitude bars, verify common scales, and reproduce a labeled position comparison from the same rates and counts. |
+| 6–8 | Comparing amounts, proportions and parts of a whole | Compare ranked bars and aligned dots; specify the denominator, and distinguish comparisons within and between groups. |
+| 7, 9–11 | Visualizing distributions | Fit histogram bin choices to the question; verify density for unequal widths; compare distributions without hiding denominators or outliers. |
+| 12, 16 | Relationships and uncertainty | Read scatterplots, distinguish association from explanation, and pair estimates and intervals with their assumptions and units. |
+| 13–15, 21 | Time series and small multiples | Keep period meaning and missing dates visible, compare independently scaled panels honestly, and use a reference or normalized series where justified. |
+| 18–20, 22–23, 28–29 | Readability and a chart audit capstone | Rebuild a set of potentially misleading charts, publish exact values and accessible alternatives, and explain what the corrected figures do not establish. |
+
+The course is unpublished until all units, the capstone, section reviews, midterm, cumulative final, and full learner-path checks are ready. Use Jupyter Notebook with the Python kernel and Matplotlib for local chart work. Starter and solution notebooks have matching English and Vietnamese versions with local-language labels and explanations. Every data file supports the task where it is linked.
+
+## Opening unit audit
+
+The opening unit teaches variable types, marks and visual channels before linear and log scales, chart baselines, and accessible color. The fictional service dataset has one row per branch for the same week. The two native chart panels preserve rates of 88%, 92%, and 90%; they differ only in the visible baseline. The accessible table includes both counts, and each chart offers its exact values. The notebooks inspect both versions, repair bar and dot axes, then test B at 89% on a copy without altering the CSV. The unchanged starter fails the chart assertions, and the completed notebook and edited starter both pass.
+
+The timed review supports ten distinct bilingual forms. A local PostgreSQL test verified draft-only provisioning and preservation of an instructor edit. The signed-in preview at 360px and 1440px checked both localized charts and value lists, the collapsed solution, the three download links per locale, and opening a real review without exposing its grading key. The local test did not publish the production course.
+
+Regenerate with `node --import tsx scripts/generate-dataviz-encodings.ts`. Run `node --import tsx --test scripts/provision-data-visualization.test.ts` with Python, matplotlib and nbformat available. Set `DATAVIZ_DATABASE_URL` to a migrated, disposable PostgreSQL database on `127.0.0.1` for the draft test.

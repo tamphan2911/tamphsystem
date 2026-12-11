@@ -20,6 +20,7 @@ export type PlotFrame = {
 export type StudioVisual = {
   kind:
     | "time-series"
+    | "bar-chart"
     | "response-curve"
     | "waterfall"
     | "interval"

@@ -90,12 +90,13 @@ export function LearnPlot({
     data.yTicks?.map(([value, label]) => [value, label[lang]] as const) ??
     numericTicks([y0, y1]).map((value) => [value, format(value)] as const);
   const marks =
+    data.kind === "bar-chart" ||
     data.kind === "waterfall" ||
     data.kind === "timeline" ||
     data.kind === "bin-density"
       ? (frame.rects ?? []).map(([start, end, bottom, top], index) => ({
           label:
-            data.kind === "waterfall"
+            data.kind === "bar-chart" || data.kind === "waterfall"
               ? (data.xTicks?.[index]?.[1][lang] ?? "")
               : data.kind === "timeline"
                 ? (data.yTicks?.[index]?.[1][lang] ?? "")
@@ -107,8 +108,13 @@ export function LearnPlot({
               ? `${format(start)} to ${format(end)}`
               : data.kind === "timeline"
                 ? format(start)
-                : format(bottom),
-          second: data.kind === "timeline" ? format(end) : format(top),
+                : format(data.kind === "bar-chart" ? top : bottom),
+          second:
+            data.kind === "bar-chart"
+              ? ""
+              : data.kind === "timeline"
+                ? format(end)
+                : format(top),
         }))
       : (frame.points ?? []).map(({ at: [a, b], tone }, index) => ({
           label:
