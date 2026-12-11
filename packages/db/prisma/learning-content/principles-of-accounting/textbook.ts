@@ -126,3 +126,27 @@ export const accountingInventoryReadings = {
   ),
   practice: passage("OpenStax Ch. 10, Exercise Set A", "10-exercise-set-a"),
 };
+
+export const accountingCashReadings = {
+  controls: passage(
+    "OpenStax §8.2",
+    "8-2-define-and-explain-internal-controls-and-their-purpose-within-an-organization",
+  ),
+  roles: passage(
+    "OpenStax §8.3",
+    "8-3-describe-internal-controls-within-an-organization",
+  ),
+  reconciliation: passage(
+    "OpenStax §8.6",
+    "8-6-define-the-purpose-of-a-bank-reconciliation-and-prepare-a-bank-reconciliation-and-its-associated-journal-entries",
+  ),
+  allowance: passage(
+    "OpenStax §9.2",
+    "9-2-account-for-uncollectible-accounts-using-the-balance-sheet-and-income-statement-approaches",
+  ),
+  bankPractice: passage("OpenStax Ch. 8, Exercise Set A", "8-exercise-set-a"),
+  allowancePractice: passage(
+    "OpenStax Ch. 9, Exercise Set A",
+    "9-exercise-set-a",
+  ),
+};

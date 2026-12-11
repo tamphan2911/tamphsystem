@@ -5,6 +5,8 @@ import {
 } from "../apps/web/sites/learn/lib/assessmentStructure";
 import { accountingAdjustments } from "../packages/db/prisma/learning-content/principles-of-accounting/adjustments";
 import { accountingAdjustmentsReview } from "../packages/db/prisma/learning-content/principles-of-accounting/adjustments-review";
+import { accountingCashReceivables } from "../packages/db/prisma/learning-content/principles-of-accounting/cash-receivables";
+import { accountingCashReceivablesReview } from "../packages/db/prisma/learning-content/principles-of-accounting/cash-receivables-review";
 import { accountingClosing } from "../packages/db/prisma/learning-content/principles-of-accounting/closing";
 import { accountingClosingReview } from "../packages/db/prisma/learning-content/principles-of-accounting/closing-review";
 import { accountingFoundations } from "../packages/db/prisma/learning-content/principles-of-accounting/foundations";
@@ -36,6 +38,14 @@ export function buildAccountingClosing(): Prisma.ModuleCreateWithoutCourseInput 
 
 export function buildAccountingInventory(): Prisma.ModuleCreateWithoutCourseInput {
   return buildUnit(accountingInventory, accountingInventoryReview(), 5);
+}
+
+export function buildAccountingCashReceivables(): Prisma.ModuleCreateWithoutCourseInput {
+  return buildUnit(
+    accountingCashReceivables,
+    accountingCashReceivablesReview(),
+    6,
+  );
 }
 
 function buildUnit(
@@ -168,6 +178,22 @@ export async function provisionAccountingInventory(
       accountingClosing.id,
     ],
     buildAccountingInventory,
+  );
+}
+
+export async function provisionAccountingCashReceivables(
+  tx: Prisma.TransactionClient,
+) {
+  return appendAccountingUnit(
+    tx,
+    [
+      accountingFoundations.id,
+      accountingTransactions.id,
+      accountingAdjustments.id,
+      accountingClosing.id,
+      accountingInventory.id,
+    ],
+    buildAccountingCashReceivables,
   );
 }
 

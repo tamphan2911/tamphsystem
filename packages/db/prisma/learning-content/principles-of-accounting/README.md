@@ -15,7 +15,7 @@ teach Vietnam's statutory forms, taxes, or reporting requirements.
 | Adjusting entries and the reporting period | Ch. 4 | Authored: cut-off, accruals and deferrals, depreciation, adjusted trial balance; extended print-shop workshop, five ungraded checks, and section review |
 | Completing the accounting cycle | Ch. 5 | Authored: linked reports, closing profit, loss and withdrawals, post-closing trial balance; print-shop workshop, five ungraded checks, and section review |
 | Merchandising, inventory and gross margin | Ch. 6, 10 | Authored: stock and margin, purchase/sale/return entries, perpetual vs. periodic, FIFO and weighted-average methods; stationery workshop, five ungraded checks, and section review |
-| Cash, controls and receivables | Ch. 8–9 | Planned: separate custody, authorization and recording; reconcile bank and book balances and account for uncollectible amounts |
+| Cash controls, bank reconciliation and receivables | Ch. 8–9 | Authored: separate authorization, custody, recording and review; bank vs. book adjustments; receivable aging, allowance, write-offs and recovery; two workshops, five ungraded checks, and section review |
 | Long-term assets, liabilities and equity | Ch. 11–14 | Planned: acquisition, depreciation and disposal, current and long-term obligations, owner and corporate equity |
 | Cash flow and statement analysis | Ch. 16 and relevant prior passages | Planned: direct and indirect operating cash flow, classification, ratios with limits; cumulative final and reconciliation capstone |
 
@@ -51,6 +51,13 @@ weighted average assigns 527, and moving average assigns 475. All use the same
 790 thousand VND of net sales. The bilingual rehearsals checked the sidebar,
 focused readings, hidden solutions and review; PostgreSQL checked that the
 unit appends once and leaves progress and instructor edits intact.
+
+Chapters 8 and 9 checks: the statement and the book ledger each reconcile to
+122.2 million VND without re-posting valid timing items. Aging produces a 9.8
+million target, 6.6 million incremental expense, and net receivables of 180.2
+million before and after the isolated write-off. Both languages, both workshop
+tables, collapsed solutions and ten review rotations were rehearsed. Database
+checks confirmed earlier course records are untouched.
 
 Place the midterm only once the full teaching sequence is ready, using the
 LMS's placement rule (nearest section boundary to 70% of instruction). Keep

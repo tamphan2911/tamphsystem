@@ -27,7 +27,7 @@ import {
 import { core } from "@repo/db/prisma/learning-content/macroeconomics-2/model";
 import { macroTextbook } from "@repo/db/prisma/learning-content/macroeconomics/policy-briefs";
 import { microeconomicsTextbook } from "@repo/db/prisma/learning-content/microeconomics/campus-cases";
-import { accountingAdjustmentReadings, accountingClosingReadings, accountingFoundationsReadings, accountingId, accountingInventoryReadings, accountingTextbook, accountingTransactionReadings } from "@repo/db/prisma/learning-content/principles-of-accounting/textbook";
+import { accountingAdjustmentReadings, accountingCashReadings, accountingClosingReadings, accountingFoundationsReadings, accountingId, accountingInventoryReadings, accountingTextbook, accountingTransactionReadings } from "@repo/db/prisma/learning-content/principles-of-accounting/textbook";
 import {
   beginnerPythonTextbook,
   ledgerCases,
@@ -276,6 +276,12 @@ const catalog: Record<string, CourseReadings> = {
       online(pair("10.2: Periodic inventory costing", "10.2: Tính giá theo kiểm kê định kỳ"), accountingInventoryReadings.periodic[1]),
       online(pair("10.3: Perpetual inventory costing", "10.3: Tính giá theo kê khai thường xuyên"), accountingInventoryReadings.perpetual[1]),
       online(pair("Chapter 10: Exercise Set A", "Chương 10: Bộ bài tập A"), accountingInventoryReadings.practice[1]),
+      online(pair("8.2: What internal controls do", "8.2: Mục đích của kiểm soát nội bộ"), accountingCashReadings.controls[1]),
+      online(pair("8.3: Separating duties and checking evidence", "8.3: Phân công nhiệm vụ và kiểm tra chứng từ"), accountingCashReadings.roles[1]),
+      online(pair("8.6: Bank reconciliation and posting", "8.6: Đối chiếu ngân hàng và ghi sổ"), accountingCashReadings.reconciliation[1]),
+      online(pair("9.2: Aging, allowance and write-offs", "9.2: Tuổi nợ, dự phòng và xóa sổ"), accountingCashReadings.allowance[1]),
+      online(pair("Chapter 8: Exercise Set A", "Chương 8: Bộ bài tập A"), accountingCashReadings.bankPractice[1]),
+      online(pair("Chapter 9: Exercise Set A", "Chương 9: Bộ bài tập A"), accountingCashReadings.allowancePractice[1]),
     ])],
   },
   [econometricsTwoId]: {
