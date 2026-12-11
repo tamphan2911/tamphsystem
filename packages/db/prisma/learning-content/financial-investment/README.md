@@ -39,10 +39,34 @@ OpenStax 2e [risk and return across assets](https://openstax.org/books/principle
 and CFA Institute's [performance evaluation](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/portfolio-performance-evaluation).
 Assign further materials only to lessons that actually rely on them.
 
-Status: source and sequencing confirmed; no published course yet. For each
-unit, write standalone bilingual theory before one worked example and a
+Status: the opening portfolio policy unit is provisioned as a private draft;
+the course is not published. For each later unit, write standalone bilingual
+theory before one worked example and a
 separate practice case with a collapsed solution. End with chapter-aligned
 self-checks and a distinct timed review. Require separate midterm and
 cumulative final banks plus an instructor-graded policy and attribution memo.
 Use fictional VND-denominated accounts, state observation and rebalance dates,
 and compare gross and net performance without implying investment advice.
+
+## Unit 1: Policy, constraints and benchmarking
+
+| Theory lesson | Textbook reference | Assigned companion |
+| --- | --- | --- |
+| The portfolio and mandate | §28.1, pp. 932–933 | CFA Institute, portfolio planning and construction |
+| Return objective and risk tests | §28.1, pp. 933–936 | OpenStax 2e §15.1, realized return and volatility |
+| Risk capacity and constraints | §28.2, pp. 937–939 | CFA Institute, Suitability, Compliance Practices |
+| Policy weights and a fair benchmark | §28.3, pp. 939–941 | CFA Institute, benchmark selection and evaluation |
+| Writing and revising the policy | §28.3, pp. 939–941 | CFA Institute Research and Policy Center, decision authority and monitoring |
+
+The walkthrough compares a feasible 6% expected portfolio with a 7% proposal
+that would leave a 60 million VND cash gap and lose 11.30% under the specified
+shock. Separately, the observed quarterly gross return of 4.60% is 0.475
+percentage points above the policy benchmark. The independent case has no
+feasible initial proposal: changing one assumption would reduce the required
+return threshold by 0.15 points, but it cannot satisfy a new cash notice that
+requires 20 million more. Both workshops and all seven ungraded checks have
+collapsed solutions. The separate 32-minute review draws ten questions from
+a 100-item bilingual bank spanning five assessment slots and ten distinct
+forms. Guest catalog and direct-route checks keep the draft private. The
+opening provision also preserves edited lessons, customized bank prompts,
+the timed attempt, enrollment progress and the dated completion on rerun.

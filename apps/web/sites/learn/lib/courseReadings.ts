@@ -6,6 +6,7 @@ import {
 } from "@repo/db/prisma/learning-content/business-information-systems/model";
 import { crowdTextbook } from "@repo/db/prisma/learning-content/crowdfunding/textbook";
 import { corporateFinanceBook, corporateFinanceId, financeBudgetReadings, financeFoundationsReadings, financeLiquidityReadings, financeRiskReadings, financeStructureReadings, financeTimeValueReadings, financeValuationReadings } from "@repo/db/prisma/learning-content/corporate-finance/textbook";
+import { financialInvestmentId, investmentBook, investmentPolicyReadings } from "@repo/db/prisma/learning-content/financial-investment/textbook";
 import { dataVisualizationId, visualBook } from "@repo/db/prisma/learning-content/data-visualization/model";
 import {
   econometricsCompanion,
@@ -263,6 +264,20 @@ const catalog: Record<string, CourseReadings> = {
   "macroeconomics-1": {
     book: macroTextbook,
     groups: [economicsGroup("macro")],
+  },
+  [financialInvestmentId]: {
+    book: investmentBook,
+    groups: [{
+      id: "investment-policy-readings",
+      title: pair("Portfolio policy and constraints", "Chính sách và ràng buộc đầu tư"),
+      items: [
+        online(pair("CFA Institute: Portfolio planning and construction", "CFA Institute: Lập kế hoạch và xây dựng danh mục"), investmentPolicyReadings.planning[1]),
+        online(pair("OpenStax 2e §15.1: Risk and return", "OpenStax 2e mục 15.1: Rủi ro và tỷ suất sinh lời"), investmentPolicyReadings.objectives[1]),
+        online(pair("CFA Institute: Suitability and investor constraints", "CFA Institute: Tính phù hợp và ràng buộc của nhà đầu tư"), investmentPolicyReadings.suitability[1]),
+        online(pair("CFA Institute: Benchmark selection and evaluation", "CFA Institute: Chọn chuẩn và đánh giá kết quả"), investmentPolicyReadings.benchmark[1]),
+        online(pair("CFA Institute: Writing and monitoring an investment policy", "CFA Institute: Soạn và theo dõi chính sách đầu tư"), investmentPolicyReadings.governance[1]),
+      ],
+    }],
   },
   [securitiesAnalysisId]: {
     book: securitiesBook,

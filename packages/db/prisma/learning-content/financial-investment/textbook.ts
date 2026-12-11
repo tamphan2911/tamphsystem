@@ -1,0 +1,39 @@
+import { p, type Passage } from "../textbook-path/model";
+
+export const financialInvestmentId = "financial-investment";
+export const investmentPolicyId = `${financialInvestmentId}-policy`;
+
+export const investmentBook = {
+  author: "Zvi Bodie, Alex Kane, and Alan J. Marcus",
+  title: "Investments",
+  edition: p("11th edition (2018)", "Ấn bản thứ 11 (2018)"),
+  url: "https://openlibrary.org/works/OL20739947W/Investments_-_Standalone_Book?edition=key%3A%2Fbooks%2FOL28051074M&mode=all",
+};
+
+const cfa = (title: string, slug: string): Passage => [
+  title,
+  `https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/${slug}`,
+];
+
+export const investmentPolicyReadings = {
+  planning: cfa(
+    "CFA Institute: Basics of Portfolio Planning and Construction",
+    "basics-of-portfolio-planning-and-construction",
+  ),
+  objectives: [
+    "OpenStax 2e §15.1: Risk and Return to an Individual Asset",
+    "https://openstax.org/books/principles-finance-2e/pages/15-1-risk-and-return-to-an-individual-asset",
+  ] as const,
+  suitability: [
+    "CFA Institute: Standard III(C), Suitability",
+    "https://www.cfainstitute.org/standards/professionals/code-ethics-standards/standards-of-practice-iii-c",
+  ] as const,
+  benchmark: cfa(
+    "CFA Institute: Portfolio Performance Evaluation",
+    "portfolio-performance-evaluation",
+  ),
+  governance: [
+    "CFA Institute Research and Policy Center: Four Considerations for Strong Investment Policy Statements",
+    "https://rpc.cfainstitute.org/blogs/enterprising-investor/2021/four-considerations-for-strong-investment-policy-statements",
+  ] as const,
+};
