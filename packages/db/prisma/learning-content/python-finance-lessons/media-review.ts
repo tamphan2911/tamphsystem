@@ -171,14 +171,18 @@ const harvardPages = {
   VRbkyEFCqZo: "reading_and_writing_csvs",
 } as const;
 
+export function videoSource(key: keyof typeof mediaReview, lang: 0 | 1) {
+  const harvard = harvardPages[key as keyof typeof harvardPages];
+  return harvard
+    ? `[${lang ? "Trang bài giảng Harvard CS50P (tiếng Anh)" : "Harvard CS50P source (English)"}](https://cs50.harvard.edu/python/shorts/${harvard}/)`
+    : `[${lang ? "Video gốc của MIT OpenCourseWare (tiếng Anh)" : "MIT OpenCourseWare video (English)"}](https://www.youtube.com/watch?v=${key})`;
+}
+
 export function reviewVideo(key: keyof typeof mediaReview) {
   const plan: VideoPlan = mediaReview[key];
-  const harvard = harvardPages[key as keyof typeof harvardPages];
   const body = (lang: 0 | 1) =>
     [
-      harvard
-        ? `[${lang ? "Trang bài giảng Harvard CS50P (tiếng Anh)" : "Harvard CS50P source (English)"}](https://cs50.harvard.edu/python/shorts/${harvard}/)`
-        : `[${lang ? "Video gốc của MIT OpenCourseWare (tiếng Anh)" : "MIT OpenCourseWare video (English)"}](https://www.youtube.com/watch?v=${key})`,
+      videoSource(key, lang),
       plan.topic[lang],
       lang
         ? "## Chạy ví dụ sau khi xem hoặc đọc lời thoại"

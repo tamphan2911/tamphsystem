@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CircleCheck, CircleX } from "lucide-react";
-import { useLearnLanguage, useLearnTranslator } from "./LearnLanguageToggle";
+import { translator, type LearnLanguage } from "../lib/language";
 import { saveProgress } from "../lib/progressClient";
 import { LearnMathText } from "./LearnMathText";
 import type { SelfCheckFeedback } from "../lib/completionRules";
@@ -12,15 +12,16 @@ export function SessionSelfCheck({
   sessionId,
   check,
   completed,
+  language,
   savedFeedback,
 }: {
   sessionId: string;
   check: { prompt: string; options: string[] };
   completed: boolean;
+  language: LearnLanguage;
   savedFeedback?: SelfCheckFeedback;
 }) {
-  const t = useLearnTranslator();
-  const language = useLearnLanguage();
+  const t = translator(language);
   const id = useId();
   const router = useRouter();
   const [answer, setAnswer] = useState<number | null>(

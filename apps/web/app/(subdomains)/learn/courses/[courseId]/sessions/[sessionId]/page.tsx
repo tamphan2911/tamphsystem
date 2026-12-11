@@ -423,6 +423,7 @@ export default async function SessionPage({
                   sessionId={sessionId}
                   check={localizedCheck}
                   completed={!!completion}
+                  language={language}
                   savedFeedback={savedFeedback}
                 />
               )}
@@ -487,6 +488,7 @@ export default async function SessionPage({
           sessionId={sessionId}
           check={localizedCheck}
           completed={!!completion}
+          language={language}
           savedFeedback={savedFeedback}
         />
       )}

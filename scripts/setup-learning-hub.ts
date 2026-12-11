@@ -71,7 +71,10 @@ import {
 import { provisionBeginnerPythonCapstone } from "./provision-beginner-python-capstone";
 import { provisionBeginnerPythonLanguage } from "./provision-beginner-python-language";
 import { provisionBeginnerPythonLegacyPractice } from "./provision-beginner-python-legacy-practice";
-import { provisionBeginnerPythonMedia } from "./provision-beginner-python-media";
+import {
+  provisionBeginnerPythonMedia,
+  provisionBeginnerPythonMediaNotebooks,
+} from "./provision-beginner-python-media";
 import { provisionBeginnerPythonTheory } from "./provision-beginner-python-theory";
 import { provisionBeginnerPythonApplicationTheory } from "./provision-beginner-python-application-theory";
 import { provisionBeginnerPythonStrings } from "./provision-beginner-python-strings";
@@ -718,6 +721,7 @@ async function main() {
       await provisionBeginnerPythonLegacyPractice(tx);
       await provisionBeginnerPythonCapstone(tx);
       await provisionBeginnerPythonMedia(tx);
+      await provisionBeginnerPythonMediaNotebooks(tx);
       await provisionBeginnerPythonTheory(tx);
       await provisionBeginnerPythonApplicationTheory(tx);
       await provisionBeginnerPythonStrings(tx);

@@ -299,8 +299,18 @@ desktop window. Eight timed practice quizzes now explain what to trace
 before starting. All 52 notebook variants ran and the assigned source
 anchors were verified. A populated upgrade preserved 188 session positions,
 quiz blueprints, instructor edits, a saved reading completion, a timed
-attempt, and enrollment progress. Studio overview readings and recorded-lesson
-support still need a separate pass.
+attempt, and enrollment progress. Studio overview readings still need a
+separate pass.
+
+All seven Introduction to Python recordings now have English and Vietnamese
+study notes that are separate from the original English transcripts. Each
+video exercise has a notebook with the original example and a second cell
+for the requested change; the matching solution stays collapsed on the
+lesson page. All 28 files ran in Python. Self-checks now explain the result
+after submission without changing the questions, options, or answers.
+The populated upgrade kept all seven sources and completion paths,
+instructor notes and custom feedback, and a saved transcript completion
+and enrollment. The official English transcript links were checked.
 
 The Introduction to Python course sidebar now offers eight topic-specific
 downloads from Charles Severance's 2024 Python 3.12 revision of _Python for

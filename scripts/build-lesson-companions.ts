@@ -18,6 +18,8 @@ import { desktopReadings } from "../packages/db/prisma/learning-content/python-f
 import { guidedReadings } from "../packages/db/prisma/learning-content/python-finance-lessons/guided-audit";
 import { foundationsNotebooks } from "../packages/db/prisma/learning-content/python-finance-lessons/foundations-notebooks";
 import { earlyConceptNotebooks } from "../packages/db/prisma/learning-content/python-finance-lessons/early-concept-notebooks";
+import { mediaReview } from "../packages/db/prisma/learning-content/python-finance-lessons/media-review";
+import { mediaNotebook } from "../packages/db/prisma/learning-content/python-finance-lessons/media-notebooks";
 import { boundaryBasicsReadings } from "../packages/db/prisma/learning-content/python-finance-lessons/boundary-audit-basics";
 import { boundaryDataReadings } from "../packages/db/prisma/learning-content/python-finance-lessons/boundary-audit-data";
 import {
@@ -279,6 +281,24 @@ const pythonReadings: Record<string, NotebookReading> = {
   ...foundationsNotebooks,
   ...earlyConceptNotebooks,
 };
+for (const videoId of Object.keys(mediaReview) as (keyof typeof mediaReview)[]) {
+  const video = mediaNotebook(videoId);
+  for (const lang of [0, 1] as const) {
+    for (const solution of [false, true]) {
+      notebook(companionPath(readingNotebook(video.key), lang, solution), [
+        markdown(`# ${video.title[lang]}\n\n${video.concept[lang]}`),
+        markdown(lang ? "## 1. Chạy ví dụ ban đầu" : "## 1. Run the original example"),
+        code(video.worked.code),
+        markdown(
+          (lang ? "## 2. Sửa ví dụ rồi chạy lại\n\n" : "## 2. Change the example and rerun\n\n") +
+          video.prompt[lang] +
+          (solution ? "\n\n" + video.answer.description[lang] : ""),
+        ),
+        code(solution ? video.answer.code : "# TODO\n" + video.worked.code),
+      ]);
+    }
+  }
+}
 for (const [key, topic] of Object.entries(pythonReadings)) {
   for (const lang of [0, 1] as const) {
     for (const solution of [false, true]) {
