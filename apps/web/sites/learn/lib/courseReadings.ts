@@ -36,6 +36,7 @@ import {
   ledgerCases,
   py4eRoot,
 } from "@repo/db/prisma/learning-content/python-finance-lessons/remaster-cases";
+import introPythonExcerpts from "@repo/db/prisma/learning-content/python-finance-lessons/textbook-excerpts.json";
 import manifest from "@repo/db/prisma/learning-content/reading-materials.json";
 import { readingRoot } from "@repo/db/prisma/learning-content/reading-guides";
 import {
@@ -111,6 +112,9 @@ export type CourseReadings = {
 const excerpts = pair("Textbook excerpts", "Trích đoạn giáo trình");
 const sections = pair("Selected readings", "Các phần đọc chọn lọc");
 const machineLearningUnits = { ...mlTeachingFirst, ...mlTeachingSecond };
+const introPythonExcerptSources = new Set(
+  introPythonExcerpts.excerpts.map(({ online }) => online),
+);
 const economicsLabels = {
   "micro-choices":
     "2.1–2.2: Đường ngân sách và đường giới hạn khả năng sản xuất",
@@ -225,11 +229,29 @@ const catalog: Record<string, CourseReadings> = {
   "introduction-to-python-in-finance": {
     book: beginnerPythonTextbook,
     groups: [
-      onlineGroup(
-        Object.values(ledgerCases).map(({ reading: [label, path] }) =>
-          online(label, new URL(path, py4eRoot).href),
+      {
+        id: "textbook-excerpts",
+        title: excerpts,
+        detail: `${introPythonExcerpts.source.author} · ${introPythonExcerpts.source.license}`,
+        items: introPythonExcerpts.excerpts.map(
+          ({ slug, label, online: source }) => ({
+            label: pair(label[0]!, label[1]!),
+            pdf: `${readingRoot}/${slug}.pdf`,
+            source,
+          }),
         ),
-      ),
+      },
+      onlineGroup([
+        ...Object.values(ledgerCases)
+          .map(({ reading: [label, path] }) =>
+            online(label, new URL(path, py4eRoot).href),
+          )
+          .filter(({ source }) => !introPythonExcerptSources.has(source)),
+        online(
+          pair("Tkinter: widgets and the event loop", "Tkinter: Thành phần giao diện và vòng lặp sự kiện"),
+          "https://docs.python.org/3.12/library/tkinter.html#a-hello-world-program",
+        ),
+      ]),
     ],
   },
   "machine-learning": {

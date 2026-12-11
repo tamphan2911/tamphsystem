@@ -107,7 +107,7 @@ export function CourseReadingSidebar({
                             aria-label={`${vi ? "Nguồn (tiếng Anh)" : "Source"}: ${itemTitle}`}
                             className="learn-action inline-flex min-h-8 items-center rounded-sm text-learn-muted hover:text-learn-accent hover:underline"
                           >
-                            Source
+                            {vi ? "Nguồn" : "Source"}
                           </a>
                         )}
                       </div>

@@ -1,0 +1,61 @@
+{
+  "source": {
+    "author": "Charles R. Severance",
+    "title": "Python for Everybody: Exploring Data Using Python 3",
+    "edition": "Python 3.12 revision (2024)",
+    "pdf": "https://do1.dr-chuck.net/pythonlearn/EN_us/pythonlearn.pdf",
+    "sha256": "575633ce337c3bbf17eff3f12b58bba9cc1023071d75186dea7856094ff6eec5",
+    "license": "CC BY-NC-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/3.0/"
+  },
+  "excerpts": [
+    {
+      "slug": "py4e-programs",
+      "label": ["Ch. 1: Writing a program", "Chương 1: Viết và chạy chương trình"],
+      "online": "https://www.py4e.com/html3/01-intro#writing-a-program",
+      "pdfPages": [22, 24]
+    },
+    {
+      "slug": "py4e-values",
+      "label": ["Ch. 2: Types, operators, and input", "Chương 2: Kiểu dữ liệu, toán tử và nhập liệu"],
+      "online": "https://www.py4e.com/html3/02-variables#values-and-types",
+      "pdfPages": [31, 38]
+    },
+    {
+      "slug": "py4e-conditions",
+      "label": ["Ch. 3: Boolean expressions and branches", "Chương 3: Biểu thức đúng sai và rẽ nhánh"],
+      "online": "https://www.py4e.com/html3/03-conditional#boolean-expressions",
+      "pdfPages": [45, 50]
+    },
+    {
+      "slug": "py4e-loops",
+      "label": ["Ch. 5: Loops, counters, and totals", "Chương 5: Vòng lặp, đếm và cộng dồn"],
+      "online": "https://www.py4e.com/html3/05-iterations#the-while-statement",
+      "pdfPages": [71, 77]
+    },
+    {
+      "slug": "py4e-functions",
+      "label": ["Ch. 4: Defining functions, arguments, and return values", "Chương 4: Định nghĩa hàm, đối số và giá trị trả về"],
+      "online": "https://www.py4e.com/html3/04-functions#adding-new-functions",
+      "pdfPages": [61, 66]
+    },
+    {
+      "slug": "py4e-strings",
+      "label": ["Ch. 6: Indexing, slicing, and parsing strings", "Chương 6: Đọc ký tự, cắt đoạn và tách dữ liệu trong chuỗi"],
+      "online": "https://www.py4e.com/html3/06-strings#a-string-is-a-sequence",
+      "pdfPages": [81, 89]
+    },
+    {
+      "slug": "py4e-lists",
+      "label": ["Ch. 8: List order, slicing, and updates", "Chương 8: Thứ tự phần tử, cắt và sửa danh sách"],
+      "online": "https://www.py4e.com/html3/08-lists#a-list-is-a-sequence",
+      "pdfPages": [105, 109]
+    },
+    {
+      "slug": "py4e-files",
+      "label": ["Ch. 7: Reading and writing text files", "Chương 7: Đọc và ghi tệp văn bản"],
+      "online": "https://www.py4e.com/html3/07-files#persistence",
+      "pdfPages": [93, 102]
+    }
+  ]
+}

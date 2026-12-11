@@ -299,8 +299,18 @@ desktop window. Eight timed practice quizzes now explain what to trace
 before starting. All 52 notebook variants ran and the assigned source
 anchors were verified. A populated upgrade preserved 188 session positions,
 quiz blueprints, instructor edits, a saved reading completion, a timed
-attempt, and enrollment progress. Studio overview readings, recorded-lesson
-support and the course-detail textbook sidebar still need a separate pass.
+attempt, and enrollment progress. Studio overview readings and recorded-lesson
+support still need a separate pass.
+
+The Introduction to Python course sidebar now offers eight topic-specific
+downloads from Charles Severance's 2024 Python 3.12 revision of _Python for
+Everybody_. The excerpts retain original pagination, code and figures, and
+add links to the source and CC BY-NC-SA 3.0 license. Each listing names the
+topic in both languages and identifies the PDF as English in Vietnamese.
+The separate online links cover ledger-specific material, including CSV
+parsing, and use the Python documentation for Tkinter rather than an
+unrelated book chapter. Sidebar downloads and publisher anchors were
+verified. This release updates only published reading links and files.
 
 Microeconomics: six original slider labs now connect their equations to a
 worked comparison and a new no-code case. Students interpret feasibility,

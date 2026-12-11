@@ -81,6 +81,17 @@ test("sidebar renders localized downloads, source links and category names", () 
     /href="\/course-materials\/further-reading\/micro-elasticity\.pdf" download/,
   );
   assert.match(micro, /Tải PDF \(tiếng Anh\)/);
+  const intro = render("introduction-to-python-in-finance", "vi");
+  assert.match(intro, /Chương 7: Đọc và ghi tệp văn bản/);
+  assert.match(
+    intro,
+    /href="\/course-materials\/further-reading\/py4e-files\.pdf" download/,
+  );
+  assert.match(intro, /https:\/\/www\.py4e\.com\/html3\/07-files#persistence/);
+  assert.match(intro, /https:\/\/docs\.python\.org\/3\.12\/library\/tkinter\.html#a-hello-world-program/);
+  assert.equal(intro.match(/\.pdf" download=/g)?.length, 8);
+  assert.match(intro, /Tải PDF \(tiếng Anh\)/);
+  assert.doesNotMatch(intro, /Tải PDF \(tiếng Việt\)/);
   const ml = render("machine-learning", "vi");
   assert.match(ml, /Phiếu thực hành/);
   assert.match(ml, /Tải PDF \(tiếng Việt\)/);
