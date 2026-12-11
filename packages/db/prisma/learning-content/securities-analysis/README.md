@@ -18,7 +18,7 @@ and practice must be usable without buying or downloading either book.
 | 3 | Value definitions, return, forecasts and model choice | Pinto ch. 3–5 | Nine bilingual lessons, two workshops, seven ungraded checks and a separate 100-item timed review |
 | 4 | Dividends and multistage equity valuation | Pinto ch. 7 | Nine bilingual lessons, two workshops, seven ungraded checks and a separate 100-item timed review |
 | 5 | Free cash flow and terminal assumptions | Pinto ch. 8 | Nine bilingual lessons, two workshops, seven ungraded checks and a separate 100-item timed review |
-| 6 | Multiples, residual income and limits for private firms | Pinto ch. 9–11 | Planned |
+| 6 | Multiples, residual income and limits for private firms | Pinto ch. 9–11 | Ten bilingual lessons, two workshops, eight ungraded checks and a separate 100-item timed review |
 | 7 | Bonds: prices, yields and term structure | Fixed Income Analysis, Part I; selected Part II | Planned |
 | 8 | Rate sensitivity, credit and issuer comparison | Fixed Income Analysis, Parts I–II | Planned |
 
@@ -164,3 +164,31 @@ bilingual forms. Local desktop English and mobile Vietnamese rehearsals
 checked all nine lessons, links, sidebar, tables, collapsed solutions and
 timed review access. The append requires the exact unpublished predecessor
 sequence and preserves edited text, enrollments, completions and saved attempts.
+
+## Unit 6 reading and assessment map
+
+| Theory lesson | Assigned support | Practice and review coverage |
+| --- | --- | --- |
+| Price multiples | OpenStax 2e §11.1 | Match price with reported or forecast per-share measures; recognize when P/E or P/B is not useful |
+| Enterprise multiples | CFA Institute, Market-Based Valuation | Align EV and its operating denominator; reconcile common value after claims |
+| Peer selection | CFA Institute, Market-Based Valuation | Defend comparability, the median and the limits of a market cross-check |
+| Residual income | CFA Institute, Residual Income Valuation | Charge the required return on beginning equity, not ending equity |
+| Book equity and persistence | CFA Institute, Residual Income Valuation | Reconcile book and earnings; value an explicit fade in residual returns |
+| Private ownership rights | CFA Institute, Private Company Valuation | Distinguish governance and resale rights, and avoid double counting a sale delay |
+| Chapter practice | OpenStax ch. 11 review questions 1–2 | Eight original checks including the present value of a restricted sale |
+
+The peer estimate is 28.50 thousand VND per share after normalizing EBITDA,
+versus 32.50 using the unadjusted figure, against a 30 quote. The two-year
+residual-income case reconciles with the dividend valuation at 529.46 million
+VND when later residual income is zero, and rises to 544.92 under a 60%
+persistence assumption. A separate private-share example values a deferred
+120 million receipt at 107.14; a second haircut for the same delay is not
+justified. The case assumes a known cash amount and does not prescribe a
+marketability discount.
+
+The audit verified the five assigned links, independent numerical work and
+ten non-repeating timed forms. Local desktop English and mobile Vietnamese
+checks covered every new route, both tables, collapsed answers, the reading
+sidebar and the timed review. Adding the unit requires the exact unpublished
+predecessors; tests preserve an edited lesson and prior timed attempt,
+enrollment and completion.

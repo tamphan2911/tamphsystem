@@ -7,6 +7,8 @@ export const securityValuationId =
   securitiesAnalysisId + "-valuation-foundations";
 export const securityDividendsId = securitiesAnalysisId + "-dividends";
 export const securityCashFlowsId = securitiesAnalysisId + "-cash-flows";
+export const securityComparativesId =
+  securitiesAnalysisId + "-comparative-valuation";
 
 export const securitiesBook = {
   author: "Jerald E. Pinto (ed.)",
@@ -161,4 +163,27 @@ export const securityCashFlowReadings = {
     "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/valquestions/termvalueexreturns.htm",
   ],
   practice: open("OpenStax Chapter 17: Problems", "17-problems"),
+} satisfies Record<string, Passage>;
+
+export const securityComparativeReadings = {
+  multiples: cfa(
+    "CFA Institute: Market-Based Valuation, Price and Enterprise Value Multiples",
+    "market-based-valuation-price-enterprise-value-multiples",
+  ),
+  ratios: open(
+    "OpenStax §11.1: Multiple Approaches to Stock Valuation",
+    "11-1-multiple-approaches-to-stock-valuation",
+  ),
+  residual: cfa(
+    "CFA Institute: Residual Income Valuation",
+    "residual-income-valuation",
+  ),
+  private: cfa(
+    "CFA Institute: Private Company Valuation",
+    "private-company-valuation",
+  ),
+  practice: open(
+    "OpenStax Chapter 11: Review Questions",
+    "11-review-questions",
+  ),
 } satisfies Record<string, Passage>;

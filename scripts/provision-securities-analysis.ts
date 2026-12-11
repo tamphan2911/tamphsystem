@@ -7,6 +7,8 @@ import { securitiesCashFlowsReview } from "../packages/db/prisma/learning-conten
 import { securitiesCashFlows } from "../packages/db/prisma/learning-content/securities-analysis/cash-flows";
 import { securitiesClaimsReview } from "../packages/db/prisma/learning-content/securities-analysis/claims-review";
 import { securitiesClaims } from "../packages/db/prisma/learning-content/securities-analysis/claims";
+import { securitiesComparativesReview } from "../packages/db/prisma/learning-content/securities-analysis/comparative-review";
+import { securitiesComparatives } from "../packages/db/prisma/learning-content/securities-analysis/comparatives";
 import { securitiesDividendsReview } from "../packages/db/prisma/learning-content/securities-analysis/dividend-review";
 import { securitiesDividends } from "../packages/db/prisma/learning-content/securities-analysis/dividends";
 import { securitiesIssuerReview } from "../packages/db/prisma/learning-content/securities-analysis/issuer-review";
@@ -15,6 +17,7 @@ import { securitiesValuationFoundations } from "../packages/db/prisma/learning-c
 import { securitiesValuationReview } from "../packages/db/prisma/learning-content/securities-analysis/valuation-review";
 import {
   securitiesAnalysisId as id,
+  securityCashFlowsId,
   securityClaimsId,
   securityDividendsId,
   securityIssuerId,
@@ -43,6 +46,10 @@ export function buildSecuritiesDividends(): Prisma.ModuleCreateWithoutCourseInpu
 
 export function buildSecuritiesCashFlows(): Prisma.ModuleCreateWithoutCourseInput {
   return buildUnit(securitiesCashFlows, securitiesCashFlowsReview(), 5);
+}
+
+export function buildSecuritiesComparatives(): Prisma.ModuleCreateWithoutCourseInput {
+  return buildUnit(securitiesComparatives, securitiesComparativesReview(), 6);
 }
 
 function buildUnit(
@@ -152,6 +159,20 @@ export function provisionSecuritiesCashFlows(tx: Prisma.TransactionClient) {
       securityDividendsId,
     ],
     buildSecuritiesCashFlows,
+  );
+}
+
+export function provisionSecuritiesComparatives(tx: Prisma.TransactionClient) {
+  return appendSecuritiesUnit(
+    tx,
+    [
+      securityClaimsId,
+      securityIssuerId,
+      securityValuationId,
+      securityDividendsId,
+      securityCashFlowsId,
+    ],
+    buildSecuritiesComparatives,
   );
 }
 

@@ -42,6 +42,8 @@ import {
   securityCashFlowReadings,
   securityCashFlowsId,
   securityClaimsReadings,
+  securityComparativeReadings,
+  securityComparativesId,
   securityDividendsId,
   securityDividendsReadings,
   securityIssuerId,
@@ -315,6 +317,16 @@ const catalog: Record<string, CourseReadings> = {
         online(pair("OpenStax §17.3: Weighted average cost of capital", "OpenStax mục 17.3: Chi phí vốn bình quân gia quyền"), securityCashFlowReadings.wacc[1]),
         online(pair("Damodaran: Growth and reinvestment in terminal value", "Damodaran: Tăng trưởng và tái đầu tư khi tính giá trị cuối kỳ"), securityCashFlowReadings.terminal[1]),
         online(pair("OpenStax Chapter 17: Problems", "OpenStax chương 17: Bài tập"), securityCashFlowReadings.practice[1]),
+      ],
+    }, {
+      id: "comparative-valuation-readings",
+      title: pair("Multiples and residual income", "Hệ số định giá và thu nhập thặng dư"),
+      items: [
+        online(pair("OpenStax §11.1: Price ratios", "OpenStax mục 11.1: Các hệ số giá"), securityComparativeReadings.ratios[1]),
+        online(pair("CFA Institute: Market-based multiples", "CFA Institute: Hệ số định giá theo thị trường"), securityComparativeReadings.multiples[1]),
+        online(pair("CFA Institute: Residual income", "CFA Institute: Thu nhập thặng dư"), securityComparativeReadings.residual[1]),
+        online(pair("CFA Institute: Private company valuation", "CFA Institute: Định giá công ty tư nhân"), securityComparativeReadings.private[1]),
+        online(pair("OpenStax Chapter 11: Review questions", "OpenStax chương 11: Câu hỏi ôn tập"), securityComparativeReadings.practice[1]),
       ],
     }],
   },
@@ -862,7 +874,8 @@ export function courseReadings(
         (id !== "issuer-analysis-readings" || moduleIds.includes(securityIssuerId)) &&
         (id !== "valuation-foundations-readings" || moduleIds.includes(securityValuationId)) &&
         (id !== "dividend-valuation-readings" || moduleIds.includes(securityDividendsId)) &&
-        (id !== "cash-flow-valuation-readings" || moduleIds.includes(securityCashFlowsId)),
+        (id !== "cash-flow-valuation-readings" || moduleIds.includes(securityCashFlowsId)) &&
+        (id !== "comparative-valuation-readings" || moduleIds.includes(securityComparativesId)),
       ),
     };
   if (

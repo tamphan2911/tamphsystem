@@ -131,7 +131,7 @@ import { provisionBusinessInformationSystems } from "./provision-business-inform
 import { provisionStatistics } from "./provision-statistics";
 import { completeAccountingDraft, provisionAccountingAdjustments, provisionAccountingCapital, provisionAccountingCashFlow, provisionAccountingCashReceivables, provisionAccountingClosing, provisionAccountingDraft, provisionAccountingInventory, provisionAccountingTransactions, releaseAccountingCourse } from "./provision-principles-of-accounting";
 import { completeCorporateFinanceDraft, provisionCorporateFinanceBudget, provisionCorporateFinanceDraft, provisionCorporateFinanceLiquidity, provisionCorporateFinanceRisk, provisionCorporateFinanceStructure, provisionCorporateFinanceTimeValue, provisionCorporateFinanceValuation, releaseCorporateFinanceCourse } from "./provision-corporate-finance";
-import { provisionSecuritiesAnalysisDraft, provisionSecuritiesCashFlows, provisionSecuritiesDividends, provisionSecuritiesIssuer, provisionSecuritiesValuationFoundations } from "./provision-securities-analysis";
+import { provisionSecuritiesAnalysisDraft, provisionSecuritiesCashFlows, provisionSecuritiesComparatives, provisionSecuritiesDividends, provisionSecuritiesIssuer, provisionSecuritiesValuationFoundations } from "./provision-securities-analysis";
 import { completeDataVisualizationDraft, provisionDataVisualizationComparisons, provisionDataVisualizationDistributions, provisionDataVisualizationDraft, provisionDataVisualizationRelationships, provisionDataVisualizationTimeSeries, releaseDataVisualization } from "./provision-data-visualization";
 import {
   provisionSqlAggregateUnit,
@@ -784,6 +784,7 @@ async function main() {
       await provisionSecuritiesValuationFoundations(tx);
       await provisionSecuritiesDividends(tx);
       await provisionSecuritiesCashFlows(tx);
+      await provisionSecuritiesComparatives(tx);
       await provisionSqlDraft(tx, author?.id);
       await provisionSqlImportUnit(tx);
       await provisionSqlJoinUnit(tx);
