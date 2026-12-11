@@ -231,6 +231,18 @@ syllabus APIs are not all dedicated lessons. Do not require `eval` for input
 conversion; use explicit parsers. The full signed-in production lesson and
 assessment walkthrough is still open.
 
+The guided-reading pass revises seven stock lessons in place. Each now
+introduces a rule, traces a specific mistake and gives a separate coding
+task with bilingual starter and solution notebooks. Examples distinguish
+rounding a whole order from rounding each share, the current balance from
+the opening balance, a fee from its cap, and the path of balances from its
+final value. The Strings example explicitly distinguishes a merchant's net
+credit from a customer's total charge. The self-check answers are unchanged
+and now have explanations in both languages. All 28 notebooks were executed,
+and a populated upgrade rehearsal preserved customized wording, all 188
+session positions, a saved completion, and a frozen exam attempt. Boundary
+review lessons were not changed in this pass.
+
 Microeconomics: six original slider labs now connect their equations to a
 worked comparison and a new no-code case. Students interpret feasibility,
 surplus at a fixed price, budget constraints, shutdown, lost surplus, and

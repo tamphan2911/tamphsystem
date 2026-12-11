@@ -14,6 +14,7 @@ import {
 import { dataReadings } from "../packages/db/prisma/learning-content/python-finance-lessons/data-audit";
 import { basicsReadings } from "../packages/db/prisma/learning-content/python-finance-lessons/basics-audit";
 import { desktopReadings } from "../packages/db/prisma/learning-content/python-finance-lessons/desktop-audit";
+import { guidedReadings } from "../packages/db/prisma/learning-content/python-finance-lessons/guided-audit";
 import { readingNotebook, type NotebookReading } from "../packages/db/prisma/learning-content/python-finance-lessons/notebook-reading";
 import {
   legacyNotebook,
@@ -200,6 +201,7 @@ const pythonReadings: Record<string, NotebookReading> = {
   ...controlAndFunctionReadings,
   ...dataReadings,
   ...desktopReadings,
+  ...guidedReadings,
 };
 for (const [key, topic] of Object.entries(pythonReadings)) {
   for (const lang of [0, 1] as const) {
