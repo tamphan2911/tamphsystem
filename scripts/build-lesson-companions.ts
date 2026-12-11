@@ -25,6 +25,7 @@ import {
   introConsoleNotebooks,
 } from "../packages/db/prisma/learning-content/python-finance-lessons/applied-notebooks";
 import { readingNotebook, type NotebookReading } from "../packages/db/prisma/learning-content/python-finance-lessons/notebook-reading";
+import { studioNotebook, studioTraceNotebooks, studioWorkshopNotebooks } from "../packages/db/prisma/learning-content/python-finance-lessons/studio-practice-notebooks";
 import {
   legacyNotebook,
   legacyPractice,
@@ -220,6 +221,32 @@ for (const plan of introConsoleNotebooks) {
           ? "## 3. Chạy các ca\nMỗi lần thử lấy một dòng đầu vào mới. Khi nộp trên Learn, chỉ chuyển phần mã vừa viết vào chỗ còn trống; không chép hàm bọc hoặc dữ liệu kiểm thử."
           : "## 3. Run the cases\nEach trial gets a fresh input line. In the Learn editor, transfer only your implementation to the empty part of the starter; leave the wrapper and test data in the notebook."),
         code(consoleNotebookChecks),
+      ]);
+    }
+  }
+}
+
+for (const lang of [0, 1] as const) {
+  for (const solution of [false, true]) {
+    for (const plan of studioWorkshopNotebooks) {
+      notebook(companionPath(studioNotebook(plan.id, "workshop"), lang, solution), [
+        markdown(`# ${plan.title[lang]}\n\n${plan.header[lang]}`),
+        markdown((lang ? "## 1. Chạy lại ba tình huống\n\n" : "## 1. Reproduce the three cases\n\n") + plan.predict[lang]),
+        code(plan.python),
+        markdown(plan.read[lang]),
+        markdown((lang ? "## 2. Thực hành với dữ liệu khác\n\n" : "## 2. Practice on different inputs\n\n") + plan.task[lang] +
+          (solution ? "\n\n" + plan.answer[lang] : "")),
+        code(solution ? plan.solution.code : plan.starter),
+      ]);
+    }
+    for (const plan of studioTraceNotebooks) {
+      notebook(companionPath(studioNotebook(plan.id, "trace"), lang, solution), [
+        markdown(`# ${plan.title[lang]}\n\n${plan.notes[lang]}`),
+        markdown((lang ? "## 1. Chạy ví dụ\n\n" : "## 1. Run the example\n\n") + plan.example(lang)),
+        code(plan.worked),
+        markdown((lang ? "## 2. Thử với dữ liệu mới\n\n" : "## 2. Run with new inputs\n\n") + plan.task[lang] +
+          (solution ? "\n\n" + plan.explanation[lang] : "")),
+        code(solution ? plan.solution.code : plan.starter),
       ]);
     }
   }

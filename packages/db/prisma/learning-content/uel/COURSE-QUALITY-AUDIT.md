@@ -266,6 +266,18 @@ both say when no external CSV is needed. All 85 inputs were run through the
 reference programs. The populated upgrade preserved the starter programs,
 instructor-edited exercises, enrollment, completed work, and timed attempts.
 
+The nine introductory Python studios now link to notebooks that reproduce
+their three interactive cases and give the independent workshop its own
+practice cell. Nine companion trace lessons now provide worked code and a
+different task with concrete input rows, rather than asking for another
+manual calculation. Starter and solution files are localized, and the
+solution remains collapsed on the lesson page. The Files studio explicitly
+works with already-computed import totals; the separate CSV lesson still
+uses the actual branch export. All 72 notebook variants executed. Upgrade
+verification preserved all 188 positions, instructor-edited material,
+completion questions and options, a saved answer, enrollment, and a frozen
+midterm attempt.
+
 Microeconomics: six original slider labs now connect their equations to a
 worked comparison and a new no-code case. Students interpret feasibility,
 surplus at a fixed price, budget constraints, shutdown, lost surplus, and
