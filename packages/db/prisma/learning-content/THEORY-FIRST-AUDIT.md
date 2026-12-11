@@ -404,3 +404,25 @@ because their bilingual bodies did not match the newer rehearsal fixtures.
 The upgrade now recognizes exact bodies from both histories, as well as
 both earlier chapter-practice versions. Tests on populated copies cover
 these histories and still reject notes edited in only one language.
+
+Release `19fccd7b` passed Railway deployment. The public course outline
+showed all seven renamed readings and both named chapter-practice sets
+in English and Vietnamese. The original session URLs still required
+sign-in, and the equilibrium and consumer-choice figures loaded. On a
+populated local database, an enrolled test learner opened the subsidy
+and market-demand lessons and both chapter-practice sets in both
+languages. All fourteen solutions per language were closed by default.
+Protected production lesson bodies were not inspected.
+
+### Microeconomics: Production and Costs inventory
+
+The saved sequence puts the standalone textbook fundamentals before
+the inherited worked material in both sections. The next revision
+should address these specific issues before signing off the sections:
+
+| Topic | Saved finding | Required revision |
+| --- | --- | --- |
+| Product measures and scale, OpenStax §§7.2 and 7.4 | The productivity variation gives away both answers; the scale reading gives models to compute without developing how to compare like-for-like changes in all inputs. | Separate the definitions and the controlled comparison. Check whether students can tell a fixed-input change from a proportional input change before asking for a number. |
+| Input choice, Intermediate Microeconomics §§8.3–8.4 | The same tangency diagram appears in the definition of the curves and in cost minimization. The saved isocost self-check does not state which input prices to use. | Teach what each curve holds fixed first; keep the worked tangency where it is used and make the self-check specify the prices or test the distinction directly. |
+| Short- and long-run costs, OpenStax §§7.3 and 7.5 | A short-run reading is left in the saved long-run cost and revenue/profit lessons. The long-run example chooses between two plants but needs a clearer distinction between switching plants and economies of scale. | Point students to the long-run average-cost passage for plant choice, and to the profit-maximization passage for output choice. Distinguish plant-level cost curves from the minimum across plants at each output. |
+| Graded section reviews | In the rehearsal bank, all 36 hard matching items in the Production section pool and all 48 in Costs use calculation templates. Both reviews draw two hard matching items. | Add hard prompts that distinguish assumptions, explain model choice, or diagnose an invalid inference. Preserve timing, score weights, existing attempts, and the supply of independent draws. Check the midterm and final coverage as well. |
