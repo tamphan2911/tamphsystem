@@ -11,7 +11,7 @@ teach Vietnam's statutory forms, taxes, or reporting requirements.
 | Unit | Main reading | Scope and stage |
 | --- | --- | --- |
 | What financial statements tell us | Ch. 1–2 | Authored: purpose and users, four statements, accounting equation, accrual versus cash, equity changes; workshop, five ungraded checks, and section review |
-| Analyzing and recording transactions | Ch. 3 | Planned: source evidence, debit and credit, journal, ledger, unadjusted trial balance |
+| From transaction to trial balance | Ch. 3 | Authored: source evidence, normal balances, journal, ledger, unadjusted trial balance; print-shop workshop, five ungraded checks, and section review |
 | Adjusting entries | Ch. 4 | Planned: accruals and deferrals, depreciation, adjusted trial balance |
 | Completing the cycle | Ch. 5 | Planned: prepare statements, close temporary accounts and check the post-closing trial balance; midterm |
 | Merchandising and inventory | Ch. 6, 10 | Planned: cost of goods sold, gross margin, inventory records and cost flows |
@@ -25,6 +25,12 @@ checks the stored question bank and preserves edits, enrollment and completion
 on repeated setup. A local browser rehearsal covered the English desktop and
 Vietnamese mobile student paths, including the textbook sidebar and collapsed
 solutions. The public draft route must remain unavailable.
+
+Chapter 3 checks: seven source records produce 72 million VND of gross debits
+and credits and 50 million VND in each net trial-balance column. Misclassifying
+the customer advance still gives 50 and 50; the independent wrong-side posting
+instead gives 22 and 28. Both language paths, the sidebar links, collapsed
+solutions, ten review rotations and the append-only draft update were rehearsed.
 
 Do not enable publication until the planned units and assessments have been
 authored, rehearsed against production-shaped data, and reviewed in both languages.

@@ -5,19 +5,36 @@ import {
 } from "../apps/web/sites/learn/lib/assessmentStructure";
 import { accountingFoundations } from "../packages/db/prisma/learning-content/principles-of-accounting/foundations";
 import { accountingFoundationsReview } from "../packages/db/prisma/learning-content/principles-of-accounting/foundations-review";
+import { accountingTransactions } from "../packages/db/prisma/learning-content/principles-of-accounting/transactions";
+import { accountingTransactionsReview } from "../packages/db/prisma/learning-content/principles-of-accounting/transactions-review";
 import {
   accountingId as id,
   accountingTitle,
 } from "../packages/db/prisma/learning-content/principles-of-accounting/textbook";
 
 export function buildAccountingFoundations(): Prisma.ModuleCreateWithoutCourseInput {
-  const { lessons, ...unit } = accountingFoundations;
+  return buildUnit(accountingFoundations, accountingFoundationsReview(), 1);
+}
+
+export function buildAccountingTransactions(): Prisma.ModuleCreateWithoutCourseInput {
+  return buildUnit(accountingTransactions, accountingTransactionsReview(), 2);
+}
+
+function buildUnit(
+  source: typeof accountingFoundations,
+  {
+    seconds,
+    blueprint,
+    questions,
+  }: ReturnType<typeof accountingFoundationsReview>,
+  order: number,
+): Prisma.ModuleCreateWithoutCourseInput {
+  const { lessons, ...unit } = source;
   const kind = "SECTION_REVIEW";
   const title = assessmentTitle(kind, unit);
-  const { seconds, blueprint, questions } = accountingFoundationsReview();
   return {
     ...unit,
-    order: 1,
+    order,
     sessions: {
       create: [
         ...lessons.map(({ key, ...lesson }, index) => ({
@@ -85,6 +102,33 @@ export async function provisionAccountingDraft(
       learnIcon: iconInUse ? null : icon,
       modules: { create: buildAccountingFoundations() },
     },
+  });
+  return true;
+}
+
+export async function provisionAccountingTransactions(
+  tx: Prisma.TransactionClient,
+) {
+  await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${"learn-provision:" + id}))`;
+  const course = await tx.course.findUnique({
+    where: { id },
+    select: {
+      isPublished: true,
+      modules: { select: { id: true, order: true } },
+    },
+  });
+  const first = course?.modules[0];
+  if (
+    !course ||
+    course.isPublished ||
+    course.modules.length !== 1 ||
+    first?.id !== accountingFoundations.id ||
+    first.order !== 1
+  )
+    return false;
+  await tx.course.update({
+    where: { id },
+    data: { modules: { create: buildAccountingTransactions() } },
   });
   return true;
 }

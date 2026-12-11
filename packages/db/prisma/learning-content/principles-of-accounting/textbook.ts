@@ -39,3 +39,24 @@ export const accountingFoundationsReadings = {
   ),
   practice: passage("OpenStax Ch. 2, Exercise Set A", "2-exercise-set-a"),
 };
+
+export const accountingTransactionReadings = {
+  equation: passage(
+    "OpenStax §3.2",
+    "3-2-define-and-describe-the-expanded-accounting-equation-and-its-relationship-to-analyzing-transactions",
+  ),
+  cycle: passage(
+    "OpenStax §3.3",
+    "3-3-define-and-describe-the-initial-steps-in-the-accounting-cycle",
+  ),
+  analysis: passage(
+    "OpenStax §3.4",
+    "3-4-analyze-business-transactions-using-the-accounting-equation-and-show-the-impact-of-business-transactions-on-financial-statements",
+  ),
+  journal: passage(
+    "OpenStax §3.5",
+    "3-5-use-journal-entries-to-record-transactions-and-post-to-t-accounts",
+  ),
+  trial: passage("OpenStax §3.6", "3-6-prepare-a-trial-balance"),
+  practice: passage("OpenStax Ch. 3, Exercise Set A", "3-exercise-set-a"),
+};

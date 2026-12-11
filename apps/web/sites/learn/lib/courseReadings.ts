@@ -27,7 +27,7 @@ import {
 import { core } from "@repo/db/prisma/learning-content/macroeconomics-2/model";
 import { macroTextbook } from "@repo/db/prisma/learning-content/macroeconomics/policy-briefs";
 import { microeconomicsTextbook } from "@repo/db/prisma/learning-content/microeconomics/campus-cases";
-import { accountingFoundationsReadings, accountingId, accountingTextbook } from "@repo/db/prisma/learning-content/principles-of-accounting/textbook";
+import { accountingFoundationsReadings, accountingId, accountingTextbook, accountingTransactionReadings } from "@repo/db/prisma/learning-content/principles-of-accounting/textbook";
 import {
   beginnerPythonTextbook,
   ledgerCases,
@@ -253,6 +253,12 @@ const catalog: Record<string, CourseReadings> = {
       online(pair("2.2: Financial statement elements", "2.2: Các khoản mục trên báo cáo tài chính"), accountingFoundationsReadings.elements[1]),
       online(pair("2.3: Preparing linked financial statements", "2.3: Lập và đối chiếu báo cáo tài chính"), accountingFoundationsReadings.preparation[1]),
       online(pair("Chapter 2: Exercise Set A", "Chương 2: Bộ bài tập A"), accountingFoundationsReadings.practice[1]),
+      online(pair("3.2: Account types and normal balances", "3.2: Loại tài khoản và bên có số dư thông thường"), accountingTransactionReadings.equation[1]),
+      online(pair("3.3: Early steps in the accounting cycle", "3.3: Các bước đầu của chu trình kế toán"), accountingTransactionReadings.cycle[1]),
+      online(pair("3.4: Analyzing transactions", "3.4: Phân tích nghiệp vụ"), accountingTransactionReadings.analysis[1]),
+      online(pair("3.5: Journal entries and ledger posting", "3.5: Định khoản và chuyển sổ cái"), accountingTransactionReadings.journal[1]),
+      online(pair("3.6: Preparing a trial balance", "3.6: Lập bảng cân đối thử"), accountingTransactionReadings.trial[1]),
+      online(pair("Chapter 3: Exercise Set A", "Chương 3: Bộ bài tập A"), accountingTransactionReadings.practice[1]),
     ])],
   },
   [econometricsTwoId]: {
