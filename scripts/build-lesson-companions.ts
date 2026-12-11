@@ -55,6 +55,7 @@ import {
 } from "../packages/db/prisma/learning-content/uel/python-kernel-lesson";
 import { courseFiles } from "../packages/db/prisma/learning-content/large-scale-data-analytics/contract";
 import { mlLessonCompanion, mlLessonNotebooks, mlNotebookTask } from "../packages/db/prisma/learning-content/uel/ml-lesson-notebooks";
+import { mlAppliedCompanion, mlAppliedNotebooks, mlAppliedSetup } from "../packages/db/prisma/learning-content/uel/ml-applied-notebooks";
 
 type Text = readonly [string, string];
 type NotebookCell = { cell_type: "markdown" | "code"; source: string };
@@ -371,6 +372,23 @@ for (const plan of mlLessonNotebooks) {
         markdown((lang ? "## 3. Thực hành trên dữ liệu mới\n\n" : "## 3. Practice on new inputs\n\n") + mlNotebookTask(plan, lang) +
           (solution ? "\n\n" + plan.answer[lang] : "")),
         code(solution ? plan.solution.code : plan.starter),
+      ]);
+    }
+  }
+}
+for (const plan of mlAppliedNotebooks) {
+  for (const lang of [0, 1] as const) {
+    for (const solution of [false, true]) {
+      notebook(companionPath(mlAppliedCompanion(plan), lang, solution), [
+        markdown(`# ${plan.title[lang]}\n\n${plan.intro[lang]}`),
+        markdown(mlAppliedSetup(plan, lang)),
+        ...(plan.setup ? [
+          markdown(lang ? "## 1. Chạy ví dụ" : "## 1. Reproduce the example"),
+          code(plan.setup),
+        ] : []),
+        markdown((lang ? "## Thực hành\n\n" : "## Practice\n\n") + plan.task[lang] +
+          (solution ? "\n\n" + plan.answer[lang] : "")),
+        code(solution ? plan.solution : plan.starter),
       ]);
     }
   }

@@ -92,8 +92,22 @@ Python, including checks for forecasting leakage, class-condition and
 missing-outcome distinctions, capacity, and minimum leaf sizes. The
 upgrade rehearsal preserved original lesson positions, self-checks,
 instructor wording, enrollment, completion and a frozen final attempt.
-Notebook support for the separate studio examples, decision memos and
-recorded lessons remains an open part of the Machine Learning audit.
+The separate Machine Learning pathways now have notebook support across
+52 pages: eight studios (readings, traces, comparisons, and independent
+practice), eight decision memos, nine scientific Python labs, the final
+synthesis, and two recorded lessons. All 112 localized files match their
+lesson and hide the solution link by default. The eight studio notebooks
+reproduce their three scores and use a fourth, controlled input. The
+scientific exercises distinguish prediction from evaluation, use synthetic
+data, and state which kernel packages are needed. Solutions check paired
+forecasts, fixed validation thresholds, independent model selection, and
+correlated-feature permutation. The video notes are original summaries,
+not transcripts. An upgrade rehearsal preserved all 182 session positions,
+existing assessment configuration and keys, a saved completion, an
+instructor edit, and a frozen final attempt. The populated course contains
+2,640 active bilingual graded questions and no active short-answer items.
+The course still needs a signed-in production walkthrough and a final
+syllabus-to-assessment audit before treating it as fully reconciled.
 
 Data Mining: all nine sections now have a revised concept, worked example,
 and independent no-code practice sequence. The second pass covers order
