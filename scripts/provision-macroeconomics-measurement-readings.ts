@@ -21,6 +21,8 @@ import { moneyIslmReading } from "../packages/db/prisma/learning-content/macroec
 import { moneyIslmStock } from "./macro-money-islm-stock";
 import { inflationOpenReading } from "../packages/db/prisma/learning-content/macroeconomics/inflation-open-readings";
 import { inflationOpenStock } from "./macro-inflation-open-stock";
+import { openingWorkshop } from "../packages/db/prisma/learning-content/macroeconomics/opening-workshops";
+import { openingWorkshopStock } from "./macro-opening-workshop-stock";
 
 const courseId = "macroeconomics-1";
 type Stock = readonly [string, string, ...string[]];
@@ -147,12 +149,13 @@ function readingRevisions<K extends string>(
     content: string;
     contentVi: string;
   },
+  type: "LESSON_TEXT" | "LESSON_WORKSHOP" = "LESSON_TEXT",
 ) {
   return (Object.keys(rows) as K[]).map((key) => {
     const [title, titleVi, ...hashes] = rows[key];
     return {
       id: `${courseId}-${key}`,
-      type: "LESSON_TEXT" as const,
+      type,
       previousTitle: { title, titleVi },
       hashes,
       next: build(key),
@@ -165,6 +168,7 @@ const revisions = [
   ...readingRevisions(spendingFiscalStock, spendingFiscalReading),
   ...readingRevisions(moneyIslmStock, moneyIslmReading),
   ...readingRevisions(inflationOpenStock, inflationOpenReading),
+  ...readingRevisions(openingWorkshopStock, openingWorkshop, "LESSON_WORKSHOP"),
   ...(
     [
       [
@@ -224,9 +228,12 @@ export async function provisionMacroeconomicsTheoryReadings(
     "inflation",
     "open",
   ],
+  includeWorkshops = true,
 ) {
-  const targets = revisions.filter(({ id }) =>
-    units.some((unit) => id.startsWith(`${courseId}-${unit}-`)),
+  const targets = revisions.filter(
+    ({ id, type }) =>
+      (includeWorkshops || type !== "LESSON_WORKSHOP") &&
+      units.some((unit) => id.startsWith(`${courseId}-${unit}-`)),
   );
   const saved = await tx.session.findMany({
     where: { id: { in: targets.map(({ id }) => id) }, module: { courseId } },

@@ -193,6 +193,7 @@ test(
             const changed = await provisionMacroeconomicsTheoryReadings(
               tx,
               measurementUnits,
+              false,
             );
             assert.deepEqual(
               changed.sort(),
@@ -205,7 +206,11 @@ test(
               /What makes output sustainable/,
             );
             assert.deepEqual(
-              await provisionMacroeconomicsTheoryReadings(tx, measurementUnits),
+              await provisionMacroeconomicsTheoryReadings(
+                tx,
+                measurementUnits,
+                false,
+              ),
               [],
             );
             await tx.session.update({
@@ -213,7 +218,11 @@ test(
               data: { contentVi: before.get(editedId)!.contentVi },
             });
             assert.deepEqual(
-              await provisionMacroeconomicsTheoryReadings(tx, measurementUnits),
+              await provisionMacroeconomicsTheoryReadings(
+                tx,
+                measurementUnits,
+                false,
+              ),
               [editedId],
             );
             for (const [id, row] of before) {

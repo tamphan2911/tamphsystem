@@ -17,19 +17,34 @@ import {
   inflationOpenQuestions,
   type InflationOpenPool,
 } from "../packages/db/prisma/learning-content/macroeconomics/inflation-open-bank";
+import {
+  openingEvidence,
+  openingQuestions,
+  type OpeningPool,
+} from "../packages/db/prisma/learning-content/macroeconomics/opening-bank";
 
 const courseId = "macroeconomics-1";
 const spending = Object.keys(spendingFiscalEvidence) as SpendingFiscalPool[];
 const money = Object.keys(moneyIslmEvidence) as MoneyIslmPool[];
 const outcomes = Object.keys(inflationOpenEvidence) as InflationOpenPool[];
+const opening = Object.keys(openingEvidence) as OpeningPool[];
 const json = (value: unknown) => value as Prisma.InputJsonValue;
 
 export async function provisionMacroeconomicsReasoningBank(
   tx: Prisma.TransactionClient,
-  units = ["expenditure", "fiscal", "money", "islm", "inflation", "open"],
+  units = [
+    "overview",
+    "measurement",
+    "expenditure",
+    "fiscal",
+    "money",
+    "islm",
+    "inflation",
+    "open",
+  ],
 ) {
-  const pools = [...spending, ...money, ...outcomes].filter((pool) =>
-    units.some((unit) => pool === `${courseId}-${unit}`),
+  const pools = [...opening, ...spending, ...money, ...outcomes].filter(
+    (pool) => units.some((unit) => pool === `${courseId}-${unit}`),
   );
   const banks = await tx.learnTestBank.findMany({
     where: {
@@ -80,13 +95,22 @@ export async function provisionMacroeconomicsReasoningBank(
         )
       )
         continue;
-      const variants =
-        pool === "macroeconomics-1-money" || pool === "macroeconomics-1-islm"
-          ? moneyIslmQuestions(session.id, pool, kind)
-          : pool === "macroeconomics-1-inflation" ||
-              pool === "macroeconomics-1-open"
-            ? inflationOpenQuestions(session.id, pool, kind)
-            : spendingFiscalQuestions(session.id, pool, kind);
+      const variants = (() => {
+        switch (pool) {
+          case "macroeconomics-1-overview":
+          case "macroeconomics-1-measurement":
+            return openingQuestions(session.id, pool, kind);
+          case "macroeconomics-1-expenditure":
+          case "macroeconomics-1-fiscal":
+            return spendingFiscalQuestions(session.id, pool, kind);
+          case "macroeconomics-1-money":
+          case "macroeconomics-1-islm":
+            return moneyIslmQuestions(session.id, pool, kind);
+          case "macroeconomics-1-inflation":
+          case "macroeconomics-1-open":
+            return inflationOpenQuestions(session.id, pool, kind);
+        }
+      })();
       for (const { definition, definitionVi, ...row } of variants)
         questions.push({
           ...row,

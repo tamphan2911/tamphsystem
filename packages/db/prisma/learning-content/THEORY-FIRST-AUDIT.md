@@ -653,6 +653,33 @@ assessment rules and question definitions, saved reading progress and
 an in-progress final, and preservation of instructor-edited content.
 Signed-in local rendering confirmed the eight readings and both practice
 sets in English and Vietnamese, with all solutions collapsed by default.
-This finishes the eight-section core reading pass. A separate audit of
-remaining activity content and timed reasoning coverage in the two
-opening sections is still outstanding.
+This finishes the eight-section core reading pass.
+
+### Macroeconomics I: Opening activities and course synthesis
+
+Revised four workshops and both quarterly cases without moving them.
+Students now receive a coherent set of figures and an independent prompt,
+then open the result to check both the calculation and the interpretation.
+The first exercises compare one versus two AD–AS shifts and ask whether
+the sign of an output gap survives a change in estimated capacity. The
+measurement exercises compare household baskets with different weights
+and reconcile imports, investment, and domestic installation in one ledger.
+The reviewed demand, supply, and deflator labs already provided matching
+predictions and separate solutions; their models and checks are unchanged.
+
+Added collapsed solutions for all three steps of the independent case in
+each of the 16 guided calculation clinics. They use the same seeded inputs
+and answer key as the saved four-option quick checks. The open-economy
+synthesis now asks for both shock diagrams, distinguishes the fixed-price
+benchmark from a recommendation, and keeps a full model answer closed.
+
+Added 15 bilingual reasoning items to each of the two opening section
+reviews, 30 to the midterm, and 30 to the final. The new items cover
+indicator scope and denominators, the output-gap revision, stock versus
+flow, curve shifts and inference limits, and scope of GDP, GNI and CPI.
+All eight section reviews now have additional theory-reasoning items.
+The populated rehearsal preserved all stock questions, scoring rules, a
+frozen midterm, an instructor translation, and saved workshop progress.
+It verified ten non-repeating draws and signed-in local rendering in both
+languages, including the revised workshop disclosures and a sample of the
+clinic and synthesis answers.
