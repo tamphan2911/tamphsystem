@@ -8,7 +8,7 @@ import { crowdTextbook } from "@repo/db/prisma/learning-content/crowdfunding/tex
 import { corporateFinanceBook, corporateFinanceId, financeBudgetReadings, financeFoundationsReadings, financeLiquidityReadings, financeRiskReadings, financeStructureReadings, financeTimeValueReadings, financeValuationReadings } from "@repo/db/prisma/learning-content/corporate-finance/textbook";
 import { financialInvestmentId, investmentBook, investmentPolicyReadings, investmentReturnsId, investmentReturnReadings, investmentDiversificationId, investmentDiversificationReadings, investmentFactorsId, investmentFactorReadings, investmentBondCurrencyId, investmentBondCurrencyReadings, investmentRebalancingId, investmentRebalancingReadings, investmentPerformanceId, investmentPerformanceReadings, investmentGovernanceId, investmentGovernanceReadings } from "@repo/db/prisma/learning-content/financial-investment/textbook";
 import { dataVisualizationId, visualBook } from "@repo/db/prisma/learning-content/data-visualization/model";
-import { derivativeForwardId, derivativeForwardReadings, derivativeHedgingId, derivativeHedgingReadings, derivativeMechanicsReadings, derivativeOptionsId, derivativeOptionsReadings, derivativeSwapsId, derivativeSwapsReadings, derivativesAnalysisId, derivativesBook } from "@repo/db/prisma/learning-content/derivatives-analysis/textbook";
+import { derivativeBinomialId, derivativeBinomialReadings, derivativeForwardId, derivativeForwardReadings, derivativeHedgingId, derivativeHedgingReadings, derivativeMechanicsReadings, derivativeOptionsId, derivativeOptionsReadings, derivativeSwapsId, derivativeSwapsReadings, derivativesAnalysisId, derivativesBook } from "@repo/db/prisma/learning-content/derivatives-analysis/textbook";
 import {
   econometricsCompanion,
   econometricsTextbook,
@@ -319,6 +319,17 @@ const catalog: Record<string, CourseReadings> = {
         online(pair("Duke University: Option price bounds", "Đại học Duke: Cận giá quyền chọn"), derivativeOptionsReadings.bounds[1]),
         online(pair("OIC: Put-call parity and trading assumptions", "OIC: Ngang giá quyền mua, quyền bán và giả định giao dịch"), derivativeOptionsReadings.parity[1]),
         online(pair("OIC: Protective put, covered call and collar", "OIC: Quyền bán bảo vệ, bán quyền mua có bảo đảm và collar"), derivativeOptionsReadings.positions[1]),
+      ],
+    }, {
+      id: "derivative-binomial-readings",
+      title: pair("Binomial valuation and dynamic replication", "Định giá cây nhị phân và điều chỉnh danh mục tái tạo"),
+      items: [
+        online(pair("MIT OpenCourseWare: One-step replication", "MIT OpenCourseWare: Tái tạo một bước"), derivativeBinomialReadings.replicate[1]),
+        online(pair("MIT OpenCourseWare: Risk-neutral weights", "MIT OpenCourseWare: Trọng số trung lập rủi ro"), derivativeBinomialReadings.weights[1]),
+        online(pair("NYU Stern: Replication and backward valuation", "NYU Stern: Tái tạo và tính lùi trên cây"), derivativeBinomialReadings.rollback[1]),
+        online(pair("MIT OpenCourseWare: The American exercise decision", "MIT OpenCourseWare: Quyết định thực hiện quyền kiểu Mỹ"), derivativeBinomialReadings.exercise[1]),
+        online(pair("NYU Courant: Hedge ratios and stock holdings", "NYU Courant: Tỷ lệ phòng hộ và lượng cổ phiếu"), derivativeBinomialReadings.hedge[1]),
+        online(pair("CRAN: Compare binomial tree options and step counts", "CRAN: So các quyền chọn trên cây và số bước"), derivativeBinomialReadings.grid[1]),
       ],
     }],
   },
@@ -1042,7 +1053,8 @@ export function courseReadings(
         (id !== "derivative-hedging-readings" || moduleIds.includes(derivativeHedgingId)) &&
         (id !== "derivative-forward-readings" || moduleIds.includes(derivativeForwardId)) &&
         (id !== "derivative-swaps-readings" || moduleIds.includes(derivativeSwapsId)) &&
-        (id !== "derivative-option-readings" || moduleIds.includes(derivativeOptionsId)),
+        (id !== "derivative-option-readings" || moduleIds.includes(derivativeOptionsId)) &&
+        (id !== "derivative-binomial-readings" || moduleIds.includes(derivativeBinomialId)),
       ),
     };
   if (courseId === financialInvestmentId)

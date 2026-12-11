@@ -6,6 +6,7 @@ export const derivativeHedgingId = `${derivativesAnalysisId}-hedge-sizing`;
 export const derivativeForwardId = `${derivativesAnalysisId}-forward-pricing`;
 export const derivativeSwapsId = `${derivativesAnalysisId}-swaps`;
 export const derivativeOptionsId = `${derivativesAnalysisId}-option-rights`;
+export const derivativeBinomialId = `${derivativesAnalysisId}-binomial`;
 
 export const derivativesBook = {
   author: "John C. Hull",
@@ -134,5 +135,29 @@ export const derivativeOptionsReadings = {
   positions: [
     "OIC: Protective put, covered call and collar",
     "https://www.optionseducation.org/strategies/all-strategies/collar-protective-collar",
+  ],
+} as const;
+
+const mitBinomialNotes =
+  "https://ocw.mit.edu/courses/15-401-finance-theory-i-fall-2008/d0734e7fec7b333f1255a6dc3dff389c_MIT15_401F08_rec05.pdf";
+
+export const derivativeBinomialReadings = {
+  replicate: ["MIT OpenCourseWare: Replicating a one-step claim", mitBinomialNotes + "#page=10"],
+  weights: ["MIT OpenCourseWare: Risk-neutral weights", mitBinomialNotes + "#page=11"],
+  rollback: [
+    "NYU Stern: Binomial replication and multi-period valuation",
+    "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/invfables/optionarb.htm",
+  ],
+  exercise: [
+    "MIT OpenCourseWare: American option pricing by backward induction",
+    "https://ocw.mit.edu/courses/15-450-analytics-of-finance-fall-2010/434ff3cbe0f9753416e4979d9ef1e34a_MIT15_450F10_lec05.pdf#page=21",
+  ],
+  hedge: [
+    "NYU Courant: Hedge ratios in a binomial model",
+    "https://math.nyu.edu/inmemoriam/cai/Courses/Derivatives/lecture5.pdf#page=5",
+  ],
+  grid: [
+    "CRAN: Binomial trees and early exercise comparisons",
+    "https://cran.r-project.org/web/packages/derivmkts/vignettes/derivmkts-vignette.pdf#page=8",
   ],
 } as const;

@@ -164,3 +164,28 @@ Both worked solutions are collapsed. Eight ungraded checks lead to the
 against displayed numbers in all 50 numeric items. Production appends
 the unit only after the four existing private units and preserves saved
 content, progress and attempts.
+
+## Unit 6: Binomial Valuation and Dynamic Replication
+
+| Theory lesson | Hull anchor | Assigned companion |
+| --- | --- | --- |
+| One-step replication and consistency | §13.1, p. 288 | MIT OpenCourseWare, one-step replication |
+| Risk-neutral weights and discounting | §13.2, p. 292 | MIT OpenCourseWare, risk-neutral stock weights |
+| Recombining trees and backward valuation | §§13.3–13.4, pp. 294 and 297 | NYU Stern, multi-period replication |
+| American exercise and continuation | §13.5, p. 298 | MIT OpenCourseWare, the American recursion |
+| Conditional delta and funding | §13.6, p. 299 | NYU Courant, binomial hedge ratios |
+| Volatility, time step and validation | §§13.7–13.9, pp. 300–302 | CRAN, comparison of binomial trees |
+
+The first workshop shows that holding 0.50 share and borrowing 38.095238
+thousand VND replicates a call worth 11.904762 thousand VND. Increasing
+bank growth to 1.22 invalidates the tree: selling one share and depositing
+its proceeds leaves a positive balance in both states. In the second
+workshop the American put exercises only at the date-1 down node before
+expiry. Its value is 7.9932 versus 6.2925 for the matched European put,
+and students compare initial and conditional hedge holdings.
+
+Both workshops have collapsed original solutions and no programming
+prerequisite. Eight independent checks precede the 100-question bank,
+with 50 computational items independently recalculated against the
+displayed inputs. The sixth unit is appended only to the ordered
+private draft without changing prior instructor edits or learner history.

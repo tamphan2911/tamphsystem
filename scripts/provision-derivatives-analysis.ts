@@ -3,6 +3,8 @@ import {
   assessmentContent,
   assessmentTitle,
 } from "../apps/web/sites/learn/lib/assessmentStructure";
+import { derivativeBinomialReview } from "../packages/db/prisma/learning-content/derivatives-analysis/binomial-review";
+import { derivativeBinomial } from "../packages/db/prisma/learning-content/derivatives-analysis/binomial";
 import { derivativeForwardReview } from "../packages/db/prisma/learning-content/derivatives-analysis/forward-review";
 import { derivativeForward } from "../packages/db/prisma/learning-content/derivatives-analysis/forward";
 import { derivativeHedgingReview } from "../packages/db/prisma/learning-content/derivatives-analysis/hedging-review";
@@ -17,6 +19,7 @@ import {
   derivativeForwardId,
   derivativeHedgingId,
   derivativeMechanicsId,
+  derivativeOptionsId,
   derivativeSwapsId,
   derivativesAnalysisId,
 } from "../packages/db/prisma/learning-content/derivatives-analysis/textbook";
@@ -39,6 +42,10 @@ export function buildDerivativeSwaps(): Prisma.ModuleCreateWithoutCourseInput {
 
 export function buildDerivativeOptions(): Prisma.ModuleCreateWithoutCourseInput {
   return buildUnit(derivativeOptions, derivativeOptionsReview(), 5);
+}
+
+export function buildDerivativeBinomial(): Prisma.ModuleCreateWithoutCourseInput {
+  return buildUnit(derivativeBinomial, derivativeBinomialReview(), 6);
 }
 
 function buildUnit(
@@ -153,6 +160,20 @@ export function provisionDerivativeOptions(tx: Prisma.TransactionClient) {
       derivativeSwapsId,
     ],
     buildDerivativeOptions,
+  );
+}
+
+export function provisionDerivativeBinomial(tx: Prisma.TransactionClient) {
+  return appendDerivativeUnit(
+    tx,
+    [
+      derivativeMechanicsId,
+      derivativeHedgingId,
+      derivativeForwardId,
+      derivativeSwapsId,
+      derivativeOptionsId,
+    ],
+    buildDerivativeBinomial,
   );
 }
 
