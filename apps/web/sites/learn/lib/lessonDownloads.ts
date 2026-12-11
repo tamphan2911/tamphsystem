@@ -3,7 +3,7 @@ const practiceFile =
 const webSourceDownload =
   /^\/course-materials\/practice\/web-design-and-security\/(?:[a-z0-9-]+\.(?:html|css|mjs)|semantic-route\.svg|directory-notices(?:-empty)?\.xml)\.txt$/;
 const sqlPracticeFile =
-  /^\/course-materials\/practice\/sql\/[a-z0-9-]+-(?:starter|solution)-(?:en|vi)\.sql$/;
+  /^\/course-materials\/practice\/sql\/(?:[a-z0-9-]+-(?:starter|solution)|settlement-plans)-(?:en|vi)\.sql$/;
 const rFinanceFigure =
   /^\/course-materials\/practice\/r-finance\/(?:series|viz)-[a-z0-9-]+\.png$/;
 const desktopSetupFigure =

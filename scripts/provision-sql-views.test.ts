@@ -8,6 +8,7 @@ import {
   passesCodingTests,
 } from "../apps/web/sites/learn/lib/completionRules";
 import { drawQuestions } from "../apps/web/sites/learn/lib/exerciseRules";
+import { isLessonPracticeFile } from "../apps/web/sites/learn/lib/lessonDownloads";
 import { readingBlocks } from "../apps/web/sites/learn/lib/readingBlocks";
 import {
   planBroad,
@@ -167,6 +168,9 @@ test("localized starter, solution and performance worksheet match authored code 
         viewDownload(mode, language),
       );
     const worksheet = `settlement-plans-${lang}.sql`;
+    assert.ok(
+      isLessonPracticeFile(`/course-materials/practice/sql/${worksheet}`),
+    );
     assert.equal(download(worksheet), planDownload(language));
     assert.ok(sqlPlanWorkshop[field].includes(worksheet));
     assert.equal(

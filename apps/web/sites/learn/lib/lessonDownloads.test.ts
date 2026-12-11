@@ -9,7 +9,11 @@ test("SQL lesson downloads recognize only localized practice files in the SQL co
   const base = "/course-materials/practice/sql/";
   assert(isLessonPracticeFile(base + "filter-posted-starter-en.sql"));
   assert(isLessonPracticeFile(base + "filter-posted-solution-vi.sql"));
+  assert(isLessonPracticeFile(base + "settlement-plans-en.sql"));
+  assert(isLessonPracticeFile(base + "settlement-plans-vi.sql"));
   assert(!isLessonPracticeFile(base + "schema.sql"));
+  assert(!isLessonPracticeFile(base + "other-plans-en.sql"));
+  assert(!isLessonPracticeFile(base + "settlement-plans.sql"));
   assert(!isLessonPracticeFile(base + "filter-posted-starter-ja.sql"));
   assert(!isLessonPracticeFile(base + "nested/filter-posted-starter-en.sql"));
   assert(
