@@ -132,7 +132,7 @@ import { provisionStatistics } from "./provision-statistics";
 import { completeAccountingDraft, provisionAccountingAdjustments, provisionAccountingCapital, provisionAccountingCashFlow, provisionAccountingCashReceivables, provisionAccountingClosing, provisionAccountingDraft, provisionAccountingInventory, provisionAccountingTransactions, releaseAccountingCourse } from "./provision-principles-of-accounting";
 import { completeCorporateFinanceDraft, provisionCorporateFinanceBudget, provisionCorporateFinanceDraft, provisionCorporateFinanceLiquidity, provisionCorporateFinanceRisk, provisionCorporateFinanceStructure, provisionCorporateFinanceTimeValue, provisionCorporateFinanceValuation, releaseCorporateFinanceCourse } from "./provision-corporate-finance";
 import { completeSecuritiesAnalysisDraft, provisionSecuritiesAnalysisDraft, provisionSecuritiesBondPricing, provisionSecuritiesBondRisk, provisionSecuritiesCashFlows, provisionSecuritiesComparatives, provisionSecuritiesDividends, provisionSecuritiesIssuer, provisionSecuritiesValuationFoundations, releaseSecuritiesAnalysisCourse } from "./provision-securities-analysis";
-import { provisionFinancialInvestmentDraft, provisionInvestmentBondCurrency, provisionInvestmentDiversification, provisionInvestmentFactors, provisionInvestmentGovernance, provisionInvestmentPerformance, provisionInvestmentRebalancing, provisionInvestmentReturns } from "./provision-financial-investment";
+import { completeFinancialInvestmentDraft, provisionFinancialInvestmentDraft, provisionInvestmentBondCurrency, provisionInvestmentDiversification, provisionInvestmentFactors, provisionInvestmentGovernance, provisionInvestmentPerformance, provisionInvestmentRebalancing, provisionInvestmentReturns, releaseFinancialInvestmentCourse } from "./provision-financial-investment";
 import { completeDataVisualizationDraft, provisionDataVisualizationComparisons, provisionDataVisualizationDistributions, provisionDataVisualizationDraft, provisionDataVisualizationRelationships, provisionDataVisualizationTimeSeries, releaseDataVisualization } from "./provision-data-visualization";
 import {
   provisionSqlAggregateUnit,
@@ -798,6 +798,8 @@ async function main() {
       await provisionInvestmentRebalancing(tx);
       await provisionInvestmentPerformance(tx);
       await provisionInvestmentGovernance(tx);
+      await completeFinancialInvestmentDraft(tx);
+      await releaseFinancialInvestmentCourse(tx);
       await provisionSqlDraft(tx, author?.id);
       await provisionSqlImportUnit(tx);
       await provisionSqlJoinUnit(tx);

@@ -343,7 +343,7 @@ const catalog: Record<string, CourseReadings> = {
       items: [
         online(pair("CFA Institute: Roles and portfolio monitoring in an IPS", "CFA Institute: Phân công và theo dõi trong chính sách đầu tư"), investmentGovernanceReadings.monitoring[1]),
         online(pair("CFA Institute: When to review strategic allocation", "CFA Institute: Khi nào cần rà soát phân bổ chiến lược"), investmentGovernanceReadings.policy[1]),
-        online(pair("UK FCA: Liquidity stress testing and escalation", "FCA Anh: Thử sức chịu đựng thanh khoản và quy trình báo cáo"), investmentGovernanceReadings.liquidity[1]),
+        online(pair("Bank of England: Margin calls and funding under stress", "Ngân hàng Trung ương Anh: Gọi ký quỹ và thu xếp tiền khi căng thẳng"), investmentGovernanceReadings.liquidity[1]),
         online(pair("CFA Institute: Market risk measures and scenarios", "CFA Institute: Chỉ tiêu rủi ro thị trường và kịch bản"), investmentGovernanceReadings.model[1]),
         online(pair("CFA Institute: Avoid or Disclose Conflicts", "CFA Institute: Tránh hoặc công bố xung đột lợi ích"), investmentGovernanceReadings.conflicts[1]),
       ],

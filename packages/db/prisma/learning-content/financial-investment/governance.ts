@@ -117,8 +117,8 @@ const section: TextbookSection = {
       ),
       r.liquidity,
       p(
-        "Read the UK review's examples of escalation and liquidity stress testing. Use it as a source of practice examples, not a statement of Vietnamese law.",
-        "Đọc các ví dụ về báo cấp có thẩm quyền và thử sức chịu đựng thanh khoản trong báo cáo của Anh. Đây là ví dụ nghiệp vụ, không phải quy định pháp luật Việt Nam.",
+        "Read §§2.1–2.2 of the Bank of England report on margin calls and responses. Identify why firms had to raise cash immediately, then compare those needs with later actions to restore buffers. This is a UK scenario, not a statement of Vietnamese law.",
+        "Đọc mục 2.1–2.2 của báo cáo Ngân hàng Trung ương Anh về gọi ký quỹ và cách ứng phó. Tìm lý do các tổ chức cần tiền ngay, rồi phân biệt nhu cầu đó với việc bổ sung dự phòng sau đó. Đây là kịch bản ở Anh, không phải quy định pháp luật Việt Nam.",
       ),
       [
         [
@@ -292,6 +292,25 @@ const section: TextbookSection = {
 };
 
 const { texts, review } = lessonRows(section);
+const liquidityLesson = section.concepts.find(
+  ({ key }) => key === "liquidity-by-cutoff",
+)!;
+const previousLiquidityLesson = {
+  ...liquidityLesson,
+  passage: [
+    "UK Financial Conduct Authority: Liquidity Management Multi-Firm Review",
+    "https://www.fca.org.uk/publications/multi-firm-reviews/liquidity-management-multi-firm-review",
+  ] as const,
+  focus: p(
+    "Read the UK review's examples of escalation and liquidity stress testing. Use it as a source of practice examples, not a statement of Vietnamese law.",
+    "Đọc các ví dụ về báo cấp có thẩm quyền và thử sức chịu đựng thanh khoản trong báo cáo của Anh. Đây là ví dụ nghiệp vụ, không phải quy định pháp luật Việt Nam.",
+  ),
+};
+export const investmentLiquidityReadingUpdate = {
+  previous: lessonRows({ ...section, concepts: [previousLiquidityLesson] })
+    .texts[0]!,
+  current: texts.find(({ key }) => key === "textbook-liquidity-by-cutoff-v1")!,
+};
 const title = p(
   "Portfolio monitoring and governance",
   "Theo dõi và quản trị danh mục",

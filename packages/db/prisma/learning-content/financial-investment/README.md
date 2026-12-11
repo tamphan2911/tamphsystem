@@ -39,12 +39,12 @@ OpenStax 2e [risk and return across assets](https://openstax.org/books/principle
 and CFA Institute's [performance evaluation](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/portfolio-performance-evaluation).
 Assign further materials only to lessons that actually rely on them.
 
-Status: all eight bilingual teaching units are provisioned as a private draft.
+Status: all eight bilingual teaching units are ready for the assessed release.
 Each starts with textbook-mapped theory, then uses a worked example, a
 separate practice case with a collapsed solution, chapter-aligned self-checks,
-and a timed review. Publication also requires the midterm, cumulative final,
-instructor-graded policy and attribution memo, and a whole-course release
-audit. The fictional VND accounts specify relevant dates and distinguish
+and a timed review. The course also includes a midterm, cumulative final
+and instructor-graded allocation and attribution memo. The fictional VND
+accounts specify relevant dates and distinguish
 gross and net results without implying investment advice.
 
 ## Unit 1: Policy, constraints and benchmarking
@@ -229,7 +229,7 @@ private, and preserves existing edits, enrollments, completions and attempts.
 | --- | --- | --- |
 | Monitoring owners, warnings and hard limits | §§28.1 and 28.3 | CFA Institute Research and Policy Center, roles and monitoring in an IPS |
 | Temporary exceptions and formal policy revision | §§28.2–28.4 | CFA Institute, Asset Allocation with Real-World Constraints |
-| Dated liquidity and reserve tests | §28.2 and §§28.5–28.6 | UK FCA, Liquidity Management Multi-Firm Review, governance and stress-testing examples |
+| Dated liquidity and reserve tests | §28.2 and §§28.5–28.6 | Bank of England, system-wide exploratory scenario report, §§2.1–2.2 |
 | Model uncertainty, scenarios and stale marks | §§28.3–28.4; review Units 3–5 | CFA Institute, Measuring and Managing Market Risk |
 | Conflicts and the decision record | §28.3; Chapter 24 appraisal | CFA Institute, Standard VI(A), Avoid or Disclose Conflicts |
 
@@ -251,3 +251,28 @@ earlier instructor edits, enrollment progress, completions and attempts.
 The browser rehearsal opened all ten routes in desktop English and mobile
 Vietnamese, expanded both solutions, and started the timed review without
 exposing answer keys.
+
+## Assessed Release
+
+- Midterm: after Unit 6 (75% of instruction), 18 questions in 48 minutes;
+  180 distinct bilingual questions across ten forms. Final: all eight
+  units, 24 questions in 64 minutes; 240 distinct bilingual questions
+  across ten forms. Each form samples every in-scope unit. The eight
+  section reviews have 100 questions each.
+- The Minh An case requires a committee memo and separate calculation
+  appendix, both PDFs. It distinguishes the prior quarter's 0.497-point
+  net active return from today's decision. Students must screen the
+  candidates for return, stress loss and dated cash, and test whether an
+  unexpected restriction changes the decision. Grading uses five localized
+  criteria and is instructor-only.
+- The release verifies the exact lesson and assessment order and checks
+  each bank before making the course public. The transaction keeps old
+  lesson URLs, instructor changes, enrollment records, dated completions
+  and frozen attempts. It keeps an existing active enrollment code and
+  does not republish after an instructor unpublishes. The governance companion
+  is refreshed only in locales that still match the previous stock lesson.
+- The signed-in rehearsal opened all 84 session routes in both languages,
+  expanded solutions, checked the two original CSV placements and downloads,
+  submitted and scored both timed exams, uploaded both PDFs, and verified
+  private file access and instructor feedback. The full local test run was
+  88 passing tests. The reading audit checked 33 distinct external URLs.

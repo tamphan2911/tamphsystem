@@ -180,8 +180,8 @@ export const investmentGovernanceReadings = {
   monitoring: investmentPolicyReadings.governance,
   policy: investmentRebalancingReadings.bands,
   liquidity: [
-    "UK Financial Conduct Authority: Liquidity Management Multi-Firm Review",
-    "https://www.fca.org.uk/publications/multi-firm-reviews/liquidity-management-multi-firm-review",
+    "Bank of England: System-Wide Exploratory Scenario, Final Report",
+    "https://www.bankofengland.co.uk/financial-stability/boe-system-wide-exploratory-scenario-exercise/boe-swes-exercise-final-report",
   ] as const,
   model: investmentFactorReadings.tracking,
   conflicts: [

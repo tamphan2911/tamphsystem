@@ -8,6 +8,7 @@ import { capstoneId as chartAuditCapstoneId } from "@repo/db/prisma/learning-con
 import { accountingCapstoneId } from "@repo/db/prisma/learning-content/principles-of-accounting/capstone-data";
 import { financeCapstoneId } from "@repo/db/prisma/learning-content/corporate-finance/capstone";
 import { securitiesCapstoneId } from "@repo/db/prisma/learning-content/securities-analysis/capstone";
+import { investmentCapstoneId } from "@repo/db/prisma/learning-content/financial-investment/capstone";
 
 export const projectPassScore = PASS_SCORE;
 
@@ -524,8 +525,29 @@ const securitiesRubric = [
   { key: "references", label: "Conclusion and next evidence", detail: "Defend the conclusion for the chosen security and give two observable conditions that would change it." },
 ] as const;
 
+const investmentSlots = [
+  { kind: "PROPOSAL", label: "Portfolio committee memo", extension: "pdf", maxMB: 4 },
+  { kind: "LITERATURE_REVIEW", label: "Allocation and attribution appendix", extension: "pdf", maxMB: 8 },
+] as const;
+
+const investmentRubric = [
+  { key: "question", label: "Mandate and evidence", detail: "Distinguish the historical comparison from the new allocation and state the three decision gates." },
+  { key: "literature", label: "Attribution and fee reconciliation", detail: "Reproduce contributions, benchmark return, the three attribution effects, and the bridge after management fees." },
+  { key: "methods", label: "Allocation, costs and stress", detail: "Test all candidates on comparable starting values; show both shocks and distinguish pre-cost screens from cost-inclusive estimates." },
+  { key: "search", label: "Dated portfolio liquidity", detail: "Verify cash at the payment cutoff, retain the reserve, and quantify the effect of restricted cash." },
+  { key: "references", label: "Decision, monitoring and conflicts", detail: "Defend the conditional recommendation with measurable triggers, a review owner and independent conflict handling." },
+] as const;
+
 function instructorProject(sessionId: string) {
   switch (sessionId) {
+    case investmentCapstoneId:
+      return {
+        slots: investmentSlots,
+        rubric: investmentRubric,
+        filenames: ["portfolio-committee-memo", "allocation-attribution-appendix"],
+        uploadError: "Upload the portfolio committee memo and allocation and attribution appendix as separate PDFs within the listed limits.",
+        instructions: "An instructor grades this project. Submit the portfolio committee memo and allocation and attribution appendix as separate PDFs.",
+      };
     case securitiesCapstoneId:
       return {
         slots: securitiesSlots,
