@@ -3,6 +3,7 @@ import { aggregateDownload } from "../packages/db/prisma/learning-content/sql/ag
 import { queryDownload } from "../packages/db/prisma/learning-content/sql/query-lab";
 import { joinDownload } from "../packages/db/prisma/learning-content/sql/join-lab";
 import { periodDownload } from "../packages/db/prisma/learning-content/sql/period-lab";
+import { windowDownload } from "../packages/db/prisma/learning-content/sql/window-lab";
 import {
   importCsv,
   importDownload,
@@ -19,6 +20,7 @@ for (const [name, generate] of [
   ["branch-join", joinDownload],
   ["payment-coverage", aggregateDownload],
   ["reporting-month", periodDownload],
+  ["ledger-window", windowDownload],
 ] as const)
   for (const mode of ["starter", "solution"] as const)
     for (const [i, locale] of ["en", "vi"].entries())
