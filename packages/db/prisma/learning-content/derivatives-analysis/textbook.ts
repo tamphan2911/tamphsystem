@@ -3,6 +3,7 @@ import { p } from "../textbook-path/model";
 export const derivativesAnalysisId = "derivatives-analysis";
 export const derivativeMechanicsId = `${derivativesAnalysisId}-contract-mechanics`;
 export const derivativeHedgingId = `${derivativesAnalysisId}-hedge-sizing`;
+export const derivativeForwardId = `${derivativesAnalysisId}-forward-pricing`;
 
 export const derivativesBook = {
   author: "John C. Hull",
@@ -56,3 +57,26 @@ export const derivativeHedgingReadings = {
     "https://www.extension.iastate.edu/AgDM/crops/html/a2-74.html",
   ] as const,
 };
+
+export const derivativeForwardReadings = {
+  discount: [
+    "OpenStax: Stated versus effective rates",
+    "https://openstax.org/books/principles-finance-2e/pages/8-4-stated-versus-effective-rates",
+  ],
+  replicate: [
+    "MIT OpenCourseWare: Spot and futures parity",
+    "https://ocw.mit.edu/courses/15-401-finance-theory-i-fall-2008/resources/forward-and-futures-contracts/",
+  ],
+  income: [
+    "CNMV: Carry costs and dividends, Options and Futures Guide",
+    "https://www.cnmv.es/docportal/publicaciones/guias/guia_opcyfut_engen.pdf#page=20",
+  ],
+  value: [
+    "OpenStax: Discounting a single future cash flow",
+    "https://openstax.org/books/principles-finance-2e/pages/7-2-time-value-of-money-tvm-basics",
+  ],
+  currency: [
+    "BIS: Covered interest parity and the cross-currency basis",
+    "https://www.bis.org/publications/qr-201609/covered-interest-parity-lost-understanding-cross-currency-basis",
+  ],
+} as const;

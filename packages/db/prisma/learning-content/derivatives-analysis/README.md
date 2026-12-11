@@ -88,3 +88,29 @@ The append requires exactly the existing mechanics unit on a private course
 and preserves edited content, enrollments, dated completions and attempts.
 Desktop English and mobile Vietnamese checks covered all ten new routes,
 the exact reading placements, both solutions and the timed review.
+
+## Unit 3: Discounting and Forward Valuation
+
+| Theory lesson | Book location (starting pages) | Assigned companion |
+| --- | --- | --- |
+| Dated discount factors and compounding | §§4.4–4.5, pp. 101 and 104 | OpenStax, stated versus effective rates |
+| Cash-and-carry replication and its reverse | §§5.2–5.4, pp. 125–127 | MIT OpenCourseWare, spot and futures parity |
+| Known cash income, yield and storage | §§5.5–5.6, 5.9 and 5.11, pp. 130, 132, 135 and 141 | CNMV, carry costs and dividends |
+| Existing long value, and forwards versus futures | §§5.7–5.8, pp. 133 and 135 | OpenStax, present value of a dated payment |
+| FX replication and the executable band | §5.10, p. 137 | BIS, covered interest parity and funding frictions |
+
+The dividend workshop distinguishes a new reference delivery price of
+101.1042 thousand VND per share from an old long worth 3.94 thousand VND
+per share today. The apparent gain disappears at the executable spot ask
+of 100.30 and forward bid of 101.40; an independent bid change to 101.50
+makes the paired trade positive before further costs. The currency
+practice prices a new fair forward at 25,970.87 VND/USD, then compares
+the actual bid of 26,120 against the funded upper edge of 26,175.48.
+Students also calculate the signed value of the old long and the actual
+payment for a new hedge at the ask.
+
+Both bilingual workshops provide complete inputs and collapsed solutions.
+Seven independent checks prepare students for a 32-minute section
+review with ten variants per assessment slot (100 bank questions). The
+append is private, checks the two prior units and their order, and does
+not reset old edits, enrollment dates, completions or attempts.

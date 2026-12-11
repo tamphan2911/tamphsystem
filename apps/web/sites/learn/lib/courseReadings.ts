@@ -8,7 +8,7 @@ import { crowdTextbook } from "@repo/db/prisma/learning-content/crowdfunding/tex
 import { corporateFinanceBook, corporateFinanceId, financeBudgetReadings, financeFoundationsReadings, financeLiquidityReadings, financeRiskReadings, financeStructureReadings, financeTimeValueReadings, financeValuationReadings } from "@repo/db/prisma/learning-content/corporate-finance/textbook";
 import { financialInvestmentId, investmentBook, investmentPolicyReadings, investmentReturnsId, investmentReturnReadings, investmentDiversificationId, investmentDiversificationReadings, investmentFactorsId, investmentFactorReadings, investmentBondCurrencyId, investmentBondCurrencyReadings, investmentRebalancingId, investmentRebalancingReadings, investmentPerformanceId, investmentPerformanceReadings, investmentGovernanceId, investmentGovernanceReadings } from "@repo/db/prisma/learning-content/financial-investment/textbook";
 import { dataVisualizationId, visualBook } from "@repo/db/prisma/learning-content/data-visualization/model";
-import { derivativeHedgingId, derivativeHedgingReadings, derivativeMechanicsReadings, derivativesAnalysisId, derivativesBook } from "@repo/db/prisma/learning-content/derivatives-analysis/textbook";
+import { derivativeForwardId, derivativeForwardReadings, derivativeHedgingId, derivativeHedgingReadings, derivativeMechanicsReadings, derivativesAnalysisId, derivativesBook } from "@repo/db/prisma/learning-content/derivatives-analysis/textbook";
 import {
   econometricsCompanion,
   econometricsTextbook,
@@ -287,6 +287,16 @@ const catalog: Record<string, CourseReadings> = {
         online(pair("MIT OpenCourseWare: Minimum-variance cross hedging", "MIT OpenCourseWare: Phòng hộ chéo theo phương sai tối thiểu"), derivativeHedgingReadings.ratio[1]),
         online(pair("Bank of England: Margin and liquidity under stress", "Ngân hàng Trung ương Anh: Ký quỹ và thanh khoản khi căng thẳng"), derivativeHedgingReadings.funding[1]),
         online(pair("Iowa State Extension: Rolling and calendar spreads", "Iowa State Extension: Chuyển kỳ hạn và chênh lệch giá giữa các tháng"), derivativeHedgingReadings.roll[1]),
+      ],
+    }, {
+      id: "derivative-forward-readings",
+      title: pair("Discounting and forward valuation", "Chiết khấu và định giá hợp đồng kỳ hạn"),
+      items: [
+        online(pair("OpenStax: Stated versus effective rates", "OpenStax: Lãi suất danh nghĩa và hiệu dụng"), derivativeForwardReadings.discount[1]),
+        online(pair("MIT OpenCourseWare: Spot and futures parity", "MIT OpenCourseWare: Quan hệ giá giao ngay và tương lai"), derivativeForwardReadings.replicate[1]),
+        online(pair("CNMV: Carry costs and dividends", "CNMV: Chi phí nắm giữ và cổ tức"), derivativeForwardReadings.income[1]),
+        online(pair("OpenStax: Present value of a future payment", "OpenStax: Giá trị hiện tại của một khoản thanh toán"), derivativeForwardReadings.value[1]),
+        online(pair("BIS: Covered interest parity and funding frictions", "BIS: Ngang giá lãi suất có phòng hộ và trở ngại về vốn"), derivativeForwardReadings.currency[1]),
       ],
     }],
   },
@@ -1007,7 +1017,8 @@ export function courseReadings(
     return {
       ...entry,
       groups: entry.groups.filter(({ id }) =>
-        id !== "derivative-hedging-readings" || moduleIds.includes(derivativeHedgingId),
+        (id !== "derivative-hedging-readings" || moduleIds.includes(derivativeHedgingId)) &&
+        (id !== "derivative-forward-readings" || moduleIds.includes(derivativeForwardId)),
       ),
     };
   if (courseId === financialInvestmentId)

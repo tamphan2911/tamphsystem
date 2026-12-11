@@ -3,11 +3,14 @@ import {
   assessmentContent,
   assessmentTitle,
 } from "../apps/web/sites/learn/lib/assessmentStructure";
+import { derivativeForwardReview } from "../packages/db/prisma/learning-content/derivatives-analysis/forward-review";
+import { derivativeForward } from "../packages/db/prisma/learning-content/derivatives-analysis/forward";
 import { derivativeHedgingReview } from "../packages/db/prisma/learning-content/derivatives-analysis/hedging-review";
 import { derivativeHedging } from "../packages/db/prisma/learning-content/derivatives-analysis/hedging";
 import { derivativeMechanicsReview } from "../packages/db/prisma/learning-content/derivatives-analysis/mechanics-review";
 import { derivativeMechanics } from "../packages/db/prisma/learning-content/derivatives-analysis/mechanics";
 import {
+  derivativeHedgingId,
   derivativeMechanicsId,
   derivativesAnalysisId,
 } from "../packages/db/prisma/learning-content/derivatives-analysis/textbook";
@@ -18,6 +21,10 @@ export function buildDerivativeMechanics(): Prisma.ModuleCreateWithoutCourseInpu
 
 export function buildDerivativeHedging(): Prisma.ModuleCreateWithoutCourseInput {
   return buildUnit(derivativeHedging, derivativeHedgingReview(), 2);
+}
+
+export function buildDerivativeForward(): Prisma.ModuleCreateWithoutCourseInput {
+  return buildUnit(derivativeForward, derivativeForwardReview(), 3);
 }
 
 function buildUnit(
@@ -103,6 +110,14 @@ export function provisionDerivativeHedging(tx: Prisma.TransactionClient) {
     tx,
     [derivativeMechanicsId],
     buildDerivativeHedging,
+  );
+}
+
+export function provisionDerivativeForward(tx: Prisma.TransactionClient) {
+  return appendDerivativeUnit(
+    tx,
+    [derivativeMechanicsId, derivativeHedgingId],
+    buildDerivativeForward,
   );
 }
 
