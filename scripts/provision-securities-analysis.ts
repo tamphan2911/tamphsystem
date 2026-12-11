@@ -5,6 +5,8 @@ import {
 } from "../apps/web/sites/learn/lib/assessmentStructure";
 import { securitiesBondPricingReview } from "../packages/db/prisma/learning-content/securities-analysis/bond-pricing-review";
 import { securitiesBondPricing } from "../packages/db/prisma/learning-content/securities-analysis/bond-pricing";
+import { securitiesBondRiskReview } from "../packages/db/prisma/learning-content/securities-analysis/bond-risk-review";
+import { securitiesBondRisk } from "../packages/db/prisma/learning-content/securities-analysis/bond-risk";
 import { securitiesCashFlowsReview } from "../packages/db/prisma/learning-content/securities-analysis/cash-flow-review";
 import { securitiesCashFlows } from "../packages/db/prisma/learning-content/securities-analysis/cash-flows";
 import { securitiesClaimsReview } from "../packages/db/prisma/learning-content/securities-analysis/claims-review";
@@ -19,6 +21,7 @@ import { securitiesValuationFoundations } from "../packages/db/prisma/learning-c
 import { securitiesValuationReview } from "../packages/db/prisma/learning-content/securities-analysis/valuation-review";
 import {
   securitiesAnalysisId as id,
+  securityBondPricingId,
   securityCashFlowsId,
   securityClaimsId,
   securityComparativesId,
@@ -57,6 +60,10 @@ export function buildSecuritiesComparatives(): Prisma.ModuleCreateWithoutCourseI
 
 export function buildSecuritiesBondPricing(): Prisma.ModuleCreateWithoutCourseInput {
   return buildUnit(securitiesBondPricing, securitiesBondPricingReview(), 7);
+}
+
+export function buildSecuritiesBondRisk(): Prisma.ModuleCreateWithoutCourseInput {
+  return buildUnit(securitiesBondRisk, securitiesBondRiskReview(), 8);
 }
 
 function buildUnit(
@@ -195,6 +202,22 @@ export function provisionSecuritiesBondPricing(tx: Prisma.TransactionClient) {
       securityComparativesId,
     ],
     buildSecuritiesBondPricing,
+  );
+}
+
+export function provisionSecuritiesBondRisk(tx: Prisma.TransactionClient) {
+  return appendSecuritiesUnit(
+    tx,
+    [
+      securityClaimsId,
+      securityIssuerId,
+      securityValuationId,
+      securityDividendsId,
+      securityCashFlowsId,
+      securityComparativesId,
+      securityBondPricingId,
+    ],
+    buildSecuritiesBondRisk,
   );
 }
 

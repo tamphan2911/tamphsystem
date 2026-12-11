@@ -20,14 +20,15 @@ and practice must be usable without buying or downloading either book.
 | 5 | Free cash flow and terminal assumptions | Pinto ch. 8 | Nine bilingual lessons, two workshops, seven ungraded checks and a separate 100-item timed review |
 | 6 | Multiples, residual income and limits for private firms | Pinto ch. 9–11 | Ten bilingual lessons, two workshops, eight ungraded checks and a separate 100-item timed review |
 | 7 | Bonds: prices, yields and term structure | Fixed Income Analysis, ch. 1, 3 and 7 | Nine bilingual lessons, two workshops, seven ungraded checks and a separate 100-item timed review |
-| 8 | Rate sensitivity, credit and issuer comparison | Fixed Income Analysis, Parts I–II | Planned |
+| 8 | Rate sensitivity, credit and issuer comparison | Fixed Income Analysis, ch. 5–6 and selected ch. 10 | Nine bilingual lessons, two workshops, seven ungraded checks and a separate 100-item timed review |
 
 Pinto ch. 1's market context and return objectives follow in units 2–3;
 private-company valuation limits follow in unit 6. International market
 statistics in the preview are historical, not current data. Topics in advanced
 fixed-income portfolio management are outside this single-security course.
-The two separate timed exams and an instructor-graded memo are required
-before publication. Use hypothetical VND workshops and a dated, traceable
+The eight teaching units are authored. The course remains unpublished until
+the cumulative midterm and final, instructor-graded memo and course-wide audit
+are complete. Use hypothetical VND workshops and a dated, traceable
 issuer filing for disclosure analysis; no live trade is required.
 
 ## Unit 1 reading and assessment map
@@ -217,3 +218,28 @@ desktop English and mobile Vietnamese browser rehearsals covered all nine
 lessons, both tables, the reading sidebar, collapsed answers and timed review.
 The appended unit preserves prior instructor edits, completion, enrollment and
 the saved comparative-review attempt without publishing the draft.
+
+## Unit 8 reading and assessment map
+
+| Theory lesson | Assigned support | Practice and review coverage |
+| --- | --- | --- |
+| Duration and PVBP | CFA Institute, Yield-Based Bond Duration Measures | Distinguish Macaulay from modified duration; estimate the price change for one basis point |
+| Convexity | CFA Institute, Yield-Based Bond Convexity | Compare duration-only, second-order and exact prices under larger yield changes |
+| Curve versus spread | CFA Institute, Curve-Based Fixed-Income Risk Measures | Identify the source of a shock and the limits of a single sensitivity |
+| Default and recovery | CFA Institute, Credit Risk | Separate probability and severity; compare issuer risk with issue priority |
+| Corporate credit and liquidity | CFA Institute, Credit Analysis for Corporate Issuers | Reconcile debt service and cash reserves under a stated stress; distinguish covenants from guarantees |
+| Chapter practice | OpenStax ch. 6 problems, Jamilah's interest coverage | Seven original checks and a reading exercise on projecting repayment capacity |
+
+The first workshop prices the two-year bond at 98.1666 per 100 before
+a 150 bp increase. The exact new price is 95.5111, versus 95.4551 using
+duration alone and 95.5121 with convexity. In the fictional corporate credit
+workshop, issuer A has higher interest coverage (4.50x versus 3.50x), but
+falls 12 million VND short of debt service under stress. Issuer B can make
+the payments but falls 8 million below its reserve target. The discussion
+separates liquidity, priority, recovery and promised credit support.
+
+The audit verified all six assigned links, both workshops, and ten distinct
+timed forms. Local browser checks covered all nine lessons, the reading
+sidebar, collapsed answers, both workshop tables and the timed review in
+desktop English and mobile Vietnamese. The append tests preserve earlier
+edited lessons, enrollment, completion and a saved timed attempt.

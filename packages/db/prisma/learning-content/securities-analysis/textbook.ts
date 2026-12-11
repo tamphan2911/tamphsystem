@@ -10,6 +10,7 @@ export const securityCashFlowsId = securitiesAnalysisId + "-cash-flows";
 export const securityComparativesId =
   securitiesAnalysisId + "-comparative-valuation";
 export const securityBondPricingId = securitiesAnalysisId + "-bond-pricing";
+export const securityBondRiskId = securitiesAnalysisId + "-bond-risk";
 
 export const securitiesBook = {
   author: "Jerald E. Pinto (ed.)",
@@ -208,4 +209,25 @@ export const securityBondPricingReadings = {
     "the-term-structure-of-interest-rates-spot-par-and-forward-curves",
   ),
   practice: open("OpenStax Chapter 10: Problems", "10-problems"),
+} satisfies Record<string, Passage>;
+
+export const securityBondRiskReadings = {
+  duration: cfa(
+    "CFA Institute: Yield-Based Bond Duration Measures",
+    "yield-based-bond-duration-measures-and-properties",
+  ),
+  convexity: cfa(
+    "CFA Institute: Yield-Based Bond Convexity",
+    "yield-based-bond-convexity-and-portfolio-properties",
+  ),
+  curve: cfa(
+    "CFA Institute: Curve-Based Fixed-Income Risk Measures",
+    "curve-based-and-empirical-fixed-income-risk-measures",
+  ),
+  credit: cfa("CFA Institute: Credit Risk", "credit-risk"),
+  issuer: cfa(
+    "CFA Institute: Credit Analysis for Corporate Issuers",
+    "credit-analysis-for-corporate-issuers",
+  ),
+  practice: open("OpenStax Chapter 6: Problems", "6-problems"),
 } satisfies Record<string, Passage>;

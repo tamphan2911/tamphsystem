@@ -41,6 +41,8 @@ import {
   securitiesBook,
   securityBondPricingId,
   securityBondPricingReadings,
+  securityBondRiskId,
+  securityBondRiskReadings,
   securityCashFlowReadings,
   securityCashFlowsId,
   securityClaimsReadings,
@@ -340,6 +342,17 @@ const catalog: Record<string, CourseReadings> = {
         online(pair("CFA Institute: Yield and spread measures", "CFA Institute: Lợi suất và chênh lệch lợi suất"), securityBondPricingReadings.yield[1]),
         online(pair("CFA Institute: Spot, par and forward curves", "CFA Institute: Đường cong giao ngay, ngang mệnh giá và kỳ hạn"), securityBondPricingReadings.curve[1]),
         online(pair("OpenStax Chapter 10: Bond problems", "OpenStax chương 10: Bài tập trái phiếu"), securityBondPricingReadings.practice[1]),
+      ],
+    }, {
+      id: "bond-risk-readings",
+      title: pair("Duration, convexity and credit", "Duration, độ lồi và rủi ro tín dụng"),
+      items: [
+        online(pair("CFA Institute: Bond duration and PVBP", "CFA Institute: Duration và PVBP"), securityBondRiskReadings.duration[1]),
+        online(pair("CFA Institute: Bond convexity", "CFA Institute: Độ lồi trái phiếu"), securityBondRiskReadings.convexity[1]),
+        online(pair("CFA Institute: Curve-based risk measures", "CFA Institute: Rủi ro theo đường cong"), securityBondRiskReadings.curve[1]),
+        online(pair("CFA Institute: Default and loss severity", "CFA Institute: Vỡ nợ và mức tổn thất"), securityBondRiskReadings.credit[1]),
+        online(pair("CFA Institute: Corporate credit analysis", "CFA Institute: Phân tích tín dụng doanh nghiệp"), securityBondRiskReadings.issuer[1]),
+        online(pair("OpenStax Chapter 6: Interest-coverage practice", "OpenStax chương 6: Bài tính hệ số trả lãi"), securityBondRiskReadings.practice[1]),
       ],
     }],
   },
@@ -889,7 +902,8 @@ export function courseReadings(
         (id !== "dividend-valuation-readings" || moduleIds.includes(securityDividendsId)) &&
         (id !== "cash-flow-valuation-readings" || moduleIds.includes(securityCashFlowsId)) &&
         (id !== "comparative-valuation-readings" || moduleIds.includes(securityComparativesId)) &&
-        (id !== "bond-pricing-readings" || moduleIds.includes(securityBondPricingId)),
+        (id !== "bond-pricing-readings" || moduleIds.includes(securityBondPricingId)) &&
+        (id !== "bond-risk-readings" || moduleIds.includes(securityBondRiskId)),
       ),
     };
   if (
