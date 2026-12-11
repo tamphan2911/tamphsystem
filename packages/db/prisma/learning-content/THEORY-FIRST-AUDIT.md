@@ -576,3 +576,26 @@ that a revision in just one language and an instructor title are retained.
 Both languages rendered in the signed-in rehearsal with solutions closed.
 The remaining sections and the balance of the timed banks still need
 separate editorial review.
+
+### Macroeconomics I: Planned spending and fiscal policy
+
+Revised eight inherited readings in their existing positions before the
+workshops. Long calculations stay with the labs and clinics. The reading
+path now states the relevant accounting boundary, behavioral assumption or
+policy mechanism before using a brief example.
+
+| Reading scope | Concept and textbook placement | Chapter practice | Timed reasoning |
+| --- | --- | --- | --- |
+| Consumption and inventories | OpenStax Appendix B: marginal versus average consumption, planned versus recorded expenditure, and the 45-degree line | Spending 1–2, 4–5 and 7; Appendix B, B6–B9 and B13–B14 | Distinguish the slope from the average share, read unexpected stocks, and recognize equilibrium below potential |
+| Multiplier and thrift | Appendix B: repeated spending, what fixed prices assume, and saving with fixed investment; original equilibrium figure and lab retained | Spending 3, 6 and 8; Appendix B, B13–B16 | Trace later rounds, decide when investment offsets lost consumption, and reject a fixed-price estimate at capacity |
+| Fiscal instruments and stabilizers | OpenStax Ch. 17: purchases versus transfers, debt versus deficit, unchanged eligibility versus a discretionary decision | Fiscal 1–4 and 6; Ch. 17 review 20, 23, 28, 31–33 | Identify the effect of an actual policy rule change and distinguish debt stock from the annual deficit |
+| Import leakage and policy timing | Appendix B replaces the unrelated fiscal PDF for the open-economy slope; OpenStax §17.6 covers the implementation lag | Fiscal 5 and 7–8; Appendix B, B15–B16 and Ch. 17 review 34 | Compare leakages and tax instruments; revise an estimate when spending arrives under different conditions |
+
+Both chapter sets now have eight ungraded bilingual checks. Added 15
+original matching items per section review and 30 to each cumulative exam,
+using the existing slots. No stock question or exam rule was replaced. The
+populated rehearsal verified ten non-repeating draws, identical scoring in
+both languages, the original reading checks and order, a frozen midterm, and
+preservation of an instructor-edited translation. Signed-in local rendering
+showed each revised reading and both eight-question sets with all solutions
+closed by default, in both languages. Later units remain open.

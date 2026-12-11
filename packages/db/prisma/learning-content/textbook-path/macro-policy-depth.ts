@@ -31,11 +31,13 @@ const extend = (
   concepts: readonly Concept[],
   review: readonly ReviewItem[],
   practiceSource: NonNullable<TextbookSection["practiceSource"]>,
+  reviewLinks = section.reviewLinks,
 ): TextbookSection => ({
   ...section,
   concepts: [...section.concepts, ...concepts],
   review: [...section.review, ...review],
   practiceSource,
+  reviewLinks,
 });
 
 export const macroPolicyDepth = [
@@ -158,10 +160,30 @@ export const macroPolicyDepth = [
           "Điều quan trọng là tiêu dùng giảm có làm tổng chi tiêu dự kiến giảm hay không. Nếu đầu tư tăng vừa đủ bù phần tiêu dùng giảm, mô hình không còn cho kết quả sản lượng giảm.",
         ),
       ],
+      [
+        p(
+          "A factory adds exactly the stock it intended to add. Does the rise in inventory prove that planned total spending fell short of output?",
+          "Nhà máy tăng lượng hàng tồn kho đúng bằng mức đã định. Chỉ thấy tồn kho tăng thì có thể kết luận chi tiêu dự kiến thấp hơn sản lượng không?",
+        ),
+        p(
+          "No. Planned inventory investment belongs to planned spending. It is the change relative to plan, not the rise itself, that shows whether sales missed the production plan.",
+          "Không. Phần tăng tồn kho theo kế hoạch đã nằm trong chi tiêu dự kiến. Phải so mức tăng thực tế với kế hoạch mới biết lượng bán có thấp hơn dự kiến hay không.",
+        ),
+      ],
+      [
+        p(
+          "An analyst reads a multiplier of 4 as 'output takes four quarters to adjust.' What does the number actually measure?",
+          "Một người đọc số nhân bằng 4 và cho rằng sản lượng cần bốn quý để điều chỉnh. Con số đó thực ra đo điều gì?",
+        ),
+        p(
+          "It says that a one-unit increase in autonomous spending raises equilibrium output by four units under the model's assumptions. It does not measure time.",
+          "Theo giả định của mô hình, chi tiêu tự định tăng một đơn vị thì sản lượng cân bằng tăng bốn đơn vị. Số nhân không đo thời gian.",
+        ),
+      ],
     ],
     p(
-      "In Appendix B, try the gap sketches (B1–B2) and the review on equilibrium and leakages (B13–B16).",
-      "Trong phụ lục B, làm B1–B2 về cách vẽ khoảng cách sản lượng, rồi làm B13–B16 về cân bằng và phần thu nhập không quay lại chi tiêu trong nước. Các bài gốc bằng tiếng Anh.",
+      "In Appendix B, try B6–B9 for the axes, 45-degree line, and consumption slope. Use B13–B16 to explain equilibrium and the multiplier; draw B1–B2 if you want to practice finding the output gap.",
+      "Trong phụ lục B, làm B6–B9 về các trục, đường 45 độ và độ dốc hàm tiêu dùng. Dùng B13–B16 để giải thích cân bằng và số nhân; vẽ B1–B2 nếu cần luyện cách xác định khoảng cách sản lượng. Các bài gốc bằng tiếng Anh.",
     ),
   ),
 
@@ -289,11 +311,35 @@ export const macroPolicyDepth = [
           "Theo quy định có sẵn, thu nhập thấp đi làm thu thuế giảm, còn số hộ đủ điều kiện nhận trợ cấp có thể tăng. Cán cân ngân sách phản ứng với chu kỳ dù quy định về thuế và chi không đổi.",
         ),
       ],
+      [
+        p(
+          "At the same price level and tax rules, households spend more of each additional unit of income on imports. What happens to the domestic purchases multiplier in the model?",
+          "Giữ nguyên mức giá và quy định thuế. Hộ dành nhiều hơn trong mỗi đồng thu nhập tăng thêm để mua hàng nhập khẩu. Trong mô hình, số nhân của chi mua trong nước thay đổi thế nào?",
+        ),
+        p(
+          "It is smaller, other things equal. A larger share of the extra spending buys foreign output, so each subsequent round adds less demand for domestic output.",
+          "Số nhân nhỏ đi khi các yếu tố khác giữ nguyên. Phần chi mua sản phẩm nước ngoài tăng lên, nên mỗi vòng chi tiêu sau tạo thêm ít cầu hơn đối với sản phẩm trong nước.",
+        ),
+      ],
+      [
+        p(
+          "A model sizes a spending increase for a recession. Before the money is spent, new data show that the output gap has closed. Why should the team revise the recommendation even if the formula is correct?",
+          "Dựa vào mô hình, nhóm phân tích tính được mức tăng chi mua để đối phó với suy thoái. Trước khi giải ngân, số liệu mới cho thấy khoảng cách sản lượng đã khép lại. Vì sao nhóm cần xem lại đề xuất dù công thức đúng?",
+        ),
+        p(
+          "The target and likely price response have changed. A formula calibrated for idle capacity is not evidence that the same spending will raise real output by that amount near potential.",
+          "Mục tiêu và phản ứng có thể có của giá cả đã thay đổi. Phép tính khi còn công suất dư không chứng minh rằng cùng khoản chi sẽ làm GDP thực tăng như vậy lúc nền kinh tế đã gần mức tiềm năng.",
+        ),
+      ],
     ],
     p(
-      "In Ch. 17, select questions on purchases versus transfers, debt versus deficit, automatic stabilizers, and the timing of discretionary decisions.",
-      "Trong chương 17, chọn bài phân biệt chi mua với chuyển giao, dư nợ với bội chi, cơ chế ổn định tự động và độ trễ của biện pháp chủ động. Các bài gốc bằng tiếng Anh.",
+      "Start with Chapter 17 review questions 20, 23, 28, and 31–34. Return to Appendix B, B15–B16, to explain why taxes and imports change the spending multiplier.",
+      "Bắt đầu với câu ôn tập 20, 23, 28 và 31–34 trong chương 17. Xem lại B15–B16 ở phụ lục B để giải thích vì sao thuế và nhập khẩu làm số nhân chi tiêu thay đổi. Các bài gốc bằng tiếng Anh.",
     ),
+    [
+      openStax("macro", "17-review-questions", "Ch. 17: Review questions"),
+      appendix,
+    ],
   ),
 
   extend(

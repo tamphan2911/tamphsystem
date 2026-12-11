@@ -13,7 +13,9 @@ import {
   macroOverviewDepth,
 } from "../packages/db/prisma/learning-content/textbook-path/macro-measurement-depth";
 import { lessonRows } from "../packages/db/prisma/learning-content/textbook-path/model";
-import { provisionMacroeconomicsMeasurementReadings } from "./provision-macroeconomics-measurement-readings";
+import { provisionMacroeconomicsTheoryReadings } from "./provision-macroeconomics-measurement-readings";
+
+const measurementUnits = ["overview", "measurement"];
 
 const courseId = "macroeconomics-1";
 const idFor = (key: string) => `${courseId}-${key}`;
@@ -188,8 +190,10 @@ test(
               where: { id: titled },
               data: { title: "Instructor title" },
             });
-            const changed =
-              await provisionMacroeconomicsMeasurementReadings(tx);
+            const changed = await provisionMacroeconomicsTheoryReadings(
+              tx,
+              measurementUnits,
+            );
             assert.deepEqual(
               changed.sort(),
               targetIds.filter((id) => id !== editedId).sort(),
@@ -201,7 +205,7 @@ test(
               /What makes output sustainable/,
             );
             assert.deepEqual(
-              await provisionMacroeconomicsMeasurementReadings(tx),
+              await provisionMacroeconomicsTheoryReadings(tx, measurementUnits),
               [],
             );
             await tx.session.update({
@@ -209,7 +213,7 @@ test(
               data: { contentVi: before.get(editedId)!.contentVi },
             });
             assert.deepEqual(
-              await provisionMacroeconomicsMeasurementReadings(tx),
+              await provisionMacroeconomicsTheoryReadings(tx, measurementUnits),
               [editedId],
             );
             for (const [id, row] of before) {

@@ -8,9 +8,15 @@ import {
   macroDetailedMeasurement,
   macroOverviewDepth,
 } from "../packages/db/prisma/learning-content/textbook-path/macro-measurement-depth";
+import { macroPolicyDepth } from "../packages/db/prisma/learning-content/textbook-path/macro-policy-depth";
+import {
+  spendingFiscalReading,
+  type SpendingFiscalKey,
+} from "../packages/db/prisma/learning-content/macroeconomics/spending-fiscal-readings";
 import { lessonRows } from "../packages/db/prisma/learning-content/textbook-path/model";
 
 const courseId = "macroeconomics-1";
+type Stock = readonly [string, string, ...string[]];
 
 // Match the exact bilingual bodies of earlier releases, not a title or passage.
 const stock = {
@@ -59,19 +65,97 @@ const stock = {
     "21077a37a9f42dff20647328adb084e31840f33ab14dfd8ddacaa5572d149251",
     "2f9d99479c646bebed42b60cfd4a7249327fcab82a5128cc6a5eb344bfc10b73",
   ],
-} satisfies Record<MacroMeasurementKey, readonly [string, string, ...string[]]>;
+} satisfies Record<MacroMeasurementKey, Stock>;
 
-const revisions = [
-  ...(Object.keys(stock) as MacroMeasurementKey[]).map((key) => {
-    const [title, titleVi, ...hashes] = stock[key];
+const spendingFiscalStock = {
+  "expenditure-consumption": [
+    "Consumption, saving, and disposable income",
+    "Tiêu dùng, tiết kiệm và thu nhập khả dụng",
+    "34f06302b2b3b63d0a5a1d7741c2bbdacffe1d3c3186bf2a03a58cea6a8aca5b",
+    "76d0954dad81a46c953ab1b7253c676f71c829adf1c7605b8ad2fadf02ed5b91",
+    "e255323d30279e8f2071c3af398c3792f7d83a695d8f5cf6c73bedbce128622a",
+  ],
+  "expenditure-inventories": [
+    "Inventories tell firms whether to expand",
+    "Tồn kho báo hiệu có nên tăng sản xuất",
+    "2127381d92d599fbabc9e9c224f00180b2bae36a2eb8f2d5e5503f3dd2c6c76f",
+    "5a4a913c7cb24ddafaed2e08fe777ed494201e9b42e140c853344c2feae6afa7",
+  ],
+  "expenditure-multiplier": [
+    "Why spending can have a multiplier",
+    "Vì sao chi tiêu có thể có tác động số nhân",
+    "2c8d5321a1214d1e7d9972d4f26b96297f9f8bc5eb534fd60bb47644adb19931",
+    "2c2cae0056dab9f46a7148bd10cc0ef5c17ac0be0b8a0d5061fa6f4a26e630a3",
+    "3112c5f247642f2bdd73f189b6e3423b9055cef6ee045a8036eaba678d0d6887",
+    "8541f54aa01f2839ff000b97b786913a4fcb62f539f3cd444a0bf1305e641bf8",
+    "358a99f45f557abc4e55dd69db766686eb8b23b2f7da79a50781c9b3f68cbfd0",
+  ],
+  "expenditure-thrift": [
+    "When individual thrift lowers income",
+    "Khi tiết kiệm cá nhân làm giảm thu nhập",
+    "27c30420b40f9cd0909731ada0dc2733ad2c11c86ba01915e61eb8dd31d10e2e",
+    "5a5340e24ee069adbf3d9f4c7cf0a727a9bd90d06895c0d478b5d6cb8cf72f99",
+    "1c838c1095bcf1e5cfbbc369d7e69b1da772a40122036029e41124c82840467d",
+    "87eefd6e5158e9381808e2fdb7e9fd24b06e1c8a3c1c3d35ea410b0368a62d44",
+    "3d49972974a83e711d23ba9a3be2f62703cdc36f85d3162cf87bf16373307637",
+  ],
+  "fiscal-instruments": [
+    "Purchases, taxes, and transfers",
+    "Chi mua, thuế và chuyển giao",
+    "bbb04df721bb0b1fd4362340e7c6d85a8e0ee3682ca759f42557b2340684a96e",
+    "318e2a361ad23e31133b112b54b6efbe7288ecd270ce7e8da35faa16997352f5",
+    "f05c2fadee4eac2fac5c706e430fa44b385a314e2c1a6da0cd66e8f53e11e024",
+  ],
+  "fiscal-stabilizers": [
+    "Automatic stabilizers and budget balances",
+    "Ổn định tự động và số dư ngân sách",
+    "1fada89c441ec0cdadb7e51f165b4a9010b44f98ea66b4d0ce74ec73551f3755",
+    "1c257bb112b03063f4d611ed514e779603aaa3210643093f0f8cb8f63e64eb8f",
+  ],
+  "fiscal-leakages": [
+    "Open-economy leakages and the spending multiplier",
+    "Rò rỉ và số nhân chi tiêu trong nền kinh tế mở",
+    "ee5c87ec36ad9a15ebaa78b8a98ba4a503e1d05e7e1539c97569b7be467fb96f",
+    "063579b5c1dbd12780833245f49493a04bbb31e115d2aec8a9dae3caf86d4970",
+    "aabea6ac961492c2a6f54b8d91cc0a49e0cd318ea6bcdcbbc198b931558a5159",
+    "5506a67e46b7f461ce1b1ce98013d00b72577f793cf4f7496bb62e7f9efd0251",
+    "aa998d38249e860f37690b7475beaa854f92e3264e985c63d9570c438f3d9ae3",
+  ],
+  "fiscal-target": [
+    "Close a gap, then audit assumptions",
+    "Thu hẹp chênh lệch và kiểm tra giả định",
+    "dd42b89a1f0180b0469812d6cb705abf76ed585524fbdd67f3e6909a528419c6",
+    "c07d9d02ba39e45ad086676937b14b81104e0b73ae38f34cb104a549f74e2d36",
+    "876e460a264e0b2712508a5855e667cfb2bc57a7cbec97893819f01ed5ea5576",
+    "7875cee4203be7b215cc4b0fc5f8b286b48351f130624d0281ed2f3f667fc1e7",
+    "0d0089a8b52b7830134b15931e6143abb67b318b726ead42caeb455cb16843e1",
+  ],
+} satisfies Record<SpendingFiscalKey, Stock>;
+
+function readingRevisions<K extends string>(
+  rows: Record<K, Stock>,
+  build: (key: K) => {
+    title: string;
+    titleVi: string;
+    content: string;
+    contentVi: string;
+  },
+) {
+  return (Object.keys(rows) as K[]).map((key) => {
+    const [title, titleVi, ...hashes] = rows[key];
     return {
       id: `${courseId}-${key}`,
       type: "LESSON_TEXT" as const,
       previousTitle: { title, titleVi },
       hashes,
-      next: macroMeasurementReading(key),
+      next: build(key),
     };
-  }),
+  });
+}
+
+const revisions = [
+  ...readingRevisions(stock, macroMeasurementReading),
+  ...readingRevisions(spendingFiscalStock, spendingFiscalReading),
   ...(
     [
       [
@@ -81,6 +165,14 @@ const revisions = [
       [
         macroDetailedMeasurement,
         "fdf2a749e7fba30a79dcac72afd43cd2e3b3cbffc4726c554e346ae8439d02cd",
+      ],
+      [
+        macroPolicyDepth[0]!,
+        "469bd8306aa41c0c923efe4b21c48ba07a9cdb711fc0f759609374d7a017fbe2",
+      ],
+      [
+        macroPolicyDepth[1]!,
+        "eb021c862f5537d4f58bcdc59cbcf0a45beea116bbad2046c2cafe4181ba052f",
       ],
     ] as const
   ).map(([section, hash]) => {
@@ -95,11 +187,15 @@ const revisions = [
   }),
 ];
 
-export async function provisionMacroeconomicsMeasurementReadings(
+export async function provisionMacroeconomicsTheoryReadings(
   tx: Prisma.TransactionClient,
+  units = ["overview", "measurement", "expenditure", "fiscal"],
 ) {
+  const targets = revisions.filter(({ id }) =>
+    units.some((unit) => id.startsWith(`${courseId}-${unit}-`)),
+  );
   const saved = await tx.session.findMany({
-    where: { id: { in: revisions.map(({ id }) => id) }, module: { courseId } },
+    where: { id: { in: targets.map(({ id }) => id) }, module: { courseId } },
     select: {
       id: true,
       title: true,
@@ -111,7 +207,7 @@ export async function provisionMacroeconomicsMeasurementReadings(
   const rows = new Map(saved.map((row) => [row.id, row]));
   const updated: string[] = [];
   const retained: string[] = [];
-  for (const { id, type, previousTitle, hashes, next } of revisions) {
+  for (const { id, type, previousTitle, hashes, next } of targets) {
     const row = rows.get(id);
     if (
       !row ||

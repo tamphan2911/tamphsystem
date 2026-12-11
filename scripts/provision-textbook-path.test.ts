@@ -455,17 +455,18 @@ test(
               const practice = await tx.session.findUniqueOrThrow({
                 where: { id: module.sessions[practiceIndex]!.id },
               });
+              const expected = plan.review.length;
               assert.equal(
                 readingBlocks(practice.content!).filter(
                   ({ kind }) => kind === "answer",
                 ).length,
-                6,
+                expected,
               );
               assert.equal(
                 readingBlocks(practice.contentVi!).filter(
                   ({ kind }) => kind === "answer",
                 ).length,
-                6,
+                expected,
               );
             }
             for (const [index, section] of textbookPaths[basic].entries()) {
