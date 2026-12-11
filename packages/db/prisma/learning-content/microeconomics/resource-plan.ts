@@ -18,7 +18,7 @@ export const microResources: Readonly<Partial<Record<string, MicroFile>>> = {
   "consumer-concept-workshop": "micro-consumer",
   "production-technology": "micro-production",
   "costs-short-run-cost": "micro-costs",
-  "competition-concept-workshop": "micro-competition",
+  "competition-shutdown": "micro-competition",
   "monopoly-optimal-price": "micro-monopoly",
   "imperfect-concept-workshop": "micro-oligopoly",
   "factors-derived-labor": "micro-labor",
@@ -52,7 +52,6 @@ export const legacyMicroResources: typeof microResources = {
   "production-technology": undefined,
   "production-productivity": "micro-production",
   "competition-concept-workshop": undefined,
-  "competition-shutdown": "micro-competition",
   "imperfect-concept-workshop": undefined,
   "imperfect-game": "micro-oligopoly",
 };

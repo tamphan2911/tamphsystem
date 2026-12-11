@@ -3,6 +3,7 @@ import { validateCourseAssessments } from "../apps/web/sites/learn/lib/assessmen
 import { validRules } from "../apps/web/sites/learn/lib/exerciseRules";
 import {
   firmPools,
+  firmReasoningDifficulty,
   firmReasoningQuestions,
   type FirmPool,
 } from "../packages/db/prisma/learning-content/microeconomics/firm-reasoning-bank";
@@ -56,14 +57,15 @@ export async function provisionMicroeconomicsFirmBank(
       continue;
     for (const pool of pools) {
       const section = kind === "SECTION_REVIEW";
+      const difficulty = firmReasoningDifficulty(pool, kind);
       if (section && session.moduleId !== pool) continue;
       if (
         !blueprint.some(
           (rule) =>
             rule.poolKey === pool &&
             rule.kind === "MATCHING" &&
-            rule.difficulty === (section ? "HARD" : "MEDIUM") &&
-            rule.points === (section ? 3 : 2) &&
+            rule.difficulty === difficulty &&
+            rule.points === (difficulty === "HARD" ? 3 : 2) &&
             rule.count === (section ? 2 : 1),
         )
       )

@@ -1,9 +1,11 @@
 import { createHash } from "node:crypto";
 import type { Prisma } from "@prisma/client";
+import { competitionReadingRevisions } from "../packages/db/prisma/learning-content/microeconomics/competition-reading-revisions";
 import { consumerReadingRevisions } from "../packages/db/prisma/learning-content/microeconomics/consumer-reading-revisions";
 import { firmReadingRevisions } from "../packages/db/prisma/learning-content/microeconomics/firm-reading-revisions";
 import { microInheritedLessons } from "../packages/db/prisma/learning-content/microeconomics/inherited-lessons";
 import { marketReadingRevisions } from "../packages/db/prisma/learning-content/microeconomics/market-reading-revisions";
+import { monopolyReadingRevisions } from "../packages/db/prisma/learning-content/microeconomics/monopoly-reading-revisions";
 import stockLessons from "../packages/db/prisma/learning-content/microeconomics/stock-lesson-fingerprints.json";
 import { microTextbookDepth } from "../packages/db/prisma/learning-content/textbook-path/micro-depth";
 import { lessonRows } from "../packages/db/prisma/learning-content/textbook-path/model";
@@ -15,6 +17,8 @@ const revisions = {
   ...marketReadingRevisions,
   ...consumerReadingRevisions,
   ...firmReadingRevisions,
+  ...competitionReadingRevisions,
+  ...monopolyReadingRevisions,
 };
 type Topic = keyof typeof revisions;
 
@@ -86,6 +90,43 @@ const otherStockBodies: Partial<Record<Topic, readonly string[]>> = {
     "be1942148325ea216ed2205073c689c1696c22cb4845d74c5f9cd183fca58fcc",
     "dc621f969edd624e2390d2aab8510c90ea2a1c680ed24731ec924693ecbbd905",
   ],
+  "competition-price-taking": [
+    "edd1cad2fd3308eeff87455127e67627de016c285f0b18f4ae3b4be8c0242998",
+    "c125c2e4a466ce5e92960ab7715a996a03b41c3cb5811dd4782adb387f672a51",
+  ],
+  "competition-profit-output": [
+    "60fbfe5aba37308bde1afc16420d0bba1f1707ab946abeb0502919f8ce8ca02b",
+  ],
+  "competition-shutdown": [
+    "15fa65e7a78ac7810bd2ed479f8c0c85ec419f73ac6743b2934b05b8a3a80eca",
+    "3f8598308a593ac91f6d75eb13295e46610fbd6a5a49f1b59602a6bcf6bfdd89",
+  ],
+  "competition-industry-supply": [
+    "a0747ef6e6ea0547e308a7cfdc95f1f8b85fb09ebd9fe3ae9972a5cb62fabfeb",
+  ],
+  "monopoly-barriers": [
+    "a2d925cb0c8c2a424d8d198f1c52f370ee9b032222507d378329e3753c425357",
+    "39021dc9facdc45a6068e51ca781826819b387df5128fc23eaaacdafbc274d99",
+  ],
+  "monopoly-optimal-price": [
+    "619f89d92f54a20be225299d0a0a2803ed07161217479292a5dcc476bc7ddeb7",
+    "7920fd2f7b4b7d2820bb36e28c9c67e9465e73a1ca8501a9d5788c483b385677",
+  ],
+  "monopoly-welfare": [
+    "c316ea407dddb1c456a48dee70094f4a50dcce6466f4da5d237a67df4ee44c15",
+    "806fe196626b75738034c2dbe1da67238199fbc943dbfa9816be6ba00ff61635",
+  ],
+  "monopoly-discrimination": [
+    "f4957beac2a6407278cd5a0604b366ac0a96c9df10bbf6979a382565e340f971",
+    "6ef9026d7a3e2422bd4d7d212e92835b450289bff61317a186e0818bbd9c4fef",
+  ],
+  "monopoly-pricing-designs": [
+    "bf3f45bfab0434436d023bcf5a80046e61c135b62e6fc1f7c7adfd9a3d8c1d39",
+  ],
+  "monopoly-regulation": [
+    "09142069c586866619733b25b24e6aec21a6ab04c037006888acd6caf67b5617",
+    "12311d24561daa3ef41526e90e59ffbf6ac327aafd0de6fc45b703ef70ea4d3c",
+  ],
 };
 
 const stockTitles: Partial<Record<Topic, readonly [string, string]>> = {
@@ -152,6 +193,46 @@ const stockTitles: Partial<Record<Topic, readonly [string, string]>> = {
   "costs-revenue-profit": [
     "Separate revenue, profit, and constrained choices",
     "Phân biệt doanh thu, lợi nhuận và lựa chọn có ràng buộc",
+  ],
+  "competition-price-taking": [
+    "A price-taking firm faces a flat demand curve",
+    "Doanh nghiệp chấp nhận giá có đường cầu ngang",
+  ],
+  "competition-profit-output": [
+    "Choose output and calculate economic profit",
+    "Chọn sản lượng và tính lợi nhuận kinh tế",
+  ],
+  "competition-shutdown": [
+    "Distinguish temporary shutdown from break-even",
+    "Phân biệt đóng cửa tạm thời với hòa vốn",
+  ],
+  "competition-industry-supply": [
+    "From firm supply to industry supply and entry",
+    "Từ cung doanh nghiệp đến cung ngành và gia nhập",
+  ],
+  "monopoly-barriers": [
+    "Identify monopoly and its barriers to entry",
+    "Nhận diện độc quyền và rào cản gia nhập",
+  ],
+  "monopoly-optimal-price": [
+    "Use marginal revenue to choose quantity and price",
+    "Dùng doanh thu biên để chọn lượng và giá",
+  ],
+  "monopoly-welfare": [
+    "Compare monopoly and competition with surplus",
+    "So sánh độc quyền và cạnh tranh bằng thặng dư",
+  ],
+  "monopoly-discrimination": [
+    "Distinguish the three degrees of price discrimination",
+    "Phân biệt ba cấp độ phân biệt giá",
+  ],
+  "monopoly-pricing-designs": [
+    "Peak pricing, two-part tariffs, and bundles",
+    "Định giá cao điểm, giá hai phần và giá gộp",
+  ],
+  "monopoly-regulation": [
+    "Compare a price cap, unit tax, and fixed tax",
+    "So sánh giá trần, thuế theo lượng và thuế cố định",
   ],
 };
 
@@ -281,6 +362,22 @@ const chapterPracticeRevisions = {
     earlierBodies: [
       "2bae0fed376d95820fadebfa32ed65e1249b12aef7d601e6a20e3d079a0f19b6",
       "c162fc14d1c8f516a1d0784da9ff69346770a6a4d9463b9f38d7ae4dec658a71",
+    ],
+  },
+  "microeconomics-competition": {
+    title: "Chapter practice: Price taking, shutdown, and entry",
+    titleVi: "Luyện tập cuối chương: Chấp nhận giá, tạm ngừng và gia nhập",
+    earlierBodies: [
+      "6834cefbad0fc34a0efd89347643de51b3d26134b6acae4d51cfcfb3f6f06639",
+      "030dc53d5f55abd8e47610c086ac3e87e6cfb8ec7280b71de97862c7c23d9f19",
+    ],
+  },
+  "microeconomics-monopoly": {
+    title: "Chapter practice: Monopoly power, pricing, and welfare",
+    titleVi: "Luyện tập cuối chương: Quyền lực độc quyền, định giá và phúc lợi",
+    earlierBodies: [
+      "617b02b7ea9886b15a687e103257880fc1bcd4436a6cb5b500244045d0dbe9c2",
+      "7afc59511ad0263af792c95da99f7eaf9e4c76c989e93787c551deea62c2c1b1",
     ],
   },
 } satisfies Record<

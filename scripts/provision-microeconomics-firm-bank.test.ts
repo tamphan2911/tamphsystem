@@ -30,6 +30,10 @@ import {
 const courseId = "microeconomics";
 const id = (key: string) => `${courseId}-${key}`;
 const pools = Object.keys(firmPools) as FirmPool[];
+const firmSections = [
+  "microeconomics-production",
+  "microeconomics-costs",
+] as const;
 
 test("firm readings teach distinct ideas and attach the matching passage and figure", () => {
   for (const [topic, draft] of Object.entries(firmReadingRevisions)) {
@@ -166,7 +170,7 @@ test(
                 where: {
                   id: {
                     in: [
-                      ...pools.map((p) => p + "-section-review-v1"),
+                      ...firmSections.map((p) => p + "-section-review-v1"),
                       id("midterm-v1"),
                       id("final-v1"),
                     ],
@@ -220,7 +224,7 @@ test(
               await provisionMicroeconomicsChapterPractice(tx),
               [],
             );
-            assert.equal(await provisionMicroeconomicsFirmBank(tx), 84);
+            assert.equal(await provisionMicroeconomicsFirmBank(tx), 168);
             assert.equal(await provisionMicroeconomicsFirmBank(tx), 0);
             assert.deepEqual(await courseSequence(tx, courseId), order);
             for (const [i, s] of (await readBanks()).entries()) {
@@ -233,7 +237,7 @@ test(
               );
               assert.equal(
                 raw.length - prior.learnBank!.questions.length,
-                s.id.endsWith("-section-review-v1") ? 18 : 24,
+                s.id.endsWith("-section-review-v1") ? 18 : 48,
               );
               const rules = s.learnExercise!.blueprint;
               assert.ok(validRules(rules));

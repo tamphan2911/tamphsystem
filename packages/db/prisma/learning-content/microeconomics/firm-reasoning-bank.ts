@@ -1,5 +1,9 @@
 import type { BankQuestion } from "../../../../../apps/web/sites/learn/lib/exerciseRules";
 import { p } from "../textbook-path/model";
+import {
+  competitionClaims,
+  monopolyClaims,
+} from "./market-structure-reasoning";
 
 type Claim = readonly [ReturnType<typeof p>, ReturnType<typeof p>];
 const production: readonly Claim[] = [
@@ -171,6 +175,8 @@ const costs: readonly Claim[] = [
 export const firmPools = {
   "microeconomics-production": production,
   "microeconomics-costs": costs,
+  "microeconomics-competition": competitionClaims,
+  "microeconomics-monopoly": monopolyClaims,
 } as const;
 
 export type FirmPool = keyof typeof firmPools;
@@ -182,13 +188,27 @@ const formats = {
   FINAL: { offset: 30, count: 12, difficulty: "MEDIUM" },
 } as const;
 
+export function firmReasoningDifficulty(
+  pool: FirmPool,
+  assessment: FirmAssessment,
+) {
+  if (
+    (pool === "microeconomics-competition" &&
+      assessment !== "SECTION_REVIEW") ||
+    (pool === "microeconomics-monopoly" && assessment === "MIDTERM")
+  )
+    return "HARD";
+  return formats[assessment].difficulty;
+}
+
 export function firmReasoningQuestions(
   sessionId: string,
   poolKey: FirmPool,
   assessment: FirmAssessment,
 ): BankQuestion[] {
   const cases = firmPools[poolKey];
-  const { count, offset, difficulty } = formats[assessment];
+  const { count, offset } = formats[assessment];
+  const difficulty = firmReasoningDifficulty(poolKey, assessment);
   const combinations: (readonly [number, number, number])[] = [];
   for (let a = 0; a < cases.length; a++)
     for (let b = a + 1; b < cases.length; b++)

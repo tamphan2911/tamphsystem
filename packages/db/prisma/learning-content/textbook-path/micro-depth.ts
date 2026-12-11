@@ -77,6 +77,50 @@ const addedChapterChecks: Partial<Record<Unit, TextbookSection["review"]>> = {
       ),
     ],
   ],
+  competition: [
+    [
+      p(
+        "Why can a price-taking firm's demand curve be horizontal while the market demand curve slopes down?",
+        "Vì sao đường cầu của một doanh nghiệp chấp nhận giá có thể nằm ngang dù đường cầu thị trường dốc xuống?",
+      ),
+      p(
+        "One firm changes its own output at the existing market price. Market demand instead compares purchases by all buyers at different prices.",
+        "Một doanh nghiệp thay đổi sản lượng riêng tại mức giá thị trường cho trước. Đường cầu thị trường so lượng mua của tất cả người mua ở các mức giá khác nhau.",
+      ),
+    ],
+    [
+      p(
+        "An increase in demand attracts entrants, but their arrival also drives up rent. Should the long-run price necessarily return to its earlier level?",
+        "Cầu tăng thu hút doanh nghiệp gia nhập, nhưng họ cũng làm tiền thuê mặt bằng tăng. Giá dài hạn có nhất thiết trở lại mức cũ không?",
+      ),
+      p(
+        "No. Entry still changes total supply, but higher rent can raise the minimum sustainable average cost. The return to the original price assumes constant costs as the industry expands.",
+        "Không. Gia nhập vẫn làm đổi cung ngành, nhưng tiền thuê cao hơn có thể làm tăng chi phí bình quân thấp nhất. Kết luận giá trở về mức cũ đòi hỏi chi phí không đổi khi ngành mở rộng.",
+      ),
+    ],
+  ],
+  monopoly: [
+    [
+      p(
+        "If a monopoly's price falls, is the additional consumer surplus necessarily all newly created surplus?",
+        "Khi giá độc quyền giảm, toàn bộ thặng dư tiêu dùng tăng thêm có phải là lợi ích mới tạo ra không?",
+      ),
+      p(
+        "No. On units already sold, a lower price shifts surplus from the seller to buyers. Newly created gains come from additional trades whose willingness to pay exceeds marginal cost, assuming no externalities or other changes.",
+        "Không. Trên hàng vốn đã bán, giá thấp hơn chuyển thặng dư từ người bán sang người mua. Lợi ích mới đến từ giao dịch phát sinh thêm có mức sẵn lòng trả cao hơn chi phí cận biên, nếu không có ngoại tác hay thay đổi khác.",
+      ),
+    ],
+    [
+      p(
+        "A regulator wants a network to charge marginal cost, but at that price it cannot cover fixed costs. Is an efficient usage price enough to keep service running?",
+        "Cơ quan điều tiết muốn mạng lưới thu giá bằng chi phí cận biên, nhưng ở giá đó không bù được chi phí cố định. Chỉ có giá sử dụng hiệu quả đã đủ duy trì dịch vụ chưa?",
+      ),
+      p(
+        "No. Usage and long-run funding are separate problems. The regulator must account for how fixed costs are paid, such as a separately funded subsidy or a higher price that can reduce usage.",
+        "Chưa. Sử dụng dịch vụ và nguồn tiền duy trì lâu dài là hai vấn đề khác nhau. Phải tính cách trang trải chi phí cố định, chẳng hạn dùng nguồn trợ cấp riêng hoặc đặt giá cao hơn dù lượng sử dụng có thể giảm.",
+      ),
+    ],
+  ],
 };
 
 const chapters: Record<
@@ -153,8 +197,8 @@ const chapters: Record<
       "Chương 8: chấp nhận giá và chọn sản lượng, rồi quyết định tạm ngừng, sau đó mới xét gia nhập và rời ngành trong dài hạn. Phân biệt ba quyết định trước khi dùng đồ thị doanh nghiệp và ngành.",
     ),
     tryNext: p(
-      "Use Ch. 8 review questions to distinguish the output rule, shutdown and break-even. Then explain entry or exit using economic rather than accounting profit.",
-      "Dùng câu ôn tập chương 8 để phân biệt quy tắc chọn sản lượng, tạm ngừng và hòa vốn. Sau đó giải thích gia nhập hay rời ngành bằng lợi nhuận kinh tế, không dùng riêng lợi nhuận kế toán.",
+      "Use Ch. 8 review 15–23 to separate price taking, output choice, profit, and shutdown. Then try 24–27 on entry and exit. Explain each decision before using a cost table.",
+      "Dùng câu ôn tập 15–23 ở chương 8 để phân biệt chấp nhận giá, chọn sản lượng, lợi nhuận và tạm ngừng. Sau đó làm câu 24–27 về gia nhập và rời ngành. Giải thích từng quyết định trước khi tính bảng chi phí.",
     ),
   },
   monopoly: {
@@ -164,8 +208,8 @@ const chapters: Record<
       "Chương 9: học rào cản gia nhập trước sản lượng và giá. Chương 11 và phần mở rộng của khóa học đề cập điều tiết và phân biệt giá sau mô hình một mức giá.",
     ),
     tryNext: p(
-      "Start with Ch. 9 questions on entry barriers, marginal revenue and the output–price distinction. Choose the Ch. 11 natural-monopoly questions only after the regulation material.",
-      "Bắt đầu bằng các câu ở chương 9 về rào cản gia nhập, doanh thu cận biên và cách phân biệt quyết định sản lượng với quyết định giá. Chỉ làm câu về độc quyền tự nhiên ở chương 11 sau phần điều tiết.",
+      "Use Ch. 9 review 7–10 on barriers and 20–24 on output, price, and efficiency. In Ch. 11, choose only the questions on natural-monopoly regulation after reading §11.3.",
+      "Dùng câu ôn tập 7–10 ở chương 9 về rào cản và câu 20–24 về sản lượng, giá và hiệu quả. Ở chương 11, chỉ chọn câu về điều tiết độc quyền tự nhiên sau khi đọc mục 11.3.",
     ),
   },
   imperfect: {

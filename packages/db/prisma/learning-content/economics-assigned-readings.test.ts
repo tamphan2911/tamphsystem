@@ -65,3 +65,29 @@ test("the audit cleans old stock assignments without removing datasets or custom
     );
   }
 });
+
+test("market structure excerpts appear with the decision they teach", () => {
+  const course = "microeconomics";
+  for (const [section, file, exact, other] of [
+    ["competition", "micro-competition", "shutdown", "price-taking"],
+    ["monopoly", "micro-monopoly", "optimal-price", "barriers"],
+  ] as const) {
+    const moduleId = `${course}-${section}`;
+    for (const lang of [0, 1] as const) {
+      const lead = lang ? "Đọc thêm" : "Further reading";
+      const core = "## Concept\n\n[Instructor note](https://example.com/note)";
+      const old = `${core}\n\n${lead}: ${readingLink(file, lang)}`;
+      const audited = (key: string, body: string) =>
+        withAuditedEconomicsReading(
+          course,
+          moduleId,
+          `${moduleId}-${key}`,
+          body,
+          lang,
+        )!;
+      assert.equal(audited(other, old), core);
+      assert.deepEqual(pdfs(audited(exact, old)), [file]);
+      assert.deepEqual(pdfs(audited(exact, core)), [file]);
+    }
+  }
+});

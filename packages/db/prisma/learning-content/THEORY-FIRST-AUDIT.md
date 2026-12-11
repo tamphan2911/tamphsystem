@@ -447,3 +447,32 @@ each topic. Existing questions, time limits, score weights and frozen
 attempts were not changed. The populated rehearsal ran ten non-repeating
 draws through each affected blueprint and verified preserved session
 order, progress, completion and instructor-edited text.
+
+### Microeconomics: Competition and Monopoly
+
+Revised all ten inherited concept readings in English and Vietnamese.
+In Competition, the sequence distinguishes the firm and market demand
+curves, output choice and profitability, temporary shutdown and exit,
+then short-run industry supply and long-run entry. The firm supply
+example now checks the zero-output boundary. The shared cost figure
+appears in the shutdown comparison, and the output lesson links to the
+live lab. The §8.2 excerpt is assigned to shutdown, not price taking;
+the other sessions point to the exact §8.1–8.3 passages they use.
+
+In Monopoly, the readings distinguish relevant market and entry
+barriers, quantity and price, and surplus transfers and lost gains.
+The §9.2 excerpt is used for output and pricing; the barriers lesson
+instead points to §9.1. Price discrimination and access fees use a
+specific MIT OpenCourseWare reading, and the natural-monopoly funding
+comparison uses OpenStax §11.3. The welfare figure and monopoly lab
+remain available. Each chapter has six ungraded bilingual checks with
+collapsed explanations and targeted textbook review references.
+
+Added 84 bilingual reasoning-match items to the existing assessment
+pools: 18 per section review and 12 per topic per exam. Both midterm
+topics and final Competition use the hard matching draw; final Monopoly
+uses its medium matching draw, leaving its numerical short-answer draw
+unchanged. The full local setup upgraded ten readings, two chapter sets,
+and all four banks. Tests preserved all existing questions, exam
+blueprints, progress, a frozen attempt, and instructor edits, and checked
+ten non-repeating draws per affected bank.
