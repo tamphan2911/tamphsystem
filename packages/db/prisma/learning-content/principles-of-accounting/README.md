@@ -16,7 +16,7 @@ teach Vietnam's statutory forms, taxes, or reporting requirements.
 | Completing the accounting cycle | Ch. 5 | Authored: linked reports, closing profit, loss and withdrawals, post-closing trial balance; print-shop workshop, five ungraded checks, and section review |
 | Merchandising, inventory and gross margin | Ch. 6, 10 | Authored: stock and margin, purchase/sale/return entries, perpetual vs. periodic, FIFO and weighted-average methods; stationery workshop, five ungraded checks, and section review |
 | Cash controls, bank reconciliation and receivables | Ch. 8–9 | Authored: separate authorization, custody, recording and review; bank vs. book adjustments; receivable aging, allowance, write-offs and recovery; two workshops, five ungraded checks, and section review |
-| Long-term assets, liabilities and equity | Ch. 11–14 | Planned: acquisition, depreciation and disposal, current and long-term obligations, owner and corporate equity |
+| Long-term assets, borrowing and equity | Ch. 11–14 | Authored: acquisition, depreciation and disposal; principal, interest and maturity; loan and bond cash patterns; share issuance, retained earnings and dividends; two workshops, five ungraded checks, and section review |
 | Cash flow and statement analysis | Ch. 16 and relevant prior passages | Planned: direct and indirect operating cash flow, classification, ratios with limits; cumulative final and reconciliation capstone |
 
 Opening unit checks: every March event balances; the statements reconcile to
@@ -58,6 +58,12 @@ million target, 6.6 million incremental expense, and net receivables of 180.2
 million before and after the isolated write-off. Both languages, both workshop
 tables, collapsed solutions and ten review rotations were rehearsed. Database
 checks confirmed earlier course records are untouched.
+
+Chapters 11–14 checks: the machine carries at 72 million VND at disposal and
+produces a loss of 5 million. In the financing exercise, assets of 121 million
+equal liabilities of 55.5 million and equity of 65.5 million. Both language
+paths, the sidebar, separate collapsed practice solutions, and ten review
+rotations were checked. The new unit leaves earlier course records intact.
 
 Place the midterm only once the full teaching sequence is ready, using the
 LMS's placement rule (nearest section boundary to 70% of instruction). Keep

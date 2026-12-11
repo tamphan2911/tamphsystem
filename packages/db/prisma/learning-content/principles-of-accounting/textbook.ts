@@ -150,3 +150,42 @@ export const accountingCashReadings = {
     "9-exercise-set-a",
   ),
 };
+
+export const accountingCapitalReadings = {
+  cost: passage(
+    "OpenStax §11.2",
+    "11-2-analyze-and-classify-capitalized-costs-versus-expenses",
+  ),
+  depreciation: passage(
+    "OpenStax §11.3",
+    "11-3-explain-and-apply-depreciation-methods-to-allocate-capitalized-costs",
+  ),
+  liability: passage(
+    "OpenStax §12.1",
+    "12-1-identify-and-describe-current-liabilities",
+  ),
+  interest: passage(
+    "OpenStax §12.4",
+    "12-4-prepare-journal-entries-to-record-short-term-notes-payable",
+  ),
+  longDebt: passage(
+    "OpenStax §13.4, loan discussion",
+    "13-4-appendix-special-topics-related-to-long-term-liabilities",
+  ),
+  shares: passage(
+    "OpenStax §14.2",
+    "14-2-analyze-and-record-transactions-for-the-issuance-and-repurchase-of-stock",
+  ),
+  dividends: passage(
+    "OpenStax §14.3, cash dividends",
+    "14-3-record-transactions-and-the-effects-on-financial-statements-for-cash-dividends-property-dividends-stock-dividends-and-stock-splits",
+  ),
+  assetPractice: passage(
+    "OpenStax Ch. 11, Exercise Set A",
+    "11-exercise-set-a",
+  ),
+  equityPractice: passage(
+    "OpenStax Ch. 14, Exercise Set A",
+    "14-exercise-set-a",
+  ),
+};

@@ -27,7 +27,7 @@ import {
 import { core } from "@repo/db/prisma/learning-content/macroeconomics-2/model";
 import { macroTextbook } from "@repo/db/prisma/learning-content/macroeconomics/policy-briefs";
 import { microeconomicsTextbook } from "@repo/db/prisma/learning-content/microeconomics/campus-cases";
-import { accountingAdjustmentReadings, accountingCashReadings, accountingClosingReadings, accountingFoundationsReadings, accountingId, accountingInventoryReadings, accountingTextbook, accountingTransactionReadings } from "@repo/db/prisma/learning-content/principles-of-accounting/textbook";
+import { accountingAdjustmentReadings, accountingCapitalReadings, accountingCashReadings, accountingClosingReadings, accountingFoundationsReadings, accountingId, accountingInventoryReadings, accountingTextbook, accountingTransactionReadings } from "@repo/db/prisma/learning-content/principles-of-accounting/textbook";
 import {
   beginnerPythonTextbook,
   ledgerCases,
@@ -282,6 +282,15 @@ const catalog: Record<string, CourseReadings> = {
       online(pair("9.2: Aging, allowance and write-offs", "9.2: Tuổi nợ, dự phòng và xóa sổ"), accountingCashReadings.allowance[1]),
       online(pair("Chapter 8: Exercise Set A", "Chương 8: Bộ bài tập A"), accountingCashReadings.bankPractice[1]),
       online(pair("Chapter 9: Exercise Set A", "Chương 9: Bộ bài tập A"), accountingCashReadings.allowancePractice[1]),
+      online(pair("11.2: Capitalized costs and expenses", "11.2: Nguyên giá và chi phí trong kỳ"), accountingCapitalReadings.cost[1]),
+      online(pair("11.3: Depreciation and partial periods", "11.3: Khấu hao và thời gian sử dụng không trọn kỳ"), accountingCapitalReadings.depreciation[1]),
+      online(pair("12.1: What makes a liability current?", "12.1: Xác định nợ ngắn hạn"), accountingCapitalReadings.liability[1]),
+      online(pair("12.4: Accruing and paying note interest", "12.4: Ghi nhận và trả lãi vay"), accountingCapitalReadings.interest[1]),
+      online(pair("13.4: Loan and bond payment schedules", "13.4: Lịch trả của khoản vay và trái phiếu"), accountingCapitalReadings.longDebt[1]),
+      online(pair("14.2: Share issuance examples", "14.2: Ví dụ phát hành cổ phần"), accountingCapitalReadings.shares[1]),
+      online(pair("14.3: Cash dividend examples", "14.3: Ví dụ cổ tức tiền mặt"), accountingCapitalReadings.dividends[1]),
+      online(pair("Chapter 11: Exercise Set A", "Chương 11: Bộ bài tập A"), accountingCapitalReadings.assetPractice[1]),
+      online(pair("Chapter 14: Exercise Set A", "Chương 14: Bộ bài tập A"), accountingCapitalReadings.equityPractice[1]),
     ])],
   },
   [econometricsTwoId]: {
