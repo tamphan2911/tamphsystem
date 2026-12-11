@@ -449,6 +449,10 @@ const catalog: Record<string, CourseReadings> = {
           ),
           pgDocs("tutorial-window"),
         ),
+        online(
+          pair("PostgreSQL 16: Using EXPLAIN", "PostgreSQL 16: Đọc kế hoạch với EXPLAIN"),
+          pgDocs("using-explain"),
+        ),
       ]),
     ],
   },

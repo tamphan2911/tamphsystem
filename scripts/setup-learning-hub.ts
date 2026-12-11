@@ -134,6 +134,7 @@ import {
   provisionSqlImportUnit,
   provisionSqlJoinUnit,
   provisionSqlPeriodUnit,
+  provisionSqlViewUnit,
   provisionSqlWindowUnit,
 } from "./provision-sql";
 import {
@@ -746,6 +747,7 @@ async function main() {
       await provisionSqlAggregateUnit(tx);
       await provisionSqlPeriodUnit(tx);
       await provisionSqlWindowUnit(tx);
+      await provisionSqlViewUnit(tx);
       await provisionPythonWorkspace(tx);
       await provisionPythonKernelLesson(tx);
       await provisionDesktopSetup(tx);

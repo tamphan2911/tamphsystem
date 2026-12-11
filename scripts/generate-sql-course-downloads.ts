@@ -3,6 +3,8 @@ import { aggregateDownload } from "../packages/db/prisma/learning-content/sql/ag
 import { queryDownload } from "../packages/db/prisma/learning-content/sql/query-lab";
 import { joinDownload } from "../packages/db/prisma/learning-content/sql/join-lab";
 import { periodDownload } from "../packages/db/prisma/learning-content/sql/period-lab";
+import { planDownload } from "../packages/db/prisma/learning-content/sql/plan-workshop";
+import { viewDownload } from "../packages/db/prisma/learning-content/sql/view-lab";
 import { windowDownload } from "../packages/db/prisma/learning-content/sql/window-lab";
 import {
   importCsv,
@@ -21,6 +23,7 @@ for (const [name, generate] of [
   ["payment-coverage", aggregateDownload],
   ["reporting-month", periodDownload],
   ["ledger-window", windowDownload],
+  ["daily-settlement", viewDownload],
 ] as const)
   for (const mode of ["starter", "solution"] as const)
     for (const [i, locale] of ["en", "vi"].entries())
@@ -29,3 +32,8 @@ for (const [name, generate] of [
         generate(mode, i === 0 ? 0 : 1),
       );
 writeFileSync(new URL("import-batch.csv", target), importCsv());
+for (const [i, locale] of ["en", "vi"].entries())
+  writeFileSync(
+    new URL(`settlement-plans-${locale}.sql`, target),
+    planDownload(i === 0 ? 0 : 1),
+  );
