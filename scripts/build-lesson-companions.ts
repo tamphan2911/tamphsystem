@@ -20,6 +20,7 @@ import { foundationsNotebooks } from "../packages/db/prisma/learning-content/pyt
 import { earlyConceptNotebooks } from "../packages/db/prisma/learning-content/python-finance-lessons/early-concept-notebooks";
 import { mediaReview } from "../packages/db/prisma/learning-content/python-finance-lessons/media-review";
 import { mediaNotebook } from "../packages/db/prisma/learning-content/python-finance-lessons/media-notebooks";
+import { studioOverviews } from "../packages/db/prisma/learning-content/python-finance-lessons/studio-overview-notebooks";
 import { boundaryBasicsReadings } from "../packages/db/prisma/learning-content/python-finance-lessons/boundary-audit-basics";
 import { boundaryDataReadings } from "../packages/db/prisma/learning-content/python-finance-lessons/boundary-audit-data";
 import {
@@ -281,6 +282,22 @@ const pythonReadings: Record<string, NotebookReading> = {
   ...foundationsNotebooks,
   ...earlyConceptNotebooks,
 };
+for (const plan of studioOverviews) {
+  for (const lang of [0, 1] as const) {
+    for (const solution of [false, true]) {
+      notebook(companionPath(plan.notebook, lang, solution), [
+        markdown(`# ${plan.title[lang]}\n\n${plan.concept[lang]}`),
+        markdown((lang ? "## 1. Chạy lại hai tình huống\n\n" : "## 1. Reproduce both cases\n\n") + plan.columns[lang]),
+        code(plan.worked),
+        markdown(
+          (lang ? "## 2. Luyện tập và vận dụng\n\n" : "## 2. Practice and transfer\n\n") +
+          plan.prompt(lang) + (solution ? "\n\n" + plan.solution(lang) : ""),
+        ),
+        code(solution ? plan.answer : plan.starter),
+      ]);
+    }
+  }
+}
 for (const videoId of Object.keys(mediaReview) as (keyof typeof mediaReview)[]) {
   const video = mediaNotebook(videoId);
   for (const lang of [0, 1] as const) {

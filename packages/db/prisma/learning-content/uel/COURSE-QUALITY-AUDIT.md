@@ -299,8 +299,29 @@ desktop window. Eight timed practice quizzes now explain what to trace
 before starting. All 52 notebook variants ran and the assigned source
 anchors were verified. A populated upgrade preserved 188 session positions,
 quiz blueprints, instructor edits, a saved reading completion, a timed
-attempt, and enrollment progress. Studio overview readings still need a
-separate pass.
+attempt, and enrollment progress.
+
+The nine ledger studio overviews now let students reproduce both cases
+from each comparison table, run the original practice input, and write
+code for a separate transfer task with a boundary or interpretation check.
+Each lesson offers English and Vietnamese starter and solution notebooks;
+the solution stays collapsed. The CSV overview uses totals after parsing,
+so it requires no external file; the interface overview tests the rule
+without opening a GUI. The 36 notebook files ran, and a signed-in browser
+rehearsal confirmed both languages, the original tables, and explanation
+feedback after an incorrect and a correct answer. The nine self-check
+questions, answer choices and keyed answers are unchanged. An upgrade
+rehearsal preserved all 188 session positions, instructor edits, a saved
+completion, a final attempt, and enrollment progress.
+
+The populated Introduction to Python course inventory found localized
+practice downloads and collapsed solutions for all 42 coding submissions,
+80 text lessons, nine workshops and seven video lessons. The Tkinter
+capstone uses desktop Python files. The 26 timed assessments select 5,525
+active bilingual multiple-choice questions; the 3,488 nonselected rows
+are not used by those assessments. The production public previews and
+downloads are checked per release; a signed-in production walkthrough
+remains separate from the local learner rehearsal.
 
 All seven Introduction to Python recordings now have English and Vietnamese
 study notes that are separate from the original English transcripts. Each

@@ -6,6 +6,7 @@ import {
   type StudioTopic,
 } from "../packages/db/prisma/learning-content/python-finance-lessons/studio-practice-notebooks";
 import { lessonContentFingerprint } from "./lesson-content-fingerprint";
+import { studioOverviews } from "../packages/db/prisma/learning-content/python-finance-lessons/studio-overview-notebooks";
 
 const originalTrace: Record<StudioTopic, string> = {
   "ledger-csv-reconcile":
@@ -27,6 +28,93 @@ const originalTrace: Record<StudioTopic, string> = {
   "ledger-reference-format":
     "e92557e7251e78532574ffd0e04f7f0e01285feaaa729f1564e0a082c679071a",
 };
+
+const originalOverview: Record<StudioTopic, string> = {
+  "ledger-signed-balances":
+    "8eac2db99d31f9dcc4078f9d76f118f80d839e360b9e7d5e4f1c512bac36daf7",
+  "ledger-integer-money":
+    "da16fd0ca2e8e7fffa632100137fd8fa1c6a89cd287709ab33006d526a787e65",
+  "ledger-overdraft-boundary":
+    "2b3365aedce77c2164680d6ab4f886bf0b145cb222c14fecec13aa58c93a1b5d",
+  "ledger-interest-function":
+    "069e0f7988f39e2c1828d0753e4af0d1f6613eea3f95ce8f560d64bc78fe0bca",
+  "ledger-reference-format":
+    "e134b99a946ca5718f83ef3b622b7794c97b6629aa6a5fa3df0ec67769ef65e1",
+  "ledger-quote-label":
+    "8f5747488b2f777d2b3a14fc7b16c525cb64ccf871c23e64dbf844acbd93435b",
+  "ledger-minimum-cash":
+    "bb2011b42f34dc46217dba130b5d52a07a1cbcfa04938c8b3f9ad0ec5645b033",
+  "ledger-csv-reconcile":
+    "5b1789cdea11c84532bb566d78709afb63fe73cb787f765e7e93c8fdf679ce2e",
+  "ledger-gui-validation":
+    "0c0e5e122e1683179cd3e63e999da3dc986eaf791ca68cbe418f3477635cd17d",
+};
+
+export async function provisionBeginnerPythonStudioOverviews(
+  tx: Prisma.TransactionClient,
+) {
+  const scope = {
+    module: { courseId: beginnerPythonCourseId },
+    type: "LESSON_TEXT",
+    resourceUrl: null,
+  } as const;
+  const rows = await tx.session.findMany({
+    where: {
+      ...scope,
+      id: { endsWith: "-reading", contains: "-study-studios-v1-ledger-" },
+    },
+    select: {
+      id: true,
+      moduleId: true,
+      title: true,
+      titleVi: true,
+      content: true,
+      contentVi: true,
+      estimatedMinutes: true,
+      completionCheck: true,
+    },
+  });
+  const plans = new Map(studioOverviews.map((plan) => [plan.id, plan]));
+  let updated = 0;
+  for (const row of rows) {
+    const prefix = row.moduleId + "-study-studios-v1-";
+    if (!row.id.startsWith(prefix)) continue;
+    const topic = row.id.slice(
+      prefix.length,
+      -"-reading".length,
+    ) as StudioTopic;
+    const plan = plans.get(topic);
+    if (
+      !plan ||
+      !row.content ||
+      !row.contentVi ||
+      lessonContentFingerprint(row) !== originalOverview[topic]
+    )
+      continue;
+    const { completionCheck, ...prior } = row;
+    if (
+      !completionCheck ||
+      typeof completionCheck !== "object" ||
+      Array.isArray(completionCheck)
+    )
+      continue;
+    const [explanation, explanationVi] = plan.feedback;
+    const result = await tx.session.updateMany({
+      where: {
+        ...scope,
+        ...prior,
+        completionCheck: { equals: completionCheck },
+      },
+      data: {
+        content: plan.render(row.content, 0),
+        contentVi: plan.render(row.contentVi, 1),
+        completionCheck: { ...completionCheck, explanation, explanationVi },
+      },
+    });
+    updated += result.count;
+  }
+  return updated;
+}
 
 export async function provisionBeginnerPythonStudioNotebooks(
   tx: Prisma.TransactionClient,
