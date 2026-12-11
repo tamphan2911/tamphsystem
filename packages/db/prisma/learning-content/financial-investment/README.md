@@ -39,8 +39,8 @@ OpenStax 2e [risk and return across assets](https://openstax.org/books/principle
 and CFA Institute's [performance evaluation](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/portfolio-performance-evaluation).
 Assign further materials only to lessons that actually rely on them.
 
-Status: portfolio policy, return/allocation, diversification, and factor risk
-are provisioned as a private draft. For each later unit, write standalone bilingual
+Status: the first five units, through bond portfolio and currency risk, are
+provisioned as a private draft. For each later unit, write standalone bilingual
 theory before one worked example and a
 separate practice case with a collapsed solution. End with chapter-aligned
 self-checks and a distinct timed review. Require separate midterm and
@@ -141,3 +141,29 @@ Both workshops and seven self-checks have collapsed solutions. The timed
 review uses ten questions in 32 minutes from 100 bilingual questions spanning
 ten non-repeating forms. The private append checks all three predecessors and
 preserves earlier lesson and bank edits, enrollments, completions and attempts.
+
+## Unit 5: Bond portfolio and currency risk
+
+| Theory lesson | Textbook reference | Assigned companion |
+| --- | --- | --- |
+| Portfolio duration, DV01 and convexity | §§16.1–16.2 | CFA Institute, fixed-income portfolio duration and convexity |
+| Key-rate exposures and nonparallel shocks | §§16.1 and 16.4 | CFA Institute, Yield Curve Strategies |
+| Spread duration and liquidity | §16.4 | CFA Institute, Credit Strategies |
+| Matching liabilities and cash dates | §16.3 | CFA Institute, Liability-Driven and Index-Based Strategies |
+| Translating foreign asset returns | §25.2 | CFA Institute, Currency Management, domestic-currency return summary |
+| Forward settlement, residual exposure and fees | §§23.1 and 25.2 | Same currency reading, hedge ratios, forward terms and costs |
+
+The guided workshop starts with two portfolios of duration 4.4. A parallel
+50 bp increase implies the same 2.20% loss; a twist plus spread shock gives
+losses of 4.37% and 3.14%, so the actual mix breaches a 1-point relative cap by
+0.23 points. The independent USD example reconciles unhedged returns of 3.68%
+and 12.32% to hedged returns after fees of 7.08% and 7.72%. The fixed notional
+leaves USD 8,000 exposed, and the net break-even rate is VND 24,850 per USD.
+These outcomes depend on the assumed terminal value and separate settlement fee.
+
+The browser rehearsal covered eleven routes and both collapsed workshop tables
+in desktop English and mobile Vietnamese. The five unique assigned destinations,
+seven chapter-end checks and the 100-item timed bank were verified. Both
+underhedges and overhedges appear in the bank. Database tests checked exact
+predecessor order, idempotency and preservation of existing edits, progress,
+completion and saved attempts.

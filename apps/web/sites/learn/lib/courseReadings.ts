@@ -6,7 +6,7 @@ import {
 } from "@repo/db/prisma/learning-content/business-information-systems/model";
 import { crowdTextbook } from "@repo/db/prisma/learning-content/crowdfunding/textbook";
 import { corporateFinanceBook, corporateFinanceId, financeBudgetReadings, financeFoundationsReadings, financeLiquidityReadings, financeRiskReadings, financeStructureReadings, financeTimeValueReadings, financeValuationReadings } from "@repo/db/prisma/learning-content/corporate-finance/textbook";
-import { financialInvestmentId, investmentBook, investmentPolicyReadings, investmentReturnsId, investmentReturnReadings, investmentDiversificationId, investmentDiversificationReadings, investmentFactorsId, investmentFactorReadings } from "@repo/db/prisma/learning-content/financial-investment/textbook";
+import { financialInvestmentId, investmentBook, investmentPolicyReadings, investmentReturnsId, investmentReturnReadings, investmentDiversificationId, investmentDiversificationReadings, investmentFactorsId, investmentFactorReadings, investmentBondCurrencyId, investmentBondCurrencyReadings } from "@repo/db/prisma/learning-content/financial-investment/textbook";
 import { dataVisualizationId, visualBook } from "@repo/db/prisma/learning-content/data-visualization/model";
 import {
   econometricsCompanion,
@@ -306,6 +306,16 @@ const catalog: Record<string, CourseReadings> = {
         online(pair("CFA Institute: Using multifactor models", "CFA Institute: Dùng mô hình nhiều nhân tố"), investmentFactorReadings.multifactor[1]),
         online(pair("CFA Institute: Tracking error and market risk", "CFA Institute: Tracking error và rủi ro thị trường"), investmentFactorReadings.tracking[1]),
         online(pair("CFA Institute: Portfolio performance appraisal", "CFA Institute: Đánh giá kết quả quản lý danh mục"), investmentFactorReadings.appraisal[1]),
+      ],
+    }, {
+      id: "investment-bond-currency-readings",
+      title: pair("Bond portfolio risk and currency hedging", "Rủi ro danh mục trái phiếu và phòng hộ tỷ giá"),
+      items: [
+        online(pair("CFA Institute: Portfolio duration and convexity", "CFA Institute: Duration danh mục và độ lồi"), investmentBondCurrencyReadings.duration[1]),
+        online(pair("CFA Institute: Key-rate duration and curve strategies", "CFA Institute: Duration theo kỳ hạn và đường cong lợi suất"), investmentBondCurrencyReadings.curve[1]),
+        online(pair("CFA Institute: Credit spread risk", "CFA Institute: Rủi ro chênh lệch tín dụng"), investmentBondCurrencyReadings.spread[1]),
+        online(pair("CFA Institute: Liability-driven bond portfolios", "CFA Institute: Danh mục trái phiếu theo nghĩa vụ chi trả"), investmentBondCurrencyReadings.liabilities[1]),
+        online(pair("CFA Institute: Currency translation and hedging", "CFA Institute: Quy đổi và phòng hộ tỷ giá"), investmentBondCurrencyReadings.currency[1]),
       ],
     }],
   },
@@ -944,7 +954,8 @@ export function courseReadings(
       groups: entry.groups.filter(({ id }) =>
         (id !== "investment-return-readings" || moduleIds.includes(investmentReturnsId)) &&
         (id !== "investment-diversification-readings" || moduleIds.includes(investmentDiversificationId)) &&
-        (id !== "investment-factor-readings" || moduleIds.includes(investmentFactorsId)),
+        (id !== "investment-factor-readings" || moduleIds.includes(investmentFactorsId)) &&
+        (id !== "investment-bond-currency-readings" || moduleIds.includes(investmentBondCurrencyId)),
       ),
     };
   if (courseId === securitiesAnalysisId)

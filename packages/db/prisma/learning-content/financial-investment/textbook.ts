@@ -5,6 +5,7 @@ export const investmentPolicyId = `${financialInvestmentId}-policy`;
 export const investmentReturnsId = `${financialInvestmentId}-returns-and-allocation`;
 export const investmentDiversificationId = `${financialInvestmentId}-diversification`;
 export const investmentFactorsId = `${financialInvestmentId}-factor-exposures`;
+export const investmentBondCurrencyId = `${financialInvestmentId}-bond-and-currency-risk`;
 
 export const investmentBook = {
   author: "Zvi Bodie, Alex Kane, and Alan J. Marcus",
@@ -111,3 +112,23 @@ export const investmentFactorReadings = {
 
 export const investmentFactorReturnsCsv =
   "/course-materials/practice/financial-investment/factor-monthly-returns.csv";
+
+export const investmentBondCurrencyReadings = {
+  duration: cfa(
+    "CFA Institute: Overview of Fixed-Income Portfolio Management",
+    "overview-fixed-income-portfolio-management",
+  ),
+  curve: cfa("CFA Institute: Yield Curve Strategies", "yield-curve-strategies"),
+  spread: cfa(
+    "CFA Institute: Fixed-Income Active Management: Credit Strategies",
+    "fixed-income-active-management-credit-strategies",
+  ),
+  liabilities: cfa(
+    "CFA Institute: Liability-Driven and Index-Based Strategies",
+    "liability-driven-index-based-strategies",
+  ),
+  currency: cfa(
+    "CFA Institute: Currency Management: An Introduction",
+    "currency-management-introduction",
+  ),
+};
