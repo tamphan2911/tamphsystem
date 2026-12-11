@@ -89,8 +89,8 @@ export default async function CoursesListingPage({
       learnIcon: true,
       level: true,
       modules: { select: { _count: { select: { sessions: true } } } },
-      _count: userId
-        ? { select: { enrollments: { where: { userId } } } }
+      enrollments: userId
+        ? { where: { userId }, select: { id: true, progressPercentage: list } }
         : false,
     },
     orderBy: { updatedAt: "desc" },
@@ -185,7 +185,7 @@ export default async function CoursesListingPage({
       <div
         className={
           list
-            ? "divide-y divide-learn-border border-y border-learn-border"
+            ? "grid auto-rows-fr divide-y divide-learn-border border-y border-learn-border"
             : "grid auto-rows-fr grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3"
         }
       >
@@ -194,7 +194,7 @@ export default async function CoursesListingPage({
             (sum, module) => sum + module._count.sessions,
             0,
           );
-          const enrolled = !!course._count?.enrollments;
+          const enrollment = course.enrollments?.[0];
           const href = `/courses/${course.id}`;
           const title = localized(language, course.title, course.titleVi);
           const { summary } = splitCourseDescription(
@@ -207,7 +207,7 @@ export default async function CoursesListingPage({
               data-course-layout={layout}
               className={
                 list
-                  ? "grid min-w-0 items-center gap-x-6 gap-y-3 px-3 py-4 sm:grid-cols-[minmax(0,1fr)_minmax(13rem,auto)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_minmax(13rem,auto)]"
+                  ? "grid min-w-0 items-center gap-x-6 gap-y-3 px-3 py-4 sm:grid-cols-[minmax(0,1fr)_16rem] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_16rem]"
                   : "grid min-w-0 grid-rows-[minmax(7rem,1fr)_6.5rem_3.75rem] rounded-lg border border-learn-border bg-learn-panel"
               }
             >
@@ -234,9 +234,12 @@ export default async function CoursesListingPage({
                   }
                 />
                 <div className="min-w-0">
-                  <h2 className="break-words text-[17px] font-semibold leading-snug">
+                  <h2
+                    className={`${list ? "line-clamp-2 " : ""}break-words text-[17px] font-semibold leading-snug`}
+                  >
                     <Link
                       href={href}
+                      title={list ? title : undefined}
                       className="learn-action hover:text-learn-accent"
                     >
                       {title}
@@ -262,7 +265,7 @@ export default async function CoursesListingPage({
               <div className={list ? "min-w-0" : "min-w-0 px-4 py-4"}>
                 {summary && (
                   <p
-                    className={`${list ? "" : "line-clamp-3"} break-words text-[14px] leading-6 text-learn-muted`}
+                    className={`${list ? "line-clamp-2" : "line-clamp-3"} break-words text-[14px] leading-6 text-learn-muted`}
                   >
                     {summary}
                   </p>
@@ -271,15 +274,25 @@ export default async function CoursesListingPage({
               <div
                 className={
                   list
-                    ? "flex min-w-0 justify-end"
+                    ? "flex min-w-0 flex-wrap items-center justify-end gap-x-3 gap-y-1"
                     : "flex min-w-0 items-center justify-end border-t border-learn-border px-3"
                 }
               >
+                {list && enrollment && (
+                  <span className="whitespace-nowrap text-[13px] tabular-nums text-learn-muted">
+                    {t("Session progress")}:{" "}
+                    {Math.max(
+                      0,
+                      Math.min(100, Math.round(enrollment.progressPercentage)),
+                    )}
+                    %
+                  </span>
+                )}
                 <Link
                   href={href}
                   className="learn-action inline-flex min-h-9 items-center gap-2 rounded-md px-2 text-[14px] font-semibold text-learn-accent hover:bg-learn-hover"
                 >
-                  {t(enrolled ? "Continue" : "View course")}{" "}
+                  {t(enrollment ? "Continue" : "View course")}{" "}
                   <ArrowRight aria-hidden="true" className="size-4" />
                 </Link>
               </div>
