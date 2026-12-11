@@ -5,6 +5,7 @@ zero_rate,549.99,0,5,549.99
 round_at_end,0.05,10,1,0.06
 round_once_not_annually,0.05,10,2,0.06
 no_principal,0,100,50,0.00
+max_values,1000000000,100,50,1125899906842624000000000.00
 blank_principal,,5,2,Error
 negative_principal,-1,5,2,Error
 principal_over_limit,1000000000.01,5,2,Error

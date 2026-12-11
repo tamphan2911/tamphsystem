@@ -183,6 +183,19 @@ the two-line terminal-input example. A populated rehearsal preserves
 customized wording, the original self-check, completion and exam attempt
 without moving a session.
 
+The Tkinter review separates event registration and layout from the
+calculation. The two-input demo shows raw text and is labeled accordingly.
+Four rewritten readings provide 16 bilingual notebooks that run without
+Tkinter, with separate desktop instructions for testing widgets. The
+monthly-deposit practice explicitly differs from the capstone's annual
+compounding model. The capstone keeps its starter files and submission
+method; its collapsed solution now includes a reference parser and window.
+The supplied suite rejects the untouched starter, checks round-once and
+maximum inputs against the actual reference files, and proves that errors
+give way to a corrected result. A Windows Tk rehearsal invokes the actual
+buttons and checks resized layout. The rollout preserves an instructor's
+edited capstone, a completed self-check and a frozen final attempt.
+
 Microeconomics: six original slider labs now connect their equations to a
 worked comparison and a new no-code case. Students interpret feasibility,
 surplus at a fixed price, budget constraints, shutdown, lost surplus, and

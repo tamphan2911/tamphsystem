@@ -51,6 +51,26 @@ test("course notebook and script links download only from the practice path", ()
   assert(!isLessonPracticeFile("/other/dispatch-audit.py"));
 });
 
+test("savings project starter, test, and reference downloads use their exact paths", () => {
+  const directory = "/course-materials/python-finance/savings-capstone/";
+  for (const file of [
+    "savings_core.py",
+    "savings_app.py",
+    "test_savings.py",
+    "acceptance_cases.csv",
+    "reference/savings_core.py",
+    "reference/savings_app.py",
+  ])
+    assert(isLessonPracticeFile(directory + file));
+  for (const file of [
+    "reference/test_savings.py",
+    "other.py",
+    "reference/nested/savings_app.py",
+    "savings_app.py.txt",
+  ])
+    assert(!isLessonPracticeFile(directory + file));
+});
+
 test("desktop setup illustrations are served without allowing other files in the directory", () => {
   const directory = "/course-materials/desktop-setup/";
   assert(isLessonPracticeFigure(directory + "jupyter-editor.webp"));

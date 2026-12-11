@@ -6,6 +6,9 @@ import {
   savingsCapstoneBody,
   savingsCapstoneDir,
   savingsCapstoneFiles,
+  savingsCapstoneReference,
+  savingsCapstoneReferenceDir,
+  savingsCapstoneReferenceFiles,
 } from "./savings-capstone";
 
 const publicFiles = new URL("../../../../../apps/web/public/", import.meta.url);
@@ -22,46 +25,26 @@ test("both capstone lessons link to every project file once", () => {
       assert.ok(read(name).length > 100);
     }
   }
+  for (const solution of savingsCapstoneReference) {
+    assert.match(solution, /^::reading-answer\b/);
+    assert.match(solution, /::end-reading-answer$/);
+    for (const file of savingsCapstoneReferenceFiles) {
+      assert.equal(
+        solution.split(`](${savingsCapstoneReferenceDir}/${file})`).length,
+        2,
+      );
+      assert(
+        !savingsCapstoneBody.some((body) =>
+          body.includes(savingsCapstoneReferenceDir),
+        ),
+      );
+    }
+  }
 });
 
 test("the downloadable suite fails the untouched starter and passes completed headless code", () => {
-  const core = read("savings_core.py")
-    .replace(
-      '    raise NotImplementedError("Complete parse_inputs")',
-      `    import re
-
-    limits = ((principal_text, PRINCIPAL_LIMIT, r"[0-9]+(?:\\.[0-9]{1,2})?", "principal"),
-              (rate_text, RATE_LIMIT, r"[0-9]+(?:\\.[0-9]{1,4})?", "rate"),
-              (years_text, YEAR_LIMIT, r"[0-9]+", "years"))
-    values = []
-    for original, maximum, pattern, field in limits:
-        text = original.strip()
-        if not re.fullmatch(pattern, text):
-            raise ValueError(f"Invalid {field}")
-        value = Decimal(text)
-        if value > maximum:
-            raise ValueError(f"{field} exceeds the allowed maximum")
-        values.append(value)
-    return values[0], values[1], int(values[2])`,
-    )
-    .replace(
-      '    raise NotImplementedError("Complete project_balance")',
-      `    from decimal import localcontext
-
-    with localcontext() as context:
-        context.prec = 400  # Enough for the exact power with these bounded inputs.
-        factor = 1 + rate_percent / 100
-        return (principal * factor ** years).quantize(CENT, rounding=ROUND_HALF_UP)`,
-    );
-  const app = read("savings_app.py").replace(
-    '    raise NotImplementedError("Complete on_calculate")',
-    `    try:
-        values = parse_inputs(*read_fields())
-    except ValueError as error:
-        show_message(f"Error: {error}")
-        return
-    show_message(f"Ending balance: {project_balance(*values):.2f}")`,
-  );
+  const core = read("reference/savings_core.py");
+  const app = read("reference/savings_app.py");
 
   const verify = (code: string, desktop: string) =>
     spawnSync(
@@ -107,7 +90,7 @@ with tempfile.TemporaryDirectory() as directory:
   );
   assert.match(completed.stderr, /Ran 4 tests/);
   const annualRounding = core.replace(
-    "return (principal * factor ** years).quantize(CENT, rounding=ROUND_HALF_UP)",
+    "return unrounded.quantize(CENT, rounding=ROUND_HALF_UP)",
     `for _ in range(years):
             principal = (principal * factor).quantize(CENT, rounding=ROUND_HALF_UP)
         return principal.quantize(CENT, rounding=ROUND_HALF_UP)`,
@@ -115,4 +98,10 @@ with tempfile.TemporaryDirectory() as directory:
   const invalid = verify(annualRounding, app);
   assert.equal(invalid.status, 1, invalid.error?.message ?? invalid.stderr);
   assert.match(invalid.stderr, /case='round_once_not_annually'/);
+  const lowPrecision = verify(
+    core.replace("context.prec = 400", "context.prec = 24"),
+    app,
+  );
+  assert.equal(lowPrecision.status, 1);
+  assert.match(lowPrecision.stderr, /case='max_values'/);
 });

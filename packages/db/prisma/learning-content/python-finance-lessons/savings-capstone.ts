@@ -8,6 +8,28 @@ export const savingsCapstoneFiles = [
   "acceptance_cases.csv",
 ] as const;
 export const savingsCapstoneDir = `${materials}/savings-capstone`;
+export const savingsCapstoneReferenceDir = `${savingsCapstoneDir}/reference`;
+export const savingsCapstoneReferenceFiles = [
+  "savings_core.py",
+  "savings_app.py",
+] as const;
+
+export const savingsCapstoneReference = [
+  `::reading-answer
+
+Use this reference after attempting the project. Keep it in a separate folder so it cannot replace your work. Download [the reference calculation](${savingsCapstoneReferenceDir}/savings_core.py) and [the reference desktop app](${savingsCapstoneReferenceDir}/savings_app.py). Copy the original test script and acceptance CSV into that folder, then run the tests there. Keep the downloaded filenames unchanged so the imports work.
+
+The parser checks both the shape of the text and its allowed range. The calculation keeps sufficient decimal precision for the bounded inputs and rounds only once. For example, 0.05 at 10% for two years gives 0.0605 before rounding, so the display is 0.06. Rounding after year one would instead give a final 0.07. The button handler replaces the message on each click; test it with an invalid rate followed by a corrected one. The automated tests check that behavior without a window; still check focus, resizing, and legibility in the app.
+
+::end-reading-answer`,
+  `::reading-answer
+
+Chỉ dùng mã tham khảo sau khi đã tự làm. Đặt mã trong thư mục riêng để không ghi đè bài của bạn. Tải [mã tính tham khảo](${savingsCapstoneReferenceDir}/savings_core.py) và [ứng dụng tham khảo](${savingsCapstoneReferenceDir}/savings_app.py). Chép hai tệp kiểm thử và CSV đã tải ở trên vào thư mục riêng đó rồi chạy kiểm thử. Giữ nguyên tên tệp để các lệnh nhập mô-đun hoạt động.
+
+Phần đọc dữ liệu kiểm tra cả định dạng chuỗi lẫn khoảng giá trị. Phần tính giữ đủ chữ số cho phạm vi đầu vào của bài, rồi chỉ làm tròn một lần ở cuối. Ví dụ, 0,05 với lãi suất 10% trong hai năm cho 0,0605 trước khi làm tròn, nên hiển thị 0,06. Nếu làm tròn ngay sau năm đầu thì cuối năm thứ hai lại ra 0,07. Hàm xử lý thay thông báo sau mỗi lần bấm. Hãy thử lãi suất sai rồi sửa lại. Kiểm thử tự động kiểm tra được việc thay thông báo mà không cần mở cửa sổ; vẫn phải mở ứng dụng để thử thứ tự Tab, đổi kích thước và kiểm tra kết quả có dễ đọc không.
+
+::end-reading-answer`,
+] as const;
 
 export const savingsCapstoneBody = [
   `## Build and test a desktop savings calculator

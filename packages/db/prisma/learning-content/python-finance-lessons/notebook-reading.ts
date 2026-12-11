@@ -41,7 +41,9 @@ export function notebookReadingBody(
   } = topic;
   const sourceName = source.includes("py4e.com")
     ? "Python for Everybody"
-    : "Python 3.12";
+    : source.includes("tkdocs.com")
+      ? "TkDocs"
+      : "Python 3.12";
   const render = (e: NotebookExample, locale: 0 | 1) =>
     [e.description[locale], py(e.code).trim(), output(e.result).trim()].join(
       "\n\n",
