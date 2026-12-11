@@ -8,6 +8,7 @@ import {
   courseSequence,
   validateCourseAssessments,
 } from "../apps/web/sites/learn/lib/assessmentStructure";
+import { redeemEnrollmentCode } from "../apps/web/sites/learn/lib/enrollmentCodes";
 import {
   drawQuestions,
   publicQuestions,
@@ -35,6 +36,7 @@ import {
   provisionDataVisualizationDraft,
   provisionDataVisualizationRelationships,
   provisionDataVisualizationTimeSeries,
+  releaseDataVisualization,
 } from "./provision-data-visualization";
 
 const root = new URL(
@@ -214,6 +216,7 @@ test(
             });
             assert.ok(await provisionDataVisualizationDraft(tx, account.id));
             assert.equal(await completeDataVisualizationDraft(tx), false);
+            assert.equal(await releaseDataVisualization(tx), false);
             assert.ok(await provisionDataVisualizationComparisons(tx));
             assert.ok(await provisionDataVisualizationDistributions(tx));
             assert.ok(await provisionDataVisualizationRelationships(tx));
@@ -269,6 +272,47 @@ test(
                 old.sessions,
               );
             }
+            const stale = await tx.learnEnrollmentCode.create({
+              data: {
+                courseId,
+                code: "2222222222222222",
+                label: "Expired fixture",
+                expiresAt: new Date(0),
+              },
+            });
+            assert.ok(await releaseDataVisualization(tx));
+            assert.equal(await releaseDataVisualization(tx), false);
+            assert.equal(
+              (await tx.course.findUniqueOrThrow({ where: { id: courseId } }))
+                .isPublished,
+              true,
+            );
+            assert.equal(
+              await tx.learnEnrollmentCode.count({ where: { courseId } }),
+              2,
+            );
+            assert.deepEqual(
+              await tx.learnEnrollmentCode.findUnique({
+                where: { id: stale.id },
+              }),
+              stale,
+            );
+            const { code } = await tx.learnEnrollmentCode.findFirstOrThrow({
+              where: { courseId, label: "Default enrollment code" },
+            });
+            const newLearner = await tx.user.create({
+              data: {
+                email: "dataviz-release-enrollment@example.test",
+                passwordHash: "test-only",
+              },
+            });
+            await redeemEnrollmentCode(tx, newLearner.id, courseId, code);
+            assert.equal(
+              await tx.enrollment.count({
+                where: { courseId, userId: newLearner.id },
+              }),
+              1,
+            );
             assert.deepEqual(
               await tx.session.findUnique({ where: { id: lesson.id } }),
               lesson,

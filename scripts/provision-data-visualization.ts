@@ -6,6 +6,7 @@ import {
   courseSequence,
   validateCourseAssessments,
 } from "../apps/web/sites/learn/lib/assessmentStructure";
+import { createEnrollmentCode } from "../apps/web/sites/learn/lib/enrollmentCodes";
 import { encodingsReview } from "../packages/db/prisma/learning-content/data-visualization/encodings-review";
 import { comparisonsReview } from "../packages/db/prisma/learning-content/data-visualization/comparisons-review";
 import { comparisonsUnit } from "../packages/db/prisma/learning-content/data-visualization/comparisons-unit";
@@ -35,6 +36,8 @@ const units = [
   timeSeriesUnit,
   readabilityUnit,
 ];
+const curriculumMarker = `${id}:curriculum-v1`;
+const releaseMarker = `${id}:release-v1`;
 
 export function buildDataVisualizationFoundations(): Prisma.ModuleCreateWithoutCourseInput {
   return buildUnit(encodingsUnit, encodingsReview(), 1);
@@ -215,9 +218,10 @@ async function appendUnit(
 export async function completeDataVisualizationDraft(
   tx: Prisma.TransactionClient,
 ) {
-  const marker = `${id}:curriculum-v1`;
   await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${"learn-provision:" + id}))`;
-  if (await tx.learnProvisioning.findUnique({ where: { key: marker } }))
+  if (
+    await tx.learnProvisioning.findUnique({ where: { key: curriculumMarker } })
+  )
     return false;
   const course = await tx.course.findUnique({
     where: { id },
@@ -290,6 +294,77 @@ export async function completeDataVisualizationDraft(
     },
   });
   await validateCourseAssessments(tx, id);
-  await tx.learnProvisioning.create({ data: { key: marker } });
+  await tx.learnProvisioning.create({ data: { key: curriculumMarker } });
+  return true;
+}
+
+export async function releaseDataVisualization(tx: Prisma.TransactionClient) {
+  await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${"learn-provision:" + id}))`;
+  const [ready, released, course] = await Promise.all([
+    tx.learnProvisioning.findUnique({ where: { key: curriculumMarker } }),
+    tx.learnProvisioning.findUnique({ where: { key: releaseMarker } }),
+    tx.course.findUnique({ where: { id }, select: { isPublished: true } }),
+  ]);
+  if (!ready || released || !course || course.isPublished) return false;
+  const sequence = await courseSequence(tx, id);
+  const placement = assessmentPlacement(sequence);
+  if (
+    !placement ||
+    placement.midtermScope.join() !== visualizationMidtermScope.join()
+  )
+    throw new Error(
+      "Data Visualization exam scope changed before publication.",
+    );
+  if (sequence.length !== units.length)
+    throw new Error("Unexpected Data Visualization module count.");
+  for (const [i, unit] of units.entries()) {
+    const expected = [
+      ...unit.lessons.map(({ key }) => `${unit.id}-${key}`),
+      `${unit.id}-review`,
+      ...(unit.id === placement.midtermModuleId ? [`${id}-midterm`] : []),
+      ...(unit.id === placement.finalModuleId
+        ? [`${id}-final`, chartAuditCapstone.id]
+        : []),
+    ];
+    const actual = sequence[i];
+    if (
+      actual?.id !== unit.id ||
+      actual.sessions.map(({ id }) => id).join() !== expected.join()
+    )
+      throw new Error(`Data Visualization sequence changed in ${unit.id}.`);
+  }
+  await validateCourseAssessments(tx, id);
+  const now = new Date();
+  const usable = await tx.learnEnrollmentCode.findFirst({
+    where: {
+      courseId: id,
+      revokedAt: null,
+      AND: [
+        { OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
+        {
+          OR: [
+            { maxUses: null },
+            { maxUses: { gt: tx.learnEnrollmentCode.fields.usedCount } },
+          ],
+        },
+      ],
+    },
+    select: { id: true },
+  });
+  await tx.course.update({
+    where: { id },
+    data: {
+      isPublished: true,
+      ...(!usable && {
+        enrollmentCodes: {
+          create: {
+            code: createEnrollmentCode(),
+            label: "Default enrollment code",
+          },
+        },
+      }),
+    },
+  });
+  await tx.learnProvisioning.create({ data: { key: releaseMarker } });
   return true;
 }

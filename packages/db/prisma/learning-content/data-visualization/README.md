@@ -6,14 +6,14 @@ Primary text: Claus O. Wilke, [Fundamentals of Data Visualization](https://claus
 
 | Book chapters | Unit | Evidence of learning |
 | --- | --- | --- |
-| 2–4, 6, 19 | Encodings, scales, and honest comparisons (draft) | Diagnose cropped magnitude bars, verify common scales, and reproduce a labeled position comparison from the same rates and counts. |
-| 6, 10–11 | Comparing amounts, proportions and parts of a whole (draft) | Compare ranked bars, aligned dots, and a 100% stack; explain how channel weights affect combined rates. |
-| 7–9 | Visualizing distributions (draft) | Compare unequal-bin density histograms, cumulative threshold rates and box plots with recorded observations. |
-| 12, 16 | Relationships and uncertainty (draft) | Compare pooled and grouped scatterplots, distinguish association from explanation, and label intervals with their targets and assumptions. |
-| 13–14, 21 | Time series and small multiples (draft) | Preserve missing periods and genuine zeros, reproduce complete trailing windows, and distinguish absolute change from common-base growth. |
-| 18–20, 22–23, 28–29 | Readability and a chart audit capstone (draft) | Rebuild potentially misleading charts using a new audit dataset, supply exact values and accessible alternatives, and explain what the corrected figures do not establish. |
+| 2–4, 6, 19 | Encodings, scales, and honest comparisons | Diagnose cropped magnitude bars, verify common scales, and reproduce a labeled position comparison from the same rates and counts. |
+| 6, 10–11 | Comparing amounts, proportions and parts of a whole | Compare ranked bars, aligned dots, and a 100% stack; explain how channel weights affect combined rates. |
+| 7–9 | Visualizing distributions | Compare unequal-bin density histograms, cumulative threshold rates and box plots with recorded observations. |
+| 12, 16 | Relationships and uncertainty | Compare pooled and grouped scatterplots, distinguish association from explanation, and label intervals with their targets and assumptions. |
+| 13–14, 21 | Time series and small multiples | Preserve missing periods and genuine zeros, reproduce complete trailing windows, and distinguish absolute change from common-base growth. |
+| 18–20, 22–23, 28–29 | Readability and a chart audit capstone | Rebuild potentially misleading charts using a new audit dataset, supply exact values and accessible alternatives, and explain what the corrected figures do not establish. |
 
-The course is unpublished until all units, the capstone, section reviews, midterm, cumulative final, and full learner-path checks are ready. Use Jupyter Notebook with the Python kernel and Matplotlib for local chart work. Starter and solution notebooks have matching English and Vietnamese versions with local-language labels and explanations. Every data file supports the task where it is linked.
+The [course](https://learn.tamph.com/courses/data-visualization) uses Jupyter Notebook with the Python kernel and Matplotlib for local chart work. Starter and solution notebooks have matching English and Vietnamese versions with local-language labels and explanations. Every data file supports the task where it is linked. Lessons and attempts require enrollment.
 
 ## Opening unit audit
 
@@ -39,6 +39,8 @@ The original monthly service file has 17 records for an 18-slot calendar. It rec
 
 ## Readability and Assessment Audit
 
-The sixth unit builds a shared-scale stack from exactly 15 original waits and checks both color and grayscale. The graded capstone follows the final and uses a different quarter dataset, a bilingual notebook scaffold, a report and evidence appendix, and an instructor rubric. No graded solution is hosted. The midterm covers the first four units (12 items, 32 minutes); the cumulative final covers all six (18 items, 48 minutes). The readiness transaction leaves the course private; the remaining release gate is the full-course learner path and live publication.
+The sixth unit builds a shared-scale stack from exactly 15 original waits and checks both color and grayscale. The graded capstone follows the final and uses a different quarter dataset, a bilingual notebook scaffold, a report and evidence appendix, and an instructor rubric. No graded solution is hosted. The midterm covers the first four units (12 items, 32 minutes); the cumulative final covers all six (18 items, 48 minutes).
+
+The signed-in release rehearsal on local PostgreSQL visited all 45 sessions in both languages, verified 24 distinct assigned reading URLs/anchors and 33 linked files, and submitted all eight timed assessments without exposing answer keys in the learner response. The course gate checks all module and session IDs in order, checks assessment readiness again and publishes atomically. It leaves existing progress and instructor edits untouched and creates a default enrollment code only if no active, usable code exists.
 
 Regenerate with `node --import tsx scripts/generate-dataviz-<unit>.ts` using `encodings`, `comparisons`, `distributions`, `relationships`, `time-series`, or `readability` for the unit. Run `node --import tsx --test scripts/provision-data-visualization.test.ts 'scripts/provision-dataviz-*.test.ts'` with Python, NumPy, Matplotlib 3.10+, SciPy and nbformat available. Set `DATAVIZ_DATABASE_URL` to a migrated, disposable PostgreSQL database on `127.0.0.1` for the draft tests.
