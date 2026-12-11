@@ -185,7 +185,7 @@ export default async function CoursesListingPage({
       <div
         className={
           list
-            ? "grid auto-rows-fr border-t border-learn-border"
+            ? "grid auto-rows-[12.75rem] border-t border-learn-border sm:auto-rows-[9rem] lg:auto-rows-[6.5rem]"
             : "grid auto-rows-fr grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3"
         }
       >
@@ -207,7 +207,7 @@ export default async function CoursesListingPage({
               data-course-layout={layout}
               className={
                 list
-                  ? "grid min-h-48 min-w-0 grid-rows-[1fr_2.5rem_2.25rem] items-center gap-x-4 gap-y-2 border-b border-learn-border px-3 py-3 sm:min-h-36 sm:grid-cols-[minmax(0,1fr)_12.5rem] sm:grid-rows-[1fr_2.5rem] lg:min-h-26 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_12.5rem] lg:grid-rows-1"
+                  ? "grid min-w-0 grid-rows-[1fr_2.5rem_2.25rem] items-center gap-x-4 gap-y-2 border-b border-learn-border px-3 py-3 sm:grid-cols-[minmax(0,1fr)_12.5rem] sm:grid-rows-[1fr_2.5rem] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_12.5rem] lg:grid-rows-1"
                   : "grid min-w-0 grid-rows-[minmax(7rem,1fr)_6.5rem_3.75rem] rounded-lg border border-learn-border bg-learn-panel"
               }
             >
@@ -235,7 +235,7 @@ export default async function CoursesListingPage({
                 />
                 <div className="min-w-0">
                   <h2
-                    className={`${list ? "line-clamp-2 " : ""}break-words text-[17px] font-semibold leading-snug`}
+                    className={`${list ? "line-clamp-2 leading-5" : "leading-snug"} break-words text-[17px] font-semibold`}
                   >
                     <Link
                       href={href}
@@ -245,7 +245,9 @@ export default async function CoursesListingPage({
                       {title}
                     </Link>
                   </h2>
-                  <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[12px] leading-5 text-learn-muted">
+                  <div
+                    className={`${list ? "mt-1 gap-x-2" : "mt-2 gap-x-3"} flex flex-wrap gap-y-1 text-[12px] leading-5 text-learn-muted`}
+                  >
                     <span className="font-medium text-learn-accent">
                       {t(courseLevelLabels[course.level])}
                     </span>
