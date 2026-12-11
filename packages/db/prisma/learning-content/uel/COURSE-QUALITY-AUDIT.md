@@ -128,8 +128,25 @@ and recovery after an invalid input. The submission still goes through the
 instructor rather than automatic grading. All seven videos have a runnable
 bilingual example; four MIT lectures now link to official English transcripts
 and offer a lesson-specific check when a learner cannot play the video. The
-three Harvard lessons retain their transcript checks. Microeconomics and
-Macroeconomics I remain open.
+three Harvard lessons retain their transcript checks.
+
+A clean provision from the current setup script exposed eight inherited
+coding tasks still using a single sample output: their session IDs are
+generated, so the earlier fixed-ID upgrade missed them. Provisioning now
+matches the stock bilingual prompt, title and code contract, and updates
+those rows in place. All 17 inherited tasks have four or five graded inputs
+and bilingual Jupyter starter and solution downloads. The solution remains
+collapsed. The three revised Strings readings distinguish fixed-width
+identifiers, first-separator parsing, and an exactly-two-field format.
+Each explains the rule before showing code, assigns a precise passage from
+Severance, and separates practice from its answer.
+
+Verified: all 68 notebook variants ran, test solutions passed on varied
+inputs, and a populated rehearsal retained a customized task, an earned
+completion, a frozen midterm attempt, and all 188 session IDs and positions.
+The local signed-in browser checked the two language-specific download
+pairs and the rewritten two-field reading. The complete inherited lesson
+and authenticated production audit remains open.
 
 Microeconomics: six original slider labs now connect their equations to a
 worked comparison and a new no-code case. Students interpret feasibility,

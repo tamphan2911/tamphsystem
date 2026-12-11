@@ -6,7 +6,6 @@ import {
 } from "../packages/db/prisma/learning-content/python-finance-lessons/legacy-practice";
 import { beginnerPythonCourseId } from "../packages/db/prisma/learning-content/python-finance-lessons/remaster";
 
-const marker = "beginner-python-legacy-multi-input-v1";
 const select = {
   codingLanguage: true,
   content: true,
@@ -55,27 +54,51 @@ const stock: Readonly<Record<string, string>> = {
     "faf814bdacf19556c0bd696e576d03c5f5a18b9d387ded121b0bfa57ee5613ed",
 };
 
+const plansByFingerprint = new Map(
+  legacyPractice.map((plan) => [stock[plan.id]!, plan]),
+);
+const migrated = legacyPractice.map((plan) => ({
+  plan,
+  before: legacyPracticeFields(plan, false),
+}));
+
 export async function provisionBeginnerPythonLegacyPractice(
   tx: Prisma.TransactionClient,
 ) {
-  if (await tx.learnProvisioning.findUnique({ where: { key: marker } })) return;
   const scope = {
     type: "EXERCISE_CODING",
     module: { courseId: beginnerPythonCourseId },
   } as const;
   const rows = await tx.session.findMany({
-    where: { ...scope, id: { in: legacyPractice.map(({ id }) => id) } },
+    where: scope,
     select: { ...select, id: true, completionTests: true },
   });
-  if (!rows.length) return;
-  const plans = new Map(legacyPractice.map((plan) => [plan.id, plan]));
   let revised = 0;
   for (const { id, completionTests, ...before } of rows) {
-    const plan = plans.get(id);
-    if (
-      !plan ||
-      completionTests !== null ||
-      before.expectedOutput !== plan.cases[0][1] ||
+    if (completionTests !== null) {
+      const match = migrated.find(
+        ({ before: fields }) =>
+          before.content === fields.content &&
+          before.contentVi === fields.contentVi &&
+          before.initialCode === fields.initialCode &&
+          before.expectedOutput === null &&
+          before.codingLanguage === "python",
+      );
+      if (!match) continue;
+      const { content, contentVi } = legacyPracticeFields(match.plan);
+      const changed = await tx.session.updateMany({
+        where: {
+          ...scope,
+          id,
+          ...before,
+          completionTests: { equals: match.before.completionTests },
+        },
+        data: { content, contentVi },
+      });
+      revised += changed.count;
+      continue;
+    }
+    const plan = plansByFingerprint.get(
       createHash("sha256")
         .update(
           JSON.stringify(
@@ -84,9 +107,9 @@ export async function provisionBeginnerPythonLegacyPractice(
               .map((key) => before[key as keyof typeof select]),
           ),
         )
-        .digest("hex") !== stock[id]
-    )
-      continue;
+        .digest("hex"),
+    );
+    if (!plan || before.expectedOutput !== plan.cases[0][1]) continue;
     const changed = await tx.session.updateMany({
       where: {
         ...scope,
@@ -98,9 +121,7 @@ export async function provisionBeginnerPythonLegacyPractice(
     });
     revised += changed.count;
   }
-  await tx.learnProvisioning.create({ data: { key: marker } });
-  console.info(
-    `Intro Python practice: ${revised}/${legacyPractice.length} legacy coding tasks now use varied inputs.`,
-  );
+  if (revised)
+    console.info(`Intro Python practice: ${revised} inherited tasks updated.`);
   return revised;
 }

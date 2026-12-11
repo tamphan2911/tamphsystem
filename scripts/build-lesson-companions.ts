@@ -9,6 +9,10 @@ import {
 } from "../packages/db/prisma/learning-content/coding-companions";
 import { ledgerCases } from "../packages/db/prisma/learning-content/python-finance-lessons/remaster-cases";
 import {
+  legacyNotebook,
+  legacyPractice,
+} from "../packages/db/prisma/learning-content/python-finance-lessons/legacy-practice";
+import {
   mlCasework,
   mlFunction,
 } from "../packages/db/prisma/learning-content/uel/machine-learning-remaster";
@@ -125,6 +129,65 @@ for (const [key, item] of Object.entries(ledgerCases))
     item.cases[0],
     item.explanation,
   );
+
+for (const plan of legacyPractice) {
+  const examples = [plan.cases[0], plan.cases[1]];
+  for (const lang of [0, 1] as const) {
+    for (const solution of [false, true]) {
+      const script = solution
+        ? plan.solution
+        : plan.starter.replace(
+            "# Write your solution here.",
+            "raise NotImplementedError",
+          );
+      notebook(companionPath(legacyNotebook(plan), lang, solution), [
+        markdown(
+          (lang ? "# Luyện Python với dữ liệu đầu vào" : "# Practice Python with program input") +
+            (solution ? (lang ? " (lời giải)" : " (solution)") : "") +
+            "\n\n" + plan.task[lang],
+        ),
+        markdown(
+          lang
+            ? "## 1. Chuẩn bị hai đầu vào\nChạy các ô theo thứ tự trong Jupyter Notebook. Mỗi cặp gồm một dòng đầu vào và các dòng phải in ra. Không cần cài thêm thư viện."
+            : "## 1. Prepare two inputs\nRun the cells in order in Jupyter Notebook. Each pair contains one input line and the expected printed lines. No extra packages are required.",
+        ),
+        code(
+          `import json\nfrom contextlib import redirect_stdout\nfrom io import StringIO\n\nexamples = json.loads(${pythonLiteralJson(examples)})`,
+        ),
+        markdown(
+          lang
+            ? "## 2. Viết hoặc đọc phần xử lý\nTrong notebook, hàm bên dưới cấp một dòng cho `input()` để mỗi lần thử chạy độc lập. Hãy thay dòng `raise NotImplementedError` bằng phần xử lý nếu bạn đang dùng tệp thực hành."
+            : "## 2. Write or read the program\nThe function below supplies one line to `input()` so each example runs independently. In the practice notebook, replace `raise NotImplementedError` with your implementation.",
+        ),
+        code(
+          ["def run_program(line):", "    input = lambda: line",
+            ...script.trimEnd().split("\n").map((line) => line && "    " + line),
+          ].join("\n"),
+        ),
+        markdown(
+          lang
+            ? "## 3. Chạy và đối chiếu\nThử thêm một đầu vào khác. Khi nộp trên Learn, gõ phần xử lý vào chỗ tương ứng trong trình soạn thảo; không đưa hàm bọc, dòng `input = ...` hay dữ liệu thử vào đó."
+            : "## 3. Run and compare\nTry one more input. On Learn, type your implementation into the matching part of the editor. Leave the wrapper function, the `input = ...` line and sample data in the notebook.",
+        ),
+        code(
+          [
+            "for line, expected in examples:",
+            "    stream = StringIO()",
+            "    try:",
+            "        with redirect_stdout(stream):",
+            "            run_program(line)",
+            "    except NotImplementedError:",
+            '        print("TODO")',
+            "        break",
+            '    actual = stream.getvalue().rstrip("\\n")',
+            "    assert actual == expected, (line, actual, expected)",
+            "    print(actual)",
+          ].join("\n"),
+        ),
+      ]);
+    }
+  }
+}
 for (const [section, items] of Object.entries(pythonPractice))
   for (const item of items)
     exercise(

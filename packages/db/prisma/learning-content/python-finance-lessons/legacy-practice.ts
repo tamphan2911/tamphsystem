@@ -1,3 +1,4 @@
+import { companionLink, introCompanion } from "../coding-companions";
 import { output } from "./shared";
 
 type Case = readonly [input: string, output: string];
@@ -318,7 +319,29 @@ export const legacyPractice: readonly LegacyPractice[] = [
   ),
 ];
 
-export function legacyPracticeFields(plan: LegacyPractice) {
+const inheritedStems: Readonly<Record<string, string>> = {
+  "9332cd10-0e6f-4201-93ca-8ebff97e1f01": "one-year-balance",
+  "2cc6a523-fd77-48e3-8dec-c466f1824096": "trade-total",
+  "37991b0f-0ebe-4c70-9fd4-60278bce7187": "outgoing-transactions",
+  "b6c1bb46-524a-4e82-96f1-450c80d2aa31": "compound-interest",
+  "a9d3cfd8-5819-4d46-a5bf-8c5316007ab3": "transaction-record",
+  "6523e2a3-7ddb-48b7-b242-de489040a578": "recent-cash-flow",
+  "606f3a3f-adbe-49c0-b959-0d47109d2892": "csv-total",
+  "d0e3b8aa-dc8d-4132-b63c-50234535f469": "calculator-logic",
+};
+
+export function legacyNotebook(plan: LegacyPractice) {
+  return introCompanion(
+    "practice-" +
+      (inheritedStems[plan.id] ?? plan.id.replace(/^python-finance-/, "")),
+  );
+}
+
+export function legacyPracticeFields(
+  plan: LegacyPractice,
+  withNotebook = true,
+) {
+  const notebook = legacyNotebook(plan);
   const body = (lang: 0 | 1) =>
     [
       plan.task[lang],
@@ -329,7 +352,20 @@ export function legacyPracticeFields(plan: LegacyPractice) {
       lang
         ? "Nhập dòng mẫu vào ô **Đầu vào chương trình**, rồi chạy mã. Giữ phần đọc đầu vào; đừng gán sẵn số liệu mẫu trong mã. Khi kiểm thử, hệ thống sẽ chạy chương trình với nhiều đầu vào khác nhau."
         : "Enter the sample line in **Program input** and run your code. Keep the input-reading lines; do not hard-code the sample values. The coding check runs your program on several different inputs.",
-    ].join("\n\n");
+      withNotebook &&
+        (lang
+          ? `${companionLink(notebook, lang)} để làm thử trong Jupyter Notebook. Khi nộp trên Learn, gõ phần mã bạn viết vào chỗ tương ứng trong trình soạn thảo. Giữ dòng đọc bằng \`input()\`; không chép ô dữ liệu mẫu.`
+          : `${companionLink(notebook, lang)} to work in Jupyter Notebook. Type the code you write into the matching place in Learn's editor. Keep the \`input()\` line and leave the sample-data cell in the notebook.`),
+      withNotebook && "::reading-answer",
+      withNotebook &&
+        (lang
+          ? "Hãy thử tự viết mã trước. Dùng notebook lời giải khi cần gỡ vướng hoặc để đối chiếu thêm một đầu vào khác."
+          : "Try writing the code first. Use the solution notebook when you need help or to check a second input."),
+      withNotebook && companionLink(notebook, lang, true),
+      withNotebook && "::end-reading-answer",
+    ]
+      .filter(Boolean)
+      .join("\n\n");
   return {
     content: body(0),
     contentVi: body(1),
