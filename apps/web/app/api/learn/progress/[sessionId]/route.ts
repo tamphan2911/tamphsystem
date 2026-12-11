@@ -3,6 +3,7 @@ import { auth } from "../../../../../auth";
 import {
   isMedia,
   isReading,
+  hasMediaLessonNotes,
   nextRequirement,
   permitsPlaybackCompletion,
   requiredReadingSeconds,
@@ -172,6 +173,7 @@ export async function POST(
           safeResourceUrl(session.transcriptUrl) ||
           safeResourceUrl(session.transcriptUrlVi);
         const check = readCompletionCheck(session.completionCheck);
+        const lessonNotes = hasMediaLessonNotes(session, check);
         const codingTests = sessionCodingTests(session);
         const requirement = nextRequirement({
           type: session.type,
@@ -179,6 +181,7 @@ export async function POST(
           hasCodingTests: !!codingTests.length,
           hasMedia: !!sessionMedia(session),
           hasTranscript: !!transcript,
+          hasLessonNotes: lessonNotes,
         });
         const started = await recordSessionStarted(tx, userId, sessionId);
         let completedNow = false;
@@ -255,7 +258,9 @@ export async function POST(
           if (
             !check ||
             requirement !== "check" ||
-            (!hasReading && !(isMedia(session.type) && transcript))
+            (!hasReading &&
+              !lessonNotes &&
+              !(isMedia(session.type) && transcript))
           ) {
             throw new ProgressError(
               "A self-check is not available for this session.",
@@ -276,7 +281,9 @@ export async function POST(
               userId,
               courseId,
               sessionId,
-              isMedia(session.type) ? "TRANSCRIPT_CHECK" : "READING_CHECK",
+              isMedia(session.type) && !lessonNotes
+                ? "TRANSCRIPT_CHECK"
+                : "READING_CHECK",
             );
         } else if (command.action === "coding") {
           if (!codingTests.length)

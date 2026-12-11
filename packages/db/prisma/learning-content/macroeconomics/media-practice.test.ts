@@ -3,20 +3,25 @@ import { test } from "node:test";
 import { readCompletionCheck } from "../../../../../apps/web/sites/learn/lib/completionRules";
 import { readingBlocks } from "../../../../../apps/web/sites/learn/lib/readingBlocks";
 import {
+  addMacroVideoNotes,
   macroMediaPractice,
   macroVideoAlternative,
   macroVideoBody,
   type MacroMediaKey,
 } from "./media-practice";
+import { macroMediaNotes } from "./media-notes";
 
 const checkedAnswers = {
+  L42W602ok04: "Nominal GDP rises",
   aSY8XPGChAU: "20",
   "F7r7l1VG-Tw": "Loan proceeds are redeposited",
   pzQnc_0eZA8: "The rise in the equilibrium rate",
   H_LHFs_Htak: "An upward shift",
+  q59tZKP0HME: "The price level stays",
+  GJjfCPGt7lg: "q rises",
 };
 
-test("each recording has independent bilingual practice and four verified transcript alternatives", () => {
+test("all seven recordings explain theory before practice and have bilingual feedback", () => {
   const keys = Object.keys(macroMediaPractice) as MacroMediaKey[];
   assert.equal(keys.length, 7);
   assert.deepEqual(
@@ -29,10 +34,16 @@ test("each recording has independent bilingual practice and four verified transc
       const body = macroVideoBody(key, source, lang);
       assert.ok(body.startsWith(source + "\n\n"));
       assert.ok(body.includes(macroMediaPractice[key].worked[lang]));
+      const notes = macroMediaNotes[key];
+      assert.ok(body.includes(notes.theory[lang]));
+      assert.ok(
+        body.indexOf(notes.theory[lang]) <
+          body.indexOf(macroMediaPractice[key].worked[lang]),
+      );
       const blocks = readingBlocks(body);
       assert.deepEqual(
         blocks.map((b) => b.kind),
-        ["text", "answer"],
+        ["text", "answer", "text"],
       );
       assert.ok(
         blocks[0]!.content.includes(macroMediaPractice[key].practice[0][lang]),
@@ -41,22 +52,38 @@ test("each recording has independent bilingual practice and four verified transc
         blocks[1]!.content.trim(),
         macroMediaPractice[key].practice[1][lang],
       );
+      assert.ok(blocks[2]!.content.includes(notes.reading[1]));
+      const prior = body
+        .replace(
+          `\n\n## ${lang ? "Lý thuyết cần nắm" : "Key concepts"}\n\n${notes.theory[lang]}`,
+          "",
+        )
+        .split(
+          `\n\n## ${lang ? "Đọc thêm (tiếng Anh)" : "Further reading"}`,
+        )[0]!;
+      assert.equal(addMacroVideoNotes(key, prior, lang), body);
     }
     const alternative = macroVideoAlternative(key);
-    if (!alternative) continue;
     const check = readCompletionCheck(alternative.completionCheck);
     assert.ok(check?.optionsVi && check.promptVi);
+    assert.equal(check.source, "lesson-notes");
+    assert.deepEqual(
+      [check.explanation, check.explanationVi],
+      macroMediaNotes[key].explanation,
+    );
     assert.equal(new Set(check.optionsVi).size, 3);
     assert.ok(
       check.options[check.correct]?.startsWith(
         checkedAnswers[key as keyof typeof checkedAnswers],
       ),
     );
-    assert.ok(
-      ["www.khanacademy.org", "www.open.edu"].includes(
-        new URL(alternative.transcriptUrl).hostname,
-      ),
-    );
+    if (key === "GJjfCPGt7lg") assert.equal(alternative.transcriptUrl, null);
+    else
+      assert.ok(
+        ["www.khanacademy.org", "www.open.edu", "learn.mru.org"].includes(
+          new URL(alternative.transcriptUrl!).hostname,
+        ),
+      );
   }
 });
 

@@ -3,14 +3,15 @@ import {
   independentPractice,
   type ReadingPractice,
 } from "../reading-structure";
+import { macroMediaNotes } from "./media-notes";
 
 const p = (en: string, vi: string): LocalText => [en, vi];
 
 type VideoReview = {
   worked: LocalText;
   practice: ReadingPractice;
-  alternative?: {
-    url: string;
+  alternative: {
+    url?: string;
     prompt: LocalText;
     choices: readonly [LocalText, LocalText, LocalText];
     correct: 0 | 1 | 2;
@@ -19,6 +20,28 @@ type VideoReview = {
 
 export const macroMediaPractice = {
   L42W602ok04: {
+    alternative: {
+      url: "https://learn.mru.org/lessons/real-versus-nominal-gdp",
+      prompt: p(
+        "An economy produces exactly the same quantities as last year. All current prices are 10% higher and the base-year prices are fixed. What changes?",
+        "Nền kinh tế sản xuất đúng bằng lượng của năm trước. Mọi mức giá hiện hành đều cao hơn 10%, còn bộ giá năm gốc giữ nguyên. Chỉ tiêu nào thay đổi?",
+      ),
+      choices: [
+        p(
+          "Both nominal and real GDP rise by 10%.",
+          "GDP danh nghĩa và GDP thực cùng tăng 10%.",
+        ),
+        p(
+          "Nominal GDP rises by 10%; real GDP stays the same.",
+          "GDP danh nghĩa tăng 10%; GDP thực không đổi.",
+        ),
+        p(
+          "Real GDP rises by 10%; nominal GDP stays the same.",
+          "GDP thực tăng 10%; GDP danh nghĩa không đổi.",
+        ),
+      ],
+      correct: 1,
+    },
     worked: p(
       "Suppose an economy makes only rice and bicycles. Last year it made 100 bags and 10 bicycles at prices of 2 and 50. This year it makes 110 bags and 9 bicycles at prices of 3 and 60. GDP at current prices rises from 700 to 870. To compare production at last year's prices, value this year's quantities at 110 × 2 + 9 × 50 = 670. At those prices, production fell about 4.29% even though nominal GDP rose.",
       "Giả sử nền kinh tế chỉ sản xuất gạo và xe đạp. Năm trước làm 100 bao gạo và 10 xe, giá lần lượt là 2 và 50. Năm nay làm 110 bao và 9 xe, giá là 3 và 60. GDP theo giá hiện hành tăng từ 700 lên 870. Để so sản lượng theo giá năm trước, lấy lượng năm nay nhân giá cũ: 110 × 2 + 9 × 50 = 670. Theo giá cũ, sản lượng giảm khoảng 4,29% dù GDP danh nghĩa tăng.",
@@ -174,6 +197,19 @@ export const macroMediaPractice = {
     },
   },
   q59tZKP0HME: {
+    alternative: {
+      url: "https://learn.mru.org/lessons/inflation-quantity-theory-of-money",
+      prompt: p(
+        "In MV = PY, the money stock doubles, velocity is cut in half, and real output is unchanged. What follows for the price level?",
+        "Trong MV = PY, lượng tiền tăng gấp đôi, tốc độ lưu thông giảm còn một nửa và sản lượng thực không đổi. Mức giá thay đổi thế nào?",
+      ),
+      choices: [
+        p("The price level stays the same.", "Mức giá không đổi."),
+        p("The price level doubles.", "Mức giá tăng gấp đôi."),
+        p("The price level falls by half.", "Mức giá giảm còn một nửa."),
+      ],
+      correct: 0,
+    },
     worked: p(
       "Keep nominal money, velocity and real output separate in MV = PY. Start at M = 200, V = 4, and Y = 400: nominal spending is 800 and the implied price level is 2. Now raise money to 220 but let velocity fall to 3.6 and keep output fixed. Nominal spending is 792 and the price level falls to 1.98. An increase in M is not enough to infer higher P when V also changes.",
       "Trong MV = PY, phân biệt lượng tiền danh nghĩa M, tốc độ lưu thông V và sản lượng thực Y. Ban đầu M = 200, V = 4, Y = 400: chi tiêu danh nghĩa là 800, suy ra mức giá 2. Sau đó lượng tiền tăng lên 220 nhưng tốc độ lưu thông giảm xuống 3,6, còn sản lượng không đổi. Chi tiêu danh nghĩa còn 792 và mức giá giảm xuống 1,98. Chỉ biết M tăng chưa đủ để kết luận P tăng khi V cũng đổi.",
@@ -190,6 +226,27 @@ export const macroMediaPractice = {
     ],
   },
   GJjfCPGt7lg: {
+    alternative: {
+      prompt: p(
+        "The domestic-currency cost of one unit of foreign currency and the foreign basket price both stay fixed. The domestic basket becomes cheaper. What happens to q = e × foreign price / domestic price?",
+        "Số đơn vị nội tệ đổi lấy một đơn vị ngoại tệ và giá giỏ hàng nước ngoài đều không đổi. Giỏ hàng trong nước rẻ đi. Tỷ số q = e × giá giỏ nước ngoài / giá giỏ trong nước thay đổi thế nào?",
+      ),
+      choices: [
+        p(
+          "q stays the same because the nominal exchange rate is fixed.",
+          "q không đổi vì tỷ giá danh nghĩa không đổi.",
+        ),
+        p(
+          "q falls because the domestic basket becomes cheaper.",
+          "q giảm vì giỏ hàng trong nước rẻ đi.",
+        ),
+        p(
+          "q rises because the foreign basket is relatively more expensive.",
+          "q tăng vì giỏ hàng nước ngoài đắt lên tương đối.",
+        ),
+      ],
+      correct: 2,
+    },
     worked: p(
       "Quote e in domestic units per foreign unit and define q = e × P_foreign / P_domestic. A foreign basket costs 10 abroad, the domestic basket costs 200 at home, and e is 20. Initially q = 1. If e rises to 22 while the domestic basket price rises to 220 and the foreign price stays 10, the nominal currency depreciates but q remains 1. At those prices, both baskets still cost the same in domestic currency.",
       "Gọi e là số đơn vị nội tệ cho một đơn vị ngoại tệ, và đặt q = e × giá giỏ hàng nước ngoài / giá giỏ hàng trong nước. Giỏ nước ngoài giá 10, giỏ trong nước giá 200, còn e là 20. Ban đầu q = 1. Nếu e lên 22, giá giỏ trong nước lên 220, còn giá giỏ nước ngoài vẫn là 10, nội tệ mất giá danh nghĩa nhưng q vẫn bằng 1. Quy về nội tệ, hai giỏ vẫn có giá như nhau.",
@@ -215,25 +272,51 @@ export function macroVideoBody(
   lang: 0 | 1,
 ) {
   const { worked, practice } = macroMediaPractice[key];
-  return [
-    original,
-    `## ${lang ? "Ví dụ có số liệu" : "Worked example"}`,
-    worked[lang],
-    independentPractice(practice, lang),
-  ].join("\n\n");
+  return addMacroVideoNotes(
+    key,
+    [
+      original,
+      `## ${lang ? "Ví dụ có số liệu" : "Worked example"}`,
+      worked[lang],
+      independentPractice(practice, lang),
+    ].join("\n\n"),
+    lang,
+  );
+}
+
+export function addMacroVideoNotes(
+  key: MacroMediaKey,
+  body: string,
+  lang: 0 | 1,
+) {
+  const {
+    theory,
+    reading: [title, url, focus],
+  } = macroMediaNotes[key];
+  const heading = lang ? "Ví dụ có số liệu" : "Worked example";
+  return (
+    body.replace(
+      `\n\n## ${heading}\n\n`,
+      `\n\n## ${lang ? "Lý thuyết cần nắm" : "Key concepts"}\n\n${theory[lang]}\n\n## ${heading}\n\n`,
+    ) +
+    `\n\n## ${lang ? "Đọc thêm (tiếng Anh)" : "Further reading"}\n\n[${title}](${url}). ${focus[lang]}`
+  );
 }
 
 export function macroVideoAlternative(key: MacroMediaKey) {
-  const { alternative } = macroMediaPractice[key] as VideoReview;
-  if (!alternative) return;
+  const { alternative }: VideoReview = macroMediaPractice[key];
+  const { explanation } = macroMediaNotes[key];
   return {
-    transcriptUrl: alternative.url,
+    transcriptUrl: alternative.url ?? null,
     completionCheck: {
       prompt: alternative.prompt[0],
       promptVi: alternative.prompt[1],
       options: alternative.choices.map((p) => p[0]),
       optionsVi: alternative.choices.map((p) => p[1]),
       correct: alternative.correct,
+      source: "lesson-notes" as const,
+      explanation: explanation[0],
+      explanationVi: explanation[1],
     },
   };
 }

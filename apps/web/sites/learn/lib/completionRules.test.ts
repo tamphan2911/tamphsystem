@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   continuousPlayedRange,
+  hasMediaLessonNotes,
   mergePlayedRanges,
   nextRequirement,
   parseCodingTests,
@@ -50,6 +51,49 @@ test("a media transcript check does not remove the playback completion path", ()
   assert.ok(permitsPlaybackCompletion("LESSON_AUDIO", "media"));
   assert.equal(permitsPlaybackCompletion("LESSON_VIDEO", "timer"), false);
   assert.equal(permitsPlaybackCompletion("LESSON_TEXT", "check"), false);
+});
+
+test("a media lesson can use an explicitly enabled notes check without a transcript", () => {
+  const media = {
+    type: "LESSON_VIDEO",
+    content: null,
+    contentVi: "Phần lý thuyết",
+  } as const;
+  const check = readCompletionCheck({
+    prompt: "Which one?",
+    options: ["A", "B"],
+    correct: 0,
+    source: "lesson-notes",
+  });
+  assert.equal(check?.source, "lesson-notes");
+  assert.ok(hasMediaLessonNotes(media, check));
+  assert.equal(
+    hasMediaLessonNotes({ ...media, contentVi: "  " }, check),
+    false,
+  );
+  assert.equal(
+    hasMediaLessonNotes({ ...media, type: "LESSON_TEXT" }, check),
+    false,
+  );
+  assert.equal(
+    hasMediaLessonNotes(media, { ...check!, source: undefined }),
+    false,
+  );
+  const input = {
+    type: media.type,
+    hasCheck: true,
+    hasMedia: true,
+    hasCodingTests: false,
+    hasTranscript: false,
+  };
+  assert.equal(nextRequirement(input), "media");
+  assert.equal(
+    nextRequirement({ ...input, hasLessonNotes: true, hasCheck: false }),
+    "media",
+  );
+  const mode = nextRequirement({ ...input, hasLessonNotes: true });
+  assert.equal(mode, "check");
+  assert.ok(permitsPlaybackCompletion(media.type, mode));
 });
 
 test("position and repeated playback do not earn extra coverage", () => {

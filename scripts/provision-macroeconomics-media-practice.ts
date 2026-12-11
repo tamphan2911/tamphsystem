@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 import {
+  addMacroVideoNotes,
   macroVideoAlternative,
   macroVideoBody,
   type MacroMediaKey,
@@ -32,14 +33,38 @@ const stock = {
   ],
 };
 
+const priorCompanions: Record<keyof typeof stock, string> = {
+  "expenditure-watch-aSY8XPGChAU":
+    "1bf34117fe0af9fdf13bfd5d2fa282f4605cbb50b2a98443473d80c5e35c68af",
+  "inflation-watch-H_LHFs_Htak":
+    "3ee040e9f2ba4c89d45b3c9a243720bd5485450d3b9942498ea923f2d5e23d24",
+  "islm-watch-pzQnc_0eZA8":
+    "71b59f9301783b270da4373119dc3f487f53fff50292eec90aed383bbfa75af5",
+  "measurement-watch-L42W602ok04":
+    "0f79ee614d91348017b60b0806b3b402cf4fcfdd922c18a8135525e27fe1da6e",
+  "money-study-studios-v1-watch-q59tZKP0HME":
+    "4aa104cbcb41a79c468cc7886c686f7ac4617047d38d487a65fd48ac49ed4dc9",
+  "money-watch-F7r7l1VG-Tw":
+    "c1a1ac83826034690cd21f0148d745dbc3ff27b19970dcc25c22607d71a76fd5",
+  "open-study-studios-v1-watch-GJjfCPGt7lg":
+    "199d370f7f12564a5230a96d91086ece413d7f0342b4ad7a00b64f0f1dfc8a07",
+};
+
 export async function provisionMacroeconomicsMediaPractice(
   tx: Prisma.TransactionClient,
 ) {
-  const scope = { module: { courseId }, type: "LESSON_VIDEO" } as const;
+  const scope = {
+    module: { courseId },
+    type: "LESSON_VIDEO",
+    resourceUrl: null,
+    transcriptUrlVi: null,
+    completionTests: { equals: Prisma.AnyNull },
+    expectedOutput: null,
+  } as const;
   const targets = new Map(
-    Object.entries(stock).map(([suffix, hashes]) => [
+    (Object.keys(stock) as (keyof typeof stock)[]).map((suffix) => [
       courseId + "-" + suffix,
-      hashes,
+      { original: stock[suffix], prior: priorCompanions[suffix] },
     ]),
   );
   const rows = await tx.session.findMany({
@@ -54,32 +79,43 @@ export async function provisionMacroeconomicsMediaPractice(
       completionCheck: true,
       videoUrl: true,
       transcriptUrl: true,
-      transcriptUrlVi: true,
     },
   });
   let revised = 0;
   for (const { completionCheck, ...row } of rows) {
     const key = row.id.split("-watch-")[1] as MacroMediaKey;
+    const target = targets.get(row.id);
     if (
       !row.content ||
       !row.contentVi ||
       row.estimatedMinutes === null ||
-      row.transcriptUrl ||
-      row.transcriptUrlVi ||
-      completionCheck !== null ||
       row.videoUrl !== `https://www.youtube.com/watch?v=${key}` ||
-      !targets
-        .get(row.id)
-        ?.includes(lessonContentFingerprint({ ...row, completionCheck }))
+      !target
     )
       continue;
+    const fingerprint = lessonContentFingerprint({ ...row, completionCheck });
+    const updated = macroVideoAlternative(key);
+    const hadCompanion =
+      fingerprint === target.prior &&
+      row.transcriptUrl ===
+        (completionCheck === null ? null : updated.transcriptUrl);
+    const isOriginal =
+      completionCheck === null &&
+      row.transcriptUrl === null &&
+      target.original.includes(fingerprint);
+    if (!hadCompanion && !isOriginal) continue;
+    const build = hadCompanion ? addMacroVideoNotes : macroVideoBody;
     const result = await tx.session.updateMany({
-      where: { ...scope, ...row, completionCheck: { equals: Prisma.AnyNull } },
+      where: {
+        ...scope,
+        ...row,
+        completionCheck: { equals: completionCheck ?? Prisma.AnyNull },
+      },
       data: {
-        ...macroVideoAlternative(key),
-        content: macroVideoBody(key, row.content, 0),
-        contentVi: macroVideoBody(key, row.contentVi, 1),
-        estimatedMinutes: row.estimatedMinutes + 4,
+        ...updated,
+        content: build(key, row.content, 0),
+        contentVi: build(key, row.contentVi, 1),
+        estimatedMinutes: row.estimatedMinutes + (hadCompanion ? 0 : 4),
       },
     });
     revised += result.count;

@@ -20,6 +20,7 @@ export type CompletionCheck = {
   optionsVi?: string[];
   explanation?: string;
   explanationVi?: string;
+  source?: "lesson-notes";
 };
 export type CodingTest = { input: string; expectedOutput: string };
 export type CompletionRecord = {
@@ -100,12 +101,14 @@ export function nextRequirement({
   hasCodingTests,
   hasMedia,
   hasTranscript,
+  hasLessonNotes = false,
 }: {
   type: SessionType;
   hasCheck: boolean;
   hasCodingTests: boolean;
   hasMedia: boolean;
   hasTranscript: boolean;
+  hasLessonNotes?: boolean;
 }): "check" | "timer" | "assessment" | "coding" | "media" {
   if (
     type === "PROJECT" ||
@@ -115,10 +118,29 @@ export function nextRequirement({
     return "assessment";
   if (hasCodingTests || type === "EXERCISE_CODING") return "coding";
   if (isMedia(type)) {
-    if (hasTranscript && hasCheck) return "check";
+    if ((hasTranscript || hasLessonNotes) && hasCheck) return "check";
     return !hasMedia && hasTranscript ? "timer" : "media";
   }
   return hasCheck ? "check" : "timer";
+}
+
+export function hasMediaLessonNotes(
+  {
+    type,
+    content,
+    contentVi,
+  }: {
+    type: SessionType;
+    content: string | null;
+    contentVi: string | null;
+  },
+  check: CompletionCheck | null,
+) {
+  return (
+    isMedia(type) &&
+    check?.source === "lesson-notes" &&
+    !!(content?.trim() || contentVi?.trim())
+  );
 }
 
 export function requiredReadingSeconds(estimatedSeconds: number) {
@@ -228,6 +250,7 @@ export function readCompletionCheck(value: unknown): CompletionCheck | null {
     optionsVi,
     explanation,
     explanationVi,
+    source,
   } = value as Partial<CompletionCheck>;
   if (
     typeof prompt !== "string" ||
@@ -244,6 +267,7 @@ export function readCompletionCheck(value: unknown): CompletionCheck | null {
     prompt,
     options,
     correct,
+    ...(source === "lesson-notes" && { source }),
     ...(typeof promptVi === "string" &&
       promptVi.trim() &&
       promptVi.length <= 1200 && { promptVi }),

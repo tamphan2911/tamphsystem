@@ -219,6 +219,16 @@ async function SessionFields({
                 defaultValue={session?.transcriptUrlVi ?? ""}
               />
             </AdminField>
+            <AdminField label={t("Media self-check source")}>
+              <select
+                name="mediaCheckSource"
+                className={adminInput}
+                defaultValue={check?.source ?? "transcript"}
+              >
+                <option value="transcript">{t("Transcript")}</option>
+                <option value="lesson-notes">{t("Lesson notes")}</option>
+              </select>
+            </AdminField>
             <AdminField label={t("Self-check question")}>
               <textarea
                 name="completionPrompt"

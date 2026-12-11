@@ -48,6 +48,7 @@ import { assessmentLabels } from "@/sites/learn/lib/assessmentStructure";
 import { safeResourceUrl } from "@/sites/learn/lib/resources";
 import { readingBlocks } from "@/sites/learn/lib/readingBlocks";
 import {
+  hasMediaLessonNotes,
   isMedia,
   isReading,
   nextRequirement,
@@ -154,6 +155,7 @@ export default async function SessionPage({
   const intro = session.type === "LESSON_INTRODUCTION";
   const exploration = session.type === "LESSON_EXPLORATION";
   const check = readCompletionCheck(session.completionCheck);
+  const lessonNotes = hasMediaLessonNotes(session, check);
   const localizedCheck = check && {
     prompt:
       language === "vi" && check.promptVi && check.optionsVi
@@ -191,6 +193,7 @@ export default async function SessionPage({
     hasCodingTests: !!codingTests.length,
     hasMedia: !!media,
     hasTranscript: !!(transcriptEn || transcriptVi),
+    hasLessonNotes: lessonNotes,
   });
   const required = requiredReadingSeconds(duration.seconds);
   const isPythonFinance = courseId === pythonFinanceCourseId;
@@ -383,6 +386,16 @@ export default async function SessionPage({
           language={language}
         />
       )}
+      {lessonNotes && mode === "check" && localizedCheck && (
+        <SessionSelfCheck
+          key={sessionId}
+          sessionId={sessionId}
+          check={localizedCheck}
+          completed={!!completion}
+          language={language}
+          savedFeedback={savedFeedback}
+        />
+      )}
       {isMedia(session.type) && (
         <>
           {media ? (
@@ -417,7 +430,7 @@ export default async function SessionPage({
                 <FileText className="size-4" aria-hidden="true" />
                 {t(transcriptLabel)}
               </a>
-              {mode === "check" && localizedCheck && (
+              {!lessonNotes && mode === "check" && localizedCheck && (
                 <SessionSelfCheck
                   key={sessionId}
                   sessionId={sessionId}

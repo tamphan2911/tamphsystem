@@ -502,6 +502,10 @@ export async function manageLearn(
         const correct = optional(form, "completionCorrect");
         const explanation = optional(form, "completionExplanation");
         const explanationVi = optional(form, "completionExplanationVi");
+        const notesCheck =
+          isMedia(type) && optional(form, "mediaCheckSource") === "lesson-notes";
+        const content = optional(form, "content");
+        const contentVi = optional(form, "contentVi");
         if (
           [explanation, explanationVi].some(
             (value) => (value?.length ?? 0) > 1200,
@@ -530,6 +534,7 @@ export async function manageLearn(
             optionsVi,
             explanation,
             explanationVi,
+            ...(notesCheck && { source: "lesson-notes" }),
           });
           if (
             !completionCheck ||
@@ -540,6 +545,8 @@ export async function manageLearn(
               "Enter a self-check question, 2–6 choices, and the correct choice number. Translated choices must match the original order.",
             );
           }
+          if (notesCheck && !(content || contentVi))
+            throw new Error("Add lesson notes before enabling their self-check.");
         }
         const data = {
           title: required(form, "title"),
@@ -549,8 +556,8 @@ export async function manageLearn(
               ? existing.order
               : integer(form, "order", 999),
           type,
-          content: optional(form, "content"),
-          contentVi: optional(form, "contentVi"),
+          content,
+          contentVi,
           estimatedMinutes: optional(form, "estimatedMinutes")
             ? integer(form, "estimatedMinutes", maxEstimatedMinutes)
             : null,

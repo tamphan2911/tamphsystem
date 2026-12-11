@@ -703,6 +703,24 @@ It verified ten non-repeating draws and signed-in local rendering in both
 languages, including the revised workshop disclosures and a sample of the
 clinic and synthesis answers.
 
+### Macroeconomics I: Recorded lessons and notes-based completion
+
+The seven recorded lessons now have bilingual theory before the worked
+examples, separate practice with a collapsed solution, and explained
+self-check feedback. Readings point to the relevant OpenStax sections for GDP
+(§6.2), expenditure (Appendix B), deposit creation (§14.4), velocity (§15.5),
+and the Phillips curve (§12.3). IS–LM uses MIT 15.012 lecture 3; the real
+exchange rate uses the IMF's same-currency basket comparison. These are
+targeted readings, not replacements for the primary textbook.
+
+The GDP and velocity recordings link to their English MRU transcripts. The
+real exchange rate recording has no publisher transcript, so its original
+guidance is labeled as lesson notes, not a transcript. The notes self-check
+does not require opening an external source. Playback credit still counts,
+and existing transcript completions keep their recorded method. Only exact
+stock videos and companions are upgraded, without changing session order,
+assessment requirements, saved playback, or instructor-edited lessons.
+
 ### Macroeconomics II: Labor and household demand opening
 
 Added three bilingual readings before the existing applied work. The
