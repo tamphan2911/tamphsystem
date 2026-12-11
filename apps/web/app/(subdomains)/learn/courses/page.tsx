@@ -207,7 +207,7 @@ export default async function CoursesListingPage({
               data-course-layout={layout}
               className={
                 list
-                  ? "grid min-w-0 grid-cols-1 grid-rows-[minmax(3rem,1fr)_2.5rem_auto] items-center gap-x-4 gap-y-2 border-b border-learn-border px-3 py-2.5 sm:grid-cols-[minmax(0,1fr)_12.5rem] sm:grid-rows-[minmax(3rem,1fr)_2.5rem] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_12.5rem] lg:grid-rows-1 lg:py-3"
+                  ? "grid min-w-0 grid-cols-1 grid-rows-[minmax(4.75rem,1fr)_2.5rem_2.25rem] items-center gap-x-4 gap-y-2 border-b border-learn-border px-3 py-2.5 sm:grid-cols-[minmax(0,1fr)_14rem] sm:grid-rows-[minmax(4rem,1fr)_2.5rem] lg:min-h-[6.5rem] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_14rem] lg:grid-rows-1 lg:py-3"
                   : "grid min-w-0 grid-rows-[minmax(7rem,1fr)_6.5rem_3.75rem] rounded-lg border border-learn-border bg-learn-panel"
               }
             >
@@ -246,7 +246,7 @@ export default async function CoursesListingPage({
                     </Link>
                   </h2>
                   <div
-                    className={`${list ? "mt-1 gap-x-2" : "mt-2 gap-x-3"} flex flex-wrap gap-y-1 text-[12px] leading-5 text-learn-muted`}
+                    className={`${list ? "mt-1 gap-x-2 leading-4" : "mt-2 gap-x-3 gap-y-1 leading-5"} flex flex-wrap text-[12px] text-learn-muted`}
                   >
                     <span className="font-medium text-learn-accent">
                       {t(courseLevelLabels[course.level])}
@@ -280,32 +280,27 @@ export default async function CoursesListingPage({
               <div
                 className={
                   list
-                    ? "grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2"
+                    ? "grid min-w-0 grid-cols-[minmax(0,1fr)_8rem] items-center gap-x-2"
                     : "flex min-w-0 items-center justify-end border-t border-learn-border px-3"
                 }
               >
                 {list && enrollment && (
                   <span
                     title={t("Session progress")}
-                    className="col-start-1 row-start-1 justify-self-end text-right text-[12px] leading-tight tabular-nums text-learn-muted"
+                    className="col-start-1 row-start-1 justify-self-end whitespace-nowrap text-right text-[12px] leading-tight tabular-nums text-learn-muted"
                   >
                     <span className="sr-only">{t("Session progress")}: </span>
                     <span aria-hidden="true">{t("Progress")}: </span>
-                    <span className="whitespace-nowrap">
-                      {Math.max(
-                        0,
-                        Math.min(
-                          100,
-                          Math.round(enrollment.progressPercentage),
-                        ),
-                      )}
-                      %
-                    </span>
+                    {Math.max(
+                      0,
+                      Math.min(100, Math.round(enrollment.progressPercentage)),
+                    )}
+                    %
                   </span>
                 )}
                 <Link
                   href={href}
-                  className={`learn-action inline-flex min-h-9 items-center gap-2 rounded-md px-2 text-[14px] font-semibold text-learn-accent hover:bg-learn-hover${list ? " col-start-2 row-start-1 whitespace-nowrap" : ""}`}
+                  className={`learn-action inline-flex min-h-9 items-center gap-2 rounded-md px-2 text-[14px] font-semibold text-learn-accent hover:bg-learn-hover${list ? " col-start-2 row-start-1 justify-self-end whitespace-nowrap" : ""}`}
                 >
                   {t(enrollment ? "Continue" : "View course")}{" "}
                   <ArrowRight aria-hidden="true" className="size-4" />
