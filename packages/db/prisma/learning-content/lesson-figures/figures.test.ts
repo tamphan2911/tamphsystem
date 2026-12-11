@@ -20,6 +20,25 @@ test("reading figures have distinct targets, bilingual context, and valid static
       for (const row of figure.rows)
         assert.equal(row.cells.length, figure.columns.length, key);
     }
+    if (figure.kind === "dag") {
+      for (const { nodes, edges } of figure.panels) {
+        const ids = new Set(nodes.map(({ id }) => id));
+        assert.equal(ids.size, nodes.length, key);
+        for (const [id, other] of edges) assert(ids.has(id) && ids.has(other) && id !== other, key);
+        const visited = new Set<string>();
+        const visit = (id: string, ancestors = new Set<string>()) => {
+          assert(!ancestors.has(id), key);
+          if (visited.has(id)) return;
+          const next = new Set(ancestors).add(id);
+          for (const [from, to] of edges) if (from === id) visit(to, next);
+          visited.add(id);
+        };
+        for (const { id, at: [x, y], label } of nodes) {
+          assert(x >= 14 && x <= 196 && y >= 14 && y <= 130 && label.every(Boolean), key);
+          visit(id);
+        }
+      }
+    }
     if (figure.kind === "plots") {
       for (const { plot } of figure.panels) {
         assert.equal(plot.frames.length, 1, key);
@@ -44,7 +63,7 @@ test("reading figures have distinct targets, bilingual context, and valid static
       }
     }
   }
-  assert.equal(kinds.size, 4);
+  assert.deepEqual([...kinds].sort(), ["branches", "dag", "flow", "matrix", "plots"]);
   assert.equal(readingFigure("constructor"), undefined);
 });
 

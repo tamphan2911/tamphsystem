@@ -11,6 +11,7 @@ import {
   econometricsTextbook,
 } from "@repo/db/prisma/learning-content/econometrics/textbook";
 import { advancedEconometricsBook, econometricsTwoId, potentialOutcomesChapter } from "@repo/db/prisma/learning-content/econometrics-2/model";
+import { graphsChapter } from "@repo/db/prisma/learning-content/econometrics-2/graphs-data";
 import {
   fintechTextbook,
   sources as fintechSources,
@@ -241,6 +242,9 @@ const catalog: Record<string, CourseReadings> = {
       online(pair("Chapter 3: Potential outcomes", "Chương 3: Kết quả tiềm năng"), potentialOutcomesChapter + "#potential-outcomes"),
       online(pair("Chapter 3: Randomization", "Chương 3: Phân bổ ngẫu nhiên"), potentialOutcomesChapter + "#randomization"),
       online(pair("Chapter 3: Exact randomization inference", "Chương 3: Suy luận chính xác theo phân bổ"), potentialOutcomesChapter + "#randomization-inference"),
+      online(pair("Chapter 4: DAG notation", "Chương 4: Ký hiệu đồ thị nhân quả"), graphsChapter + "#introduction-to-dag-notation"),
+      online(pair("Chapter 4: Backdoor adjustment", "Chương 4: Điều chỉnh qua đường cửa sau"), graphsChapter + "#backdoor-criterion"),
+      online(pair("Chapter 4: Collider bias", "Chương 4: Sai lệch do biến hội tụ"), graphsChapter + "#collider-bias"),
     ])],
   },
   econometrics: {

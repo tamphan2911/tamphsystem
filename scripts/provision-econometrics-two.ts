@@ -6,14 +6,23 @@ import {
 import { econometricsTwoId as id } from "../packages/db/prisma/learning-content/econometrics-2/model";
 import { randomizationReview } from "../packages/db/prisma/learning-content/econometrics-2/randomization-review";
 import { randomizationUnit } from "../packages/db/prisma/learning-content/econometrics-2/randomization-unit";
+import { graphsReview } from "../packages/db/prisma/learning-content/econometrics-2/graphs-review";
+import { graphsUnit } from "../packages/db/prisma/learning-content/econometrics-2/graphs-unit";
 
 export function buildEconometricsTwoFoundations(): Prisma.ModuleCreateWithoutCourseInput {
-  const { lessons, ...unit } = randomizationUnit;
+  return buildUnit(randomizationUnit, randomizationReview(), 1);
+}
+
+function buildUnit(
+  source: typeof randomizationUnit,
+  { blueprint, questions, seconds }: ReturnType<typeof randomizationReview>,
+  order: number,
+): Prisma.ModuleCreateWithoutCourseInput {
+  const { lessons, ...unit } = source;
   const title = assessmentTitle("SECTION_REVIEW", unit);
-  const { blueprint, questions, seconds } = randomizationReview();
   return {
     ...unit,
-    order: 1,
+    order,
     sessions: {
       create: [
         ...lessons.map(({ key, ...lesson }, index) => ({
@@ -80,6 +89,32 @@ export async function provisionEconometricsTwoDraft(
       learnIcon: used ? null : id,
       modules: { create: buildEconometricsTwoFoundations() },
     },
+  });
+  return true;
+}
+
+export async function provisionEconometricsTwoGraphs(
+  tx: Prisma.TransactionClient,
+) {
+  await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${"learn-provision:" + id}))`;
+  const course = await tx.course.findUnique({
+    where: { id },
+    select: {
+      isPublished: true,
+      modules: { select: { id: true, order: true } },
+    },
+  });
+  if (
+    !course ||
+    course.isPublished ||
+    course.modules.length !== 1 ||
+    course.modules[0]?.id !== randomizationUnit.id ||
+    course.modules[0].order !== 1
+  )
+    return false;
+  await tx.course.update({
+    where: { id },
+    data: { modules: { create: buildUnit(graphsUnit, graphsReview(), 2) } },
   });
   return true;
 }

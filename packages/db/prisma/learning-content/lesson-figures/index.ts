@@ -9,6 +9,7 @@ import { relationshipFigures } from "../data-visualization/relationships-figures
 import { timeSeriesFigures } from "../data-visualization/time-series-figures";
 import { readabilityFigures } from "../data-visualization/readability-figures";
 import { randomizationFigures } from "../econometrics-2/randomization-figures";
+import { graphFigures } from "../econometrics-2/graphs-figures";
 
 const periods = [1, 2, 3, 4, 5, 6, 7, 8];
 const trend = [100, 104, 108, 112, 116, 120, 124, 128];
@@ -32,6 +33,7 @@ export const readingFigureCatalog = {
   ...timeSeriesFigures,
   ...readabilityFigures,
   ...randomizationFigures,
+  ...graphFigures,
   ...readingSampleFigures,
   ...structuredReadingFigures,
   "crowd-risk-calibration": {

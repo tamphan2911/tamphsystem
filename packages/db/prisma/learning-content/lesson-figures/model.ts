@@ -12,6 +12,14 @@ type Format =
   | { kind: "flow"; steps: readonly Node[] }
   | { kind: "branches"; source: Node; branches: readonly Node[] }
   | {
+      kind: "dag";
+      panels: readonly {
+        label: FigureText;
+        nodes: readonly { id: string; at: readonly [number, number]; label: FigureText }[];
+        edges: readonly (readonly [from: string, to: string])[];
+      }[];
+    }
+  | {
       kind: "matrix";
       corner: FigureText;
       columns: readonly FigureText[];

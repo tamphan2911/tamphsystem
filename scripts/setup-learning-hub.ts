@@ -126,7 +126,7 @@ import { provisionBusinessAnalysisDraft, releaseBusinessAnalysisCourse } from ".
 import { provisionFintechDraft, releaseFintechCourse } from "./provision-fintech-entrepreneurship";
 import { provisionWebDesignDraft, releaseWebDesignCourse } from "./provision-web-design";
 import { provisionEconometricsDraft, releaseEconometricsCourse } from "./provision-econometrics";
-import { provisionEconometricsTwoDraft } from "./provision-econometrics-two";
+import { provisionEconometricsTwoDraft, provisionEconometricsTwoGraphs } from "./provision-econometrics-two";
 import { provisionBusinessInformationSystems } from "./provision-business-information-systems";
 import { provisionStatistics } from "./provision-statistics";
 import { completeDataVisualizationDraft, provisionDataVisualizationComparisons, provisionDataVisualizationDistributions, provisionDataVisualizationDraft, provisionDataVisualizationRelationships, provisionDataVisualizationTimeSeries, releaseDataVisualization } from "./provision-data-visualization";
@@ -744,6 +744,7 @@ async function main() {
       await provisionEconometricsDraft(tx, author?.id);
       await releaseEconometricsCourse(tx);
       await provisionEconometricsTwoDraft(tx, author?.id);
+      await provisionEconometricsTwoGraphs(tx);
       await provisionBusinessInformationSystems(tx, author?.id);
       await provisionStatistics(tx, author?.id);
       await provisionSqlDraft(tx, author?.id);

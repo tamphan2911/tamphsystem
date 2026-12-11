@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowRight } from "lucide-react";
 import type { ReadingFigure as Figure } from "@repo/db/prisma/learning-content/lesson-figures/model";
 import { LearnPlot } from "./LearnPlot";
+import { ReadingDag } from "./ReadingDag";
 
 export function ReadingFigure({ data, lang }: { data: Figure; lang: 0 | 1 }) {
   const format = new Intl.NumberFormat(lang ? "vi-VN" : "en", {
@@ -14,6 +15,7 @@ export function ReadingFigure({ data, lang }: { data: Figure; lang: 0 | 1 }) {
       <figcaption className="text-[17px] font-semibold leading-snug">
         {data.title[lang]}
       </figcaption>
+      {data.kind === "dag" && <ReadingDag panels={data.panels} lang={lang} />}
       {data.kind === "plots" && (
         <div
           className={`mt-4 grid min-w-0 gap-6 ${data.panels.length > 1 ? "lg:grid-cols-2" : ""}`}

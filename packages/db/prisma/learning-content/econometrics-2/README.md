@@ -13,7 +13,7 @@ for labs. Econometrics I or equivalent regression and inference is expected.
 | Reading | Planned unit | Learning evidence |
 | --- | --- | --- |
 | Cunningham Ch. 1 and §§3.1–3.5, 3.7 | Potential outcomes and randomized assignment (draft) | Define the estimand, decompose a selection gap, and reproduce exact inference under two assignment protocols. |
-| Ch. 4 | Causal graphs and adjustment | Compare common causes, mediators and colliders, and test consequences of an inappropriate adjustment in a simulation. |
+| Ch. 4 | Causal graphs and adjustment (draft) | Read three annotated DAGs; reproduce the effect of adjusting for a common cause, mediator and collider in base R. |
 | Ch. 5 | Unconfoundedness and overlap | Compare regression, matching and weighting; check balance, overlap and sensitivity to the analytic population. |
 | Ch. 6 | Regression discontinuity | Inspect support and continuity, then defend a local comparison with bandwidth and falsification checks. |
 | Ch. 7 | Instrumental variables | Separate first stage, reduced form and local effect; identify weak instruments and defend the exclusion restriction. |
@@ -42,3 +42,14 @@ Set `ECONOMETRICS_TWO_RSCRIPT` if Rscript is not on PATH (on Windows the test
 also checks the standard install path for R 4.5.3). For the database
 rehearsal, set `ECONOMETRICS_TWO_TEST_DATABASE_URL` to a migrated local
 disposable PostgreSQL database.
+
+The second lab uses a 64-row full factorial grid to make regression contrasts
+exact. Adjustment for demand recovers the total effect of 2 from a raw gap of
+4; holding visits fixed in the separate mediator design changes 5 to 1.
+Conditioning on a common effect changes 2 to −1 and induces a D–U coefficient
+of −0.5. Doubling the signal noise attenuates the distortion without changing
+the true effect. The theory separates the total effect from a controlled
+direct effect and checks the limits of overlap and assumed graph structure.
+Regenerate with `node --import tsx scripts/generate-econometrics-two-graphs.ts`
+and run `node --import tsx --test scripts/provision-econometrics-two-graphs.test.ts`
+with the same R and local database settings.
