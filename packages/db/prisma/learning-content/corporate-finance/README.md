@@ -15,7 +15,7 @@ VND and hypothetical tax amounts do not imply Canadian or Vietnamese tax rules.
 | Order | Unit | Main text, tenth Canadian edition | Status |
 | --- | --- | --- | --- |
 | 1 | Financial decisions and cash from the business | Ch. 1–3, especially §§1.1, 2.3 and 3.1 | Authored: decisions, profit vs. cash, operating working capital, FCFF and investor cash bridge; VND workshop, five ungraded checks, and section review |
-| 2 | Time value and discounting dated cash flows | Ch. 5–6 | Planned: compounding, annuities, rate convention and timelines |
+| 2 | Time value of money and dated cash flows | Ch. 5–6 | Authored: single and dated cash flows, annuities and perpetuities, rate conversion and loan amortization; two VND workshops, five ungraded checks, and section review |
 | 3 | Capital budgeting and project cash flows | Ch. 9–10 | Planned: NPV, IRR limits, incremental cash flows, replacement and working capital recovery |
 | 4 | Project uncertainty and risk | Ch. 11–13 | Planned: sensitivity, scenarios, break-even, diversification and required return |
 | 5 | Cost of capital and valuation | Ch. 14 and Ch. 7–8 as needed | Planned: debt/equity inputs, WACC assumptions and cash-flow consistency |
@@ -28,6 +28,13 @@ FCFF and closing cash by 6 million without changing profit. The English desktop
 and Vietnamese mobile rehearsals checked the reading sidebar, seven sessions,
 collapsed solutions and review. Database setup preserves edited content,
 enrollment and completions and never publishes the draft.
+
+Time-value checks: the lower-cost payment offer changes between 10% and 12%.
+The 12-month loan closes at zero using unrounded values and charges 7.94 million
+VND in total interest. Desktop English and mobile Vietnamese rehearsals cover
+all nine lessons, the assigned readings, both workshop tables and hidden
+solutions, and the timed review. Provisioning tests confirm that adding the
+unit leaves existing draft edits and progress in place.
 
 Place separate timed exams using the LMS's instructional boundary and author a
 capstone with a project's economic value, an explicit funding choice, and a cash

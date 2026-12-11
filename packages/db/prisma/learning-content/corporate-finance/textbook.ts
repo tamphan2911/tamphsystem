@@ -29,3 +29,16 @@ export const financeFoundationsReadings = {
   workingCapital: open("OpenStax §19.1", "19-1-what-is-working-capital"),
   practice: open("OpenStax Chapter 5 summary", "5-summary"),
 };
+
+export const financeTimeValueReadings = {
+  single: open("OpenStax §7.2", "7-2-time-value-of-money-tvm-basics"),
+  timeline: open(
+    "OpenStax §7.3",
+    "7-3-methods-for-solving-time-value-of-money-problems",
+  ),
+  perpetuity: open("OpenStax §8.1", "8-1-perpetuities"),
+  annuity: open("OpenStax §8.2", "8-2-annuities"),
+  rates: open("OpenStax §8.4", "8-4-stated-versus-effective-rates"),
+  loan: open("OpenStax §8.3", "8-3-loan-amortization"),
+  practice: open("OpenStax Chapter 8 problems", "8-problems"),
+};

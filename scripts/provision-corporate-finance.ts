@@ -6,15 +6,36 @@ import {
 import { corporateFinanceFoundations } from "../packages/db/prisma/learning-content/corporate-finance/foundations";
 import { corporateFinanceFoundationsReview } from "../packages/db/prisma/learning-content/corporate-finance/foundations-review";
 import { corporateFinanceId as id } from "../packages/db/prisma/learning-content/corporate-finance/textbook";
+import { corporateFinanceTimeValue } from "../packages/db/prisma/learning-content/corporate-finance/time-value";
+import { financeTimeValueReview } from "../packages/db/prisma/learning-content/corporate-finance/time-value-review";
 
 export function buildCorporateFinanceFoundations(): Prisma.ModuleCreateWithoutCourseInput {
-  const { lessons, ...unit } = corporateFinanceFoundations;
+  return buildUnit(
+    corporateFinanceFoundations,
+    corporateFinanceFoundationsReview(),
+    1,
+  );
+}
+
+export function buildCorporateFinanceTimeValue(): Prisma.ModuleCreateWithoutCourseInput {
+  return buildUnit(corporateFinanceTimeValue, financeTimeValueReview(), 2);
+}
+
+function buildUnit(
+  source: typeof corporateFinanceFoundations,
+  {
+    seconds,
+    blueprint,
+    questions,
+  }: ReturnType<typeof corporateFinanceFoundationsReview>,
+  order: number,
+): Prisma.ModuleCreateWithoutCourseInput {
+  const { lessons, ...unit } = source;
   const kind = "SECTION_REVIEW";
   const title = assessmentTitle(kind, unit);
-  const { seconds, blueprint, questions } = corporateFinanceFoundationsReview();
   return {
     ...unit,
-    order: 1,
+    order,
     sessions: {
       create: [
         ...lessons.map(({ key, ...lesson }, index) => ({
@@ -76,6 +97,33 @@ export async function provisionCorporateFinanceDraft(
         "Ước tính dòng tiền dành cho nhà đầu tư, thẩm định dự án và giải thích rủi ro, nguồn vốn ảnh hưởng thế nào đến quyết định của doanh nghiệp. Khóa học theo giáo trình của Ross và cộng sự, có tình huống riêng bằng đồng Việt Nam và tài liệu đọc mở. Nên học Nguyên lý kế toán hoặc có kiến thức tương đương.",
       modules: { create: buildCorporateFinanceFoundations() },
     },
+  });
+  return true;
+}
+
+export async function provisionCorporateFinanceTimeValue(
+  tx: Prisma.TransactionClient,
+) {
+  await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${"learn-provision:" + id}))`;
+  const course = await tx.course.findUnique({
+    where: { id },
+    select: {
+      isPublished: true,
+      modules: { select: { id: true, order: true } },
+    },
+  });
+  const first = course?.modules[0];
+  if (
+    !course ||
+    course.isPublished ||
+    course.modules.length !== 1 ||
+    first?.id !== corporateFinanceFoundations.id ||
+    first.order !== 1
+  )
+    return false;
+  await tx.course.update({
+    where: { id },
+    data: { modules: { create: buildCorporateFinanceTimeValue() } },
   });
   return true;
 }

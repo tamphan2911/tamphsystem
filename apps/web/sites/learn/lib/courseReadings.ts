@@ -5,7 +5,7 @@ import {
   bisTextbook,
 } from "@repo/db/prisma/learning-content/business-information-systems/model";
 import { crowdTextbook } from "@repo/db/prisma/learning-content/crowdfunding/textbook";
-import { corporateFinanceBook, corporateFinanceId, financeFoundationsReadings } from "@repo/db/prisma/learning-content/corporate-finance/textbook";
+import { corporateFinanceBook, corporateFinanceId, financeFoundationsReadings, financeTimeValueReadings } from "@repo/db/prisma/learning-content/corporate-finance/textbook";
 import { dataVisualizationId, visualBook } from "@repo/db/prisma/learning-content/data-visualization/model";
 import {
   econometricsCompanion,
@@ -253,6 +253,13 @@ const catalog: Record<string, CourseReadings> = {
       online(pair("19.1: Working capital", "19.1: Vốn lưu động"), financeFoundationsReadings.workingCapital[1]),
       online(pair("5.6: Operating cash and free cash to the firm", "5.6: Dòng tiền kinh doanh và dòng tiền tự do"), financeFoundationsReadings.firmCash[1]),
       online(pair("Chapter 5: Cash-flow summary", "Chương 5: Tóm tắt về dòng tiền"), financeFoundationsReadings.practice[1]),
+      online(pair("7.2: Compounding and discounting", "7.2: Ghép lãi và chiết khấu"), financeTimeValueReadings.single[1]),
+      online(pair("7.3: Set up a dated comparison", "7.3: Lập trục thời gian để so sánh"), financeTimeValueReadings.timeline[1]),
+      online(pair("8.2: Annuity timing", "8.2: Thời điểm trả niên kim"), financeTimeValueReadings.annuity[1]),
+      online(pair("8.1: Level and growing perpetuities", "8.1: Dòng tiền vĩnh viễn đều và tăng đều"), financeTimeValueReadings.perpetuity[1]),
+      online(pair("8.4: Nominal and effective rates", "8.4: Lãi suất danh nghĩa và hiệu dụng"), financeTimeValueReadings.rates[1]),
+      online(pair("8.3: Loan amortization", "8.3: Lịch trả nợ gốc và lãi"), financeTimeValueReadings.loan[1]),
+      online(pair("Chapter 8: Practice problems", "Chương 8: Bài tập"), financeTimeValueReadings.practice[1]),
     ])],
   },
   [accountingId]: {
