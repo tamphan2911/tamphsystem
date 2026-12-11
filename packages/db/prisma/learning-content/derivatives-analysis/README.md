@@ -1,0 +1,64 @@
+# Derivatives Analysis
+
+An Advanced, standalone course on contractual cash flows and hedging.
+Financial Investment, time value of money and elementary probability are
+recommended. Students can work by hand or in a spreadsheet. The separate
+R for Finance derivatives material and URLs are not replaced.
+
+## Primary Text
+
+John C. Hull, [Options, Futures, and Other Derivatives, 11th Global Edition](https://www.pearson.com/en-gb/subject-catalog/p/options-futures-and-other-derivatives-global-edition/P200000004519),
+Pearson, copyright 2022, ISBN `9781292410623`. The publisher lists release
+in 2021. The synced Drive collection `UEL/Ebook` and connected Drive
+title searches did not find a matching copy. Confirm the Global Edition
+page numbers from the [distributed preview](https://api.pageplace.de/preview/DT0400.9781292410623_A42194213/preview-9781292410623_A42194213.pdf#page=6),
+not the U.S. edition. Lessons are original and self-contained, with open
+companion readings relevant to individual sessions. No publisher pages
+are hosted.
+
+## Course Sequence
+
+| Unit | Hull anchor | Theory before application | Required comparison |
+| --- | --- | --- | --- |
+| 1. Contract mechanics | Chapters 1–2 | Obligations vs. rights; contract unit, tick and sign; clearing and margin; settlement and exit | Reconcile a physical FX forward and a daily margin ledger |
+| 2. Hedge sizing and basis | Chapter 3 | Exposure direction, hedge horizon, basis, minimum-variance hedge ratio, contract rounding and rolls | Compare a full and partial hedge under different spot/futures changes, with a dated margin cash check |
+| 3. Discounting and forward prices | Chapters 4–5 | Timing and compounding; no-arbitrage replication, income, carry, FX and current value versus new delivery price | Build offsetting cash flows and test when a frictionless bound is not executable |
+| 4. Swaps | Chapter 7, with Chapter 4 | Notional, floating reset, accrual and fixed-leg equivalence; net cash versus value; rate and currency swaps | Reconcile a dated payer swap, then revalue after a curve change |
+| 5. Option rights and no-arbitrage | Chapters 10–12 | Premium and payoff, moneyness, American versus European, bounds and matched put–call parity | Test a before-expiry quote against parity, with executable assumptions and a separate payoff/profit exercise |
+| 6. Binomial valuation and replication | Chapter 13 | Replicating holdings and risk-neutral probabilities, backward induction and early exercise | Reconcile replication and risk-neutral value, then test where early exercise changes the result |
+| 7. Black–Scholes–Merton and Greeks | Chapters 15 and 19–20 | Model inputs and units, delta/gamma/vega/theta, implied volatility and model limits | Compare repricing with a Greek approximation and explain residual exposure |
+| 8. Hedge performance and controls | Chapters 3 and 19–20, with risk cases | Hedge P&L decomposition, discrete rebalancing, costs, model and liquidity limits | Explain why a nominally effective hedge might miss a cash cutoff; produce a hedge decision memo |
+
+Build separate midterm and cumulative final banks after the assessed scope is
+known. The instructor-graded capstone must reconcile exposure, hedge sizing,
+contract cash flows, shock outcomes, and funding limits with an original
+dated evidence appendix. Do not publish before checking all lessons, both
+languages, resources, timed attempts and preservation of existing records.
+
+## Unit 1: Contract Mechanics
+
+| Theory lesson | Book location | Assigned companion |
+| --- | --- | --- |
+| Underlying exposure, contractual obligation and rights | Ch. 1 | MIT OpenCourseWare, Forward and Futures Contracts recitation |
+| Contract specifications and ticks | §§2.2 and 2.6 | CFTC, exchange-standardized terms |
+| Centrally cleared and bilateral obligations | §§2.4–2.5 | Bank of England, central counterparties, netting and margin |
+| Daily marks, initial/maintenance margin | §2.4 | UK HMRC, operational overview of exchange-traded margin |
+| Close-out, net and physical settlement | §§2.7 and 2.11 | CFTC Futures Glossary, delivery, cash settlement, final settlement price |
+
+The partially hedged importer needs 3,780 or 3,730 million VND, depending
+on the scenario. An afternoon net settlement instead of physical delivery
+leaves the entire USD invoice to fund by noon. In the second workshop,
+both paths would earn 1.6 million VND at the planned exit; only one can
+meet every margin call with available cash. The other needs 4.1 million
+against 4.0 million available and would realize a 4.1 million loss at the
+separately assumed early close. Exact maintenance equality does not trigger
+a call under the invented broker rule.
+
+The opening course is provisioned privately. The workshops provide
+complete inputs and collapsed solutions. Seven original self-checks precede
+a timed 32-minute review drawing ten questions from 100 bilingual items.
+The five companion destinations were checked, as were quantitative keys,
+all ten form rotations and retention of learner progress, saved attempts
+and instructor edits on rerun. All ten session routes were rehearsed in
+desktop English and mobile Vietnamese, including opening both workshop
+solutions and starting the review without exposing grading keys.

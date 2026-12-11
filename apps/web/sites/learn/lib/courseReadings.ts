@@ -8,6 +8,7 @@ import { crowdTextbook } from "@repo/db/prisma/learning-content/crowdfunding/tex
 import { corporateFinanceBook, corporateFinanceId, financeBudgetReadings, financeFoundationsReadings, financeLiquidityReadings, financeRiskReadings, financeStructureReadings, financeTimeValueReadings, financeValuationReadings } from "@repo/db/prisma/learning-content/corporate-finance/textbook";
 import { financialInvestmentId, investmentBook, investmentPolicyReadings, investmentReturnsId, investmentReturnReadings, investmentDiversificationId, investmentDiversificationReadings, investmentFactorsId, investmentFactorReadings, investmentBondCurrencyId, investmentBondCurrencyReadings, investmentRebalancingId, investmentRebalancingReadings, investmentPerformanceId, investmentPerformanceReadings, investmentGovernanceId, investmentGovernanceReadings } from "@repo/db/prisma/learning-content/financial-investment/textbook";
 import { dataVisualizationId, visualBook } from "@repo/db/prisma/learning-content/data-visualization/model";
+import { derivativeMechanicsReadings, derivativesAnalysisId, derivativesBook } from "@repo/db/prisma/learning-content/derivatives-analysis/textbook";
 import {
   econometricsCompanion,
   econometricsTextbook,
@@ -264,6 +265,20 @@ const catalog: Record<string, CourseReadings> = {
   "macroeconomics-1": {
     book: macroTextbook,
     groups: [economicsGroup("macro")],
+  },
+  [derivativesAnalysisId]: {
+    book: derivativesBook,
+    groups: [{
+      id: "derivative-mechanics-readings",
+      title: pair("Contract mechanics, clearing and settlement", "Điều khoản hợp đồng, bù trừ và thanh toán"),
+      items: [
+        online(pair("MIT OpenCourseWare: Forward and futures obligations", "MIT OpenCourseWare: Nghĩa vụ trong kỳ hạn và tương lai"), derivativeMechanicsReadings.obligations[1]),
+        online(pair("CFTC: Exchange-standardized contract terms", "CFTC: Điều khoản do sở giao dịch chuẩn hóa"), derivativeMechanicsReadings.terms[1]),
+        online(pair("Bank of England: Central clearing, netting and collateral", "Ngân hàng Trung ương Anh: Bù trừ tập trung, bù trừ ròng và bảo đảm"), derivativeMechanicsReadings.clearing[1]),
+        online(pair("UK HMRC: Daily settlement and margin", "HMRC Anh: Thanh toán và ký quỹ hằng ngày"), derivativeMechanicsReadings.daily[1]),
+        online(pair("CFTC Glossary: Delivery and final settlement", "Từ điển CFTC: Giao tài sản và thanh toán cuối kỳ"), derivativeMechanicsReadings.delivery[1]),
+      ],
+    }],
   },
   [financialInvestmentId]: {
     book: investmentBook,
