@@ -1,6 +1,6 @@
 # Corporate Finance
 
-Unpublished Intermediate course; Principles of Accounting or equivalent is recommended.
+[Intermediate course](https://learn.tamph.com/courses/corporate-finance); Principles of Accounting or equivalent is recommended.
 The connected Drive title search returned no items, but the locally synced
 `UEL/Ebook/Financial Management` copy was verified from its title and copyright
 pages: Ross, Westerfield, Jordan, Roberts, Pandes, and Holloway,
@@ -81,9 +81,26 @@ lessons, relevant readings, tables, collapsed solutions and the review. The
 100-item bank rotates ten bilingual forms. The migration adds only the
 seventh draft unit and retains earlier edits, questions, and progress.
 
-The instructional boundary places the midterm after valuation (69% of
-instructional sessions); the final is in the liquidity unit. Build both timed
-exams and author a
-capstone with a project's economic value, an explicit funding choice, and a cash
-shortfall scenario. Keep publication off until all units, exams, capstone, and
-both student paths have been rehearsed.
+## Assessments and Release
+
+The release contains 66 bilingual teaching sessions, seven section reviews,
+two separate timed exams, and one instructor-graded capstone. The midterm
+follows valuation (69% of instructional sessions) and draws 15 questions from
+150 in 40 minutes. The cumulative final follows the liquidity review and draws
+21 from 210 in 56 minutes. Neither bank reuses the section-review questions.
+The capstone asks for an investment recommendation and auditable schedules:
+3.00 million VND operating NPV becomes −8.94 million on lower savings. After
+fees, the debt and equity options show −2.40 and +0.16 million, respectively;
+the delayed-collection case leaves the debt plan 20.10 million below reserve
+in month 2. This is not solvable from a single EPS, NPV or cash-balance figure.
+
+Release rehearsal: all 66 teaching routes and their assigned readings were
+checked in both languages against the provisioned course. All 47 distinct
+reading endpoints responded successfully. Tested real local enrollment-code
+redemption, starting the midterm and final without revealing answer keys,
+two PDF uploads, instructor grading and project completion. Both exam banks
+produce ten non-repeating forms. The rollout retains edits, bank wording, a
+saved attempt and recorded progress. The publication check requires the complete
+ordered course and valid assessment banks, preserves an existing enrollment code,
+and does not override a later manual unpublish. Production keeps the normal
+enrollment-code requirement for lesson access.

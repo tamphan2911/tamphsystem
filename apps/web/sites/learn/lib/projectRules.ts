@@ -6,6 +6,7 @@ import { bisCapstoneId } from "@repo/db/prisma/learning-content/business-informa
 import { sqlCapstoneId } from "@repo/db/prisma/learning-content/sql/reconciliation-unit";
 import { capstoneId as chartAuditCapstoneId } from "@repo/db/prisma/learning-content/data-visualization/readability-data";
 import { accountingCapstoneId } from "@repo/db/prisma/learning-content/principles-of-accounting/capstone-data";
+import { financeCapstoneId } from "@repo/db/prisma/learning-content/corporate-finance/capstone";
 
 export const projectPassScore = PASS_SCORE;
 
@@ -496,8 +497,29 @@ const accountingRubric = [
   { key: "references", label: "Review and reproducibility", detail: "Use the source references, show checkable calculations and recommend an independent control." },
 ] as const;
 
+const financeSlots = [
+  { kind: "PROPOSAL", label: "Investment decision brief", extension: "pdf", maxMB: 4 },
+  { kind: "LITERATURE_REVIEW", label: "Valuation and liquidity appendix", extension: "pdf", maxMB: 8 },
+] as const;
+
+const financeRubric = [
+  { key: "question", label: "Incremental project cash flows", detail: "Trace the outlay, foregone contribution, operating tax, disposal and working capital recovery to their dates." },
+  { key: "literature", label: "Valuation and economic sensitivity", detail: "Reproduce operating NPV and the lower-savings NPV; keep funding cash flows out of operating value." },
+  { key: "methods", label: "Financing and ownership", detail: "Reconcile gross and net proceeds, upfront fees, opening debt, diluted ownership and fee-adjusted values." },
+  { key: "search", label: "Dated cash and reserve test", detail: "Roll forward both offers under both collection schedules; identify the first reserve breach and its size." },
+  { key: "references", label: "Decision and verification", detail: "Defend a conditional decision with traceable schedules, dated next steps and limits on what the forecast proves." },
+] as const;
+
 function instructorProject(sessionId: string) {
   switch (sessionId) {
+    case financeCapstoneId:
+      return {
+        slots: financeSlots,
+        rubric: financeRubric,
+        filenames: ["investment-decision-brief", "valuation-liquidity-appendix"],
+        uploadError: "Upload the investment decision brief and valuation and liquidity appendix as PDFs within the listed limits.",
+        instructions: "An instructor grades this project. Submit a separate investment decision brief and valuation and liquidity appendix, both as PDFs.",
+      };
     case accountingCapstoneId:
       return {
         slots: accountingSlots,

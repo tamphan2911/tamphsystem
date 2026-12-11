@@ -65,6 +65,7 @@ import {
   completionMethods,
 } from "@/sites/learn/components/SessionStatus";
 import { LearnMediaPlayer } from "@/sites/learn/components/LearnMediaPlayer";
+import { LearnLanguageProvider } from "@/sites/learn/components/LearnLanguageToggle";
 import { ActiveSessionTime, SessionAdvance } from "@/sites/learn/components/SessionAdvance";
 
 export const dynamic = "force-dynamic";
@@ -466,12 +467,14 @@ export default async function SessionPage({
 
       {timed &&
         (exercise ? (
-          <TimedExercise
-            orderedResults={courseId === "financial-software-r"}
-            key={sessionId}
-            sessionId={sessionId}
-            initial={exercise}
-          />
+          <LearnLanguageProvider language={language}>
+            <TimedExercise
+              orderedResults={courseId === "financial-software-r"}
+              key={sessionId}
+              sessionId={sessionId}
+              initial={exercise}
+            />
+          </LearnLanguageProvider>
         ) : (
           <p className="rounded-lg border border-learn-border bg-learn-panel p-5 text-[15px] text-learn-muted">
             {t("This exercise is not available yet.")}
