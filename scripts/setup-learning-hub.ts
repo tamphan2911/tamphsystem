@@ -131,6 +131,7 @@ import { provisionBusinessInformationSystems } from "./provision-business-inform
 import { provisionStatistics } from "./provision-statistics";
 import { completeAccountingDraft, provisionAccountingAdjustments, provisionAccountingCapital, provisionAccountingCashFlow, provisionAccountingCashReceivables, provisionAccountingClosing, provisionAccountingDraft, provisionAccountingInventory, provisionAccountingTransactions, releaseAccountingCourse } from "./provision-principles-of-accounting";
 import { completeCorporateFinanceDraft, provisionCorporateFinanceBudget, provisionCorporateFinanceDraft, provisionCorporateFinanceLiquidity, provisionCorporateFinanceRisk, provisionCorporateFinanceStructure, provisionCorporateFinanceTimeValue, provisionCorporateFinanceValuation, releaseCorporateFinanceCourse } from "./provision-corporate-finance";
+import { provisionSecuritiesAnalysisDraft } from "./provision-securities-analysis";
 import { completeDataVisualizationDraft, provisionDataVisualizationComparisons, provisionDataVisualizationDistributions, provisionDataVisualizationDraft, provisionDataVisualizationRelationships, provisionDataVisualizationTimeSeries, releaseDataVisualization } from "./provision-data-visualization";
 import {
   provisionSqlAggregateUnit,
@@ -778,6 +779,7 @@ async function main() {
       await provisionCorporateFinanceLiquidity(tx);
       await completeCorporateFinanceDraft(tx);
       await releaseCorporateFinanceCourse(tx);
+      await provisionSecuritiesAnalysisDraft(tx, author?.id);
       await provisionSqlDraft(tx, author?.id);
       await provisionSqlImportUnit(tx);
       await provisionSqlJoinUnit(tx);

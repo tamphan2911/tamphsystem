@@ -36,6 +36,11 @@ import {
 } from "@repo/db/prisma/learning-content/python-finance-lessons/remaster-cases";
 import manifest from "@repo/db/prisma/learning-content/reading-materials.json";
 import { readingRoot } from "@repo/db/prisma/learning-content/reading-guides";
+import {
+  securitiesAnalysisId,
+  securitiesBook,
+  securityClaimsReadings,
+} from "@repo/db/prisma/learning-content/securities-analysis/textbook";
 import { pgDocs, sqlBook } from "@repo/db/prisma/learning-content/sql/model";
 import {
   openIntroStatistics,
@@ -244,6 +249,18 @@ const catalog: Record<string, CourseReadings> = {
   "macroeconomics-1": {
     book: macroTextbook,
     groups: [economicsGroup("macro")],
+  },
+  [securitiesAnalysisId]: {
+    book: securitiesBook,
+    groups: [onlineGroup([
+      online(pair("Pinto 1.3.1: Common stock", "Pinto 1.3.1: Cổ phiếu phổ thông"), securityClaimsReadings.equity[1]),
+      online(pair("Pinto 1.3.2: Preferred stock", "Pinto 1.3.2: Cổ phiếu ưu đãi"), securityClaimsReadings.preferred[1]),
+      online(pair("Pinto Chapter 1, §§4–5: Private and cross-border equity", "Pinto chương 1, mục 4–5: Cổ phần không niêm yết và đầu tư qua biên giới"), securityClaimsReadings.access[1]),
+      online(pair("OpenStax §10.1: Characteristics of bonds", "OpenStax mục 10.1: Đặc điểm của trái phiếu"), securityClaimsReadings.debt[1]),
+      online(pair("Investor.gov: Market and limit orders", "Investor.gov: Lệnh thị trường và lệnh giới hạn"), securityClaimsReadings.execution[1]),
+      online(pair("SEC: How to read a 10-K or 10-Q", "SEC: Cách đọc hồ sơ 10-K và 10-Q"), securityClaimsReadings.filings[1]),
+      online(pair("Pinto Chapter 1: Practice problems", "Pinto chương 1: Bài tập cuối chương"), securityClaimsReadings.problems[1]),
+    ])],
   },
   [corporateFinanceId]: {
     book: corporateFinanceBook,
