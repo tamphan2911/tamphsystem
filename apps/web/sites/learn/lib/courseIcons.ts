@@ -44,6 +44,7 @@ export const courseIcons = {
   statistics: Sigma,
   spreadsheets: FileSpreadsheet,
   databases: Database,
+  sql: Database,
   proposals: FileText,
   regulation: Scale,
   fintech: CircleDollarSign,

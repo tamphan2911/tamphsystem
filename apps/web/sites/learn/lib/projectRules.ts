@@ -2,6 +2,7 @@ import type { LearnProjectFileKind } from "@repo/db";
 import { PASS_SCORE } from "./exerciseRules";
 import { econometricsCapstoneId } from "@repo/db/prisma/learning-content/econometrics/capstone";
 import { bisCapstoneId } from "@repo/db/prisma/learning-content/business-information-systems/capstone";
+import { sqlCapstoneId } from "@repo/db/prisma/learning-content/sql/reconciliation-unit";
 
 export const projectPassScore = PASS_SCORE;
 
@@ -440,8 +441,29 @@ const bisRubric = [
   },
 ] as const;
 
+const sqlSlots = [
+  { kind: "PROPOSAL", label: "Settlement decision", extension: "pdf", maxMB: 4 },
+  { kind: "LITERATURE_REVIEW", label: "SQL evidence appendix", extension: "pdf", maxMB: 8 },
+] as const;
+
+const sqlRubric = [
+  { key: "question", label: "Population and cutoff", detail: "Use the local half-open period, verify source grain, and independently reconcile eligible, outside-period, and missing-time rows." },
+  { key: "literature", label: "Report construction", detail: "Match both sources on the complete branch-day key without losing one-sided rows or multiplying measures." },
+  { key: "methods", label: "Exception interpretation", detail: "Distinguish zero, unknown, one-sided data, count differences and known monetary discrepancies." },
+  { key: "search", label: "Targeted change test", detail: "Predict one changed key and difference, run the test, and verify restoration after rollback." },
+  { key: "references", label: "Reproducible SQL handoff", detail: "Provide runnable SQL, actual results and limits, and identify what must be verified before releasing the close." },
+] as const;
+
 function instructorProject(sessionId: string) {
   switch (sessionId) {
+    case sqlCapstoneId:
+      return {
+        slots: sqlSlots,
+        rubric: sqlRubric,
+        filenames: ["settlement-decision", "sql-evidence-appendix"],
+        uploadError: "Upload the settlement decision and SQL evidence appendix as PDFs within the listed limits.",
+        instructions: "An instructor grades this project. Submit the settlement decision and a separate SQL evidence appendix.",
+      };
     case bisCapstoneId:
       return {
         slots: bisSlots,

@@ -4,6 +4,7 @@ import { queryDownload } from "../packages/db/prisma/learning-content/sql/query-
 import { joinDownload } from "../packages/db/prisma/learning-content/sql/join-lab";
 import { periodDownload } from "../packages/db/prisma/learning-content/sql/period-lab";
 import { planDownload } from "../packages/db/prisma/learning-content/sql/plan-workshop";
+import { reconciliationDownload } from "../packages/db/prisma/learning-content/sql/reconciliation-data";
 import { viewDownload } from "../packages/db/prisma/learning-content/sql/view-lab";
 import { windowDownload } from "../packages/db/prisma/learning-content/sql/window-lab";
 import {
@@ -32,6 +33,16 @@ for (const [name, generate] of [
         generate(mode, i === 0 ? 0 : 1),
       );
 writeFileSync(new URL("import-batch.csv", target), importCsv());
+for (const kind of [
+  "calibration-starter",
+  "calibration-solution",
+  "project-starter",
+] as const)
+  for (const [i, locale] of ["en", "vi"].entries())
+    writeFileSync(
+      new URL(`close-${kind}-${locale}.sql`, target),
+      reconciliationDownload(kind, i === 0 ? 0 : 1),
+    );
 for (const [i, locale] of ["en", "vi"].entries())
   writeFileSync(
     new URL(`settlement-plans-${locale}.sql`, target),

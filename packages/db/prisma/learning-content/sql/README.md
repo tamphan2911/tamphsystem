@@ -6,20 +6,24 @@ Primary text: Anthony DeBarros, [Practical SQL, 2nd edition](https://nostarch.co
 
 | Book chapters | Learn unit | What an executed query must show |
 | --- | --- | --- |
-| 1–3 | Workspace, grain, filters and sorting (private draft) | Return posted payments that meet the threshold or have unknown amounts. Preserve payment IDs and make ties deterministic. |
-| 4–5 | Types, NULL and data import (private draft) | Load a CSV into a staging table, preserve its source values, classify every record, and reconcile accepted and rejected records. |
-| 7–8 | Keys, joins and constraints (private draft) | Use a composite key and a left join to report every branch. Distinguish no posted rows, unknown amounts and known zero. |
-| 6, 9, 11 | Aggregation and data quality (private draft) | Aggregate at a stated grain, distinguish all eligible rows from known amounts and zeros, and reconcile weighted coverage. Compare mean and median on PostgreSQL. |
-| 12 | Date boundaries and reporting periods (private draft) | Reconcile payments by local posting month using a half-open interval and explicit timezone assumptions. |
-| 12–13 | Subqueries, CTEs and window functions (private draft) | Compare existence checks and joins; preserve detail and measure posted history before filtering flagged rows. |
-| 8, 17, 19 | Reusable reports and query plans (private draft) | Check a view before and after inserts, verify row-by-row equivalence, and inspect selective and broad PostgreSQL plans. |
-| 20 | Reconciliation capstone | Reconcile an unfamiliar batch across tables; submit the executed SQL and explain exceptions and limitations. |
+| 1–3 | Workspace, grain, filters and sorting | Return posted payments that meet the threshold or have unknown amounts. Preserve payment IDs and make ties deterministic. |
+| 4–5 | Types, NULL and data import | Load a CSV into a staging table, preserve its source values, classify every record, and reconcile accepted and rejected records. |
+| 7–8 | Keys, joins and constraints | Use a composite key and a left join to report every branch. Distinguish no posted rows, unknown amounts and known zero. |
+| 6, 9, 11 | Aggregation and data quality | Aggregate at a stated grain, distinguish all eligible rows from known amounts and zeros, and reconcile weighted coverage. Compare mean and median on PostgreSQL. |
+| 12 | Date boundaries and reporting periods | Reconcile payments by local posting month using a half-open interval and explicit timezone assumptions. |
+| 12–13 | Subqueries, CTEs and window functions | Compare existence checks and joins; preserve detail and measure posted history before filtering flagged rows. |
+| 8, 17, 19 | Reusable reports and query plans | Check a view before and after inserts, verify row-by-row equivalence, and inspect selective and broad PostgreSQL plans. |
+| 20 | Settlement reconciliation | Test the method on a smaller batch, then reconcile an unfamiliar batch and submit the executed SQL with observations and limitations. |
 
 Use PostgreSQL for the downloadable scripts and for engine-specific behavior. The installed version in the first local rehearsal was PostgreSQL 16.16. The browser uses the existing SQLite/Pyodide path only for portable exercises, with that difference identified in the task. Both language variants use the same SQL and sample data; only the comments differ. Downloadable solutions use the visible sample only and are behind a collapsed answer block. Browser tests vary source rows rather than accepting a typed result.
 
 ## Release status
 
-The first seven units are provisioned as an unpublished draft with no enrollment code. Each has concept readings, one executable lab, ungraded practice, and a timed review. Units 2–7 also have local PostgreSQL workshops. The course exams, capstone, and a complete student-path rehearsal are still release prerequisites. Do not publish the draft.
+The release adds one reconciliation unit to the seven-unit draft without replacing stored lessons or reviews. It requires the expected eight sections and teaching sessions, eight valid review banks, the midterm, the final, and the instructor-graded project before publishing. The midterm covers the first five units (15 questions, 40 minutes) and the final is cumulative (24 questions, 64 minutes), using cases separate from the section reviews. The approved default enrollment code is managed through normal Learn access controls. The [public catalog entry](https://learn.tamph.com/courses/sql) does not reveal it.
+
+The capstone compares posted ledger entries with a daily bank statement using the complete region, branch and local-date key. Separate starter files hold the ungraded calibration and the assessed project inputs. Only the calibration has a downloadable solution. PostgreSQL reproduced both outputs, reconciled missing times and independently counted source populations. A one-row change affected only its predicted key and the baseline returned after rollback. The project requires two PDFs and an instructor grade rather than an automatic grading job.
+
+The local release audit checked all 70 signed-in session routes and titles in English and Vietnamese and 37 linked local resources. It verified actual code redemption, a five-batch browser lab submission, all ten timed assessment submissions, resuming the final after a language change, the enrollment and finish dates, and uploading and grading two capstone PDFs. Database tests also verified assessment validation, a rejected incomplete release, preserved draft edits, and a repeat provisioning run that left the learner enrollment unchanged. The SQL course's checks used PostgreSQL 16.16 and the Learn SQLite/Pyodide runner.
 
 Verification for this unit: PostgreSQL reproduced all five datasets; the SQLite harness rejected six query mistakes and the unchanged starter; the timed review drew ten non-repeating bilingual forms. A local signed-in Chromium rehearsal verified that the draft was not publicly routable, that a fixture-only preview served the correct localized starter and collapsed solution, and that the Learn worker produced the expected sample in Pyodide. Static SQL files contain only synthetic practice data and the visible formative solution. They are not private files or timed assessment keys.
 
