@@ -5,7 +5,7 @@ import {
   bisTextbook,
 } from "@repo/db/prisma/learning-content/business-information-systems/model";
 import { crowdTextbook } from "@repo/db/prisma/learning-content/crowdfunding/textbook";
-import { corporateFinanceBook, corporateFinanceId, financeBudgetReadings, financeFoundationsReadings, financeTimeValueReadings } from "@repo/db/prisma/learning-content/corporate-finance/textbook";
+import { corporateFinanceBook, corporateFinanceId, financeBudgetReadings, financeFoundationsReadings, financeRiskReadings, financeTimeValueReadings } from "@repo/db/prisma/learning-content/corporate-finance/textbook";
 import { dataVisualizationId, visualBook } from "@repo/db/prisma/learning-content/data-visualization/model";
 import {
   econometricsCompanion,
@@ -266,6 +266,14 @@ const catalog: Record<string, CourseReadings> = {
       online(pair("16.5: Choosing between projects", "16.5: Lựa chọn giữa các dự án"), financeBudgetReadings.choices[1]),
       online(pair("Damodaran: Incremental cash flows", "Damodaran: Dòng tiền tăng thêm"), financeBudgetReadings.incremental[1]),
       online(pair("Chapter 16: Practice problems", "Chương 16: Bài tập"), financeBudgetReadings.practice[1]),
+      online(pair("18.5: Scenario and sensitivity analysis", "18.5: Phân tích kịch bản và độ nhạy"), financeRiskReadings.scenarios[1]),
+      online(pair("Damodaran: NPV break-even", "Damodaran: Ngưỡng NPV bằng 0"), financeRiskReadings.breakEven[1]),
+      online(pair("Managerial Accounting 3.5: Operating leverage", "Kế toán quản trị 3.5: Đòn bẩy hoạt động"), financeRiskReadings.leverage[1]),
+      online(pair("15.1: Individual asset returns", "15.1: Tỷ suất sinh lời của một tài sản"), financeRiskReadings.returns[1]),
+      online(pair("13.5: Probability-weighted outcomes", "13.5: Tính kỳ vọng theo xác suất"), financeRiskReadings.probability[1]),
+      online(pair("15.2: Portfolio risk and diversification", "15.2: Rủi ro danh mục và đa dạng hóa"), financeRiskReadings.portfolio[1]),
+      online(pair("15.3: Beta and CAPM", "15.3: Beta và CAPM"), financeRiskReadings.capm[1]),
+      online(pair("Chapter 15: Practice problems", "Chương 15: Bài tập"), financeRiskReadings.practice[1]),
     ])],
   },
   [accountingId]: {

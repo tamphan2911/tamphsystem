@@ -17,7 +17,7 @@ VND and hypothetical tax amounts do not imply Canadian or Vietnamese tax rules.
 | 1 | Financial decisions and cash from the business | Ch. 1–3, especially §§1.1, 2.3 and 3.1 | Authored: decisions, profit vs. cash, operating working capital, FCFF and investor cash bridge; VND workshop, five ungraded checks, and section review |
 | 2 | Time value of money and dated cash flows | Ch. 5–6 | Authored: single and dated cash flows, annuities and perpetuities, rate conversion and loan amortization; two VND workshops, five ungraded checks, and section review |
 | 3 | Capital budgeting and project cash flows | Ch. 9–10 | Authored: NPV, payback, IRR limits, choice across projects, incremental and after-tax cash flows; two VND workshops, five ungraded checks, and section review |
-| 4 | Project uncertainty and risk | Ch. 11–13 | Planned: sensitivity, scenarios, break-even, diversification and required return |
+| 4 | Project uncertainty, risk and required returns | Ch. 11–13 | Authored: forecasts, scenario and sensitivity analysis, three break-even thresholds, operating leverage, diversification and CAPM; two workshops, five ungraded checks, and section review |
 | 5 | Cost of capital and valuation | Ch. 14 and Ch. 7–8 as needed | Planned: debt/equity inputs, WACC assumptions and cash-flow consistency |
 | 6 | Financing structure and payout | Ch. 15–17 | Planned: raising capital, leverage, distress and payout effects |
 | 7 | Financial planning and operating liquidity | Ch. 4 and Ch. 18–20 | Planned: cash budgets, financing gaps, operating cycle and trade-offs |
@@ -44,6 +44,15 @@ without repeats across ten draws. Desktop English and mobile Vietnamese
 rehearsals covered the reading sidebar, ten lessons, tables, hidden solutions
 and timed review. The draft migration preserves prior sessions, banks,
 enrollment and completion records, and does not publish the course.
+
+Project risk checks: at base prices and unit costs, the first whole volume
+meeting the financial hurdle is 219 units. Under the stated probabilities,
+expected NPV is 15.13 million VND and the chance of a negative NPV is 25%.
+The portfolio case reconciles market beta by two methods and gives a 5.75%
+CAPM benchmark. The unit's theory lessons precede both workshops; English
+desktop and Vietnamese mobile rehearsals covered the sidebar, ten lessons,
+collapsed solutions and section review. The 100 bilingual review items cover
+ten non-repeating draws, without changing earlier questions or progress.
 
 Place separate timed exams using the LMS's instructional boundary and author a
 capstone with a project's economic value, an explicit funding choice, and a cash

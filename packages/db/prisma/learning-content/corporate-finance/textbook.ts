@@ -54,3 +54,20 @@ export const financeBudgetReadings = {
   ] as const,
   practice: open("OpenStax Chapter 16 problems", "16-problems"),
 };
+
+export const financeRiskReadings = {
+  scenarios: open("OpenStax §18.5", "18-5-forecasting-cash-flow-and-assessing-the-value-of-growth"),
+  breakEven: [
+    "Damodaran, Chapter 5: Sensitivity Analysis and Break Even",
+    "https://pages.stern.nyu.edu/~adamodar/pdfiles/acf3E/book/ch5.pdf#page=37",
+  ] as const,
+  leverage: [
+    "OpenStax Managerial Accounting §3.5",
+    "https://openstax.org/books/principles-managerial-accounting/pages/3-5-calculate-and-interpret-a-companys-margin-of-safety-and-operating-leverage",
+  ] as const,
+  returns: open("OpenStax §15.1", "15-1-risk-and-return-to-an-individual-asset"),
+  probability: open("OpenStax §13.5", "13-5-probability-distributions"),
+  portfolio: open("OpenStax §15.2", "15-2-risk-and-return-to-multiple-assets"),
+  capm: open("OpenStax §15.3", "15-3-the-capital-asset-pricing-model-capm"),
+  practice: open("OpenStax Chapter 15 problems", "15-problems"),
+};
