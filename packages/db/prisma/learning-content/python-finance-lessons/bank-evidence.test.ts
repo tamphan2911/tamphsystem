@@ -4,12 +4,16 @@ import { test } from "node:test";
 import {
   drawQuestions,
   hasRotationCapacity,
+  publicQuestions,
   scoreAttempt,
   slotKey,
 } from "../../../../../apps/web/sites/learn/lib/exerciseRules";
 import { focusedBlueprint, moduleBlueprint } from "../applied-practice";
 import { composeAssessment, moduleAssessmentBank } from "../assessment-banks";
-import { beginnerEvidenceRevisions } from "./bank-evidence";
+import {
+  beginnerDiagnosticRevisions,
+  beginnerEvidenceRevisions,
+} from "./bank-evidence";
 import { beginnerPythonBank } from "./remaster-bank";
 import { beginnerPythonModules } from "./remaster";
 
@@ -57,8 +61,9 @@ const plans = [
   },
 ];
 
-test("all 26 assessments retain their rotation and points and use new bilingual code questions", () => {
-  let replaced = 0;
+test("all 26 assessments retain their rotation and points and use verified bilingual code questions", () => {
+  let evidenceCount = 0;
+  let diagnosticsCount = 0;
   for (const plan of plans) {
     const original = beginnerPythonBank(
       plan.id,
@@ -66,9 +71,14 @@ test("all 26 assessments retain their rotation and points and use new bilingual 
       ids,
       plan.module,
     );
-    const revised = beginnerEvidenceRevisions(original.questions, ids);
-    replaced += revised.length;
+    const evidence = beginnerEvidenceRevisions(original.questions, ids);
+    const diagnostics = beginnerDiagnosticRevisions(original.questions, ids);
+    evidenceCount += evidence.length;
+    diagnosticsCount += diagnostics.length;
+    const revised = [...evidence, ...diagnostics];
+    assert.equal(revised.length, original.questions.length, plan.id);
     const updates = new Map(revised.map(({ stock, data }) => [stock.id, data]));
+    assert.equal(updates.size, original.questions.length, plan.id);
     const questions = original.questions.map((q) => ({
       ...q,
       ...updates.get(q.id),
@@ -103,6 +113,9 @@ test("all 26 assessments retain their rotation and points and use new bilingual 
         (x) => x,
       );
       assert.ok(item?.vi);
+      const [publicItem] = publicQuestions([item]);
+      assert.ok(publicItem && !("definition" in publicItem));
+      assert.ok(publicItem.vi && !("correct" in publicItem.vi));
       const correct = data.definition.correct[0]!;
       assert.equal(scoreAttempt([item], { [item.id]: String(correct) }), 10);
       assert.equal(
@@ -134,7 +147,8 @@ test("all 26 assessments retain their rotation and points and use new bilingual 
       history.push(draw.map((q) => q.id));
     }
   }
-  assert.equal(replaced, 3325);
+  assert.equal(evidenceCount, 3325);
+  assert.equal(diagnosticsCount, 2200);
 });
 
 test("Python confirms every distinct trace or distinguishing input has exactly one correct option", () => {
@@ -147,10 +161,10 @@ test("Python confirms every distinct trace or distinguishing input has exactly o
       ids,
       plan.module,
     );
-    for (const { entry, data } of beginnerEvidenceRevisions(
-      original.questions,
-      ids,
-    )) {
+    for (const { entry, data } of [
+      ...beginnerEvidenceRevisions(original.questions, ids),
+      ...beginnerDiagnosticRevisions(original.questions, ids),
+    ]) {
       const en = snippet.exec(data.prompt)?.[1];
       const vi = snippet.exec(data.promptVi)?.[1];
       assert.equal(en, entry.code);

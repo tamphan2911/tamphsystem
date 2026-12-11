@@ -10,23 +10,46 @@ import {
   moduleAssessmentBank,
 } from "../packages/db/prisma/learning-content/assessment-banks";
 import { modulePlans } from "../packages/db/prisma/learning-content/python-finance-lessons";
-import { beginnerEvidenceRevisions } from "../packages/db/prisma/learning-content/python-finance-lessons/bank-evidence";
+import {
+  beginnerDiagnosticRevisions,
+  beginnerEvidenceRevisions,
+} from "../packages/db/prisma/learning-content/python-finance-lessons/bank-evidence";
 import { beginnerPythonBank } from "../packages/db/prisma/learning-content/python-finance-lessons/remaster-bank";
 import type { LedgerKey } from "../packages/db/prisma/learning-content/python-finance-lessons/remaster-cases";
 import { beginnerPythonCourseId } from "../packages/db/prisma/learning-content/python-finance-lessons/remaster";
 
-const marker = "beginner-python-evidence-bank-v1";
-const baseMarker = "beginner-python-ledger-v1";
+export function provisionBeginnerPythonEvidence(tx: Prisma.TransactionClient) {
+  return provisionQuestionRevisions(
+    tx,
+    "beginner-python-ledger-v1",
+    "beginner-python-evidence-bank-v1",
+    beginnerEvidenceRevisions,
+  );
+}
 
-export async function provisionBeginnerPythonEvidence(
+export function provisionBeginnerPythonDiagnostics(
   tx: Prisma.TransactionClient,
+) {
+  return provisionQuestionRevisions(
+    tx,
+    "beginner-python-evidence-bank-v1",
+    "beginner-python-diagnostics-bank-v1",
+    beginnerDiagnosticRevisions,
+  );
+}
+
+async function provisionQuestionRevisions(
+  tx: Prisma.TransactionClient,
+  baseMarker: string,
+  marker: string,
+  revisions: typeof beginnerEvidenceRevisions,
 ) {
   const courseId = beginnerPythonCourseId;
   const rollout = await tx.learnProvisioning.findMany({
     where: { key: { in: [baseMarker, marker] } },
     select: { key: true },
   });
-  if (rollout.length !== 1 || rollout[0]?.key !== baseMarker) return;
+  if (rollout.length !== 1 || rollout[0]?.key !== baseMarker) return 0;
   const modules = await tx.module.findMany({
     where: { courseId },
     orderBy: [{ order: "asc" }, { id: "asc" }],
@@ -47,10 +70,10 @@ export async function provisionBeginnerPythonEvidence(
     const matching = modules.filter(({ sessions }) =>
       sessions.some(({ id }) => id.startsWith(`python-finance-${key}-`)),
     );
-    if (matching.length !== 1 || moduleById.has(matching[0]!.id)) return;
+    if (matching.length !== 1 || moduleById.has(matching[0]!.id)) return 0;
     moduleById.set(matching[0]!.id, key);
   }
-  if (moduleById.size !== modules.length) return;
+  if (moduleById.size !== modules.length) return 0;
   const banks = new Map(
     modules.map(({ id }) => [
       id,
@@ -90,10 +113,9 @@ export async function provisionBeginnerPythonEvidence(
       const original = beginnerPythonBank(id, previous, moduleById, module.id);
       if (!isDeepStrictEqual(learnExercise.blueprint, original.blueprint))
         continue;
-      const replacements = beginnerEvidenceRevisions(
-        original.questions,
-        moduleById,
-      ).map(({ stock, data }) => ({ stock, data }));
+      const replacements = revisions(original.questions, moduleById).map(
+        ({ stock, data }) => ({ stock, data }),
+      );
       // Frozen attempts store their own questions. A customized row cannot match the original payload.
       revised += await tx.$executeRaw`
         UPDATE "LearnBankQuestion" AS q
@@ -110,7 +132,6 @@ export async function provisionBeginnerPythonEvidence(
   }
   if (revised) await validateCourseAssessments(tx, courseId);
   await tx.learnProvisioning.create({ data: { key: marker } });
-  console.info(
-    `Introductory Python assessment revision: ${revised} stock items updated.`,
-  );
+  console.info(`${marker}: ${revised} stock items updated.`);
+  return revised;
 }

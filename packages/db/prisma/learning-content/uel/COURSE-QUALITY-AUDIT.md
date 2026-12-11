@@ -196,6 +196,41 @@ give way to a corrected result. A Windows Tk rehearsal invokes the actual
 buttons and checks resized layout. The rollout preserves an instructor's
 edited capstone, a completed self-check and a frozen final attempt.
 
+The grading audit confirms the old matching items sit in a retired pool and
+cannot be drawn. The remaining 2,200 stock questions in active pools now ask
+learners to trace a Python program or select an input that exposes a bug. This
+removes explanations that could fit more than one snippet. All 5,525 active
+stock items across the 26 timed banks now use one of these two formats.
+Python verifies the unique keyed answer for each distinct code and option
+set. A populated upgrade replay verifies the same IDs, scoring blueprint,
+timers, ten-attempt rotation, instructor edits, saved answers and progress.
+
+### Introduction to Python: Syllabus Coverage
+
+The 2023 English and 2024 Vietnamese UEL BFF3010 syllabi in Drive are
+coverage references, not the exact teaching order. Charles R. Severance's
+[Python for Everybody](https://www.py4e.com/book) is the main reading.
+Kenneth Lambert's *Fundamentals of Python: First Programs* was found in
+Drive and checked as an alternate. Use the exercise pathways rather than
+asking learners to reproduce either source's examples.
+
+| Unit | Where learners practice the main syllabus skills |
+| --- | --- |
+| Setup and tools | Install Anaconda, choose an environment, launch Notebook from Navigator or from another Windows drive, and run a fresh kernel. VS Code and PyCharm are alternatives. |
+| Numbers and input | Convert text explicitly, use integer and decimal operations in the correct order, and distinguish syntax, runtime, and incorrect-result errors. |
+| Conditions and loops | Trace branches, short-circuiting, accumulators, while-loop boundaries, first matches, and loop completion. |
+| Functions | Return values, scope, defaults, sort keys, and recursion are taught separately; callable utilities are applied in the fee and report exercises. |
+| Strings | Keep leading zeros, split once, reject extra fields when required, and format text for a report. |
+| Lists | Edit, slice, and sort a copy; preserve the order of transactions; keep one result per inner list or batch. |
+| Files | Work with relative paths and UTF-8, use safe file modes, and distinguish a missing CSV field from a blank value and a recorded zero. |
+| Tkinter | Use the official Tkinter documentation for events and layout, test the parser without a GUI, and wire and test the capstone. |
+
+Each section has two timed practices and a section review. The midterm
+covers the first five units; the cumulative final covers all eight. Minor
+syllabus APIs are not all dedicated lessons. Do not require `eval` for input
+conversion; use explicit parsers. The full signed-in production lesson and
+assessment walkthrough is still open.
+
 Microeconomics: six original slider labs now connect their equations to a
 worked comparison and a new no-code case. Students interpret feasibility,
 surplus at a fixed price, budget constraints, shutdown, lost surplus, and
