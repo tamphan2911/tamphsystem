@@ -62,3 +62,29 @@ all ten form rotations and retention of learner progress, saved attempts
 and instructor edits on rerun. All ten session routes were rehearsed in
 desktop English and mobile Vietnamese, including opening both workshop
 solutions and starting the review without exposing grading keys.
+
+## Unit 2: Futures Hedge Sizing and Basis Risk
+
+| Theory lesson | Book location | Assigned companion |
+| --- | --- | --- |
+| Exposure direction and tradeoffs | §§3.1–3.2, pp. 70 and 72 | Iowa State Extension, Crop Price Hedging Basics |
+| Signed basis and effective price | §3.3, p. 75 | Iowa State Extension, Using Hedging in a Marketing Program |
+| Cross-hedge ratio and price-change variance | §3.4, p. 79 | MIT OpenCourseWare, Risk Management, cross-hedge derivation |
+| Whole contracts and cash feasibility | §3.4 and §2.4 | Bank of England, System-Wide Exploratory Scenario, cash needs and responses |
+| Rolling and applying an index beta target | §§3.5–3.6, pp. 84 and 89 | Iowa State Extension, rolling examples and calendar spread risk |
+
+The sale workshop compares 0, 8 and 12 short contracts against the same
+120-tonne local sale. After fees, the one-for-one hedge yields 18.588 or
+18.638 million VND per tonne, rather than fixing the local price. The
+independent case finds a theoretical 9.75 contracts but 10 would need
+180 million VND against 170 million available. Nine minimizes the modeled
+variance among feasible sizes; a lower correlation changes the best size
+to five. Both provide all inputs and keep their solutions collapsed.
+
+Five assigned companion destinations returned successfully. Independent
+checks reproduced workshop receipts, both funding outcomes and both basis
+signs, and exercised ten distinct forms from a 100-item bilingual review.
+The append requires exactly the existing mechanics unit on a private course
+and preserves edited content, enrollments, dated completions and attempts.
+Desktop English and mobile Vietnamese checks covered all ten new routes,
+the exact reading placements, both solutions and the timed review.

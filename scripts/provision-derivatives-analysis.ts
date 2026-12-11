@@ -3,18 +3,37 @@ import {
   assessmentContent,
   assessmentTitle,
 } from "../apps/web/sites/learn/lib/assessmentStructure";
+import { derivativeHedgingReview } from "../packages/db/prisma/learning-content/derivatives-analysis/hedging-review";
+import { derivativeHedging } from "../packages/db/prisma/learning-content/derivatives-analysis/hedging";
 import { derivativeMechanicsReview } from "../packages/db/prisma/learning-content/derivatives-analysis/mechanics-review";
 import { derivativeMechanics } from "../packages/db/prisma/learning-content/derivatives-analysis/mechanics";
-import { derivativesAnalysisId } from "../packages/db/prisma/learning-content/derivatives-analysis/textbook";
+import {
+  derivativeMechanicsId,
+  derivativesAnalysisId,
+} from "../packages/db/prisma/learning-content/derivatives-analysis/textbook";
 
 export function buildDerivativeMechanics(): Prisma.ModuleCreateWithoutCourseInput {
-  const { lessons, ...module } = derivativeMechanics;
+  return buildUnit(derivativeMechanics, derivativeMechanicsReview(), 1);
+}
+
+export function buildDerivativeHedging(): Prisma.ModuleCreateWithoutCourseInput {
+  return buildUnit(derivativeHedging, derivativeHedgingReview(), 2);
+}
+
+function buildUnit(
+  { lessons, ...module }: typeof derivativeMechanics,
+  {
+    seconds,
+    blueprint,
+    questions,
+  }: ReturnType<typeof derivativeMechanicsReview>,
+  order: number,
+): Prisma.ModuleCreateWithoutCourseInput {
   const kind = "SECTION_REVIEW" as const;
   const title = assessmentTitle(kind, module);
-  const { seconds, blueprint, questions } = derivativeMechanicsReview();
   return {
     ...module,
-    order: 1,
+    order,
     sessions: {
       create: [
         ...lessons.map(({ key, ...lesson }, index) => ({
@@ -75,6 +94,42 @@ export async function provisionDerivativesAnalysisDraft(
         "Đọc điều khoản phái sinh, định giá hợp đồng cơ bản với giả định không có cơ hội kinh doanh chênh lệch giá, rồi kiểm tra phòng hộ cả về lỗ lẫn hạn cần tiền. Khóa học theo ấn bản quốc tế thứ 11 của giáo trình John Hull. Nên học Đầu tư tài chính, xác suất cơ bản và giá trị thời gian của tiền. Không cần tài khoản giao dịch hay lập trình.",
       modules: { create: buildDerivativeMechanics() },
     },
+  });
+  return true;
+}
+
+export function provisionDerivativeHedging(tx: Prisma.TransactionClient) {
+  return appendDerivativeUnit(
+    tx,
+    [derivativeMechanicsId],
+    buildDerivativeHedging,
+  );
+}
+
+async function appendDerivativeUnit(
+  tx: Prisma.TransactionClient,
+  expected: readonly string[],
+  build: () => Prisma.ModuleCreateWithoutCourseInput,
+) {
+  const id = derivativesAnalysisId;
+  await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${"learn-provision:" + id}))`;
+  const draft = await tx.course.findUnique({
+    where: { id },
+    select: {
+      isPublished: true,
+      modules: { orderBy: { order: "asc" }, select: { id: true, order: true } },
+    },
+  });
+  if (
+    !draft ||
+    draft.isPublished ||
+    draft.modules.length !== expected.length ||
+    draft.modules.some((m, i) => m.id !== expected[i] || m.order !== i + 1)
+  )
+    return false;
+  await tx.course.update({
+    where: { id },
+    data: { modules: { create: build() } },
   });
   return true;
 }

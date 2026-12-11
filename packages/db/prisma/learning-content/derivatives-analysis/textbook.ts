@@ -2,6 +2,7 @@ import { p } from "../textbook-path/model";
 
 export const derivativesAnalysisId = "derivatives-analysis";
 export const derivativeMechanicsId = `${derivativesAnalysisId}-contract-mechanics`;
+export const derivativeHedgingId = `${derivativesAnalysisId}-hedge-sizing`;
 
 export const derivativesBook = {
   author: "John C. Hull",
@@ -30,5 +31,28 @@ export const derivativeMechanicsReadings = {
   delivery: [
     "CFTC Futures Glossary: Cash settlement, delivery and settlement price",
     "https://www.cftc.gov/LearnAndProtect/AdvisoriesAndArticles/CFTCGlossary/index.htm",
+  ] as const,
+};
+
+export const derivativeHedgingReadings = {
+  direction: [
+    "Iowa State University Extension: Crop Price Hedging Basics",
+    "https://www.extension.iastate.edu/AgDM/crops/html/a2-60.html",
+  ] as const,
+  basis: [
+    "Iowa State University Extension: Using Hedging in a Marketing Program",
+    "https://www.extension.iastate.edu/AgDM/crops/html/a2-61.html",
+  ] as const,
+  ratio: [
+    "MIT OpenCourseWare: Cross Hedging and the Minimum-Variance Ratio",
+    "https://ocw.mit.edu/courses/15-433-investments-spring-2003/2bca024b70143e5d8f63df171c30e83f_1543316riskmanagement.pdf#page=17",
+  ] as const,
+  funding: [
+    "Bank of England: Liquidity Impact of the System-Wide Exploratory Scenario",
+    "https://www.bankofengland.co.uk/financial-stability/boe-system-wide-exploratory-scenario-exercise/boe-swes-exercise-final-report",
+  ] as const,
+  roll: [
+    "Iowa State University Extension: Basis and Spread Risk when Rolling",
+    "https://www.extension.iastate.edu/AgDM/crops/html/a2-74.html",
   ] as const,
 };

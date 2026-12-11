@@ -8,7 +8,7 @@ import { crowdTextbook } from "@repo/db/prisma/learning-content/crowdfunding/tex
 import { corporateFinanceBook, corporateFinanceId, financeBudgetReadings, financeFoundationsReadings, financeLiquidityReadings, financeRiskReadings, financeStructureReadings, financeTimeValueReadings, financeValuationReadings } from "@repo/db/prisma/learning-content/corporate-finance/textbook";
 import { financialInvestmentId, investmentBook, investmentPolicyReadings, investmentReturnsId, investmentReturnReadings, investmentDiversificationId, investmentDiversificationReadings, investmentFactorsId, investmentFactorReadings, investmentBondCurrencyId, investmentBondCurrencyReadings, investmentRebalancingId, investmentRebalancingReadings, investmentPerformanceId, investmentPerformanceReadings, investmentGovernanceId, investmentGovernanceReadings } from "@repo/db/prisma/learning-content/financial-investment/textbook";
 import { dataVisualizationId, visualBook } from "@repo/db/prisma/learning-content/data-visualization/model";
-import { derivativeMechanicsReadings, derivativesAnalysisId, derivativesBook } from "@repo/db/prisma/learning-content/derivatives-analysis/textbook";
+import { derivativeHedgingId, derivativeHedgingReadings, derivativeMechanicsReadings, derivativesAnalysisId, derivativesBook } from "@repo/db/prisma/learning-content/derivatives-analysis/textbook";
 import {
   econometricsCompanion,
   econometricsTextbook,
@@ -277,6 +277,16 @@ const catalog: Record<string, CourseReadings> = {
         online(pair("Bank of England: Central clearing, netting and collateral", "Ngân hàng Trung ương Anh: Bù trừ tập trung, bù trừ ròng và bảo đảm"), derivativeMechanicsReadings.clearing[1]),
         online(pair("UK HMRC: Daily settlement and margin", "HMRC Anh: Thanh toán và ký quỹ hằng ngày"), derivativeMechanicsReadings.daily[1]),
         online(pair("CFTC Glossary: Delivery and final settlement", "Từ điển CFTC: Giao tài sản và thanh toán cuối kỳ"), derivativeMechanicsReadings.delivery[1]),
+      ],
+    }, {
+      id: "derivative-hedging-readings",
+      title: pair("Futures hedge sizing and basis risk", "Quy mô phòng hộ bằng hợp đồng tương lai và rủi ro chênh lệch cơ sở"),
+      items: [
+        online(pair("Iowa State Extension: Sale and purchase hedges", "Iowa State Extension: Phòng hộ khoản bán và khoản mua"), derivativeHedgingReadings.direction[1]),
+        online(pair("Iowa State Extension: Basis and effective sale price", "Iowa State Extension: Chênh lệch cơ sở và giá thực nhận"), derivativeHedgingReadings.basis[1]),
+        online(pair("MIT OpenCourseWare: Minimum-variance cross hedging", "MIT OpenCourseWare: Phòng hộ chéo theo phương sai tối thiểu"), derivativeHedgingReadings.ratio[1]),
+        online(pair("Bank of England: Margin and liquidity under stress", "Ngân hàng Trung ương Anh: Ký quỹ và thanh khoản khi căng thẳng"), derivativeHedgingReadings.funding[1]),
+        online(pair("Iowa State Extension: Rolling and calendar spreads", "Iowa State Extension: Chuyển kỳ hạn và chênh lệch giá giữa các tháng"), derivativeHedgingReadings.roll[1]),
       ],
     }],
   },
@@ -993,6 +1003,13 @@ export function courseReadings(
 ): CourseReadings {
   if (!Object.hasOwn(catalog, courseId)) return { groups: [] };
   const entry = catalog[courseId]!;
+  if (courseId === derivativesAnalysisId)
+    return {
+      ...entry,
+      groups: entry.groups.filter(({ id }) =>
+        id !== "derivative-hedging-readings" || moduleIds.includes(derivativeHedgingId),
+      ),
+    };
   if (courseId === financialInvestmentId)
     return {
       ...entry,
