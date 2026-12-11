@@ -141,9 +141,16 @@ export function LearnPlot({
                       lang ? "Cận trên" : "Upper bound",
                       lang ? "Ước lượng" : "Estimate",
                     ][index] ?? "")
-                  : (data.xTicks?.find(([value]) => value === a)?.[1][lang] ??
-                    data.legend?.[tone]?.[lang] ??
-                    ""),
+                  : data.kind === "time-series" && data.legend
+                    ? [
+                        data.xTicks?.find(([value]) => value === a)?.[1][lang],
+                        data.legend[tone]?.[lang],
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")
+                    : (data.xTicks?.find(([value]) => value === a)?.[1][lang] ??
+                      data.legend?.[tone]?.[lang] ??
+                      ""),
             first:
               data.kind === "ecdf"
                 ? lang

@@ -471,6 +471,9 @@ const catalog: Record<string, CourseReadings> = {
       online(pair("Chapter 9: Compare distributions", "Chương 9: So sánh nhiều phân bố"), visualBook.url + "boxplots-violins.html"),
       online(pair("Chapter 12: Scatterplots and association", "Chương 12: Biểu đồ phân tán và mối liên hệ"), visualBook.url + "visualizing-associations.html"),
       online(pair("Chapter 16: Visualizing uncertainty", "Chương 16: Trực quan hóa độ bất định"), visualBook.url + "visualizing-uncertainty.html"),
+      online(pair("Chapter 13: Time series", "Chương 13: Chuỗi thời gian"), visualBook.url + "time-series.html"),
+      online(pair("Chapter 14: Trends and smoothing", "Chương 14: Xu hướng và làm trơn"), visualBook.url + "visualizing-trends.html"),
+      online(pair("Chapter 21: Small multiples", "Chương 21: Biểu đồ nhiều ô"), visualBook.url + "multi-panel-figures.html"),
     ])],
   },
   [statisticsCourseId]: {

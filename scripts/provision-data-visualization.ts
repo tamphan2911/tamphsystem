@@ -12,6 +12,8 @@ import { encodingsUnit } from "../packages/db/prisma/learning-content/data-visua
 import { dataVisualizationId as id } from "../packages/db/prisma/learning-content/data-visualization/model";
 import { relationshipsReview } from "../packages/db/prisma/learning-content/data-visualization/relationships-review";
 import { relationshipsUnit } from "../packages/db/prisma/learning-content/data-visualization/relationships-unit";
+import { timeSeriesReview } from "../packages/db/prisma/learning-content/data-visualization/time-series-review";
+import { timeSeriesUnit } from "../packages/db/prisma/learning-content/data-visualization/time-series-unit";
 
 export function buildDataVisualizationFoundations(): Prisma.ModuleCreateWithoutCourseInput {
   return buildUnit(encodingsUnit, encodingsReview(), 1);
@@ -124,6 +126,22 @@ export async function provisionDataVisualizationRelationships(
     [encodingsUnit.id, comparisonsUnit.id, distributionsUnit.id],
     relationshipsUnit,
     relationshipsReview,
+  );
+}
+
+export async function provisionDataVisualizationTimeSeries(
+  tx: Prisma.TransactionClient,
+) {
+  return appendUnit(
+    tx,
+    [
+      encodingsUnit.id,
+      comparisonsUnit.id,
+      distributionsUnit.id,
+      relationshipsUnit.id,
+    ],
+    timeSeriesUnit,
+    timeSeriesReview,
   );
 }
 
