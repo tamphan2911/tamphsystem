@@ -7,6 +7,7 @@ import { sqlCapstoneId } from "@repo/db/prisma/learning-content/sql/reconciliati
 import { capstoneId as chartAuditCapstoneId } from "@repo/db/prisma/learning-content/data-visualization/readability-data";
 import { accountingCapstoneId } from "@repo/db/prisma/learning-content/principles-of-accounting/capstone-data";
 import { financeCapstoneId } from "@repo/db/prisma/learning-content/corporate-finance/capstone";
+import { securitiesCapstoneId } from "@repo/db/prisma/learning-content/securities-analysis/capstone";
 
 export const projectPassScore = PASS_SCORE;
 
@@ -510,8 +511,29 @@ const financeRubric = [
   { key: "references", label: "Decision and verification", detail: "Defend a conditional decision with traceable schedules, dated next steps and limits on what the forecast proves." },
 ] as const;
 
+const securitiesSlots = [
+  { kind: "PROPOSAL", label: "Security research memo", extension: "pdf", maxMB: 4 },
+  { kind: "LITERATURE_REVIEW", label: "Evidence and valuation appendix", extension: "pdf", maxMB: 8 },
+] as const;
+
+const securitiesRubric = [
+  { key: "question", label: "Dated evidence and claim rights", detail: "Trace the sources available on the decision date; distinguish senior unsecured debt from common equity." },
+  { key: "literature", label: "Equity values and assumptions", detail: "Reproduce stable reinvestment, the discounted FCFF and equity bridge, a WACC sensitivity and the normalized peer comparison." },
+  { key: "methods", label: "Bond cash flows and spread", detail: "Price both scenarios from dated coupon and principal cash flows. Compare full prices and isolate the spread shock." },
+  { key: "search", label: "Debt service and cash reserve", detail: "Separate a payment gap from a reserve gap, and explain why interest coverage does not prove liquidity." },
+  { key: "references", label: "Conclusion and next evidence", detail: "Defend the conclusion for the chosen security and give two observable conditions that would change it." },
+] as const;
+
 function instructorProject(sessionId: string) {
   switch (sessionId) {
+    case securitiesCapstoneId:
+      return {
+        slots: securitiesSlots,
+        rubric: securitiesRubric,
+        filenames: ["security-research-memo", "evidence-valuation-appendix"],
+        uploadError: "Upload the security research memo and evidence and valuation appendix as separate PDFs within the listed limits.",
+        instructions: "An instructor grades this project. Submit the security research memo and evidence and valuation appendix as separate PDFs.",
+      };
     case financeCapstoneId:
       return {
         slots: financeSlots,

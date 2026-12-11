@@ -5,7 +5,7 @@ security; Corporate Finance considers the firm's own capital decisions, and
 Financial Investment will consider positions together in a portfolio.
 
 The primary text is Jerald E. Pinto (ed.), [Equity Asset Valuation, 4e](https://www.wiley.com/en-us/equity-asset-valuation-4th-edition-p-9781119628101)
-(Wiley, 2020). Use CFA Institute's [Fixed Income Analysis, 5e](https://www.wiley.com/en-us/fixed-income-analysis-5th-edition-p-9781119850564)
+(Wiley, 2020). Use CFA Institute's [Fixed Income Analysis, 5e](https://catalogimages.wiley.com/images/db/pdf/9781119850540.toc.pdf)
 for bond topics. The connected Drive title search and synced `UEL/Ebook`
 search did not confirm copies of these editions. Where possible use previews
 on the publisher's own site and assigned open readings; the required teaching
@@ -26,9 +26,7 @@ Pinto ch. 1's market context and return objectives follow in units 2–3;
 private-company valuation limits follow in unit 6. International market
 statistics in the preview are historical, not current data. Topics in advanced
 fixed-income portfolio management are outside this single-security course.
-The eight teaching units are authored. The course remains unpublished until
-the cumulative midterm and final, instructor-graded memo and course-wide audit
-are complete. Use hypothetical VND workshops and a dated, traceable
+The eight teaching units use hypothetical VND workshops and a dated, traceable
 issuer filing for disclosure analysis; no live trade is required.
 
 ## Unit 1 reading and assessment map
@@ -243,3 +241,30 @@ timed forms. Local browser checks covered all nine lessons, the reading
 sidebar, collapsed answers, both workshop tables and the timed review in
 desktop English and mobile Vietnamese. The append tests preserve earlier
 edited lessons, enrollment, completion and a saved timed attempt.
+
+## Course assessments and release
+
+Each unit keeps its own ten-question review (32 minutes, 100-item bank).
+The separate midterm follows the Unit 6 review and covers Units 1–6 with
+18 questions in 48 minutes. The cumulative final follows Unit 8 and covers
+all eight units with 24 questions in 64 minutes. Each exam draws three
+questions per unit, moving from definitions and interpretation to applied
+valuation and evidence checks. The exam banks contain 180 and 240 original
+bilingual questions respectively, with ten non-repeating forms per exam.
+
+The final project is a two-PDF, instructor-graded security research memo.
+The fictional evidence log distinguishes a filing from closing quotes and a
+later financing letter. Both versions ask learners to reconcile the equity,
+bond and debt-service estimates before choosing one security to discuss.
+Three partial checks are available in a collapsed section; the answer and
+recommendation are not public on the lesson page. The base equity estimate
+is 22.66 thousand VND per share, versus 19.84 under the WACC stress and 19.00
+on the normalized peer multiple. The bond values are 99.70 and 96.20 per
+100 after widening the spread. The cash timing stress leaves 10 billion VND
+unfunded for debt service, or 30 billion for both service and the reserve.
+
+The publication transaction verifies the eight modules and their lesson
+order, the eight ready reviews, both exams and the instructor capstone.
+It preserves existing enrollment codes, edited questions and lessons, and
+learner records on rerun. Students use normal Learn enrollment controls;
+the catalog does not expose enrollment codes.

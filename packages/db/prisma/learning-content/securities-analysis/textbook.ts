@@ -20,7 +20,7 @@ export const securitiesBook = {
 };
 
 export const fixedIncomeTextbook =
-  "https://www.wiley.com/en-us/fixed-income-analysis-5th-edition-p-9781119850564";
+  "https://catalogimages.wiley.com/images/db/pdf/9781119850540.toc.pdf";
 
 const open = (label: string, slug: string): Passage => [
   label,

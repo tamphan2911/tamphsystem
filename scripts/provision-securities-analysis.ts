@@ -1,12 +1,17 @@
-import type { Prisma } from "@prisma/client";
+import type { LearnAssessmentKind, Prisma } from "@prisma/client";
 import {
   assessmentContent,
+  assessmentPlacement,
   assessmentTitle,
+  courseSequence,
+  validateCourseAssessments,
 } from "../apps/web/sites/learn/lib/assessmentStructure";
+import { createEnrollmentCode } from "../apps/web/sites/learn/lib/enrollmentCodes";
 import { securitiesBondPricingReview } from "../packages/db/prisma/learning-content/securities-analysis/bond-pricing-review";
 import { securitiesBondPricing } from "../packages/db/prisma/learning-content/securities-analysis/bond-pricing";
 import { securitiesBondRiskReview } from "../packages/db/prisma/learning-content/securities-analysis/bond-risk-review";
 import { securitiesBondRisk } from "../packages/db/prisma/learning-content/securities-analysis/bond-risk";
+import { securitiesCapstone } from "../packages/db/prisma/learning-content/securities-analysis/capstone";
 import { securitiesCashFlowsReview } from "../packages/db/prisma/learning-content/securities-analysis/cash-flow-review";
 import { securitiesCashFlows } from "../packages/db/prisma/learning-content/securities-analysis/cash-flows";
 import { securitiesClaimsReview } from "../packages/db/prisma/learning-content/securities-analysis/claims-review";
@@ -15,6 +20,12 @@ import { securitiesComparativesReview } from "../packages/db/prisma/learning-con
 import { securitiesComparatives } from "../packages/db/prisma/learning-content/securities-analysis/comparatives";
 import { securitiesDividendsReview } from "../packages/db/prisma/learning-content/securities-analysis/dividend-review";
 import { securitiesDividends } from "../packages/db/prisma/learning-content/securities-analysis/dividends";
+import {
+  securitiesExam,
+  securitiesExamId,
+  securitiesFinalScope,
+  securitiesMidtermScope,
+} from "../packages/db/prisma/learning-content/securities-analysis/exams";
 import { securitiesIssuerReview } from "../packages/db/prisma/learning-content/securities-analysis/issuer-review";
 import { securitiesIssuer } from "../packages/db/prisma/learning-content/securities-analysis/issuer";
 import { securitiesValuationFoundations } from "../packages/db/prisma/learning-content/securities-analysis/valuation-foundations";
@@ -29,6 +40,19 @@ import {
   securityIssuerId,
   securityValuationId,
 } from "../packages/db/prisma/learning-content/securities-analysis/textbook";
+
+const units = [
+  securitiesClaims,
+  securitiesIssuer,
+  securitiesValuationFoundations,
+  securitiesDividends,
+  securitiesCashFlows,
+  securitiesComparatives,
+  securitiesBondPricing,
+  securitiesBondRisk,
+];
+const completionKey = `learn-content:${id}:assessed-draft-v1`;
+const releaseKey = `learn-content:${id}:published-v1`;
 
 export function buildSecuritiesClaims(): Prisma.ModuleCreateWithoutCourseInput {
   return buildUnit(securitiesClaims, securitiesClaimsReview(), 1);
@@ -68,11 +92,9 @@ export function buildSecuritiesBondRisk(): Prisma.ModuleCreateWithoutCourseInput
 
 function buildUnit(
   { lessons, ...unit }: typeof securitiesClaims,
-  { seconds, blueprint, questions }: ReturnType<typeof securitiesClaimsReview>,
+  bank: ReturnType<typeof securitiesClaimsReview>,
   order: number,
 ): Prisma.ModuleCreateWithoutCourseInput {
-  const kind = "SECTION_REVIEW";
-  const title = assessmentTitle(kind, unit);
   return {
     ...unit,
     order,
@@ -83,34 +105,52 @@ function buildUnit(
           id: `${unit.id}-${key}`,
           order: index + 1,
         })),
-        {
-          ...title,
-          ...assessmentContent([unit], kind),
-          id: unit.id + "-review",
-          order: lessons.length + 1,
-          type: "EXERCISE_QUIZ",
-          assessmentKind: kind,
-          learnExercise: { create: { seconds, blueprint } },
-          learnBank: {
-            create: {
-              ...title,
-              questions: {
-                createMany: {
-                  data: questions.map(
-                    ({ definition, definitionVi, ...question }) => ({
-                      ...question,
-                      definition: definition as Prisma.InputJsonValue,
-                      ...(definitionVi && {
-                        definitionVi: definitionVi as Prisma.InputJsonValue,
-                      }),
-                    }),
-                  ),
-                },
-              },
-            },
+        buildAssessment(
+          unit.id + "-review",
+          "SECTION_REVIEW",
+          [unit],
+          bank,
+          lessons.length + 1,
+        ),
+      ],
+    },
+  };
+}
+
+function buildAssessment(
+  sessionId: string,
+  kind: LearnAssessmentKind,
+  scope: readonly { title: string; titleVi: string | null }[],
+  { seconds, blueprint, questions }: ReturnType<typeof securitiesExam>,
+  order: number,
+  percent?: number,
+): Prisma.SessionCreateWithoutModuleInput {
+  const title = assessmentTitle(kind, scope[0]!);
+  return {
+    ...title,
+    ...assessmentContent(scope, kind, percent),
+    id: sessionId,
+    order,
+    type: "EXERCISE_QUIZ",
+    assessmentKind: kind,
+    learnExercise: { create: { seconds, blueprint } },
+    learnBank: {
+      create: {
+        ...title,
+        questions: {
+          createMany: {
+            data: questions.map(
+              ({ definition, definitionVi, ...question }) => ({
+                ...question,
+                definition: definition as Prisma.InputJsonValue,
+                ...(definitionVi && {
+                  definitionVi: definitionVi as Prisma.InputJsonValue,
+                }),
+              }),
+            ),
           },
         },
-      ],
+      },
     },
   };
 }
@@ -138,6 +178,176 @@ export async function provisionSecuritiesAnalysisDraft(
       modules: { create: buildSecuritiesClaims() },
     },
   });
+  return true;
+}
+
+async function assessedSequence(
+  tx: Prisma.TransactionClient,
+  includeExams: boolean,
+) {
+  const sequence = await courseSequence(tx, id);
+  const placement = assessmentPlacement(sequence);
+  if (
+    !placement ||
+    sequence.map((unit) => unit.id).join() !== securitiesFinalScope.join() ||
+    placement.midtermScope.join() !== securitiesMidtermScope.join()
+  )
+    return null;
+  const storedOrder = await tx.module.findMany({
+    where: { courseId: id },
+    orderBy: { order: "asc" },
+    select: { order: true },
+  });
+  if (storedOrder.some(({ order }, i) => order !== i + 1)) return null;
+  for (const [i, unit] of units.entries()) {
+    const stored = sequence[i]!.sessions;
+    const expected: Pick<
+      (typeof stored)[number],
+      "id" | "type" | "assessmentKind"
+    >[] = [
+      ...unit.lessons.map(({ key, type }) => ({
+        id: `${unit.id}-${key}`,
+        type,
+        assessmentKind: null,
+      })),
+      {
+        id: unit.id + "-review",
+        type: "EXERCISE_QUIZ",
+        assessmentKind: "SECTION_REVIEW",
+      },
+    ];
+    if (includeExams && unit.id === placement.midtermModuleId)
+      expected.push({
+        id: securitiesExamId("MIDTERM"),
+        type: "EXERCISE_QUIZ",
+        assessmentKind: "MIDTERM",
+      });
+    if (includeExams && unit.id === placement.finalModuleId)
+      expected.push(
+        {
+          id: securitiesExamId("FINAL"),
+          type: "EXERCISE_QUIZ",
+          assessmentKind: "FINAL",
+        },
+        { id: securitiesCapstone.id, type: "PROJECT", assessmentKind: null },
+      );
+    if (
+      stored.length !== expected.length ||
+      stored.some(
+        (session, n) =>
+          session.id !== expected[n]!.id ||
+          session.type !== expected[n]!.type ||
+          session.assessmentKind !== expected[n]!.assessmentKind ||
+          session.order !== n + 1,
+      )
+    )
+      return null;
+  }
+  return { sequence, placement };
+}
+
+export async function completeSecuritiesAnalysisDraft(
+  tx: Prisma.TransactionClient,
+) {
+  await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${"learn-provision:" + id}))`;
+  const [course, complete] = await Promise.all([
+    tx.course.findUnique({ where: { id }, select: { isPublished: true } }),
+    tx.learnProvisioning.findUnique({ where: { key: completionKey } }),
+  ]);
+  if (!course || course.isPublished || complete) return false;
+  const ready = await assessedSequence(tx, false);
+  if (!ready) return false;
+  const { sequence, placement } = ready;
+  const scope = sequence.slice(0, securitiesMidtermScope.length);
+  const mid = scope.at(-1)!;
+  const tail = sequence.at(-1)!;
+  await tx.module.update({
+    where: { id: mid.id },
+    data: {
+      sessions: {
+        create: buildAssessment(
+          securitiesExamId("MIDTERM"),
+          "MIDTERM",
+          scope,
+          securitiesExam("MIDTERM"),
+          mid.sessions.length + 1,
+          placement.midtermPercent,
+        ),
+      },
+    },
+  });
+  await tx.module.update({
+    where: { id: tail.id },
+    data: {
+      sessions: {
+        create: [
+          buildAssessment(
+            securitiesExamId("FINAL"),
+            "FINAL",
+            sequence,
+            securitiesExam("FINAL"),
+            tail.sessions.length + 1,
+          ),
+          { ...securitiesCapstone, order: tail.sessions.length + 2 },
+        ],
+      },
+    },
+  });
+  if (!(await assessedSequence(tx, true)))
+    throw new Error(
+      "Securities Analysis assessment sequence changed during provisioning.",
+    );
+  await validateCourseAssessments(tx, id);
+  await tx.learnProvisioning.create({ data: { key: completionKey } });
+  return true;
+}
+
+export async function releaseSecuritiesAnalysisCourse(
+  tx: Prisma.TransactionClient,
+) {
+  await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${"learn-provision:" + id}))`;
+  const [course, complete, released] = await Promise.all([
+    tx.course.findUnique({ where: { id }, select: { isPublished: true } }),
+    tx.learnProvisioning.findUnique({ where: { key: completionKey } }),
+    tx.learnProvisioning.findUnique({ where: { key: releaseKey } }),
+  ]);
+  if (!course || course.isPublished || !complete || released) return false;
+  if (!(await assessedSequence(tx, true)))
+    throw new Error(
+      "Securities Analysis is missing its required lessons, exams or capstone.",
+    );
+  await validateCourseAssessments(tx, id);
+  const code = await tx.learnEnrollmentCode.findFirst({
+    where: {
+      courseId: id,
+      revokedAt: null,
+      AND: [
+        { OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
+        {
+          OR: [
+            { maxUses: null },
+            { maxUses: { gt: tx.learnEnrollmentCode.fields.usedCount } },
+          ],
+        },
+      ],
+    },
+    select: { id: true },
+  });
+  await tx.course.update({
+    where: { id },
+    data: {
+      isPublished: true,
+      ...(!code && {
+        enrollmentCodes: {
+          create: {
+            code: createEnrollmentCode(),
+            label: "Default enrollment code",
+          },
+        },
+      }),
+    },
+  });
+  await tx.learnProvisioning.create({ data: { key: releaseKey } });
   return true;
 }
 
