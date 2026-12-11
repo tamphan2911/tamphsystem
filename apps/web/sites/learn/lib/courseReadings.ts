@@ -5,6 +5,7 @@ import {
   bisTextbook,
 } from "@repo/db/prisma/learning-content/business-information-systems/model";
 import { crowdTextbook } from "@repo/db/prisma/learning-content/crowdfunding/textbook";
+import { corporateFinanceBook, corporateFinanceId, financeFoundationsReadings } from "@repo/db/prisma/learning-content/corporate-finance/textbook";
 import { dataVisualizationId, visualBook } from "@repo/db/prisma/learning-content/data-visualization/model";
 import {
   econometricsCompanion,
@@ -243,6 +244,16 @@ const catalog: Record<string, CourseReadings> = {
   "macroeconomics-1": {
     book: macroTextbook,
     groups: [economicsGroup("macro")],
+  },
+  [corporateFinanceId]: {
+    book: corporateFinanceBook,
+    groups: [onlineGroup([
+      online(pair("1.2: The financial manager's role", "1.2: Vai trò của người quản lý tài chính"), financeFoundationsReadings.decisions[1]),
+      online(pair("5.5: The statement of cash flows", "5.5: Báo cáo lưu chuyển tiền tệ"), financeFoundationsReadings.cashStatement[1]),
+      online(pair("19.1: Working capital", "19.1: Vốn lưu động"), financeFoundationsReadings.workingCapital[1]),
+      online(pair("5.6: Operating cash and free cash to the firm", "5.6: Dòng tiền kinh doanh và dòng tiền tự do"), financeFoundationsReadings.firmCash[1]),
+      online(pair("Chapter 5: Cash-flow summary", "Chương 5: Tóm tắt về dòng tiền"), financeFoundationsReadings.practice[1]),
+    ])],
   },
   [accountingId]: {
     book: accountingTextbook,
