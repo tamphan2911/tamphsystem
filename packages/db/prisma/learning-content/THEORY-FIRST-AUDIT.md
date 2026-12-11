@@ -683,3 +683,34 @@ frozen midterm, an instructor translation, and saved workshop progress.
 It verified ten non-repeating draws and signed-in local rendering in both
 languages, including the revised workshop disclosures and a sample of the
 clinic and synthesis answers.
+
+### Macroeconomics II: Labor and household demand opening
+
+Added three bilingual readings before the existing applied work. The
+labor chapter now converts CORE Econ's price-based markup to the lab's
+cost-based markup, and explains why the lab omits the textbook's
+labor-market markdown. The demand chapter separates the interest rate
+from access to credit and the investment–interest schedule from the
+planned-expenditure line. The positive-interest derivation is optional:
+counting it as a third required lesson would move the published midterm.
+The required credit-constraint reading still teaches the difference
+between a rate change and a cap change.
+
+| Objective | Primary or supplementary source | Checks |
+| --- | --- | --- |
+| Convert markups and explain the limits of the laboratory PS curve | CORE Econ §1.7, including its extension | Labor practice 4; Exercise 1.4; timed markup-denominator and markdown items |
+| Interpret opposing WS and PS shifts and distinguish the wage bill from inequality | CORE Econ §§1.8 and 2.3–2.4 | Labor practice 5–6; timed feasible-intersection, wage-bill and involuntary-unemployment items |
+| Compare the cost of borrowing with a limit on borrowing | CORE Econ §§3.9–3.10; CORE Econ's *Economy, Society, and Public Policy* §9.3 for the formal budget constraint | Demand practice 2, 4–5; timed endowment, cap and transfer items |
+| Trace how financing costs and sales expectations affect investment and planned spending | CORE Econ §§3.11–3.12 | Demand practice 3 and 6; Question 3.15; timed schedule-shift and feedback items |
+
+The two chapter practices now have six original questions each. Added
+15 matching items to each section review and 30 to each cumulative exam
+without replacing existing items. The populated rehearsal verified ten
+non-repeating forms in the affected banks, retained an instructor
+translation and an in-progress midterm, and kept both exam boundaries.
+Learners with passed reviews receive credit for the corresponding new
+required reading; the companion does not affect required progress.
+Signed-in local checks confirmed both language versions of the new
+readings, expanded practice with solutions closed, and the two existing
+workshop CSV links. Both CSV endpoints returned HTTP 200 in production.
+The later Macroeconomics II sections are outside this opening pass.

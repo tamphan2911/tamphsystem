@@ -109,6 +109,7 @@ import { provisionTheoryCoherence } from "./provision-theory-coherence";
 import { provisionMacroeconomicsTheoryReadings } from "./provision-macroeconomics-measurement-readings";
 import { provisionMacroeconomicsReasoningBank } from "./provision-macroeconomics-reasoning-bank";
 import { provisionMacroClinicSolutions } from "./provision-macroeconomics-clinic-solutions";
+import { provisionMacroTwoOpeningDepth, provisionMacroTwoOpeningBank } from "./provision-macroeconomics-2-opening-depth";
 import {
   provisionDataMiningTextbookPath,
   provisionMacroTwoTextbookPath,
@@ -740,6 +741,8 @@ async function main() {
       await provisionMicroeconomicsChapterPractice(tx);
       await provisionMicroeconomicsFirmBank(tx);
       await provisionMacroTwoTextbookPath(tx);
+      await provisionMacroTwoOpeningDepth(tx);
+      await provisionMacroTwoOpeningBank(tx);
       await provisionDataMiningTextbookPath(tx);
       for (const courseId of [
         ...(macroCreated ? [macroeconomics.id] : []),
