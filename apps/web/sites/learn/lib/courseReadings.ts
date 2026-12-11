@@ -19,6 +19,7 @@ import { panelChapter } from "@repo/db/prisma/learning-content/econometrics-2/pa
 import { didChapter } from "@repo/db/prisma/learning-content/econometrics-2/did-data";
 import { staggeredChapter } from "@repo/db/prisma/learning-content/econometrics-2/staggered-data";
 import { syntheticChapter } from "@repo/db/prisma/learning-content/econometrics-2/synthetic-data";
+import { timeSeriesReadings } from "@repo/db/prisma/learning-content/econometrics-2/time-series-data";
 import {
   fintechTextbook,
   sources as fintechSources,
@@ -275,6 +276,11 @@ const catalog: Record<string, CourseReadings> = {
       online(pair("Chapter 11: Classical synthetic control", "Chương 11: Đối chứng tổng hợp cổ điển"), syntheticChapter + "#formalization"),
       online(pair("Chapter 11: Placebo comparisons", "Chương 11: Phép so giả dược"), syntheticChapter + "#inference-with-synthetic-control"),
       online(pair("Chapter 11: Imperfect fit and augmentation", "Chương 11: Độ khớp chưa tốt và đối chứng tăng cường"), syntheticChapter + "#addressing-imperfect-pretreatment-fit-in-synthetic-control"),
+      online(pair("Time-series companion: Stochastic trends", "Đọc thêm về chuỗi thời gian: Xu hướng ngẫu nhiên"), timeSeriesReadings.trends),
+      online(pair("Time-series companion: Structural breaks", "Đọc thêm về chuỗi thời gian: Điểm gãy cấu trúc"), timeSeriesReadings.breaks),
+      online(pair("Time-series companion: Rolling forecast origins", "Đọc thêm về chuỗi thời gian: Mốc dự báo cuốn chiếu"), timeSeriesReadings.rolling),
+      online(pair("Time-series companion: Distributed lags", "Đọc thêm về chuỗi thời gian: Độ trễ phân phối"), timeSeriesReadings.dynamic),
+      online(pair("Time-series companion: HAC standard errors", "Đọc thêm về chuỗi thời gian: Sai số chuẩn HAC"), timeSeriesReadings.hac),
     ])],
   },
   econometrics: {

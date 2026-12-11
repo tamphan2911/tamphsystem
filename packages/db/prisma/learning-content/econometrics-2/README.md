@@ -21,7 +21,7 @@ for labs. Econometrics I or equivalent regression and inference is expected.
 | Ch. 9 | Difference-in-differences fundamentals (draft) | Derive the two-by-two contrast, reconstruct a missing untreated path, and diagnose anticipation and a concurrent shock in R. |
 | Ch. 10 | Staggered adoption and event studies (draft) | Audit contaminated comparisons, recover cohort-time estimates, and trace contributors and weights across event horizons. |
 | Ch. 11 | Synthetic control (draft) | Fit an eligible weighted comparison, audit held-out prefit and assess spillovers, placebos and donor sensitivity. |
-| Wooldridge, applied time-series companion | Time-series inference and synthesis | Treat persistence, serial dependence and forecast validation separately from policy identification. |
+| Wooldridge 8e, Ch. 10–12; [Hanck et al., Ch. 14–15](https://www.econometrics-with-r.org/14-ittsraf.html), [rolling-origin supplement](https://otexts.com/fpp3/tscv.html) | Applied time series (draft) | Backtest forecasts by origin and regime, then contrast dynamic effects with scheduled and endogenous inputs and compare usual versus HAC inference. |
 
 The opening task uses an original fixed population of eight simulated shops.
 Both potential outcomes are available only because this is a simulation.
@@ -119,3 +119,11 @@ would shift the mean gap to −6.5. Holdout, leave-one-out and in-space placebo
 rehearsals compare both fit and the gap rather than declaring a p-value.
 Regenerate with `node --import tsx scripts/generate-econometrics-two-synthetic.ts`
 and test with `node --import tsx --test scripts/provision-econometrics-two-synthetic.test.ts`.
+
+The tenth lab uses 144 artificial monthly observations. It separates a
+rolling forecast evaluation with a structural break from an independent
+distributed-lag simulation. Tests alter future observations to check that
+existing predictions do not change, and verify full-matrix HAC uncertainty
+for a cumulative coefficient. The exercise requires no packages or real
+market data. Regenerate with `node --import tsx scripts/generate-econometrics-two-time-series.ts`
+and test with `node --import tsx --test scripts/provision-econometrics-two-time-series.test.ts`.
