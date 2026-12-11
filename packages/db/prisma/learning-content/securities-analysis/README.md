@@ -17,7 +17,7 @@ and practice must be usable without buying or downloading either book.
 | 2 | Issuer, industry and financial statement analysis | Pinto ch. 2; deepen with ch. 6 | Ten bilingual teaching sessions, two workshops, seven ungraded checks and a separate 100-item timed review |
 | 3 | Value definitions, return, forecasts and model choice | Pinto ch. 3–5 | Nine bilingual lessons, two workshops, seven ungraded checks and a separate 100-item timed review |
 | 4 | Dividends and multistage equity valuation | Pinto ch. 7 | Nine bilingual lessons, two workshops, seven ungraded checks and a separate 100-item timed review |
-| 5 | Free cash flow and terminal assumptions | Pinto ch. 8 | Planned |
+| 5 | Free cash flow and terminal assumptions | Pinto ch. 8 | Nine bilingual lessons, two workshops, seven ungraded checks and a separate 100-item timed review |
 | 6 | Multiples, residual income and limits for private firms | Pinto ch. 9–11 | Planned |
 | 7 | Bonds: prices, yields and term structure | Fixed Income Analysis, Part I; selected Part II | Planned |
 | 8 | Rate sensitivity, credit and issuer comparison | Fixed Income Analysis, Parts I–II | Planned |
@@ -138,3 +138,29 @@ The signed-in rehearsal covered every new lesson in desktop English and
 mobile Vietnamese, including the sidebar, collapsed answers, table and timed
 review. Re-running the append leaves the existing draft, edited lesson,
 enrollment, completion and prior timed attempt intact.
+
+## Unit 5 reading and assessment map
+
+| Theory lesson | Assigned support | Practice and review coverage |
+| --- | --- | --- |
+| FCFF from earnings and operating cash | OpenStax 2e §5.6 | Reconcile operating tax, working capital and capital spending without counting interest twice |
+| FCFE and financing | CFA Institute, Free Cash Flow Valuation | Add net debt issued and subtract after-tax interest; distinguish capacity from cash paid |
+| Rates and funding weights | OpenStax 2e §17.3 | Estimate WACC with market weights, pair FCFE with required equity return |
+| Operating value to common equity | CFA Institute, Free Cash Flow Valuation | Add excluded assets, deduct senior claims and align the relevant share count |
+| Growth and terminal value | Damodaran, Excess Returns and Terminal Value | Tie stable growth to reinvestment and incremental returns, discount from the correct date |
+| Chapter practice | OpenStax ch. 17 problem 6 with inputs from 1, 2 and 4 | Seven original checks, plus WACC using a CAPM equity input |
+
+The finite-life reconciliation gives the same common equity value of
+120 million VND under FCFF at 10% and FCFE at 12%. The continuing case
+starts at 33.07 thousand VND per share; 4% stable growth is worth 34.79
+with a 12% incremental return but only 25.24 with an 8% incremental return.
+At the base growth and reinvestment, an increase in WACC to 11% reduces the
+estimate to 27.88. The two independent practice estimates are 35.11 and
+27.28 against a 32 quote. Cases distinguish assumptions from real tax rules.
+
+The audit independently checked workshop rows and all numerical review
+families, confirmed the five linked endpoints and drew ten non-repeating
+bilingual forms. Local desktop English and mobile Vietnamese rehearsals
+checked all nine lessons, links, sidebar, tables, collapsed solutions and
+timed review access. The append requires the exact unpublished predecessor
+sequence and preserves edited text, enrollments, completions and saved attempts.

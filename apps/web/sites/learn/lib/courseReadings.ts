@@ -39,6 +39,8 @@ import { readingRoot } from "@repo/db/prisma/learning-content/reading-guides";
 import {
   securitiesAnalysisId,
   securitiesBook,
+  securityCashFlowReadings,
+  securityCashFlowsId,
   securityClaimsReadings,
   securityDividendsId,
   securityDividendsReadings,
@@ -303,6 +305,16 @@ const catalog: Record<string, CourseReadings> = {
         online(pair("OpenStax §11.2: Dividend discount models", "OpenStax mục 11.2: Mô hình chiết khấu cổ tức"), securityDividendsReadings.gordon[1]),
         online(pair("CFA Institute: Discounted dividend valuation", "CFA Institute: Định giá bằng chiết khấu cổ tức"), securityDividendsReadings.stages[1]),
         online(pair("OpenStax Chapter 11: Problems", "OpenStax chương 11: Bài tập"), securityDividendsReadings.practice[1]),
+      ],
+    }, {
+      id: "cash-flow-valuation-readings",
+      title: pair("Free cash flow and terminal value", "Dòng tiền tự do và giá trị cuối kỳ"),
+      items: [
+        online(pair("OpenStax §5.6: Free cash flow to the firm", "OpenStax mục 5.6: Dòng tiền tự do của doanh nghiệp"), securityCashFlowReadings.cash[1]),
+        online(pair("CFA Institute: Firm and equity cash flows", "CFA Institute: Dòng tiền của doanh nghiệp và của cổ đông"), securityCashFlowReadings.equity[1]),
+        online(pair("OpenStax §17.3: Weighted average cost of capital", "OpenStax mục 17.3: Chi phí vốn bình quân gia quyền"), securityCashFlowReadings.wacc[1]),
+        online(pair("Damodaran: Growth and reinvestment in terminal value", "Damodaran: Tăng trưởng và tái đầu tư khi tính giá trị cuối kỳ"), securityCashFlowReadings.terminal[1]),
+        online(pair("OpenStax Chapter 17: Problems", "OpenStax chương 17: Bài tập"), securityCashFlowReadings.practice[1]),
       ],
     }],
   },
@@ -849,7 +861,8 @@ export function courseReadings(
       groups: entry.groups.filter(({ id }) =>
         (id !== "issuer-analysis-readings" || moduleIds.includes(securityIssuerId)) &&
         (id !== "valuation-foundations-readings" || moduleIds.includes(securityValuationId)) &&
-        (id !== "dividend-valuation-readings" || moduleIds.includes(securityDividendsId)),
+        (id !== "dividend-valuation-readings" || moduleIds.includes(securityDividendsId)) &&
+        (id !== "cash-flow-valuation-readings" || moduleIds.includes(securityCashFlowsId)),
       ),
     };
   if (

@@ -6,6 +6,7 @@ export const securityIssuerId = securitiesAnalysisId + "-issuer";
 export const securityValuationId =
   securitiesAnalysisId + "-valuation-foundations";
 export const securityDividendsId = securitiesAnalysisId + "-dividends";
+export const securityCashFlowsId = securitiesAnalysisId + "-cash-flows";
 
 export const securitiesBook = {
   author: "Jerald E. Pinto (ed.)",
@@ -140,4 +141,24 @@ export const securityDividendsReadings = {
     "discounted-dividend-valuation",
   ),
   practice: open("OpenStax Chapter 11: Problems", "11-problems"),
+} satisfies Record<string, Passage>;
+
+export const securityCashFlowReadings = {
+  cash: open(
+    "OpenStax §5.6: Free Cash Flow to the Firm",
+    "5-6-operating-cash-flow-and-free-cash-flow-to-the-firm-fcff",
+  ),
+  equity: cfa(
+    "CFA Institute: Free Cash Flow Valuation",
+    "free-cash-flow-valuation",
+  ),
+  wacc: open(
+    "OpenStax §17.3: Weighted Average Cost of Capital",
+    "17-3-calculating-the-weighted-average-cost-of-capital",
+  ),
+  terminal: [
+    "Aswath Damodaran: Excess Returns and Terminal Value",
+    "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/valquestions/termvalueexreturns.htm",
+  ],
+  practice: open("OpenStax Chapter 17: Problems", "17-problems"),
 } satisfies Record<string, Passage>;

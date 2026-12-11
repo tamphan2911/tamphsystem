@@ -3,6 +3,8 @@ import {
   assessmentContent,
   assessmentTitle,
 } from "../apps/web/sites/learn/lib/assessmentStructure";
+import { securitiesCashFlowsReview } from "../packages/db/prisma/learning-content/securities-analysis/cash-flow-review";
+import { securitiesCashFlows } from "../packages/db/prisma/learning-content/securities-analysis/cash-flows";
 import { securitiesClaimsReview } from "../packages/db/prisma/learning-content/securities-analysis/claims-review";
 import { securitiesClaims } from "../packages/db/prisma/learning-content/securities-analysis/claims";
 import { securitiesDividendsReview } from "../packages/db/prisma/learning-content/securities-analysis/dividend-review";
@@ -14,6 +16,7 @@ import { securitiesValuationReview } from "../packages/db/prisma/learning-conten
 import {
   securitiesAnalysisId as id,
   securityClaimsId,
+  securityDividendsId,
   securityIssuerId,
   securityValuationId,
 } from "../packages/db/prisma/learning-content/securities-analysis/textbook";
@@ -36,6 +39,10 @@ export function buildSecuritiesValuationFoundations(): Prisma.ModuleCreateWithou
 
 export function buildSecuritiesDividends(): Prisma.ModuleCreateWithoutCourseInput {
   return buildUnit(securitiesDividends, securitiesDividendsReview(), 4);
+}
+
+export function buildSecuritiesCashFlows(): Prisma.ModuleCreateWithoutCourseInput {
+  return buildUnit(securitiesCashFlows, securitiesCashFlowsReview(), 5);
 }
 
 function buildUnit(
@@ -132,6 +139,19 @@ export function provisionSecuritiesDividends(tx: Prisma.TransactionClient) {
     tx,
     [securityClaimsId, securityIssuerId, securityValuationId],
     buildSecuritiesDividends,
+  );
+}
+
+export function provisionSecuritiesCashFlows(tx: Prisma.TransactionClient) {
+  return appendSecuritiesUnit(
+    tx,
+    [
+      securityClaimsId,
+      securityIssuerId,
+      securityValuationId,
+      securityDividendsId,
+    ],
+    buildSecuritiesCashFlows,
   );
 }
 
