@@ -114,3 +114,28 @@ Seven independent checks prepare students for a 32-minute section
 review with ten variants per assessment slot (100 bank questions). The
 append is private, checks the two prior units and their order, and does
 not reset old edits, enrollment dates, completions or attempts.
+
+## Unit 4: Interest-Rate and Cross-Currency Swaps
+
+| Theory lesson | Hull anchor | Assigned companion |
+| --- | --- | --- |
+| Legs, notional and exposure | §§7.1 and 7.3, pp. 172 and 176 | Bank of England, fixed and floating payments on notional |
+| Fixing, accrual and payment dates | §§7.1–7.2, pp. 172 and 175 | ARRC, observations in advance and in arrears |
+| Floating projections and discounting | §7.6, p. 183 | BIS, historical swap valuation illustration |
+| Par rate, old mark and curve shock | §§7.6–7.7, pp. 183 and 185 | OpenStax, present value of fixed payments |
+| Currency swap principal and valuation | §§7.8–7.10, pp. 186, 190 and 192 | BIS, compare an FX swap, currency swap and forward |
+| Residual basis, collateral and funding | §§7.4 and 7.11, pp. 178 and 193 | BIS, cross-currency basis and funding |
+
+In the matched loan exercise, the borrower pays an all-in 7.30% annualized
+under the stated terms. The payer's swap mark rises from 132.375 to
+908.600 million VND after the shock, but the first swap payment remains
+275 million, 25 million above available funds. The currency exercise
+requires both remaining principal transfers, derives a spot sensitivity
+from the two currency PVs, and finds independent intraday deficits:
+375 million VND at 10:00 and 20,000 USD at noon, before USD arrives at 16:00.
+
+Both exercises include complete fictional inputs and collapsed solutions.
+Eight original formative checks precede the 100-item bilingual bank and
+its ten distinct 10-question forms. The fourth unit is appended only to
+the correctly ordered private draft, without rewriting earlier content,
+enrollments, dated completion, reading progress or frozen attempts.

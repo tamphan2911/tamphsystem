@@ -9,7 +9,10 @@ import { derivativeHedgingReview } from "../packages/db/prisma/learning-content/
 import { derivativeHedging } from "../packages/db/prisma/learning-content/derivatives-analysis/hedging";
 import { derivativeMechanicsReview } from "../packages/db/prisma/learning-content/derivatives-analysis/mechanics-review";
 import { derivativeMechanics } from "../packages/db/prisma/learning-content/derivatives-analysis/mechanics";
+import { derivativeSwapsReview } from "../packages/db/prisma/learning-content/derivatives-analysis/swaps-review";
+import { derivativeSwaps } from "../packages/db/prisma/learning-content/derivatives-analysis/swaps";
 import {
+  derivativeForwardId,
   derivativeHedgingId,
   derivativeMechanicsId,
   derivativesAnalysisId,
@@ -25,6 +28,10 @@ export function buildDerivativeHedging(): Prisma.ModuleCreateWithoutCourseInput 
 
 export function buildDerivativeForward(): Prisma.ModuleCreateWithoutCourseInput {
   return buildUnit(derivativeForward, derivativeForwardReview(), 3);
+}
+
+export function buildDerivativeSwaps(): Prisma.ModuleCreateWithoutCourseInput {
+  return buildUnit(derivativeSwaps, derivativeSwapsReview(), 4);
 }
 
 function buildUnit(
@@ -118,6 +125,14 @@ export function provisionDerivativeForward(tx: Prisma.TransactionClient) {
     tx,
     [derivativeMechanicsId, derivativeHedgingId],
     buildDerivativeForward,
+  );
+}
+
+export function provisionDerivativeSwaps(tx: Prisma.TransactionClient) {
+  return appendDerivativeUnit(
+    tx,
+    [derivativeMechanicsId, derivativeHedgingId, derivativeForwardId],
+    buildDerivativeSwaps,
   );
 }
 

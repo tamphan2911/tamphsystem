@@ -4,6 +4,7 @@ export const derivativesAnalysisId = "derivatives-analysis";
 export const derivativeMechanicsId = `${derivativesAnalysisId}-contract-mechanics`;
 export const derivativeHedgingId = `${derivativesAnalysisId}-hedge-sizing`;
 export const derivativeForwardId = `${derivativesAnalysisId}-forward-pricing`;
+export const derivativeSwapsId = `${derivativesAnalysisId}-swaps`;
 
 export const derivativesBook = {
   author: "John C. Hull",
@@ -78,5 +79,32 @@ export const derivativeForwardReadings = {
   currency: [
     "BIS: Covered interest parity and the cross-currency basis",
     "https://www.bis.org/publications/qr-201609/covered-interest-parity-lost-understanding-cross-currency-basis",
+  ],
+} as const;
+
+export const derivativeSwapsReadings = {
+  mechanics: [
+    "Bank of England: Fixed and floating payments on swap notional",
+    "https://www.bankofengland.co.uk/-/media/boe/files/working-paper/2019/simulating-liquidity-stress-in-the-derivatives-market#page=12",
+  ],
+  fixing: [
+    "ARRC: Observing and compounding overnight rates",
+    "https://www.newyorkfed.org/medialibrary/Microsites/arrc/files/2021/users-guide-to-sofr2021-update.pdf#page=10",
+  ],
+  projection: [
+    "BIS: A historical illustration of interest rate swap valuation",
+    "https://www.bis.org/publications/valuation-us-dollar-interest-rate-swaps",
+  ],
+  par: [
+    "OpenStax: Discount a stream of fixed payments",
+    "https://openstax.org/books/principles-finance-2e/pages/8-2-annuities",
+  ],
+  currencies: [
+    "BIS: Compare currency swaps, FX swaps and forwards",
+    "https://www.bis.org/publications/qr-201709/fx-swaps-and-forwards-missing-global-debt",
+  ],
+  residual: [
+    "BIS: Cross-currency basis and covered funding",
+    "https://www.bis.org/publications/cip-fx-swaps-cross-currency-swaps-and-factors-move-basis",
   ],
 } as const;
