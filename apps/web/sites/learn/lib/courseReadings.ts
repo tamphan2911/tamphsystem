@@ -23,6 +23,7 @@ import {
 } from "@repo/db/prisma/learning-content/python-finance-lessons/remaster-cases";
 import manifest from "@repo/db/prisma/learning-content/reading-materials.json";
 import { readingRoot } from "@repo/db/prisma/learning-content/reading-guides";
+import { pgDocs, sqlBook } from "@repo/db/prisma/learning-content/sql/model";
 import {
   openIntroStatistics,
   statisticsBookPage,
@@ -387,6 +388,29 @@ const catalog: Record<string, CourseReadings> = {
         online(
           pair("SAP Learning: Material requirements planning", "SAP Learning: Hoạch định nhu cầu vật tư"),
           bisOpen.planning[1],
+        ),
+      ]),
+    ],
+  },
+  sql: {
+    book: {
+      author: "Anthony DeBarros",
+      title: "Practical SQL",
+      url: sqlBook.page,
+      edition: pair("2nd edition (2022)", "Ấn bản thứ hai (2022)"),
+    },
+    groups: [
+      onlineGroup([
+        online(
+          pair(
+            "Chapter 3: Beginning Data Exploration with SELECT (publisher sample)",
+            "Chương 3: Khám phá dữ liệu bằng SELECT (bản đọc thử của nhà xuất bản)",
+          ),
+          sqlBook.chapter3,
+        ),
+        online(
+          pair("PostgreSQL 16: Querying a table", "PostgreSQL 16: Truy vấn một bảng"),
+          pgDocs("tutorial-select"),
         ),
       ]),
     ],

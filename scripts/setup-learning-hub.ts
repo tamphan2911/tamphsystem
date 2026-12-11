@@ -128,6 +128,7 @@ import { provisionWebDesignDraft, releaseWebDesignCourse } from "./provision-web
 import { provisionEconometricsDraft, releaseEconometricsCourse } from "./provision-econometrics";
 import { provisionBusinessInformationSystems } from "./provision-business-information-systems";
 import { provisionStatistics } from "./provision-statistics";
+import { provisionSqlDraft } from "./provision-sql";
 import {
   provisionAnalyticsDraft,
   releaseAnalyticsCourse,
@@ -732,6 +733,7 @@ async function main() {
       await releaseEconometricsCourse(tx);
       await provisionBusinessInformationSystems(tx, author?.id);
       await provisionStatistics(tx, author?.id);
+      await provisionSqlDraft(tx, author?.id);
       await provisionPythonWorkspace(tx);
       await provisionPythonKernelLesson(tx);
       await provisionDesktopSetup(tx);
