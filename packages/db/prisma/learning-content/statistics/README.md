@@ -240,3 +240,9 @@ of a saved attempt and an instructor edit, and idempotent setup. The
 loopback HTTP rehearsal checked both downloads byte for byte, test-account
 sign-in, the exam enrollment guard, a Vietnamese workshop with a collapsed
 solution, a complete final submission and a retry with a new draw.
+
+The [live Statistics course](https://learn.tamph.com/courses/statistics)
+was verified after release commit `b4200198`: English and Vietnamese
+overviews, both workshop files compared with source, and the exam's
+signed-out redirect. The signed-in learner check used only the local
+rehearsal database.

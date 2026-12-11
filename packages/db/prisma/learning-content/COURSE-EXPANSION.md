@@ -11,7 +11,8 @@ course before opening the next release. Check Drive first, then use publisher,
 author, or open course sources for any gaps. A curriculum map or textbook
 selection is not a completed course.
 
-All 17 courses below are queued, not live. Levels are the requested catalog levels.
+The tables below track the 17 courses, including those already released.
+Levels are the requested catalog levels.
 Use the primary text's progression to sequence the material. These courses do
 not require a separate source syllabus. Do not publish a shell before lessons,
 practice, supporting materials, and assessments can be used as a complete course.
@@ -35,7 +36,7 @@ practice, supporting materials, and assessments can be used as a complete course
 
 | Course | Level | Primary text | Teaching progression |
 | --- | --- | --- | --- |
-| Statistics | Basic | Diez, Çetinkaya-Rundel, and Barr, [OpenIntro Statistics](https://www.openintro.org/book/os/), 4e | [Release and audit](statistics/README.md): Chapters 1–8, eight section reviews, separate midterm and final, synthesis, and two workshop downloads. Publishing and the signed-in learner route were rehearsed locally. Distinct from the Weka workflow in Foundations of Data Analysis. The publisher's draft Vietnamese translations of chapters 1–6 are optional references. |
+| Statistics | Basic | Diez, Çetinkaya-Rundel, and Barr, [OpenIntro Statistics](https://www.openintro.org/book/os/), 4e | [Live](https://learn.tamph.com/courses/statistics): Chapters 1–8, eight section reviews, separate midterm and final, synthesis, and two workshop downloads. See the [release and audit](statistics/README.md) for the public checks and local signed-in rehearsal. Distinct from the Weka workflow in Foundations of Data Analysis. The publisher's draft Vietnamese translations of chapters 1–6 are optional references. |
 | SQL | Intermediate | Anthony DeBarros, [Practical SQL](https://nostarch.com/practical-sql-2nd-edition/), 2e | Brief PostgreSQL refresher, joins and keys, aggregation, dates and NULLs, subqueries and CTEs, window functions, constraints and indexing basics. Require executable queries against small synthetic databases with hidden duplicate and missing-row cases. |
 | Data Visualization | Intermediate | Claus O. Wilke, [Fundamentals of Data Visualization](https://clauswilke.com/dataviz/) | Encodings and scales, comparisons, distributions and uncertainty, relationships, time series, and multiple panels. Students revise misleading charts and explain what the corrected version supports. Include accessible labels and a downloadable dataset. |
 | Econometrics I | Intermediate | Jeffrey M. Wooldridge, [Introductory Econometrics: A Modern Approach](https://www.cengage.com/c/introductory-econometrics-a-modern-approach-8e-wooldridge/9780357900161), 8e; Hanck et al., [Introduction to Econometrics with R](https://www.econometrics-with-r.org/) for open lab readings | Start with cross-sectional OLS, then multiple regression, inference, indicators and interactions, heteroskedasticity, and specification. Include basic logit/probit and a time-series and panel bridge from the earlier outline; reserve deeper identification, time-series and panel work for II. Build and interpret models in R. Map the R companion by topic, not by Wooldridge chapter number; required labs must not depend on the paid text. |
