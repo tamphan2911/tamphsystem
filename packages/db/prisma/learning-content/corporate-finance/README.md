@@ -18,7 +18,7 @@ VND and hypothetical tax amounts do not imply Canadian or Vietnamese tax rules.
 | 2 | Time value of money and dated cash flows | Ch. 5–6 | Authored: single and dated cash flows, annuities and perpetuities, rate conversion and loan amortization; two VND workshops, five ungraded checks, and section review |
 | 3 | Capital budgeting and project cash flows | Ch. 9–10 | Authored: NPV, payback, IRR limits, choice across projects, incremental and after-tax cash flows; two VND workshops, five ungraded checks, and section review |
 | 4 | Project uncertainty, risk and required returns | Ch. 11–13 | Authored: forecasts, scenario and sensitivity analysis, three break-even thresholds, operating leverage, diversification and CAPM; two workshops, five ungraded checks, and section review |
-| 5 | Cost of capital and valuation | Ch. 14 and Ch. 7–8 as needed | Planned: debt/equity inputs, WACC assumptions and cash-flow consistency |
+| 5 | Cost of capital and valuation | Ch. 14 and Ch. 7–8 as needed | Authored: costs of debt and equity, project hurdles, WACC assumptions, FCFF/FCFE and terminal value; two workshops, five ungraded checks, and section review |
 | 6 | Financing structure and payout | Ch. 15–17 | Planned: raising capital, leverage, distress and payout effects |
 | 7 | Financial planning and operating liquidity | Ch. 4 and Ch. 18–20 | Planned: cash budgets, financing gaps, operating cycle and trade-offs |
 
@@ -53,6 +53,15 @@ CAPM benchmark. The unit's theory lessons precede both workshops; English
 desktop and Vietnamese mobile rehearsals covered the sidebar, ten lessons,
 collapsed solutions and section review. The 100 bilingual review items cover
 ten non-repeating draws, without changing earlier questions or progress.
+
+Valuation checks: discounting the same flows at company and project WACCs
+changes NPV from +5.56 to −3.51 million VND. In the separate valuation,
+the terminal amount supplies 88.09% of operating value; common equity falls
+from 367.32 to 313.09 million VND at the higher WACC. Explicit discounted
+cash flows reconcile to the perpetuity result. Desktop English and mobile
+Vietnamese rehearsals covered ten lessons, the reading sidebar, workshop
+tables, collapsed solutions and timed review. Tests draw ten non-repeating
+forms from the 100-item bilingual bank and preserve earlier records.
 
 Place separate timed exams using the LMS's instructional boundary and author a
 capstone with a project's economic value, an explicit funding choice, and a cash

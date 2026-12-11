@@ -5,7 +5,7 @@ import {
   bisTextbook,
 } from "@repo/db/prisma/learning-content/business-information-systems/model";
 import { crowdTextbook } from "@repo/db/prisma/learning-content/crowdfunding/textbook";
-import { corporateFinanceBook, corporateFinanceId, financeBudgetReadings, financeFoundationsReadings, financeRiskReadings, financeTimeValueReadings } from "@repo/db/prisma/learning-content/corporate-finance/textbook";
+import { corporateFinanceBook, corporateFinanceId, financeBudgetReadings, financeFoundationsReadings, financeRiskReadings, financeTimeValueReadings, financeValuationReadings } from "@repo/db/prisma/learning-content/corporate-finance/textbook";
 import { dataVisualizationId, visualBook } from "@repo/db/prisma/learning-content/data-visualization/model";
 import {
   econometricsCompanion,
@@ -274,6 +274,14 @@ const catalog: Record<string, CourseReadings> = {
       online(pair("15.2: Portfolio risk and diversification", "15.2: Rủi ro danh mục và đa dạng hóa"), financeRiskReadings.portfolio[1]),
       online(pair("15.3: Beta and CAPM", "15.3: Beta và CAPM"), financeRiskReadings.capm[1]),
       online(pair("Chapter 15: Practice problems", "Chương 15: Bài tập"), financeRiskReadings.practice[1]),
+      online(pair("10.2: Bond price and yield", "10.2: Giá và lợi suất trái phiếu"), financeValuationReadings.debt[1]),
+      online(pair("17.2: Costs of debt and equity", "17.2: Chi phí nợ và vốn chủ sở hữu"), financeValuationReadings.costs[1]),
+      online(pair("11.2: Dividend discount models", "11.2: Mô hình chiết khấu cổ tức"), financeValuationReadings.dividends[1]),
+      online(pair("17.3: Weighted average cost of capital", "17.3: Chi phí sử dụng vốn bình quân gia quyền"), financeValuationReadings.wacc[1]),
+      online(pair("Damodaran: Project hurdle rates", "Damodaran: Tỷ suất yêu cầu của dự án"), financeValuationReadings.hurdle[1]),
+      online(pair("Damodaran: Firm and equity valuation", "Damodaran: Định giá doanh nghiệp và vốn chủ sở hữu"), financeValuationReadings.bridge[1]),
+      online(pair("Damodaran: Terminal value", "Damodaran: Giá trị cuối kỳ"), financeValuationReadings.terminal[1]),
+      online(pair("Chapter 17: Practice problems", "Chương 17: Bài tập"), financeValuationReadings.practice[1]),
     ])],
   },
   [accountingId]: {

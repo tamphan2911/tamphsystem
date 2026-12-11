@@ -71,3 +71,23 @@ export const financeRiskReadings = {
   capm: open("OpenStax §15.3", "15-3-the-capital-asset-pricing-model-capm"),
   practice: open("OpenStax Chapter 15 problems", "15-problems"),
 };
+
+export const financeValuationReadings = {
+  debt: open("OpenStax §10.2", "10-2-bond-valuation"),
+  costs: open("OpenStax §17.2", "17-2-the-costs-of-debt-and-equity-capital"),
+  dividends: open("OpenStax §11.2", "11-2-dividend-discount-models-ddms"),
+  wacc: open("OpenStax §17.3", "17-3-calculating-the-weighted-average-cost-of-capital"),
+  hurdle: [
+    "Damodaran, open course notes: Project hurdle rates",
+    "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/cfin2E/support/critthink.htm#:~:text=Estimating%20Hurdle%20Rates%20for%20Projects",
+  ] as const,
+  bridge: [
+    "Damodaran, open course notes: Equity versus firm valuation",
+    "https://pages.stern.nyu.edu/adamodar/New_Home_Page/lectures/approach.html#:~:text=Equity%20Valuation%20versus%20Firm%20Valuation",
+  ] as const,
+  terminal: [
+    "Damodaran, open course notes: Estimating terminal value",
+    "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/valquestions/termvalapproaches.htm",
+  ] as const,
+  practice: open("OpenStax Chapter 17 problems", "17-problems"),
+};
