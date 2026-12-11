@@ -20,7 +20,7 @@ for labs. Econometrics I or equivalent regression and inference is expected.
 | Ch. 8 | Causal panel designs (draft) | Use pooled, within and two-way regressions; test balance, residual treatment variation and time-varying confounding. |
 | Ch. 9 | Difference-in-differences fundamentals (draft) | Derive the two-by-two contrast, reconstruct a missing untreated path, and diagnose anticipation and a concurrent shock in R. |
 | Ch. 10 | Staggered adoption and event studies (draft) | Audit contaminated comparisons, recover cohort-time estimates, and trace contributors and weights across event horizons. |
-| Ch. 11 | Synthetic control | Build weights, inspect prefit and run placebo or leave-one-out analyses. |
+| Ch. 11 | Synthetic control (draft) | Fit an eligible weighted comparison, audit held-out prefit and assess spillovers, placebos and donor sensitivity. |
 | Wooldridge, applied time-series companion | Time-series inference and synthesis | Treat persistence, serial dependence and forecast validation separately from policy identification. |
 
 The opening task uses an original fixed population of eight simulated shops.
@@ -111,3 +111,11 @@ untreated support missing. An untreated-only additive fit confirms the supported
 effects in the constructed setting. Regenerate with
 `node --import tsx scripts/generate-econometrics-two-staggered.ts` and test with
 `node --import tsx --test scripts/provision-econometrics-two-staggered.test.ts`.
+
+The ninth lab constructs a synthetic port as 60% North and 40% South. It
+reproduces an average wait gap of −4.5 minutes with a pre-policy RMSPE of
+0.163 minutes. An ineligible spillover port fits the pre period perfectly but
+would shift the mean gap to −6.5. Holdout, leave-one-out and in-space placebo
+rehearsals compare both fit and the gap rather than declaring a p-value.
+Regenerate with `node --import tsx scripts/generate-econometrics-two-synthetic.ts`
+and test with `node --import tsx --test scripts/provision-econometrics-two-synthetic.test.ts`.

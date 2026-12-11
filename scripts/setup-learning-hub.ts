@@ -126,7 +126,7 @@ import { provisionBusinessAnalysisDraft, releaseBusinessAnalysisCourse } from ".
 import { provisionFintechDraft, releaseFintechCourse } from "./provision-fintech-entrepreneurship";
 import { provisionWebDesignDraft, releaseWebDesignCourse } from "./provision-web-design";
 import { provisionEconometricsDraft, releaseEconometricsCourse } from "./provision-econometrics";
-import { provisionEconometricsTwoDid, provisionEconometricsTwoDiscontinuity, provisionEconometricsTwoDraft, provisionEconometricsTwoGraphs, provisionEconometricsTwoInstruments, provisionEconometricsTwoOverlap, provisionEconometricsTwoPanel, provisionEconometricsTwoStaggered } from "./provision-econometrics-two";
+import { provisionEconometricsTwoDid, provisionEconometricsTwoDiscontinuity, provisionEconometricsTwoDraft, provisionEconometricsTwoGraphs, provisionEconometricsTwoInstruments, provisionEconometricsTwoOverlap, provisionEconometricsTwoPanel, provisionEconometricsTwoStaggered, provisionEconometricsTwoSynthetic } from "./provision-econometrics-two";
 import { provisionBusinessInformationSystems } from "./provision-business-information-systems";
 import { provisionStatistics } from "./provision-statistics";
 import { completeDataVisualizationDraft, provisionDataVisualizationComparisons, provisionDataVisualizationDistributions, provisionDataVisualizationDraft, provisionDataVisualizationRelationships, provisionDataVisualizationTimeSeries, releaseDataVisualization } from "./provision-data-visualization";
@@ -751,6 +751,7 @@ async function main() {
       await provisionEconometricsTwoPanel(tx);
       await provisionEconometricsTwoDid(tx);
       await provisionEconometricsTwoStaggered(tx);
+      await provisionEconometricsTwoSynthetic(tx);
       await provisionBusinessInformationSystems(tx, author?.id);
       await provisionStatistics(tx, author?.id);
       await provisionSqlDraft(tx, author?.id);

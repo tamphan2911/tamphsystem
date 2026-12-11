@@ -20,6 +20,8 @@ import { didReview } from "../packages/db/prisma/learning-content/econometrics-2
 import { didUnit } from "../packages/db/prisma/learning-content/econometrics-2/did-unit";
 import { staggeredReview } from "../packages/db/prisma/learning-content/econometrics-2/staggered-review";
 import { staggeredUnit } from "../packages/db/prisma/learning-content/econometrics-2/staggered-unit";
+import { syntheticReview } from "../packages/db/prisma/learning-content/econometrics-2/synthetic-review";
+import { syntheticUnit } from "../packages/db/prisma/learning-content/econometrics-2/synthetic-unit";
 
 export function buildEconometricsTwoFoundations(): Prisma.ModuleCreateWithoutCourseInput {
   return buildUnit(randomizationUnit, randomizationReview(), 1);
@@ -173,6 +175,15 @@ export async function provisionEconometricsTwoStaggered(
     randomizationUnit.id, graphsUnit.id, overlapUnit.id, discontinuityUnit.id,
     instrumentsUnit.id, panelUnit.id, didUnit.id,
   ], staggeredUnit, staggeredReview);
+}
+
+export async function provisionEconometricsTwoSynthetic(
+  tx: Prisma.TransactionClient,
+) {
+  return appendUnit(tx, [
+    randomizationUnit.id, graphsUnit.id, overlapUnit.id, discontinuityUnit.id,
+    instrumentsUnit.id, panelUnit.id, didUnit.id, staggeredUnit.id,
+  ], syntheticUnit, syntheticReview);
 }
 
 async function appendUnit(

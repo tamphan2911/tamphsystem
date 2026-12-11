@@ -18,6 +18,7 @@ import { instrumentsChapter } from "@repo/db/prisma/learning-content/econometric
 import { panelChapter } from "@repo/db/prisma/learning-content/econometrics-2/panel-data";
 import { didChapter } from "@repo/db/prisma/learning-content/econometrics-2/did-data";
 import { staggeredChapter } from "@repo/db/prisma/learning-content/econometrics-2/staggered-data";
+import { syntheticChapter } from "@repo/db/prisma/learning-content/econometrics-2/synthetic-data";
 import {
   fintechTextbook,
   sources as fintechSources,
@@ -271,6 +272,9 @@ const catalog: Record<string, CourseReadings> = {
       online(pair("Chapter 10: Timing and TWFE comparisons", "Chương 10: Thời điểm và các phép so trong hồi quy hai chiều"), staggeredChapter + "#bacons-twfe-decomposition"),
       online(pair("Chapter 10: Cohort-time effects and aggregation", "Chương 10: Tác động theo nhóm–kỳ và cách gộp"), staggeredChapter + "#aggregating-building-blocks-with-callaway-and-santanna-cs"),
       online(pair("Chapter 10: Event-study sensitivity", "Chương 10: Độ nhạy của nghiên cứu sự kiện"), staggeredChapter + "#checking-for-robustness-in-the-event-study"),
+      online(pair("Chapter 11: Classical synthetic control", "Chương 11: Đối chứng tổng hợp cổ điển"), syntheticChapter + "#formalization"),
+      online(pair("Chapter 11: Placebo comparisons", "Chương 11: Phép so giả dược"), syntheticChapter + "#inference-with-synthetic-control"),
+      online(pair("Chapter 11: Imperfect fit and augmentation", "Chương 11: Độ khớp chưa tốt và đối chứng tăng cường"), syntheticChapter + "#addressing-imperfect-pretreatment-fit-in-synthetic-control"),
     ])],
   },
   econometrics: {
