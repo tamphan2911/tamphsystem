@@ -2,6 +2,10 @@ import { createHash } from "node:crypto";
 import type { Prisma } from "@prisma/client";
 import { competitionReadingRevisions } from "../packages/db/prisma/learning-content/microeconomics/competition-reading-revisions";
 import { consumerReadingRevisions } from "../packages/db/prisma/learning-content/microeconomics/consumer-reading-revisions";
+import {
+  cumulativeAssetPractice,
+  cumulativeReadingRevisions,
+} from "../packages/db/prisma/learning-content/microeconomics/cumulative-reading-revisions";
 import { factorReadingRevisions } from "../packages/db/prisma/learning-content/microeconomics/factor-reading-revisions";
 import { firmReadingRevisions } from "../packages/db/prisma/learning-content/microeconomics/firm-reading-revisions";
 import { imperfectReadingRevisions } from "../packages/db/prisma/learning-content/microeconomics/imperfect-reading-revisions";
@@ -23,12 +27,19 @@ const revisions = {
   ...monopolyReadingRevisions,
   ...imperfectReadingRevisions,
   ...factorReadingRevisions,
+  ...cumulativeReadingRevisions,
 };
 type Topic = keyof typeof revisions;
 
 // Stock bodies from the diagram rollout and from the earlier structured
 // readings rollout. A marker alone is not evidence that the body was unedited.
 const otherStockBodies: Partial<Record<Topic, readonly string[]>> = {
+  "review-reading-method": [
+    "ae30a3c2cc9d9b9e2b81900554f0a34aecfac2b249e42827ec68fa94317d3598",
+  ],
+  "review-production-to-labor": [
+    "aec5637b7badbcdc76fa96c7f95543eb194a809ba41a3a1a220e9cb3c09444ca",
+  ],
   "foundations-claims": [
     "3cbf8b9666a94e3258546d10017477b4f8f6b0821747aeae651775ac2627e1c4",
   ],
@@ -173,6 +184,14 @@ const otherStockBodies: Partial<Record<Topic, readonly string[]>> = {
 };
 
 const stockTitles: Partial<Record<Topic, readonly [string, string]>> = {
+  "review-reading-method": [
+    "Choose the model before calculating",
+    "Chọn mô hình trước khi tính",
+  ],
+  "review-production-to-labor": [
+    "Connect goods markets to factor markets",
+    "Kết nối thị trường hàng hóa với thị trường yếu tố",
+  ],
   "review-market-tax-workshop": [
     "Calculation workshop: Equilibrium, tax incidence, and welfare",
     "Thực hành tính toán: Cân bằng, gánh nặng thuế và phúc lợi",
@@ -414,6 +433,15 @@ export async function provisionMicroeconomicsInherited(
 }
 
 const chapterPracticeRevisions = {
+  "microeconomics-review": {
+    title: "Chapter practice: Choose the model and test a policy claim",
+    titleVi:
+      "Luyện tập cuối chương: Chọn mô hình và kiểm tra nhận định chính sách",
+    earlierBodies: [
+      "80898af02b30d7b3f1c723dca2178d6a3984e61c128da3ea6b2ddd03e180b808",
+      "f25352ffba420435b976fef2e793a3232938fa9d302a420ff0b80e49b9ddc65f",
+    ],
+  },
   "microeconomics-markets": {
     title: "Chapter practice: Market equilibrium, prices, and welfare",
     titleVi: "Luyện tập cuối chương: Cân bằng thị trường, giá và phúc lợi",
@@ -532,6 +560,36 @@ export async function provisionMicroeconomicsChapterPractice(
       },
     });
     if (result.count) changed.push(scope.id);
+  }
+  const drillId = "microeconomics-review-new-calculation-practice";
+  const drillScope = {
+    id: drillId,
+    moduleId: "microeconomics-review",
+    module: { courseId },
+    type: { in: ["LESSON_EXPLORATION", "LESSON_WORKSHOP"] },
+    assessmentKind: null,
+    learnExercise: null,
+  } satisfies Prisma.SessionWhereInput;
+  const drill = await tx.session.findFirst({
+    where: drillScope,
+    select: { title: true, titleVi: true, content: true, contentVi: true },
+  });
+  if (drill && bodyFingerprint(drill) === stockLessons[drillId]) {
+    const rename =
+      drill.title === "Rental income, land rent, and present value" &&
+      drill.titleVi === "Thu nhập thuê, địa tô và giá trị hiện tại";
+    const { count } = await tx.session.updateMany({
+      where: { ...drillScope, ...drill },
+      data: {
+        content: cumulativeAssetPractice.body[0],
+        contentVi: cumulativeAssetPractice.body[1],
+        ...(rename && {
+          title: cumulativeAssetPractice.title[0],
+          titleVi: cumulativeAssetPractice.title[1],
+        }),
+      },
+    });
+    if (count) changed.push(drillId);
   }
   if (changed.length)
     console.info(

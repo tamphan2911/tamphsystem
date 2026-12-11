@@ -158,14 +158,16 @@ test(
             );
             assert.deepEqual(await provisionMicroeconomicsInherited(tx), []);
             assert.deepEqual(
-              await provisionMicroeconomicsChapterPractice(tx),
+              (await provisionMicroeconomicsChapterPractice(tx)).filter((s) =>
+                practices.includes(s),
+              ),
               practices,
             );
             assert.deepEqual(
               await provisionMicroeconomicsChapterPractice(tx),
               [],
             );
-            assert.equal(await provisionMicroeconomicsFirmBank(tx), 60);
+            assert.equal(await provisionMicroeconomicsFirmBank(tx), 258);
             assert.equal(await provisionMicroeconomicsFirmBank(tx), 0);
             for (const [i, s] of (await readBanks()).entries()) {
               const prior = before[i]!;
@@ -174,10 +176,13 @@ test(
               const previousIds = new Set(
                 prior.learnBank!.questions.map((q) => q.id),
               );
-              const added = raw.filter((q) => !previousIds.has(q.id));
               assert.deepEqual(
                 raw.filter((q) => previousIds.has(q.id)),
                 prior.learnBank!.questions,
+              );
+              const added = raw.filter(
+                (q) =>
+                  !previousIds.has(q.id) && pools.includes(q.poolKey ?? ""),
               );
               assert.equal(
                 added.length,

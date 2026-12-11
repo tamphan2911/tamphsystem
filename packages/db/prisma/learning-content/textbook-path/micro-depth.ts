@@ -9,6 +9,28 @@ type Unit = keyof typeof topics;
 type Pair = ReturnType<typeof p>;
 
 const addedChapterChecks: Partial<Record<Unit, TextbookSection["review"]>> = {
+  review: [
+    [
+      p(
+        "A price ceiling is followed by lower sales and lower input costs. Can the before-and-after difference in sales identify the effect of the ceiling?",
+        "Sau khi áp giá trần, lượng bán giảm và chi phí đầu vào cũng giảm. Có thể dùng chênh lệch lượng bán trước và sau để tách tác động của giá trần không?",
+      ),
+      p(
+        "No. The cost change can shift supply on its own. Use a credible comparison for what sales would have been without the ceiling, accounting for the cost change and other simultaneous changes.",
+        "Không. Chi phí thay đổi có thể tự làm dịch chuyển cung. Cần mốc so sánh đáng tin cậy cho lượng bán nếu không có giá trần, có tính đến thay đổi chi phí và các thay đổi cùng lúc.",
+      ),
+    ],
+    [
+      p(
+        "A pollution charge sends money to the government and firms spend resources on cleaner production. In a welfare comparison, should you treat both payments as resource costs?",
+        "Khoản thu ô nhiễm đem tiền về ngân sách, còn doanh nghiệp dùng nguồn lực để sản xuất sạch hơn. Khi so phúc lợi, có nên tính cả hai khoản là chi phí nguồn lực không?",
+      ),
+      p(
+        "No. Charge payments are transfers between firms and the government. Cleaner production uses real resources, and avoided pollution is a real benefit to affected people. Count administration or collection costs separately if they exist.",
+        "Không. Tiền thu là khoản chuyển giao giữa doanh nghiệp và ngân sách. Sản xuất sạch hơn dùng nguồn lực thực; ô nhiễm giảm đem lại lợi ích thực cho người bị ảnh hưởng. Nếu có chi phí quản lý hay thu phí thì tính riêng.",
+      ),
+    ],
+  ],
   markets: [
     [
       p(
@@ -285,8 +307,8 @@ const chapters: Record<
       "Ôn chương 3 để nắm mô hình thị trường cạnh tranh làm mốc so sánh. Chương 12 bổ sung chi phí ngoại tác và công cụ chính sách. Đọc phần nền này trước khi đánh giá bằng chứng hoặc viết bản đề xuất chính sách.",
     ),
     tryNext: p(
-      "Use the Ch. 12 questions on private versus social cost and compare a charge with a permit limit. In Ch. 3, return to the questions on efficiency and the meaning of total surplus.",
-      "Dùng các câu ở chương 12 để ôn chi phí tư nhân và chi phí xã hội, rồi so khoản thu với hạn mức giấy phép. Ở chương 3, xem lại các câu về hiệu quả và ý nghĩa của tổng thặng dư.",
+      "Begin with Ch. 3 review 31–33 on who receives surplus, then use Ch. 12 review 14–17 to add external costs and 20–21 to compare a charge with marketable permits.",
+      "Bắt đầu với câu ôn tập 31–33 ở chương 3 về bên nào nhận thặng dư. Sau đó dùng câu 14–17 ở chương 12 để xét thêm chi phí ngoại tác và câu 20–21 để so khoản thu với giấy phép có thể mua bán.",
     ),
   },
 };

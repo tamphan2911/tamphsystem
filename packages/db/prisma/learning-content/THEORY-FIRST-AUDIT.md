@@ -505,3 +505,30 @@ sections and was left unchanged. The populated rehearsal preserved
 session order, bank rows, exam timing and weights, reading progress,
 a frozen final attempt and a one-language instructor edit. It drew ten
 non-repeating attempts under each affected blueprint.
+
+### Microeconomics: Cumulative model and policy review
+
+The saved review already opened with external costs and policy tools, but
+still used several inherited arithmetic prompts to test the cumulative
+pool. The revised readings explain who makes the modeled decision, what
+is held fixed, and which evidence could change the conclusion. They
+distinguish the market prediction, the comparison of total surplus, and
+the distributional criterion behind a recommendation. The hiring
+reading connects the output market to marginal hiring revenue and
+distinguishes rental services from purchase of an asset.
+
+The optional land-and-capital drill now compares annual rent, economic
+rent, and current asset value with all answers in a collapsed solution.
+Its scored self-check, saved answers, order, and session identifier are
+unchanged. The cumulative chapter practice has six ungraded checks
+and targeted review numbers in OpenStax Ch. 3 and Ch. 12, including how
+to choose a comparable policy baseline and how to separate a transfer
+from a real resource cost.
+
+Added 30 bilingual matching items for the review pool: 18 in the section
+review and 12 in the final, using their existing hard matching draws.
+Midterm scope, the blend of numerical and conceptual items, all existing
+questions, timing, and score weights are unchanged. Populated rollout
+tests checked prior questions byte-for-byte, existing reading progress
+and self-check answers, an instructor-edited translation, a frozen final
+with an answer, and ten non-repeating draws in the affected banks.

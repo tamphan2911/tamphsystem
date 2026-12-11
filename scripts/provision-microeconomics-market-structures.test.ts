@@ -168,7 +168,7 @@ test(
                 );
               }
             }
-            assert.equal(await provisionMicroeconomicsFirmBank(tx), 228);
+            assert.equal(await provisionMicroeconomicsFirmBank(tx), 258);
             assert.equal(await provisionMicroeconomicsFirmBank(tx), 0);
             const current = await readBanks();
             for (const [index, s] of current.entries()) {

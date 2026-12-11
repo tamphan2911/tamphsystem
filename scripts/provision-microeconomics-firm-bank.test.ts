@@ -224,7 +224,7 @@ test(
               await provisionMicroeconomicsChapterPractice(tx),
               [],
             );
-            assert.equal(await provisionMicroeconomicsFirmBank(tx), 228);
+            assert.equal(await provisionMicroeconomicsFirmBank(tx), 258);
             assert.equal(await provisionMicroeconomicsFirmBank(tx), 0);
             assert.deepEqual(await courseSequence(tx, courseId), order);
             for (const [i, s] of (await readBanks()).entries()) {
@@ -240,7 +240,7 @@ test(
                 s.id.endsWith("-section-review-v1")
                   ? 18
                   : s.id === id("final-v1")
-                    ? 72
+                    ? 84
                     : 48,
               );
               const rules = s.learnExercise!.blueprint;

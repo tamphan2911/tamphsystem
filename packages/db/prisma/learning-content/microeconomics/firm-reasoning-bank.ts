@@ -1,5 +1,6 @@
 import type { BankQuestion } from "../../../../../apps/web/sites/learn/lib/exerciseRules";
 import { p } from "../textbook-path/model";
+import { cumulativeClaims } from "./cumulative-reasoning";
 import {
   competitionClaims,
   monopolyClaims,
@@ -180,6 +181,7 @@ export const firmPools = {
   "microeconomics-monopoly": monopolyClaims,
   "microeconomics-imperfect": strategicClaims,
   "microeconomics-factors": factorClaims,
+  "microeconomics-review": cumulativeClaims,
 } as const;
 
 export type FirmPool = keyof typeof firmPools;
@@ -199,7 +201,8 @@ export function firmReasoningDifficulty(
     (pool === "microeconomics-competition" &&
       assessment !== "SECTION_REVIEW") ||
     (pool === "microeconomics-monopoly" && assessment === "MIDTERM") ||
-    (pool === "microeconomics-factors" && assessment === "FINAL")
+    ((pool === "microeconomics-factors" || pool === "microeconomics-review") &&
+      assessment === "FINAL")
   )
     return "HARD";
   return formats[assessment].difficulty;
