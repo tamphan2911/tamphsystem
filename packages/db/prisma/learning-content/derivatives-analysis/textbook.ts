@@ -5,6 +5,7 @@ export const derivativeMechanicsId = `${derivativesAnalysisId}-contract-mechanic
 export const derivativeHedgingId = `${derivativesAnalysisId}-hedge-sizing`;
 export const derivativeForwardId = `${derivativesAnalysisId}-forward-pricing`;
 export const derivativeSwapsId = `${derivativesAnalysisId}-swaps`;
+export const derivativeOptionsId = `${derivativesAnalysisId}-option-rights`;
 
 export const derivativesBook = {
   author: "John C. Hull",
@@ -106,5 +107,32 @@ export const derivativeSwapsReadings = {
   residual: [
     "BIS: Cross-currency basis and covered funding",
     "https://www.bis.org/publications/cip-fx-swaps-cross-currency-swaps-and-factors-move-basis",
+  ],
+} as const;
+
+export const derivativeOptionsReadings = {
+  terms: [
+    "OIC: Option terms and the buyer's and writer's roles",
+    "https://www.optionseducation.org/referencelibrary/faq/basics",
+  ],
+  payoff: [
+    "OIC: Option premiums and moneyness",
+    "https://www.optionseducation.org/optionsoverview/options-pricing",
+  ],
+  exercise: [
+    "OIC: Exercise and assignment",
+    "https://www.optionseducation.org/referencelibrary/faq/options-exercise",
+  ],
+  bounds: [
+    "Duke University: Option price bounds, section 5",
+    "https://people.duke.edu/~charvey/classes/ba350_1997/options/options.htm",
+  ],
+  parity: [
+    "OIC: Put-call parity and the trading assumptions",
+    "https://www.optionseducation.org/advancedconcepts/put-call-parity",
+  ],
+  positions: [
+    "OIC: Protective put, covered call and collar",
+    "https://www.optionseducation.org/strategies/all-strategies/collar-protective-collar",
   ],
 } as const;

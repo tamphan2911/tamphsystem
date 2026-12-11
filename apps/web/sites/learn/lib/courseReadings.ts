@@ -8,7 +8,7 @@ import { crowdTextbook } from "@repo/db/prisma/learning-content/crowdfunding/tex
 import { corporateFinanceBook, corporateFinanceId, financeBudgetReadings, financeFoundationsReadings, financeLiquidityReadings, financeRiskReadings, financeStructureReadings, financeTimeValueReadings, financeValuationReadings } from "@repo/db/prisma/learning-content/corporate-finance/textbook";
 import { financialInvestmentId, investmentBook, investmentPolicyReadings, investmentReturnsId, investmentReturnReadings, investmentDiversificationId, investmentDiversificationReadings, investmentFactorsId, investmentFactorReadings, investmentBondCurrencyId, investmentBondCurrencyReadings, investmentRebalancingId, investmentRebalancingReadings, investmentPerformanceId, investmentPerformanceReadings, investmentGovernanceId, investmentGovernanceReadings } from "@repo/db/prisma/learning-content/financial-investment/textbook";
 import { dataVisualizationId, visualBook } from "@repo/db/prisma/learning-content/data-visualization/model";
-import { derivativeForwardId, derivativeForwardReadings, derivativeHedgingId, derivativeHedgingReadings, derivativeMechanicsReadings, derivativeSwapsId, derivativeSwapsReadings, derivativesAnalysisId, derivativesBook } from "@repo/db/prisma/learning-content/derivatives-analysis/textbook";
+import { derivativeForwardId, derivativeForwardReadings, derivativeHedgingId, derivativeHedgingReadings, derivativeMechanicsReadings, derivativeOptionsId, derivativeOptionsReadings, derivativeSwapsId, derivativeSwapsReadings, derivativesAnalysisId, derivativesBook } from "@repo/db/prisma/learning-content/derivatives-analysis/textbook";
 import {
   econometricsCompanion,
   econometricsTextbook,
@@ -308,6 +308,17 @@ const catalog: Record<string, CourseReadings> = {
         online(pair("OpenStax: Present value of fixed payments", "OpenStax: Hiện giá các khoản trả cố định"), derivativeSwapsReadings.par[1]),
         online(pair("BIS: Currency swaps, FX swaps and forwards", "BIS: Hoán đổi tiền tệ, hoán đổi ngoại hối và kỳ hạn"), derivativeSwapsReadings.currencies[1]),
         online(pair("BIS: Cross-currency basis and funding", "BIS: Chênh lệch giữa hai đồng tiền và nguồn vốn"), derivativeSwapsReadings.residual[1]),
+      ],
+    }, {
+      id: "derivative-option-readings",
+      title: pair("Option rights, payoffs and no-arbitrage", "Quyền chọn, dòng tiền đáo hạn và định giá không chênh lệch giá"),
+      items: [
+        online(pair("OIC: Option terms and roles", "OIC: Điều khoản và vai trò của hai bên"), derivativeOptionsReadings.terms[1]),
+        online(pair("OIC: Option premiums and moneyness", "OIC: Phí quyền và trạng thái thực hiện"), derivativeOptionsReadings.payoff[1]),
+        online(pair("OIC: Exercise and assignment", "OIC: Thực hiện quyền và phân bổ nghĩa vụ"), derivativeOptionsReadings.exercise[1]),
+        online(pair("Duke University: Option price bounds", "Đại học Duke: Cận giá quyền chọn"), derivativeOptionsReadings.bounds[1]),
+        online(pair("OIC: Put-call parity and trading assumptions", "OIC: Ngang giá quyền mua, quyền bán và giả định giao dịch"), derivativeOptionsReadings.parity[1]),
+        online(pair("OIC: Protective put, covered call and collar", "OIC: Quyền bán bảo vệ, bán quyền mua có bảo đảm và collar"), derivativeOptionsReadings.positions[1]),
       ],
     }],
   },
@@ -1030,7 +1041,8 @@ export function courseReadings(
       groups: entry.groups.filter(({ id }) =>
         (id !== "derivative-hedging-readings" || moduleIds.includes(derivativeHedgingId)) &&
         (id !== "derivative-forward-readings" || moduleIds.includes(derivativeForwardId)) &&
-        (id !== "derivative-swaps-readings" || moduleIds.includes(derivativeSwapsId)),
+        (id !== "derivative-swaps-readings" || moduleIds.includes(derivativeSwapsId)) &&
+        (id !== "derivative-option-readings" || moduleIds.includes(derivativeOptionsId)),
       ),
     };
   if (courseId === financialInvestmentId)

@@ -164,6 +164,7 @@ test("the 100 bilingual items are gradeable across ten forms, with quantitative 
     }
   }
   assert.equal(seen.size, 100);
+  let verified = 0;
   for (const q of questions) {
     assert.notEqual(q.prompt, q.promptVi);
     assert.ok(q.definitionVi);
@@ -176,40 +177,54 @@ test("the 100 bilingual items are gradeable across ten forms, with quantitative 
     const got = en.correct
       .map((i) => Number(en.options[i]!.split(": ").at(-1)))
       .sort((a, b) => a - b);
-    const check = (...numbers: number[]) =>
+    const check = (...numbers: number[]) => {
+      verified++;
       assert.deepEqual(
         got,
         numbers.sort((a, b) => a - b),
-        q.id,
+        q.prompt,
       );
+    };
+    const priced = (label: string, exact: number) => {
+      const answer =
+        en.options[en.correct.find((i) => en.options[i]?.startsWith(label))!];
+      assert.ok(answer, q.prompt);
+      assert.ok(
+        Math.abs(Number(answer.split(": ").at(-1)) - exact) <= 0.005 + 1e-8,
+        q.prompt,
+      );
+    };
     const round = (v: number, n = 2) =>
       Number((v + Math.sign(v) * 1e-10).toFixed(n));
     const percent = [...q.prompt.matchAll(/([\d.]+)%/g)].map((m) =>
       Number(m[1]),
     );
-    if (q.id.includes("signed-coupon")) {
+    if (q.prompt.startsWith("A fixed payer has notional")) {
       const n = Number(q.prompt.match(/notional (\d+) billion/)?.[1]);
       const [k, l] = percent;
       check(round((n * 250 * (l! - k!)) / 100));
     }
-    if (q.id.includes("loan-and-swap")) {
+    if (q.prompt.startsWith("A matched 100bn VND loan")) {
       const margin = Number(q.prompt.match(/plus ([\d.]+) percentage/)?.[1]),
         k = percent[1]!;
       check(round(250 * k + 250 * margin), round(k + margin));
     }
-    if (q.id.includes("matching-par-and-mark")) {
+    if (q.prompt.startsWith("A 100bn VND fixed payer")) {
       const [k, l, next] = percent as [number, number, number];
       const floating = l * 99 + next * 95;
       const fixed = k * (99 + 95);
       check(round(floating / 194, 4), round(5 * (floating - fixed)));
     }
-    if (q.id.includes("locked-reset-shock")) {
+    if (q.prompt.startsWith("A 50bn VND fixed payer")) {
       const [k, l, next] = percent as [number, number, number];
       const firstCash = (50_000 / 4) * ((l - k) / 100),
         secondCash = (50_000 / 4) * ((next - k) / 100);
-      check(round(firstCash), round((98 * firstCash + 95 * secondCash) / 100));
+      // At an exact half cent, either adjacent two-decimal value is valid.
+      verified++;
+      priced("Next swap cash", firstCash);
+      priced("Old payer mark", (98 * firstCash + 95 * secondCash) / 100);
     }
-    if (q.id.includes("currency-principal-and-mark")) {
+    if (q.prompt.startsWith("One half-year remains")) {
       const [, usd, vnd, spot] =
         q.prompt.match(
           /Receive (\d+) thousand USD.*pay (\d+) million VND.*spot (\d+) VND/,
@@ -222,6 +237,7 @@ test("the 100 bilingual items are gradeable across ten forms, with quantitative 
       );
     }
   }
+  assert.equal(verified, 50);
 });
 
 const url = process.env.DERIVATIVES_ANALYSIS_TEST_DATABASE_URL;

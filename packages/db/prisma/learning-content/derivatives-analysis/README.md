@@ -139,3 +139,28 @@ Eight original formative checks precede the 100-item bilingual bank and
 its ten distinct 10-question forms. The fourth unit is appended only to
 the correctly ordered private draft, without rewriting earlier content,
 enrollments, dated completion, reading progress or frozen attempts.
+
+## Unit 5: Option Rights, Payoffs and No-Arbitrage
+
+| Theory lesson | Hull anchor | Assigned companion |
+| --- | --- | --- |
+| Call and put rights, duties and contract terms | §§10.1 and 10.4, pp. 227 and 233 | OIC, basic option terms |
+| Signed payoff, profit and moneyness | §10.2, p. 229; §11.1, p. 247 | OIC, option pricing and moneyness |
+| Exercise rules and assignment | §§10.1 and 11.5–11.7, pp. 227, 257–262 | OIC, exercise and funding questions |
+| Price inputs and no-arbitrage bounds | §§11.1–11.3, pp. 247–252 | Duke University, option bounds |
+| Put-call parity and executable quotes | §§11.4 and 11.7, pp. 255 and 262 | OIC, parity and trading assumptions |
+| Protective put, covered call and collar | §§12.2–12.3, pp. 270 and 272 | OIC, protective collar cash flows |
+
+In the parity workshop both portfolios pay max(S_T,K) at expiry. The
+higher call bid permits an initial gain of 0.20 thousand VND per share
+under the stated assumptions; lowering that bid makes the trade cost
+0.10 even with a 0.50 midpoint gap. The independent exercise uses five
+expiry prices, distinguishes payoff from profit for all four positions,
+applies a 50-share multiplier, and tests premium financing and two
+stock-plus-option portfolios.
+
+Both worked solutions are collapsed. Eight ungraded checks lead to the
+32-minute, 100-item bilingual bank; the calculations are verified
+against displayed numbers in all 50 numeric items. Production appends
+the unit only after the four existing private units and preserves saved
+content, progress and attempts.

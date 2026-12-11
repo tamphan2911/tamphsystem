@@ -131,13 +131,17 @@ test("100 bilingual questions rotate through ten forms, and computational keys a
   for (let rotation = 0; rotation < QUESTION_ROTATION; rotation++) {
     const form = drawQuestions(blueprint, questions, seen, (items) => items);
     assert.equal(form.length, 10);
-    assert.equal(form.reduce((sum, q) => sum + q.points, 0), 22);
+    assert.equal(
+      form.reduce((sum, q) => sum + q.points, 0),
+      22,
+    );
     for (const q of form) {
       assert.ok(q.vi && !seen.has(q.id));
       seen.add(q.id);
     }
   }
   assert.equal(seen.size, 100);
+  let verified = 0;
   for (const question of questions) {
     assert.ok(question.promptVi && question.prompt !== question.promptVi);
     const en = question.definition;
@@ -146,47 +150,67 @@ test("100 bilingual questions rotate through ten forms, and computational keys a
     if (!("options" in en) || !("options" in vi)) continue;
     assert.deepEqual(en.correct, vi.correct);
     for (const def of [en, vi]) assert.equal(new Set(def.options).size, 4);
-    const variant = Number(question.id.match(/-(\d+)$/)?.[1]) - 1;
     const correct = en.correct.map((i) => en.options[i]!);
-    const check = (...x: number[]) =>
+    const check = (...x: number[]) => {
+      verified++;
       assert.deepEqual(
         correct.map((s) => Number(s.split(": ").at(-1))).sort((a, b) => a - b),
         x.sort((a, b) => a - b),
-        question.id,
+        question.prompt,
       );
-    if (question.id.includes("rate-conventions")) {
+    };
+    if (question.prompt.startsWith("A nominal ")) {
+      const rate = Number(question.prompt.match(/^A nominal (\d+)%/)?.[1]);
       let balance = 100;
-      for (let m = 0; m < 12; m++) balance += (balance * (4 + variant)) / 1200;
+      for (let m = 0; m < 12; m++) balance += (balance * rate) / 1200;
       check(Number((balance - 100).toFixed(2)));
     }
-    if (question.id.includes("dividend-carry")) {
-      const julyLoan = ((8 + variant) * 98) / 400;
-      const remaining = 90 + 4 * variant - julyLoan;
-      check(Number(julyLoan.toFixed(2)), Number((remaining / 0.96).toFixed(2)));
+    if (question.prompt.startsWith("Spot is ")) {
+      const [, spot, dividend] = question.prompt
+        .match(/^Spot is (\d+) VND\/share\. A known dividend of ([\d.]+)/)!
+        .map(Number);
+      const dividendLoan = (dividend! * 98) / 100;
+      const remaining = spot! - dividendLoan;
+      check(
+        Number(dividendLoan.toFixed(2)),
+        Number((remaining / 0.96).toFixed(2)),
+      );
     }
-    if (question.id.includes("existing-long-mark")) {
-      const net = (3 + variant) * (variant % 2 === 0 ? 1 : -1);
+    if (question.prompt.startsWith("An old long pays")) {
+      const [, strike, delivery] = question.prompt
+        .match(/K=(\d+).*trades at (\d+)/)!
+        .map(Number);
+      const net = delivery! - strike!;
       check(net, Number(((net * 95) / 100).toFixed(2)));
     }
-    if (question.id.includes("executable-carry")) {
+    if (question.prompt.startsWith("No-income share")) {
       const [, sb, sa, fb, fa] =
         question.prompt.match(
-          /bid\/ask ([\d.]+)\/([\d.]+); same-date forward bid\/ask ([\d.]+)\/([\d.]+)/,
+          /bid\/ask ([\d.]+)\/([\d.]+); same-date forward bid\/ask ([\d.]+)\/(\d+\.\d{2})/,
         ) ?? [];
       check(
         Number((Number(fb) - (Number(sa) * 50) / 49).toFixed(2)),
         Number(((Number(sb) * 50) / 49 - Number(fa)).toFixed(2)),
       );
     }
-    if (question.id.includes("currency-replication")) {
-      const usdToday = 1000 / (1025 + variant);
-      const vndPaid = (24400 + 85 * variant) * usdToday;
+    if (
+      question.prompt.startsWith("Spot ") &&
+      question.prompt.includes("per USD")
+    ) {
+      const [, spot, vnd, usd] = question.prompt
+        .match(
+          /^Spot (\d+) VND per USD; annual effective VND ([\d.]+)%, USD ([\d.]+)%/,
+        )!
+        .map(Number);
+      const usdToday = 100 / (100 + usd!);
+      const vndPaid = spot! * usdToday;
       check(
         Number(usdToday.toFixed(5)),
-        Number(((vndPaid * (1060 + 2 * variant)) / 1000).toFixed(2)),
+        Number((vndPaid * (1 + vnd! / 100)).toFixed(2)),
       );
     }
   }
+  assert.equal(verified, 50);
 });
 
 const url = process.env.DERIVATIVES_ANALYSIS_TEST_DATABASE_URL;
