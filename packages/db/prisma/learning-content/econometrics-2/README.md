@@ -15,7 +15,7 @@ for labs. Econometrics I or equivalent regression and inference is expected.
 | Cunningham Ch. 1 and §§3.1–3.5, 3.7 | Potential outcomes and randomized assignment (draft) | Define the estimand, decompose a selection gap, and reproduce exact inference under two assignment protocols. |
 | Ch. 4 | Causal graphs and adjustment (draft) | Read three annotated DAGs; reproduce the effect of adjusting for a common cause, mediator and collider in base R. |
 | Ch. 5 | Unconfoundedness and overlap (draft) | Compare exact matching, normalized propensity weights and regression standardization for ATE and ATT; check balance, weight concentration and a missing comparison stratum. |
-| Ch. 6 | Regression discontinuity | Inspect support and continuity, then defend a local comparison with bandwidth and falsification checks. |
+| Ch. 6 | Regression discontinuity (draft) | Verify sharp assignment and the local estimand, fit two limits in R, and check bandwidth, support, baseline outcomes and competing policies. |
 | Ch. 7 | Instrumental variables | Separate first stage, reduced form and local effect; identify weak instruments and defend the exclusion restriction. |
 | Ch. 8 | Causal panel designs | Separate within-unit comparisons from pooled comparisons and report time-varying concerns. |
 | Ch. 9–10 | Difference-in-differences and event studies | Compare appropriate cohorts, test design implications, and qualify anticipation, staggered timing and pretrend evidence. |
@@ -64,3 +64,13 @@ full-target estimates. The low-demand effect of 2 still describes a
 separate, narrower target. Regenerate with
 `node --import tsx scripts/generate-econometrics-two-overlap.ts` and test with
 `node --import tsx --test scripts/provision-econometrics-two-overlap.test.ts`.
+
+The fourth lab uses 160 simulated firms around a grant score of 50. The
+simulation has a three-order-per-week jump at the cutoff, but the raw gap is
+much larger. Separate local fits show how curvature changes the linear estimate
+as the window widens. A missing-score scenario removes local support on the
+left; two other scenarios distinguish a baseline jump from a concurrent policy
+that leaves the baseline smooth. Each script saves a language-matched PNG locally and
+do not report empirical confidence intervals from the constructed observations.
+Regenerate with `node --import tsx scripts/generate-econometrics-two-discontinuity.ts`
+and test with `node --import tsx --test scripts/provision-econometrics-two-discontinuity.test.ts`.

@@ -10,6 +10,8 @@ import { graphsReview } from "../packages/db/prisma/learning-content/econometric
 import { graphsUnit } from "../packages/db/prisma/learning-content/econometrics-2/graphs-unit";
 import { overlapReview } from "../packages/db/prisma/learning-content/econometrics-2/overlap-review";
 import { overlapUnit } from "../packages/db/prisma/learning-content/econometrics-2/overlap-unit";
+import { discontinuityReview } from "../packages/db/prisma/learning-content/econometrics-2/discontinuity-review";
+import { discontinuityUnit } from "../packages/db/prisma/learning-content/econometrics-2/discontinuity-unit";
 
 export function buildEconometricsTwoFoundations(): Prisma.ModuleCreateWithoutCourseInput {
   return buildUnit(randomizationUnit, randomizationReview(), 1);
@@ -109,6 +111,17 @@ export async function provisionEconometricsTwoOverlap(
     [randomizationUnit.id, graphsUnit.id],
     overlapUnit,
     overlapReview,
+  );
+}
+
+export async function provisionEconometricsTwoDiscontinuity(
+  tx: Prisma.TransactionClient,
+) {
+  return appendUnit(
+    tx,
+    [randomizationUnit.id, graphsUnit.id, overlapUnit.id],
+    discontinuityUnit,
+    discontinuityReview,
   );
 }
 

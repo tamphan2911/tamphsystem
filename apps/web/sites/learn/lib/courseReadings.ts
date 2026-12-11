@@ -13,6 +13,7 @@ import {
 import { advancedEconometricsBook, econometricsTwoId, potentialOutcomesChapter } from "@repo/db/prisma/learning-content/econometrics-2/model";
 import { graphsChapter } from "@repo/db/prisma/learning-content/econometrics-2/graphs-data";
 import { overlapChapter } from "@repo/db/prisma/learning-content/econometrics-2/overlap-data";
+import { discontinuityChapter } from "@repo/db/prisma/learning-content/econometrics-2/discontinuity-data";
 import {
   fintechTextbook,
   sources as fintechSources,
@@ -250,6 +251,9 @@ const catalog: Record<string, CourseReadings> = {
       online(pair("Chapter 5: Exact matching", "Chương 5: Ghép chính xác"), overlapChapter + "#exact-matching"),
       online(pair("Chapter 5: Inverse probability weighting", "Chương 5: Trọng số xác suất nghịch đảo"), overlapChapter + "#estimation-with-inverse-probability-weighting"),
       online(pair("Chapter 5: Regression adjustment", "Chương 5: Điều chỉnh bằng hồi quy"), overlapChapter + "#regression-adjustment"),
+      online(pair("Chapter 6: Continuity at the cutoff", "Chương 6: Tính liên tục tại ngưỡng"), discontinuityChapter + "#smoothness-assumption"),
+      online(pair("Chapter 6: Estimation and inference", "Chương 6: Ước lượng và suy luận"), discontinuityChapter + "#estimation"),
+      online(pair("Chapter 6: Diagnostic checks", "Chương 6: Kiểm tra chẩn đoán"), discontinuityChapter + "#challenges-to-identification"),
     ])],
   },
   econometrics: {
