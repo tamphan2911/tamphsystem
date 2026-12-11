@@ -18,7 +18,8 @@ for labs. Econometrics I or equivalent regression and inference is expected.
 | Ch. 6 | Regression discontinuity (draft) | Verify sharp assignment and the local estimand, fit two limits in R, and check bandwidth, support, baseline outcomes and competing policies. |
 | Ch. 7 | Instrumental variables (draft) | Derive Wald, 2SLS and LATE; compare strong and weak invitation designs and recover a fuzzy cutoff effect in R. |
 | Ch. 8 | Causal panel designs (draft) | Use pooled, within and two-way regressions; test balance, residual treatment variation and time-varying confounding. |
-| Ch. 9–10 | Difference-in-differences and event studies | Compare appropriate cohorts, test design implications, and qualify anticipation, staggered timing and pretrend evidence. |
+| Ch. 9 | Difference-in-differences fundamentals (draft) | Derive the two-by-two contrast, reconstruct a missing untreated path, and diagnose anticipation and a concurrent shock in R. |
+| Ch. 10 | Staggered adoption and event studies | Compare appropriate cohorts, aggregate supported effects and qualify timing and pretrend evidence. |
 | Ch. 11 | Synthetic control | Build weights, inspect prefit and run placebo or leave-one-out analyses. |
 | Wooldridge, applied time-series companion | Time-series inference and synthesis | Treat persistence, serial dependence and forecast validation separately from policy identification. |
 
@@ -91,3 +92,12 @@ balanced-panel shortcut. A staffing variable fully absorbed by either set of
 effects does not identify a slope. Regenerate with
 `node --import tsx scripts/generate-econometrics-two-panel.ts` and test with
 `node --import tsx --test scripts/provision-econometrics-two-panel.test.ts`.
+
+The seventh lab follows eight simulated distribution centers for six weeks.
+The clean two-period launch estimate is three parcels per center per day. An
+affected reference makes the contrast one; switching to a documented clean
+baseline restores three in the simulation. A concurrent post-launch demand
+shock produces five while the pretrend remains flat. The placebo manual queue
+flags the shock but would not generally identify its impact on another outcome.
+Regenerate with `node --import tsx scripts/generate-econometrics-two-did.ts`
+and test with `node --import tsx --test scripts/provision-econometrics-two-did.test.ts`.

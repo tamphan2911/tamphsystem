@@ -16,6 +16,7 @@ import { overlapChapter } from "@repo/db/prisma/learning-content/econometrics-2/
 import { discontinuityChapter } from "@repo/db/prisma/learning-content/econometrics-2/discontinuity-data";
 import { instrumentsChapter } from "@repo/db/prisma/learning-content/econometrics-2/instruments-data";
 import { panelChapter } from "@repo/db/prisma/learning-content/econometrics-2/panel-data";
+import { didChapter } from "@repo/db/prisma/learning-content/econometrics-2/did-data";
 import {
   fintechTextbook,
   sources as fintechSources,
@@ -263,6 +264,9 @@ const catalog: Record<string, CourseReadings> = {
       online(pair("Chapter 8: Panel data structure", "Chương 8: Cấu trúc dữ liệu bảng"), panelChapter + "#matrix-notation"),
       online(pair("Chapter 8: Fixed effects", "Chương 8: Hiệu ứng cố định"), panelChapter + "#fixed-effects-regression"),
       online(pair("Chapter 8: Limits of fixed effects", "Chương 8: Giới hạn của hiệu ứng cố định"), panelChapter + "#do-not-use-fixed-effects-for-these-things"),
+      online(pair("Chapter 9: Four means and the DiD contrast", "Chương 9: Bốn trung bình và phép tính sai biệt kép"), didChapter + "#four-averages-and-three-subtractions"),
+      online(pair("Chapter 9: Parallel trends and anticipation", "Chương 9: Xu hướng song song và phản ứng sớm"), didChapter + "#potential-outcomes-and-identification"),
+      online(pair("Chapter 9: Falsification and inference", "Chương 9: Kiểm tra giả dược và suy luận"), didChapter + "#the-importance-of-falsifications-in-diff-in-diff"),
     ])],
   },
   econometrics: {
