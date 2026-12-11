@@ -15,6 +15,8 @@ import { dataReadings } from "../packages/db/prisma/learning-content/python-fina
 import { basicsReadings } from "../packages/db/prisma/learning-content/python-finance-lessons/basics-audit";
 import { desktopReadings } from "../packages/db/prisma/learning-content/python-finance-lessons/desktop-audit";
 import { guidedReadings } from "../packages/db/prisma/learning-content/python-finance-lessons/guided-audit";
+import { boundaryBasicsReadings } from "../packages/db/prisma/learning-content/python-finance-lessons/boundary-audit-basics";
+import { boundaryDataReadings } from "../packages/db/prisma/learning-content/python-finance-lessons/boundary-audit-data";
 import { readingNotebook, type NotebookReading } from "../packages/db/prisma/learning-content/python-finance-lessons/notebook-reading";
 import {
   legacyNotebook,
@@ -202,6 +204,8 @@ const pythonReadings: Record<string, NotebookReading> = {
   ...dataReadings,
   ...desktopReadings,
   ...guidedReadings,
+  ...boundaryBasicsReadings,
+  ...boundaryDataReadings,
 };
 for (const [key, topic] of Object.entries(pythonReadings)) {
   for (const lang of [0, 1] as const) {
@@ -218,7 +222,10 @@ for (const [key, topic] of Object.entries(pythonReadings)) {
         code(topic.worked.code),
         markdown(
           (lang ? "## 2. Thử với đầu vào khác\n\n" : "## 2. Try a different input\n\n") +
-            topic.prompt[lang] +
+            topic.prompt[lang].replaceAll(
+              "](/course-materials/",
+              "](https://learn.tamph.com/course-materials/",
+            ) +
             (solution
               ? "\n\n" + topic.answer.description[lang]
               : lang

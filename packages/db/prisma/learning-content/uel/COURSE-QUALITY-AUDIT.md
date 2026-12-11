@@ -240,8 +240,19 @@ final value. The Strings example explicitly distinguishes a merchant's net
 credit from a customer's total charge. The self-check answers are unchanged
 and now have explanations in both languages. All 28 notebooks were executed,
 and a populated upgrade rehearsal preserved customized wording, all 188
-session positions, a saved completion, and a frozen exam attempt. Boundary
-review lessons were not changed in this pass.
+session positions, a saved completion, and a frozen exam attempt.
+
+The eight boundary reviews now require students to run and check cases that
+distinguish different implementations. Cases include a nonzero deposit with
+no withdrawal, zero shares versus a zero rate, exact spending thresholds,
+per-transaction caps, existing IDs with leading zeros, an empty cash-flow
+series, and interest before versus after a deposit. The Files review
+starts with a four-row rehearsal, then uses the existing branch export to
+distinguish an invalid row, a valid correction, and a true duplicate.
+All 32 notebook variants executed; deliberately wrong implementations failed
+the worked assertions. The upgrade preserves the original self-checks and
+answer indexes, adding bilingual explanations without altering any saved
+answers, completion records, or timed assessments.
 
 Microeconomics: six original slider labs now connect their equations to a
 worked comparison and a new no-code case. Students interpret feasibility,
