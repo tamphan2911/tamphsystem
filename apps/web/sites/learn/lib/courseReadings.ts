@@ -27,7 +27,7 @@ import {
 import { core } from "@repo/db/prisma/learning-content/macroeconomics-2/model";
 import { macroTextbook } from "@repo/db/prisma/learning-content/macroeconomics/policy-briefs";
 import { microeconomicsTextbook } from "@repo/db/prisma/learning-content/microeconomics/campus-cases";
-import { accountingAdjustmentReadings, accountingClosingReadings, accountingFoundationsReadings, accountingId, accountingTextbook, accountingTransactionReadings } from "@repo/db/prisma/learning-content/principles-of-accounting/textbook";
+import { accountingAdjustmentReadings, accountingClosingReadings, accountingFoundationsReadings, accountingId, accountingInventoryReadings, accountingTextbook, accountingTransactionReadings } from "@repo/db/prisma/learning-content/principles-of-accounting/textbook";
 import {
   beginnerPythonTextbook,
   ledgerCases,
@@ -268,6 +268,14 @@ const catalog: Record<string, CourseReadings> = {
       online(pair("5.2: Checking the post-closing trial balance", "5.2: Kiểm tra bảng cân đối thử sau khóa sổ"), accountingClosingReadings.trial[1]),
       online(pair("5.4: The accounting cycle from start to finish", "5.4: Toàn bộ chu trình kế toán"), accountingClosingReadings.cycle[1]),
       online(pair("Chapter 5: Exercise Set A", "Chương 5: Bộ bài tập A"), accountingClosingReadings.practice[1]),
+      online(pair("6.1: Merchandising and gross profit", "6.1: Hoạt động thương mại và lợi nhuận gộp"), accountingInventoryReadings.commerce[1]),
+      online(pair("6.2: Perpetual and periodic inventory", "6.2: Kê khai thường xuyên và kiểm kê định kỳ"), accountingInventoryReadings.systems[1]),
+      online(pair("6.3: Recording merchandise purchases", "6.3: Ghi sổ mua hàng hóa"), accountingInventoryReadings.purchases[1]),
+      online(pair("6.4: Recording sales and returns", "6.4: Ghi sổ bán hàng và hàng trả lại"), accountingInventoryReadings.sales[1]),
+      online(pair("10.1: Cost-flow assumptions", "10.1: Giả định tính giá xuất kho"), accountingInventoryReadings.assumptions[1]),
+      online(pair("10.2: Periodic inventory costing", "10.2: Tính giá theo kiểm kê định kỳ"), accountingInventoryReadings.periodic[1]),
+      online(pair("10.3: Perpetual inventory costing", "10.3: Tính giá theo kê khai thường xuyên"), accountingInventoryReadings.perpetual[1]),
+      online(pair("Chapter 10: Exercise Set A", "Chương 10: Bộ bài tập A"), accountingInventoryReadings.practice[1]),
     ])],
   },
   [econometricsTwoId]: {

@@ -14,7 +14,7 @@ teach Vietnam's statutory forms, taxes, or reporting requirements.
 | From transaction to trial balance | Ch. 3 | Authored: source evidence, normal balances, journal, ledger, unadjusted trial balance; print-shop workshop, five ungraded checks, and section review |
 | Adjusting entries and the reporting period | Ch. 4 | Authored: cut-off, accruals and deferrals, depreciation, adjusted trial balance; extended print-shop workshop, five ungraded checks, and section review |
 | Completing the accounting cycle | Ch. 5 | Authored: linked reports, closing profit, loss and withdrawals, post-closing trial balance; print-shop workshop, five ungraded checks, and section review |
-| Merchandising and inventory | Ch. 6, 10 | Planned: cost of goods sold, gross margin, inventory records and cost flows |
+| Merchandising, inventory and gross margin | Ch. 6, 10 | Authored: stock and margin, purchase/sale/return entries, perpetual vs. periodic, FIFO and weighted-average methods; stationery workshop, five ungraded checks, and section review |
 | Cash, controls and receivables | Ch. 8–9 | Planned: separate custody, authorization and recording; reconcile bank and book balances and account for uncollectible amounts |
 | Long-term assets, liabilities and equity | Ch. 11–14 | Planned: acquisition, depreciation and disposal, current and long-term obligations, owner and corporate equity |
 | Cash flow and statement analysis | Ch. 16 and relevant prior passages | Planned: direct and indirect operating cash flow, classification, ratios with limits; cumulative final and reconciliation capstone |
@@ -44,6 +44,13 @@ million ending equity, and 56.5 million total assets. Closing keeps cash at
 The loss-and-withdrawal practice offers a different closing direction. Both
 language paths, collapsed solutions, ten review forms, and the draft append
 were checked without changing existing progress.
+
+Chapters 6 and 10 checks: all three methods reconcile 930 thousand VND of
+available cost and 13 boxes on hand. FIFO assigns 410 to goods sold, periodic
+weighted average assigns 527, and moving average assigns 475. All use the same
+790 thousand VND of net sales. The bilingual rehearsals checked the sidebar,
+focused readings, hidden solutions and review; PostgreSQL checked that the
+unit appends once and leaves progress and instructor edits intact.
 
 Place the midterm only once the full teaching sequence is ready, using the
 LMS's placement rule (nearest section boundary to 70% of instruction). Keep

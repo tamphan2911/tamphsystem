@@ -94,3 +94,35 @@ export const accountingClosingReadings = {
   ),
   practice: passage("OpenStax Ch. 5, Exercise Set A", "5-exercise-set-a"),
 };
+
+export const accountingInventoryReadings = {
+  commerce: passage(
+    "OpenStax §6.1",
+    "6-1-compare-and-contrast-merchandising-versus-service-activities-and-transactions",
+  ),
+  systems: passage(
+    "OpenStax §6.2",
+    "6-2-compare-and-contrast-perpetual-versus-periodic-inventory-systems",
+  ),
+  purchases: passage(
+    "OpenStax §6.3",
+    "6-3-analyze-and-record-transactions-for-merchandise-purchases-using-the-perpetual-inventory-system",
+  ),
+  sales: passage(
+    "OpenStax §6.4",
+    "6-4-analyze-and-record-transactions-for-the-sale-of-merchandise-using-the-perpetual-inventory-system",
+  ),
+  assumptions: passage(
+    "OpenStax §10.1",
+    "10-1-describe-and-demonstrate-the-basic-inventory-valuation-methods-and-their-cost-flow-assumptions",
+  ),
+  periodic: passage(
+    "OpenStax §10.2",
+    "10-2-calculate-the-cost-of-goods-sold-and-ending-inventory-using-the-periodic-method",
+  ),
+  perpetual: passage(
+    "OpenStax §10.3",
+    "10-3-calculate-the-cost-of-goods-sold-and-ending-inventory-using-the-perpetual-method",
+  ),
+  practice: passage("OpenStax Ch. 10, Exercise Set A", "10-exercise-set-a"),
+};
