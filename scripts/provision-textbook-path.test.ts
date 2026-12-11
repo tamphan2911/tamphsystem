@@ -310,13 +310,13 @@ test("Macro I measurement distinguishes theory, source sequence and ungraded int
     readingBlocks(overview.review.contentVi).filter(
       ({ kind }) => kind === "answer",
     ).length,
-    6,
+    8,
   );
   assert.equal(
     readingBlocks(measurement.review.content).filter(
       ({ kind }) => kind === "answer",
     ).length,
-    6,
+    8,
   );
 });
 

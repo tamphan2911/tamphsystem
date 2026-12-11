@@ -549,3 +549,30 @@ The full setup rehearsal now upgrades both, preserves their position,
 self-checks, and the supply-shock lab, and leaves a one-language
 instructor edit intact. The remainder of the Macroeconomics I editorial
 audit is still open.
+
+### Macroeconomics I: Opening and measurement readings
+
+Reworked six inherited readings without changing their session IDs or order.
+The opening now distinguishes real GDP growth from the estimated output gap
+and explains how to read an AD–AS shift without inferring an adjustment path.
+The measurement readings distinguish final output from intermediate inputs,
+domestic production from residents' income, gross from net measures, labor
+market rates from each other, and CPI from the GDP deflator. The labor reading
+explains what an estimated Okun relationship can and cannot establish.
+Kept the matching figures and lab links; removed the repeated in-reading
+drills rather than extending the worked-case template.
+
+| Textbook unit | Revised readings | Ungraded chapter checks |
+| --- | --- | --- |
+| OpenStax §§11.2–11.4 | Potential GDP and the gap; reading AD–AS equilibrium | Opening 4, 5, 7 and 8; OpenStax review 20–21, 26–31 and Problem 59 |
+| OpenStax §§6.1–6.2, plus World Bank's GNI explanation | Final output and value added; GDP, GNI and net domestic product | Measurement 1–3 and 7; OpenStax Ch. 6 self-checks 1–3 and 8 |
+| OpenStax §8.1, plus Okun as a course supplement | Employment, participation, unemployment, and the limits of Okun's law | Measurement 4 and 8; OpenStax Ch. 8 review 8–13 and Problem 45 |
+| OpenStax §§6.2 and 9.1–9.2 | Consumer prices, GDP deflator, index levels and inflation | Measurement 2, 5 and 6; OpenStax Ch. 9 self-checks 1–5 |
+
+Each of the two practice sets now has eight explained, ungraded checks.
+The populated rehearsal preserved the stored quick checks, enrollments,
+saved answers, exam attempts, and all graded bank rows. It also checked
+that a revision in just one language and an instructor title are retained.
+Both languages rendered in the signed-in rehearsal with solutions closed.
+The remaining sections and the balance of the timed banks still need
+separate editorial review.

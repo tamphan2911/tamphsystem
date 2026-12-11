@@ -106,6 +106,7 @@ import { provisionMacroeconomicsFoundations } from "./provision-macroeconomics-f
 import { provisionMacroeconomicsTwoAssessments, provisionMacroeconomicsTwoDraft, provisionMacroeconomicsTwoIntroductions, releaseMacroeconomicsTwo } from "./provision-macroeconomics-2";
 import { provisionMacroeconomicsTwoTheory } from "./provision-macroeconomics-2-theory";
 import { provisionTheoryCoherence } from "./provision-theory-coherence";
+import { provisionMacroeconomicsMeasurementReadings } from "./provision-macroeconomics-measurement-readings";
 import {
   provisionDataMiningTextbookPath,
   provisionMacroTwoTextbookPath,
@@ -730,6 +731,7 @@ async function main() {
       await provisionDesktopSetup(tx);
       await provisionTheoryCoherence(tx);
       await provisionCoreTextbookPaths(tx);
+      await provisionMacroeconomicsMeasurementReadings(tx);
       await provisionMicroeconomicsInherited(tx);
       await provisionMicroeconomicsChapterPractice(tx);
       await provisionMicroeconomicsFirmBank(tx);

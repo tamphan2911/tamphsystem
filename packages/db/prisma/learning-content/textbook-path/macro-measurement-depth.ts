@@ -1,14 +1,7 @@
 import { readingSection } from "../reading-structure";
 import { overviewReadings } from "../macroeconomics/overview-readings";
 import { macroMeasurement } from "./macro-measurement";
-import {
-  chapterExercises,
-  link,
-  openStax,
-  p,
-  type Concept,
-  type TextbookSection,
-} from "./model";
+import { link, openStax, p, type Concept, type TextbookSection } from "./model";
 
 const gdp = openStax(
   "macro",
@@ -279,8 +272,35 @@ export const macroOverviewDepth: TextbookSection = {
     ],
     ...overview!.review,
     overviewReadings.indicators.practice,
+    [
+      p(
+        "Households plan to buy less domestic output at every price level. What moves in the AD–AS diagram, and why is this not a movement along the original AD curve?",
+        "Hộ gia đình dự định mua ít sản phẩm trong nước hơn ở mọi mức giá. Đường nào trên đồ thị AD–AS thay đổi, và vì sao đây không phải là di chuyển dọc đường AD ban đầu?",
+      ),
+      p(
+        "AD shifts left. At a fixed price level buyers now demand less output. A movement along the original AD curve would require a change in the price level with the other influences on demand held fixed.",
+        "Đường AD dịch sang trái. Ngay cả khi mức giá giữ nguyên, lượng sản phẩm người mua muốn mua vẫn giảm. Di chuyển dọc đường AD ban đầu chỉ xảy ra khi mức giá thay đổi còn các yếu tố khác ảnh hưởng đến tổng cầu giữ nguyên.",
+      ),
+    ],
+    [
+      p(
+        "A graph marks the AD–SRAS intersection before and after an increase in demand. Can the two points tell you how many quarters it takes to reach the new intersection?",
+        "Đồ thị đánh dấu giao điểm AD–SRAS trước và sau khi tổng cầu tăng. Chỉ dựa vào hai điểm đó, có biết phải mất bao nhiêu quý mới đến giao điểm mới không?",
+      ),
+      p(
+        "No. The points compare two equilibria under different demand schedules. The graph gives the direction of the change under its assumptions, not an adjustment path or a time estimate.",
+        "Không. Hai điểm dùng để so sánh cân bằng ứng với hai đường tổng cầu khác nhau. Với các giả định của mô hình, đồ thị cho biết mức giá và sản lượng đổi theo chiều nào, chứ không cho biết chúng điều chỉnh ra sao qua từng quý hay mất bao lâu.",
+      ),
+    ],
   ],
-  reviewLinks: chapterExercises("macro", 6, 8, 9, 11),
+  practiceSource: p(
+    "Start with review questions 20–21 and 26–31 for the graph, potential GDP, and shifts. Then use Problem 59 to compare two equilibria. For the indicators introduced here, use the selections in the next section's chapter practice.",
+    "Bắt đầu với câu ôn tập 20–21 và 26–31 về đồ thị, GDP tiềm năng và sự dịch chuyển của các đường. Sau đó làm bài 59 để so sánh hai điểm cân bằng. Muốn ôn thêm các chỉ tiêu đã giới thiệu, xem các câu được chọn ở bài luyện tập cuối chương của phần kế tiếp. Tài liệu bằng tiếng Anh.",
+  ),
+  reviewLinks: [
+    openStax("macro", "11-review-questions", "Ch. 11: Review questions"),
+    openStax("macro", "11-problems", "Ch. 11: Problems"),
+  ],
 };
 
 export const macroDetailedMeasurement: TextbookSection = {
@@ -299,6 +319,16 @@ export const macroDetailedMeasurement: TextbookSection = {
     { ...measurement!.concepts[0]!, after: "accounts" },
     { ...measurement!.concepts[1]!, after: "jobs" },
     place(baskets, "prices"),
+  ],
+  practiceSource: p(
+    "For GDP coverage and comparable prices, try Chapter 6 self-checks 1–3 and 8. For labor-force classification and denominators, try Chapter 8 review questions 8–13 and Problem 45. For consumer prices, use Chapter 9 self-checks 1–5.",
+    "Về phạm vi tính GDP và cách so sánh theo giá cố định, làm câu tự kiểm tra 1–3 và 8 ở chương 6. Về cách phân nhóm lao động và chọn mẫu số, làm câu ôn tập 8–13 và bài 45 ở chương 8. Về giá tiêu dùng, làm câu tự kiểm tra 1–5 ở chương 9. Tài liệu bằng tiếng Anh.",
+  ),
+  reviewLinks: [
+    openStax("macro", "6-self-check-questions", "Ch. 6: Self-checks"),
+    openStax("macro", "8-review-questions", "Ch. 8: Review questions"),
+    openStax("macro", "8-problems", "Ch. 8: Problems"),
+    openStax("macro", "9-self-check-questions", "Ch. 9: Self-checks"),
   ],
   review: [
     ...measurement!.review.slice(0, 2),
@@ -322,6 +352,26 @@ export const macroDetailedMeasurement: TextbookSection = {
       p(
         "The increase is 5 ÷ 120 × 100 ≈ 4.17%. A value of 125 is 25% above the reference level of 100, not 25% above 120.",
         "Chỉ số tăng 5 ÷ 120 × 100 ≈ 4,17%. Mức 125 cao hơn mức tham chiếu 100 là 25%, chứ không cao hơn mức 120 là 25%.",
+      ),
+    ],
+    [
+      p(
+        "Net primary income from abroad increases. Domestic GDP and consumption of fixed capital are unchanged. Which measure changes: GNI, net domestic product, or both? Explain why.",
+        "Thu nhập sơ cấp ròng từ nước ngoài tăng, còn GDP và hao mòn tài sản cố định không đổi. Chỉ tiêu nào thay đổi: GNI, sản phẩm trong nước ròng, hay cả hai? Vì sao?",
+      ),
+      p(
+        "Only GNI rises: GNI adds net primary income from abroad to GDP. Net domestic product is GDP less consumption of fixed capital. Neither part of that subtraction changed.",
+        "Chỉ GNI tăng vì GNI bằng GDP cộng thu nhập sơ cấp ròng từ nước ngoài. Sản phẩm trong nước ròng bằng GDP trừ hao mòn tài sản cố định; cả hai số dùng để tính chỉ tiêu này đều không đổi.",
+      ),
+    ],
+    [
+      p(
+        "During a slowdown, firms mainly cut employees’ hours. Would that automatically raise the unemployment rate? What does this tell you about using Okun’s law?",
+        "Khi kinh tế chậm lại, doanh nghiệp chủ yếu giảm giờ làm của nhân viên. Điều đó có tự động làm tỷ lệ thất nghiệp tăng không? Qua đây, cần lưu ý gì khi dùng định luật Okun?",
+      ),
+      p(
+        "No. People working fewer hours generally remain employed, so reduced hours are not themselves an increase in unemployment. Okun’s law describes a relationship estimated from data; it does not classify workers or guarantee the same response in every downturn.",
+        "Không. Người bị giảm giờ làm thường vẫn thuộc nhóm có việc, nên việc giảm giờ không tự làm số người thất nghiệp tăng. Định luật Okun mô tả mối quan hệ ước tính từ dữ liệu, không dùng để phân loại người lao động và không đảm bảo tỷ lệ thất nghiệp phản ứng giống nhau trong mọi đợt suy giảm.",
       ),
     ],
   ],
