@@ -5,6 +5,8 @@ import {
 } from "../apps/web/sites/learn/lib/assessmentStructure";
 import { derivativeBinomialReview } from "../packages/db/prisma/learning-content/derivatives-analysis/binomial-review";
 import { derivativeBinomial } from "../packages/db/prisma/learning-content/derivatives-analysis/binomial";
+import { derivativeBsmReview } from "../packages/db/prisma/learning-content/derivatives-analysis/bsm-review";
+import { derivativeBsm } from "../packages/db/prisma/learning-content/derivatives-analysis/bsm";
 import { derivativeForwardReview } from "../packages/db/prisma/learning-content/derivatives-analysis/forward-review";
 import { derivativeForward } from "../packages/db/prisma/learning-content/derivatives-analysis/forward";
 import { derivativeHedgingReview } from "../packages/db/prisma/learning-content/derivatives-analysis/hedging-review";
@@ -17,6 +19,7 @@ import { derivativeSwapsReview } from "../packages/db/prisma/learning-content/de
 import { derivativeSwaps } from "../packages/db/prisma/learning-content/derivatives-analysis/swaps";
 import {
   derivativeForwardId,
+  derivativeBinomialId,
   derivativeHedgingId,
   derivativeMechanicsId,
   derivativeOptionsId,
@@ -46,6 +49,10 @@ export function buildDerivativeOptions(): Prisma.ModuleCreateWithoutCourseInput 
 
 export function buildDerivativeBinomial(): Prisma.ModuleCreateWithoutCourseInput {
   return buildUnit(derivativeBinomial, derivativeBinomialReview(), 6);
+}
+
+export function buildDerivativeBsm(): Prisma.ModuleCreateWithoutCourseInput {
+  return buildUnit(derivativeBsm, derivativeBsmReview(), 7);
 }
 
 function buildUnit(
@@ -174,6 +181,21 @@ export function provisionDerivativeBinomial(tx: Prisma.TransactionClient) {
       derivativeOptionsId,
     ],
     buildDerivativeBinomial,
+  );
+}
+
+export function provisionDerivativeBsm(tx: Prisma.TransactionClient) {
+  return appendDerivativeUnit(
+    tx,
+    [
+      derivativeMechanicsId,
+      derivativeHedgingId,
+      derivativeForwardId,
+      derivativeSwapsId,
+      derivativeOptionsId,
+      derivativeBinomialId,
+    ],
+    buildDerivativeBsm,
   );
 }
 

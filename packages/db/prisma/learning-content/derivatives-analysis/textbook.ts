@@ -7,6 +7,7 @@ export const derivativeForwardId = `${derivativesAnalysisId}-forward-pricing`;
 export const derivativeSwapsId = `${derivativesAnalysisId}-swaps`;
 export const derivativeOptionsId = `${derivativesAnalysisId}-option-rights`;
 export const derivativeBinomialId = `${derivativesAnalysisId}-binomial`;
+export const derivativeBsmId = `${derivativesAnalysisId}-continuous-valuation`;
 
 export const derivativesBook = {
   author: "John C. Hull",
@@ -159,5 +160,32 @@ export const derivativeBinomialReadings = {
   grid: [
     "CRAN: Binomial trees and early exercise comparisons",
     "https://cran.r-project.org/web/packages/derivmkts/vignettes/derivmkts-vignette.pdf#page=8",
+  ],
+} as const;
+
+export const derivativeBsmReadings = {
+  rationale: [
+    "MIT OpenCourseWare: The Black-Scholes hedge and valuation equation",
+    "https://ocw.mit.edu/courses/15-450-analytics-of-finance-fall-2010/0d1260b891a96241316d883d4f5bfaec_MIT15_450F10_lec02.pdf#page=18",
+  ],
+  formula: [
+    "MIT OpenCourseWare: The European call pricing formula",
+    "https://ocw.mit.edu/courses/15-450-analytics-of-finance-fall-2010/0d1260b891a96241316d883d4f5bfaec_MIT15_450F10_lec02.pdf#page=20",
+  ],
+  gamma: [
+    "OIC: Gamma and changes in delta",
+    "https://www.optionseducation.org/advancedconcepts/gamma",
+  ],
+  units: [
+    "OIC: Volatility and the Greeks",
+    "https://www.optionseducation.org/advancedconcepts/volatility-the-greeks",
+  ],
+  implied: [
+    "OIC: Implied volatility and volatility skew",
+    "https://www.optionseducation.org/referencelibrary/faq/technical-information",
+  ],
+  limitations: [
+    "OIC: Greeks as local theoretical estimates",
+    "https://www.optionseducation.org/advancedconcepts/understanding-options-greeks",
   ],
 } as const;

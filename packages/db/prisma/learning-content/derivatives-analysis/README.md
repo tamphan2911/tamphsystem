@@ -189,3 +189,29 @@ prerequisite. Eight independent checks precede the 100-question bank,
 with 50 computational items independently recalculated against the
 displayed inputs. The sixth unit is appended only to the ordered
 private draft without changing prior instructor edits or learner history.
+
+## Unit 7: Black–Scholes–Merton, Greeks and Implied Volatility
+
+| Theory lesson | Hull anchor | Assigned companion |
+| --- | --- | --- |
+| Continuous replication and model assumptions | §§15.1 and 15.4–15.5, pp. 339, 342 and 346 | MIT OpenCourseWare, the local hedge |
+| BSM European call, put and parity | §§15.7–15.9, pp. 351–355 | MIT OpenCourseWare, pricing formula |
+| Delta, gamma and discrete hedging | §§19.4 and 19.6, pp. 421 and 429 | OIC, gamma and changes in delta |
+| Vega, theta and units | §§19.5 and 19.8, pp. 427 and 434 | OIC, volatility and the Greeks |
+| IV inversion and smile | §15.11 and §§20.1–20.3, pp. 358 and 451–456 | OIC, implied volatility and skew |
+| Full repricing and residual risk | §§19.4 and 19.7, pp. 421 and 433 | OIC, interpreting the Greeks |
+
+At the base the European call is 6.627078 and the matched put 4.646945
+thousand VND per share. Screen quotes of 8.00 bid and 8.02 ask yield
+separate volatility brackets inside 24.97% to 25.05%. An apparent ask
+of 1.70 is below the modeled bound rather than evidence of a negative
+volatility. The independent practice compares full repricing with a
+delta–gamma–vega–theta estimate. The small shock leaves a residual
+of −0.0116, while the large shock leaves −0.9356. Learners also resize
+a signed hedge from 117 to 155 shares and explain uncanceled risks.
+
+Both original workshops supply normal probabilities or trial data,
+with complete collapsed solutions. Eight formative checks precede
+ten timed forms from the 100-item bank; 50 numeric items are audited
+from the shown inputs. Appending checks all six prior units, without
+rewriting saved content, progress or attempts.
