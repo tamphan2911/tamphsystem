@@ -254,6 +254,18 @@ the worked assertions. The upgrade preserves the original self-checks and
 answer indexes, adding bilingual explanations without altering any saved
 answers, completion records, or timed assessments.
 
+The coding-submission pass covers all eight applied labs and nine studio
+submissions that previously lacked a downloadable starter and solution.
+Their 68 localized notebooks use the same console inputs and output format
+as Learn, with a separate cell running all five checks. The eight applied
+labs retain their three original cases and add two boundary checks. The
+trading lab now explicitly distinguishes a zero-share order from a
+zero-percent commission, matching the preceding lesson. The file lab that
+builds CSV rows in memory and the studio that reconciles precomputed totals
+both say when no external CSV is needed. All 85 inputs were run through the
+reference programs. The populated upgrade preserved the starter programs,
+instructor-edited exercises, enrollment, completed work, and timed attempts.
+
 Microeconomics: six original slider labs now connect their equations to a
 worked comparison and a new no-code case. Students interpret feasibility,
 surplus at a fixed price, budget constraints, shutdown, lost surplus, and

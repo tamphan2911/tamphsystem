@@ -17,6 +17,13 @@ import { desktopReadings } from "../packages/db/prisma/learning-content/python-f
 import { guidedReadings } from "../packages/db/prisma/learning-content/python-finance-lessons/guided-audit";
 import { boundaryBasicsReadings } from "../packages/db/prisma/learning-content/python-finance-lessons/boundary-audit-basics";
 import { boundaryDataReadings } from "../packages/db/prisma/learning-content/python-finance-lessons/boundary-audit-data";
+import {
+  consoleCompanion,
+  consoleNotebookChecks,
+  consoleNotebookProgram,
+  consolePracticeCases,
+  introConsoleNotebooks,
+} from "../packages/db/prisma/learning-content/python-finance-lessons/applied-notebooks";
 import { readingNotebook, type NotebookReading } from "../packages/db/prisma/learning-content/python-finance-lessons/notebook-reading";
 import {
   legacyNotebook,
@@ -198,6 +205,26 @@ for (const plan of legacyPractice) {
     }
   }
 }
+for (const plan of introConsoleNotebooks) {
+  for (const lang of [0, 1] as const) {
+    for (const solution of [false, true]) {
+      notebook(companionPath(consoleCompanion(plan), lang, solution), [
+        markdown(`# ${plan.title[lang]}\n\n${plan.task[lang]}\n\n${plan.format[lang]}`),
+        markdown(lang ? "## 1. Dữ liệu để kiểm thử\nMỗi cặp gồm một dòng đầu vào và kết quả cần in." : "## 1. Test data\nEach pair contains an input line and the expected printed result."),
+        code(consolePracticeCases(plan)),
+        markdown((lang ? "## 2. Chương trình\n" : "## 2. Program\n") + (solution ? plan.explanation[lang] : lang
+          ? "Thay dòng raise NotImplementedError bằng mã của bạn. Hàm run_case cấp một dòng cho input() để có thể chạy nhiều lần trong notebook."
+          : "Replace raise NotImplementedError with your code. The run_case wrapper supplies one line to input() so you can run several trials in the notebook.")),
+        code(consoleNotebookProgram(plan, solution)),
+        markdown(lang
+          ? "## 3. Chạy các ca\nMỗi lần thử lấy một dòng đầu vào mới. Khi nộp trên Learn, chỉ chuyển phần mã vừa viết vào chỗ còn trống; không chép hàm bọc hoặc dữ liệu kiểm thử."
+          : "## 3. Run the cases\nEach trial gets a fresh input line. In the Learn editor, transfer only your implementation to the empty part of the starter; leave the wrapper and test data in the notebook."),
+        code(consoleNotebookChecks),
+      ]);
+    }
+  }
+}
+
 const pythonReadings: Record<string, NotebookReading> = {
   ...basicsReadings,
   ...controlAndFunctionReadings,
