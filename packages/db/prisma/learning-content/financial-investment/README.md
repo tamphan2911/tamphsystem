@@ -39,14 +39,13 @@ OpenStax 2e [risk and return across assets](https://openstax.org/books/principle
 and CFA Institute's [performance evaluation](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/portfolio-performance-evaluation).
 Assign further materials only to lessons that actually rely on them.
 
-Status: the first seven units, through performance measurement and attribution, are
-provisioned as a private draft. For each later unit, write standalone bilingual
-theory before one worked example and a
-separate practice case with a collapsed solution. End with chapter-aligned
-self-checks and a distinct timed review. Require separate midterm and
-cumulative final banks plus an instructor-graded policy and attribution memo.
-Use fictional VND-denominated accounts, state observation and rebalance dates,
-and compare gross and net performance without implying investment advice.
+Status: all eight bilingual teaching units are provisioned as a private draft.
+Each starts with textbook-mapped theory, then uses a worked example, a
+separate practice case with a collapsed solution, chapter-aligned self-checks,
+and a timed review. Publication also requires the midterm, cumulative final,
+instructor-graded policy and attribution memo, and a whole-course release
+audit. The fictional VND accounts specify relevant dates and distinguish
+gross and net results without implying investment advice.
 
 ## Unit 1: Policy, constraints and benchmarking
 
@@ -223,3 +222,32 @@ All ten session routes, both collapsed workshop solutions and the timed
 review were rehearsed in desktop English and mobile Vietnamese.
 The append requires the original six units in order, keeps the course
 private, and preserves existing edits, enrollments, completions and attempts.
+
+## Unit 8: Portfolio monitoring and governance
+
+| Theory lesson | Textbook reference | Assigned companion |
+| --- | --- | --- |
+| Monitoring owners, warnings and hard limits | §§28.1 and 28.3 | CFA Institute Research and Policy Center, roles and monitoring in an IPS |
+| Temporary exceptions and formal policy revision | §§28.2–28.4 | CFA Institute, Asset Allocation with Real-World Constraints |
+| Dated liquidity and reserve tests | §28.2 and §§28.5–28.6 | UK FCA, Liquidity Management Multi-Firm Review, governance and stress-testing examples |
+| Model uncertainty, scenarios and stale marks | §§28.3–28.4; review Units 3–5 | CFA Institute, Measuring and Managing Market Risk |
+| Conflicts and the decision record | §28.3; Chapter 24 appraisal | CFA Institute, Standard VI(A), Avoid or Disclose Conflicts |
+
+The guided cash ladder compares the base case with delayed bond settlement
+and increased collateral demands. Before any draw, there is a 5 million VND
+payment shortfall at noon though cash is positive at 15:00. A timely draw
+of 60 million maintains the required reserve through the stress, leaving
+5 million of facility capacity. In the independent case, a payout brings
+the stressed payment gap to 27 million and the cash needed to restore the
+reserve to 47 million. Learners must act on funding and investigate an
+unverified weight separately, reject late proceeds, disclose an incentive,
+and keep the historical benchmark. Both exercises have collapsed solutions.
+
+The five assigned readings, seven practice checks, and all 100 review items
+were checked. The bank includes the exact warning, ceiling and scenario-limit
+boundaries and both feasible and infeasible funding. The database rehearsal
+appends only after the intact seven-unit private sequence and verifies
+earlier instructor edits, enrollment progress, completions and attempts.
+The browser rehearsal opened all ten routes in desktop English and mobile
+Vietnamese, expanded both solutions, and started the timed review without
+exposing answer keys.

@@ -6,7 +6,7 @@ import {
 } from "@repo/db/prisma/learning-content/business-information-systems/model";
 import { crowdTextbook } from "@repo/db/prisma/learning-content/crowdfunding/textbook";
 import { corporateFinanceBook, corporateFinanceId, financeBudgetReadings, financeFoundationsReadings, financeLiquidityReadings, financeRiskReadings, financeStructureReadings, financeTimeValueReadings, financeValuationReadings } from "@repo/db/prisma/learning-content/corporate-finance/textbook";
-import { financialInvestmentId, investmentBook, investmentPolicyReadings, investmentReturnsId, investmentReturnReadings, investmentDiversificationId, investmentDiversificationReadings, investmentFactorsId, investmentFactorReadings, investmentBondCurrencyId, investmentBondCurrencyReadings, investmentRebalancingId, investmentRebalancingReadings, investmentPerformanceId, investmentPerformanceReadings } from "@repo/db/prisma/learning-content/financial-investment/textbook";
+import { financialInvestmentId, investmentBook, investmentPolicyReadings, investmentReturnsId, investmentReturnReadings, investmentDiversificationId, investmentDiversificationReadings, investmentFactorsId, investmentFactorReadings, investmentBondCurrencyId, investmentBondCurrencyReadings, investmentRebalancingId, investmentRebalancingReadings, investmentPerformanceId, investmentPerformanceReadings, investmentGovernanceId, investmentGovernanceReadings } from "@repo/db/prisma/learning-content/financial-investment/textbook";
 import { dataVisualizationId, visualBook } from "@repo/db/prisma/learning-content/data-visualization/model";
 import {
   econometricsCompanion,
@@ -336,6 +336,16 @@ const catalog: Record<string, CourseReadings> = {
         online(pair("CFA Institute: Return attribution reporting guide", "CFA Institute: Hướng dẫn trình bày nguồn tạo chênh lệch"), investmentPerformanceReadings.contribution[1]),
         online(pair("CFA Research Foundation: Brinson–Fachler attribution", "Quỹ Nghiên cứu CFA Institute: Phân tích theo Brinson–Fachler"), investmentPerformanceReadings.attribution[1]),
         online(pair("CFA Institute: Sharpe and information ratios", "CFA Institute: Sharpe và hệ số thông tin"), investmentPerformanceReadings.appraisal[1]),
+      ],
+    }, {
+      id: "investment-governance-readings",
+      title: pair("Portfolio monitoring and governance", "Theo dõi và quản trị danh mục"),
+      items: [
+        online(pair("CFA Institute: Roles and portfolio monitoring in an IPS", "CFA Institute: Phân công và theo dõi trong chính sách đầu tư"), investmentGovernanceReadings.monitoring[1]),
+        online(pair("CFA Institute: When to review strategic allocation", "CFA Institute: Khi nào cần rà soát phân bổ chiến lược"), investmentGovernanceReadings.policy[1]),
+        online(pair("UK FCA: Liquidity stress testing and escalation", "FCA Anh: Thử sức chịu đựng thanh khoản và quy trình báo cáo"), investmentGovernanceReadings.liquidity[1]),
+        online(pair("CFA Institute: Market risk measures and scenarios", "CFA Institute: Chỉ tiêu rủi ro thị trường và kịch bản"), investmentGovernanceReadings.model[1]),
+        online(pair("CFA Institute: Avoid or Disclose Conflicts", "CFA Institute: Tránh hoặc công bố xung đột lợi ích"), investmentGovernanceReadings.conflicts[1]),
       ],
     }],
   },
@@ -977,7 +987,8 @@ export function courseReadings(
         (id !== "investment-factor-readings" || moduleIds.includes(investmentFactorsId)) &&
         (id !== "investment-bond-currency-readings" || moduleIds.includes(investmentBondCurrencyId)) &&
         (id !== "investment-rebalancing-readings" || moduleIds.includes(investmentRebalancingId)) &&
-        (id !== "investment-performance-readings" || moduleIds.includes(investmentPerformanceId)),
+        (id !== "investment-performance-readings" || moduleIds.includes(investmentPerformanceId)) &&
+        (id !== "investment-governance-readings" || moduleIds.includes(investmentGovernanceId)),
       ),
     };
   if (courseId === securitiesAnalysisId)

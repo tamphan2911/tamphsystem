@@ -8,6 +8,7 @@ export const investmentFactorsId = `${financialInvestmentId}-factor-exposures`;
 export const investmentBondCurrencyId = `${financialInvestmentId}-bond-and-currency-risk`;
 export const investmentRebalancingId = `${financialInvestmentId}-rebalancing`;
 export const investmentPerformanceId = `${financialInvestmentId}-performance-attribution`;
+export const investmentGovernanceId = `${financialInvestmentId}-monitoring-governance`;
 
 export const investmentBook = {
   author: "Zvi Bodie, Alex Kane, and Alan J. Marcus",
@@ -173,4 +174,18 @@ export const investmentPerformanceReadings = {
     "CFA Institute: Analysis of Active Portfolio Management",
     "analysis-active-portfolio-management",
   ),
+};
+
+export const investmentGovernanceReadings = {
+  monitoring: investmentPolicyReadings.governance,
+  policy: investmentRebalancingReadings.bands,
+  liquidity: [
+    "UK Financial Conduct Authority: Liquidity Management Multi-Firm Review",
+    "https://www.fca.org.uk/publications/multi-firm-reviews/liquidity-management-multi-firm-review",
+  ] as const,
+  model: investmentFactorReadings.tracking,
+  conflicts: [
+    "CFA Institute: Standard VI(A), Avoid or Disclose Conflicts",
+    "https://www.cfainstitute.org/standards/professionals/code-ethics-standards/standards-of-practice-vi-a",
+  ] as const,
 };

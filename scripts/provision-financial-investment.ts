@@ -9,6 +9,8 @@ import { investmentDiversificationReview } from "../packages/db/prisma/learning-
 import { investmentDiversification } from "../packages/db/prisma/learning-content/financial-investment/diversification";
 import { investmentFactorReview } from "../packages/db/prisma/learning-content/financial-investment/factor-review";
 import { investmentFactors } from "../packages/db/prisma/learning-content/financial-investment/factors";
+import { investmentGovernanceReview } from "../packages/db/prisma/learning-content/financial-investment/governance-review";
+import { investmentGovernance } from "../packages/db/prisma/learning-content/financial-investment/governance";
 import { investmentPerformanceReview } from "../packages/db/prisma/learning-content/financial-investment/performance-review";
 import { investmentPerformance } from "../packages/db/prisma/learning-content/financial-investment/performance";
 import { investmentPolicyReview } from "../packages/db/prisma/learning-content/financial-investment/policy-review";
@@ -22,6 +24,7 @@ import {
   investmentBondCurrencyId,
   investmentDiversificationId,
   investmentFactorsId,
+  investmentPerformanceId,
   investmentRebalancingId,
   investmentPolicyId,
   investmentReturnsId,
@@ -57,6 +60,10 @@ export function buildInvestmentRebalancing(): Prisma.ModuleCreateWithoutCourseIn
 
 export function buildInvestmentPerformance(): Prisma.ModuleCreateWithoutCourseInput {
   return buildUnit(investmentPerformance, investmentPerformanceReview(), 7);
+}
+
+export function buildInvestmentGovernance(): Prisma.ModuleCreateWithoutCourseInput {
+  return buildUnit(investmentGovernance, investmentGovernanceReview(), 8);
 }
 
 function buildUnit(
@@ -196,6 +203,22 @@ export function provisionInvestmentPerformance(tx: Prisma.TransactionClient) {
       investmentRebalancingId,
     ],
     buildInvestmentPerformance,
+  );
+}
+
+export function provisionInvestmentGovernance(tx: Prisma.TransactionClient) {
+  return appendInvestmentUnit(
+    tx,
+    [
+      investmentPolicyId,
+      investmentReturnsId,
+      investmentDiversificationId,
+      investmentFactorsId,
+      investmentBondCurrencyId,
+      investmentRebalancingId,
+      investmentPerformanceId,
+    ],
+    buildInvestmentGovernance,
   );
 }
 
