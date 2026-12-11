@@ -80,6 +80,21 @@ Each of the eight decision memos now supplies evidence, a Python deliverable,
 and a worked recommendation. The eight interactive labs now explain an actual
 controlled change, a third case, and what the resulting number cannot show;
 the controls and their completion checks stay in place.
+
+The 32 existing Machine Learning teaching topic pairs now share runnable
+English and Vietnamese Jupyter materials between the worked example and
+independent practice, covering 64 existing pages. Eight core worksheets
+now have executable examples and solutions, and their lesson pages reveal
+the combined worksheet and answer PDF only inside the solution panel.
+The six CSV exercises use their assigned fixture, while their worked
+examples run without data downloads. All 128 notebook variants ran in
+Python, including checks for forecasting leakage, class-condition and
+missing-outcome distinctions, capacity, and minimum leaf sizes. The
+upgrade rehearsal preserved original lesson positions, self-checks,
+instructor wording, enrollment, completion and a frozen final attempt.
+Notebook support for the separate studio examples, decision memos and
+recorded lessons remains an open part of the Machine Learning audit.
+
 Data Mining: all nine sections now have a revised concept, worked example,
 and independent no-code practice sequence. The second pass covers order
 grain, grouped scatterplots, PCA, clustering, web coverage, and TF–IDF.

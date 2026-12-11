@@ -99,6 +99,7 @@ import { provisionBeginnerPythonWalkthroughs } from "./provision-beginner-python
 import { provisionBeginnerReconciliation } from "./provision-beginner-python-reconciliation";
 import { provisionMachineLearningRemaster } from "./provision-machine-learning-remaster";
 import { provisionMlTeachingDepth } from "./provision-ml-teaching-depth";
+import { provisionMlLessonNotebooks } from "./provision-ml-lesson-notebooks";
 import { provisionMlEvidenceBank } from "./provision-ml-evidence-bank";
 import { provisionMlTheoryFirst } from "./provision-ml-theory-first";
 import { provisionDataMiningTeaching } from "./provision-data-mining-teaching";
@@ -741,6 +742,7 @@ async function main() {
       await provisionBeginnerPythonFoundationsNotebooks(tx);
       await provisionMachineLearningRemaster(tx);
       await provisionMlTeachingDepth(tx);
+      await provisionMlLessonNotebooks(tx);
       await provisionMlEvidenceBank(tx);
       await provisionMlTheoryFirst(tx);
       await provisionDataMiningRemaster(tx);
