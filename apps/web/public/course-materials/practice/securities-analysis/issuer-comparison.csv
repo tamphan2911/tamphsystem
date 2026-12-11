@@ -1,0 +1,10 @@
+metric,unit,fy2023,fy2024,source
+period_end,ISO date,2023-09-03,2024-09-01,Costco FY2024 Form 10-K Item 8 income statement
+fiscal_weeks,weeks,53,52,Costco FY2024 Form 10-K Item 8 income statement
+net_sales,USD millions,237710,249625,Costco FY2024 Form 10-K Item 8 income statement
+membership_fee_revenue,USD millions,4580,4828,Costco FY2024 Form 10-K Item 8 income statement
+total_revenue,USD millions,242290,254453,Costco FY2024 Form 10-K Item 8 income statement
+operating_income,USD millions,8114,9285,Costco FY2024 Form 10-K Item 8 income statement
+operating_cash_flow,USD millions,11068,11339,Costco FY2024 Form 10-K Item 8 cash-flow statement
+property_and_equipment_cash_spending,USD millions outflow magnitude,4323,4710,Costco FY2024 Form 10-K Item 8 cash-flow statement
+comparable_sales_growth_reported,percent,,5,Costco FY2024 Form 10-K Item 7 MD&A

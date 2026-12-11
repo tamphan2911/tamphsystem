@@ -2,6 +2,7 @@ import { p, type Passage } from "../textbook-path/model";
 
 export const securitiesAnalysisId = "securities-analysis";
 export const securityClaimsId = securitiesAnalysisId + "-claims";
+export const securityIssuerId = securitiesAnalysisId + "-issuer";
 
 export const securitiesBook = {
   author: "Jerald E. Pinto (ed.)",
@@ -40,3 +41,56 @@ export const securityClaimsReadings = {
     "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/how-read",
   ],
 } satisfies Record<string, Passage>;
+
+const cfa = (label: string, slug: string): Passage => [
+  label,
+  `https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/${slug}`,
+];
+const costcoDirectory =
+  "https://www.sec.gov/Archives/edgar/data/909832/000090983224000049/";
+const costco = (label: string, id: number): Passage => [
+  label,
+  `${costcoDirectory}cost-20240901.htm#ied98cc882e5d481daeb0d876006a17ac_${id}`,
+];
+
+export const securityIssuerReadings = {
+  industry: cfa(
+    "CFA Institute: Industry and Competitive Analysis",
+    "industry-and-competitive-analysis",
+  ),
+  business: cfa(
+    "CFA Institute: Company Analysis: Past and Present",
+    "company-analysis-past-and-present",
+  ),
+  financials: open(
+    "OpenStax §5.5: The Statement of Cash Flows",
+    "5-5-the-statement-of-cash-flows",
+  ),
+  ratios: cfa(
+    "CFA Institute: Financial Analysis Techniques",
+    "financial-analysis-techniques",
+  ),
+  methods: open(
+    "OpenStax §6.1: Ratios: Condensing Information",
+    "6-1-ratios-condensing-information-into-smaller-pieces",
+  ),
+  practice: open("OpenStax Chapter 6: Review Questions", "6-review-questions"),
+  index: [
+    "SEC EDGAR: Costco 2024 filing index",
+    costcoDirectory + "0000909832-24-000049-index.htm",
+  ],
+  release: [
+    "Costco: 26 September 2024 earnings release",
+    "https://www.sec.gov/Archives/edgar/data/909832/000090983224000043/costex9918-k92624.htm",
+  ],
+  discussion: costco("Costco FY2024 Form 10-K, Item 7", 46),
+  income: costco("Costco FY2024 Form 10-K, consolidated income statements", 85),
+  cash: costco(
+    "Costco FY2024 Form 10-K, consolidated cash-flow statements",
+    100,
+  ),
+  notes: costco("Costco FY2024 Form 10-K, Note 1", 106),
+} satisfies Record<string, Passage>;
+
+export const issuerWorksheet =
+  "/course-materials/practice/securities-analysis/issuer-comparison.csv";

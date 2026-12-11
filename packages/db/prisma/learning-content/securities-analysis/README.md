@@ -14,7 +14,7 @@ and practice must be usable without buying or downloading either book.
 | Order | Main topics | Textbook sequence | State |
 | --- | --- | --- | --- |
 | 1 | Security rights, priority, trading and evidence | Pinto ch. 1 §§3–5; Fixed Income Analysis ch. 1 | Nine bilingual teaching sessions, seven ungraded questions, 100-item timed review |
-| 2 | Issuer, industry and financial statement analysis | Pinto ch. 2; deepen with ch. 6 | Planned |
+| 2 | Issuer, industry and financial statement analysis | Pinto ch. 2; deepen with ch. 6 | Ten bilingual teaching sessions, two workshops, seven ungraded checks and a separate 100-item timed review |
 | 3 | Value definitions, return, forecasts and model choice | Pinto ch. 3–5 | Planned |
 | 4 | Dividends and multistage equity valuation | Pinto ch. 7 | Planned |
 | 5 | Free cash flow and terminal assumptions | Pinto ch. 8 | Planned |
@@ -56,3 +56,32 @@ sidebar, collapsed solutions and review access in desktop English and mobile
 Vietnamese. The 100-question bilingual bank supports ten non-repeating forms.
 The browser also confirmed the unpublished course is absent from the catalog
 and unavailable by direct URL.
+
+## Unit 2 reading and assessment map
+
+| Theory lesson | Assigned support | Practice and review coverage |
+| --- | --- | --- |
+| Industry boundaries, share and cycles | CFA Institute, Industry and Competitive Analysis | Match the market scope, distinguish share loss from a sales decline |
+| Competitive forces | CFA Institute, five-forces overview | Buyer bargaining power, substitutes and evidence for pricing power |
+| Revenue and cost drivers | CFA Institute, Company Analysis: Past and Present | Top-down versus bottom-up estimates, source of recurring fees |
+| Statements and evidence | OpenStax 2e §5.5 and Costco 10-K Note 1 | Accrual versus cash, prepaid revenue, note versus management interpretation |
+| Comparable growth and margins | CFA Institute, Financial Analysis Techniques | Align fiscal periods and denominators, distinguish percentage points from growth |
+| Earnings normalization | OpenStax 2e §6.1, comparison limits | Identify recurring costs, reconcile adjustments and test a screen |
+| Filing and chapter practice | Costco 8-K exhibit, 10-K index and Items 7–8; OpenStax ch. 6 review question 1 | Work from dated disclosures and defend the limits of extrapolating |
+
+The [September 26 earnings release](https://www.sec.gov/Archives/edgar/data/909832/000090983224000043/costex9918-k92624.htm)
+was available before the [October 9 filing](https://www.sec.gov/Archives/edgar/data/909832/000090983224000049/0000909832-24-000049-index.htm).
+Using the filed 52- and 53-week years, reported annual net sales grew 5.01%,
+average weekly sales grew 7.03%, and the issuer reported 5% on its own
+comparable-sales basis. Operating margin rose about 0.30 percentage points,
+while reported operating cash less cash equipment and property spending fell
+by USD 116 million. The CSV labels the original amounts, periods, units and
+source; it is assigned only to the filing workshop. The separate fictional
+VND case gives a 6.5% or 7.5% normalized margin depending on evidence about
+closure expense recurrence; neither is the 9.0% reported margin.
+
+The append transaction is idempotent and requires the unpublished course with
+the opening module at position one. Local rehearsals preserved a frozen timed
+attempt, a dated completion, enrollment progress and edited Vietnamese text.
+Desktop English and mobile Vietnamese checks covered ten lessons, collapsed
+solutions, the course sidebar, CSV, and the ten-question timed review.

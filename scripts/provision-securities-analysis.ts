@@ -5,16 +5,31 @@ import {
 } from "../apps/web/sites/learn/lib/assessmentStructure";
 import { securitiesClaimsReview } from "../packages/db/prisma/learning-content/securities-analysis/claims-review";
 import { securitiesClaims } from "../packages/db/prisma/learning-content/securities-analysis/claims";
-import { securitiesAnalysisId as id } from "../packages/db/prisma/learning-content/securities-analysis/textbook";
+import { securitiesIssuerReview } from "../packages/db/prisma/learning-content/securities-analysis/issuer-review";
+import { securitiesIssuer } from "../packages/db/prisma/learning-content/securities-analysis/issuer";
+import {
+  securitiesAnalysisId as id,
+  securityClaimsId,
+} from "../packages/db/prisma/learning-content/securities-analysis/textbook";
 
 export function buildSecuritiesClaims(): Prisma.ModuleCreateWithoutCourseInput {
-  const { lessons, ...unit } = securitiesClaims;
+  return buildUnit(securitiesClaims, securitiesClaimsReview(), 1);
+}
+
+export function buildSecuritiesIssuer(): Prisma.ModuleCreateWithoutCourseInput {
+  return buildUnit(securitiesIssuer, securitiesIssuerReview(), 2);
+}
+
+function buildUnit(
+  { lessons, ...unit }: typeof securitiesClaims,
+  { seconds, blueprint, questions }: ReturnType<typeof securitiesClaimsReview>,
+  order: number,
+): Prisma.ModuleCreateWithoutCourseInput {
   const kind = "SECTION_REVIEW";
   const title = assessmentTitle(kind, unit);
-  const { seconds, blueprint, questions } = securitiesClaimsReview();
   return {
     ...unit,
-    order: 1,
+    order,
     sessions: {
       create: [
         ...lessons.map(({ key, ...lesson }, index) => ({
@@ -76,6 +91,30 @@ export async function provisionSecuritiesAnalysisDraft(
         "Đọc thông tin do doanh nghiệp công bố và định giá từng cổ phiếu, trái phiếu. Giải thích căn cứ của mức giá ước tính, kiểm tra kết quả khi thay đổi giả định và viết báo cáo phân tích một chứng khoán. Khóa học theo giáo trình Equity Asset Valuation của Pinto và dùng thêm Fixed Income Analysis cho phần trái phiếu. Nên biết kế toán cơ bản và giá trị thời gian của tiền.",
       modules: { create: buildSecuritiesClaims() },
     },
+  });
+  return true;
+}
+
+export async function provisionSecuritiesIssuer(tx: Prisma.TransactionClient) {
+  await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${"learn-provision:" + id}))`;
+  const draft = await tx.course.findUnique({
+    where: { id },
+    select: {
+      isPublished: true,
+      modules: { select: { id: true, order: true } },
+    },
+  });
+  if (
+    !draft ||
+    draft.isPublished ||
+    draft.modules.length !== 1 ||
+    draft.modules[0]?.id !== securityClaimsId ||
+    draft.modules[0].order !== 1
+  )
+    return false;
+  await tx.course.update({
+    where: { id },
+    data: { modules: { create: buildSecuritiesIssuer() } },
   });
   return true;
 }

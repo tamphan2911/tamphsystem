@@ -40,6 +40,8 @@ import {
   securitiesAnalysisId,
   securitiesBook,
   securityClaimsReadings,
+  securityIssuerId,
+  securityIssuerReadings,
 } from "@repo/db/prisma/learning-content/securities-analysis/textbook";
 import { pgDocs, sqlBook } from "@repo/db/prisma/learning-content/sql/model";
 import {
@@ -260,7 +262,24 @@ const catalog: Record<string, CourseReadings> = {
       online(pair("Investor.gov: Market and limit orders", "Investor.gov: Lệnh thị trường và lệnh giới hạn"), securityClaimsReadings.execution[1]),
       online(pair("SEC: How to read a 10-K or 10-Q", "SEC: Cách đọc hồ sơ 10-K và 10-Q"), securityClaimsReadings.filings[1]),
       online(pair("Pinto Chapter 1: Practice problems", "Pinto chương 1: Bài tập cuối chương"), securityClaimsReadings.problems[1]),
-    ])],
+    ]), {
+      id: "issuer-analysis-readings",
+      title: pair("Issuer and industry analysis", "Phân tích doanh nghiệp và ngành"),
+      items: [
+        online(pair("CFA Institute: Industry and competitive analysis", "CFA Institute: Phân tích ngành và sức ép cạnh tranh"), securityIssuerReadings.industry[1]),
+        online(pair("CFA Institute: Business and revenue drivers", "CFA Institute: Mô hình kinh doanh và yếu tố chi phối doanh thu"), securityIssuerReadings.business[1]),
+        online(pair("OpenStax §5.5: Statement of cash flows", "OpenStax mục 5.5: Báo cáo lưu chuyển tiền tệ"), securityIssuerReadings.financials[1]),
+        online(pair("CFA Institute: Financial analysis techniques", "CFA Institute: Phương pháp phân tích tài chính"), securityIssuerReadings.ratios[1]),
+        online(pair("OpenStax §6.1: Ratio comparisons and limits", "OpenStax mục 6.1: So sánh tỷ số và giới hạn"), securityIssuerReadings.methods[1]),
+        online(pair("OpenStax Chapter 6: Review questions", "OpenStax chương 6: Câu hỏi ôn tập"), securityIssuerReadings.practice[1]),
+        online(pair("Costco 2024: Filing date and index", "Costco 2024: Ngày nộp và mục lục hồ sơ"), securityIssuerReadings.index[1]),
+        online(pair("Costco 2024: Management discussion", "Costco 2024: Giải trình của ban điều hành"), securityIssuerReadings.discussion[1]),
+        online(pair("Costco 2024: Income statements", "Costco 2024: Báo cáo kết quả kinh doanh"), securityIssuerReadings.income[1]),
+        online(pair("Costco 2024: Cash-flow statements", "Costco 2024: Báo cáo lưu chuyển tiền tệ"), securityIssuerReadings.cash[1]),
+        online(pair("Costco 2024: Accounting policies", "Costco 2024: Chính sách kế toán"), securityIssuerReadings.notes[1]),
+        online(pair("Costco: September earnings release", "Costco: Thông cáo kết quả tháng 9"), securityIssuerReadings.release[1]),
+      ],
+    }],
   },
   [corporateFinanceId]: {
     book: corporateFinanceBook,
@@ -799,6 +818,11 @@ export function courseReadings(
 ): CourseReadings {
   if (!Object.hasOwn(catalog, courseId)) return { groups: [] };
   const entry = catalog[courseId]!;
+  if (courseId === securitiesAnalysisId && !moduleIds.includes(securityIssuerId))
+    return {
+      ...entry,
+      groups: entry.groups.filter(({ id }) => id !== "issuer-analysis-readings"),
+    };
   if (
     courseId === rFinanceCourseId &&
     !moduleIds.includes(rVisualizationModuleId)
