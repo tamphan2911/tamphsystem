@@ -14,6 +14,8 @@ import { discontinuityReview } from "../packages/db/prisma/learning-content/econ
 import { discontinuityUnit } from "../packages/db/prisma/learning-content/econometrics-2/discontinuity-unit";
 import { instrumentsReview } from "../packages/db/prisma/learning-content/econometrics-2/instruments-review";
 import { instrumentsUnit } from "../packages/db/prisma/learning-content/econometrics-2/instruments-unit";
+import { panelReview } from "../packages/db/prisma/learning-content/econometrics-2/panel-review";
+import { panelUnit } from "../packages/db/prisma/learning-content/econometrics-2/panel-unit";
 
 export function buildEconometricsTwoFoundations(): Prisma.ModuleCreateWithoutCourseInput {
   return buildUnit(randomizationUnit, randomizationReview(), 1);
@@ -135,6 +137,17 @@ export async function provisionEconometricsTwoInstruments(
     [randomizationUnit.id, graphsUnit.id, overlapUnit.id, discontinuityUnit.id],
     instrumentsUnit,
     instrumentsReview,
+  );
+}
+
+export async function provisionEconometricsTwoPanel(
+  tx: Prisma.TransactionClient,
+) {
+  return appendUnit(
+    tx,
+    [randomizationUnit.id, graphsUnit.id, overlapUnit.id, discontinuityUnit.id, instrumentsUnit.id],
+    panelUnit,
+    panelReview,
   );
 }
 

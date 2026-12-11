@@ -15,6 +15,7 @@ import { graphsChapter } from "@repo/db/prisma/learning-content/econometrics-2/g
 import { overlapChapter } from "@repo/db/prisma/learning-content/econometrics-2/overlap-data";
 import { discontinuityChapter } from "@repo/db/prisma/learning-content/econometrics-2/discontinuity-data";
 import { instrumentsChapter } from "@repo/db/prisma/learning-content/econometrics-2/instruments-data";
+import { panelChapter } from "@repo/db/prisma/learning-content/econometrics-2/panel-data";
 import {
   fintechTextbook,
   sources as fintechSources,
@@ -259,6 +260,9 @@ const catalog: Record<string, CourseReadings> = {
       online(pair("Chapter 7: Two-stage least squares", "Chương 7: Bình phương tối thiểu hai giai đoạn"), instrumentsChapter + "#two-stage-least-squares"),
       online(pair("Chapter 7: Weak instruments and local effects", "Chương 7: Công cụ yếu và tác động cục bộ"), instrumentsChapter + "#weak-instruments"),
       online(pair("Chapter 7: Fuzzy discontinuity", "Chương 7: Hồi quy gián đoạn ngưỡng mềm"), instrumentsChapter + "#fuzzy-rdd"),
+      online(pair("Chapter 8: Panel data structure", "Chương 8: Cấu trúc dữ liệu bảng"), panelChapter + "#matrix-notation"),
+      online(pair("Chapter 8: Fixed effects", "Chương 8: Hiệu ứng cố định"), panelChapter + "#fixed-effects-regression"),
+      online(pair("Chapter 8: Limits of fixed effects", "Chương 8: Giới hạn của hiệu ứng cố định"), panelChapter + "#do-not-use-fixed-effects-for-these-things"),
     ])],
   },
   econometrics: {
