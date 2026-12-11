@@ -1,0 +1,30 @@
+# Principles of Accounting
+
+Private draft: `principles-of-accounting`, Basic, no coding prerequisite.
+The Drive title search and synced `UEL/Ebook` folder did not turn up a financial
+accounting textbook under the checked titles. Use Franklin, Graybeal, and
+Cooper's [OpenStax Financial Accounting](https://openstax.org/details/books/principles-financial-accounting),
+published in 2019. Link to the publisher by passage; the course's explanations,
+VND exercises, and assessment items are original. The sole-owner examples do not
+teach Vietnam's statutory forms, taxes, or reporting requirements.
+
+| Unit | Main reading | Scope and stage |
+| --- | --- | --- |
+| What financial statements tell us | Ch. 1–2 | Authored: purpose and users, four statements, accounting equation, accrual versus cash, equity changes; workshop, five ungraded checks, and section review |
+| Analyzing and recording transactions | Ch. 3 | Planned: source evidence, debit and credit, journal, ledger, unadjusted trial balance |
+| Adjusting entries | Ch. 4 | Planned: accruals and deferrals, depreciation, adjusted trial balance |
+| Completing the cycle | Ch. 5 | Planned: prepare statements, close temporary accounts and check the post-closing trial balance; midterm |
+| Merchandising and inventory | Ch. 6, 10 | Planned: cost of goods sold, gross margin, inventory records and cost flows |
+| Cash, controls and receivables | Ch. 8–9 | Planned: separate custody, authorization and recording; reconcile bank and book balances and account for uncollectible amounts |
+| Long-term assets, liabilities and equity | Ch. 11–14 | Planned: acquisition, depreciation and disposal, current and long-term obligations, owner and corporate equity |
+| Cash flow and statement analysis | Ch. 16 and relevant prior passages | Planned: direct and indirect operating cash flow, classification, ratios with limits; cumulative final and reconciliation capstone |
+
+Opening unit checks: every March event balances; the statements reconcile to
+VND 12 million profit, 47 million equity, and 45 million cash. PostgreSQL rehearsal
+checks the stored question bank and preserves edits, enrollment and completion
+on repeated setup. A local browser rehearsal covered the English desktop and
+Vietnamese mobile student paths, including the textbook sidebar and collapsed
+solutions. The public draft route must remain unavailable.
+
+Do not enable publication until the planned units and assessments have been
+authored, rehearsed against production-shaped data, and reviewed in both languages.

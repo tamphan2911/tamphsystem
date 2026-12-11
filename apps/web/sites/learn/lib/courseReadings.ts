@@ -27,6 +27,7 @@ import {
 import { core } from "@repo/db/prisma/learning-content/macroeconomics-2/model";
 import { macroTextbook } from "@repo/db/prisma/learning-content/macroeconomics/policy-briefs";
 import { microeconomicsTextbook } from "@repo/db/prisma/learning-content/microeconomics/campus-cases";
+import { accountingFoundationsReadings, accountingId, accountingTextbook } from "@repo/db/prisma/learning-content/principles-of-accounting/textbook";
 import {
   beginnerPythonTextbook,
   ledgerCases,
@@ -242,6 +243,17 @@ const catalog: Record<string, CourseReadings> = {
   "macroeconomics-1": {
     book: macroTextbook,
     groups: [economicsGroup("macro")],
+  },
+  [accountingId]: {
+    book: accountingTextbook,
+    groups: [onlineGroup([
+      online(pair("1.1: Financial and managerial accounting", "1.1: Kế toán tài chính và kế toán quản trị"), accountingFoundationsReadings.purpose[1]),
+      online(pair("1.4: Who uses accounting information?", "1.4: Ai dùng thông tin kế toán?"), accountingFoundationsReadings.roles[1]),
+      online(pair("2.1: The four financial statements", "2.1: Bốn báo cáo tài chính"), accountingFoundationsReadings.statements[1]),
+      online(pair("2.2: Financial statement elements", "2.2: Các khoản mục trên báo cáo tài chính"), accountingFoundationsReadings.elements[1]),
+      online(pair("2.3: Preparing linked financial statements", "2.3: Lập và đối chiếu báo cáo tài chính"), accountingFoundationsReadings.preparation[1]),
+      online(pair("Chapter 2: Exercise Set A", "Chương 2: Bộ bài tập A"), accountingFoundationsReadings.practice[1]),
+    ])],
   },
   [econometricsTwoId]: {
     book: advancedEconometricsBook,

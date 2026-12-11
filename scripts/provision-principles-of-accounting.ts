@@ -1,0 +1,90 @@
+import type { Prisma } from "@prisma/client";
+import {
+  assessmentContent,
+  assessmentTitle,
+} from "../apps/web/sites/learn/lib/assessmentStructure";
+import { accountingFoundations } from "../packages/db/prisma/learning-content/principles-of-accounting/foundations";
+import { accountingFoundationsReview } from "../packages/db/prisma/learning-content/principles-of-accounting/foundations-review";
+import {
+  accountingId as id,
+  accountingTitle,
+} from "../packages/db/prisma/learning-content/principles-of-accounting/textbook";
+
+export function buildAccountingFoundations(): Prisma.ModuleCreateWithoutCourseInput {
+  const { lessons, ...unit } = accountingFoundations;
+  const kind = "SECTION_REVIEW";
+  const title = assessmentTitle(kind, unit);
+  const { seconds, blueprint, questions } = accountingFoundationsReview();
+  return {
+    ...unit,
+    order: 1,
+    sessions: {
+      create: [
+        ...lessons.map(({ key, ...lesson }, index) => ({
+          ...lesson,
+          id: `${unit.id}-${key}`,
+          order: index + 1,
+        })),
+        {
+          ...title,
+          ...assessmentContent([unit], kind),
+          id: `${unit.id}-review`,
+          order: lessons.length + 1,
+          type: "EXERCISE_QUIZ",
+          assessmentKind: kind,
+          learnExercise: { create: { seconds, blueprint } },
+          learnBank: {
+            create: {
+              ...title,
+              questions: {
+                createMany: {
+                  data: questions.map(
+                    ({ definition, definitionVi, ...question }) => ({
+                      ...question,
+                      definition: definition as Prisma.InputJsonValue,
+                      ...(definitionVi && {
+                        definitionVi: definitionVi as Prisma.InputJsonValue,
+                      }),
+                    }),
+                  ),
+                },
+              },
+            },
+          },
+        },
+      ],
+    },
+  };
+}
+
+export async function provisionAccountingDraft(
+  tx: Prisma.TransactionClient,
+  authorId?: string,
+) {
+  if (!authorId) return false;
+  await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${"learn-provision:" + id}))`;
+  if (await tx.course.findUnique({ where: { id }, select: { id: true } }))
+    return false;
+  const icon = "accounting";
+  const iconInUse = await tx.course.findUnique({
+    where: { learnIcon: icon },
+    select: { id: true },
+  });
+  await tx.course.create({
+    data: {
+      id,
+      authorId,
+      title: accountingTitle[0],
+      titleVi: accountingTitle[1],
+      description:
+        "Start with what financial statements measure, then learn how to record transactions and prepare reports that agree. The course follows OpenStax Financial Accounting and uses original exercises in VND. No programming or bookkeeping experience is required.",
+      descriptionVi:
+        "Bắt đầu bằng cách đọc báo cáo tài chính, sau đó học ghi sổ nghiệp vụ và lập các báo cáo có số liệu khớp nhau. Khóa học theo giáo trình kế toán tài chính của OpenStax và dùng bài tập riêng với số liệu bằng đồng Việt Nam. Bạn chưa cần biết lập trình hay ghi sổ kế toán.",
+      level: "BASIC",
+      isPublished: false,
+      learnIcon: iconInUse ? null : icon,
+      modules: { create: buildAccountingFoundations() },
+    },
+  });
+  return true;
+}

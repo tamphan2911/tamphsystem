@@ -1,0 +1,41 @@
+import { p, type Passage } from "../textbook-path/model";
+
+export const accountingId = "principles-of-accounting";
+export const accountingTitle = p(
+  "Principles of Accounting",
+  "Nguyên lý kế toán",
+);
+export const accountingTextbook = {
+  author: "Mitchell Franklin, Patty Graybeal, and Dixon Cooper",
+  title: "Principles of Accounting, Volume 1: Financial Accounting",
+  edition: p("OpenStax (2019)", "OpenStax (2019, tiếng Anh)"),
+  url: "https://openstax.org/details/books/principles-financial-accounting",
+};
+
+const pages =
+  "https://openstax.org/books/principles-financial-accounting/pages/";
+const passage = (label: string, slug: string): Passage => [label, pages + slug];
+
+export const accountingFoundationsReadings = {
+  purpose: passage(
+    "OpenStax §1.1",
+    "1-1-explain-the-importance-of-accounting-and-distinguish-between-financial-and-managerial-accounting",
+  ),
+  roles: passage(
+    "OpenStax §1.4",
+    "1-4-explain-why-accounting-is-important-to-business-stakeholders",
+  ),
+  statements: passage(
+    "OpenStax §2.1",
+    "2-1-describe-the-income-statement-statement-of-owners-equity-balance-sheet-and-statement-of-cash-flows-and-how-they-interrelate",
+  ),
+  elements: passage(
+    "OpenStax §2.2",
+    "2-2-define-explain-and-provide-examples-of-current-and-noncurrent-assets-current-and-noncurrent-liabilities-equity-revenues-and-expenses",
+  ),
+  preparation: passage(
+    "OpenStax §2.3",
+    "2-3-prepare-an-income-statement-statement-of-owners-equity-and-balance-sheet",
+  ),
+  practice: passage("OpenStax Ch. 2, Exercise Set A", "2-exercise-set-a"),
+};
