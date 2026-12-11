@@ -10,6 +10,7 @@ import {
   econometricsCompanion,
   econometricsTextbook,
 } from "@repo/db/prisma/learning-content/econometrics/textbook";
+import { advancedEconometricsBook, econometricsTwoId, potentialOutcomesChapter } from "@repo/db/prisma/learning-content/econometrics-2/model";
 import {
   fintechTextbook,
   sources as fintechSources,
@@ -232,6 +233,15 @@ const catalog: Record<string, CourseReadings> = {
   "macroeconomics-1": {
     book: macroTextbook,
     groups: [economicsGroup("macro")],
+  },
+  [econometricsTwoId]: {
+    book: advancedEconometricsBook,
+    groups: [onlineGroup([
+      online(pair("Chapter 1: Design-based motivation", "Chương 1: Vì sao thiết kế nghiên cứu quan trọng"), advancedEconometricsBook.url + "01-introduction"),
+      online(pair("Chapter 3: Potential outcomes", "Chương 3: Kết quả tiềm năng"), potentialOutcomesChapter + "#potential-outcomes"),
+      online(pair("Chapter 3: Randomization", "Chương 3: Phân bổ ngẫu nhiên"), potentialOutcomesChapter + "#randomization"),
+      online(pair("Chapter 3: Exact randomization inference", "Chương 3: Suy luận chính xác theo phân bổ"), potentialOutcomesChapter + "#randomization-inference"),
+    ])],
   },
   econometrics: {
     book: econometricsTextbook,

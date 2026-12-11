@@ -46,6 +46,7 @@ export const courseIcons = {
   databases: Database,
   sql: Database,
   "data-visualization": ChartColumn,
+  "econometrics-2": ChartScatter,
   proposals: FileText,
   regulation: Scale,
   fintech: CircleDollarSign,

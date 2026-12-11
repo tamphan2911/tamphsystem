@@ -1,0 +1,44 @@
+# Econometrics II (Advanced)
+
+This is a separate course from Econometrics I (`econometrics`), with a new ID
+`econometrics-2`. The primary text is Scott Cunningham, [Causal Inference:
+The Remix](https://yalebooks.yale.edu/book/9780300272444/causal-inference/),
+2nd edition (2026). A fresh title/author search in connected Drive and
+the synced My Drive found no matching Cunningham or Wooldridge PDF.
+Required readings use the [author's web edition](https://mixtape.scunning.com/);
+it is still being edited, so confirm anchors before assigning them.
+Do not redistribute an external textbook PDF. Use original data and R scripts
+for labs. Econometrics I or equivalent regression and inference is expected.
+
+| Reading | Planned unit | Learning evidence |
+| --- | --- | --- |
+| Cunningham Ch. 1 and §§3.1–3.5, 3.7 | Potential outcomes and randomized assignment (draft) | Define the estimand, decompose a selection gap, and reproduce exact inference under two assignment protocols. |
+| Ch. 4 | Causal graphs and adjustment | Compare common causes, mediators and colliders, and test consequences of an inappropriate adjustment in a simulation. |
+| Ch. 5 | Unconfoundedness and overlap | Compare regression, matching and weighting; check balance, overlap and sensitivity to the analytic population. |
+| Ch. 6 | Regression discontinuity | Inspect support and continuity, then defend a local comparison with bandwidth and falsification checks. |
+| Ch. 7 | Instrumental variables | Separate first stage, reduced form and local effect; identify weak instruments and defend the exclusion restriction. |
+| Ch. 8 | Causal panel designs | Separate within-unit comparisons from pooled comparisons and report time-varying concerns. |
+| Ch. 9–10 | Difference-in-differences and event studies | Compare appropriate cohorts, test design implications, and qualify anticipation, staggered timing and pretrend evidence. |
+| Ch. 11 | Synthetic control | Build weights, inspect prefit and run placebo or leave-one-out analyses. |
+| Wooldridge, applied time-series companion | Time-series inference and synthesis | Treat persistence, serial dependence and forecast validation separately from policy identification. |
+
+The opening task uses an original fixed population of eight simulated shops.
+Both potential outcomes are available only because this is a simulation.
+The voluntary gap is nine orders (one order of volunteer ATT plus eight of
+selection); the ATE is two. The realized complete lottery gives a three-order
+gap. The exact, inclusive two-sided test uses 26 of 70 allocations; a
+two-per-block design with the same observed assignment uses two of 36. The
+scripts independently verify that the estimator's average across the actual
+draws equals the simulated ATE. The timed review uses separate scenarios in
+both languages. Section practice answers and the R solution are collapsed on
+the lesson page.
+
+The course remains unpublished until the planned theory, code, chapter checks,
+timed reviews, midterm, final, and instructor replication capstone pass the
+release audit. Regenerate opening assets with
+`node --import tsx scripts/generate-econometrics-two-randomization.ts`.
+Run `node --import tsx --test scripts/provision-econometrics-two.test.ts`.
+Set `ECONOMETRICS_TWO_RSCRIPT` if Rscript is not on PATH (on Windows the test
+also checks the standard install path for R 4.5.3). For the database
+rehearsal, set `ECONOMETRICS_TWO_TEST_DATABASE_URL` to a migrated local
+disposable PostgreSQL database.
