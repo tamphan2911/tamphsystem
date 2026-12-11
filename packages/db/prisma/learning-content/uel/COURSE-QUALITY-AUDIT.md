@@ -167,6 +167,28 @@ separately supported statements and plausible incorrect alternatives. The
 bank audit checks scoring in both formats, rotation, and retention of
 instructor edits and existing attempts.
 
+The no-code practice audit found that all nine guided studio tasks stopped at
+a calculation hint and all nine desktop workshops showed the result inline.
+Both now have an independent task and a collapsed worked answer. The guided
+tasks compare two cases rather than asking for a single number; the original
+quick checks remain and now explain their answers. Four spreadsheet workshops
+have original English and Vietnamese starter and solution workbooks for
+order totals, charts of counts and rates, distance scaling, and threshold
+evaluation. The web and text workshops give spreadsheet steps for their
+own data; no coding is required. Weka 3.8.6 reproduced the missing-value
+filter, feature ranking, and J48 and ZeroR results. The exported workbooks
+were checked for formulas, saved values, empty starter cells, and the two
+editable chart series. The populated upgrade kept all eleven assessment banks,
+saved answers, lesson positions, completion and instructor edits.
+
+The primary book remains Witten et al., [Data Mining, fourth
+edition](https://www.sciencedirect.com/book/monograph/9780128042915/data-mining),
+with the authors' [Weka Workbench appendix](https://ml.cms.waikato.ac.nz/weka/Witten_et_al_2016_appendix.pdf).
+Both support the existing textbook path. The supplied UEL outline (source
+41) spans all nine sections. Still to verify separately: a full signed-in
+production path, relevance of resources outside the revised workshops, and
+direct evidence for each outcome across the complete exam draws.
+
 Introduction to Python in Finance: the CSV sequence now starts with the clean
 ledger and moves to a realistic export with duplicate IDs, corrected rows,
 blank amounts, and malformed records. Both Python solutions reproduce their

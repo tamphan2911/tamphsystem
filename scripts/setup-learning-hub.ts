@@ -110,6 +110,7 @@ import { provisionMlTheoryFirst } from "./provision-ml-theory-first";
 import { provisionDataMiningTeaching } from "./provision-data-mining-teaching";
 import { provisionDataMiningRemaster } from "./provision-data-mining-remaster";
 import { provisionDataMiningTheory } from "./provision-data-mining-theory";
+import { provisionDataMiningPracticeAids } from "./provision-data-mining-practice-aids";
 import { provisionMicroeconomicsRemaster } from "./provision-microeconomics-remaster";
 import { provisionMicroeconomicsBankDistractors } from "./provision-microeconomics-bank-distractors";
 import { provisionMicroeconomicsFirmBank } from "./provision-microeconomics-firm-bank";
@@ -756,6 +757,7 @@ async function main() {
       await provisionDataMiningRemaster(tx);
       await provisionDataMiningTeaching(tx);
       await provisionDataMiningTheory(tx);
+      await provisionDataMiningPracticeAids(tx);
       await provisionMicroeconomicsRemaster(tx);
       await provisionMicroeconomicsGraphWalkthroughs(tx);
       await provisionMicroeconomicsWorkshopPractice(tx);
