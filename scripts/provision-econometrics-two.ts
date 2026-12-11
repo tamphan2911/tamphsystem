@@ -8,6 +8,8 @@ import { randomizationReview } from "../packages/db/prisma/learning-content/econ
 import { randomizationUnit } from "../packages/db/prisma/learning-content/econometrics-2/randomization-unit";
 import { graphsReview } from "../packages/db/prisma/learning-content/econometrics-2/graphs-review";
 import { graphsUnit } from "../packages/db/prisma/learning-content/econometrics-2/graphs-unit";
+import { overlapReview } from "../packages/db/prisma/learning-content/econometrics-2/overlap-review";
+import { overlapUnit } from "../packages/db/prisma/learning-content/econometrics-2/overlap-unit";
 
 export function buildEconometricsTwoFoundations(): Prisma.ModuleCreateWithoutCourseInput {
   return buildUnit(randomizationUnit, randomizationReview(), 1);
@@ -96,25 +98,48 @@ export async function provisionEconometricsTwoDraft(
 export async function provisionEconometricsTwoGraphs(
   tx: Prisma.TransactionClient,
 ) {
+  return appendUnit(tx, [randomizationUnit.id], graphsUnit, graphsReview);
+}
+
+export async function provisionEconometricsTwoOverlap(
+  tx: Prisma.TransactionClient,
+) {
+  return appendUnit(
+    tx,
+    [randomizationUnit.id, graphsUnit.id],
+    overlapUnit,
+    overlapReview,
+  );
+}
+
+async function appendUnit(
+  tx: Prisma.TransactionClient,
+  previous: readonly string[],
+  source: typeof randomizationUnit,
+  review: typeof randomizationReview,
+) {
   await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${"learn-provision:" + id}))`;
   const course = await tx.course.findUnique({
     where: { id },
     select: {
       isPublished: true,
-      modules: { select: { id: true, order: true } },
+      modules: { orderBy: { order: "asc" }, select: { id: true, order: true } },
     },
   });
   if (
     !course ||
     course.isPublished ||
-    course.modules.length !== 1 ||
-    course.modules[0]?.id !== randomizationUnit.id ||
-    course.modules[0].order !== 1
+    course.modules.length !== previous.length ||
+    course.modules.some(
+      ({ id, order }, i) => id !== previous[i] || order !== i + 1,
+    )
   )
     return false;
   await tx.course.update({
     where: { id },
-    data: { modules: { create: buildUnit(graphsUnit, graphsReview(), 2) } },
+    data: {
+      modules: { create: buildUnit(source, review(), previous.length + 1) },
+    },
   });
   return true;
 }

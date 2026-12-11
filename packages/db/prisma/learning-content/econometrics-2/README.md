@@ -14,7 +14,7 @@ for labs. Econometrics I or equivalent regression and inference is expected.
 | --- | --- | --- |
 | Cunningham Ch. 1 and §§3.1–3.5, 3.7 | Potential outcomes and randomized assignment (draft) | Define the estimand, decompose a selection gap, and reproduce exact inference under two assignment protocols. |
 | Ch. 4 | Causal graphs and adjustment (draft) | Read three annotated DAGs; reproduce the effect of adjusting for a common cause, mediator and collider in base R. |
-| Ch. 5 | Unconfoundedness and overlap | Compare regression, matching and weighting; check balance, overlap and sensitivity to the analytic population. |
+| Ch. 5 | Unconfoundedness and overlap (draft) | Compare exact matching, normalized propensity weights and regression standardization for ATE and ATT; check balance, weight concentration and a missing comparison stratum. |
 | Ch. 6 | Regression discontinuity | Inspect support and continuity, then defend a local comparison with bandwidth and falsification checks. |
 | Ch. 7 | Instrumental variables | Separate first stage, reduced form and local effect; identify weak instruments and defend the exclusion restriction. |
 | Ch. 8 | Causal panel designs | Separate within-unit comparisons from pooled comparisons and report time-varying concerns. |
@@ -53,3 +53,14 @@ direct effect and checks the limits of overlap and assumed graph structure.
 Regenerate with `node --import tsx scripts/generate-econometrics-two-graphs.ts`
 and run `node --import tsx --test scripts/provision-econometrics-two-graphs.test.ts`
 with the same R and local database settings.
+
+The third lab uses 32 original shop rows with distinct low- and high-demand
+effects of 2 and 8 orders. The same within-group contrasts produce an ATE of
+5 and ATT of 6.67 because the weights target different populations. Two
+high-demand controls contribute half the weighted control mass in ATE
+weighting. The script checks the corresponding effective sample size
+(48/7), then removes the high-demand controls and refuses unsupported
+full-target estimates. The low-demand effect of 2 still describes a
+separate, narrower target. Regenerate with
+`node --import tsx scripts/generate-econometrics-two-overlap.ts` and test with
+`node --import tsx --test scripts/provision-econometrics-two-overlap.test.ts`.

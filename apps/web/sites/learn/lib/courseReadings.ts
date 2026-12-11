@@ -12,6 +12,7 @@ import {
 } from "@repo/db/prisma/learning-content/econometrics/textbook";
 import { advancedEconometricsBook, econometricsTwoId, potentialOutcomesChapter } from "@repo/db/prisma/learning-content/econometrics-2/model";
 import { graphsChapter } from "@repo/db/prisma/learning-content/econometrics-2/graphs-data";
+import { overlapChapter } from "@repo/db/prisma/learning-content/econometrics-2/overlap-data";
 import {
   fintechTextbook,
   sources as fintechSources,
@@ -245,6 +246,10 @@ const catalog: Record<string, CourseReadings> = {
       online(pair("Chapter 4: DAG notation", "Chương 4: Ký hiệu đồ thị nhân quả"), graphsChapter + "#introduction-to-dag-notation"),
       online(pair("Chapter 4: Backdoor adjustment", "Chương 4: Điều chỉnh qua đường cửa sau"), graphsChapter + "#backdoor-criterion"),
       online(pair("Chapter 4: Collider bias", "Chương 4: Sai lệch do biến hội tụ"), graphsChapter + "#collider-bias"),
+      online(pair("Chapter 5: Identification and support", "Chương 5: Nhận diện và vùng chồng lấp"), overlapChapter + "#identification-assumptions"),
+      online(pair("Chapter 5: Exact matching", "Chương 5: Ghép chính xác"), overlapChapter + "#exact-matching"),
+      online(pair("Chapter 5: Inverse probability weighting", "Chương 5: Trọng số xác suất nghịch đảo"), overlapChapter + "#estimation-with-inverse-probability-weighting"),
+      online(pair("Chapter 5: Regression adjustment", "Chương 5: Điều chỉnh bằng hồi quy"), overlapChapter + "#regression-adjustment"),
     ])],
   },
   econometrics: {
