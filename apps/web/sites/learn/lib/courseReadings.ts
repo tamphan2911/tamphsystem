@@ -42,6 +42,8 @@ import {
   securityClaimsReadings,
   securityIssuerId,
   securityIssuerReadings,
+  securityValuationId,
+  securityValuationReadings,
 } from "@repo/db/prisma/learning-content/securities-analysis/textbook";
 import { pgDocs, sqlBook } from "@repo/db/prisma/learning-content/sql/model";
 import {
@@ -278,6 +280,18 @@ const catalog: Record<string, CourseReadings> = {
         online(pair("Costco 2024: Cash-flow statements", "Costco 2024: Báo cáo lưu chuyển tiền tệ"), securityIssuerReadings.cash[1]),
         online(pair("Costco 2024: Accounting policies", "Costco 2024: Chính sách kế toán"), securityIssuerReadings.notes[1]),
         online(pair("Costco: September earnings release", "Costco: Thông cáo kết quả tháng 9"), securityIssuerReadings.release[1]),
+      ],
+    }, {
+      id: "valuation-foundations-readings",
+      title: pair("Value, return and model choice", "Giá trị, tỷ suất sinh lời và cách chọn mô hình"),
+      items: [
+        online(pair("CFA Institute: Equity valuation concepts", "CFA Institute: Khái niệm định giá vốn cổ phần"), securityValuationReadings.foundations[1]),
+        online(pair("CFA Institute: Valuation applications and process", "CFA Institute: Ứng dụng và quy trình định giá"), securityValuationReadings.process[1]),
+        online(pair("OpenStax §15.1: Individual asset returns", "OpenStax mục 15.1: Tỷ suất sinh lời của một tài sản"), securityValuationReadings.holding[1]),
+        online(pair("OpenStax §15.3: The CAPM benchmark", "OpenStax mục 15.3: Tỷ suất yêu cầu theo CAPM"), securityValuationReadings.required[1]),
+        online(pair("OpenStax §18.5: Growth and cash forecasting", "OpenStax mục 18.5: Tăng trưởng và dự báo dòng tiền"), securityValuationReadings.forecast[1]),
+        online(pair("OpenStax Chapter 15: Review questions", "OpenStax chương 15: Câu hỏi ôn tập"), securityValuationReadings.practice[1]),
+        online(pair("OpenStax Chapter 15: Problems", "OpenStax chương 15: Bài tập"), securityValuationReadings.problems[1]),
       ],
     }],
   },
@@ -818,10 +832,13 @@ export function courseReadings(
 ): CourseReadings {
   if (!Object.hasOwn(catalog, courseId)) return { groups: [] };
   const entry = catalog[courseId]!;
-  if (courseId === securitiesAnalysisId && !moduleIds.includes(securityIssuerId))
+  if (courseId === securitiesAnalysisId)
     return {
       ...entry,
-      groups: entry.groups.filter(({ id }) => id !== "issuer-analysis-readings"),
+      groups: entry.groups.filter(({ id }) =>
+        (id !== "issuer-analysis-readings" || moduleIds.includes(securityIssuerId)) &&
+        (id !== "valuation-foundations-readings" || moduleIds.includes(securityValuationId)),
+      ),
     };
   if (
     courseId === rFinanceCourseId &&

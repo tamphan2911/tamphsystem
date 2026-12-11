@@ -3,6 +3,8 @@ import { p, type Passage } from "../textbook-path/model";
 export const securitiesAnalysisId = "securities-analysis";
 export const securityClaimsId = securitiesAnalysisId + "-claims";
 export const securityIssuerId = securitiesAnalysisId + "-issuer";
+export const securityValuationId =
+  securitiesAnalysisId + "-valuation-foundations";
 
 export const securitiesBook = {
   author: "Jerald E. Pinto (ed.)",
@@ -94,3 +96,31 @@ export const securityIssuerReadings = {
 
 export const issuerWorksheet =
   "/course-materials/practice/securities-analysis/issuer-comparison.csv";
+
+export const securityValuationReadings = {
+  foundations: cfa(
+    "CFA Institute: Equity Valuation, Concepts and Basic Tools",
+    "equity-valuation-concepts-basic-tools",
+  ),
+  process: cfa(
+    "CFA Institute: Equity Valuation, Applications and Processes",
+    "equity-valuation-applications-and-processes",
+  ),
+  holding: open(
+    "OpenStax §15.1: Risk and Return to an Individual Asset",
+    "15-1-risk-and-return-to-an-individual-asset",
+  ),
+  required: open(
+    "OpenStax §15.3: The Capital Asset Pricing Model",
+    "15-3-the-capital-asset-pricing-model-capm",
+  ),
+  forecast: open(
+    "OpenStax §18.5: Forecasting Cash Flow and Assessing the Value of Growth",
+    "18-5-forecasting-cash-flow-and-assessing-the-value-of-growth",
+  ),
+  practice: open(
+    "OpenStax Chapter 15: Review Questions",
+    "15-review-questions",
+  ),
+  problems: open("OpenStax Chapter 15: Problems", "15-problems"),
+} satisfies Record<string, Passage>;

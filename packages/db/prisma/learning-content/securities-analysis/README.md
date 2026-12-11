@@ -15,7 +15,7 @@ and practice must be usable without buying or downloading either book.
 | --- | --- | --- | --- |
 | 1 | Security rights, priority, trading and evidence | Pinto ch. 1 §§3–5; Fixed Income Analysis ch. 1 | Nine bilingual teaching sessions, seven ungraded questions, 100-item timed review |
 | 2 | Issuer, industry and financial statement analysis | Pinto ch. 2; deepen with ch. 6 | Ten bilingual teaching sessions, two workshops, seven ungraded checks and a separate 100-item timed review |
-| 3 | Value definitions, return, forecasts and model choice | Pinto ch. 3–5 | Planned |
+| 3 | Value definitions, return, forecasts and model choice | Pinto ch. 3–5 | Nine bilingual lessons, two workshops, seven ungraded checks and a separate 100-item timed review |
 | 4 | Dividends and multistage equity valuation | Pinto ch. 7 | Planned |
 | 5 | Free cash flow and terminal assumptions | Pinto ch. 8 | Planned |
 | 6 | Multiples, residual income and limits for private firms | Pinto ch. 9–11 | Planned |
@@ -85,3 +85,29 @@ the opening module at position one. Local rehearsals preserved a frozen timed
 attempt, a dated completion, enrollment progress and edited Vietnamese text.
 Desktop English and mobile Vietnamese checks covered ten lessons, collapsed
 solutions, the course sidebar, CSV, and the ten-question timed review.
+
+## Unit 3 reading and assessment map
+
+| Theory lesson | Assigned support | Practice and review coverage |
+| --- | --- | --- |
+| Definitions of value | CFA Institute, Equity Valuation: Concepts and Basic Tools | Distinguish market, book, estimated and liquidation values |
+| Model choice | CFA Institute, Equity Valuation: Applications and Processes | Match equity and firm cash with the correct rate, test peer suitability and report limits |
+| Holding-period return | OpenStax 2e §15.1 | Combine dividends and price gains; compound sequential returns |
+| Return benchmarks | OpenStax 2e §15.3 | Separate required, expected and realized returns and apply CAPM assumptions |
+| Drivers, scenarios and sensitivity | OpenStax 2e §18.5 | Reconcile volume, earnings, reinvestment and operating cash; isolate a changed input |
+| Chapter practice | OpenStax ch. 15 review question 2 and problem 1 | Seven original conceptual checks plus a risk explanation and a dollar-return calculation |
+
+In the first workshop, an estimated 12% return at a price of 50 exceeds a
+10% required return, but the realized outcome is −6%. Reweighting the cash
+scenarios moves the value estimate from 50.91 to 47.27 thousand VND. In the
+second workshop, base free cash flow of 112 million VND falls to 67 when
+more cash is tied up in working capital. Even higher sales under that cash
+assumption leave only 79.8 million. These are instructional assumptions, not
+share recommendations or tax guidance.
+
+The local audit checked all seven source links, both workshop calculations
+and ten non-repeating forms from the 100-question bilingual bank. Desktop
+English and mobile Vietnamese checks covered nine teaching routes, the
+sidebar, collapsed solutions and starting the timed review. The append
+transaction rejects a missing or reordered predecessor and preserves a saved
+timed attempt, completion, progress and edited lesson when repeated.

@@ -7,9 +7,12 @@ import { securitiesClaimsReview } from "../packages/db/prisma/learning-content/s
 import { securitiesClaims } from "../packages/db/prisma/learning-content/securities-analysis/claims";
 import { securitiesIssuerReview } from "../packages/db/prisma/learning-content/securities-analysis/issuer-review";
 import { securitiesIssuer } from "../packages/db/prisma/learning-content/securities-analysis/issuer";
+import { securitiesValuationFoundations } from "../packages/db/prisma/learning-content/securities-analysis/valuation-foundations";
+import { securitiesValuationReview } from "../packages/db/prisma/learning-content/securities-analysis/valuation-review";
 import {
   securitiesAnalysisId as id,
   securityClaimsId,
+  securityIssuerId,
 } from "../packages/db/prisma/learning-content/securities-analysis/textbook";
 
 export function buildSecuritiesClaims(): Prisma.ModuleCreateWithoutCourseInput {
@@ -18,6 +21,14 @@ export function buildSecuritiesClaims(): Prisma.ModuleCreateWithoutCourseInput {
 
 export function buildSecuritiesIssuer(): Prisma.ModuleCreateWithoutCourseInput {
   return buildUnit(securitiesIssuer, securitiesIssuerReview(), 2);
+}
+
+export function buildSecuritiesValuationFoundations(): Prisma.ModuleCreateWithoutCourseInput {
+  return buildUnit(
+    securitiesValuationFoundations,
+    securitiesValuationReview(),
+    3,
+  );
 }
 
 function buildUnit(
@@ -95,26 +106,46 @@ export async function provisionSecuritiesAnalysisDraft(
   return true;
 }
 
-export async function provisionSecuritiesIssuer(tx: Prisma.TransactionClient) {
+export function provisionSecuritiesIssuer(tx: Prisma.TransactionClient) {
+  return appendSecuritiesUnit(tx, [securityClaimsId], buildSecuritiesIssuer);
+}
+
+export function provisionSecuritiesValuationFoundations(
+  tx: Prisma.TransactionClient,
+) {
+  return appendSecuritiesUnit(
+    tx,
+    [securityClaimsId, securityIssuerId],
+    buildSecuritiesValuationFoundations,
+  );
+}
+
+async function appendSecuritiesUnit(
+  tx: Prisma.TransactionClient,
+  preceding: readonly string[],
+  build: () => Prisma.ModuleCreateWithoutCourseInput,
+) {
   await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${"learn-provision:" + id}))`;
   const draft = await tx.course.findUnique({
     where: { id },
     select: {
       isPublished: true,
-      modules: { select: { id: true, order: true } },
+      modules: { orderBy: { order: "asc" }, select: { id: true, order: true } },
     },
   });
   if (
     !draft ||
     draft.isPublished ||
-    draft.modules.length !== 1 ||
-    draft.modules[0]?.id !== securityClaimsId ||
-    draft.modules[0].order !== 1
+    draft.modules.length !== preceding.length ||
+    !draft.modules.every(
+      (module, index) =>
+        module.id === preceding[index] && module.order === index + 1,
+    )
   )
     return false;
   await tx.course.update({
     where: { id },
-    data: { modules: { create: buildSecuritiesIssuer() } },
+    data: { modules: { create: build() } },
   });
   return true;
 }
