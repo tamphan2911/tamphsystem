@@ -119,151 +119,200 @@ test("the independent checks distinguish cases with different quantities, welfar
   expectAnswer("consumer-derived-demand", "the total is 1", "tổng là 1");
 });
 
-const url = process.env.MICRO_MARKETS_TEST_DATABASE_URL;
-test(
-  "market and consumer update is repeatable and retains saved work",
-  { skip: !url },
-  async () => {
-    assert.equal(new URL(url!).hostname, "127.0.0.1");
-    const prisma = new PrismaClient({ datasourceUrl: url });
-    const rollback = new Error("rollback market and consumer rehearsal");
-    try {
-      await assert.rejects(
-        prisma.$transaction(
-          async (tx) => {
-            const courseId = "microeconomics";
-            const before = await courseSequence(tx, courseId);
-            const { id: userId } = await tx.user.findFirstOrThrow({
-              select: { id: true },
-            });
-            const sessionId = id("markets-equilibrium");
-            const key = { userId, sessionId };
-            const edited = await tx.session.update({
-              where: { id: id("consumer-indifference") },
-              data: { contentVi: "Bản giải thích riêng của giảng viên." },
-            });
-            const customTitle = await tx.session.update({
-              where: { id: id("consumer-budget") },
-              data: { titleVi: "Tiêu đề riêng" },
-            });
-            const marketPractice = id("markets-textbook-chapter-practice-v1");
-            const consumerPractice = id(
-              "consumer-textbook-chapter-practice-v1",
-            );
-            const priorPractice = await tx.session.findUniqueOrThrow({
-              where: { id: marketPractice },
-            });
-            const editedPractice = await tx.session.update({
-              where: { id: consumerPractice },
-              data: { contentVi: "Bộ câu hỏi riêng của giảng viên." },
-            });
-            const progress = await tx.learnSessionProgress.upsert({
-              where: { userId_sessionId: key },
-              create: { ...key, readingSeconds: 35 },
-              update: {},
-            });
-            const completion = await tx.sessionCompletion.upsert({
-              where: { userId_sessionId: key },
-              create: { ...key, courseId, method: "LEGACY" },
-              update: {},
-            });
-            const exams = () =>
-              tx.learnExercise.findMany({
-                where: {
-                  session: {
-                    module: { courseId },
-                    assessmentKind: { not: null },
-                  },
-                },
-                orderBy: { id: "asc" },
-              });
-            const banks = await exams();
-            assert.ok(banks.length > 0);
-            const attempt = await tx.learnExerciseAttempt.create({
-              data: {
-                exerciseId: banks[0]!.id,
-                userId,
-                deadlineAt: new Date(Date.now() + 60_000),
-                questions: [{ id: "frozen-market-rehearsal" }],
-              },
-            });
-            const expected = Object.keys(drafts)
-              .map(id)
-              .filter((sid) => sid !== edited.id)
-              .sort();
-            assert.deepEqual(
-              (await provisionMicroeconomicsInherited(tx)).filter((sessionId) =>
-                Object.hasOwn(drafts, sessionId.slice(courseId.length + 1)),
-              ),
-              expected,
-            );
-            assert.deepEqual(await provisionMicroeconomicsInherited(tx), []);
-            assert.deepEqual(await provisionMicroeconomicsChapterPractice(tx), [
-              marketPractice,
-            ]);
-            assert.deepEqual(
-              await provisionMicroeconomicsChapterPractice(tx),
-              [],
-            );
-            const updatedPractice = await tx.session.findUniqueOrThrow({
-              where: { id: marketPractice },
-            });
-            for (const language of ["content", "contentVi"] as const) {
-              const count = (value: string | null) =>
-                readingBlocks(value ?? "").filter(
-                  ({ kind }) => kind === "answer",
-                ).length;
-              assert.equal(
-                count(updatedPractice[language]),
-                count(priorPractice[language]) + 1,
-              );
-              assert.ok(updatedPractice[language]?.includes("21–22"));
-            }
-            assert.deepEqual(
-              await tx.session.findUnique({ where: { id: consumerPractice } }),
-              editedPractice,
-            );
-            assert.deepEqual(await courseSequence(tx, courseId), before);
-            assert.deepEqual(await exams(), banks);
-            await validateCourseAssessments(tx, courseId);
-            assert.deepEqual(
-              await tx.session.findUnique({ where: { id: edited.id } }),
-              edited,
-            );
-            assert.equal(
-              (
-                await tx.session.findUniqueOrThrow({
-                  where: { id: customTitle.id },
-                })
-              ).titleVi,
-              customTitle.titleVi,
-            );
-            assert.deepEqual(
-              await tx.learnSessionProgress.findUnique({
-                where: { userId_sessionId: key },
-              }),
-              progress,
-            );
-            assert.deepEqual(
-              await tx.sessionCompletion.findUnique({
-                where: { id: completion.id },
-              }),
-              completion,
-            );
-            assert.deepEqual(
-              await tx.learnExerciseAttempt.findUnique({
-                where: { id: attempt.id },
-              }),
-              attempt,
-            );
-            throw rollback;
-          },
-          { timeout: 60_000 },
-        ),
-        (error) => error === rollback,
-      );
-    } finally {
-      await prisma.$disconnect();
-    }
+const fixtures = [
+  {
+    label: "later stock readings",
+    url: process.env.MICRO_MARKETS_TEST_DATABASE_URL,
   },
-);
+  {
+    label: "earlier structured readings",
+    url: process.env.MICRO_STRUCTURED_TEST_DATABASE_URL,
+  },
+  {
+    label: "earliest textbook practice",
+    url: process.env.MICRO_EARLY_PRACTICE_TEST_DATABASE_URL,
+  },
+];
+
+for (const { label, url } of fixtures) {
+  test(
+    `market and consumer update is repeatable and retains saved work: ${label}`,
+    { skip: !url },
+    async () => {
+      assert.equal(new URL(url!).hostname, "127.0.0.1");
+      const prisma = new PrismaClient({ datasourceUrl: url });
+      const rollback = new Error("rollback market and consumer rehearsal");
+      try {
+        await assert.rejects(
+          prisma.$transaction(
+            async (tx) => {
+              const courseId = "microeconomics";
+              const before = await courseSequence(tx, courseId);
+              const { id: userId } = await tx.user.findFirstOrThrow({
+                select: { id: true },
+              });
+              const sessionId = id("markets-equilibrium");
+              const key = { userId, sessionId };
+              const edited = await tx.session.update({
+                where: { id: id("consumer-indifference") },
+                data: { contentVi: "Bản giải thích riêng của giảng viên." },
+              });
+              const customTitle = await tx.session.update({
+                where: { id: id("consumer-budget") },
+                data: { titleVi: "Tiêu đề riêng" },
+              });
+              const marketPractice = id("markets-textbook-chapter-practice-v1");
+              const consumerPractice = id(
+                "consumer-textbook-chapter-practice-v1",
+              );
+              const priorPractice = await tx.session.findUnique({
+                where: { id: marketPractice },
+              });
+              const editedPractice = priorPractice
+                ? await tx.session.update({
+                    where: { id: consumerPractice },
+                    data: { contentVi: "Bộ câu hỏi riêng của giảng viên." },
+                  })
+                : null;
+              const enrollmentKey = { userId, courseId };
+              const enrollment = await tx.enrollment.upsert({
+                where: { userId_courseId: enrollmentKey },
+                create: enrollmentKey,
+                update: {},
+              });
+              const progress = await tx.learnSessionProgress.upsert({
+                where: { userId_sessionId: key },
+                create: { ...key, readingSeconds: 35 },
+                update: {},
+              });
+              const completion = await tx.sessionCompletion.upsert({
+                where: { userId_sessionId: key },
+                create: { ...key, courseId, method: "LEGACY" },
+                update: {},
+              });
+              const exams = () =>
+                tx.learnExercise.findMany({
+                  where: {
+                    session: {
+                      module: { courseId },
+                      assessmentKind: { not: null },
+                    },
+                  },
+                  orderBy: { id: "asc" },
+                });
+              const banks = await exams();
+              assert.ok(banks.length > 0);
+              const attempt = await tx.learnExerciseAttempt.create({
+                data: {
+                  exerciseId: banks[0]!.id,
+                  userId,
+                  deadlineAt: new Date(Date.now() + 60_000),
+                  questions: [{ id: "frozen-market-rehearsal" }],
+                },
+              });
+              const expected = Object.keys(drafts)
+                .map(id)
+                .filter((sid) => sid !== edited.id)
+                .sort();
+              assert.deepEqual(
+                (await provisionMicroeconomicsInherited(tx)).filter(
+                  (sessionId) =>
+                    Object.hasOwn(drafts, sessionId.slice(courseId.length + 1)),
+                ),
+                expected,
+              );
+              assert.deepEqual(await provisionMicroeconomicsInherited(tx), []);
+              assert.deepEqual(
+                await provisionMicroeconomicsChapterPractice(tx),
+                priorPractice ? [marketPractice] : [],
+              );
+              assert.deepEqual(
+                await provisionMicroeconomicsChapterPractice(tx),
+                [],
+              );
+              if (priorPractice) {
+                const updatedPractice = await tx.session.findUniqueOrThrow({
+                  where: { id: marketPractice },
+                });
+                assert.equal(
+                  updatedPractice.title,
+                  "Chapter practice: Market equilibrium, prices, and welfare",
+                );
+                for (const language of ["content", "contentVi"] as const) {
+                  assert.equal(
+                    readingBlocks(updatedPractice[language] ?? "").filter(
+                      ({ kind }) => kind === "answer",
+                    ).length,
+                    6,
+                  );
+                  assert.ok(updatedPractice[language]?.includes("21–22"));
+                }
+              }
+              assert.deepEqual(
+                await tx.session.findUnique({
+                  where: { id: consumerPractice },
+                }),
+                editedPractice,
+              );
+              assert.deepEqual(await courseSequence(tx, courseId), before);
+              assert.deepEqual(await exams(), banks);
+              await validateCourseAssessments(tx, courseId);
+              const updated = await tx.session.findUniqueOrThrow({
+                where: { id: sessionId },
+              });
+              assert.equal(
+                updated.title,
+                drafts["markets-equilibrium"].title[0],
+              );
+              assert.equal(
+                updated.contentVi,
+                drafts["markets-equilibrium"].body[1],
+              );
+              assert.deepEqual(
+                await tx.enrollment.findUnique({
+                  where: { id: enrollment.id },
+                }),
+                enrollment,
+              );
+              assert.deepEqual(
+                await tx.session.findUnique({ where: { id: edited.id } }),
+                edited,
+              );
+              assert.equal(
+                (
+                  await tx.session.findUniqueOrThrow({
+                    where: { id: customTitle.id },
+                  })
+                ).titleVi,
+                customTitle.titleVi,
+              );
+              assert.deepEqual(
+                await tx.learnSessionProgress.findUnique({
+                  where: { userId_sessionId: key },
+                }),
+                progress,
+              );
+              assert.deepEqual(
+                await tx.sessionCompletion.findUnique({
+                  where: { id: completion.id },
+                }),
+                completion,
+              );
+              assert.deepEqual(
+                await tx.learnExerciseAttempt.findUnique({
+                  where: { id: attempt.id },
+                }),
+                attempt,
+              );
+              throw rollback;
+            },
+            { timeout: 60_000 },
+          ),
+          (error) => error === rollback,
+        );
+      } finally {
+        await prisma.$disconnect();
+      }
+    },
+  );
+}

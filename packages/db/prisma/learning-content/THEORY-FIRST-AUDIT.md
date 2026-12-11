@@ -398,3 +398,9 @@ assessment banks, a frozen attempt, reading progress and completion.
 It also kept a Vietnamese-only body edit, a custom title, and an edited
 chapter practice set. The graded bank was not rewritten in this pass.
 The remaining inherited topics still need review.
+
+The first deployment kept stock lessons from an older formatting rollout
+because their bilingual bodies did not match the newer rehearsal fixtures.
+The upgrade now recognizes exact bodies from both histories, as well as
+both earlier chapter-practice versions. Tests on populated copies cover
+these histories and still reject notes edited in only one language.
