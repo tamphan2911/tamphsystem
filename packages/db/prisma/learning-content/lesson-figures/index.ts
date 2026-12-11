@@ -15,6 +15,7 @@ import { discontinuityFigures } from "../econometrics-2/discontinuity-figures";
 import { instrumentsFigures } from "../econometrics-2/instruments-figures";
 import { panelFigures } from "../econometrics-2/panel-figures";
 import { didFigures } from "../econometrics-2/did-figures";
+import { staggeredFigures } from "../econometrics-2/staggered-figures";
 
 const periods = [1, 2, 3, 4, 5, 6, 7, 8];
 const trend = [100, 104, 108, 112, 116, 120, 124, 128];
@@ -44,6 +45,7 @@ export const readingFigureCatalog = {
   ...instrumentsFigures,
   ...panelFigures,
   ...didFigures,
+  ...staggeredFigures,
   ...readingSampleFigures,
   ...structuredReadingFigures,
   "crowd-risk-calibration": {

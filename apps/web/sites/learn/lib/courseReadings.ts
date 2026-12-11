@@ -17,6 +17,7 @@ import { discontinuityChapter } from "@repo/db/prisma/learning-content/econometr
 import { instrumentsChapter } from "@repo/db/prisma/learning-content/econometrics-2/instruments-data";
 import { panelChapter } from "@repo/db/prisma/learning-content/econometrics-2/panel-data";
 import { didChapter } from "@repo/db/prisma/learning-content/econometrics-2/did-data";
+import { staggeredChapter } from "@repo/db/prisma/learning-content/econometrics-2/staggered-data";
 import {
   fintechTextbook,
   sources as fintechSources,
@@ -267,6 +268,9 @@ const catalog: Record<string, CourseReadings> = {
       online(pair("Chapter 9: Four means and the DiD contrast", "Chương 9: Bốn trung bình và phép tính sai biệt kép"), didChapter + "#four-averages-and-three-subtractions"),
       online(pair("Chapter 9: Parallel trends and anticipation", "Chương 9: Xu hướng song song và phản ứng sớm"), didChapter + "#potential-outcomes-and-identification"),
       online(pair("Chapter 9: Falsification and inference", "Chương 9: Kiểm tra giả dược và suy luận"), didChapter + "#the-importance-of-falsifications-in-diff-in-diff"),
+      online(pair("Chapter 10: Timing and TWFE comparisons", "Chương 10: Thời điểm và các phép so trong hồi quy hai chiều"), staggeredChapter + "#bacons-twfe-decomposition"),
+      online(pair("Chapter 10: Cohort-time effects and aggregation", "Chương 10: Tác động theo nhóm–kỳ và cách gộp"), staggeredChapter + "#aggregating-building-blocks-with-callaway-and-santanna-cs"),
+      online(pair("Chapter 10: Event-study sensitivity", "Chương 10: Độ nhạy của nghiên cứu sự kiện"), staggeredChapter + "#checking-for-robustness-in-the-event-study"),
     ])],
   },
   econometrics: {
