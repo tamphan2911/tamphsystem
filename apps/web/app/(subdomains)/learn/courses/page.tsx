@@ -185,7 +185,7 @@ export default async function CoursesListingPage({
       <div
         className={
           list
-            ? "grid auto-rows-fr grid-cols-1 border-t border-learn-border"
+            ? "grid grid-cols-1 border-t border-learn-border"
             : "grid auto-rows-fr grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3"
         }
       >
@@ -207,7 +207,7 @@ export default async function CoursesListingPage({
               data-course-layout={layout}
               className={
                 list
-                  ? "grid min-w-0 grid-cols-1 grid-rows-[minmax(4.75rem,auto)_minmax(2.5rem,auto)_minmax(2.25rem,auto)] items-center gap-x-4 gap-y-2 border-b border-learn-border px-3 py-2.5 sm:grid-cols-[minmax(0,1fr)_14rem] sm:grid-rows-[minmax(4rem,auto)_minmax(2.5rem,auto)] lg:min-h-[6.5rem] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_14rem] lg:grid-rows-1 lg:py-3"
+                  ? "grid h-[11.75rem] min-w-0 grid-cols-1 grid-rows-[minmax(0,1fr)_2.5rem_2.25rem] items-center gap-x-4 gap-y-1.5 border-b border-learn-border px-3 py-2.5 sm:h-[8.25rem] sm:grid-cols-[minmax(0,1fr)_14rem] sm:grid-rows-[minmax(0,1fr)_2.5rem] lg:h-[6.5rem] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_14rem] lg:grid-rows-1 lg:py-3"
                   : "grid min-w-0 grid-rows-[minmax(7rem,1fr)_6.5rem_3.75rem] rounded-lg border border-learn-border bg-learn-panel"
               }
             >
@@ -280,7 +280,7 @@ export default async function CoursesListingPage({
               <div
                 className={
                   list
-                    ? "flex min-w-0 flex-wrap items-center justify-end gap-x-3 gap-y-1"
+                    ? "flex min-w-0 items-center gap-x-2 sm:justify-end"
                     : "flex min-w-0 items-center justify-end border-t border-learn-border px-3"
                 }
               >
@@ -291,16 +291,18 @@ export default async function CoursesListingPage({
                   >
                     <span className="sr-only">{t("Session progress")}: </span>
                     <span aria-hidden="true">{t("Progress")}: </span>
-                    {Math.max(
-                      0,
-                      Math.min(100, Math.round(enrollment.progressPercentage)),
-                    )}
-                    %
+                    <span className="font-semibold text-learn-text">
+                      {Math.max(
+                        0,
+                        Math.min(100, Math.round(enrollment.progressPercentage)),
+                      )}
+                      %
+                    </span>
                   </span>
                 )}
                 <Link
                   href={href}
-                  className={`learn-action inline-flex min-h-9 items-center gap-2 rounded-md px-2 text-[14px] font-semibold text-learn-accent hover:bg-learn-hover${list ? " whitespace-nowrap" : ""}`}
+                  className={`learn-action inline-flex min-h-9 items-center gap-2 rounded-md px-2 text-[14px] font-semibold text-learn-accent hover:bg-learn-hover${list ? " ml-auto shrink-0 whitespace-nowrap sm:ml-0" : ""}`}
                 >
                   {t(enrollment ? "Continue" : "View course")}{" "}
                   <ArrowRight aria-hidden="true" className="size-4" />
