@@ -2,13 +2,20 @@ const practiceFile =
   /^\/course-materials\/practice\/[a-z0-9-]+\/[a-z0-9-]+\.(?:arff|csv|ipynb|json|jsonl|parquet|py|r|rds|tsv|txt|xls|xlsx)$/;
 const webSourceDownload =
   /^\/course-materials\/practice\/web-design-and-security\/(?:[a-z0-9-]+\.(?:html|css|mjs)|semantic-route\.svg|directory-notices(?:-empty)?\.xml)\.txt$/;
+const sqlPracticeFile =
+  /^\/course-materials\/practice\/sql\/[a-z0-9-]+-(?:starter|solution)-(?:en|vi)\.sql$/;
 const rFinanceFigure =
   /^\/course-materials\/practice\/r-finance\/(?:series|viz)-[a-z0-9-]+\.png$/;
 const desktopSetupFigure =
   /^\/course-materials\/desktop-setup\/[a-z0-9-]+\.webp$/;
 
 export function isLessonPracticeFile(path?: string) {
-  return !!path && (practiceFile.test(path) || webSourceDownload.test(path));
+  return (
+    !!path &&
+    (practiceFile.test(path) ||
+      webSourceDownload.test(path) ||
+      sqlPracticeFile.test(path))
+  );
 }
 
 export function isLessonPracticeFigure(path: string) {

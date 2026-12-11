@@ -5,6 +5,20 @@ import {
   isLessonPracticeFile,
 } from "./lessonDownloads";
 
+test("SQL lesson downloads recognize only localized practice files in the SQL course", () => {
+  const base = "/course-materials/practice/sql/";
+  assert(isLessonPracticeFile(base + "filter-posted-starter-en.sql"));
+  assert(isLessonPracticeFile(base + "filter-posted-solution-vi.sql"));
+  assert(!isLessonPracticeFile(base + "schema.sql"));
+  assert(!isLessonPracticeFile(base + "filter-posted-starter-ja.sql"));
+  assert(!isLessonPracticeFile(base + "nested/filter-posted-starter-en.sql"));
+  assert(
+    !isLessonPracticeFile(
+      "/course-materials/practice/other/filter-posted-starter-en.sql",
+    ),
+  );
+});
+
 test("the R finance chart paths are public assets, separate from download links", () => {
   const directory = "/course-materials/practice/r-finance/";
   for (const name of ["series-forecast-errors.png", "viz-paths.png"]) {
