@@ -19,7 +19,7 @@ and practice must be usable without buying or downloading either book.
 | 4 | Dividends and multistage equity valuation | Pinto ch. 7 | Nine bilingual lessons, two workshops, seven ungraded checks and a separate 100-item timed review |
 | 5 | Free cash flow and terminal assumptions | Pinto ch. 8 | Nine bilingual lessons, two workshops, seven ungraded checks and a separate 100-item timed review |
 | 6 | Multiples, residual income and limits for private firms | Pinto ch. 9–11 | Ten bilingual lessons, two workshops, eight ungraded checks and a separate 100-item timed review |
-| 7 | Bonds: prices, yields and term structure | Fixed Income Analysis, Part I; selected Part II | Planned |
+| 7 | Bonds: prices, yields and term structure | Fixed Income Analysis, ch. 1, 3 and 7 | Nine bilingual lessons, two workshops, seven ungraded checks and a separate 100-item timed review |
 | 8 | Rate sensitivity, credit and issuer comparison | Fixed Income Analysis, Parts I–II | Planned |
 
 Pinto ch. 1's market context and return objectives follow in units 2–3;
@@ -192,3 +192,28 @@ checks covered every new route, both tables, collapsed answers, the reading
 sidebar and the timed review. Adding the unit requires the exact unpublished
 predecessors; tests preserve an edited lesson and prior timed attempt,
 enrollment and completion.
+
+## Unit 7 reading and assessment map
+
+| Theory lesson | Assigned support | Practice and review coverage |
+| --- | --- | --- |
+| Cash-flow schedule | Wiley public preview, Fixed Income Analysis 5e, Chapter 1, PDF p. 5 | Coupon, principal, maturity, bullet and alternative payment terms |
+| Present value | OpenStax 2e §10.2, Bond Valuation | Periodic rates, premium or discount, bond prices on coupon dates |
+| Settlement conventions | CFA Institute, Fixed-Income Bond Valuation | Distinguish clean from full price and compute accrued interest under stated terms |
+| Yield measures | CFA Institute, Yield and Yield Spread Measures | Distinguish coupon, current yield, YTM and actual return; convert quote bases |
+| Term structure | CFA Institute, Spot, Par, and Forward Curves | Match spot factors to dates; derive and interpret par and forward rates |
+| Chapter practice | OpenStax ch. 10 problems 1–2 | Seven original checks and price/yield practice with semiannual payments |
+
+In the first workshop a 6% coupon bond prices at 94.76 per 100 at an
+8% semiannual-basis nominal annual yield. The separate clean quote of 101.20
+converts to 102.35 after accrued interest. In the second workshop, the
+three-year spot-discounted price is 100.2111 and its single YTM is 5.9212%.
+The par yield is 5.9221%, while the year-two-to-three implied forward is
+8.0287%. The exercise distinguishes conventions from promises about returns.
+
+The audit independently checked every numerical family and both workshops,
+verified all six destinations, and drew ten distinct timed forms. Local
+desktop English and mobile Vietnamese browser rehearsals covered all nine
+lessons, both tables, the reading sidebar, collapsed answers and timed review.
+The appended unit preserves prior instructor edits, completion, enrollment and
+the saved comparative-review attempt without publishing the draft.

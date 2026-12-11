@@ -3,6 +3,8 @@ import {
   assessmentContent,
   assessmentTitle,
 } from "../apps/web/sites/learn/lib/assessmentStructure";
+import { securitiesBondPricingReview } from "../packages/db/prisma/learning-content/securities-analysis/bond-pricing-review";
+import { securitiesBondPricing } from "../packages/db/prisma/learning-content/securities-analysis/bond-pricing";
 import { securitiesCashFlowsReview } from "../packages/db/prisma/learning-content/securities-analysis/cash-flow-review";
 import { securitiesCashFlows } from "../packages/db/prisma/learning-content/securities-analysis/cash-flows";
 import { securitiesClaimsReview } from "../packages/db/prisma/learning-content/securities-analysis/claims-review";
@@ -19,6 +21,7 @@ import {
   securitiesAnalysisId as id,
   securityCashFlowsId,
   securityClaimsId,
+  securityComparativesId,
   securityDividendsId,
   securityIssuerId,
   securityValuationId,
@@ -50,6 +53,10 @@ export function buildSecuritiesCashFlows(): Prisma.ModuleCreateWithoutCourseInpu
 
 export function buildSecuritiesComparatives(): Prisma.ModuleCreateWithoutCourseInput {
   return buildUnit(securitiesComparatives, securitiesComparativesReview(), 6);
+}
+
+export function buildSecuritiesBondPricing(): Prisma.ModuleCreateWithoutCourseInput {
+  return buildUnit(securitiesBondPricing, securitiesBondPricingReview(), 7);
 }
 
 function buildUnit(
@@ -173,6 +180,21 @@ export function provisionSecuritiesComparatives(tx: Prisma.TransactionClient) {
       securityCashFlowsId,
     ],
     buildSecuritiesComparatives,
+  );
+}
+
+export function provisionSecuritiesBondPricing(tx: Prisma.TransactionClient) {
+  return appendSecuritiesUnit(
+    tx,
+    [
+      securityClaimsId,
+      securityIssuerId,
+      securityValuationId,
+      securityDividendsId,
+      securityCashFlowsId,
+      securityComparativesId,
+    ],
+    buildSecuritiesBondPricing,
   );
 }
 

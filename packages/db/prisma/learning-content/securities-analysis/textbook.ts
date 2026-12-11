@@ -9,6 +9,7 @@ export const securityDividendsId = securitiesAnalysisId + "-dividends";
 export const securityCashFlowsId = securitiesAnalysisId + "-cash-flows";
 export const securityComparativesId =
   securitiesAnalysisId + "-comparative-valuation";
+export const securityBondPricingId = securitiesAnalysisId + "-bond-pricing";
 
 export const securitiesBook = {
   author: "Jerald E. Pinto (ed.)",
@@ -186,4 +187,25 @@ export const securityComparativeReadings = {
     "OpenStax Chapter 11: Review Questions",
     "11-review-questions",
   ),
+} satisfies Record<string, Passage>;
+
+export const securityBondPricingReadings = {
+  structure: [
+    "Wiley preview: Fixed Income Analysis, Chapter 1, bond features",
+    "https://catalogimages.wiley.com/images/db/pdf/9781119850540.excerpt.pdf#page=5",
+  ],
+  price: open("OpenStax §10.2: Bond Valuation", "10-2-bond-valuation"),
+  quotes: cfa(
+    "CFA Institute: Fixed-Income Bond Valuation, Prices and Yields",
+    "fixed-income-bond-valuation-prices-and-yields",
+  ),
+  yield: cfa(
+    "CFA Institute: Yield and Yield Spread Measures",
+    "yield-and-yield-spread-measures-for-fixed-rate-bonds",
+  ),
+  curve: cfa(
+    "CFA Institute: Spot, Par, and Forward Curves",
+    "the-term-structure-of-interest-rates-spot-par-and-forward-curves",
+  ),
+  practice: open("OpenStax Chapter 10: Problems", "10-problems"),
 } satisfies Record<string, Passage>;

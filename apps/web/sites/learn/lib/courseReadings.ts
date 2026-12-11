@@ -39,6 +39,8 @@ import { readingRoot } from "@repo/db/prisma/learning-content/reading-guides";
 import {
   securitiesAnalysisId,
   securitiesBook,
+  securityBondPricingId,
+  securityBondPricingReadings,
   securityCashFlowReadings,
   securityCashFlowsId,
   securityClaimsReadings,
@@ -327,6 +329,17 @@ const catalog: Record<string, CourseReadings> = {
         online(pair("CFA Institute: Residual income", "CFA Institute: Thu nhập thặng dư"), securityComparativeReadings.residual[1]),
         online(pair("CFA Institute: Private company valuation", "CFA Institute: Định giá công ty tư nhân"), securityComparativeReadings.private[1]),
         online(pair("OpenStax Chapter 11: Review questions", "OpenStax chương 11: Câu hỏi ôn tập"), securityComparativeReadings.practice[1]),
+      ],
+    }, {
+      id: "bond-pricing-readings",
+      title: pair("Bond pricing and yield curves", "Định giá trái phiếu và đường cong lợi suất"),
+      items: [
+        online(pair("Wiley preview: Bond features", "Bản đọc thử Wiley: Điều khoản trái phiếu"), securityBondPricingReadings.structure[1]),
+        online(pair("OpenStax §10.2: Bond valuation", "OpenStax mục 10.2: Định giá trái phiếu"), securityBondPricingReadings.price[1]),
+        online(pair("CFA Institute: Bond prices and accrued interest", "CFA Institute: Giá trái phiếu và lãi dồn tích"), securityBondPricingReadings.quotes[1]),
+        online(pair("CFA Institute: Yield and spread measures", "CFA Institute: Lợi suất và chênh lệch lợi suất"), securityBondPricingReadings.yield[1]),
+        online(pair("CFA Institute: Spot, par and forward curves", "CFA Institute: Đường cong giao ngay, ngang mệnh giá và kỳ hạn"), securityBondPricingReadings.curve[1]),
+        online(pair("OpenStax Chapter 10: Bond problems", "OpenStax chương 10: Bài tập trái phiếu"), securityBondPricingReadings.practice[1]),
       ],
     }],
   },
@@ -875,7 +888,8 @@ export function courseReadings(
         (id !== "valuation-foundations-readings" || moduleIds.includes(securityValuationId)) &&
         (id !== "dividend-valuation-readings" || moduleIds.includes(securityDividendsId)) &&
         (id !== "cash-flow-valuation-readings" || moduleIds.includes(securityCashFlowsId)) &&
-        (id !== "comparative-valuation-readings" || moduleIds.includes(securityComparativesId)),
+        (id !== "comparative-valuation-readings" || moduleIds.includes(securityComparativesId)) &&
+        (id !== "bond-pricing-readings" || moduleIds.includes(securityBondPricingId)),
       ),
     };
   if (
