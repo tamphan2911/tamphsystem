@@ -10,9 +10,9 @@ import {
 import { ledgerCases } from "../packages/db/prisma/learning-content/python-finance-lessons/remaster-cases";
 import {
   controlAndFunctionReadings,
-  controlNotebook,
-  type ControlTopic,
 } from "../packages/db/prisma/learning-content/python-finance-lessons/control-audit";
+import { dataReadings } from "../packages/db/prisma/learning-content/python-finance-lessons/data-audit";
+import { readingNotebook, type NotebookReading } from "../packages/db/prisma/learning-content/python-finance-lessons/notebook-reading";
 import {
   legacyNotebook,
   legacyPractice,
@@ -193,15 +193,21 @@ for (const plan of legacyPractice) {
     }
   }
 }
-for (const key of Object.keys(controlAndFunctionReadings) as ControlTopic[]) {
-  const topic = controlAndFunctionReadings[key];
+const pythonReadings: Record<string, NotebookReading> = {
+  ...controlAndFunctionReadings,
+  ...dataReadings,
+};
+for (const [key, topic] of Object.entries(pythonReadings)) {
   for (const lang of [0, 1] as const) {
     for (const solution of [false, true]) {
-      notebook(companionPath(controlNotebook(key), lang, solution), [
+      notebook(companionPath(readingNotebook(key), lang, solution), [
         markdown(`# ${topic.title[lang]}\n\n${topic.foundation[lang]}`),
         markdown(
           (lang ? "## 1. Chạy ví dụ mẫu\n\n" : "## 1. Run the example\n\n") +
-            topic.worked.description[lang],
+            topic.worked.description[lang].replaceAll(
+              "](/course-materials/",
+              "](https://learn.tamph.com/course-materials/",
+            ),
         ),
         code(topic.worked.code),
         markdown(
@@ -213,7 +219,7 @@ for (const key of Object.keys(controlAndFunctionReadings) as ControlTopic[]) {
                 ? "\n\nViết phần thực hành trong ô mã riêng bên dưới."
                 : "\n\nUse the separate code cell below for your practice."),
         ),
-        code(solution ? topic.answer.code : "# TODO"),
+        code(solution ? topic.answer.code : (topic.starterCode ?? "# TODO")),
       ]);
     }
   }

@@ -1,20 +1,14 @@
-import { companionLink, introCompanion } from "../coding-companions";
-import { independentPractice } from "../reading-structure";
 import { p } from "../textbook-path/model";
-import { output, py } from "./shared";
+import {
+  notebookReadingBody,
+  readingNotebook,
+  type NotebookExample,
+  type NotebookReading,
+} from "./notebook-reading";
 
 type Pair = ReturnType<typeof p>;
-type Example = { description: Pair; code: string; result: string };
-type Topic = {
-  title: Pair;
-  foundation: Pair;
-  source: string;
-  sourceTask: Pair;
-  worked: Example;
-  figure?: Pair;
-  prompt: Pair;
-  answer: Example;
-};
+type Example = NotebookExample;
+type Topic = NotebookReading & { figure?: Pair };
 
 const textbook = (chapter: string) => "https://www.py4e.com/html3/" + chapter;
 const tutorial = (section: string) =>
@@ -435,8 +429,7 @@ export const controlAndFunctionReadings = {
   ...functionReadings,
 };
 export type ControlTopic = keyof typeof controlAndFunctionReadings;
-export const controlNotebook = (key: ControlTopic) =>
-  introCompanion("reading-" + key);
+export const controlNotebook = readingNotebook;
 
 const figures: Partial<Record<ControlTopic, string>> = {
   "control-if-else": "withdrawal",
@@ -445,48 +438,12 @@ const figures: Partial<Record<ControlTopic, string>> = {
 };
 
 export function controlReadingBody(key: ControlTopic, lang: 0 | 1) {
-  const {
-    foundation,
-    source,
-    sourceTask,
-    worked,
-    figure,
-    prompt,
-    answer,
-  }: Topic = controlAndFunctionReadings[key];
-  const name = source.includes("py4e.com")
-    ? "Python for Everybody"
-    : "Python 3.12";
-  const render = (e: Example, locale: 0 | 1) =>
-    [e.description[locale], py(e.code).trim(), output(e.result).trim()].join(
-      "\n\n",
-    );
-  return [
-    lang ? "## Khái niệm và quy tắc" : "## Concepts and rules",
-    foundation[lang],
-    `[${name}](${source}): ${sourceTask[lang]}`,
-    lang ? "## Ví dụ có lời giải" : "## Worked example",
-    render(worked, lang),
-    figure &&
-      `![${figure[lang]}](/course-materials/python-finance/${figures[key]}.svg)`,
-    independentPractice(
-      [
-        p(
-          prompt[0] + "\n\n" + companionLink(controlNotebook(key), 0),
-          prompt[1] + "\n\n" + companionLink(controlNotebook(key), 1),
-        ),
-        p(
-          render(answer, 0) +
-            "\n\n" +
-            companionLink(controlNotebook(key), 0, true),
-          render(answer, 1) +
-            "\n\n" +
-            companionLink(controlNotebook(key), 1, true),
-        ),
-      ],
-      lang,
-    ),
-  ]
-    .filter(Boolean)
-    .join("\n\n");
+  const { figure, ...topic }: Topic = controlAndFunctionReadings[key];
+  const image = (locale: 0 | 1) =>
+    `![${figure![locale]}](/course-materials/python-finance/${figures[key]}.svg)`;
+  return notebookReadingBody(
+    { ...topic, illustration: figure && p(image(0), image(1)) },
+    key,
+    lang,
+  );
 }

@@ -162,6 +162,17 @@ explain what to change. The local upgrade rehearsal keeps all 188 session
 positions, an instructor edit, all exercise plans, a completion check,
 enrollment, dated progress and a frozen final attempt.
 
+The lists and files review revises seven existing readings. It compares
+chronological and ranked running balances, validates account-by-month
+rows without substituting zero for missing months, and uses temporary
+files to teach UTF-8, JSON, and safe creation, append and overwrite modes.
+The CSV lessons distinguish broken headers, short records, blank cells
+and recorded zero. The sample-ledger lesson now runs against the actual
+assigned download, checks missing and duplicate IDs, and tests a zero
+transaction without rewriting the source. All 28 localized starter and
+solution notebooks execute in Python. The rollout rehearsal preserves
+an instructor's custom file, saved self-checks and a frozen final.
+
 Microeconomics: six original slider labs now connect their equations to a
 worked comparison and a new no-code case. Students interpret feasibility,
 surplus at a fixed price, budget constraints, shutdown, lost surplus, and
