@@ -290,6 +290,18 @@ assigned CSV and reconciles five posted rows with no rejections. All 64
 notebook files ran; the update retained the original starter code, session
 positions, instructor edits, saved completions and final attempt.
 
+The eight introductory Python unit readings and five early control-flow and
+string lessons now pair a worked example with a different task in a
+downloadable notebook. Each has English and Vietnamese starter and solution
+files; the lesson hides the solution by default. The conditional fee diagram
+is retained, and the Tkinter summary distinguishes notebook tests from a
+desktop window. Eight timed practice quizzes now explain what to trace
+before starting. All 52 notebook variants ran and the assigned source
+anchors were verified. A populated upgrade preserved 188 session positions,
+quiz blueprints, instructor edits, a saved reading completion, a timed
+attempt, and enrollment progress. Studio overview readings, recorded-lesson
+support and the course-detail textbook sidebar still need a separate pass.
+
 Microeconomics: six original slider labs now connect their equations to a
 worked comparison and a new no-code case. Students interpret feasibility,
 surplus at a fixed price, budget constraints, shutdown, lost surplus, and

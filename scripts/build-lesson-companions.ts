@@ -16,6 +16,8 @@ import { dataReadings } from "../packages/db/prisma/learning-content/python-fina
 import { basicsReadings } from "../packages/db/prisma/learning-content/python-finance-lessons/basics-audit";
 import { desktopReadings } from "../packages/db/prisma/learning-content/python-finance-lessons/desktop-audit";
 import { guidedReadings } from "../packages/db/prisma/learning-content/python-finance-lessons/guided-audit";
+import { foundationsNotebooks } from "../packages/db/prisma/learning-content/python-finance-lessons/foundations-notebooks";
+import { earlyConceptNotebooks } from "../packages/db/prisma/learning-content/python-finance-lessons/early-concept-notebooks";
 import { boundaryBasicsReadings } from "../packages/db/prisma/learning-content/python-finance-lessons/boundary-audit-basics";
 import { boundaryDataReadings } from "../packages/db/prisma/learning-content/python-finance-lessons/boundary-audit-data";
 import {
@@ -274,6 +276,8 @@ const pythonReadings: Record<string, NotebookReading> = {
   ...boundaryBasicsReadings,
   ...boundaryDataReadings,
   ...ledgerWorkedReadings,
+  ...foundationsNotebooks,
+  ...earlyConceptNotebooks,
 };
 for (const [key, topic] of Object.entries(pythonReadings)) {
   for (const lang of [0, 1] as const) {
