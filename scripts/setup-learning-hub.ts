@@ -122,6 +122,7 @@ import { provisionMicroeconomicsGraphWalkthroughs } from "./provision-microecono
 import { provisionMicroeconomicsWorkshopPractice } from "./provision-microeconomics-workshop-practice";
 import { provisionMicroeconomicsStudioInterpretation } from "./provision-microeconomics-studio-interpretation";
 import { provisionMicroeconomicsTheory } from "./provision-microeconomics-theory";
+import { provisionMicroeconomicsMediaPractice } from "./provision-microeconomics-media-practice";
 import {
   provisionMicroeconomicsChapterPractice,
   provisionMicroeconomicsInherited,
@@ -768,6 +769,7 @@ async function main() {
       await provisionMicroeconomicsStudioInterpretation(tx);
       await provisionMicroeconomicsBankDistractors(tx);
       await provisionMicroeconomicsTheory(tx);
+      await provisionMicroeconomicsMediaPractice(tx);
       await provisionMacroeconomicsRemaster(tx);
       await provisionMacroeconomicsGraphWalkthroughs(tx);
       await provisionMacroeconomicsPolicyReasoning(tx);

@@ -538,6 +538,25 @@ in both languages after `a31a17c2` deployed. A signed-in local rehearsal
 rendered the revised readings, asset practice, and six-question chapter
 set in both languages with the solutions closed by default.
 
+### Microeconomics: Recorded lessons and study alternatives
+
+The supplied UEL outline covers economic choice, supply and demand, consumer
+choice, production, costs, competition, monopoly, imperfect competition, and
+factor markets. The course uses OpenStax *Principles of Microeconomics*, 3e
+as its primary text and keeps its own cumulative review. The five recordings
+extend three sections: Markets (price ceilings and demand elasticity),
+Production (supply elasticity), and Monopoly (lost trades and innovation,
+followed by price discrimination).
+
+Each recording now has an original bilingual explanation, a worked example,
+an independent case with a collapsed solution, and a specific OpenStax
+reading. The Marginal Revolution University lesson is linked for its
+English transcript; the Vietnamese text is an original study guide, not a
+translation of that transcript. Each recording can be completed through
+playback or a reading self-check with feedback. The upgrade preserves video
+sources, lesson IDs and positions, saved watch progress, existing
+completions, exam settings and attempts, and instructor-authored alternatives.
+
 ### Macroeconomics I: Earlier overview stock versions
 
 The live outline was still showing the old Indicators and Shocks titles.
