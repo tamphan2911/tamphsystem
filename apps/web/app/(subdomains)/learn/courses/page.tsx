@@ -185,7 +185,7 @@ export default async function CoursesListingPage({
       <div
         className={
           list
-            ? "grid auto-rows-fr divide-y divide-learn-border border-y border-learn-border"
+            ? "grid auto-rows-fr border-t border-learn-border"
             : "grid auto-rows-fr grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3"
         }
       >
@@ -207,7 +207,7 @@ export default async function CoursesListingPage({
               data-course-layout={layout}
               className={
                 list
-                  ? "grid min-w-0 items-center gap-x-6 gap-y-3 px-3 py-4 sm:grid-cols-[minmax(0,1fr)_16rem] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_16rem]"
+                  ? "grid min-h-48 min-w-0 grid-rows-[1fr_2.5rem_2.25rem] items-center gap-x-4 gap-y-2 border-b border-learn-border px-3 py-3 sm:min-h-36 sm:grid-cols-[minmax(0,1fr)_12.5rem] sm:grid-rows-[1fr_2.5rem] lg:min-h-26 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_12.5rem] lg:grid-rows-1"
                   : "grid min-w-0 grid-rows-[minmax(7rem,1fr)_6.5rem_3.75rem] rounded-lg border border-learn-border bg-learn-panel"
               }
             >
@@ -265,7 +265,7 @@ export default async function CoursesListingPage({
               <div className={list ? "min-w-0" : "min-w-0 px-4 py-4"}>
                 {summary && (
                   <p
-                    className={`${list ? "line-clamp-2" : "line-clamp-3"} break-words text-[14px] leading-6 text-learn-muted`}
+                    className={`${list ? "line-clamp-2 leading-5" : "line-clamp-3 leading-6"} break-words text-[14px] text-learn-muted`}
                   >
                     {summary}
                   </p>
@@ -274,13 +274,17 @@ export default async function CoursesListingPage({
               <div
                 className={
                   list
-                    ? "flex min-w-0 flex-wrap items-center justify-end gap-x-3 gap-y-1"
+                    ? "flex min-w-0 items-center justify-end gap-x-2"
                     : "flex min-w-0 items-center justify-end border-t border-learn-border px-3"
                 }
               >
                 {list && enrollment && (
-                  <span className="whitespace-nowrap text-[13px] tabular-nums text-learn-muted">
-                    {t("Session progress")}:{" "}
+                  <span
+                    title={t("Session progress")}
+                    className="whitespace-nowrap text-[12px] tabular-nums text-learn-muted"
+                  >
+                    <span className="sr-only">{t("Session progress")}: </span>
+                    <span aria-hidden="true">{t("Progress")}: </span>
                     {Math.max(
                       0,
                       Math.min(100, Math.round(enrollment.progressPercentage)),
@@ -290,7 +294,7 @@ export default async function CoursesListingPage({
                 )}
                 <Link
                   href={href}
-                  className="learn-action inline-flex min-h-9 items-center gap-2 rounded-md px-2 text-[14px] font-semibold text-learn-accent hover:bg-learn-hover"
+                  className={`learn-action inline-flex min-h-9 items-center gap-2 rounded-md px-2 text-[14px] font-semibold text-learn-accent hover:bg-learn-hover${list ? " shrink-0 whitespace-nowrap" : ""}`}
                 >
                   {t(enrollment ? "Continue" : "View course")}{" "}
                   <ArrowRight aria-hidden="true" className="size-4" />
