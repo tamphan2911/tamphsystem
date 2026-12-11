@@ -739,5 +739,37 @@ to each affected section review and 30 to each cumulative exam. The
 populated rollout test verified that the assessment placement, old
 questions, a frozen attempt, an instructor translation, and existing
 enrollment and completion records were unchanged. All four updated
-banks drew ten non-repeating attempts in the fixture. Banking, open
-economy, financial crises and growth are outside this pass.
+banks drew ten non-repeating attempts in the fixture.
+
+### Macroeconomics II: Banking and the open economy
+
+The banking chapter now separates deposit creation and settlement from
+economically viable lending, funding or liquidity constraints, and
+capital requirements. The leverage reading names the book's debt/assets
+measure and reconciles it with the workshop's assets/equity multiple.
+Neither predicts an institution's ability to make an immediate payment.
+The open-economy chapter now teaches CORE Econ's §7.2 transmission
+mechanisms before §7.6 exchange-rate regimes and §7.8 expected returns.
+The existing regimes reading also distinguishes a currently fixed rate
+from a credible peg. The practice separates pressure on reserves from
+the quantity of reserves needed to defend a rate.
+
+| Objective | Lesson and source | Ungraded and timed checks |
+| --- | --- | --- |
+| Track a deposit transfer without confusing lending with settlement | Loan, Deposit and Settlement; What Limits Bank Lending?; CORE Econ §§6.6–6.8 | Banking practice 2 and 4; Figure 6.12b; bank items on loan booking, settlement and asset purchases |
+| Compare constraints on credit and distinguish capital, liquidity and leverage | Central-Bank Reserves as a Balance-Sheet Liability; Leverage, Capital, and the Loss Buffer; CORE Econ §§6.8 and 6.10 | Banking practice 3, 5–6; Exercise 6.9; bank items on constraints, denominators and loss recognition |
+| Trace the price and spending channels separately | How Exchange Rates Transmit Monetary Policy; CORE Econ §7.2 | Open-economy practice 4; bank items on invoices, nominal versus real changes and trade response |
+| Separate credibility, expected returns and reserve pressure | Exchange-Rate Regimes and Monetary Autonomy; CORE Econ §§7.6, 7.8–7.9 | Open-economy practice 1–3 and 5–6; Question 7.15 and Extension 7.9; bank items on depreciation expectations and what the return comparison cannot quantify |
+
+The required exchange-rate reading keeps the same midterm placement.
+The two banking additions are optional because requiring either would
+move the midterm, and their examinable concepts are in the required path.
+Each chapter has six original bilingual practice checks with collapsed
+answers. The database rehearsal retained existing question definitions,
+exam placement, a frozen midterm and instructor text. Learners who
+already passed the open-economy review receive credit for the new
+required reading; optional readings add no completion obligations.
+Added 15 conceptual matching items to each affected section review and
+30 to each cumulative exam. The fixture drew ten non-repeating forms in
+each of the four affected banks. Financial crises and growth remain to
+be reviewed at this depth.
