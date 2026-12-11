@@ -469,11 +469,35 @@ export const macroPolicyDepth = [
           "Kiểm tra khâu tiếp cận tín dụng: tiêu chuẩn xét vay, đặc điểm người nộp hồ sơ, tài sản bảo đảm và rủi ro. Chỉ biết giá vay chưa cho biết ai vay được.",
         ),
       ],
+      [
+        p(
+          "A borrower repays principal from a deposit at the same bank. Which two entries fall, ignoring fees and interest?",
+          "Người vay dùng tiền gửi tại chính ngân hàng đó để trả gốc. Bỏ qua phí và lãi, hai khoản mục nào giảm?",
+        ),
+        p(
+          "The bank's loan asset and its deposit liability fall by the principal repaid. This is not the same as transferring a deposit between customers.",
+          "Tài sản là khoản cho vay và nợ phải trả là tiền gửi cùng giảm theo số gốc đã trả. Việc này khác với chuyển tiền gửi từ khách này sang khách khác.",
+        ),
+      ],
+      [
+        p(
+          "Bank reserves rise, but deposit and currency balances are unchanged. Must new loans increase by the textbook multiplier?",
+          "Dự trữ ngân hàng tăng, còn tiền gửi và tiền mặt công chúng nắm giữ không đổi. Khoản cho vay mới có buộc phải tăng theo số nhân trong giáo trình không?",
+        ),
+        p(
+          "No. With deposits unchanged, reserves per unit of deposits have risen, so the fixed-ratio assumption no longer holds. Higher reserves alone do not fix loan demand, credit quality, or capital.",
+          "Không. Khi tiền gửi không đổi, tỷ lệ dự trữ trên tiền gửi đã tăng, nên giả định giữ nguyên tỷ lệ không còn đúng. Dự trữ tăng cũng không quyết định nhu cầu vay, chất lượng tín dụng hay vốn của ngân hàng.",
+        ),
+      ],
     ],
     p(
-      "Work through the Ch. 14 bank balance-sheet and money-definition questions, then the Ch. 15 policy transmission questions. Use the book's classification only where the question adopts it.",
-      "Làm bài về định nghĩa tiền và bảng cân đối ngân hàng ở chương 14, rồi làm bài về truyền dẫn tiền tệ ở chương 15. Chỉ dùng cách phân loại của sách khi đề bài dùng định nghĩa đó. Các bài gốc bằng tiếng Anh.",
+      "Try Chapter 14 review 7–8, 10–11, 13–17 and 19–21. Use the book's definitions for its U.S. monetary aggregates. Then try Chapter 15 review 24–25 and 29 for the rate channel and its limits.",
+      "Làm câu ôn tập 7–8, 10–11, 13–17 và 19–21 ở chương 14. Dùng định nghĩa của sách khi làm bài về các chỉ tiêu tiền tệ của Mỹ. Sau đó làm câu 24–25 và 29 ở chương 15 về kênh lãi suất và giới hạn của cơ chế truyền dẫn. Tài liệu bằng tiếng Anh.",
     ),
+    [
+      openStax("macro", "14-review-questions", "Ch. 14: Review questions"),
+      openStax("macro", "15-review-questions", "Ch. 15: Review questions"),
+    ],
   ),
 
   {
@@ -599,10 +623,30 @@ export const macroPolicyDepth = [
             "Cần so đầu tư tại lãi suất cao hơn với đầu tư nếu lãi suất không tăng, trong các điều kiện còn lại tương đương. Kỳ trước không nhất thiết là tình huống đối chứng đó.",
           ),
         ],
+        [
+          p(
+            "At the old interest rate, higher output increases demand for real money balances. Can the central bank keep both the rate and the old supply of balances in this model?",
+            "Tại lãi suất cũ, sản lượng cao hơn làm cầu tiền thực tăng. Trong mô hình này, ngân hàng trung ương có thể giữ cả lãi suất lẫn cung tiền thực ở mức cũ không?",
+          ),
+          p(
+            "No. If it keeps the rate, it must supply more balances. If it keeps balances fixed, the rate must rise to clear the market, assuming the price level and money-demand schedule are unchanged.",
+            "Không. Nếu giữ lãi suất, ngân hàng trung ương phải cung thêm tiền thực. Nếu giữ cung tiền, lãi suất phải tăng để thị trường cân bằng, với giả định mức giá và hàm cầu tiền không đổi.",
+          ),
+        ],
+        [
+          p(
+            "You have found the new IS–LM intersection after a fiscal expansion. Which result is still missing if the question asks whether prices rose?",
+            "Bạn đã tìm được giao điểm IS–LM mới sau khi mở rộng tài khóa. Nếu đề hỏi mức giá có tăng không thì còn thiếu kết quả gì?",
+          ),
+          p(
+            "The model does not determine the price response because it holds the price level fixed. Use a model that allows prices to move, and state its short-run supply assumptions.",
+            "Mô hình không xác định phản ứng của giá vì giả định mức giá cố định. Cần dùng mô hình cho phép giá thay đổi và nêu rõ giả định về tổng cung ngắn hạn.",
+          ),
+        ],
       ],
       p(
-        "Try MIT Problem Set 3, Question 1 (the investment mechanism), then the IS–LM shifts in the same set. The MIT material supplements OpenStax rather than replacing it.",
-        "Làm câu 1 của bộ bài 3 MIT để ôn cơ chế đầu tư, rồi làm phần dịch chuyển IS–LM trong cùng bộ bài. Tài liệu MIT bằng tiếng Anh, dùng để bổ sung OpenStax.",
+        "Use MIT Problem Set 3, Question 1 for interest-sensitive investment and Question 2, parts 1–5, for a fixed-rate IS–LM model. Its horizontal rate line is an assumption, not the upward-sloping LM used in the fixed-balances comparison. For the spending equilibrium behind IS, revisit OpenStax Appendix B, B6–B8 and B13–B14.",
+        "Làm câu 1 trong bộ bài 3 của MIT về đầu tư nhạy với lãi suất, rồi làm câu 2, phần 1–5, với mô hình IS–LM giữ lãi suất cố định. Đường lãi suất nằm ngang là một giả định, không phải đường LM dốc lên của mô hình giữ cung tiền. Để ôn điều kiện cân bằng chi tiêu dùng để dựng IS, xem lại B6–B8 và B13–B14 trong phụ lục B của OpenStax. Tài liệu bằng tiếng Anh.",
       ),
     ),
     reviewLinks: [

@@ -1,7 +1,10 @@
 import type { BankQuestion } from "../../../../../apps/web/sites/learn/lib/exerciseRules";
 import type { Bilingual } from "../../../../../apps/web/sites/learn/lib/economicsModels";
 
-type Pair = readonly [observation: Bilingual, inference: Bilingual];
+export type ReasoningPair = readonly [
+  observation: Bilingual,
+  inference: Bilingual,
+];
 export const spendingFiscalEvidence = {
   "macroeconomics-1-expenditure": [
     [
@@ -167,7 +170,7 @@ export const spendingFiscalEvidence = {
       ],
     ],
   ],
-} as const satisfies Record<string, readonly Pair[]>;
+} as const satisfies Record<string, readonly ReasoningPair[]>;
 
 export type SpendingFiscalPool = keyof typeof spendingFiscalEvidence;
 export type MacroReasoningAssessment = "SECTION_REVIEW" | "MIDTERM" | "FINAL";
@@ -182,7 +185,27 @@ export function spendingFiscalQuestions(
   poolKey: SpendingFiscalPool,
   assessment: MacroReasoningAssessment,
 ): BankQuestion[] {
-  const evidence = spendingFiscalEvidence[poolKey];
+  return macroMatchingQuestions(
+    sessionId,
+    poolKey,
+    assessment,
+    "spending-fiscal-v1",
+    spendingFiscalEvidence[poolKey],
+    [
+      "Match each independent observation to the conclusion it supports. Check the timing, what is held fixed, and whether a policy rule changed.",
+      "Ghép từng quan sát độc lập với kết luận phù hợp. Hãy chú ý thời điểm, yếu tố nào giữ nguyên và quy định chính sách có thay đổi hay không.",
+    ],
+  );
+}
+
+export function macroMatchingQuestions(
+  sessionId: string,
+  poolKey: string,
+  assessment: MacroReasoningAssessment,
+  version: string,
+  evidence: readonly ReasoningPair[],
+  prompt: Bilingual,
+): BankQuestion[] {
   const triples: [number, number, number][] = [];
   for (let a = 0; a < evidence.length; a++)
     for (let b = a + 1; b < evidence.length; b++)
@@ -197,14 +220,12 @@ export function spendingFiscalQuestions(
         right: evidence[index]![1][lang],
       }));
     return {
-      id: `${sessionId}-spending-fiscal-v1-${poolKey}-${indices.join("-")}`,
+      id: `${sessionId}-${version}-${poolKey}-${indices.join("-")}`,
       poolKey,
       kind: "MATCHING",
       difficulty: spendingFiscalDifficulty(assessment),
-      prompt:
-        "Match each independent observation to the conclusion it supports. Check the timing, what is held fixed, and whether a policy rule changed.",
-      promptVi:
-        "Ghép từng quan sát độc lập với kết luận phù hợp. Hãy chú ý thời điểm, yếu tố nào giữ nguyên và quy định chính sách có thay đổi hay không.",
+      prompt: prompt[0],
+      promptVi: prompt[1],
       definition: { pairs: pairs(0) },
       definitionVi: { pairs: pairs(1) },
     };

@@ -14,6 +14,8 @@ import {
   type SpendingFiscalKey,
 } from "../packages/db/prisma/learning-content/macroeconomics/spending-fiscal-readings";
 import { lessonRows } from "../packages/db/prisma/learning-content/textbook-path/model";
+import { moneyIslmReading } from "../packages/db/prisma/learning-content/macroeconomics/money-islm-readings";
+import { moneyIslmStock } from "./macro-money-islm-stock";
 
 const courseId = "macroeconomics-1";
 type Stock = readonly [string, string, ...string[]];
@@ -156,6 +158,7 @@ function readingRevisions<K extends string>(
 const revisions = [
   ...readingRevisions(stock, macroMeasurementReading),
   ...readingRevisions(spendingFiscalStock, spendingFiscalReading),
+  ...readingRevisions(moneyIslmStock, moneyIslmReading),
   ...(
     [
       [
@@ -174,6 +177,14 @@ const revisions = [
         macroPolicyDepth[1]!,
         "eb021c862f5537d4f58bcdc59cbcf0a45beea116bbad2046c2cafe4181ba052f",
       ],
+      [
+        macroPolicyDepth[2]!,
+        "c65906ebb9bcff005be1770934110b76ae724e9aa4e3ea709641c2ba697faab0",
+      ],
+      [
+        macroPolicyDepth[3]!,
+        "a090c80b6873453bdd93b16dc0389b8cdc453172a5c0cb735f449c545ef2f759",
+      ],
     ] as const
   ).map(([section, hash]) => {
     const { key, content, contentVi } = lessonRows(section).review;
@@ -189,7 +200,7 @@ const revisions = [
 
 export async function provisionMacroeconomicsTheoryReadings(
   tx: Prisma.TransactionClient,
-  units = ["overview", "measurement", "expenditure", "fiscal"],
+  units = ["overview", "measurement", "expenditure", "fiscal", "money", "islm"],
 ) {
   const targets = revisions.filter(({ id }) =>
     units.some((unit) => id.startsWith(`${courseId}-${unit}-`)),

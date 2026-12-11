@@ -211,8 +211,14 @@ test(
               await provisionMacroeconomicsTheoryReadings(tx, units),
               [],
             );
-            assert.equal(await provisionMacroeconomicsReasoningBank(tx), 90);
-            assert.equal(await provisionMacroeconomicsReasoningBank(tx), 0);
+            assert.equal(
+              await provisionMacroeconomicsReasoningBank(tx, units),
+              90,
+            );
+            assert.equal(
+              await provisionMacroeconomicsReasoningBank(tx, units),
+              0,
+            );
             for (const [index, row] of (await banks()).entries()) {
               const prior = before[index]!;
               assert.deepEqual(row.learnExercise, prior.learnExercise);

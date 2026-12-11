@@ -599,3 +599,30 @@ both languages, the original reading checks and order, a frozen midterm, and
 preservation of an instructor-edited translation. Signed-in local rendering
 showed each revised reading and both eight-question sets with all solutions
 closed by default, in both languages. Later units remain open.
+
+### Macroeconomics I: Money, banking, and IS–LM
+
+Revised eight inherited readings before the existing labs and worksheets,
+without changing their session IDs or order. The banking readings separate
+payment instruments from money, bank reserves from customer deposits, and
+loan origination from settlement and principal repayment. The classroom
+money-to-base ratio is contrasted with the Bank of England's account of
+credit creation and its constraints. Monetary transmission separates the
+policy instrument, borrowing rates, credit access, and spending.
+
+| Textbook placement | Reading objective | Ungraded checks and assigned exercises |
+| --- | --- | --- |
+| OpenStax Ch. 14 and Bank of England note | Identify who holds each balance; trace lending, payment and repayment; explain why observed reserve ratios do not determine lending | Money 1–2 and 4–5, 7–8; OpenStax Ch. 14 review 7–8, 10–11, 13–17 and 19–21 |
+| OpenStax Ch. 15 | Trace money-market and credit transmission without equating a policy rate to the loan rate | Money 3 and 6; OpenStax Ch. 15 review 24–25 and 29 |
+| OpenStax Appendix B and MIT 14.02 lecture 5 / Problem Set 3 | Derive the two equilibrium schedules, distinguish a shift from movement along a curve, and test both markets | IS–LM 1–4 and 7–8; Appendix B, B6–B8 and B13–B14; MIT Problem Set 3 questions 1 and 2 |
+| MIT 14.02 Problem Set 3, Question 2, compared with the fixed-balances model | Use the same fiscal shift to contrast fixed balances with a fixed policy rate; distinguish effects relative to a counterfactual from changes over time | IS–LM 3 and 5–8; MIT Question 2, parts 1–5 |
+
+Both chapter practices now have eight original bilingual checks. Added 15
+matching questions per section review and 30 per cumulative exam covering
+balance-sheet and model interpretation. The populated fixture confirmed
+unchanged stock questions, exam rules, quick-check answers, saved progress,
+an instructor translation and a frozen final; it also exercised ten
+non-repeating draws. Signed-in local rendering showed all eight revised
+readings and both practice sets in English and Vietnamese, with all
+solutions closed by default. The inflation and open-economy sections
+remain open.
