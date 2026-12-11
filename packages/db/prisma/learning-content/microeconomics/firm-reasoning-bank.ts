@@ -4,6 +4,7 @@ import {
   competitionClaims,
   monopolyClaims,
 } from "./market-structure-reasoning";
+import { factorClaims, strategicClaims } from "./strategic-factor-reasoning";
 
 type Claim = readonly [ReturnType<typeof p>, ReturnType<typeof p>];
 const production: readonly Claim[] = [
@@ -177,6 +178,8 @@ export const firmPools = {
   "microeconomics-costs": costs,
   "microeconomics-competition": competitionClaims,
   "microeconomics-monopoly": monopolyClaims,
+  "microeconomics-imperfect": strategicClaims,
+  "microeconomics-factors": factorClaims,
 } as const;
 
 export type FirmPool = keyof typeof firmPools;
@@ -195,7 +198,8 @@ export function firmReasoningDifficulty(
   if (
     (pool === "microeconomics-competition" &&
       assessment !== "SECTION_REVIEW") ||
-    (pool === "microeconomics-monopoly" && assessment === "MIDTERM")
+    (pool === "microeconomics-monopoly" && assessment === "MIDTERM") ||
+    (pool === "microeconomics-factors" && assessment === "FINAL")
   )
     return "HARD";
   return formats[assessment].difficulty;

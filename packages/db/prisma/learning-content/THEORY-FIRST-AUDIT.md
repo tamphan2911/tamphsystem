@@ -476,3 +476,32 @@ unchanged. The full local setup upgraded ten readings, two chapter sets,
 and all four banks. Tests preserved all existing questions, exam
 blueprints, progress, a frozen attempt, and instructor edits, and checked
 ten non-repeating draws per affected bank.
+
+### Microeconomics: Imperfect Competition and Factor Markets
+
+Revised ten inherited readings in English and Vietnamese. Imperfect
+Competition now distinguishes differentiated products and entry (OpenStax
+§10.1) from strategic interdependence (§10.2). The oligopoly PDF now
+appears with the payoff-matrix lesson. The Cournot and Bertrand readings
+state their common demand and cost assumptions and then compare the
+strategic choice. The practice checks use a changed payoff table and a
+capacity constraint, rather than assuming the original equilibria remain.
+
+Factor Markets now separates firm hiring from market adjustment,
+capital services from its asset price, and the market payment for a
+site from its economic rent. The wage-floor lesson states both schedules
+and has a dedicated graph, with the original equilibrium and the
+demanded and supplied amounts at the floor. It distinguishes labor
+units from people, and uses monopsony only as a conditional contrast.
+Labor demand uses the §14.1 excerpt, equilibrium uses §4.1, and the
+policy lesson links §14.2. The capital and land readings have specific
+support rather than repeating the broad labor reference.
+
+Both chapter practice sets now have six ungraded checks with collapsed
+explanations and selected textbook review numbers. The increase of 60
+bilingual matching items consists of 18 per section review and 12
+per topic in existing final pools. The midterm does not cover these
+sections and was left unchanged. The populated rehearsal preserved
+session order, bank rows, exam timing and weights, reading progress,
+a frozen final attempt and a one-language instructor edit. It drew ten
+non-repeating attempts under each affected blueprint.

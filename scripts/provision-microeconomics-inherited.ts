@@ -2,7 +2,9 @@ import { createHash } from "node:crypto";
 import type { Prisma } from "@prisma/client";
 import { competitionReadingRevisions } from "../packages/db/prisma/learning-content/microeconomics/competition-reading-revisions";
 import { consumerReadingRevisions } from "../packages/db/prisma/learning-content/microeconomics/consumer-reading-revisions";
+import { factorReadingRevisions } from "../packages/db/prisma/learning-content/microeconomics/factor-reading-revisions";
 import { firmReadingRevisions } from "../packages/db/prisma/learning-content/microeconomics/firm-reading-revisions";
+import { imperfectReadingRevisions } from "../packages/db/prisma/learning-content/microeconomics/imperfect-reading-revisions";
 import { microInheritedLessons } from "../packages/db/prisma/learning-content/microeconomics/inherited-lessons";
 import { marketReadingRevisions } from "../packages/db/prisma/learning-content/microeconomics/market-reading-revisions";
 import { monopolyReadingRevisions } from "../packages/db/prisma/learning-content/microeconomics/monopoly-reading-revisions";
@@ -19,6 +21,8 @@ const revisions = {
   ...firmReadingRevisions,
   ...competitionReadingRevisions,
   ...monopolyReadingRevisions,
+  ...imperfectReadingRevisions,
+  ...factorReadingRevisions,
 };
 type Topic = keyof typeof revisions;
 
@@ -127,6 +131,45 @@ const otherStockBodies: Partial<Record<Topic, readonly string[]>> = {
     "09142069c586866619733b25b24e6aec21a6ab04c037006888acd6caf67b5617",
     "12311d24561daa3ef41526e90e59ffbf6ac327aafd0de6fc45b703ef70ea4d3c",
   ],
+  "imperfect-differentiation": [
+    "600668b0e4d9466c4168fdd6be36c58669dca052fd5fc442c254a450dacfbf6a",
+  ],
+  "imperfect-long-run": [
+    "7118cdd6b3dcd64c0ec6dec742f8cf9703b765d1a669b6c8ccaeedce4e0cabca",
+    "7a9279834edc4bbb1400cd45a53e9f10d357906a55c9d26dba60c92da69240f5",
+  ],
+  "imperfect-game": [
+    "4a3e1b3bf08bea6e1cca376322dcf7d7166cc62ff9b21d9159d943a3f42cc975",
+    "67f22e1a428b2a0ee8de8658df893eb18110026f777cc522824b294661241d48",
+  ],
+  "imperfect-cournot": [
+    "c220f5682ff4e80a69dcf7ebd975f0880d950595b94bd60248e486a4df0ad52b",
+    "d67133413fe173f6931c3c36f7eefa33e2e965268a324c4b2c91dd97fc237e3b",
+  ],
+  "imperfect-bertrand": [
+    "aed7f720aaddf3f2a8e2379c70ee2b4311b67448d64dd4d9c9bacca27bdbf68e",
+    "9c63589029c8efdabab936515552afa4fd0e6f8611ae1171b591e877284bca30",
+  ],
+  "factors-derived-labor": [
+    "f9f8ad5caa282e1ff90a7cb067f5984f2d53a46cf25aae90eb119f8dcc769917",
+    "2d33f183ba5e30423417bffe674ff1260397eb8f79f71b1ba83bf24430a7af96",
+  ],
+  "factors-labor-equilibrium": [
+    "753610a12488e950626441a4a9ab773016206cfb1ccd2d4d4c87bb5d92463f56",
+    "de7dee95504397fe0a90fc9a8912559645939216a86a5793e3c0dd148690554a",
+  ],
+  "factors-capital": [
+    "77cc07049874bf243817e9adf8a0278cc387de7e9e9eb8e14eb1f613abe396d9",
+    "903b5b79172ecdc65a0f6ef821bad3c5b87b57ae5ee781758ee948b33a090238",
+  ],
+  "factors-land": [
+    "8267d46249f3e1c5bb0c273a80a2d289fdb0f68462674b30bfd6b43034f35f3e",
+    "c69dabc55eea64f91cb9f16ade223c3ec220201d46ea5d33d99b765ef56e218b",
+  ],
+  "factors-factor-policy": [
+    "29fbfd806ffd27965032ca1e867f9229c58647be83261d941a1ee161a8ce6cbb",
+    "2e63a40024cf7fa0107608692c7316f2b80aa4dcb1b5ebb5092fd2522394c246",
+  ],
 };
 
 const stockTitles: Partial<Record<Topic, readonly [string, string]>> = {
@@ -233,6 +276,46 @@ const stockTitles: Partial<Record<Topic, readonly [string, string]>> = {
   "monopoly-regulation": [
     "Compare a price cap, unit tax, and fixed tax",
     "So sánh giá trần, thuế theo lượng và thuế cố định",
+  ],
+  "imperfect-differentiation": [
+    "Understand differentiated products and entry",
+    "Hiểu khác biệt hóa sản phẩm và gia nhập",
+  ],
+  "imperfect-long-run": [
+    "Explain long-run zero profit without P = MC",
+    "Giải thích lợi nhuận dài hạn bằng 0 dù P không bằng MC",
+  ],
+  "imperfect-game": [
+    "Read a payoff matrix and find Nash equilibrium",
+    "Đọc ma trận lợi ích và tìm cân bằng Nash",
+  ],
+  "imperfect-cournot": [
+    "Compare cartel and Cournot quantities",
+    "So sánh sản lượng cartel và Cournot",
+  ],
+  "imperfect-bertrand": [
+    "Compare quantity and price competition",
+    "So sánh cạnh tranh theo lượng và theo giá",
+  ],
+  "factors-derived-labor": [
+    "Derive a firm's demand for labor",
+    "Suy ra cầu lao động của doanh nghiệp",
+  ],
+  "factors-labor-equilibrium": [
+    "Analyze labor supply and industry wages",
+    "Phân tích cung lao động và lương ngành",
+  ],
+  "factors-capital": [
+    "Distinguish capital services, asset prices, and present value",
+    "Phân biệt dịch vụ vốn, giá tài sản và giá trị hiện tại",
+  ],
+  "factors-land": [
+    "Analyze land rent and the alternative use of a site",
+    "Phân tích địa tô và cách sử dụng đất thay thế",
+  ],
+  "factors-factor-policy": [
+    "Evaluate adjustment and policy across factor markets",
+    "Đánh giá điều chỉnh và chính sách trên các thị trường yếu tố",
   ],
 };
 
@@ -378,6 +461,23 @@ const chapterPracticeRevisions = {
     earlierBodies: [
       "617b02b7ea9886b15a687e103257880fc1bcd4436a6cb5b500244045d0dbe9c2",
       "7afc59511ad0263af792c95da99f7eaf9e4c76c989e93787c551deea62c2c1b1",
+    ],
+  },
+  "microeconomics-imperfect": {
+    title: "Chapter practice: Differentiation, entry, and strategic choice",
+    titleVi:
+      "Luyện tập cuối chương: Khác biệt hóa, gia nhập và lựa chọn chiến lược",
+    earlierBodies: [
+      "507ddd99d8b0551864cc16bcd359a35a7db10eb251d8c7e8028885a2290b2748",
+      "bf6a77cf41a5306a88f5975d11beb8a46171997aaa663505f25d5a8ccffb008b",
+    ],
+  },
+  "microeconomics-factors": {
+    title: "Chapter practice: Labor, capital, land, and policy",
+    titleVi: "Luyện tập cuối chương: Lao động, vốn, đất và chính sách",
+    earlierBodies: [
+      "f80986a139a76b065a444fa6cda006b4511267973a5edfd12b004ad5e2c75890",
+      "2ac2f3da7d365ec23f25ac6ef14a4110d65969f38fec07d026a26962c62d352f",
     ],
   },
 } satisfies Record<

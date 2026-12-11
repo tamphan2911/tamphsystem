@@ -121,6 +121,50 @@ const addedChapterChecks: Partial<Record<Unit, TextbookSection["review"]>> = {
       ),
     ],
   ],
+  imperfect: [
+    [
+      p(
+        "A seller earns zero economic profit but charges more than marginal cost. Which comparisons can both be true?",
+        "Một doanh nghiệp có lợi nhuận kinh tế bằng 0 nhưng bán cao hơn chi phí cận biên. Hai phép so nào có thể cùng đúng?",
+      ),
+      p(
+        "Price can equal average total cost and exceed marginal cost. The first compares revenue with total cost; the second compares the buyer price with the cost of a marginal unit.",
+        "Giá có thể bằng tổng chi phí bình quân nhưng cao hơn chi phí cận biên. Phép so thứ nhất đối chiếu doanh thu với tổng chi phí; phép so thứ hai đối chiếu giá với chi phí của một đơn vị tăng thêm.",
+      ),
+    ],
+    [
+      p(
+        "A price cut gives the lower-price firm some new customers, but both firms are capacity constrained. Why is the simplest Bertrand prediction not established?",
+        "Hạ giá giúp doanh nghiệp giá thấp có thêm một số khách, nhưng cả hai doanh nghiệp đều bị giới hạn công suất. Vì sao chưa thể suy ra dự đoán của Bertrand đơn giản?",
+      ),
+      p(
+        "The firm cannot automatically serve all customers willing to switch. One must specify who gets served and what the remaining customers do. The ability to undercut is not enough on its own.",
+        "Doanh nghiệp không thể mặc nhiên phục vụ mọi khách muốn chuyển sang. Cần biết khách nào mua được và những khách còn lại sẽ làm gì. Chỉ có khả năng hạ giá chưa đủ.",
+      ),
+    ],
+  ],
+  factors: [
+    [
+      p(
+        "Total land is fixed, but building permits allow parcels to change from shops to homes. Can the supply of land for homes change?",
+        "Tổng diện tích đất cố định, nhưng giấy phép cho phép đổi đất cửa hàng sang nhà ở. Cung đất cho nhà ở có thể thay đổi không?",
+      ),
+      p(
+        "Yes. The total physical stock is unchanged, but a different share can be offered for housing. The curve must describe the specific use being studied.",
+        "Có. Tổng quỹ đất không đổi nhưng tỷ lệ đưa vào sử dụng cho nhà ở có thể đổi. Đường cung phải mô tả đúng mục đích sử dụng đang xét.",
+      ),
+    ],
+    [
+      p(
+        "A competitive wage floor creates excess supply of ten hours. Does that prove ten people are unemployed?",
+        "Trong mô hình cạnh tranh, mức lương tối thiểu làm dư cung mười giờ lao động. Có chứng minh được mười người thất nghiệp không?",
+      ),
+      p(
+        "No. Hours and people are different units. You would need to know which workers were affected, their desired and actual hours, and how work was allocated.",
+        "Không. Giờ lao động và số người là hai đơn vị khác nhau. Cần biết ai bị ảnh hưởng, họ muốn làm và thực tế làm bao nhiêu giờ, và việc làm được phân bổ thế nào.",
+      ),
+    ],
+  ],
 };
 
 const chapters: Record<
@@ -219,8 +263,8 @@ const chapters: Record<
       "Chương 10: học khác biệt hóa và gia nhập dài hạn trước độc quyền nhóm và phản ứng tốt nhất. Trò chơi chọn sản lượng và chọn giá ở phần sau là hai mô hình mở rộng riêng.",
     ),
     tryNext: p(
-      "Ch. 10 self-checks 1–2 address differentiated demand and entry; questions 3–4 compare outcomes and strategic responses. Say what each firm takes as given before choosing an outcome.",
-      "Câu tự kiểm tra 1–2 ở chương 10 ôn cầu của sản phẩm khác biệt và gia nhập; câu 3–4 so sánh kết quả và phản ứng chiến lược. Nêu mỗi hãng coi điều gì là cho trước rồi mới chọn kết quả.",
+      "Use Ch. 10 review 5–10 for differentiation, entry, and efficiency; then use 11–13 for oligopoly and strategic incentives. For the extension, compare what each firm takes as fixed in Cournot and Bertrand.",
+      "Dùng câu ôn tập 5–10 ở chương 10 về khác biệt hóa, gia nhập và hiệu quả; sau đó làm câu 11–13 về độc quyền nhóm và động cơ chiến lược. Ở phần mở rộng, so đại lượng được giữ cố định trong Cournot và Bertrand.",
     ),
   },
   factors: {
@@ -230,8 +274,8 @@ const chapters: Record<
       "Dùng chương 4 để xem cách áp dụng cung cầu vào thị trường lao động. Sau đó dùng mục 14.1 để học cầu lao động và mô hình cạnh tranh cơ sở trước khi mở rộng sang đất đai, vốn và tô kinh tế.",
     ),
     tryNext: p(
-      "Use Ch. 4 questions on changes in the labor market, rather than loan markets. In Ch. 14, focus on derived demand and conditions for the competitive wage; the later chapters on inequality are not required here.",
-      "Ở chương 4, chọn câu về thay đổi trên thị trường lao động, không cần làm phần thị trường vốn vay. Ở chương 14, tập trung vào cầu phái sinh và điều kiện xác định lương cạnh tranh; không cần học các chương sau về bất bình đẳng.",
+      "Use the Ch. 4 questions on labor supply, demand and wage floors, not loans. Use Ch. 14 review 12–14 for derived demand and the competitive benchmark, and 22–24 for the monopsony contrast. Apply the capital and land checks separately.",
+      "Ở chương 4, chọn câu về cung, cầu lao động và lương tối thiểu, không cần làm phần vốn vay. Dùng câu ôn tập 12–14 ở chương 14 cho cầu phái sinh và mô hình cạnh tranh, rồi dùng câu 22–24 để đối chiếu độc quyền mua lao động. Làm riêng các câu tự kiểm tra về vốn và đất.",
     ),
   },
   review: {

@@ -71,6 +71,7 @@ test("market structure excerpts appear with the decision they teach", () => {
   for (const [section, file, exact, other] of [
     ["competition", "micro-competition", "shutdown", "price-taking"],
     ["monopoly", "micro-monopoly", "optimal-price", "barriers"],
+    ["imperfect", "micro-oligopoly", "game", "differentiation"],
   ] as const) {
     const moduleId = `${course}-${section}`;
     for (const lang of [0, 1] as const) {

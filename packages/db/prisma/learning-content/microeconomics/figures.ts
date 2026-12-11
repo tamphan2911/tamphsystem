@@ -645,6 +645,52 @@ export const figures: Record<string, Figure> = {
     ],
     marks: [mark(16, 16, "Nash (16, 16)"), mark(12, 12, "(12, 12)", false)],
   },
+  "wage-floor": {
+    title: [
+      "A binding wage floor of 20",
+      "Mức lương tối thiểu 20 cao hơn lương cân bằng",
+    ],
+    alt: [
+      "The original equilibrium is 10 labor units at wage 16. At wage 20, demand is 8 and supply is 14, leaving excess supply of 6 labor units.",
+      "Cân bằng ban đầu ở 10 đơn vị lao động với tiền công 16. Tại mức 20, lượng cầu là 8 và lượng cung là 14, nên dư cung 6 đơn vị lao động.",
+    ],
+    x: labor,
+    y: ["Wage per labor unit (W)", "Tiền công mỗi đơn vị lao động (W)"],
+    limits: [18, 36],
+    xt: [0, 4, 8, 10, 14, 18],
+    yt: [6, 12, 16, 20, 28, 36],
+    curves: [
+      curve(
+        ["Labor demand", "Cầu lao động"],
+        [
+          [0, 36],
+          [18, 0],
+        ],
+      ),
+      curve(
+        ["Labor supply", "Cung lao động"],
+        [
+          [0, 6],
+          [18, 24],
+        ],
+        1,
+      ),
+      curve(
+        ["Wage floor", "Lương tối thiểu"],
+        [
+          [0, 20],
+          [18, 20],
+        ],
+        2,
+        true,
+      ),
+    ],
+    marks: [
+      mark(8, 20, "Lᴅ = 8"),
+      mark(14, 20, "Lₛ = 14"),
+      mark(10, 16, "E₀", false),
+    ],
+  },
   labor: {
     title: [
       "Competitive labor market and higher demand",

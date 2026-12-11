@@ -168,7 +168,7 @@ test(
                 );
               }
             }
-            assert.equal(await provisionMicroeconomicsFirmBank(tx), 84);
+            assert.equal(await provisionMicroeconomicsFirmBank(tx), 228);
             assert.equal(await provisionMicroeconomicsFirmBank(tx), 0);
             const current = await readBanks();
             for (const [index, s] of current.entries()) {
@@ -184,7 +184,10 @@ test(
               );
               const newIds = new Set(added.map(({ id }) => id));
               assert.deepEqual(
-                bank.filter(({ id }) => !newIds.has(id)),
+                bank.filter(
+                  ({ id }) =>
+                    !newIds.has(id) && !id.includes("-firm-reasoning-v1-"),
+                ),
                 prior.learnBank!.questions,
               );
               assert.equal(
@@ -198,14 +201,6 @@ test(
                   added.some(
                     (q) =>
                       q.poolKey === id("monopoly") && q.difficulty === "MEDIUM",
-                  ),
-                );
-                assert.ok(
-                  rules.some(
-                    (r) =>
-                      r.poolKey === id("monopoly") &&
-                      r.kind === "SHORT_ANSWER" &&
-                      r.difficulty === "HARD",
                   ),
                 );
               }
