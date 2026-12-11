@@ -375,3 +375,26 @@ title, section and assessment order, an exam attempt, completion and
 reading records, and enrollment. Independent checks reproduced both
 welfare comparisons and the pure-strategy equilibria. The rest of the
 inherited readings and full authenticated production review remain open.
+
+### Microeconomics: Markets and Consumer Choice
+
+Reviewed the saved English and Vietnamese readings and their chapter order.
+The standalone textbook readings still precede the inherited applications.
+Nine revised lessons distinguish what a model says from what it cannot
+tell us: a shortage counts units rather than households, a subsidy
+payment is not a welfare loss, and the tangency condition is not a rule
+for every consumer optimum. The lesson on individual and market demand
+now explains where to stop adding an individual's purchases. Both labs
+and all distinct figures remain; the duplicate tangency figure stays
+only where students use it to test the optimal bundle.
+
+| Book coverage | What the ungraded chapter practice asks students to explain |
+| --- | --- |
+| OpenStax §§3.2–3.5 and §§5.3–5.4 | Curve shifts, binding price controls, and why more trade or more private surplus does not prove a subsidy increased total surplus. Further practice includes Ch. 3 self-checks 2–4 and 7–11 and Ch. 5 review 15–22. |
+| OpenStax §§2.1 and 6.1–6.2, then Appendix B | Affordable vs. preferred bundles, the allocation rule and its exceptions, and why the market demand curve changes slope as buyers enter. Ch. 6 review 7–12 follows the core concepts; a separate open reading illustrates perfect substitutes and complements. |
+
+The populated rehearsal retained the original session IDs, order,
+assessment banks, a frozen attempt, reading progress and completion.
+It also kept a Vietnamese-only body edit, a custom title, and an edited
+chapter practice set. The graded bank was not rewritten in this pass.
+The remaining inherited topics still need review.

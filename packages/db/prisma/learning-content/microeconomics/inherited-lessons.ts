@@ -29,13 +29,23 @@ function lesson(
   return { title, body: text(render(0), render(1)) };
 }
 
-const book = (section: string, slug: string, lookFor: Text) => {
+export const book = (section: string, slug: string, lookFor: Text) => {
   const url = `https://openstax.org/books/principles-microeconomics-3e/pages/${slug}`;
   return text(
     `[OpenStax Principles of Microeconomics 3e, ${section}](${url}). ${lookFor[0]}`,
     `[Giáo trình OpenStax Principles of Microeconomics, ấn bản 3, ${section}](${url}) (tiếng Anh). ${lookFor[1]}`,
   );
 };
+
+export function conceptCheck(
+  title: Text,
+  blocks: Parameters<typeof lesson>[1],
+  question: Text,
+  solution: Text,
+  source: Text,
+) {
+  return lesson(title, blocks, [question, solution], source);
+}
 
 export const microInheritedLessons = {
   "foundations-claims": lesson(

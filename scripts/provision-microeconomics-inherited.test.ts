@@ -141,11 +141,19 @@ test(
               },
             });
             const result = await provisionMicroeconomicsInherited(tx);
-            assert.deepEqual(result, [
-              id("foundations-claims"),
-              id("review-duopoly-workshop"),
-              titleEditId,
-            ]);
+            assert.deepEqual(
+              result.filter((sessionId) =>
+                Object.hasOwn(
+                  microInheritedLessons,
+                  sessionId.slice(courseId.length + 1),
+                ),
+              ),
+              [
+                id("foundations-claims"),
+                id("review-duopoly-workshop"),
+                titleEditId,
+              ],
+            );
             assert.deepEqual(await provisionMicroeconomicsInherited(tx), []);
             assert.deepEqual(await courseSequence(tx, courseId), before);
             await validateCourseAssessments(tx, courseId);

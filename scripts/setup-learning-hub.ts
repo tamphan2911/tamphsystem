@@ -90,7 +90,10 @@ import { provisionMicroeconomicsGraphWalkthroughs } from "./provision-microecono
 import { provisionMicroeconomicsWorkshopPractice } from "./provision-microeconomics-workshop-practice";
 import { provisionMicroeconomicsStudioInterpretation } from "./provision-microeconomics-studio-interpretation";
 import { provisionMicroeconomicsTheory } from "./provision-microeconomics-theory";
-import { provisionMicroeconomicsInherited } from "./provision-microeconomics-inherited";
+import {
+  provisionMicroeconomicsChapterPractice,
+  provisionMicroeconomicsInherited,
+} from "./provision-microeconomics-inherited";
 import { provisionMacroeconomicsRemaster } from "./provision-macroeconomics-remaster";
 import { provisionMacroeconomicsGraphWalkthroughs } from "./provision-macroeconomics-graph-walkthroughs";
 import { provisionMacroeconomicsPolicyReasoning } from "./provision-macroeconomics-policy-reasoning";
@@ -727,6 +730,7 @@ async function main() {
       await provisionTheoryCoherence(tx);
       await provisionCoreTextbookPaths(tx);
       await provisionMicroeconomicsInherited(tx);
+      await provisionMicroeconomicsChapterPractice(tx);
       await provisionMacroTwoTextbookPath(tx);
       await provisionDataMiningTextbookPath(tx);
       for (const courseId of [

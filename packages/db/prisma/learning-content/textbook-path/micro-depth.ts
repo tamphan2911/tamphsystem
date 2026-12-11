@@ -8,6 +8,33 @@ const topics = { ...microDepthFoundations, ...microDepthModels };
 type Unit = keyof typeof topics;
 type Pair = ReturnType<typeof p>;
 
+const addedChapterChecks = {
+  markets: [
+    [
+      p(
+        "A subsidy increases trade and makes both buyers and sellers better off. Is that enough to conclude that total surplus increased?",
+        "Trợ cấp làm lượng giao dịch tăng và cả người mua lẫn người bán đều có lợi hơn. Như vậy đã đủ kết luận tổng thặng dư tăng chưa?",
+      ),
+      p(
+        "No. Count the government's payment and compare the marginal benefits and costs of the extra units. In a competitive market without external benefits, the extra units can cost more to make than buyers value them, even though both traders gain after the transfer.",
+        "Chưa. Phải tính cả khoản ngân sách chi và so lợi ích biên với chi phí biên của những đơn vị bán thêm. Trong thị trường cạnh tranh không có lợi ích ngoại tác, các đơn vị bán thêm có thể tốn nhiều chi phí hơn mức người mua sẵn lòng trả, dù hai bên đều có lợi sau khi nhận trợ cấp.",
+      ),
+    ],
+  ],
+  consumer: [
+    [
+      p(
+        "At a high price only one of two consumers buys a good. At a lower price both buy it. Why can the market demand curve have a kink even if each consumer's demand falls smoothly while they buy?",
+        "Ở mức giá cao chỉ một trong hai người mua hàng. Ở mức giá thấp hơn, cả hai đều mua. Vì sao đường cầu thị trường có thể gãy khúc dù lượng cầu của mỗi người thay đổi đều theo giá trong khoảng họ còn mua?",
+      ),
+      p(
+        "At each price, add only quantities actually chosen at that price. Once the second consumer starts buying, their response also contributes to the market response. The two price ranges need not have the same slope.",
+        "Tại mỗi mức giá, chỉ cộng lượng mà từng người chọn mua ở giá đó. Khi người thứ hai bắt đầu mua, phản ứng của họ cũng làm lượng cầu thị trường thay đổi. Hai khoảng giá vì vậy không nhất thiết có cùng độ dốc.",
+      ),
+    ],
+  ],
+} satisfies Partial<Record<Unit, TextbookSection["review"]>>;
+
 const chapters: Record<
   Unit,
   { order: readonly string[]; map: Pair; tryNext: Pair }
@@ -34,8 +61,8 @@ const chapters: Record<
       "Chương 3: biểu cung, cầu và cân bằng, rồi đến kiểm soát giá và lợi ích từ giao dịch. Chương 5: độ co giãn và mức phản ứng của lượng, doanh thu và gánh nặng thuế.",
     ),
     tryNext: p(
-      "Ch. 3 self-checks 2–4 and 7–11 cover assumptions, shifts and price controls. Then try Ch. 5 review questions 15–20 on responsiveness and tax burden before attempting numerical problems.",
-      "Câu tự kiểm tra 2–4 và 7–11 ở chương 3 ôn giả định, dịch chuyển và kiểm soát giá. Sau đó làm câu ôn tập 15–20 ở chương 5 về mức độ phản ứng và gánh nặng thuế trước khi giải bài tính.",
+      "Ch. 3 self-checks 2–4 and 7–11 cover assumptions, shifts and price controls. In Ch. 5, use review questions 15–20 for responsiveness and tax burden, then 21–22 to distinguish income from cross-price elasticity.",
+      "Câu tự kiểm tra 2–4 và 7–11 ở chương 3 ôn giả định, dịch chuyển và kiểm soát giá. Ở chương 5, dùng câu ôn tập 15–20 để ôn mức độ phản ứng và gánh nặng thuế, rồi làm câu 21–22 để phân biệt độ co giãn theo thu nhập và theo giá chéo.",
     ),
   },
   consumer: {
@@ -49,8 +76,8 @@ const chapters: Record<
       "Chương 6: lợi ích và cách phân bổ ngân sách, rồi đến ảnh hưởng của thu nhập và giá. Học phần mở rộng về đường bàng quan ở phụ lục B sau nội dung chính.",
     ),
     tryNext: p(
-      "Start with Ch. 6 questions on utility per unit of spending and responses to price and income. Use Appendix B to revisit the graph; do not use tangency as a rule for every possible choice.",
-      "Bắt đầu bằng các câu ở chương 6 về lợi ích trên mỗi đồng chi tiêu và phản ứng trước thay đổi giá, thu nhập. Xem lại đồ thị trong phụ lục B; không coi tiếp xúc là điều kiện cho mọi lựa chọn.",
+      "Try Ch. 6 review questions 7–10 on marginal utility and the allocation rule, and 11–12 on price and income changes. Use Appendix B to revisit the smooth tangency graph; do not use tangency as a rule for every possible choice.",
+      "Làm câu ôn tập 7–10 ở chương 6 về lợi ích cận biên và quy tắc phân bổ chi tiêu, rồi làm câu 11–12 về thay đổi giá và thu nhập. Xem lại hình điểm tiếp xúc trơn trong phụ lục B; không coi tiếp xúc là điều kiện cho mọi lựa chọn.",
     ),
   },
   production: {
@@ -155,7 +182,13 @@ export const microTextbookDepth = [...microFoundations, ...microModels].map(
       ...previous,
       map: chapter.map,
       concepts,
-      review: [...previous.review, ...fresh.map(({ check }) => check)],
+      review: [
+        ...previous.review,
+        ...fresh.map(({ check }) => check),
+        ...(key === "markets" || key === "consumer"
+          ? addedChapterChecks[key]
+          : []),
+      ],
       practiceSource: chapter.tryNext,
       reviewLinks:
         key === "foundations"
