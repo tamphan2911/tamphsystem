@@ -207,7 +207,7 @@ export default async function CoursesListingPage({
               data-course-layout={layout}
               className={
                 list
-                  ? "grid min-h-[11.5rem] min-w-0 grid-rows-[1fr_2.5rem_2.25rem] items-center gap-x-4 gap-y-2 border-b border-learn-border px-3 py-3 sm:min-h-[8.75rem] sm:grid-cols-[minmax(0,1fr)_12.5rem] sm:grid-rows-[1fr_2.5rem] lg:min-h-[6.25rem] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_12.5rem] lg:grid-rows-[auto]"
+                  ? "grid min-h-[12.875rem] min-w-0 grid-rows-[1fr_2.5rem_minmax(2.25rem,auto)] items-center gap-x-4 gap-y-2 border-b border-learn-border px-3 py-3 sm:min-h-40 sm:grid-cols-[minmax(0,1fr)_12.5rem] sm:grid-rows-[1fr_minmax(2.5rem,auto)] lg:min-h-[7.125rem] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_12.5rem] lg:grid-rows-[auto] xl:min-h-[6.25rem]"
                   : "grid min-w-0 grid-rows-[minmax(7rem,1fr)_6.5rem_3.75rem] rounded-lg border border-learn-border bg-learn-panel"
               }
             >
@@ -280,7 +280,7 @@ export default async function CoursesListingPage({
               <div
                 className={
                   list
-                    ? "flex min-w-0 items-center justify-end gap-x-2"
+                    ? "flex min-w-0 flex-wrap items-center justify-end gap-x-2"
                     : "flex min-w-0 items-center justify-end border-t border-learn-border px-3"
                 }
               >
