@@ -101,3 +101,14 @@ export const financeStructureReadings = {
   repurchase: ["Damodaran: Dividends versus stock buybacks", "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/AppldCF/derivn/ch10deriv.html#:~:text=Dividends%20versus%20Stock%20Buybacks"] as const,
   practice: ["Damodaran: Residual payout and cash needs", "https://pages.stern.nyu.edu/~adamodar/podcasts/cfspr24/session22slides.pdf#page=3"] as const,
 };
+
+export const financeLiquidityReadings = {
+  forecast: open("OpenStax §18.4", "18-4-generating-the-complete-forecast"),
+  cycle: open("OpenStax §19.1", "19-1-what-is-working-capital"),
+  budget: open("OpenStax §19.6", "19-6-using-excel-to-create-the-short-term-plan"),
+  credit: open("OpenStax §19.2", "19-2-what-is-trade-credit"),
+  financing: open("OpenStax §19.3", "19-3-cash-management"),
+  receivables: open("OpenStax §19.4", "19-4-receivables-management"),
+  inventory: open("OpenStax §19.5", "19-5-inventory-management"),
+  practice: open("OpenStax Chapter 19 review", "19-review-questions"),
+};

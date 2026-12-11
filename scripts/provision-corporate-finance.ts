@@ -9,6 +9,8 @@ import { corporateFinanceStructure } from "../packages/db/prisma/learning-conten
 import { financeStructureReview } from "../packages/db/prisma/learning-content/corporate-finance/financing-structure-review";
 import { corporateFinanceFoundations } from "../packages/db/prisma/learning-content/corporate-finance/foundations";
 import { corporateFinanceFoundationsReview } from "../packages/db/prisma/learning-content/corporate-finance/foundations-review";
+import { corporateFinanceLiquidity } from "../packages/db/prisma/learning-content/corporate-finance/liquidity";
+import { financeLiquidityReview } from "../packages/db/prisma/learning-content/corporate-finance/liquidity-review";
 import { corporateFinanceRisk } from "../packages/db/prisma/learning-content/corporate-finance/project-risk";
 import { financeRiskReview } from "../packages/db/prisma/learning-content/corporate-finance/project-risk-review";
 import { corporateFinanceId as id } from "../packages/db/prisma/learning-content/corporate-finance/textbook";
@@ -43,6 +45,10 @@ export function buildCorporateFinanceValuation(): Prisma.ModuleCreateWithoutCour
 
 export function buildCorporateFinanceStructure(): Prisma.ModuleCreateWithoutCourseInput {
   return buildUnit(corporateFinanceStructure, financeStructureReview(), 6);
+}
+
+export function buildCorporateFinanceLiquidity(): Prisma.ModuleCreateWithoutCourseInput {
+  return buildUnit(corporateFinanceLiquidity, financeLiquidityReview(), 7);
 }
 
 function buildUnit(
@@ -183,6 +189,23 @@ export function provisionCorporateFinanceStructure(
       corporateFinanceValuation.id,
     ],
     buildCorporateFinanceStructure,
+  );
+}
+
+export function provisionCorporateFinanceLiquidity(
+  tx: Prisma.TransactionClient,
+) {
+  return appendUnit(
+    tx,
+    [
+      corporateFinanceFoundations.id,
+      corporateFinanceTimeValue.id,
+      corporateFinanceBudget.id,
+      corporateFinanceRisk.id,
+      corporateFinanceValuation.id,
+      corporateFinanceStructure.id,
+    ],
+    buildCorporateFinanceLiquidity,
   );
 }
 

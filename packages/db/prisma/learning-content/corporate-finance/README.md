@@ -20,7 +20,7 @@ VND and hypothetical tax amounts do not imply Canadian or Vietnamese tax rules.
 | 4 | Project uncertainty, risk and required returns | Ch. 11–13 | Authored: forecasts, scenario and sensitivity analysis, three break-even thresholds, operating leverage, diversification and CAPM; two workshops, five ungraded checks, and section review |
 | 5 | Cost of capital and valuation | Ch. 14 and Ch. 7–8 as needed | Authored: costs of debt and equity, project hurdles, WACC assumptions, FCFF/FCFE and terminal value; two workshops, five ungraded checks, and section review |
 | 6 | Financing structure and payout | Ch. 15–17 | Authored: funding sources and rights, leverage, tax and distress, dividends and repurchases; two workshops, five checks and a section review |
-| 7 | Financial planning and operating liquidity | Ch. 4 and Ch. 18–20 | Planned: cash budgets, financing gaps, operating cycle and trade-offs |
+| 7 | Financial planning and operating liquidity | Ch. 4 and Ch. 18–20 | Authored: growth forecasts, cash cycle, cash budgets, trade credit, receivables, inventory and short-term funding; two workshops, five checks and a section review |
 
 Opening unit checks: net income is 87 million VND, reported operating cash is
 96 million, and FCFF is 53 million. Delayed collection of 6 million reduces
@@ -72,7 +72,18 @@ and the timed review were checked in desktop English and mobile Vietnamese.
 The 100-item bilingual bank draws ten non-repeating forms. Provisioning
 preserves existing lesson edits, questions, enrollment, and completions.
 
-Place separate timed exams using the LMS's instructional boundary and author a
+Liquidity checks: spare capacity gives a projected financing surplus of
+32.50 million VND, while expansion creates a 37.50 million gap. The monthly
+cash budget peaks at 33.01 million outstanding on the credit line. Delayed
+collections exhaust the line and leave positive cash 6.01 million below
+the reserve. English desktop and Vietnamese mobile checks covered ten
+lessons, relevant readings, tables, collapsed solutions and the review. The
+100-item bank rotates ten bilingual forms. The migration adds only the
+seventh draft unit and retains earlier edits, questions, and progress.
+
+The instructional boundary places the midterm after valuation (69% of
+instructional sessions); the final is in the liquidity unit. Build both timed
+exams and author a
 capstone with a project's economic value, an explicit funding choice, and a cash
 shortfall scenario. Keep publication off until all units, exams, capstone, and
 both student paths have been rehearsed.

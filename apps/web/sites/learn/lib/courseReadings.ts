@@ -5,7 +5,7 @@ import {
   bisTextbook,
 } from "@repo/db/prisma/learning-content/business-information-systems/model";
 import { crowdTextbook } from "@repo/db/prisma/learning-content/crowdfunding/textbook";
-import { corporateFinanceBook, corporateFinanceId, financeBudgetReadings, financeFoundationsReadings, financeRiskReadings, financeStructureReadings, financeTimeValueReadings, financeValuationReadings } from "@repo/db/prisma/learning-content/corporate-finance/textbook";
+import { corporateFinanceBook, corporateFinanceId, financeBudgetReadings, financeFoundationsReadings, financeLiquidityReadings, financeRiskReadings, financeStructureReadings, financeTimeValueReadings, financeValuationReadings } from "@repo/db/prisma/learning-content/corporate-finance/textbook";
 import { dataVisualizationId, visualBook } from "@repo/db/prisma/learning-content/data-visualization/model";
 import {
   econometricsCompanion,
@@ -289,6 +289,13 @@ const catalog: Record<string, CourseReadings> = {
       online(pair("Financial Accounting 14.3: Cash dividends", "Kế toán tài chính 14.3: Cổ tức bằng tiền"), financeStructureReadings.dividend[1]),
       online(pair("Damodaran: Dividends and buybacks", "Damodaran: Cổ tức và mua lại cổ phiếu"), financeStructureReadings.repurchase[1]),
       online(pair("Damodaran: Residual payout", "Damodaran: Chi trả phần tiền còn lại"), financeStructureReadings.practice[1]),
+      online(pair("18.4: Linked financial forecasts", "18.4: Liên kết các báo cáo dự báo"), financeLiquidityReadings.forecast[1]),
+      online(pair("19.6: Cash budget", "19.6: Ngân sách tiền"), financeLiquidityReadings.budget[1]),
+      online(pair("19.2: Trade credit", "19.2: Tín dụng nhà cung cấp"), financeLiquidityReadings.credit[1]),
+      online(pair("19.4: Receivables management", "19.4: Quản lý khoản phải thu"), financeLiquidityReadings.receivables[1]),
+      online(pair("19.5: Inventory management", "19.5: Quản lý tồn kho"), financeLiquidityReadings.inventory[1]),
+      online(pair("19.3: Cash management", "19.3: Quản lý tiền"), financeLiquidityReadings.financing[1]),
+      online(pair("Chapter 19: Review questions", "Chương 19: Câu hỏi ôn tập"), financeLiquidityReadings.practice[1]),
     ])],
   },
   [accountingId]: {
