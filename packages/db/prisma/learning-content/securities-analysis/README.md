@@ -16,7 +16,7 @@ and practice must be usable without buying or downloading either book.
 | 1 | Security rights, priority, trading and evidence | Pinto ch. 1 §§3–5; Fixed Income Analysis ch. 1 | Nine bilingual teaching sessions, seven ungraded questions, 100-item timed review |
 | 2 | Issuer, industry and financial statement analysis | Pinto ch. 2; deepen with ch. 6 | Ten bilingual teaching sessions, two workshops, seven ungraded checks and a separate 100-item timed review |
 | 3 | Value definitions, return, forecasts and model choice | Pinto ch. 3–5 | Nine bilingual lessons, two workshops, seven ungraded checks and a separate 100-item timed review |
-| 4 | Dividends and multistage equity valuation | Pinto ch. 7 | Planned |
+| 4 | Dividends and multistage equity valuation | Pinto ch. 7 | Nine bilingual lessons, two workshops, seven ungraded checks and a separate 100-item timed review |
 | 5 | Free cash flow and terminal assumptions | Pinto ch. 8 | Planned |
 | 6 | Multiples, residual income and limits for private firms | Pinto ch. 9–11 | Planned |
 | 7 | Bonds: prices, yields and term structure | Fixed Income Analysis, Part I; selected Part II | Planned |
@@ -111,3 +111,30 @@ English and mobile Vietnamese checks covered nine teaching routes, the
 sidebar, collapsed solutions and starting the timed review. The append
 transaction rejects a missing or reordered predecessor and preserves a saved
 timed attempt, completion, progress and edited lesson when repeated.
+
+## Unit 4 reading and assessment map
+
+| Theory lesson | Assigned support | Practice and review coverage |
+| --- | --- | --- |
+| Payout policy | CFA Institute, Analysis of Dividends and Share Repurchases | Regular versus special dividends, retention and payment recipients |
+| Dividend timing and rate | OpenStax 2e §11.2 | Distinguish last payment, first future payment and date of sale |
+| Constant growth | OpenStax 2e §11.2, Gordon model | Perpetuity, convergence condition and the effect of the growth-rate gap |
+| Implied growth and capacity | CFA Institute, Discounted Dividend Valuation | Solve for growth with a fixed forward dividend and test retention assumptions |
+| Explicit and stable stages | CFA Institute, Discounted Dividend Valuation | Value terminal cash at the right date without double counting; compare abrupt and gradual transitions |
+| Chapter practice | OpenStax ch. 11 problems 3 and 6 | Seven conceptual checks, a level-dividend calculation and an implied-growth calculation |
+
+The constant-growth workshop values regular dividends at 41.60 thousand
+VND per share, versus 55.47 if a one-off past distribution is wrongly
+repeated. The two-stage workshop values early dividends at 5.70 and the
+discounted terminal amount at 26.91, for 32.61 in total. The terminal amount
+is 82.5% of the estimate; increasing the required return from 11% to 12%
+reduces value to 28.71 against the unchanged 31 quote. The H-model is discussed
+as an alternative for a gradual slowdown; this unit grades constant-growth
+and two-stage calculations, not the H formula or growth-opportunity decomposition.
+
+The local audit independently checked the workshop rows and bank answers,
+confirmed the four assigned endpoints, and drew ten non-repeating forms.
+The signed-in rehearsal covered every new lesson in desktop English and
+mobile Vietnamese, including the sidebar, collapsed answers, table and timed
+review. Re-running the append leaves the existing draft, edited lesson,
+enrollment, completion and prior timed attempt intact.

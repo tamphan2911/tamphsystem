@@ -40,6 +40,8 @@ import {
   securitiesAnalysisId,
   securitiesBook,
   securityClaimsReadings,
+  securityDividendsId,
+  securityDividendsReadings,
   securityIssuerId,
   securityIssuerReadings,
   securityValuationId,
@@ -292,6 +294,15 @@ const catalog: Record<string, CourseReadings> = {
         online(pair("OpenStax §18.5: Growth and cash forecasting", "OpenStax mục 18.5: Tăng trưởng và dự báo dòng tiền"), securityValuationReadings.forecast[1]),
         online(pair("OpenStax Chapter 15: Review questions", "OpenStax chương 15: Câu hỏi ôn tập"), securityValuationReadings.practice[1]),
         online(pair("OpenStax Chapter 15: Problems", "OpenStax chương 15: Bài tập"), securityValuationReadings.problems[1]),
+      ],
+    }, {
+      id: "dividend-valuation-readings",
+      title: pair("Dividends and equity valuation", "Cổ tức và định giá cổ phiếu"),
+      items: [
+        online(pair("CFA Institute: Dividends and share repurchases", "CFA Institute: Cổ tức và mua lại cổ phiếu"), securityDividendsReadings.payout[1]),
+        online(pair("OpenStax §11.2: Dividend discount models", "OpenStax mục 11.2: Mô hình chiết khấu cổ tức"), securityDividendsReadings.gordon[1]),
+        online(pair("CFA Institute: Discounted dividend valuation", "CFA Institute: Định giá bằng chiết khấu cổ tức"), securityDividendsReadings.stages[1]),
+        online(pair("OpenStax Chapter 11: Problems", "OpenStax chương 11: Bài tập"), securityDividendsReadings.practice[1]),
       ],
     }],
   },
@@ -837,7 +848,8 @@ export function courseReadings(
       ...entry,
       groups: entry.groups.filter(({ id }) =>
         (id !== "issuer-analysis-readings" || moduleIds.includes(securityIssuerId)) &&
-        (id !== "valuation-foundations-readings" || moduleIds.includes(securityValuationId)),
+        (id !== "valuation-foundations-readings" || moduleIds.includes(securityValuationId)) &&
+        (id !== "dividend-valuation-readings" || moduleIds.includes(securityDividendsId)),
       ),
     };
   if (

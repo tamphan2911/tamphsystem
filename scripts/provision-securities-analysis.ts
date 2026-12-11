@@ -5,6 +5,8 @@ import {
 } from "../apps/web/sites/learn/lib/assessmentStructure";
 import { securitiesClaimsReview } from "../packages/db/prisma/learning-content/securities-analysis/claims-review";
 import { securitiesClaims } from "../packages/db/prisma/learning-content/securities-analysis/claims";
+import { securitiesDividendsReview } from "../packages/db/prisma/learning-content/securities-analysis/dividend-review";
+import { securitiesDividends } from "../packages/db/prisma/learning-content/securities-analysis/dividends";
 import { securitiesIssuerReview } from "../packages/db/prisma/learning-content/securities-analysis/issuer-review";
 import { securitiesIssuer } from "../packages/db/prisma/learning-content/securities-analysis/issuer";
 import { securitiesValuationFoundations } from "../packages/db/prisma/learning-content/securities-analysis/valuation-foundations";
@@ -13,6 +15,7 @@ import {
   securitiesAnalysisId as id,
   securityClaimsId,
   securityIssuerId,
+  securityValuationId,
 } from "../packages/db/prisma/learning-content/securities-analysis/textbook";
 
 export function buildSecuritiesClaims(): Prisma.ModuleCreateWithoutCourseInput {
@@ -29,6 +32,10 @@ export function buildSecuritiesValuationFoundations(): Prisma.ModuleCreateWithou
     securitiesValuationReview(),
     3,
   );
+}
+
+export function buildSecuritiesDividends(): Prisma.ModuleCreateWithoutCourseInput {
+  return buildUnit(securitiesDividends, securitiesDividendsReview(), 4);
 }
 
 function buildUnit(
@@ -117,6 +124,14 @@ export function provisionSecuritiesValuationFoundations(
     tx,
     [securityClaimsId, securityIssuerId],
     buildSecuritiesValuationFoundations,
+  );
+}
+
+export function provisionSecuritiesDividends(tx: Prisma.TransactionClient) {
+  return appendSecuritiesUnit(
+    tx,
+    [securityClaimsId, securityIssuerId, securityValuationId],
+    buildSecuritiesDividends,
   );
 }
 

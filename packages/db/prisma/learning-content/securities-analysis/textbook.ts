@@ -5,6 +5,7 @@ export const securityClaimsId = securitiesAnalysisId + "-claims";
 export const securityIssuerId = securitiesAnalysisId + "-issuer";
 export const securityValuationId =
   securitiesAnalysisId + "-valuation-foundations";
+export const securityDividendsId = securitiesAnalysisId + "-dividends";
 
 export const securitiesBook = {
   author: "Jerald E. Pinto (ed.)",
@@ -123,4 +124,20 @@ export const securityValuationReadings = {
     "15-review-questions",
   ),
   problems: open("OpenStax Chapter 15: Problems", "15-problems"),
+} satisfies Record<string, Passage>;
+
+export const securityDividendsReadings = {
+  payout: cfa(
+    "CFA Institute: Analysis of Dividends and Share Repurchases",
+    "analysis-of-dividends-and-share-repurchases",
+  ),
+  gordon: open(
+    "OpenStax §11.2: The Gordon Growth Model",
+    "11-2-dividend-discount-models-ddms",
+  ),
+  stages: cfa(
+    "CFA Institute: Discounted Dividend Valuation",
+    "discounted-dividend-valuation",
+  ),
+  practice: open("OpenStax Chapter 11: Problems", "11-problems"),
 } satisfies Record<string, Passage>;
