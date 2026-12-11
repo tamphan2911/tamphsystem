@@ -1,0 +1,13 @@
+branch_id,category,staff_on_duty,mean_wait_minutes
+N1,neighborhood,4,9
+N2,neighborhood,5,8
+N3,neighborhood,6,7
+N4,neighborhood,7,7
+N5,neighborhood,8,6
+N6,neighborhood,9,5
+R1,regional,8,18
+R2,regional,9,17
+R3,regional,10,16
+R4,regional,11,16
+R5,regional,12,15
+R6,regional,13,14

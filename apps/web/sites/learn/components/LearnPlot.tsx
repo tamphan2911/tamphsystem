@@ -65,6 +65,8 @@ export function LearnPlot({
     ? (frame.points?.filter(({ at }) => at[0] < x0 || at[0] > x1).length ?? 0)
     : 0;
   const strip = data.kind === "interval" || data.kind === "dot-strip";
+  const pointLegend =
+    data.kind === "scatter" || data.kind === "coordinate-diagram";
   const plotWidth = data.equalUnits
     ? 270
     : data.kind === "timeline"
@@ -131,7 +133,7 @@ export function LearnPlot({
           }))
         : (frame.points ?? []).map(({ at: [a, b], tone }, index) => ({
             label:
-              data.kind === "ecdf"
+              data.kind === "ecdf" || data.kind === "scatter"
                 ? (data.legend?.[tone]?.[lang] ?? "")
                 : data.kind === "interval"
                   ? ([
@@ -368,21 +370,19 @@ export function LearnPlot({
                 <span
                   aria-hidden="true"
                   className={
-                    data.kind === "coordinate-diagram" && frame.points?.length
+                    pointLegend && frame.points?.length
                       ? `size-2.5 shrink-0 border-2 ${index === 1 ? "rotate-45" : "rounded-full"}`
                       : "w-4 shrink-0 border-t-2"
                   }
                   style={{
                     borderColor: tones[index],
                     backgroundColor:
-                      data.kind === "coordinate-diagram" &&
-                      frame.points?.length &&
-                      index !== 2
+                      pointLegend && frame.points?.length && index !== 2
                         ? tones[index]
                         : undefined,
                     borderStyle:
                       data.kind !== "waterfall" &&
-                      data.kind !== "coordinate-diagram" &&
+                      !pointLegend &&
                       frame.lines?.some(
                         (line) => line.tone === index && line.dashed,
                       )

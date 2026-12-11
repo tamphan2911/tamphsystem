@@ -10,6 +10,8 @@ import { distributionsReview } from "../packages/db/prisma/learning-content/data
 import { distributionsUnit } from "../packages/db/prisma/learning-content/data-visualization/distributions-unit";
 import { encodingsUnit } from "../packages/db/prisma/learning-content/data-visualization/encodings-unit";
 import { dataVisualizationId as id } from "../packages/db/prisma/learning-content/data-visualization/model";
+import { relationshipsReview } from "../packages/db/prisma/learning-content/data-visualization/relationships-review";
+import { relationshipsUnit } from "../packages/db/prisma/learning-content/data-visualization/relationships-unit";
 
 export function buildDataVisualizationFoundations(): Prisma.ModuleCreateWithoutCourseInput {
   return buildUnit(encodingsUnit, encodingsReview(), 1);
@@ -111,6 +113,17 @@ export async function provisionDataVisualizationDistributions(
     [encodingsUnit.id, comparisonsUnit.id],
     distributionsUnit,
     distributionsReview,
+  );
+}
+
+export async function provisionDataVisualizationRelationships(
+  tx: Prisma.TransactionClient,
+) {
+  return appendUnit(
+    tx,
+    [encodingsUnit.id, comparisonsUnit.id, distributionsUnit.id],
+    relationshipsUnit,
+    relationshipsReview,
   );
 }
 
