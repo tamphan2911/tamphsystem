@@ -1,7 +1,10 @@
 import type { Prisma } from "@prisma/client";
 import {
   assessmentContent,
+  assessmentPlacement,
   assessmentTitle,
+  courseSequence,
+  validateCourseAssessments,
 } from "../apps/web/sites/learn/lib/assessmentStructure";
 import { encodingsReview } from "../packages/db/prisma/learning-content/data-visualization/encodings-review";
 import { comparisonsReview } from "../packages/db/prisma/learning-content/data-visualization/comparisons-review";
@@ -14,6 +17,24 @@ import { relationshipsReview } from "../packages/db/prisma/learning-content/data
 import { relationshipsUnit } from "../packages/db/prisma/learning-content/data-visualization/relationships-unit";
 import { timeSeriesReview } from "../packages/db/prisma/learning-content/data-visualization/time-series-review";
 import { timeSeriesUnit } from "../packages/db/prisma/learning-content/data-visualization/time-series-unit";
+import { readabilityReview } from "../packages/db/prisma/learning-content/data-visualization/readability-review";
+import {
+  chartAuditCapstone,
+  readabilityUnit,
+} from "../packages/db/prisma/learning-content/data-visualization/readability-unit";
+import {
+  visualizationExam,
+  visualizationMidtermScope,
+} from "../packages/db/prisma/learning-content/data-visualization/exams";
+
+const units = [
+  encodingsUnit,
+  comparisonsUnit,
+  distributionsUnit,
+  relationshipsUnit,
+  timeSeriesUnit,
+  readabilityUnit,
+];
 
 export function buildDataVisualizationFoundations(): Prisma.ModuleCreateWithoutCourseInput {
   return buildUnit(encodingsUnit, encodingsReview(), 1);
@@ -25,7 +46,6 @@ function buildUnit(
   order: number,
 ): Prisma.ModuleCreateWithoutCourseInput {
   const { lessons, ...unit } = source;
-  const title = assessmentTitle("SECTION_REVIEW", unit);
   return {
     ...unit,
     order,
@@ -36,36 +56,51 @@ function buildUnit(
           id: `${unit.id}-${key}`,
           order: index + 1,
         })),
-        {
-          ...title,
-          ...assessmentContent([unit], "SECTION_REVIEW"),
-          id: `${unit.id}-review`,
-          order: lessons.length + 1,
-          type: "EXERCISE_QUIZ",
-          assessmentKind: "SECTION_REVIEW",
-          learnExercise: {
-            create: { seconds: bank.seconds, blueprint: bank.blueprint },
-          },
-          learnBank: {
-            create: {
-              ...title,
-              questions: {
-                createMany: {
-                  data: bank.questions.map(
-                    ({ definition, definitionVi, ...q }) => ({
-                      ...q,
-                      definition: definition as Prisma.InputJsonValue,
-                      ...(definitionVi && {
-                        definitionVi: definitionVi as Prisma.InputJsonValue,
-                      }),
-                    }),
-                  ),
-                },
-              },
-            },
+        assessment(
+          `${unit.id}-review`,
+          "SECTION_REVIEW",
+          [unit],
+          bank,
+          lessons.length + 1,
+        ),
+      ],
+    },
+  };
+}
+
+type SectionLabel = { id: string; title: string; titleVi: string | null };
+function assessment(
+  sessionId: string,
+  kind: "SECTION_REVIEW" | "MIDTERM" | "FINAL",
+  scope: SectionLabel[],
+  { seconds, blueprint, questions }: ReturnType<typeof encodingsReview>,
+  order: number,
+  midtermPercent?: number,
+): Prisma.SessionCreateWithoutModuleInput {
+  const title = assessmentTitle(kind, scope.at(-1)!);
+  return {
+    ...title,
+    ...assessmentContent(scope, kind, midtermPercent),
+    id: sessionId,
+    order,
+    type: "EXERCISE_QUIZ",
+    assessmentKind: kind,
+    learnExercise: { create: { seconds, blueprint } },
+    learnBank: {
+      create: {
+        ...title,
+        questions: {
+          createMany: {
+            data: questions.map(({ definition, definitionVi, ...q }) => ({
+              ...q,
+              definition: definition as Prisma.InputJsonValue,
+              ...(definitionVi && {
+                definitionVi: definitionVi as Prisma.InputJsonValue,
+              }),
+            })),
           },
         },
-      ],
+      },
     },
   };
 }
@@ -174,5 +209,87 @@ async function appendUnit(
       modules: { create: buildUnit(source, bank(), previous.length + 1) },
     },
   });
+  return true;
+}
+
+export async function completeDataVisualizationDraft(
+  tx: Prisma.TransactionClient,
+) {
+  const marker = `${id}:curriculum-v1`;
+  await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${"learn-provision:" + id}))`;
+  if (await tx.learnProvisioning.findUnique({ where: { key: marker } }))
+    return false;
+  const course = await tx.course.findUnique({
+    where: { id },
+    select: { isPublished: true },
+  });
+  if (!course || course.isPublished) return false;
+  if (
+    !(await appendUnit(
+      tx,
+      units.slice(0, -1).map((unit) => unit.id),
+      readabilityUnit,
+      readabilityReview,
+    ))
+  )
+    return false;
+  const sequence = await courseSequence(tx, id);
+  for (const [i, unit] of units.entries()) {
+    const expected = [
+      ...unit.lessons.map(({ key }) => `${unit.id}-${key}`),
+      `${unit.id}-review`,
+    ];
+    if (
+      sequence[i]?.id !== unit.id ||
+      sequence[i].sessions.map(({ id }) => id).join() !== expected.join()
+    )
+      throw new Error(
+        `Unexpected Data Visualization lesson sequence for ${unit.id}.`,
+      );
+  }
+  const placement = assessmentPlacement(sequence);
+  if (
+    !placement ||
+    placement.midtermScope.join() !== visualizationMidtermScope.join()
+  )
+    throw new Error("Unexpected Data Visualization midterm scope.");
+  const nextOrder = (module: (typeof sequence)[number]) =>
+    Math.max(0, ...module.sessions.map(({ order }) => order)) + 1;
+  const midterm = sequence.find((m) => m.id === placement.midtermModuleId)!;
+  const final = sequence.find((m) => m.id === placement.finalModuleId)!;
+  const builds = [
+    assessment(
+      `${id}-midterm`,
+      "MIDTERM",
+      sequence.slice(0, visualizationMidtermScope.length),
+      visualizationExam("MIDTERM"),
+      nextOrder(midterm),
+      placement.midtermPercent,
+    ),
+    assessment(
+      `${id}-final`,
+      "FINAL",
+      sequence,
+      visualizationExam("FINAL"),
+      nextOrder(final),
+    ),
+  ];
+  await tx.module.update({
+    where: { id: midterm.id },
+    data: { sessions: { create: builds[0]! } },
+  });
+  await tx.module.update({
+    where: { id: final.id },
+    data: {
+      sessions: {
+        create: [
+          builds[1]!,
+          { ...chartAuditCapstone, order: nextOrder(final) + 1 },
+        ],
+      },
+    },
+  });
+  await validateCourseAssessments(tx, id);
+  await tx.learnProvisioning.create({ data: { key: marker } });
   return true;
 }

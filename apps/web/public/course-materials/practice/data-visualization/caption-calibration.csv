@@ -1,0 +1,16 @@
+request_id,channel,wait_minutes
+desk-1,desk,5
+desk-2,desk,5
+desk-3,desk,5
+desk-4,desk,10
+desk-5,desk,10
+desk-6,desk,15
+desk-7,desk,20
+online-1,online,5
+online-2,online,10
+online-3,online,10
+online-4,online,10
+online-5,online,15
+online-6,online,15
+online-7,online,20
+online-8,online,20

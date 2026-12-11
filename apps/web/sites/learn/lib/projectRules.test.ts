@@ -27,6 +27,22 @@ import {
 } from "./projectRules";
 import vi from "./ui.vi.json";
 import { bisCapstoneId } from "@repo/db/prisma/learning-content/business-information-systems/capstone";
+import { capstoneId as chartAuditCapstoneId } from "@repo/db/prisma/learning-content/data-visualization/readability-data";
+
+test("the chart audit requires two PDFs and a translated instructor rubric", () => {
+  assert.ok(requiresProjectInstructor(chartAuditCapstoneId));
+  assert.deepEqual(projectSlotsFor(chartAuditCapstoneId).map(({ kind, extension }) => [kind, extension]),
+    [["PROPOSAL", "pdf"], ["LITERATURE_REVIEW", "pdf"]]);
+  const rubric = projectRubricFor(chartAuditCapstoneId);
+  assert.equal(rubric.length, 5);
+  for (const phrase of [
+    ...rubric.flatMap(({ label, detail }) => [label, detail]),
+    projectUploadErrorFor(chartAuditCapstoneId),
+    projectInstructionsFor(chartAuditCapstoneId),
+  ]) {
+    assert.ok(Object.hasOwn(vi, phrase), phrase);
+  }
+});
 
 const below = {
   question: 1,
@@ -238,6 +254,7 @@ for (const sessionId of [
   businessAnalysisCapstoneId,
   fintechCapstoneId,
   bisCapstoneId,
+  chartAuditCapstoneId,
 ])
   test(
     `${sessionId} is graded by an instructor and completes on a passing score`,

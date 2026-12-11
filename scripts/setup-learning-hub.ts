@@ -128,7 +128,7 @@ import { provisionWebDesignDraft, releaseWebDesignCourse } from "./provision-web
 import { provisionEconometricsDraft, releaseEconometricsCourse } from "./provision-econometrics";
 import { provisionBusinessInformationSystems } from "./provision-business-information-systems";
 import { provisionStatistics } from "./provision-statistics";
-import { provisionDataVisualizationComparisons, provisionDataVisualizationDistributions, provisionDataVisualizationDraft, provisionDataVisualizationRelationships, provisionDataVisualizationTimeSeries } from "./provision-data-visualization";
+import { completeDataVisualizationDraft, provisionDataVisualizationComparisons, provisionDataVisualizationDistributions, provisionDataVisualizationDraft, provisionDataVisualizationRelationships, provisionDataVisualizationTimeSeries } from "./provision-data-visualization";
 import {
   provisionSqlAggregateUnit,
   provisionSqlDraft,
@@ -758,6 +758,7 @@ async function main() {
       await provisionDataVisualizationDistributions(tx);
       await provisionDataVisualizationRelationships(tx);
       await provisionDataVisualizationTimeSeries(tx);
+      await completeDataVisualizationDraft(tx);
       await provisionPythonWorkspace(tx);
       await provisionPythonKernelLesson(tx);
       await provisionDesktopSetup(tx);

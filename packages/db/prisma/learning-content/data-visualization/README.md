@@ -11,7 +11,7 @@ Primary text: Claus O. Wilke, [Fundamentals of Data Visualization](https://claus
 | 7–9 | Visualizing distributions (draft) | Compare unequal-bin density histograms, cumulative threshold rates and box plots with recorded observations. |
 | 12, 16 | Relationships and uncertainty (draft) | Compare pooled and grouped scatterplots, distinguish association from explanation, and label intervals with their targets and assumptions. |
 | 13–14, 21 | Time series and small multiples (draft) | Preserve missing periods and genuine zeros, reproduce complete trailing windows, and distinguish absolute change from common-base growth. |
-| 18–20, 22–23, 28–29 | Readability and a chart audit capstone | Rebuild a set of potentially misleading charts, publish exact values and accessible alternatives, and explain what the corrected figures do not establish. |
+| 18–20, 22–23, 28–29 | Readability and a chart audit capstone (draft) | Rebuild potentially misleading charts using a new audit dataset, supply exact values and accessible alternatives, and explain what the corrected figures do not establish. |
 
 The course is unpublished until all units, the capstone, section reviews, midterm, cumulative final, and full learner-path checks are ready. Use Jupyter Notebook with the Python kernel and Matplotlib for local chart work. Starter and solution notebooks have matching English and Vietnamese versions with local-language labels and explanations. Every data file supports the task where it is linked.
 
@@ -37,4 +37,8 @@ The original 12-branch CSV shows an upward pooled slope and two downward subgrou
 
 The original monthly service file has 17 records for an 18-slot calendar. It records the desk's March zero and omits online April. The site draws both channels on the same calendar and common scales, and shows raw observations alongside the trailing three-month mean. A base-100 view reveals that the desk's relative growth is higher despite the smaller absolute gain. Both localized notebooks preserve gaps, verify the restoration of three rolling means on a copy, and check that the September index is unchanged. The timed review tests calendar alignment, window choice, comparisons and code repair.
 
-Regenerate with `node --import tsx scripts/generate-dataviz-<unit>.ts` using `encodings`, `comparisons`, `distributions`, `relationships`, or `time-series` for the unit. Run `node --import tsx --test scripts/provision-data-visualization.test.ts 'scripts/provision-dataviz-*.test.ts'` with Python, NumPy, Matplotlib 3.10+, SciPy and nbformat available. Set `DATAVIZ_DATABASE_URL` to a migrated, disposable PostgreSQL database on `127.0.0.1` for the draft tests.
+## Readability and Assessment Audit
+
+The sixth unit builds a shared-scale stack from exactly 15 original waits and checks both color and grayscale. The graded capstone follows the final and uses a different quarter dataset, a bilingual notebook scaffold, a report and evidence appendix, and an instructor rubric. No graded solution is hosted. The midterm covers the first four units (12 items, 32 minutes); the cumulative final covers all six (18 items, 48 minutes). The readiness transaction leaves the course private; the remaining release gate is the full-course learner path and live publication.
+
+Regenerate with `node --import tsx scripts/generate-dataviz-<unit>.ts` using `encodings`, `comparisons`, `distributions`, `relationships`, `time-series`, or `readability` for the unit. Run `node --import tsx --test scripts/provision-data-visualization.test.ts 'scripts/provision-dataviz-*.test.ts'` with Python, NumPy, Matplotlib 3.10+, SciPy and nbformat available. Set `DATAVIZ_DATABASE_URL` to a migrated, disposable PostgreSQL database on `127.0.0.1` for the draft tests.

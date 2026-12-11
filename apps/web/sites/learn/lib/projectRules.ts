@@ -3,6 +3,7 @@ import { PASS_SCORE } from "./exerciseRules";
 import { econometricsCapstoneId } from "@repo/db/prisma/learning-content/econometrics/capstone";
 import { bisCapstoneId } from "@repo/db/prisma/learning-content/business-information-systems/capstone";
 import { sqlCapstoneId } from "@repo/db/prisma/learning-content/sql/reconciliation-unit";
+import { capstoneId as chartAuditCapstoneId } from "@repo/db/prisma/learning-content/data-visualization/readability-data";
 
 export const projectPassScore = PASS_SCORE;
 
@@ -454,8 +455,29 @@ const sqlRubric = [
   { key: "references", label: "Reproducible SQL handoff", detail: "Provide runnable SQL, actual results and limits, and identify what must be verified before releasing the close." },
 ] as const;
 
+const chartAuditSlots = [
+  { kind: "PROPOSAL", label: "Decision brief", extension: "pdf", maxMB: 8 },
+  { kind: "LITERATURE_REVIEW", label: "Reproduction appendix", extension: "pdf", maxMB: 8 },
+] as const;
+
+const chartAuditRubric = [
+  { key: "question", label: "Denominator and reconciliation", detail: "Reconcile eligible, completed, open, and observed-wait counts to the original log." },
+  { key: "literature", label: "Readable and honest encodings", detail: "Use defensible scales, redundant group labels, captions, and accessible exact values." },
+  { key: "methods", label: "Ties and missing periods", detail: "Preserve tied waits, the inclusive threshold, and the gap in reporting coverage." },
+  { key: "search", label: "Interpretation and limits", detail: "Distinguish observed differences from causal claims and explain coverage limits." },
+  { key: "references", label: "Reproducible chart audit", detail: "Provide runnable Python, exact outputs, and a check of altered and unchanged results." },
+] as const;
+
 function instructorProject(sessionId: string) {
   switch (sessionId) {
+    case chartAuditCapstoneId:
+      return {
+        slots: chartAuditSlots,
+        rubric: chartAuditRubric,
+        filenames: ["chart-audit-brief", "chart-audit-reproduction"],
+        uploadError: "Upload the chart audit brief and reproduction appendix as PDFs within the listed limits.",
+        instructions: "An instructor grades this project. Submit the chart audit brief and a separate reproduction appendix.",
+      };
     case sqlCapstoneId:
       return {
         slots: sqlSlots,

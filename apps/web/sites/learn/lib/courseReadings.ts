@@ -474,6 +474,13 @@ const catalog: Record<string, CourseReadings> = {
       online(pair("Chapter 13: Time series", "Chương 13: Chuỗi thời gian"), visualBook.url + "time-series.html"),
       online(pair("Chapter 14: Trends and smoothing", "Chương 14: Xu hướng và làm trơn"), visualBook.url + "visualizing-trends.html"),
       online(pair("Chapter 21: Small multiples", "Chương 21: Biểu đồ nhiều ô"), visualBook.url + "multi-panel-figures.html"),
+      online(pair("Chapter 18: Overlapping points", "Chương 18: Điểm chồng lấp"), visualBook.url + "overlapping-points.html"),
+      online(pair("Chapter 19: Color pitfalls", "Chương 19: Lỗi thường gặp khi dùng màu"), visualBook.url + "color-pitfalls.html"),
+      online(pair("Chapter 20: Redundant coding", "Chương 20: Biểu diễn bổ sung"), visualBook.url + "redundant-coding.html"),
+      online(pair("Chapter 22: Titles, captions, and tables", "Chương 22: Tiêu đề, chú thích và bảng"), visualBook.url + "figure-titles-captions.html"),
+      online(pair("Chapter 23: Context", "Chương 23: Ngữ cảnh của hình"), visualBook.url + "balance-data-context.html"),
+      online(pair("Chapter 28: Reproducible figures", "Chương 28: Tái tạo biểu đồ"), visualBook.url + "choosing-visualization-software.html"),
+      online(pair("Chapter 29: Communicating a finding", "Chương 29: Trình bày phát hiện"), visualBook.url + "telling-a-story.html"),
     ])],
   },
   [statisticsCourseId]: {
