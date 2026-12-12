@@ -1355,10 +1355,16 @@
   "research-methods-finance-banking-methods-study-studios-v1-research-change-control-lab": "b7ded7e45d0836d4eb37c3f1743e8b908306d72caa4530eafd68074f3bd78075",
   "research-methods-finance-banking-methods-study-studios-v1-research-change-control-practice": "4f541494aaf5b1d03638b518ea16adbd703700c965d85b459897c5fcdb45d502",
   "research-methods-finance-banking-analysis-data-audit": "9d1f40a6b39270e0816aef3ce519e0cfce269ebfeb9eb0cef00b0ae43dfbd5cc",
-  "research-methods-finance-banking-analysis-summarize": "34212c00ac9741a05cd33147a0f74ce26da85d8a35758eb79f17600d88792dc9",
+  "research-methods-finance-banking-analysis-summarize": [
+    "34212c00ac9741a05cd33147a0f74ce26da85d8a35758eb79f17600d88792dc9",
+    "26504ea6b46242c9da45fbc375dc83fe5bea49e6e8c34bd4df6db9d66980c702"
+  ],
   "research-methods-finance-banking-analysis-project-prep-units-table": "0adbccbd686e3c26416243d8ff1cb47cfb5fff6cfdaae763cc05da42ca15768d",
   "research-methods-finance-banking-analysis-workshop": "dab1b57a833bf8929dbfae3c778cadc85eba5e142ba57be65686c4d392023468",
-  "research-methods-finance-banking-analysis-crosstab": "d078d83d8f613d177a90b21b8b40ffa4820db0e7c8767a15a2b5ffb2b7c2c9ea",
+  "research-methods-finance-banking-analysis-crosstab": [
+    "d078d83d8f613d177a90b21b8b40ffa4820db0e7c8767a15a2b5ffb2b7c2c9ea",
+    "c0c35195c5eeec56e7cd6d3da5e5aabef494cc66efb535ad31f864bfc5c76d35"
+  ],
   "research-methods-finance-banking-analysis-mix-lab": "c3b1f3b7442f20f091364047e530b2a1d8f8f0b42dbe3f6868306fb9b2c4d2c8",
   "research-methods-finance-banking-analysis-simple-regression": "fadd8e2d705295a7a5f0a3801e112dffaf69014b982bb076bd7a035774ef7642",
   "research-methods-finance-banking-analysis-controls": "55c79f384121fce5710151ccc30ec2f5dc3d4b613be3a192c4cf40b0e8331d69",
@@ -1389,7 +1395,10 @@
   "research-methods-finance-banking-journals-study-studios-v1-research-journal-identity-lab": "02c5af9f403e2623ffcdc20864c13338637f839adeb62506e1495524ddc7588c",
   "research-methods-finance-banking-journals-study-studios-v1-research-journal-identity-practice": "41f4620d557723c957abf889a57f5117b14b7aeb41911a399a94944e07de3fc9",
   "research-methods-finance-banking-writing-architecture": "7a2d7ae2fe9b256db9c5f4628a9380b32ec30893927d1495bb9eeaee656ca4d8",
-  "research-methods-finance-banking-writing-results": "a8eac9afb1e8f6164f3d77db6160ae13d120c3681f971b323706c427756e2cd8",
+  "research-methods-finance-banking-writing-results": [
+    "a8eac9afb1e8f6164f3d77db6160ae13d120c3681f971b323706c427756e2cd8",
+    "5d7985a12fca7569e73b06cc39afbd6a3a39e5b52ce4beb10c73a9e174d8074b"
+  ],
   "research-methods-finance-banking-writing-project-prep-abstract-plan": "0064d2d2de7387cf402b1d449c82e032e755d3d0c340f70e5ee597ca82e91ff3",
   "research-methods-finance-banking-writing-integrity": "30d4413fa94db5629c83cfc39b9d7141da2df54dbe58e585ee68bdf7bad88eea",
   "research-methods-finance-banking-writing-defense": "d2cf18653f6a261da45af7854cc7451193e196a351cc53cba2a9cebe46f3e45d",

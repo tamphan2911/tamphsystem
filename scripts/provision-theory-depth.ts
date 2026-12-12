@@ -4,7 +4,7 @@ import { theoryTargets } from "../packages/db/prisma/learning-content/theory-dep
 import { expandTheory } from "../packages/db/prisma/learning-content/theory-depth/model";
 import fingerprints from "./theory-depth-stock.json";
 
-const stock: Readonly<Record<string, string>> = fingerprints;
+const stock: Readonly<Record<string, string | readonly string[]>> = fingerprints;
 const targets = new Map(theoryTargets.map((entry) => [entry.id, entry]));
 
 export async function provisionTheoryDepth(tx: Prisma.TransactionClient) {
@@ -26,7 +26,8 @@ export async function provisionTheoryDepth(tx: Prisma.TransactionClient) {
     const fingerprint = createHash("sha256").update(
       JSON.stringify([row.content, row.contentVi]),
     ).digest("hex");
-    if (fingerprint !== stock[row.id]) continue;
+    const expected = stock[row.id];
+    if (typeof expected === "string" ? fingerprint !== expected : !expected?.includes(fingerprint)) continue;
     const result = await tx.session.updateMany({
       where: { ...row, assessmentKind: null, module },
       data: {
