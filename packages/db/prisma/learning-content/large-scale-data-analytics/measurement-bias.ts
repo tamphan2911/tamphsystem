@@ -1,6 +1,7 @@
 import { bilingual, note } from "../economics-sessions";
 import { readingBody } from "../reading-structure";
 import { b } from "./contract";
+import { addMissingnessTheory } from "./missingness";
 
 const coverageTable = b(
   `| Dispatch shift | All shipments | Measured | Confirmed on time | Missing duration |
@@ -13,7 +14,7 @@ const coverageTable = b(
 | Đêm | 40 | 8 | 7 | 32 |`,
 );
 
-export const readingMeasurementBias = note(
+export const originalMeasurementBias = note(
   "missingness-by-dispatch-shift",
   b(
     "Check whether measured orders represent all orders",
@@ -83,3 +84,16 @@ export const readingMeasurementBias = note(
   ],
   { correct: 0, minutes: 25 },
 );
+
+export const readingMeasurementBias = {
+  ...originalMeasurementBias,
+  content: addMissingnessTheory(originalMeasurementBias.content, 0),
+  contentVi: addMissingnessTheory(originalMeasurementBias.contentVi, 1),
+  completionCheck: {
+    ...originalMeasurementBias.completionCheck,
+    explanation:
+      "The full manifest includes shipments missing from the scan file. Sampling from it and verifying outcomes independently can reveal whether the measured subset differs from the rest. A larger scan-only sample still excludes all unmeasured shipments.",
+    explanationVi:
+      "Danh sách điều phối đầy đủ có cả các đơn vắng mặt trong tệp quét. Lấy mẫu từ danh sách rồi xác minh bằng nguồn độc lập giúp kiểm tra nhóm có số đo có khác phần còn lại không. Tăng cỡ mẫu trong tệp quét vẫn bỏ sót mọi đơn thiếu số đo.",
+  },
+};

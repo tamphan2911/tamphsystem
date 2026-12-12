@@ -54,6 +54,7 @@ import {
   pythonKernelTitle,
 } from "../packages/db/prisma/learning-content/uel/python-kernel-lesson";
 import { courseFiles } from "../packages/db/prisma/learning-content/large-scale-data-analytics/contract";
+import { analyticsBaselineNotebooks, baselineNotebookPath } from "../packages/db/prisma/learning-content/large-scale-data-analytics/baseline-notebooks";
 import { mlLessonCompanion, mlLessonNotebooks, mlNotebookTask } from "../packages/db/prisma/learning-content/uel/ml-lesson-notebooks";
 import { mlAppliedCompanion, mlAppliedNotebooks, mlAppliedSetup } from "../packages/db/prisma/learning-content/uel/ml-applied-notebooks";
 import { mlArimaOrdersNotebook } from "../packages/db/prisma/learning-content/uel/ml-regression-coverage";
@@ -242,6 +243,49 @@ for (const plan of introConsoleNotebooks) {
           ? "## 3. Chạy các ca\nMỗi lần thử lấy một dòng đầu vào mới. Khi nộp trên Learn, chỉ chuyển phần mã vừa viết vào chỗ còn trống; không chép hàm bọc hoặc dữ liệu kiểm thử."
           : "## 3. Run the cases\nEach trial gets a fresh input line. In the Learn editor, transfer only your implementation to the empty part of the starter; leave the wrapper and test data in the notebook."),
         code(consoleNotebookChecks),
+      ]);
+    }
+  }
+}
+
+for (const { exercise, sample, explanation, program } of analyticsBaselineNotebooks) {
+  for (const lang of [0, 1] as const) {
+    for (const solution of [false, true]) {
+      const editable = exercise.initialCode + "\n\n" + (solution ? program : "raise NotImplementedError");
+      notebook(baselineNotebookPath(exercise.key, lang, solution), [
+        markdown(`# ${lang ? exercise.titleVi : exercise.title}${solution ? (lang ? " (lời giải)" : " (solution)") : ""}\n\n${lang ? exercise.contentVi : exercise.content}`),
+        markdown(lang
+          ? "## 1. Dữ liệu để thử\nDùng kernel Python 3 của Jupyter Notebook. Không cần Spark, thư viện ngoài hay tệp dữ liệu. Ô mã bên dưới chứa một mẫu mới, không phải ca chấm trên Learn."
+          : "## 1. Sample input\nUse a Python 3 kernel in Jupyter Notebook. No Spark, extra packages or input files are needed. The cell below contains a new example, not a Learn grading case."),
+        code(`from pathlib import Path
+from tempfile import TemporaryDirectory
+
+workspace = TemporaryDirectory(prefix="analytics-notebook-")
+program_file = Path(workspace.name) / "analytics_exercise.py"
+sample_input = ${JSON.stringify(sample[0])}
+expected = ${JSON.stringify(sample[1])}`),
+        markdown((lang ? "## 2. Chương trình\n" : "## 2. Program\n") + (solution ? explanation[lang] : lang
+          ? "Giữ phần đọc đầu vào và thay dòng `raise NotImplementedError` bằng mã của bạn. Ô chạy thử sẽ cấp đầu vào chuẩn cho đoạn mã này."
+          : "Keep the input reader and replace `raise NotImplementedError` with your code. The test cell supplies standard input to this program.")),
+        code(`%%writefile "{program_file}"\n${editable}`),
+        markdown(lang
+          ? "## 3. Chạy và đối chiếu\nChạy lại ô chương trình mỗi khi sửa mã, rồi chạy ô này. Khi nộp trên Learn, chỉ dùng mã trong tệp `analytics_exercise.py`, không đưa lệnh `%%writefile` hoặc ô chạy thử vào trình chấm."
+          : "## 3. Run and compare\nAfter editing, rerun the program cell, then this cell. In Learn, use only the Python in `analytics_exercise.py`; do not submit the `%%writefile` command or this test cell."),
+        code(`import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, str(program_file)],
+    input=sample_input, text=True, capture_output=True, timeout=15,
+)
+if result.returncode and result.stderr.rstrip().endswith("NotImplementedError"):
+    print("TODO")
+elif result.returncode:
+    raise RuntimeError(result.stderr)
+else:
+    actual = result.stdout.rstrip("\\n")
+    print(actual)
+    assert actual == expected, (actual, expected)`),
       ]);
     }
   }
