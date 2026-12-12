@@ -4,66 +4,74 @@ import { test } from "node:test";
 import { Prisma, PrismaClient } from "@prisma/client";
 import { selfCheckFeedback } from "../apps/web/sites/learn/lib/completionRules";
 import { crowdDraft } from "../packages/db/prisma/learning-content/crowdfunding";
-import { fundingFeedback } from "../packages/db/prisma/learning-content/crowdfunding/funding-feedback";
 import { historyAndAccessPlans } from "../packages/db/prisma/learning-content/crowdfunding/history-and-access";
 import { crowdCourseId } from "../packages/db/prisma/learning-content/crowdfunding/model";
+import { crowdReadingSources } from "../packages/db/prisma/learning-content/crowdfunding/reading-sources";
 import {
-  fundingModuleId,
-  provisionCrowdfundingFundingFeedback,
-} from "./provision-crowdfunding-funding-feedback";
+  crowdFeedbackSections,
+  provisionCrowdfundingFeedback,
+} from "./provision-crowdfunding-feedback";
 import { provisionCrowdfundingHistory } from "./provision-crowdfunding-history";
+import { provisionCrowdfundingSources } from "./provision-crowdfunding-sources";
 
-const foundation = historyAndAccessPlans.find(
-  ({ moduleId }) => moduleId === fundingModuleId,
-)!;
-const stockLessons = crowdDraft
-  .find(({ key }) => `${crowdCourseId}-${key}` === fundingModuleId)!
-  .lessons.flatMap((lesson) =>
-    "completionCheck" in lesson && lesson.completionCheck
-      ? [{ key: lesson.key, completionCheck: lesson.completionCheck }]
-      : [],
+const feedbackById = new Map<string, readonly [string, string]>();
+const explanations = new Set<string>();
+for (const [sectionKey, feedback] of Object.entries(crowdFeedbackSections)) {
+  const moduleId = `${crowdCourseId}-${sectionKey}`;
+  const stockLessons = crowdDraft
+    .find(({ key }) => key === sectionKey)!
+    .lessons.flatMap((lesson) =>
+      "completionCheck" in lesson && lesson.completionCheck
+        ? [{ key: lesson.key, completionCheck: lesson.completionCheck }]
+        : [],
+    );
+  const updatedChecks = new Map(
+    historyAndAccessPlans
+      .filter((plan) => plan.moduleId === moduleId)
+      .map(({ original, replacement }) => [
+        original.key,
+        replacement.completionCheck,
+      ]),
   );
+  for (const { key } of stockLessons)
+    if (feedback[key]) feedbackById.set(`${moduleId}-${key}`, feedback[key]);
 
-test("every opening-section self-check has specific feedback for any submitted answer", () => {
-  assert.equal(stockLessons.length, 34);
-  assert.deepEqual(
-    Object.keys(fundingFeedback).sort(),
-    stockLessons
-      .filter(({ key }) => key !== foundation.original.key)
-      .map(({ key }) => key)
-      .sort(),
-  );
-  const explanations = new Set<string>();
-  for (const { key, completionCheck } of stockLessons) {
-    const [explanation, explanationVi] =
-      key === foundation.original.key
-        ? [
-            foundation.replacement.completionCheck.explanation,
-            foundation.replacement.completionCheck.explanationVi,
-          ]
-        : fundingFeedback[key]!;
-    const check = { ...completionCheck, explanation, explanationVi };
-    for (const wording of [explanation, explanationVi]) {
-      assert.ok(wording?.trim(), key);
-      assert.ok(!explanations.has(wording), key);
-      explanations.add(wording);
+  test(`every ${sectionKey} self-check has specific feedback for any submitted answer`, () => {
+    assert.deepEqual(
+      Object.keys(feedback).sort(),
+      stockLessons
+        .filter(({ key }) => !updatedChecks.has(key))
+        .map(({ key }) => key)
+        .sort(),
+    );
+    for (const { key, completionCheck } of stockLessons) {
+      const updated = updatedChecks.get(key);
+      const [explanation, explanationVi] = updated
+        ? [updated.explanation, updated.explanationVi]
+        : feedback[key]!;
+      const check = { ...completionCheck, explanation, explanationVi };
+      for (const wording of [explanation, explanationVi]) {
+        assert.ok(wording?.trim(), key);
+        assert.ok(!explanations.has(wording), key);
+        explanations.add(wording);
+      }
+      assert.equal(selfCheckFeedback(check, null), undefined);
+      for (const answer of check.options.keys()) {
+        assert.deepEqual(selfCheckFeedback(check, answer), {
+          answer,
+          passed: answer === check.correct,
+          correct: check.correct,
+          explanation,
+          explanationVi,
+        });
+      }
     }
-    assert.equal(selfCheckFeedback(check, null), undefined);
-    for (const answer of check.options.keys()) {
-      assert.deepEqual(selfCheckFeedback(check, answer), {
-        answer,
-        passed: answer === check.correct,
-        correct: check.correct,
-        explanation,
-        explanationVi,
-      });
-    }
-  }
-});
+  });
+}
 
 const url = process.env.CROWD_BANKING_TEST_DATABASE_URL;
 test(
-  "rollout changes only stock self-check feedback and preserves records",
+  "rollout changes only stock self-check feedback, including the repaired platform reading",
   { skip: !url },
   async () => {
     assert.equal(new URL(url!).hostname, "127.0.0.1");
@@ -74,9 +82,11 @@ test(
         db.$transaction(
           async (tx) => {
             await provisionCrowdfundingHistory(tx);
-            const ids = stockLessons
-              .filter(({ key }) => Object.hasOwn(fundingFeedback, key))
-              .map(({ key }) => `${fundingModuleId}-${key}`);
+            await provisionCrowdfundingSources(tx);
+            const repaired = crowdReadingSources[0];
+            const repairedId = `${repaired.moduleId}-${repaired.lesson.key}`;
+            const ids = [...feedbackById.keys()];
+            assert.ok(ids.includes(repairedId));
             const [bodyId, questionId, finishedId] = ids as [
               string,
               string,
@@ -150,17 +160,16 @@ test(
             const banks = await assessments();
 
             assert.equal(
-              await provisionCrowdfundingFundingFeedback(tx),
+              await provisionCrowdfundingFeedback(tx),
               ids.length - 2,
             );
-            assert.equal(await provisionCrowdfundingFundingFeedback(tx), 0);
+            assert.equal(await provisionCrowdfundingFeedback(tx), 0);
             const edited = new Set(ids.slice(2));
             assert.deepEqual(
               await sessions(),
               before.map((row) => {
                 if (!edited.has(row.id)) return row;
-                const [explanation, explanationVi] =
-                  fundingFeedback[row.id.slice(fundingModuleId.length + 1)]!;
+                const [explanation, explanationVi] = feedbackById.get(row.id)!;
                 return {
                   ...row,
                   completionCheck: {
@@ -206,13 +215,13 @@ test(
               where: { id: crowdCourseId },
               data: { isPublished: false },
             });
-            assert.equal(await provisionCrowdfundingFundingFeedback(tx), 0);
+            assert.equal(await provisionCrowdfundingFeedback(tx), 0);
             await tx.course.update({
               where: { id: crowdCourseId },
               data: { isPublished: true },
             });
-            assert.equal(await provisionCrowdfundingFundingFeedback(tx), 2);
-            assert.equal(await provisionCrowdfundingFundingFeedback(tx), 0);
+            assert.equal(await provisionCrowdfundingFeedback(tx), 2);
+            assert.equal(await provisionCrowdfundingFeedback(tx), 0);
             throw rollback;
           },
           { timeout: 60000 },
