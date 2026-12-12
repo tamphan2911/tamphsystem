@@ -9,15 +9,110 @@ import {
   type Answers,
 } from "../../../../../apps/web/sites/learn/lib/exerciseRules";
 import { isLessonPracticeFile } from "../../../../../apps/web/sites/learn/lib/lessonDownloads";
+import { readingBlocks } from "../../../../../apps/web/sites/learn/lib/readingBlocks";
 import { macroTwoCapstone } from "./capstone";
 import { debtPath } from "./fiscal-path";
 import { macroTwoDraft } from "./index";
 import { macroTwoId, macroTwoPractice } from "./model";
 import { macroTwoExam } from "./review";
+import { memoPractice, memoPracticeData } from "./policy-memo-practice";
 
 const keys = macroTwoDraft.map(({ key }) => key);
 const id = (key: string) => `${macroTwoId}-${key}`;
 const round = (value: number) => Number(value.toFixed(3));
+
+test("the separate memo practice is optional and its bilingual solution matches its own data", () => {
+  assert.equal(memoPractice.type, "LESSON_EXPLORATION");
+  assert.ok(isLessonPracticeFile(memoPracticeData));
+  const original = macroTwoPractice + "/policy-memo-data.csv";
+  const [heading, ...lines] = readFileSync(
+    new URL(
+      "../../../../../apps/web/public" + memoPracticeData,
+      import.meta.url,
+    ),
+    "utf8",
+  )
+    .trim()
+    .split(/\r?\n/);
+  const labels = heading!.split(",");
+  const cases = lines.map(
+    (line) =>
+      Object.fromEntries(
+        line
+          .split(",")
+          .map((value, index) => [
+            labels[index]!,
+            index === 0 ? value : Number(value),
+          ]),
+      ) as { quarter: string } & Record<string, number>,
+  );
+  assert.deepEqual(
+    cases.map(({ quarter }) => quarter),
+    ["Q0", "Q1", "Q2", "Q3"],
+  );
+  const table = cases.slice(1).map((r, i) => {
+    const gap =
+      (100 * (r.real_output! - r.potential_output!)) / r.potential_output!;
+    const inflation = 100 * (r.cpi! / cases[i]!.cpi! - 1);
+    const primary = r.tax_revenue! - r.purchases! - r.transfers!;
+    const residual =
+      inflation - r.expected_quarterly_inflation_pct! - 0.5 * gap;
+    return [gap, inflation, primary, primary - r.interest_bill!, residual].map(
+      round,
+    );
+  });
+  assert.deepEqual(table, [
+    [-1.6, 1, 0, -2, 0.9],
+    [-4, 2, -6, -8, 2.9],
+    [-3.125, 1, -3, -5, 1.463],
+  ]);
+  const revisedGap = (100 * (cases[3]!.real_output! - 250)) / 250;
+  assert.equal(
+    round(
+      table[2]![1]! -
+        cases[3]!.expected_quarterly_inflation_pct! -
+        0.5 * revisedGap,
+    ),
+    0.3,
+  );
+  assert.deepEqual(
+    [0.01, 0.06].map((nominalGrowth) =>
+      Number(
+        debtPath(48, [
+          {
+            nominalRate: 0.04,
+            nominalGrowth,
+            primaryBalance: 0.75,
+            stockFlow: 0.4,
+          },
+        ])[0]!.ratio.toFixed(2),
+      ),
+    ),
+    [49.08, 46.74],
+  );
+  assert.equal(4 * 0.65, 2.6);
+  assert.equal(2 / 4, 0.5);
+  for (const [lang, body] of [
+    [0, memoPractice.content],
+    [1, memoPractice.contentVi],
+  ] as const) {
+    const blocks = readingBlocks(body);
+    assert.deepEqual(
+      blocks.map(({ kind }) => kind),
+      ["text", "answer"],
+    );
+    assert.ok(blocks[0]!.content.includes(memoPracticeData));
+    assert.ok(!body.includes(original));
+    const result = lang ? "49,08%" : "49.08%";
+    assert.ok(!blocks[0]!.content.includes(result));
+    assert.ok(blocks[1]!.content.includes(result));
+    assert.ok(
+      !macroTwoCapstone[lang ? "contentVi" : "content"].includes(
+        memoPracticeData,
+      ),
+    );
+  }
+});
 
 test("the exams cover the intended sections and sustain at least ten distinct attempts", () => {
   const plan = assessmentPlacement(

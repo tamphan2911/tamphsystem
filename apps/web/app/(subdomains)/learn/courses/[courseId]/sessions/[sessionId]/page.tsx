@@ -214,7 +214,7 @@ export default async function SessionPage({
 
   return (
     <article className="min-w-0 space-y-5 pb-8">
-      <SessionAdvance key={sessionId} sessionId={sessionId} mode={mode}
+      <SessionAdvance key={sessionId} sessionId={sessionId} mode={mode} language={language}
         required={required} qualified={(progress?.readingSeconds ?? 0) >= required}
         completed={!!completion} optional={exploration} playbackAlternative={!!media && mode === "check"} href={nextHref} courseHref={courseHref}
         back={<Link href={courseHref} className="learn-action text-[14px] font-semibold text-learn-muted hover:text-learn-accent">{t("Back to course")}</Link>}>
@@ -248,7 +248,7 @@ export default async function SessionPage({
             >
               <Clock3 aria-hidden="true" className="size-4" /> {duration.label}
             </time>
-            <ActiveSessionTime />
+            <ActiveSessionTime language={language} />
           </div>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-learn-muted">
             <SessionStatus

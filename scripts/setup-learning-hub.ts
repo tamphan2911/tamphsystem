@@ -145,6 +145,7 @@ import { provisionMacroTwoOpeningDepth, provisionMacroTwoOpeningBank } from "./p
 import { provisionMacroTwoPolicyDepth } from "./provision-macroeconomics-2-policy-depth";
 import { provisionMacroTwoFinanceDepth } from "./provision-macroeconomics-2-finance-depth";
 import { provisionMacroTwoOutcomeDepth } from "./provision-macroeconomics-2-outcome-depth";
+import { provisionMacroTwoMemoPractice } from "./provision-macroeconomics-2-memo-practice";
 import {
   provisionDataMiningTextbookPath,
   provisionMacroTwoTextbookPath,
@@ -896,6 +897,7 @@ async function main() {
       await provisionMacroTwoPolicyDepth(tx);
       await provisionMacroTwoFinanceDepth(tx);
       await provisionMacroTwoOutcomeDepth(tx);
+      await provisionMacroTwoMemoPractice(tx);
       await provisionDataMiningTextbookPath(tx);
       await provisionDataMiningWebPractice(tx);
       await provisionDataMiningWebQuestions(tx);

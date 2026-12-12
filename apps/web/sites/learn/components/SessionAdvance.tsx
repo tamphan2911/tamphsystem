@@ -13,15 +13,15 @@ import {
 } from "react";
 import { saveProgress } from "../lib/progressClient";
 import type { nextRequirement } from "../lib/completionRules";
-import { useLearnTranslator } from "./LearnLanguageToggle";
+import { translator, type LearnLanguage } from "../lib/language";
 
 const Clock = createContext({ elapsed: 0, required: 0, ready: false });
 const format = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
-export function ActiveSessionTime() {
+export function ActiveSessionTime({ language }: { language: LearnLanguage }) {
   const { elapsed, required, ready } = useContext(Clock);
-  const t = useLearnTranslator();
+  const t = translator(language);
   const id = useId();
   if (!required) return null;
   const Icon = ready ? CircleCheck : Timer;
@@ -67,6 +67,7 @@ export function SessionAdvance({
   href,
   courseHref,
   sessionId,
+  language,
   mode,
   required,
   qualified,
@@ -79,6 +80,7 @@ export function SessionAdvance({
   href?: string;
   courseHref: string;
   sessionId: string;
+  language: LearnLanguage;
   mode: ReturnType<typeof nextRequirement>;
   required: number;
   qualified: boolean;
@@ -86,7 +88,7 @@ export function SessionAdvance({
   optional?: boolean;
   playbackAlternative?: boolean;
 }) {
-  const t = useLearnTranslator();
+  const t = translator(language);
   const router = useRouter();
   const running = mode === "timer" && !qualified && !completed;
   const [elapsed, setElapsed] = useState(0);

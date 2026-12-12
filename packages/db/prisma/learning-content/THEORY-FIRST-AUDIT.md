@@ -841,3 +841,20 @@ preserved a graduate's 100% progress and original completion date.
 Signed-in local checks cover the new readings and closed explanations
 in both languages and the existing workshop and capstone file links.
 Authenticated production walkthrough remains open.
+
+### Macroeconomics II: Policy memo rehearsal and debt references
+
+Added a bilingual, optional rehearsal before the final section review.
+Students use a separate four-quarter CSV to infer the output gap and
+quarterly inflation, interpret the residual in a Phillips-curve model,
+separate payment capacity from equity, compare fiscal timing, and reconcile
+two debt paths. The collapsed answer includes a calculation table and a
+conditional recommendation, but uses no numbers or answers from the graded
+memo. The practice creates no completion requirement and does not change the
+timed banks, the midterm boundary, or the project's rubric, prompt or uploads.
+
+The same blocked IMF PDF was assigned in two fiscal sessions. Both stock
+citations now point to the European Commission's *Fiscal Sustainability
+Report 2021*, §A3.1, equation (1), printed p. 189 (PDF page 191). Each
+assignment identifies the relevant terms in the equation; custom citations
+and the rest of the original lesson text are preserved.
