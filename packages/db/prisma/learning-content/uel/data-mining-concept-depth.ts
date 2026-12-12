@@ -7,6 +7,7 @@ export type MiningConceptExpansion = {
   task: Text;
   answer: Text;
   replaceFoundation?: boolean;
+  replaceDuplicateSection?: boolean;
 };
 
 export const miningConceptDepth: Readonly<
@@ -207,6 +208,21 @@ export function deepenMiningConcept(
     ),
     independentPractice([expansion.task, expansion.answer], lang),
   ];
+  if (expansion.replaceDuplicateSection) {
+    const repeat = body.lastIndexOf(
+      lang ? "\n\n## Khái niệm\n\n" : "\n\n## Concept\n\n",
+    );
+    if (repeat >= 0) body = body.slice(0, repeat);
+    return [
+      body,
+      readingSection(
+        ["What to compare", "Cần đối chiếu điều gì?"],
+        expansion.explanation[lang],
+        lang,
+      ),
+      ...practice,
+    ].join("\n\n");
+  }
   if (expansion.replaceFoundation) {
     const reading = body.search(/\n\n## (Related reading|Đọc thêm)/);
     return [

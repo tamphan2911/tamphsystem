@@ -18,8 +18,8 @@ const targets = new Map(
 );
 const url = process.env.DATA_MINING_DEPTH_TEST_DATABASE_URL;
 
-test("25 bilingual concepts lead with the mechanism, then use independent practice and a closed answer", () => {
-  assert.equal(targets.size, 25);
+test("27 bilingual concepts lead with the mechanism, then use independent practice and a closed answer", () => {
+  assert.equal(targets.size, 27);
   for (const expansion of targets.values())
     for (const lang of [0, 1] as const) {
       const stub = lang
@@ -113,6 +113,14 @@ test(
               }
               assert.deepEqual(links(row.content!), links(old.content!));
               assert.deepEqual(links(row.contentVi!), links(old.contentVi!));
+              if (expansion.replaceDuplicateSection) {
+                assert.ok(!row.content!.includes("\n\n## Concept\n\n"));
+                assert.ok(!row.contentVi!.includes("\n\n## Khái niệm\n\n"));
+                assert.ok(row.content!.startsWith("## Definition and scope"));
+                assert.ok(
+                  row.contentVi!.startsWith("## Định nghĩa và phạm vi"),
+                );
+              }
               assert.deepEqual(row, {
                 ...old,
                 content: deepenMiningConcept(old.content!, expansion, 0),

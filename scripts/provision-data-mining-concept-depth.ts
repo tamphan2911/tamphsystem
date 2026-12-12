@@ -8,6 +8,8 @@ import { miningMethodDepth } from "../packages/db/prisma/learning-content/uel/da
 import { lessonContentFingerprint } from "./lesson-content-fingerprint";
 
 const courseId = "data-mining";
+const earlierNeighborhood =
+  "dc2502b7b541a3b495e2e8265bf96161cf5e6325fee38cc2085edbc5d562c2b9";
 export const miningDepthTargets = {
   ...miningConceptDepth,
   ...miningMethodDepth,
@@ -64,6 +66,10 @@ const stock: Readonly<Record<string, string>> = {
     "882184338e7cd4b8e913109c4c0e89da7f6c60fa2b47004a1413a05c96cafaf9",
   "text-corpus-concept":
     "b2db0102ccf541a29a850738f5d6661ac28622ec9fc4c8adaf9bc7e795c0dbec",
+  "workflow-decision-concept":
+    "43aa97468de8f2168fd1cbbf217cd46a14cecf5671be72f3ece56c932a57e7fe",
+  "generalization-errors-concept":
+    "e3082b612b9377ffd7aaa67ceaf77f53e7e63a5fbda71299c9cad060ece8b75a",
 };
 
 export async function provisionDataMiningConceptDepth(
@@ -100,11 +106,16 @@ export async function provisionDataMiningConceptDepth(
   for (const { completionCheck, ...row } of rows) {
     const key = row.id.slice(courseId.length + 1);
     const expansion = miningDepthTargets[key];
+    const fingerprint = lessonContentFingerprint({ ...row, completionCheck });
     if (
       !expansion ||
       !row.content ||
       !row.contentVi ||
-      lessonContentFingerprint({ ...row, completionCheck }) !== stock[key]
+      (fingerprint !== stock[key] &&
+        !(
+          key === "similarity-neighborhood-concept" &&
+          fingerprint === earlierNeighborhood
+        ))
     )
       continue;
     const { count } = await tx.session.updateMany({

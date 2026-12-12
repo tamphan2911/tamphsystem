@@ -64,7 +64,7 @@ counts required assessments only, not additional timed exercises.
 
 - The breadth check does not establish that every explanation sounds natural
   in Vietnamese, or that each source supports the exact task. Read the
-  inherited thin lessons on their merits. In Data Mining, 25 concept readings
+  inherited thin lessons on their merits. In Data Mining, 27 concept readings
   have been expanded, including weighted distance, linkage, regression
   diagnostics, web provenance and corpus design. The selection-versus-projection
   reading was kept as written: it already distinguishes the two methods and

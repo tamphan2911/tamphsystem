@@ -3,6 +3,44 @@ import type { MiningConceptExpansion } from "./data-mining-concept-depth";
 export const miningDiagnosticsDepth: Readonly<
   Record<string, MiningConceptExpansion>
 > = {
+  "workflow-decision-concept": {
+    replaceDuplicateSection: true,
+    explanation: [
+      "Specify who will act, which records are eligible, when they are scored, how long outcomes take to become known, and how many records can be reviewed. Compare a proposal with the best simple rule the team could use at that time, not with information collected later. The number found within the same limited workload is often more relevant than accuracy across all rows.",
+      "Hãy ghi ai sẽ xử lý, hồ sơ nào đủ điều kiện, lúc nào chấm điểm, phải chờ bao lâu mới biết kết quả và có thể rà soát tối đa bao nhiêu hồ sơ. So quy tắc mới với một cách đơn giản mà nhóm thực sự dùng được lúc đó, không so với dữ liệu thu được sau này. Với cùng một khối lượng rà soát, số trường hợp phát hiện được thường có ý nghĩa hơn tỷ lệ dự báo đúng trên tất cả các dòng.",
+    ],
+    example: [
+      "A team can inspect ten shipments a day. On the same set of 100 completed shipments, a priority rule flags four of the eight shipments eventually returned, while the oldest-first rule flags two. Both use the same ten inspection slots. This comparison shows which rule flags more known returns, not whether inspection would prevent them.",
+      "Nhóm chỉ kiểm tra được 10 lô hàng mỗi ngày. Trong cùng một tập 100 lô đã hoàn tất, có 8 lô cuối cùng bị trả. Quy tắc xếp ưu tiên đánh dấu 4 lô trong số đó, còn quy tắc kiểm tra lô cũ trước đánh dấu 2. Cả hai dùng đúng 10 lượt kiểm tra. So sánh này cho biết cách nào đánh dấu được nhiều lô bị trả hơn, không cho biết việc kiểm tra có ngăn được trả hàng không.",
+    ],
+    task: [
+      "On a different set of 80 shipments with six returns, both rules flag eight cases. Rule A flags three known returns and rule B flags four. Which has the higher share of confirmed returns within the review list? What separate question must you answer before claiming fewer shipments will be returned?",
+      "Ở tập khác gồm 80 lô, có 6 lô bị trả và mỗi quy tắc đánh dấu 8 lô. Quy tắc A đánh dấu đúng 3 lô bị trả, còn B đánh dấu đúng 4. Cách nào có tỷ lệ lô bị trả cao hơn trong danh sách kiểm tra? Trước khi nói số lô bị trả sẽ giảm, phải trả lời câu hỏi nào khác?",
+    ],
+    answer: [
+      "At the same capacity, B has 4/8 = 50%, compared with A's 3/8 = 37.5%. You would need a separate evaluation to establish whether reviewing a shipment reduces the probability it will be returned, rather than merely locating a shipment more likely to be returned.",
+      "Với cùng số lượt kiểm tra, B đạt 4/8 = 50%, còn A đạt 3/8 = 37,5%. Cần đánh giá riêng xem việc kiểm tra có làm giảm khả năng lô hàng bị trả hay chỉ giúp tìm đúng lô vốn dễ bị trả hơn.",
+    ],
+  },
+  "generalization-errors-concept": {
+    replaceDuplicateSection: true,
+    explanation: [
+      "Compare candidate rules on identical validation records, using the same error measure. A gap between training and validation error can point to a model that fits the training sample too closely, but it can also appear if the later population changes. Compare the baseline on both sets and examine changes in coverage and input distributions before choosing a diagnosis.",
+      "So các quy tắc trên cùng các dòng xác thực và cùng một thước đo sai số. Khoảng cách giữa sai số huấn luyện và xác thực có thể là dấu hiệu mô hình bám quá sát mẫu cũ, nhưng cũng có thể do nhóm hồ sơ kỳ sau thay đổi. Kiểm tra cách dự báo làm mốc trên cả hai tập, rồi xem dữ liệu bao phủ nhóm nào và các đầu vào phân bố ra sao trước khi kết luận.",
+    ],
+    example: [
+      "A simple rule misclassifies 14% of training cases and 16% of validation cases. A more flexible rule misses only 4% in training but 22% on the same validation cases. If lower error is the selection criterion, the simple rule wins. Only after making that choice should you report its performance on the separate test.",
+      "Quy tắc đơn giản phân loại sai 14% trên tập huấn luyện và 16% trên tập xác thực. Quy tắc linh hoạt hơn chỉ sai 4% khi huấn luyện, nhưng sai 22% trên chính các hồ sơ xác thực đó. Nếu chọn theo tỷ lệ sai thấp hơn, chọn quy tắc đơn giản. Sau khi chốt mới báo kết quả của quy tắc này trên tập kiểm tra riêng.",
+    ],
+    task: [
+      "On a later cohort, a baseline that missed 15% now misses 28%, and a fitted rule moves from 12% to 27%. Does this by itself show that the fitted rule was too complex? Name two checks that could distinguish a changed cohort from a model-specific failure.",
+      "Ở đợt sau, cách dự báo làm mốc tăng tỷ lệ sai từ 15% lên 28%, còn mô hình đã huấn luyện tăng từ 12% lên 27%. Chỉ từ đó có thể kết luận mô hình quá phức tạp không? Nêu hai việc cần kiểm tra để phân biệt thay đổi chung của nhóm hồ sơ với lỗi riêng của mô hình.",
+    ],
+    answer: [
+      "No. The baseline degrades too, so the table alone does not diagnose complexity. Compare both rules by the same customer or data-source groups, and check whether outcome coverage, labeling or the mix of groups changed. A rise concentrated in a newly represented group means something different from a rise for only the fitted rule within comparable groups.",
+      "Không. Cách làm mốc cũng sai nhiều hơn, nên bảng kết quả chưa nói được nguyên nhân là độ phức tạp. So cả hai cách theo cùng nhóm khách hoặc nguồn dữ liệu; kiểm tra xem mức độ ghi nhận kết quả, cách gán nhãn hay tỷ trọng các nhóm có thay đổi không. Sai số tăng ở một nhóm mới xuất hiện khác với việc chỉ mô hình sai hơn trong những nhóm vẫn có thể so sánh.",
+    ],
+  },
   "similarity-distance-concept": {
     explanation: [
       "Scale and weight serve different purposes. Scaling puts input differences on comparable units. Weighting says how much a given difference should count. For a weighted Euclidean distance, multiply each squared difference by its weight, add the products, then take the square root. For weighted Manhattan distance, multiply each absolute difference by its weight and add, without taking a square root.",
