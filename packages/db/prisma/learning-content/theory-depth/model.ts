@@ -8,6 +8,7 @@ type Item = readonly [suffix: string, note: Note, visual?: {
   figure?: string;
   lab?: EconomicsModelKey;
   type?: "LESSON_EXPLORATION" | "LESSON_INTERACTIVE" | "LESSON_WORKSHOP";
+  id?: string;
 }];
 
 export type TheoryTarget = {
@@ -32,7 +33,7 @@ export function sectionDepth(courseId: string, key: string, items: readonly Item
   return items.map(([suffix, note, visual]): TheoryTarget => ({
     courseId,
     moduleId,
-    id: `${moduleId}-${suffix}`,
+    id: visual?.id ?? `${moduleId}-${suffix}`,
     type: visual?.type ?? (suffix === "introduction" ? "LESSON_INTRODUCTION" : "LESSON_TEXT"),
     note,
     visual,

@@ -16,7 +16,7 @@ test("every theory revision resolves to one scoped stock session and its visuals
   assert.equal(theoryTargets.length, new Set(theoryTargets.map(({id}) => id)).size);
   assert.deepEqual(theoryTargets.map(({id}) => id).sort(), Object.keys(stock).sort());
   for (const target of theoryTargets) {
-    assert.ok(target.id.startsWith(target.moduleId + "-"));
+    assert.ok(target.id.startsWith(target.courseId + "-"));
     assert.ok(target.moduleId.startsWith(target.courseId + "-"));
     assert.ok(target.note.every(([en, vi]) => en && vi && en !== vi), target.id);
     if (target.visual?.figure) {
