@@ -68,7 +68,7 @@ reconciled. Do not treat a new opening or a textbook link alone as completion.
 | Securities Analysis | 75 of 75, including the capstone. Eight openings have original bilingual PDFs. Added the claim-priority table, dividend-growth sensitivity and a bond price/yield lab. Verified the full saved inventory, bond price at par, download and slider behavior in both languages. |
 | Financial Investment | 74 of 74, including the capstone. Eight openings have original bilingual PDFs. Reworked policy, diversification and performance theory ahead of spreadsheet practice, and added an original correlation–volatility chart. Full saved inventory and representative enrolled pages checked. |
 | Derivatives Analysis | 78 of 78, including the capstone. Eight openings have original bilingual PDFs that follow the Hull chapter map. Added a payoff-versus-profit chart and expanded contract mechanics, model assumptions, and funded hedge controls. Full saved inventory and representative enrolled pages checked. |
-| Data Mining | Pending full course audit, beyond earlier targeted fixes |
+| Data Mining | 193 of 193, including the synthesis. Nine openings have original bilingual PDFs. Concepts, studio exercises, Weka/spreadsheet workshops, and the two video notes now teach the decision, assumptions and interpretation before application. The coding notebook remains optional. Full saved inventory and representative enrolled pages checked. |
 | Microeconomics | Previously revised textbook readings and openings; audit the remaining activities and verify full coverage |
 | Foundations of Data Analysis | Pending |
 | Research Methods in Finance and Banking | Pending |

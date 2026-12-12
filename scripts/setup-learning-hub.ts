@@ -957,13 +957,13 @@ async function main() {
       if (macroTextbookReadings) console.info(`Macroeconomics I: ${macroTextbookReadings} expanded textbook lessons.`);
       const macroCases = await provisionMacroCaseDepth(tx);
       if (macroCases) console.info(`Macroeconomics I: ${macroCases} expanded policy cases.`);
-      const theoryDepth = await provisionTheoryDepth(tx);
-      if (Object.keys(theoryDepth).length) console.info("Expanded theory sessions:", theoryDepth);
       await provisionDataMiningTextbookPath(tx);
       await provisionDataMiningWebPractice(tx);
       await provisionDataMiningWebQuestions(tx);
       await provisionDataMiningFeedback(tx);
       await provisionDataMiningConceptDepth(tx);
+      const theoryDepth = await provisionTheoryDepth(tx);
+      if (Object.keys(theoryDepth).length) console.info("Expanded theory sessions:", theoryDepth);
       for (const courseId of [
         ...(macroCreated ? [macroeconomics.id] : []),
         ...(researchCreated ? [researchMethods.id] : []),
