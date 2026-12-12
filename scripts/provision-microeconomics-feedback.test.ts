@@ -7,9 +7,9 @@ import {
   readCompletionCheck,
   selfCheckFeedback,
 } from "../apps/web/sites/learn/lib/completionRules";
-import { microFoundationsFeedback } from "../packages/db/prisma/learning-content/microeconomics/quick-check-foundations-feedback";
 import {
   applyMicroFeedback,
+  microAllFeedback,
   microFeedbackTargets,
   provisionMicroeconomicsFeedback,
 } from "./provision-microeconomics-feedback";
@@ -29,15 +29,15 @@ const expectedDrills = {
 };
 
 test("distinct bilingual explanations cover every stock target", () => {
-  assert.equal(microFeedbackTargets.size, 53);
+  assert.equal(microFeedbackTargets.size, 135);
   assert.deepEqual(
     [...microFeedbackTargets.keys()]
       .map((id) => id.slice(courseId.length + 1))
       .sort(),
-    Object.keys(microFoundationsFeedback).sort(),
+    Object.keys(microAllFeedback).sort(),
   );
-  const all = Object.values(microFoundationsFeedback).flat();
-  assert.equal(new Set(all).size, 106);
+  const all = Object.values(microAllFeedback).flat();
+  assert.equal(new Set(all).size, 270);
   assert.ok(all.every((text) => text.trim()));
 });
 
@@ -221,6 +221,16 @@ test(
               },
             });
             assert.equal(await provisionMicroeconomicsFeedback(tx), 2);
+            const updated = (await sessions()).flatMap((row) => {
+              const check = readCompletionCheck(row.completionCheck);
+              return check ? [check] : [];
+            });
+            assert.equal(updated.length, 141);
+            assert.ok(
+              updated.every(
+                (check) => check.explanation && check.explanationVi,
+              ),
+            );
             await validateCourseAssessments(tx, courseId);
             throw rollback;
           },
