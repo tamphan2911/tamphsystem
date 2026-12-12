@@ -672,9 +672,12 @@ in fiscal policy, money and banking, IS–LM, inflation and unemployment,
 and the open economy. It uses original figures for monetary transmission,
 interbank settlement, fiscal lags, the IS–LM rule comparison, the Phillips
 curve, and exchange-rate channels, with interactive graphs for IS and
-expected inflation. This brings the pass to 27 of the 75 Macroeconomics I
-text sessions. The 48 inherited concept/studio readings and the workshop,
-lab, video and ungraded practice reviews are not signed off. The six other
+expected inflation. Six inherited concept lessons also add definitions and
+model conditions before their existing examples: potential GDP, AD–AS,
+national accounts, fiscal leakages, the money-to-base ratio, and exchange-
+rate regimes. This brings the pass to 33 of the 75 Macroeconomics I text
+sessions. The other 42 concept/studio readings and the workshop, lab,
+video and ungraded practice reviews are not signed off. The six other
 courses retain their earlier first-session revision only for this pass.
 
 Reworked six inherited readings without changing their session IDs or order.

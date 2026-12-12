@@ -8,6 +8,7 @@ import { macroMoneyReadings } from "./textbook-money-depth";
 import { macroIslmReadings } from "./textbook-islm-depth";
 import { macroOutcomeReadings } from "./textbook-outcomes-depth";
 import { macroExternalReadings } from "./textbook-external-depth";
+import { macroInheritedDepth } from "./inherited-depth-extensions";
 
 export const macroTextbookReadings = {
   ...macroOverviewReadings,
@@ -26,6 +27,18 @@ export const macroTextbookFigures: Record<string, ReadingFigure> =
       keyFor(key),
       {
         ...plan.illustration,
+        target: { id: `macroeconomics-1-${key}` },
+        inline: true,
+      },
+    ]),
+  );
+
+export const macroInheritedFigures: Record<string, ReadingFigure> =
+  Object.fromEntries(
+    Object.entries(macroInheritedDepth).map(([key, plan]) => [
+      `macro-inherited-depth-${key}`,
+      {
+        ...plan.figure,
         target: { id: `macroeconomics-1-${key}` },
         inline: true,
       },

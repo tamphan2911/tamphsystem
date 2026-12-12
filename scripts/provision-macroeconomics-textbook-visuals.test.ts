@@ -8,6 +8,10 @@ import { economicsModelKey } from "../apps/web/sites/learn/lib/economicsModels";
 import { readingFigure } from "../packages/db/prisma/learning-content/lesson-figures";
 import { macroTextbookReadings } from "../packages/db/prisma/learning-content/macroeconomics/textbook-depth";
 import {
+  extendInheritedMacroReading,
+  macroInheritedDepth,
+} from "../packages/db/prisma/learning-content/macroeconomics/inherited-depth-extensions";
+import {
   deepenMacroTextbookReading,
   keyFor,
 } from "../packages/db/prisma/learning-content/macroeconomics/textbook-reading-depth-model";
@@ -53,6 +57,25 @@ test("bilingual theory precedes worked examples and the cited text and PDF remai
     }
 });
 
+test("inherited lessons preserve their worked text, links and figures after the new concept explanation", () => {
+  for (const [key, plan] of Object.entries(macroInheritedDepth))
+    for (const lang of [0, 1] as const) {
+      const old =
+        "Worked calculation.\n\n[Source](https://example.test/)\n\n::reading-figure original";
+      const body = extendInheritedMacroReading(key, old, lang);
+      assert.ok(body.indexOf(plan.theory[lang]) < body.indexOf(old), key);
+      assert.ok(body.includes(old), key);
+      assert.equal(
+        readingBlocks(body).filter((b) => b.kind === "answer").length,
+        1,
+        key,
+      );
+      assert.deepEqual(readingFigure(`macro-inherited-depth-${key}`)?.target, {
+        id: `macroeconomics-1-${key}`,
+      });
+    }
+});
+
 const url = process.env.MACRO_TEXTBOOK_VISUAL_DB;
 test(
   "exact stock content is deepened once, instructor edits are kept, and assessment paths are unchanged",
@@ -73,17 +96,33 @@ test(
                 include: { learnExercise: true },
               });
             const before = await query();
-            const ids = new Set(
-              Object.keys(macroTextbookReadings).map(
-                (key) => courseId + "-" + key,
-              ),
+            const candidates = [
+              ...Object.keys(macroTextbookReadings),
+              ...Object.keys(macroInheritedDepth),
+            ];
+            const ids = new Set(candidates.map((key) => courseId + "-" + key));
+            const pending = before.filter(
+              (row) =>
+                ids.has(row.id) &&
+                !row.content?.includes("::reading-figure macro-depth-") &&
+                !row.content?.includes(
+                  "::reading-figure macro-inherited-depth-",
+                ),
             );
-            const edited = before.find((row) => ids.has(row.id))!;
+            assert.ok(
+              pending.length,
+              "Use a fixture with stock lessons for this pass.",
+            );
+            const pendingIds = new Set(pending.map((row) => row.id));
+            const edited = pending[0]!;
             await tx.session.update({
               where: { id: edited.id },
               data: { contentVi: edited.contentVi + "\n\nGhi chú riêng." },
             });
-            assert.equal(await provisionMacroTextbookVisuals(tx), ids.size - 1);
+            assert.equal(
+              await provisionMacroTextbookVisuals(tx),
+              pending.length - 1,
+            );
             assert.ok(
               (
                 await tx.session.findUniqueOrThrow({ where: { id: edited.id } })
@@ -99,7 +138,7 @@ test(
             assert.equal(before.length, after.length);
             for (const [i, row] of after.entries()) {
               const prior = before[i]!;
-              if (!ids.has(row.id)) assert.deepEqual(row, prior);
+              if (!pendingIds.has(row.id)) assert.deepEqual(row, prior);
               else {
                 assert.deepEqual(row, {
                   ...prior,
@@ -107,8 +146,12 @@ test(
                   contentVi: row.contentVi,
                 });
                 for (const field of ["content", "contentVi"] as const) {
+                  const key = row.id.slice(courseId.length + 1);
+                  const minimum = macroInheritedDepth[key]
+                    ? prior[field]!.length + 440
+                    : 1.5 * prior[field]!.length;
                   assert.ok(
-                    row[field]!.length > 1.5 * prior[field]!.length,
+                    row[field]!.length > minimum,
                     row.id,
                   );
                   for (const link of prior[field]!.matchAll(
