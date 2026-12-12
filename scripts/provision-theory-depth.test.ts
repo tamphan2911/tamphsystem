@@ -62,6 +62,11 @@ test("theory precedes the example in both languages, and openings keep their dow
         if (target.visual?.openingReading) assert.equal(`/${pdf}`, depthReadingPath(target, lang));
       } else {
         assert.ok(updated.endsWith(body));
+        if (target.visual?.openingReading) {
+          const pdf = depthReadingPath(target, lang);
+          assert.ok(updated.includes(`(${pdf})`), target.id);
+          assert.equal(readFileSync(resolve("apps/web/public", `.${pdf}`)).subarray(0, 4).toString(), "%PDF");
+        }
       }
     }
   }

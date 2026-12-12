@@ -71,7 +71,7 @@ reconciled. Do not treat a new opening or a textbook link alone as completion.
 | Data Mining | 193 of 193, including the synthesis. Nine openings have original bilingual PDFs. Concepts, studio exercises, Weka/spreadsheet workshops, and the two video notes now teach the decision, assumptions and interpretation before application. The coding notebook remains optional. Full saved inventory and representative enrolled pages checked. |
 | Microeconomics | 184 teaching sessions covered: 102 written lessons from the prior textbook pass and 82 openings, labs, media notes and practice activities in this pass. Existing authorized OpenStax downloads and interactive graphs were retained. Full inventory and representative enrolled routes checked. |
 | Foundations of Data Analysis | 171 of 171. Eight bilingual opening downloads map to OpenStax and Witten/Waikato. Revised statistical reasoning, model selection and evaluation, supported by original residual and confusion-matrix figures and the existing scenario controls. Full saved inventory and representative English desktop and Vietnamese mobile pages checked. |
-| Research Methods in Finance and Banking | Pending |
+| Research Methods in Finance and Banking | 143 of 143, including the proposal project. Nine bilingual opening downloads follow Creswell and Creswell, with PRISMA, UCL EndNote, OpenStax and Clarivate references for the specialty sections. Revised workshops and interactive studios without changing the final project deliverables. Verified the saved inventory and representative enrolled pages in both languages. |
 | Crowd funding | Pending |
 | Business Analysis | Pending |
 | FinTech Entrepreneurship | Pending |

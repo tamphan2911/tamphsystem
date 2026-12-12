@@ -9,6 +9,10 @@ import { derivativesDepth } from "./derivatives";
 import { microActivities } from "./micro-activities";
 import { dataFoundationsStatistics } from "./data-foundations-statistics";
 import { dataFoundationsModeling } from "./data-foundations-modeling";
+import { researchDesignDepth } from "./research-design";
+import { researchEvidenceDepth } from "./research-evidence";
+import { researchMeasurementDepth } from "./research-measurement";
+import { researchReportingDepth } from "./research-reporting";
 import { miningFoundationsDepth } from "./mining-foundations";
 import { miningMethodsDepth } from "./mining-methods";
 import { miningApplicationDepth } from "./mining-applications";
@@ -49,6 +53,10 @@ export const theoryTargets = [
   ...microActivities,
   ...dataFoundationsStatistics,
   ...dataFoundationsModeling,
+  ...researchDesignDepth,
+  ...researchEvidenceDepth,
+  ...researchMeasurementDepth,
+  ...researchReportingDepth,
   ...miningFoundationsDepth,
   ...miningMethodsDepth,
   ...miningApplicationDepth,
