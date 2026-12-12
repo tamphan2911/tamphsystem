@@ -7,6 +7,8 @@ import { securitiesDepth } from "./securities";
 import { investmentDepth } from "./investment";
 import { derivativesDepth } from "./derivatives";
 import { microActivities } from "./micro-activities";
+import { dataFoundationsStatistics } from "./data-foundations-statistics";
+import { dataFoundationsModeling } from "./data-foundations-modeling";
 import { miningFoundationsDepth } from "./mining-foundations";
 import { miningMethodsDepth } from "./mining-methods";
 import { miningApplicationDepth } from "./mining-applications";
@@ -45,6 +47,8 @@ export const theoryTargets = [
   ...investmentDepth,
   ...derivativesDepth,
   ...microActivities,
+  ...dataFoundationsStatistics,
+  ...dataFoundationsModeling,
   ...miningFoundationsDepth,
   ...miningMethodsDepth,
   ...miningApplicationDepth,
