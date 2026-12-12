@@ -3,11 +3,21 @@ import { keyFor } from "./textbook-reading-depth-model";
 import { macroOverviewReadings } from "./textbook-overview-depth";
 import { macroMeasurementReadings } from "./textbook-measurement-depth";
 import { macroSpendingReadings } from "./textbook-spending-depth";
+import { macroFiscalReadings } from "./textbook-fiscal-depth";
+import { macroMoneyReadings } from "./textbook-money-depth";
+import { macroIslmReadings } from "./textbook-islm-depth";
+import { macroOutcomeReadings } from "./textbook-outcomes-depth";
+import { macroExternalReadings } from "./textbook-external-depth";
 
 export const macroTextbookReadings = {
   ...macroOverviewReadings,
   ...macroMeasurementReadings,
   ...macroSpendingReadings,
+  ...macroFiscalReadings,
+  ...macroMoneyReadings,
+  ...macroIslmReadings,
+  ...macroOutcomeReadings,
+  ...macroExternalReadings,
 };
 
 export const macroTextbookFigures: Record<string, ReadingFigure> =

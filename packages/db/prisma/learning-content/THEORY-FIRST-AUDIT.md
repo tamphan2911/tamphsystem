@@ -665,8 +665,17 @@ inflation charts, a 45-degree expenditure plot and original numeric tables.
 Each reading keeps its assigned online source and adds an independent check
 with a collapsed explanation. Relevant existing OpenStax PDFs are linked at
 the lesson. The test rehearses an exact-stock update, preservation of a one-
-language instructor edit and unchanged order and assessments. Other lesson
-types and the remaining sections are not signed off by this pass.
+language instructor edit and unchanged order and assessments.
+
+The next batch expands the fifteen remaining standalone textbook readings
+in fiscal policy, money and banking, IS–LM, inflation and unemployment,
+and the open economy. It uses original figures for monetary transmission,
+interbank settlement, fiscal lags, the IS–LM rule comparison, the Phillips
+curve, and exchange-rate channels, with interactive graphs for IS and
+expected inflation. This brings the pass to 27 of the 75 Macroeconomics I
+text sessions. The 48 inherited concept/studio readings and the workshop,
+lab, video and ungraded practice reviews are not signed off. The six other
+courses retain their earlier first-session revision only for this pass.
 
 Reworked six inherited readings without changing their session IDs or order.
 The opening now distinguishes real GDP growth from the estimated output gap
