@@ -192,6 +192,16 @@ no short-answer items.
 
 ### Data Mining: Syllabus Coverage
 
+All 48 existing inline quick checks now have English and Vietnamese feedback.
+The 39 new explanations use the inputs in the question, including review
+yield, histogram density, score cutoffs and training-only preprocessing.
+The optional text-encoding lesson now has separate English and Vietnamese
+Jupyter starter and solution files. A new exercise distinguishes token
+counts from phrase counts, with a solution hidden until expanded.
+All four notebook variants ran; the required course remains no-code.
+The populated upgrade preserved lesson positions, timed banks, instructor
+edits, a saved answer, enrollment progress, and a frozen final attempt.
+
 | Syllabus topic | Evidence students use |
 | --- | --- |
 | Workflow | Define the decision and observation unit, preserve the cutoff, and compare queues at equal review capacity. |
