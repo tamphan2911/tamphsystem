@@ -13,6 +13,23 @@ import {
 import { provisionSectionOpenings } from "./provision-section-openings";
 
 test("opening lessons teach before examples and contain their downloads", () => {
+  assert.deepEqual(
+    Object.fromEntries(
+      Object.entries(sectionOpenings).map(([course, plans]) => [
+        course,
+        Object.keys(plans).length,
+      ]),
+    ),
+    {
+      "macroeconomics-1": 8,
+      "macroeconomics-2": 8,
+      statistics: 8,
+      econometrics: 9,
+      "econometrics-2": 10,
+      "principles-of-accounting": 8,
+      "corporate-finance": 7,
+    },
+  );
   for (const [course, plans] of Object.entries(sectionOpenings))
     for (const [key, plan] of Object.entries(plans)) {
       for (const lang of [0, 1] as const) {

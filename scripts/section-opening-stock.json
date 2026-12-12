@@ -51,5 +51,24 @@
     "staggered-adoption": "8396b33a478a5e612ee05a10f3e4bec703c9febbaa9ff2155271799262cf47e8",
     "synthetic-control": "7faf6cf8a26cbd7eb6920cf5d6e2e233586f430d9ee0c12dadfd0468c9ffdf3b",
     "applied-time-series": "ced1373383c27dc665094c54467806f1b95aa19f931467f0baa5e0a45d04d202"
+  },
+  "principles-of-accounting": {
+    "foundations": "3f79bae049d5632c965713da7a59e399c9a3eca988ab1b3f5acc31b19ef739a4",
+    "transactions": "5e599b6e745088d965f0abaddc3b0cf3c44a253e53ca28f7583f0a598ddf072f",
+    "adjustments": "e22b8ed1c2a9d98e3aa0c9350814e822d86e9ada08fdab8dc21e9da717eec83d",
+    "closing": "b7d8e46f87ca92c2fac7be128c4a6d9affe39a7297a756f9cb832465d5764222",
+    "inventory": "d469438804da61a121af2e56e8a804b8f3c0bf5c674cf4dfc03fb37b1fb87ca5",
+    "cash-receivables": "2784a2e39eccddebeb937bad470f0bd3e295ad04f55adca9212673f27ad82c01",
+    "capital": "aae2dd6b93977e577b8c38d09a233290693e929997290e46ffd34bbaa9c4ecc5",
+    "cash-flow": "abeb71abcf33e18297a2ebefd0916b903d6fc9853273ddad5371cee101fd6daf"
+  },
+  "corporate-finance": {
+    "foundations": "5a752d633d14918d6068fccdcfc89b5aa152bf5581a4a1921f835ff4535ddf7d",
+    "time-value": "8bb389f793c754f7a30e95bf2b6dbec272be8e282c704078a865d96621d881b0",
+    "capital-budgeting": "92196697c36b616043668258322857f4d471c89962adea0ddf0a8566bcfd4dbe",
+    "project-risk": "43913c2d8b80017692e71b3890a867015a3d5d3f1f3708566eb483bc1bbe341d",
+    "valuation": "e967235f4e0b4bcf4e8b5baf4b5f8f482037cabfe6621b5c16a9c946e5904545",
+    "financing-structure": "6494a83b686a0a26cc3b4ebef789131e7510bb06f35a1542588e01bbfdc32697",
+    "liquidity": "aca5bac7a31e2666e2d636b4c6337fd099d35f7671504cbbc40c4cfa4350a2c9"
   }
 }

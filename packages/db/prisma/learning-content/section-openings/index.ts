@@ -7,6 +7,8 @@ import { statisticsInferenceOpenings } from "./statistics-inference";
 import { econometricsOneOpenings } from "./econometrics-one";
 import { econometricsTwoOpenings } from "./econometrics-two";
 import { econometricsTwoPanelOpenings } from "./econometrics-two-panel";
+import { accountingOpenings } from "./accounting";
+import { corporateOpenings } from "./corporate-finance";
 import type { Opening } from "./model";
 import { p } from "./model";
 
@@ -66,4 +68,6 @@ export const sectionOpenings: Readonly<
     ...econometricsTwoOpenings,
     ...econometricsTwoPanelOpenings,
   },
+  "principles-of-accounting": accountingOpenings,
+  "corporate-finance": corporateOpenings,
 };

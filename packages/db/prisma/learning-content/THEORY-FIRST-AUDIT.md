@@ -7,6 +7,22 @@ the 17 expansion courses also use this release requirement. The
 verify. The rows below are the starting review queue; candidate gaps must
 be checked against the actual course order before deciding what to change.
 
+### Seven-course first-session pass
+
+Expanded 58 stock section introductions: Macroeconomics I and II (8 each),
+Statistics (8), Econometrics I (9), Econometrics II (10), Principles of
+Accounting (8) and Corporate Finance (7). These lessons introduce definitions,
+assumptions, how to interpret the model or statement, an academic visual, a
+worked example and an independent problem with a collapsed answer. The
+update targets exact stock opening IDs and leaves later readings, sequence,
+progress and assessment rules untouched.
+
+Macroeconomics I reuses the assigned OpenStax PDF excerpts. Statistics uses
+attributed OpenIntro excerpts. The other five courses assign newly authored
+English and Vietnamese PDFs, with the textbook named separately for optional
+reading; these downloads are not publisher excerpts. This pass is the first
+session of each section, not a full re-audit of the seven courses.
+
 | Course | Foundations to trace before the first applied task | State |
 | --- | --- | --- |
 | Crowd funding | Contract rights and funding models; two-sided platforms and fees; debt and equity; governance and controls; descriptive, predictive and causal evidence | Earlier remaster added fifteen theory-first worked lessons. The [chapter pass](crowdfunding/README.md#textbook-chapter-practice) adds ten standalone readings and five ungraded practice sets before the reviews. Rehearsed preservation of all banks, learner records and instructor wording. |
