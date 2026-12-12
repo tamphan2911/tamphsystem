@@ -4,6 +4,10 @@ import { test } from "node:test";
 import { Prisma, PrismaClient } from "@prisma/client";
 import { selfCheckFeedback } from "../apps/web/sites/learn/lib/completionRules";
 import { crowdDraft } from "../packages/db/prisma/learning-content/crowdfunding";
+import {
+  bankingLessonId,
+  bankingReading,
+} from "../packages/db/prisma/learning-content/crowdfunding/banking-partnership";
 import { historyAndAccessPlans } from "../packages/db/prisma/learning-content/crowdfunding/history-and-access";
 import { crowdCourseId } from "../packages/db/prisma/learning-content/crowdfunding/model";
 import { crowdReadingSources } from "../packages/db/prisma/learning-content/crowdfunding/reading-sources";
@@ -12,6 +16,7 @@ import {
   provisionCrowdfundingFeedback,
 } from "./provision-crowdfunding-feedback";
 import { provisionCrowdfundingHistory } from "./provision-crowdfunding-history";
+import { provisionCrowdfundingBanking } from "./provision-crowdfunding-banking";
 import { provisionCrowdfundingSources } from "./provision-crowdfunding-sources";
 
 const feedbackById = new Map<string, readonly [string, string]>();
@@ -33,6 +38,12 @@ for (const [sectionKey, feedback] of Object.entries(crowdFeedbackSections)) {
         replacement.completionCheck,
       ]),
   );
+  if (bankingLessonId.startsWith(`${moduleId}-`)) {
+    updatedChecks.set(
+      bankingLessonId.slice(moduleId.length + 1),
+      bankingReading.completionCheck,
+    );
+  }
   for (const { key } of stockLessons)
     if (feedback[key]) feedbackById.set(`${moduleId}-${key}`, feedback[key]);
 
@@ -81,6 +92,7 @@ test(
       await assert.rejects(
         db.$transaction(
           async (tx) => {
+            await provisionCrowdfundingBanking(tx);
             await provisionCrowdfundingHistory(tx);
             await provisionCrowdfundingSources(tx);
             const repaired = crowdReadingSources[0];

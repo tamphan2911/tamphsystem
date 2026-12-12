@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { crowdDraft } from "../packages/db/prisma/learning-content/crowdfunding";
 import { fundingFeedback } from "../packages/db/prisma/learning-content/crowdfunding/funding-feedback";
+import { lendingFeedback } from "../packages/db/prisma/learning-content/crowdfunding/lending-feedback";
 import { crowdCourseId } from "../packages/db/prisma/learning-content/crowdfunding/model";
 import { platformFeedback } from "../packages/db/prisma/learning-content/crowdfunding/platform-feedback";
 import { crowdReadingSources } from "../packages/db/prisma/learning-content/crowdfunding/reading-sources";
@@ -8,6 +9,7 @@ import { crowdReadingSources } from "../packages/db/prisma/learning-content/crow
 export const crowdFeedbackSections = {
   "crowd-financing-models": fundingFeedback,
   "platforms-and-matching": platformFeedback,
+  "lending-and-investment": lendingFeedback,
 } as const;
 
 export async function provisionCrowdfundingFeedback(
