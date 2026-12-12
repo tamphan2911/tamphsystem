@@ -22,10 +22,16 @@ Syllabus 37, pp. 4–8, confirms that most of the course concerns cross-sectiona
 
 For each section author standalone bilingual theory lessons, then a lab with tested code, then self-checks and problems aligned to the assigned chapter. Where a publisher section lists Problems or Computer Exercises, assign by topic and use independent original variants for the LMS. The timed assessment pool is separate. This map is a coverage contract, not a release.
 
-## Draft progress
+## Teaching and release checks
+
+Each of the nine R labs now has a separate English and Vietnamese answer
+script beneath its collapsed solution. It runs against the matching
+localized starter in the same folder, using base R and the lesson's own
+data. All 18 answer files ran. The populated rollout kept the original
+prompts, practice resources, quiz positions, questions, and saved work.
 
 - [Economic data and prerequisite statistics](economic-data.ts) now separate study design and identifiers from definitions of center, spread, sampling variation, and statistical comparisons. Seven original self-checks follow the R lab; the lab verifies changed output, duplicate firm-year keys and missing identifiers. A separate [timed bank](economic-data-review.ts) covers data structure, measurement, study design and choice of comparison.
-- [Simple regression](simple-regression.ts) has five theory readings before its RStudio lab, five chapter self-checks, an open exercise reference, and a separate [timed bank](regression-review.ts). The learner code compares the OLS formula with `lm()`, verifies fitted values and residuals after changing units, and rejects unsupported edge cases. The draft bank passed ten non-repeating bilingual attempts. No course record or graded session is provisioned yet.
+- [Simple regression](simple-regression.ts) has five theory readings before its RStudio lab, five chapter self-checks, an open exercise reference, and a separate [timed bank](regression-review.ts). The learner code compares the OLS formula with `lm()`, verifies fitted values and residuals after changing units, and rejects unsupported edge cases. The bank passed ten non-repeating bilingual attempts.
 - [Multiple regression](multiple-regression.ts) has five readings and five ungraded checks. The lab keeps both models on the same rows, verifies the partial slope using residuals and direct OLS, checks what happens when a missing staff count is resolved, and rejects perfect collinearity. A separate [timed bank](multiple-regression-review.ts) tests common-sample comparison, sign of omitted-variable bias, uncertainty, and fit.
 - [Regression inference](regression-inference.ts) separates single-coefficient tests and intervals, coefficient contrasts, nested F tests, and large-sample Wald inference. The two local R scripts reproduce the nested F formula with base R, then recompute the test after an observation becomes incomplete. Five ungraded exercises precede the separate [timed bank](inference-review.ts).
 - [Functional forms and qualitative information](functional-forms.ts) covers level and log units, retransformation, reference groups, and conditional comparisons before the R lab. The lab tests releveling without changing predictions, exact finite-change contrasts, and boundaries involving zero outputs or insufficient variation within a group. The separate [timed bank](functional-forms-review.ts) tests the model's scale and the comparison, not recall of the lab's values.

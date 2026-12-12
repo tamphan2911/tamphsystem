@@ -173,6 +173,7 @@ import { provisionBusinessAnalysisFeedback } from "./provision-business-analysis
 import { provisionFintechDraft, releaseFintechCourse } from "./provision-fintech-entrepreneurship";
 import { provisionWebDesignDraft, releaseWebDesignCourse } from "./provision-web-design";
 import { provisionEconometricsDraft, releaseEconometricsCourse } from "./provision-econometrics";
+import { provisionEconometricsLabSolutions } from "./provision-econometrics-lab-solutions";
 import { completeEconometricsTwoDraft, provisionEconometricsTwoDid, provisionEconometricsTwoDiscontinuity, provisionEconometricsTwoDraft, provisionEconometricsTwoGraphs, provisionEconometricsTwoInstruments, provisionEconometricsTwoOverlap, provisionEconometricsTwoPanel, provisionEconometricsTwoStaggered, provisionEconometricsTwoSynthetic, provisionEconometricsTwoTimeSeries, releaseEconometricsTwo } from "./provision-econometrics-two";
 import { provisionBusinessInformationSystems } from "./provision-business-information-systems";
 import { provisionBusinessInformationWorkshopDownloads } from "./provision-business-information-workshop-downloads";
@@ -826,6 +827,7 @@ async function main() {
       await releaseWebDesignCourse(tx);
       await provisionEconometricsDraft(tx, author?.id);
       await releaseEconometricsCourse(tx);
+      await provisionEconometricsLabSolutions(tx);
       await provisionEconometricsTwoDraft(tx, author?.id);
       await provisionEconometricsTwoGraphs(tx);
       await provisionEconometricsTwoOverlap(tx);
