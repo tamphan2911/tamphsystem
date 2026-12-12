@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { crowdDraft } from "../packages/db/prisma/learning-content/crowdfunding";
+import { lendingClarity } from "../packages/db/prisma/learning-content/crowdfunding/lending-clarity";
 import { crowdCourseId } from "../packages/db/prisma/learning-content/crowdfunding/model";
 import { openingClarity } from "../packages/db/prisma/learning-content/crowdfunding/opening-clarity";
 import { platformClarity } from "../packages/db/prisma/learning-content/crowdfunding/platform-clarity";
@@ -8,6 +9,7 @@ import { rewriteCrowdPractice } from "../packages/db/prisma/learning-content/cro
 export const crowdPracticeRevisions = {
   "crowd-financing-models": openingClarity,
   "platforms-and-matching": platformClarity,
+  "lending-and-investment": lendingClarity,
 } as const;
 
 export async function provisionCrowdfundingPracticeClarity(

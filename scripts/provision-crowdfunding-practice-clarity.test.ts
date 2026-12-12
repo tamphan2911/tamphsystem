@@ -31,7 +31,7 @@ const entries = Object.entries(crowdPracticeRevisions).flatMap(
 );
 
 test("each bilingual edit updates the intended practice and retains links and collapsed solutions", () => {
-  assert.equal(entries.length, 16);
+  assert.equal(entries.length, 22);
   assert.equal(new Set(entries.map(({ id }) => id)).size, entries.length);
   for (const { lesson, revision, section } of entries) {
     for (const lang of [0, 1] as const) {
@@ -53,7 +53,7 @@ test("each bilingual edit updates the intended practice and retains links and co
           readingBlocks(body).filter(({ kind }) => kind === "answer"),
         );
       assert.deepEqual(urls(next), urls(body));
-      if (section === "crowd-financing-models")
+      if (section !== "platforms-and-matching")
         assert.match(
           revision.after[lang],
           lang ? /(?:triệu|nghìn) đồng/ : /VND/,
