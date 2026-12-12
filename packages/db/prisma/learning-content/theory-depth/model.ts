@@ -7,7 +7,7 @@ type Note = readonly [heading: FigureText, explanation: FigureText, boundary: Fi
 type Item = readonly [suffix: string, note: Note, visual?: {
   figure?: string;
   lab?: EconomicsModelKey;
-  type?: "LESSON_EXPLORATION" | "LESSON_INTERACTIVE" | "LESSON_WORKSHOP";
+  type?: "LESSON_INTRODUCTION" | "LESSON_EXPLORATION" | "LESSON_INTERACTIVE" | "LESSON_WORKSHOP" | "LESSON_VIDEO" | "PROJECT";
   id?: string;
 }];
 

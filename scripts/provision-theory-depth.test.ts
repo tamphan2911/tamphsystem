@@ -9,6 +9,9 @@ import { sectionOpenings } from "../packages/db/prisma/learning-content/section-
 import { openingBody } from "../packages/db/prisma/learning-content/section-openings/model";
 import { theoryTargets } from "../packages/db/prisma/learning-content/theory-depth";
 import { expandTheory } from "../packages/db/prisma/learning-content/theory-depth/model";
+import { macroTextbookReadings } from "../packages/db/prisma/learning-content/macroeconomics/textbook-depth";
+import { macroInheritedDepth } from "../packages/db/prisma/learning-content/macroeconomics/inherited-depth-extensions";
+import { macroCaseDepth } from "../packages/db/prisma/learning-content/macroeconomics/case-depth";
 import stock from "./theory-depth-stock.json";
 import { provisionTheoryDepth } from "./provision-theory-depth";
 
@@ -85,6 +88,24 @@ test("a seeded LMS has every revision, skips a one-language edit, and remains id
         assert.ok(row.content?.includes(target.note[0][0]), target.id);
         assert.ok(row.contentVi?.includes(target.note[0][1]), target.id);
       }
+      const courseIds = [...new Set(theoryTargets.map(({courseId}) => courseId))];
+      const teaching = await tx.session.findMany({
+        where: {
+          module: { courseId: {in: courseIds} },
+          assessmentKind: null,
+          type: {not: "EXERCISE_QUIZ"},
+        },
+        select: {id: true},
+      });
+      const coveredEarlier = [
+        ...Object.keys(macroTextbookReadings).map(key => "macroeconomics-1-" + key),
+        ...Object.keys(macroInheritedDepth).map(key => "macroeconomics-1-" + key),
+        ...Object.keys(macroCaseDepth).map(key => "macroeconomics-1-" + key + "-quarterly-policy-case-v1"),
+      ];
+      assert.deepEqual(
+        teaching.map(({id}) => id).sort(),
+        [...new Set([...byId.keys(), ...coveredEarlier])].sort(),
+      );
       const revised = rows.find(row => row.id === "macroeconomics-2-fiscal-debt-ratio-reconciliation")!;
       const override = revised.contentVi + "\n\nInstructor edit.";
       await tx.session.update({where: {id: revised.id}, data: {contentVi: override}});
