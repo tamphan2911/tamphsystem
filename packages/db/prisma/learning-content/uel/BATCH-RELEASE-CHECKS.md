@@ -42,6 +42,16 @@ counts required assessments only, not additional timed exercises.
   Each final exam redirected a guest to sign-in. The four Data Mining
   notebooks, eight Business Information Systems CSVs, and 18 Econometrics I
   solution scripts added in this pass matched the tested files served live.
+- The populated local catalog has no unresolved session or local download
+  targets in Markdown or resource fields for the tracked 13 courses. This is a
+  path check, not a substitute for checking the relevance of a reading.
+- Machine Learning's explanations of neighbor voting, SVM probabilities and
+  leaf audits now point to their matching Jupyter examples and practice. All
+  128 existing lesson notebooks executed, and practice solutions stay collapsed.
+- In Macroeconomics I, the GDP/price/labor comparison now distinguishes a
+  change in the number employed from a change in the unemployment rate.
+  The indicators, saving, fiscal instruments and IS–LM readings each use
+  a new independent exercise with a collapsed solution in both languages.
 - Course-specific database rehearsals kept instructor changes, prior completions,
   enrollment progress, and frozen attempts. They did not use production accounts
   or production student data. Each course's source map records the textbook or

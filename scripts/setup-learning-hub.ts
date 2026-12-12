@@ -141,6 +141,7 @@ import { provisionMacroeconomicsTheoryPractice } from "./provision-macroeconomic
 import { provisionMacroeconomicsMediaPractice } from "./provision-macroeconomics-media-practice";
 import { provisionMacroeconomicsFoundations } from "./provision-macroeconomics-foundations";
 import { provisionMacroeconomicsFeedback } from "./provision-macroeconomics-feedback";
+import { provisionMacroShortReadingPractice } from "./provision-macro-short-reading-practice";
 import { provisionMacroeconomicsTwoAssessments, provisionMacroeconomicsTwoDraft, provisionMacroeconomicsTwoIntroductions, releaseMacroeconomicsTwo } from "./provision-macroeconomics-2";
 import { provisionMacroeconomicsTwoTheory } from "./provision-macroeconomics-2-theory";
 import { provisionTheoryCoherence } from "./provision-theory-coherence";
@@ -920,6 +921,7 @@ async function main() {
       await provisionMacroClinicSolutions(tx);
       await provisionMacroeconomicsFeedback(tx);
       await provisionMacroeconomicsReasoningBank(tx);
+      await provisionMacroShortReadingPractice(tx);
       await provisionMicroeconomicsInherited(tx);
       await provisionMicroeconomicsChapterPractice(tx);
       await provisionMicroeconomicsFirmBank(tx);
