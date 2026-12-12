@@ -37,6 +37,7 @@ import { dataFoundationsFigures } from "../theory-depth/data-foundations-figures
 import { researchMethodsFigures } from "../theory-depth/research-methods-figures";
 import { crowdfundingFigures } from "../theory-depth/crowdfunding-figures";
 import { businessAnalysisFigures } from "../theory-depth/business-analysis-figures";
+import { fintechFigures } from "../theory-depth/fintech-figures";
 
 const periods = [1, 2, 3, 4, 5, 6, 7, 8];
 const trend = [100, 104, 108, 112, 116, 120, 124, 128];
@@ -73,6 +74,7 @@ export const readingFigureCatalog = {
   ...researchMethodsFigures,
   ...crowdfundingFigures,
   ...businessAnalysisFigures,
+  ...fintechFigures,
   ...dataVisualizationFigures,
   ...comparisonFigures,
   ...distributionFigures,

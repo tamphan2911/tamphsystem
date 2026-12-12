@@ -95,6 +95,14 @@ test("bond yield moves the price marker along a decreasing curve through par", (
   }
 });
 
+test("the FinTech lab crosses the fixed cost line at 60 accounts", () => {
+  const model = economicsModels["fintech-break-even"];
+  assert.deepEqual(model.sample(60).point, [60, 12]);
+  assert.equal(model.sample(60).values[1]?.[1], 0);
+  assert.ok(model.sample(55).values[1]![1] < 0);
+  assert.ok(model.sample(65).values[1]![1] > 0);
+});
+
 test("a seeded LMS has every revision, skips a one-language edit, and remains idempotent", {skip: !url}, async () => {
   assert.equal(new URL(url!).hostname, "127.0.0.1");
   const db = new PrismaClient({ datasourceUrl: url });
@@ -135,6 +143,7 @@ test("a seeded LMS has every revision, skips a one-language edit, and remains id
       const retainedReadings = [
         ["crowdfunding-and-crowd-markets", 139],
         ["business-analysis", 148],
+        ["fintech-entrepreneurship", 113],
       ].flatMap(([course, total]) => {
         const readings = teaching.filter(row =>
           row.type === "LESSON_TEXT" && row.id.startsWith(`${course}-`) && !byId.has(row.id),

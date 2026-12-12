@@ -520,6 +520,29 @@ export const economicsModels = {
       };
     },
   },
+  "fintech-break-even": {
+    title: ["Contribution versus monthly fixed cost", "Số dư đảm phí và chi phí cố định hằng tháng"],
+    axes: [["Paying accounts per month", "Số tài khoản trả phí mỗi tháng"], ["Million VND per month", "Triệu đồng mỗi tháng"]],
+    range: [120, 24],
+    control: ["Paying accounts", "Số tài khoản trả phí"],
+    slider: [0, 120, 40, 5],
+    sample(accounts) {
+      const contribution = accounts * 0.2;
+      return {
+        curves: [],
+        paths: [
+          [["Contribution (0.2 million per account)", "Đóng góp (0,2 triệu mỗi tài khoản)"], [[0, 0], [120, 24]]],
+          [["Fixed cost (12 million)", "Chi phí cố định (12 triệu)"], [[0, 12], [120, 12]]],
+        ],
+        point: [accounts, contribution],
+        values: [
+          [["Monthly contribution (million VND)", "Số dư đảm phí tháng (triệu đồng)"], contribution],
+          [["Monthly operating result (million VND)", "Kết quả hoạt động tháng (triệu đồng)"], contribution - 12],
+          [["Break-even accounts", "Số tài khoản hòa vốn"], 60],
+        ],
+      };
+    },
+  },
   "macro-two-expenditure": lines(
     {
       title: ["Autonomous spending and equilibrium output", "Chi tiêu tự định và sản lượng cân bằng"],

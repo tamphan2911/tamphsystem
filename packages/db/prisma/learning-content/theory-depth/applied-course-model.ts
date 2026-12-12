@@ -1,4 +1,5 @@
-import { p, type FigureText } from "../lesson-figures/model";
+import type { FigureText } from "../lesson-figures/model";
+import type { EconomicsModelKey } from "../../../../../apps/web/sites/learn/lib/economicsModels";
 import { modelNote, sectionDepth } from "./model";
 
 export const a = modelNote;
@@ -12,6 +13,7 @@ type Opening = {
   example: FigureText;
   check: FigureText;
   figure?: string;
+  lab?: EconomicsModelKey;
 };
 type Activity = readonly [id: string, note: Note, figure?: string];
 
@@ -20,13 +22,10 @@ export function appliedUnit(
   activities: readonly Activity[], review: Note, reviewId = "textbook-chapter-practice-v1",
 ) {
   return sectionDepth(course, key, [
-    ["introduction", opening.note, { figure: opening.figure, openingReading: {
+    ["introduction", opening.note, { figure: opening.figure, lab: opening.lab, openingReading: {
       title: opening.note[0], reference: opening.reading, example: opening.example, check: opening.check,
     } }],
     ...activities.map(([id, note, figure]) => [id, note, { ...workshop, figure }] as const),
     [reviewId, review, practice],
   ]);
 }
-
-export const explainDecision = (en: string, vi: string, check: FigureText, caution: FigureText): Note =>
-  [p(en, vi), check, caution];
