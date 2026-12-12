@@ -154,4 +154,17 @@ export const theoryDepthFigures = {
       points: [5, 10].map(r => ({at: [r, 100 / (1 + r / 100) ** 5] as const, tone: 1})),
     }, {xDomain: [0, 20], yDomain: [35, 105]})],
   },
+  "depth-finance-npv-profile": {
+    kind: "plots", inline: true,
+    target: {id: "corporate-finance-capital-budgeting-textbook-irr-v1"},
+    title: p("The higher IRR can belong to the smaller project", "Dự án nhỏ hơn có thể có IRR cao hơn"),
+    caption: p("Illustrative one-period projects: small pays 13 on an investment of 10; large pays 120 on an investment of 100. The zeros are 30% and 20%. At a 10% required rate, the large project has higher NPV (9.09 versus 1.82).", "Hai dự án một kỳ: phương án nhỏ bỏ 10 thu 13; phương án lớn bỏ 100 thu 120. NPV bằng không lần lượt tại 30% và 20%. Nếu tỷ suất yêu cầu là 10%, dự án lớn có NPV cao hơn (9,09 so với 1,82)."),
+    panels: [panel([p("Discount rate (%)", "Lãi suất chiết khấu (%)"), p("NPV (units)", "NPV (đơn vị)")], {
+      lines: [
+        {points: Array.from({length: 36}, (_, r) => [r, 13 / (1 + r / 100) - 10] as const), tone: 0},
+        {points: Array.from({length: 36}, (_, r) => [r, 120 / (1 + r / 100) - 100] as const), tone: 1},
+        {points: [[0, 0], [35, 0]], tone: 2, dashed: true},
+      ],
+    }, {xDomain: [0, 35], yDomain: [-12, 22], legend: [p("Small project", "Dự án nhỏ"), p("Large project", "Dự án lớn"), value("NPV = 0")]})],
+  },
 } satisfies Readonly<Record<string, ReadingFigure>>;

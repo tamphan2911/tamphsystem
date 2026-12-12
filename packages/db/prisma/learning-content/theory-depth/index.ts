@@ -1,4 +1,5 @@
 import { accountingDepth } from "./accounting";
+import { financeDepth } from "./finance";
 import { businessTheoryDepth } from "./business";
 import { econometricsDepth } from "./econometrics";
 import { macroTwoDepth } from "./macro-two";
@@ -12,4 +13,5 @@ export const theoryTargets = [
   ...econometricsDepth,
   ...businessTheoryDepth,
   ...accountingDepth,
+  ...financeDepth,
 ];
