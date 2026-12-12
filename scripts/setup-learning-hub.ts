@@ -102,6 +102,7 @@ import { provisionMachineLearningRemaster } from "./provision-machine-learning-r
 import { provisionMlTeachingDepth } from "./provision-ml-teaching-depth";
 import { provisionMlLessonNotebooks } from "./provision-ml-lesson-notebooks";
 import { provisionMlConceptGuides } from "./provision-ml-concept-guides";
+import { provisionMlModelCaseNotebooks } from "./provision-ml-model-case-notebooks";
 import { provisionMlAppliedNotebooks } from "./provision-ml-applied-notebooks";
 import {
   provisionMlEvidenceBank,
@@ -783,6 +784,7 @@ async function main() {
       await provisionMlRegressionBank(tx);
       await provisionMlSyllabusLessons(tx);
       await provisionMlConceptGuides(tx);
+      await provisionMlModelCaseNotebooks(tx);
       await provisionDataMiningRemaster(tx);
       await provisionDataMiningTeaching(tx);
       await provisionDataMiningTheory(tx);

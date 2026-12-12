@@ -52,6 +52,8 @@ counts required assessments only, not additional timed exercises.
 - Machine Learning's explanations of neighbor voting, SVM probabilities and
   leaf audits now point to their matching Jupyter examples and practice. All
   128 existing lesson notebooks executed, and practice solutions stay collapsed.
+  Eight more worked model readings now run in Jupyter before the graded
+  submission. Each has a fresh dataset and an answer notebook in both languages.
 - In Macroeconomics I, the GDP/price/labor comparison now distinguishes a
   change in the number employed from a change in the unemployment rate.
   The indicators, saving, fiscal instruments and IS–LM readings each use

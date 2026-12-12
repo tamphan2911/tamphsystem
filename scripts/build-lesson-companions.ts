@@ -453,7 +453,7 @@ for (const plan of [...mlAppliedNotebooks, mlArimaOrdersNotebook]) {
     }
   }
 }
-for (const [key, item] of Object.entries(mlCasework))
+for (const [key, item] of Object.entries(mlCasework)) {
   exercise(
     mlCompanion(key),
     item.title,
@@ -462,6 +462,22 @@ for (const [key, item] of Object.entries(mlCasework))
     item.examples[0]!,
     item.explanation,
   );
+  const sample = item.examples[0]!;
+  const variation = item.examples[1]!;
+  for (const lang of [0, 1] as const) {
+    for (const solution of [false, true]) {
+      notebook(companionPath(mlCompanion(key + "-case"), lang, solution), [
+        markdown(`# ${item.title[lang]}\n\n${item.task[lang]}`),
+        markdown(lang ? "## 1. Chạy ví dụ\n\nMở bằng Jupyter Notebook với kernel Python 3. Không cần cài thêm thư viện." : "## 1. Run the example\n\nOpen in Jupyter Notebook with a Python 3 kernel. No extra packages are required."),
+        code(mlFunction(item.solution) + "\n\n" + sampleCode(sample) + "\nresult = solve(data)\nassert result == expected, (result, expected)\nprint(json.dumps(result, ensure_ascii=False))"),
+        markdown((lang ? "## 2. Kiểm tra với dữ liệu mới\n\nGọi lại `solve` với `fresh_data`. In kết quả và giải thích một quy tắc làm đầu ra thay đổi." : "## 2. Check with fresh data\n\nCall `solve` again with `fresh_data`. Print the result and explain one rule that changes the output.") + (solution ? "\n\n" + item.explanation[lang] : "")),
+        code(`fresh_data = json.loads(${pythonLiteralJson(variation[0])})\n` + (solution
+          ? `fresh_result = solve(fresh_data)\nreference = json.loads(${pythonLiteralJson(variation[1])})\nassert fresh_result == reference, (fresh_result, reference)\nprint(json.dumps(fresh_result, ensure_ascii=False))`
+          : "# TODO: use fresh_data")),
+      ]);
+    }
+  }
+}
 
 const dispatch = JSON.parse(
   readFileSync(

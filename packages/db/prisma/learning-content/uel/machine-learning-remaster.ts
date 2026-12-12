@@ -1,4 +1,5 @@
 import { independentPractice } from "../reading-structure";
+import { companionLink, mlCompanion } from "../coding-companions";
 import { mlFoundations } from "./machine-learning-remaster-foundations";
 import { mlModels } from "./machine-learning-remaster-models";
 import type { ModelCase } from "./machine-learning-remaster-types";
@@ -133,6 +134,31 @@ const caseGoals: Record<ModelCaseKey, Text> = {
   ],
 };
 
+export function addModelCaseNotebook(
+  body: string,
+  key: ModelCaseKey,
+  lang: 0 | 1,
+) {
+  const heading = lang ? "## Tự luyện tập\n\n" : "## Try it yourself\n\n";
+  const example = mlCompanion(key + "-case");
+  if (!body.includes(heading) || !body.includes("\n\n::end-reading-answer"))
+    return body;
+  const instructions = lang
+    ? "Mở bằng Jupyter Notebook. Chạy ô ví dụ, sau đó gọi lại hàm với dữ liệu mới ở ô luyện tập."
+    : "Open in Jupyter Notebook. Run the worked example, then call the same function with the fresh data in the practice cell.";
+  return body
+    .replace("Reference output: `", "Reference output:\n\n`")
+    .replace("Kết quả đối chiếu: `", "Kết quả đối chiếu:\n\n`")
+    .replace(
+      heading,
+      heading + companionLink(example, lang) + " " + instructions + "\n\n",
+    )
+    .replace(
+      "\n\n::end-reading-answer",
+      "\n\n" + companionLink(example, lang, true) + "\n\n::end-reading-answer",
+    );
+}
+
 export function modelCaseWork(key: ModelCaseKey) {
   const plan: ModelCase = mlCasework[key];
   const [input, answer] = plan.examples[0]!;
@@ -187,8 +213,8 @@ export function modelCaseWork(key: ModelCaseKey) {
       type: "LESSON_TEXT" as const,
       title: plan.title[0],
       titleVi: plan.title[1],
-      content: worked(0),
-      contentVi: worked(1),
+      content: addModelCaseNotebook(worked(0), key, 0),
+      contentVi: addModelCaseNotebook(worked(1), key, 1),
       estimatedMinutes: 18,
     },
     submit: {
