@@ -18,8 +18,8 @@ const targets = new Map(
 );
 const url = process.env.DATA_MINING_DEPTH_TEST_DATABASE_URL;
 
-test("19 bilingual concepts lead with the mechanism, then use independent practice and a closed answer", () => {
-  assert.equal(targets.size, 19);
+test("25 bilingual concepts lead with the mechanism, then use independent practice and a closed answer", () => {
+  assert.equal(targets.size, 25);
   for (const expansion of targets.values())
     for (const lang of [0, 1] as const) {
       const stub = lang
@@ -98,7 +98,10 @@ test(
               });
             const bank = await questions();
             const before = await sessions();
-            assert.equal(await provisionDataMiningConceptDepth(tx), 18);
+            assert.equal(
+              await provisionDataMiningConceptDepth(tx),
+              targets.size - 1,
+            );
             assert.equal(await provisionDataMiningConceptDepth(tx), 0);
             const after = await sessions();
             for (const [i, row] of after.entries()) {

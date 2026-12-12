@@ -3,6 +3,7 @@ import {
   deepenMiningConcept,
   miningConceptDepth,
 } from "../packages/db/prisma/learning-content/uel/data-mining-concept-depth";
+import { miningDiagnosticsDepth } from "../packages/db/prisma/learning-content/uel/data-mining-diagnostics-depth";
 import { miningMethodDepth } from "../packages/db/prisma/learning-content/uel/data-mining-method-depth";
 import { lessonContentFingerprint } from "./lesson-content-fingerprint";
 
@@ -10,6 +11,7 @@ const courseId = "data-mining";
 export const miningDepthTargets = {
   ...miningConceptDepth,
   ...miningMethodDepth,
+  ...miningDiagnosticsDepth,
 };
 const stock: Readonly<Record<string, string>> = {
   "workflow-cutoff-concept":
@@ -50,6 +52,18 @@ const stock: Readonly<Record<string, string>> = {
     "aa17daa6a6e35156f0c76b736c66dd4af486cec04acdb812282f32c1afa0b79e",
   "text-text-evaluation-concept":
     "5f8514858847adc1ef5c8251e2e148dbcbbf55627da6dba22e62581470b9c84e",
+  "similarity-distance-concept":
+    "5ee224daa7a7ad1d4748ce87bb9a8afba81f16ff3989a09b68188c9901314c7e",
+  "similarity-hierarchy-concept":
+    "6c8dcf9b362c566f704a623121a077cd7c22c2dc1759607aa66d79a0a5b53e93",
+  "evaluation-regression-concept":
+    "a28a6dd6696817d4f821e1d0adc1ddac474efd2f22869874e6988bee60567e36",
+  "web-permission-concept":
+    "9748f725523bf7bd6ba387698728f303c3149cb4555b8e6a1603769f648d744b",
+  "web-provenance-concept":
+    "882184338e7cd4b8e913109c4c0e89da7f6c60fa2b47004a1413a05c96cafaf9",
+  "text-corpus-concept":
+    "b2db0102ccf541a29a850738f5d6661ac28622ec9fc4c8adaf9bc7e795c0dbec",
 };
 
 export async function provisionDataMiningConceptDepth(

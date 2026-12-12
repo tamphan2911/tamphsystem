@@ -6,21 +6,21 @@ all lessons have completed editorial review. The seven additional catalog
 courses still planned in [Course Expansion](../COURSE-EXPANSION.md) are not
 covered by this report.
 
-| Course | Sections | Sessions | Explained inline checks | Timed section/midterm/final | Review source |
-| --- | ---: | ---: | ---: | --- | --- |
-| Introduction to Python | 8 | 188 | 67 | 8/1/1 | [Syllabus and notebooks](COURSE-QUALITY-AUDIT.md#introduction-to-python-syllabus-coverage) |
-| Machine Learning | 8 | 182 | 81 | 8/1/1 | [Theory and tested applications](COURSE-QUALITY-AUDIT.md#machine-learning-syllabus-coverage) |
-| Data Mining | 9 | 204 | 48 | 9/1/1 | [No-code path and materials](COURSE-QUALITY-AUDIT.md#data-mining-syllabus-coverage) |
-| Microeconomics | 10 | 212 | 141 | 10/1/1 | [Theory-first sequence](../THEORY-FIRST-AUDIT.md) |
-| Macroeconomics I | 8 | 206 | 137 | 8/1/1 | [Reading and practice audit](COURSE-QUALITY-AUDIT.md) |
-| Macroeconomics II | 8 | 86 | 32 | 8/1/1 | [CORE Econ sequence](../THEORY-FIRST-AUDIT.md#macroeconomics-ii-core-econ-sequence) |
-| Large-Scale Data Analytics | 6 | 160 | 98 | 6/1/1 | [Syllabus, files and code](../large-scale-data-analytics/RELEASE-AUDIT.md) |
-| Crowd funding | 5 | 173 | 145 | 5/1/1 | [Textbook and syllabus audit](../crowdfunding/SYLLABUS-AUDIT.md) |
-| Business Analysis | 8 | 193 | 150 | 8/1/1 | [Textbook, syllabus and release](../business-analysis/README.md) |
-| FinTech Entrepreneurship | 8 | 177 | 150 | 8/1/1 | [Textbook and syllabus crosswalk](../fintech-entrepreneurship/README.md) |
-| Web Design and Defensive Security | 8 | 101 | 73 | 8/1/1 | [Course and defensive scope](../web-design-and-security/README.md) |
-| Econometrics I | 9 | 82 | 0 | 9/1/1 | [Textbook path and R labs](../econometrics/README.md) |
-| Business Information Systems | 8 | 63 | 0 | 8/1/1 | [Textbook path and workshop CSVs](../business-information-systems/README.md) |
+| Course                            | Sections | Sessions | Explained inline checks | Timed section/midterm/final | Review source                                                                                |
+| --------------------------------- | -------: | -------: | ----------------------: | --------------------------- | -------------------------------------------------------------------------------------------- |
+| Introduction to Python            |        8 |      188 |                      67 | 8/1/1                       | [Syllabus and notebooks](COURSE-QUALITY-AUDIT.md#introduction-to-python-syllabus-coverage)   |
+| Machine Learning                  |        8 |      182 |                      81 | 8/1/1                       | [Theory and tested applications](COURSE-QUALITY-AUDIT.md#machine-learning-syllabus-coverage) |
+| Data Mining                       |        9 |      204 |                      48 | 9/1/1                       | [No-code path and materials](COURSE-QUALITY-AUDIT.md#data-mining-syllabus-coverage)          |
+| Microeconomics                    |       10 |      212 |                     141 | 10/1/1                      | [Theory-first sequence](../THEORY-FIRST-AUDIT.md)                                            |
+| Macroeconomics I                  |        8 |      206 |                     137 | 8/1/1                       | [Reading and practice audit](COURSE-QUALITY-AUDIT.md)                                        |
+| Macroeconomics II                 |        8 |       86 |                      32 | 8/1/1                       | [CORE Econ sequence](../THEORY-FIRST-AUDIT.md#macroeconomics-ii-core-econ-sequence)          |
+| Large-Scale Data Analytics        |        6 |      160 |                      98 | 6/1/1                       | [Syllabus, files and code](../large-scale-data-analytics/RELEASE-AUDIT.md)                   |
+| Crowd funding                     |        5 |      173 |                     145 | 5/1/1                       | [Textbook and syllabus audit](../crowdfunding/SYLLABUS-AUDIT.md)                             |
+| Business Analysis                 |        8 |      193 |                     150 | 8/1/1                       | [Textbook, syllabus and release](../business-analysis/README.md)                             |
+| FinTech Entrepreneurship          |        8 |      177 |                     150 | 8/1/1                       | [Textbook and syllabus crosswalk](../fintech-entrepreneurship/README.md)                     |
+| Web Design and Defensive Security |        8 |      101 |                      73 | 8/1/1                       | [Course and defensive scope](../web-design-and-security/README.md)                           |
+| Econometrics I                    |        9 |       82 |                       0 | 9/1/1                       | [Textbook path and R labs](../econometrics/README.md)                                        |
+| Business Information Systems      |        8 |       63 |                       0 | 8/1/1                       | [Textbook path and workshop CSVs](../business-information-systems/README.md)                 |
 
 Econometrics I and Business Information Systems use ungraded end-of-section
 practice with its own disclosed answers, not inline choices. The zero counts
@@ -51,9 +51,11 @@ counts required assessments only, not additional timed exercises.
 
 - The breadth check does not establish that every explanation sounds natural
   in Vietnamese, or that each source supports the exact task. Read the
-  inherited thin lessons on their merits. In Data Mining, 19 concept readings
-  have been expanded. Review the remaining short readings, including distance
-  weighting, hierarchical linkage, web provenance and regression diagnostics.
+  inherited thin lessons on their merits. In Data Mining, 25 concept readings
+  have been expanded, including weighted distance, linkage, regression
+  diagnostics, web provenance and corpus design. The selection-versus-projection
+  reading was kept as written: it already distinguishes the two methods and
+  ties both to training-only fitting and the relevant textbook section.
   The 150-word signal is only a triage tool, not a lesson-length target.
 - The authenticated production learner path has not been tested using an
   enrolled production account. Local browser sessions, public production paths,
