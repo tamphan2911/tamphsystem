@@ -49,6 +49,8 @@ counts required assessments only, not additional timed exercises.
 - The populated local catalog has no unresolved session or local download
   targets in Markdown or resource fields for the tracked 13 courses. This is a
   path check, not a substitute for checking the relevance of a reading.
+  Production returned a successful response for 1,133 distinct lesson asset
+  and figure URLs across those courses plus R and Python for Finance.
 - Machine Learning's explanations of neighbor voting, SVM probabilities and
   leaf audits now point to their matching Jupyter examples and practice. All
   128 existing lesson notebooks executed, and practice solutions stay collapsed.
@@ -58,6 +60,8 @@ counts required assessments only, not additional timed exercises.
   change in the number employed from a change in the unemployment rate.
   The indicators, saving, fiscal instruments and IS–LM readings each use
   a new independent exercise with a collapsed solution in both languages.
+  The GDP growth overview and calculation reading now teach different skills
+  under their original session IDs.
 - Eight Microeconomics lessons use new or separated practice, from the
   production frontier and demand shifts to shutdown and external costs.
   Existing graph, textbook and interactive activities were retained.
