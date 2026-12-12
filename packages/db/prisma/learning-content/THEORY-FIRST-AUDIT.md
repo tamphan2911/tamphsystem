@@ -131,6 +131,28 @@ scoring and rotation, and a populated rollout preserving instructor text,
 completed reading, and a frozen timed draw. The test does not verify
 protected pages on the production site.
 
+## Microeconomics section 1: Economics and the economy
+
+The opening sequence follows *Principles of Microeconomics 3e*, OpenStax,
+Chapters 1–2. It now uses eight expanded bilingual readings, an updated
+section map, and nine ungraded chapter checks. The examples, graph, lab,
+assessment rules, and session IDs were retained. The first workshop follows
+the theory in the stock section order; edited lessons or ordering are not
+overwritten.
+
+| Textbook | What students learn before applying it |
+| --- | --- |
+| §§1.1–1.3 | Micro and macro questions; assumptions and mechanisms; division of labor, specialization and exchange; the circular flow of goods, labor and money. |
+| §1.4 | What, how and for whom to produce; compare coordination by prices, administrative rules and custom without treating real economies as pure cases. |
+| §§1.1, 2.1 | Scarcity versus shortage and poverty; feasible alternatives, opportunity cost, the budget set and line, relative prices, and marginal reasoning versus sunk costs. |
+| §2.2 | Production possibilities, graph axes and slope, productive versus allocative efficiency, and a move on the frontier versus a shift. |
+| §2.3 | Distinguish description, causation, and normative judgment before evaluating a recommendation. |
+
+The chapter practice points students to OpenStax Chapter 1 review questions
+12–13 and 16–18 and Chapter 2 self-checks 1–4. The local rehearsal verifies the
+section is updated in place, prior question feedback and source links are
+retained, and student progress and saved assessment attempts still resolve.
+
 ## Microeconomics before the campus cases
 
 Rechecked UEL's ECO1001 outline in Drive and retained coverage of its nine
