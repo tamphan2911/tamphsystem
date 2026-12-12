@@ -1,10 +1,14 @@
 import { createHash } from "node:crypto";
 import type { Prisma } from "@prisma/client";
 import { marketConsumerDepth } from "../packages/db/prisma/learning-content/microeconomics/market-consumer-depth";
+import { productionCostDepth } from "../packages/db/prisma/learning-content/microeconomics/production-cost-depth";
 import { expandChapterReading } from "../packages/db/prisma/learning-content/microeconomics/textbook-visual-model";
 
 const prefix = "microeconomics-";
-export const microChapterDepth = { ...marketConsumerDepth };
+export const microChapterDepth = {
+  ...marketConsumerDepth,
+  ...productionCostDepth,
+};
 const stock: Readonly<Record<string, string>> = {
   "markets-textbook-market-adjustment-v1":
     "544f6abcd6f161284bb5df5d5aa6189a8b75c241bc432fd378f6c3f934cde27d",
@@ -18,6 +22,14 @@ const stock: Readonly<Record<string, string>> = {
     "d1e1e325f41b301886c38291d954caee164e790d2b055f2bdfe6ba12d8e10a19",
   "consumer-textbook-consumer-indifference-v1":
     "d1ead30f90966a615668babbdf13d2900101efe7b55c51f4c79e7551dbf20ca7",
+  "production-textbook-product-measures-v1":
+    "20540dce40f80b95e515417fa3c8ad2b5ee5dfc794ae465f798e8c9a8c9853ee",
+  "production-textbook-short-and-long-run-v1":
+    "9bc7866df9b550c4eb5f698a99b7da8d18771197d030f2e260d4054c74e468cf",
+  "costs-textbook-avoidable-vs-sunk-v1":
+    "7e5a61f5e35dd923caca453294dfea1661001682fc8d750b43cc860e2815f5d5",
+  "costs-textbook-cost-curves-and-scale-v1":
+    "418da53ca69e3807cc2bd8d120b6f55a00b8b47801b3f23a29aef1eba56a8ae0",
 };
 
 export async function provisionMicroChapterVisuals(

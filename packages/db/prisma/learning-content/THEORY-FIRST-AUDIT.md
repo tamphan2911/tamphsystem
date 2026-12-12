@@ -456,6 +456,12 @@ Protected production lesson bodies were not inspected.
 
 ### Microeconomics: Production and Costs inventory
 
+Four core textbook readings now teach definitions and controlled comparisons
+before applying them. Three bilingual tables compare product measures, input
+changes and cost classifications. A plot distinguishes average variable,
+average total and marginal cost using the same underlying cost function.
+The ungraded transfer problems have collapsed explanations.
+
 The saved sequence puts the standalone textbook fundamentals before
 the inherited worked material in both sections. The next revision
 should address these specific issues before signing off the sections:
