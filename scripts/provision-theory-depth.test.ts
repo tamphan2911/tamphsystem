@@ -8,7 +8,7 @@ import { readingFigure } from "../packages/db/prisma/learning-content/lesson-fig
 import { sectionOpenings } from "../packages/db/prisma/learning-content/section-openings";
 import { openingBody } from "../packages/db/prisma/learning-content/section-openings/model";
 import { theoryTargets } from "../packages/db/prisma/learning-content/theory-depth";
-import { expandTheory } from "../packages/db/prisma/learning-content/theory-depth/model";
+import { depthReadingPath, expandTheory } from "../packages/db/prisma/learning-content/theory-depth/model";
 import { macroTextbookReadings } from "../packages/db/prisma/learning-content/macroeconomics/textbook-depth";
 import { macroInheritedDepth } from "../packages/db/prisma/learning-content/macroeconomics/inherited-depth-extensions";
 import { macroCaseDepth } from "../packages/db/prisma/learning-content/macroeconomics/case-depth";
@@ -37,8 +37,9 @@ test("theory precedes the example in both languages, and openings keep their dow
     const key = target.moduleId.slice(target.courseId.length + 1);
     for (const lang of [0, 1] as const) {
       const example = lang === 0 ? "## Worked example" : "## Ví dụ có lời giải";
-      const body = target.type === "LESSON_INTRODUCTION"
-        ? openingBody(target.courseId, key, sectionOpenings[target.courseId]![key]!, lang)
+      const previousOpening = sectionOpenings[target.courseId]?.[key];
+      const body = target.type === "LESSON_INTRODUCTION" && previousOpening
+        ? openingBody(target.courseId, key, previousOpening, lang)
         : `${example}\n\nAn existing example.\n\n::reading-answer\n\nAnswer\n\n::end-reading-answer`;
       const updated = expandTheory(body, target, lang);
       const position = updated.indexOf(target.note[0][lang]);
@@ -52,6 +53,7 @@ test("theory precedes the example in both languages, and openings keep their dow
         const pdf = /\(\/(course-materials\/[^)]+\.pdf)\)/.exec(updated)?.[1];
         assert.ok(pdf, target.id);
         assert.equal(readFileSync(resolve("apps/web/public", pdf)).subarray(0, 4).toString(), "%PDF");
+        if (target.visual?.openingReading) assert.equal(`/${pdf}`, depthReadingPath(target, lang));
       } else {
         assert.ok(updated.endsWith(body));
       }

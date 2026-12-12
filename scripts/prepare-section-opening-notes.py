@@ -3,6 +3,7 @@
 import json
 import os
 import subprocess
+import sys
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -26,7 +27,26 @@ console.log(JSON.stringify(Object.entries(sectionOpenings).flatMap(([course, uni
   Object.entries(units).filter(([, topic]) => !topic.readings?.length).flatMap(([key, topic]) =>
     [0, 1].map(lang => ({ topic, lang, path: openingNotesPath(course, key, lang) }))))));
 """
-notes = json.loads(subprocess.check_output(["node", "--import", "tsx", "--input-type=module", "-e", code], cwd=ROOT, encoding="utf-8"))
+if len(sys.argv) > 1:
+    code = """
+import { theoryTargets } from './packages/db/prisma/learning-content/theory-depth/index.ts';
+import { depthReadingPath } from './packages/db/prisma/learning-content/theory-depth/model.ts';
+const courseId = process.argv[1];
+console.log(JSON.stringify(theoryTargets.filter(t => t.courseId === courseId && t.visual?.openingReading)
+  .flatMap(t => [0, 1].map(lang => {
+    const { title, example, check, reference } = t.visual.openingReading;
+    const [heading, concept, boundary] = t.note;
+    return { lang, path: depthReadingPath(t, lang), topic: {
+      title, example, practice: [check],
+      theory: [[heading, concept], [['Conditions and limits', 'Điều kiện và giới hạn'], boundary]],
+      reference: { name: reference[0], url: reference[1] },
+      original: true,
+    } };
+  }))));
+"""
+notes = json.loads(subprocess.check_output(["node", "--import", "tsx", "--input-type=module", "-e", code, *sys.argv[1:]], cwd=ROOT, encoding="utf-8"))
+if not notes:
+    raise SystemExit("No matching opening readings")
 
 ink = HexColor("#182432")
 accent = HexColor("#275975")
@@ -50,7 +70,10 @@ for item in notes:
     def section(label, text):
         story.append(KeepTogether([Paragraph(escape(label), heading), Paragraph(escape(text), body)]))
 
-    section(("Learning objective", "Mục tiêu học tập")[lang], topic["objective"][lang])
+    if topic.get("original"):
+        story.append(Paragraph(("Original course reading. This is not a textbook excerpt.", "Bài đọc do khóa học biên soạn, không phải trích đoạn giáo trình.")[lang], body))
+    if "objective" in topic:
+        section(("Learning objective", "Mục tiêu học tập")[lang], topic["objective"][lang])
     for label, text in topic["theory"]:
         section(label[lang], text[lang])
     section(("Worked example", "Ví dụ có lời giải")[lang], topic["example"][lang])

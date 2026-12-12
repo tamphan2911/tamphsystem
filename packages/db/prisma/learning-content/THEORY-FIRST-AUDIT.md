@@ -54,6 +54,28 @@ and local learner browser checks sample both languages, downloads, figures,
 and interactive controls. These checks do not substitute for a signed-in
 production review.
 
+### Remaining published non-coding courses
+
+Classify by the required student work rather than the presence of one
+optional notebook. Data Mining remains in scope because its required work
+uses spreadsheets and Weka; Data Visualization uses required Python
+notebooks and is not part of this pass. The seven courses above are already
+reconciled. Do not treat a new opening or a textbook link alone as completion.
+
+| Course | Teaching-session progress in this pass |
+| --- | --- |
+| Business Information Systems | 53 of 53, including the capstone. Eight openings have original bilingual PDF notes, mapped to Magal and Word and linked to open SAP explanations. Verified all session rows, unchanged assessment structure, and six representative enrolled lesson pages in each language. |
+| Securities Analysis | Pending full course audit |
+| Financial Investment | Pending |
+| Derivatives Analysis | Pending |
+| Data Mining | Pending full course audit, beyond earlier targeted fixes |
+| Microeconomics | Previously revised textbook readings and openings; audit the remaining activities and verify full coverage |
+| Foundations of Data Analysis | Pending |
+| Research Methods in Finance and Banking | Pending |
+| Crowd funding | Pending |
+| Business Analysis | Pending |
+| FinTech Entrepreneurship | Pending |
+
 | Course | Foundations to trace before the first applied task | State |
 | --- | --- | --- |
 | Crowd funding | Contract rights and funding models; two-sided platforms and fees; debt and equity; governance and controls; descriptive, predictive and causal evidence | Earlier remaster added fifteen theory-first worked lessons. The [chapter pass](crowdfunding/README.md#textbook-chapter-practice) adds ten standalone readings and five ungraded practice sets before the reviews. Rehearsed preservation of all banks, learner records and instructor wording. |
