@@ -5,6 +5,8 @@ import { businessTheoryDepth } from "./business";
 import { econometricsDepth } from "./econometrics";
 import { econometricsOne } from "./econometrics-one";
 import { econometricsOneActivities } from "./econometrics-one-activities";
+import { econometricsTwoCausal } from "./econometrics-two-causal";
+import { econometricsTwoTiming } from "./econometrics-two-timing";
 import { macroTwoDepth } from "./macro-two";
 import { macroTwoActivities } from "./macro-two-activities";
 import { statisticsDepth } from "./statistics";
@@ -22,6 +24,8 @@ export const theoryTargets = [
   ...econometricsDepth,
   ...econometricsOne,
   ...econometricsOneActivities,
+  ...econometricsTwoCausal,
+  ...econometricsTwoTiming,
   ...businessTheoryDepth,
   ...accountingDepth,
   ...financeDepth,
