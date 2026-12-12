@@ -31,3 +31,28 @@ export function source(name: string, url: string) {
 }
 
 export const term = p;
+
+export function conceptOpening(
+  title: Opening["title"],
+  objective: Opening["objective"],
+  concepts: readonly (readonly [
+    term: Opening["title"],
+    theory: Opening["title"],
+    comparison: Opening["title"],
+  ])[],
+  example: Opening["example"],
+  practice: Opening["practice"],
+  next: Opening["next"],
+  extras: Pick<Opening, "reference" | "readings" | "readingFocus">,
+): Opening {
+  return {
+    title,
+    objective,
+    theory: concepts.map(([name, theory]) => [name, theory]),
+    comparison: concepts.map(([name, , comparison]) => [name, comparison]),
+    example,
+    practice,
+    next,
+    ...extras,
+  };
+}
