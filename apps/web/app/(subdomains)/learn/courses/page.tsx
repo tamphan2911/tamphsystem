@@ -185,7 +185,7 @@ export default async function CoursesListingPage({
       <div
         className={
           list
-            ? "grid grid-cols-1 border-t border-learn-border"
+            ? "grid auto-rows-[11rem] grid-cols-1 border-t border-learn-border sm:auto-rows-[8rem] lg:auto-rows-[6.5rem]"
             : "grid auto-rows-fr grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3"
         }
       >
@@ -207,7 +207,7 @@ export default async function CoursesListingPage({
               data-course-layout={layout}
               className={
                 list
-                  ? "grid h-[11.75rem] min-w-0 grid-cols-1 grid-rows-[minmax(0,1fr)_2.5rem_2.25rem] items-center gap-x-4 gap-y-1.5 border-b border-learn-border px-3 py-2.5 sm:h-[8.25rem] sm:grid-cols-[minmax(0,1fr)_14rem] sm:grid-rows-[minmax(0,1fr)_2.5rem] lg:h-[6.5rem] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_14rem] lg:grid-rows-1 lg:py-3"
+                  ? "grid min-w-0 grid-cols-1 grid-rows-[minmax(0,1fr)_2.25rem_2.25rem] items-center gap-x-4 gap-y-1 border-b border-learn-border px-3 py-2 sm:grid-cols-[minmax(0,1fr)_12rem] sm:grid-rows-[minmax(0,1fr)_2.5rem] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_12rem] lg:grid-rows-1 lg:py-3"
                   : "grid min-w-0 grid-rows-[minmax(7rem,1fr)_6.5rem_3.75rem] rounded-lg border border-learn-border bg-learn-panel"
               }
             >
@@ -271,7 +271,7 @@ export default async function CoursesListingPage({
               <div className={list ? "min-w-0" : "min-w-0 px-4 py-4"}>
                 {summary && (
                   <p
-                    className={`${list ? "line-clamp-2 leading-5" : "line-clamp-3 leading-6"} break-words text-[14px] text-learn-muted`}
+                    className={`${list ? "line-clamp-2 leading-[1.125rem]" : "line-clamp-3 leading-6"} break-words text-[14px] text-learn-muted`}
                   >
                     {summary}
                   </p>
@@ -294,7 +294,10 @@ export default async function CoursesListingPage({
                     <span className="font-semibold text-learn-text">
                       {Math.max(
                         0,
-                        Math.min(100, Math.round(enrollment.progressPercentage)),
+                        Math.min(
+                          100,
+                          Math.round(enrollment.progressPercentage),
+                        ),
                       )}
                       %
                     </span>
