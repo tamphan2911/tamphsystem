@@ -88,7 +88,7 @@ for (const [sectionKey, feedback] of Object.entries(crowdFeedbackSections)) {
 
 const url = process.env.CROWD_BANKING_TEST_DATABASE_URL;
 test(
-  "rollout changes only stock self-check feedback, including both repaired readings",
+  "rollout changes only stock self-check feedback, including the repaired readings",
   { skip: !url },
   async () => {
     assert.equal(new URL(url!).hostname, "127.0.0.1");

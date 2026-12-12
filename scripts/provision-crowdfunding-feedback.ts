@@ -6,7 +6,10 @@ import { lendingFeedback } from "../packages/db/prisma/learning-content/crowdfun
 import { crowdCourseId } from "../packages/db/prisma/learning-content/crowdfunding/model";
 import { outcomesFeedback } from "../packages/db/prisma/learning-content/crowdfunding/outcomes-feedback";
 import { platformFeedback } from "../packages/db/prisma/learning-content/crowdfunding/platform-feedback";
-import { crowdReadingSources } from "../packages/db/prisma/learning-content/crowdfunding/reading-sources";
+import {
+  applyCrowdReadingSource,
+  crowdReadingSources,
+} from "../packages/db/prisma/learning-content/crowdfunding/reading-sources";
 
 export const crowdFeedbackSections = {
   "crowd-financing-models": fundingFeedback,
@@ -39,12 +42,7 @@ export async function provisionCrowdfundingFeedback(
       );
       const stockBody = (lang: 0 | 1) => {
         const body = lang === 1 ? lesson.contentVi : lesson.content;
-        return source
-          ? body.replace(
-              `[${source.previousLabel[lang]}](${source.from})`,
-              `[${source.label[lang]}](${source.to})`,
-            )
-          : body;
+        return source ? applyCrowdReadingSource(source, lang, body) : body;
       };
       return [
         {

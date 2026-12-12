@@ -82,9 +82,10 @@ observed for the full window. Other cases trace voucher reimbursements,
 vendor concentration and backup capacity, and staffing costs and limits.
 
 The real-case comparison assigns Kickstarter's explanation of its funding
-model and Kiva's help article on partner net billing before the example. It
-does not treat either case as a current regulatory rule or compare
-incompatible success metrics.
+model and Kiva's guide to partner repayment reporting. Learners trace an
+actual repayment record to a loan before interpreting a separate, hypothetical
+net-transfer example. The lesson does not treat either reading as a current
+regulatory rule or compare incompatible success metrics.
 
 The original marketplace-cohorts.csv compares four outcome rates across
 matched windows. The separate checkout-and-payout-capacity.csv workshop

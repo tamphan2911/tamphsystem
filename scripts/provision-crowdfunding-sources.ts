@@ -1,5 +1,8 @@
 import type { Prisma } from "@prisma/client";
-import { crowdReadingSources } from "../packages/db/prisma/learning-content/crowdfunding/reading-sources";
+import {
+  applyCrowdReadingSource,
+  crowdReadingSources,
+} from "../packages/db/prisma/learning-content/crowdfunding/reading-sources";
 import { crowdCourseId } from "../packages/db/prisma/learning-content/crowdfunding/model";
 
 export async function provisionCrowdfundingSources(
@@ -11,20 +14,11 @@ export async function provisionCrowdfundingSources(
   });
   if (!release) return 0;
   let updated = 0;
-  for (const {
-    moduleId,
-    lesson,
-    from,
-    to,
-    label,
-    previousLabel,
-  } of crowdReadingSources) {
+  for (const source of crowdReadingSources) {
+    const { moduleId, lesson } = source;
     for (const lang of [0, 1] as const) {
       const field = lang ? "contentVi" : "content";
-      const oldLink = `[${previousLabel[lang]}](${from})`;
       const body = lesson[field];
-      if (!body.includes(oldLink))
-        throw new Error(`Missing stock reading source: ${lesson.key}`);
       const { count } = await tx.session.updateMany({
         where: {
           id: `${moduleId}-${lesson.key}`,
@@ -33,7 +27,7 @@ export async function provisionCrowdfundingSources(
           module: { courseId: crowdCourseId, course: { isPublished: true } },
           [field]: body,
         },
-        data: { [field]: body.replace(oldLink, `[${label[lang]}](${to})`) },
+        data: { [field]: applyCrowdReadingSource(source, lang, body) },
       });
       updated += count;
     }
