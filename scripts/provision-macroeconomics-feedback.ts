@@ -1,10 +1,17 @@
 import type { Prisma } from "@prisma/client";
 import { macroFeedback } from "../packages/db/prisma/learning-content/macroeconomics/quick-check-feedback";
+import { macroOpenFeedback } from "../packages/db/prisma/learning-content/macroeconomics/quick-check-open-feedback";
+import { macroPolicyFeedback } from "../packages/db/prisma/learning-content/macroeconomics/quick-check-policy-feedback";
 import { lessonContentFingerprint } from "./lesson-content-fingerprint";
 import { macroFeedbackStock } from "./macroeconomics-feedback-stock";
 
 const courseId = "macroeconomics-1";
 const marker = "macroeconomics-1-policy-depth-v2";
+export const macroAllFeedback = {
+  ...macroFeedback,
+  ...macroPolicyFeedback,
+  ...macroOpenFeedback,
+};
 const prompts: Readonly<Record<string, { prompt: string; promptVi: string }>> =
   {
     [`${courseId}-overview-quarterly-policy-case-v1`]: {
@@ -23,7 +30,7 @@ const prompts: Readonly<Record<string, { prompt: string; promptVi: string }>> =
 
 export const macroFeedbackTargets = new Map(
   Object.entries(macroFeedbackStock).map(([key, [type, hash]]) => {
-    const pair = macroFeedback[key];
+    const pair = macroAllFeedback[key];
     if (!pair)
       throw new Error(`Missing Macroeconomics I quick-check feedback: ${key}`);
     return [`${courseId}-${key}`, { type, hash, pair }] as const;

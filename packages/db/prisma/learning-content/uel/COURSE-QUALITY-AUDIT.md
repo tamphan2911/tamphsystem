@@ -519,8 +519,8 @@ the publisher's English transcript and allow either playback or a comprehension
 check for completion; three keep their original playback requirement. This
 does not close the audit of the whole course catalog.
 
-The Macroeconomics I overview and measurement checks and all 16 guided
-calculation clinics now include bilingual feedback. Two prompts clarify
-which price basket and which quarter to use. The 43 updates keep the
-original choices and answer keys. A populated rehearsal confirmed that
-they preserve instructor edits, learner progress, and the timed banks.
+All 137 existing Macroeconomics I quick checks now give bilingual feedback,
+including the 16 guided calculation clinics. Two prompts clarify which price
+basket and which quarter to use. The 128 updated checks keep the original
+choices and answer keys. A populated rehearsal confirmed that they preserve
+instructor edits, learner progress, a frozen final, and the timed banks.

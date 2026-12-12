@@ -7,13 +7,13 @@ import {
   readCompletionCheck,
   selfCheckFeedback,
 } from "../apps/web/sites/learn/lib/completionRules";
-import { macroFeedback } from "../packages/db/prisma/learning-content/macroeconomics/quick-check-feedback";
 import {
   macroCalculations,
   type MacroChapterKey,
 } from "../packages/db/prisma/learning-content/macroeconomics/calculations";
 import {
   applyMacroFeedback,
+  macroAllFeedback,
   macroFeedbackTargets,
   provisionMacroeconomicsFeedback,
 } from "./provision-macroeconomics-feedback";
@@ -32,23 +32,23 @@ const clinics = new Map(
   ),
 );
 
-test("the measurement and overview checks and all calculation clinics have localized explanations", () => {
+test("the 128 new quick-check explanations cover all eight sections", () => {
   assert.equal(clinics.size, 16);
-  assert.equal(macroFeedbackTargets.size, 43);
+  assert.equal(macroFeedbackTargets.size, 128);
   assert.deepEqual(
     [...macroFeedbackTargets.keys()]
       .map((id) => id.slice(courseId.length + 1))
       .sort(),
-    Object.keys(macroFeedback).sort(),
+    Object.keys(macroAllFeedback).sort(),
   );
-  const all = Object.values(macroFeedback).flat();
+  const all = Object.values(macroAllFeedback).flat();
   assert.ok(all.every((text) => text.trim()));
-  assert.equal(new Set(all).size, 86);
+  assert.equal(new Set(all).size, 256);
 });
 
 const url = process.env.MACRO_FEEDBACK_TEST_DATABASE_URL;
 test(
-  "applies 43 feedback pairs without changing keys, bank draws or completion data",
+  "applies 128 feedback pairs without changing keys, bank draws or completion data",
   { skip: !url },
   async () => {
     assert.equal(new URL(url!).hostname, "127.0.0.1");
@@ -130,9 +130,20 @@ test(
                 answers: {},
               },
             });
-            assert.equal(await provisionMacroeconomicsFeedback(tx), 41);
+            assert.equal(await provisionMacroeconomicsFeedback(tx), 126);
             assert.equal(await provisionMacroeconomicsFeedback(tx), 0);
             const after = await sessions();
+            const originalChecks = after.filter((row) =>
+              readCompletionCheck(row.completionCheck),
+            );
+            assert.equal(originalChecks.length, 137);
+            assert.equal(
+              originalChecks.filter((row) => {
+                const check = readCompletionCheck(row.completionCheck)!;
+                return check.explanation && check.explanationVi;
+              }).length,
+              135,
+            );
             for (const [i, row] of after.entries()) {
               const prior = before[i]!;
               const target = macroFeedbackTargets.get(row.id);
@@ -225,6 +236,14 @@ test(
               },
             });
             assert.equal(await provisionMacroeconomicsFeedback(tx), 2);
+            assert.ok(
+              (await sessions()).every((row) => {
+                const check = readCompletionCheck(row.completionCheck);
+                return (
+                  !check || Boolean(check.explanation && check.explanationVi)
+                );
+              }),
+            );
             await validateCourseAssessments(tx, courseId);
             throw rollback;
           },
