@@ -156,6 +156,7 @@ import { provisionAnalyticsFoundations } from "./provision-analytics-foundations
 import { provisionAnalyticsMissingness } from "./provision-analytics-missingness";
 import { extendCrowdfundingDraft, provisionCrowdfundingDraft, releaseCrowdfundingCourse, renameCrowdfundingCourse } from "./provision-crowdfunding";
 import { provisionCrowdfundingTextbook } from "./provision-crowdfunding-textbook";
+import { provisionCrowdfundingBanking } from "./provision-crowdfunding-banking";
 import { provisionBusinessAnalysisDraft, releaseBusinessAnalysisCourse } from "./provision-business-analysis";
 import { provisionFintechDraft, releaseFintechCourse } from "./provision-fintech-entrepreneurship";
 import { provisionWebDesignDraft, releaseWebDesignCourse } from "./provision-web-design";
@@ -794,6 +795,7 @@ async function main() {
       await releaseCrowdfundingCourse(tx);
       await renameCrowdfundingCourse(tx);
       await provisionCrowdfundingTextbook(tx);
+      await provisionCrowdfundingBanking(tx);
       await provisionBusinessAnalysisDraft(tx, author?.id);
       await releaseBusinessAnalysisCourse(tx);
       await provisionBusinessAnalysisTextbookPath(tx);

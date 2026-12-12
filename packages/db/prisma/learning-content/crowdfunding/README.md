@@ -8,6 +8,8 @@ Primary text: Rotem Shneor, Liang Zhao, and Bjørn-Tore Flåten (eds.), [Advance
 
 Drive discovery: the synced UEL Ebook collection contains `Print/5/01. The Fintech Book The Financial Technology Handbook.pdf`. Wiley's table of contents confirms that _The FINTECH Book_ includes a crowdfunding and marketplace lending reading (pp. 144–146). Keep it as an optional comparison rather than the primary text. The publisher's open crowdfunding volume is more focused and accessible.
 
+The Drive course folder `UEL/Gọi vốn cộng đồng` also contains syllabus 59 and a PDF copy of the adopted Springer volume under `Cô Trúc`. The site links to the publisher's open chapters; students do not need access to the private Drive copy.
+
 | Teaching sequence             | Primary reading and applied work                                                                                                                                                                                                               |
 | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Crowd financing models        | Ch. 2 and selected comparisons from chs. 5–7. Compare contractual claims, all-or-nothing and keep-it-all terms, campaign goals, collection, reward delivery and net cash. Use the same fictional workshop campaign across the opening lessons. |
@@ -241,3 +243,9 @@ Its PostgreSQL rehearsal verified a frozen attempt, all 915 bank items,
 reading progress, and an instructor-edited Vietnamese introduction. A passed
 section keeps credit after the new readings appear; optional practice never
 counts toward completion.
+
+## Syllabus 3.7: Banking as a Service
+
+The banking-partner reading now defines the service delivery arrangement before its repayment case. It contrasts funding, loan ownership, servicing and payment processing. Chapter 4 supports the funding-model comparison. The U.S. agencies' third-party deposit statement supports the separate discussion of split records, but is not presented as a Vietnamese rule or as a rule for the exercise's loan. The existing case and collapsed practice still reconcile the app event, settlement and posting.
+
+Two new conceptual questions were added to each of the existing lending review, midterm and final pools. The formats, difficulty rules, scope, scores and draw sizes are unchanged. The migration only updates the stock lesson; the rehearsal preserved a customized lesson, all previous questions and blueprints, earned progress and a frozen attempt. Local enrolled checks exercised both languages.
