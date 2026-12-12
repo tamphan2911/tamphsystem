@@ -1,8 +1,10 @@
 import type { Prisma } from "@prisma/client";
 import { crowdDraft } from "../packages/db/prisma/learning-content/crowdfunding";
+import { governanceClarity } from "../packages/db/prisma/learning-content/crowdfunding/governance-clarity";
 import { lendingClarity } from "../packages/db/prisma/learning-content/crowdfunding/lending-clarity";
 import { crowdCourseId } from "../packages/db/prisma/learning-content/crowdfunding/model";
 import { openingClarity } from "../packages/db/prisma/learning-content/crowdfunding/opening-clarity";
+import { outcomesClarity } from "../packages/db/prisma/learning-content/crowdfunding/outcomes-clarity";
 import { platformClarity } from "../packages/db/prisma/learning-content/crowdfunding/platform-clarity";
 import { rewriteCrowdPractice } from "../packages/db/prisma/learning-content/crowdfunding/practice-revision";
 
@@ -10,6 +12,8 @@ export const crowdPracticeRevisions = {
   "crowd-financing-models": openingClarity,
   "platforms-and-matching": platformClarity,
   "lending-and-investment": lendingClarity,
+  "governance-and-controls": governanceClarity,
+  "outcomes-and-network-evidence": outcomesClarity,
 } as const;
 
 export async function provisionCrowdfundingPracticeClarity(

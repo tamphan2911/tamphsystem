@@ -31,7 +31,7 @@ const entries = Object.entries(crowdPracticeRevisions).flatMap(
 );
 
 test("each bilingual edit updates the intended practice and retains links and collapsed solutions", () => {
-  assert.equal(entries.length, 22);
+  assert.equal(entries.length, 33);
   assert.equal(new Set(entries.map(({ id }) => id)).size, entries.length);
   for (const { lesson, revision, section } of entries) {
     for (const lang of [0, 1] as const) {
@@ -53,7 +53,10 @@ test("each bilingual edit updates the intended practice and retains links and co
           readingBlocks(body).filter(({ kind }) => kind === "answer"),
         );
       assert.deepEqual(urls(next), urls(body));
-      if (section !== "platforms-and-matching")
+      if (
+        section === "crowd-financing-models" ||
+        section === "lending-and-investment"
+      )
         assert.match(
           revision.after[lang],
           lang ? /(?:triệu|nghìn) đồng/ : /VND/,
@@ -76,6 +79,22 @@ test("the clarified marketplace inputs reconcile to the existing results", () =>
     [(12 / 15 - 9 / 15) * 100, (96 / 300 - 80 / 200) * 100].map(Math.round),
     [20, -8],
   );
+});
+
+test("the governance and outcomes cases reconcile without changing the comparison groups", () => {
+  assert.equal(72 - 35 - 11, 26);
+  assert.deepEqual([16 + 18 - 6, 96 - (16 + 18 - 6)], [28, 68]);
+  const finishes: number[] = [];
+  for (let i = 0; i < 3; i++) {
+    finishes.push(
+      Math.max(14 * 60 + 30 + 8 * (i + 1), finishes.at(-1) ?? 0) + 12,
+    );
+  }
+  assert.deepEqual(finishes, [14 * 60 + 50, 15 * 60 + 2, 15 * 60 + 14]);
+  const means = [0.25 * 12 + 0.75 * 32, 0.75 * 10 + 0.25 * 30];
+  assert.deepEqual(means, [27, 15]);
+  assert.equal(means[0]! - means[1]!, 12);
+  assert.deepEqual([12 - 10, 32 - 30], [2, 2]);
 });
 
 const url = process.env.CROWD_BANKING_TEST_DATABASE_URL;
