@@ -14,6 +14,13 @@ import {
 } from "./provision-business-analysis-feedback";
 
 const byId = new Map<string, ReturnType<typeof t>>();
+test("the complete course has 150 inline checks across its eight sections", () => {
+  assert.deepEqual(
+    Object.keys(businessFeedbackSections),
+    businessDraft.map(({ key }) => key),
+  );
+  assert.equal(byId.size, 150);
+});
 for (const [section, feedback] of Object.entries(businessFeedbackSections)) {
   const lessons = businessDraft.find(({ key }) => key === section)!.lessons;
   const checks = lessons.flatMap((lesson) =>
@@ -216,6 +223,17 @@ test(
             });
             assert.equal(await provisionBusinessAnalysisFeedback(tx), 2);
             assert.equal(await provisionBusinessAnalysisFeedback(tx), 0);
+            const withFeedback = (await sessions()).filter((row) =>
+              byId.has(row.id),
+            );
+            assert.equal(withFeedback.length, 150);
+            for (const row of withFeedback) {
+              const check = row.completionCheck as Prisma.JsonObject;
+              assert.deepEqual(
+                [check.explanation, check.explanationVi],
+                byId.get(row.id),
+              );
+            }
             throw rollback;
           },
           { timeout: 60_000 },

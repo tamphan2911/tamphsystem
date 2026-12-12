@@ -1,16 +1,24 @@
 import type { Prisma } from "@prisma/client";
 import { businessDraft } from "../packages/db/prisma/learning-content/business-analysis";
+import { changeFeedback } from "../packages/db/prisma/learning-content/business-analysis/change-feedback";
+import { elicitationFeedback } from "../packages/db/prisma/learning-content/business-analysis/elicitation-feedback";
 import { enterpriseFeedback } from "../packages/db/prisma/learning-content/business-analysis/enterprise-feedback";
 import { feasibilityFeedback } from "../packages/db/prisma/learning-content/business-analysis/feasibility-feedback";
 import { baCourseId } from "../packages/db/prisma/learning-content/business-analysis/model";
 import { planningFeedback } from "../packages/db/prisma/learning-content/business-analysis/planning-feedback";
 import { professionFeedback } from "../packages/db/prisma/learning-content/business-analysis/profession-feedback";
+import { prototypingFeedback } from "../packages/db/prisma/learning-content/business-analysis/prototyping-feedback";
+import { validationFeedback } from "../packages/db/prisma/learning-content/business-analysis/validation-feedback";
 
 export const businessFeedbackSections = {
   profession: professionFeedback,
   enterprise: enterpriseFeedback,
   feasibility: feasibilityFeedback,
   planning: planningFeedback,
+  "change-control": changeFeedback,
+  elicitation: elicitationFeedback,
+  prototyping: prototypingFeedback,
+  validation: validationFeedback,
 } as const;
 
 export async function provisionBusinessAnalysisFeedback(
