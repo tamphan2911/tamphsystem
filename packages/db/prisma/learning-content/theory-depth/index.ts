@@ -13,6 +13,7 @@ import { researchDesignDepth } from "./research-design";
 import { researchEvidenceDepth } from "./research-evidence";
 import { researchMeasurementDepth } from "./research-measurement";
 import { researchReportingDepth } from "./research-reporting";
+import { crowdfundingDepth } from "./crowdfunding";
 import { miningFoundationsDepth } from "./mining-foundations";
 import { miningMethodsDepth } from "./mining-methods";
 import { miningApplicationDepth } from "./mining-applications";
@@ -57,6 +58,7 @@ export const theoryTargets = [
   ...researchEvidenceDepth,
   ...researchMeasurementDepth,
   ...researchReportingDepth,
+  ...crowdfundingDepth,
   ...miningFoundationsDepth,
   ...miningMethodsDepth,
   ...miningApplicationDepth,
