@@ -19,6 +19,7 @@ import { staggeredFigures } from "../econometrics-2/staggered-figures";
 import { syntheticFigures } from "../econometrics-2/synthetic-figures";
 import { econometricsTimeSeriesFigures } from "../econometrics-2/time-series-figures";
 import { microFoundationsFigures } from "../microeconomics/foundations-figures";
+import { marketConsumerFigures } from "../microeconomics/market-consumer-figures";
 
 const periods = [1, 2, 3, 4, 5, 6, 7, 8];
 const trend = [100, 104, 108, 112, 116, 120, 124, 128];
@@ -36,6 +37,7 @@ const ordered = (values: readonly number[], tone = 0) => ({
 
 export const readingFigureCatalog = {
   ...microFoundationsFigures,
+  ...marketConsumerFigures,
   ...dataVisualizationFigures,
   ...comparisonFigures,
   ...distributionFigures,

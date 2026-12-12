@@ -410,6 +410,14 @@ inherited readings and full authenticated production review remain open.
 
 ### Microeconomics: Markets and Consumer Choice
 
+The core theory readings expand OpenStax Chapters 3, 5 and 6 and Appendix B
+into definitions, assumptions, mechanisms and limits before using diagrams.
+Six original bilingual visuals cover market schedules, a binding ceiling,
+elasticity and revenue, marginal utility, compensated choice, and tangency.
+The demand-shift graph shows both equilibria under the same supply schedule.
+Each reading adds an ungraded transfer problem with a collapsed answer;
+existing IDs and graded checks remain unchanged.
+
 Reviewed the saved English and Vietnamese readings and their chapter order.
 The standalone textbook readings still precede the inherited applications.
 Nine revised lessons distinguish what a model says from what it cannot

@@ -211,6 +211,32 @@ export const economicsModels = {
       ],
     }),
   },
+  "chapter-demand-shift": lines(
+    {
+      title: [
+        "Shift demand while supply stays fixed",
+        "Dịch đường cầu và giữ nguyên đường cung",
+      ],
+      axes: [
+        ["Quantity (hundred meals per week)", "Lượng (trăm suất mỗi tuần)"],
+        ["Price (thousand VND per meal)", "Giá (nghìn đồng mỗi suất)"],
+      ],
+      range: [48, 28],
+      control: [
+        "Demand parameter A in Qd = A − 2P",
+        "Tham số cầu A trong Qd = A − 2P",
+      ],
+      slider: [32, 56, 40, 4],
+    },
+    (a) => [
+      [demand, a / 2, -0.5],
+      [supply, 2, 0.25],
+    ],
+    [
+      ["Equilibrium quantity (hundreds)", "Lượng cân bằng (trăm suất)"],
+      ["Equilibrium price (thousand VND)", "Giá cân bằng (nghìn đồng)"],
+    ],
+  ),
   "factor-market": lines(
     {
       title: ["Labor market", "Thị trường lao động"],
