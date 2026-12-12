@@ -331,6 +331,14 @@ timers, ten-attempt rotation, instructor edits, saved answers and progress.
 
 ### Introduction to Python: Syllabus Coverage
 
+All 67 existing inline quick checks now explain their answers in both
+languages. Eighteen numerical checks refer learners to the lesson code
+and ask for its output. The updated checks do not replace any required
+coding submission. Python tests reran the 27 studio scenarios and
+confirmed the existing keys; the populated rehearsal retained every
+answer option and position, edited lessons, the timed bank, a completed
+check, an enrollment, and a frozen final attempt.
+
 The 2023 English and 2024 Vietnamese UEL BFF3010 syllabi in Drive are
 coverage references, not the exact teaching order. Charles R. Severance's
 [Python for Everybody](https://www.py4e.com/book) is the main reading.

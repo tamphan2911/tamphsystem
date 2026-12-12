@@ -91,6 +91,7 @@ import {
 } from "./provision-beginner-python-studio-notebooks";
 import { provisionBeginnerPythonLedgerContracts } from "./provision-beginner-python-ledger-contracts";
 import { provisionBeginnerPythonFoundationsNotebooks } from "./provision-beginner-python-foundations-notebooks";
+import { provisionBeginnerPythonFeedback } from "./provision-beginner-python-feedback";
 import { provisionPythonWorkspace } from "./provision-python-workspace";
 import { provisionPythonKernelLesson } from "./provision-python-kernel-lesson";
 import { provisionDesktopSetup } from "./provision-desktop-setup";
@@ -762,6 +763,7 @@ async function main() {
       await provisionBeginnerPythonStudioOverviews(tx);
       await provisionBeginnerPythonLedgerContracts(tx);
       await provisionBeginnerPythonFoundationsNotebooks(tx);
+      await provisionBeginnerPythonFeedback(tx);
       await provisionMachineLearningRemaster(tx);
       await provisionMlTeachingDepth(tx);
       await provisionMlLessonNotebooks(tx);
