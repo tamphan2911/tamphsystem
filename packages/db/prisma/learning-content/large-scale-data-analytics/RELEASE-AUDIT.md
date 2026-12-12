@@ -93,6 +93,12 @@ The draft has 150 instructional sessions: local baseline 22; distributed executi
 
 ## Follow-up: Syllabus and coding companions
 
+All 98 existing inline checks now give an English and a Vietnamese explanation.
+The 97 added explanations cover all six sections, from observation denominators
+and Spark runtime evidence through SQL parity and reproducible reports. The
+database rehearsal preserved the 46 editor exercises, all timed banks,
+instructor edits, learner progress and a frozen final attempt.
+
 Checked the supplied UEL syllabus `56 Đề cương Phân tích dữ liệu quy mô lớn.docx` against the published sequence. Its detailed practical topics include pandas, seaborn, Hadoop, Spark DataFrames, Spark SQL, Jupyter, missing values, correlation and reproducibility. The older general description mentions R, but the detailed practical sequence and existing main textbook support the current Python/Spark path. Retain the Drive copy of *Spark in Action*, second edition, as the teaching reference; no commercial pages are served in the course.
 
 The populated fixture has 160 sessions in six sections. All non-assessment bodies are available in both languages. Checked 38 distinct session-linked practice assets after language substitution; every live download matched the repository byte for byte. Of 68 external targets, 67 returned 200 in the automated check. Penn State STAT 506 had a certificate-chain error with the test client's trust store; Windows curl returned 200 and the assigned population-total passage was present. Both production previews show all six reviews. A rehearsal drew ten successive non-repeating bilingual forms from each of the six reviews, the midterm and the final.
