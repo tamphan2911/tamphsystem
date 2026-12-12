@@ -4,7 +4,11 @@ import {
 } from "../reading-structure";
 import type { Text } from "../uel/types";
 
-type Exercise = { removeHeading?: Text; practice: ReadingPractice };
+type Exercise = {
+  removeHeading?: Text;
+  keepFurtherReading?: true;
+  practice: ReadingPractice;
+};
 
 export const microShortReadingPractice: Readonly<Record<string, Exercise>> = {
   "foundations-margin": {
@@ -58,6 +62,62 @@ export const microShortReadingPractice: Readonly<Record<string, Exercise>> = {
       ],
     ],
   },
+  "consumer-preferences": {
+    removeHeading: ["Try a variation", "Tự áp dụng"],
+    keepFurtherReading: true,
+    practice: [
+      [
+        "Continue the worked example: total utility from three cups is 26, from four cups is 28, and from five cups is 27. Calculate marginal utility for the fourth and fifth cups. Does the highest total utility in this table tell you what the consumer can afford?",
+        "Tiếp tục ví dụ: tổng thỏa dụng khi uống 3 cốc là 26, khi uống 4 cốc là 28, và khi uống 5 cốc là 27. Tính thỏa dụng cận biên của cốc thứ tư và thứ năm. Mức tổng thỏa dụng cao nhất trong bảng có cho biết người tiêu dùng mua được bao nhiêu cốc không?",
+      ],
+      [
+        "The fourth cup adds 2 utility units; the fifth adds −1. Four cups give the highest total utility in this small table. Whether four are affordable depends on the budget and prices, which the utility table does not show. Comparing alternatives also requires keeping track of what must be given up to buy another cup.",
+        "Cốc thứ tư làm thỏa dụng tăng 2 đơn vị; cốc thứ năm làm giảm 1 đơn vị. Bốn cốc cho tổng thỏa dụng cao nhất trong bảng này. Có mua được bốn cốc hay không còn tùy ngân sách và giá; bảng thỏa dụng không cho biết hai thông tin đó. Khi so các phương án, cần tính cả thứ phải từ bỏ để mua thêm một cốc.",
+      ],
+    ],
+  },
+  "foundations-ppf": {
+    removeHeading: ["Try a variation", "Tự áp dụng"],
+    keepFurtherReading: true,
+    practice: [
+      [
+        "Use straight segments between the points in the graph. At 15 bags of rice, what is the largest feasible number of vegetable baskets? Classify the combinations (15, 21) and (25, 5) as on, inside or outside the frontier. Distinguish moving along the curve from expanding what can be produced.",
+        "Dùng các đoạn thẳng nối những điểm trên hình. Khi làm 15 bao gạo, tối đa có thể làm bao nhiêu giỏ rau? Xác định hai phương án (15, 21) và (25, 5) nằm trên, trong hay ngoài đường giới hạn. Phân biệt di chuyển dọc đường với việc mở rộng khả năng sản xuất.",
+      ],
+      [
+        "Halfway from 10 to 20 bags, the vegetable limit is halfway from 25 to 15, or 20 baskets, so (15, 21) is outside. At 25 bags the limit is 7.5, so (25, 5) is inside and not productively efficient. Assume the plotted quantities can be divided. Moving along the same curve reallocates existing resources; better technology or more resources can change the frontier itself.",
+        "15 bao gạo nằm giữa 10 và 20, nên giới hạn rau nằm giữa 25 và 15, bằng 20 giỏ. Điểm (15, 21) ở ngoài. Tại 25 bao, giới hạn là 7,5 giỏ; (25, 5) ở trong và chưa đạt hiệu quả sản xuất. Bài này giả định sản lượng trên hình có thể chia nhỏ. Di chuyển dọc đường chỉ phân bổ lại nguồn lực hiện có; công nghệ tốt hơn hoặc thêm nguồn lực có thể làm chính đường giới hạn thay đổi.",
+      ],
+    ],
+  },
+  "markets-market-boundary": {
+    removeHeading: ["Try a variation", "Tự áp dụng"],
+    keepFurtherReading: true,
+    practice: [
+      [
+        "Start with Qd = 40 − 2P and P = 8. In case A the price changes to 12, with no other change. In case B the price stays at 8, but more customers enter and demand becomes Qd = 44 − 2P. Calculate the quantity demanded in each case and decide which case shifts the demand curve.",
+        "Bắt đầu với Qd = 40 − 2P và P = 8. Ở trường hợp A, giá tăng lên 12 và không có thay đổi nào khác. Ở trường hợp B, giá vẫn bằng 8, nhưng có thêm khách nên hàm cầu thành Qd = 44 − 2P. Tính lượng cầu ở mỗi trường hợp và xác định trường hợp nào làm đường cầu dịch chuyển.",
+      ],
+      [
+        "Initial demand at P = 8 is 24 hundred meals. Case A gives 16 hundred: the own price changes, so the point moves along the original curve. Case B gives 28 hundred at the original price. At every given price in the shared positive-quantity portion, buyers want four hundred more meals, so the demand curve shifts right.",
+        "Ban đầu, tại P = 8, lượng cầu là 24 trăm suất. Trường hợp A còn 16 trăm: giá của chính mặt hàng thay đổi nên điểm di chuyển dọc đường cầu cũ. Trường hợp B lên 28 trăm ngay tại giá cũ. Ở các mức giá mà cả hai hàm đều cho lượng dương, khách muốn mua thêm 4 trăm suất tại mỗi mức giá nên đường cầu dịch sang phải.",
+      ],
+    ],
+  },
+  "markets-price-elasticity": {
+    removeHeading: ["Try a variation", "Tự áp dụng"],
+    keepFurtherReading: true,
+    practice: [
+      [
+        "On the same linear demand curve as the example, compare (P, Q) = (4, 80) and (6, 60). Compute midpoint price elasticity, classify this interval and calculate the change in total revenue as price rises. Why does this not contradict the different revenue result from 6 to 8?",
+        "Trên cùng đường cầu tuyến tính trong ví dụ, so sánh hai điểm (P, Q) = (4, 80) và (6, 60). Tính độ co giãn theo giá bằng phương pháp trung điểm, phân loại đoạn này và tính mức thay đổi tổng doanh thu khi giá tăng. Vì sao kết quả không mâu thuẫn với mức thay đổi doanh thu khi giá tăng từ 6 lên 8?",
+      ],
+      [
+        "Quantity changes by −20/70 and price by 2/5, so elasticity is −5/7 ≈ −0.71. This interval is inelastic. Revenue rises from 320 to 360 as the price effect outweighs the quantity effect. From 6 to 8 the same decrease of 20 is a larger fraction of midpoint quantity, while the same increase of 2 is a smaller fraction of midpoint price. Linear slope does not imply uniform elasticity.",
+        "Lượng thay đổi −20/70, còn giá thay đổi 2/5, nên độ co giãn là −5/7 ≈ −0,71. Đoạn này kém co giãn. Doanh thu tăng từ 320 lên 360 vì tác động của giá lớn hơn tác động của lượng. Trên đoạn giá từ 6 đến 8, mức giảm 20 chiếm tỷ lệ lớn hơn so với lượng ở trung điểm, còn mức tăng 2 chiếm tỷ lệ nhỏ hơn so với giá ở trung điểm. Độ dốc không đổi không có nghĩa độ co giãn không đổi.",
+      ],
+    ],
+  },
 };
 
 export function addMicroReadingPractice(
@@ -69,6 +129,17 @@ export function addMicroReadingPractice(
   if (remove) {
     const start = body.indexOf(`\n\n## ${remove}\n\n`);
     if (start < 0) return body;
+    const end = exercise.keepFurtherReading
+      ? body.indexOf(lang ? "\n\nĐọc thêm:" : "\n\nFurther reading:", start)
+      : -1;
+    if (exercise.keepFurtherReading && end < 0) return body;
+    if (end >= 0)
+      return (
+        body.slice(0, start) +
+        "\n\n" +
+        independentPractice(exercise.practice, lang) +
+        body.slice(end)
+      );
     body = body.slice(0, start);
   }
   return body + "\n\n" + independentPractice(exercise.practice, lang);

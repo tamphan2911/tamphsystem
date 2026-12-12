@@ -15,6 +15,14 @@ const stock: Readonly<Record<string, string>> = {
     "a467435eb35c78d61825dc043e09a75ff31aa091d37b5fbf40f5c4512d7fc70f",
   "review-external-cost":
     "6274d6e3036cf64b6be25a3b5e535c12b9e260b8850982dad70ca615659f5778",
+  "consumer-preferences":
+    "7ca2dd400885f51512b8817ec564a22e9d9d4ea2d22da13541eeaf13e37ce32c",
+  "foundations-ppf":
+    "80e4fcedcb482b3eea29bf54caf90e54d59590846cc3230f448af0f1fed04174",
+  "markets-market-boundary":
+    "b57770cebd243f15fdb31730cc002a434c4e465371880ad8335af833ba312e75",
+  "markets-price-elasticity":
+    "9edb846563cdf09fb1e7e3589f4ff17ec65affb44516cfa1e2a5c2608474c2b7",
 };
 
 export async function provisionMicroShortReadingPractice(

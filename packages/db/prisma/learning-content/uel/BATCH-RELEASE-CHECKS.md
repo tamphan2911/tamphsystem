@@ -52,6 +52,9 @@ counts required assessments only, not additional timed exercises.
   change in the number employed from a change in the unemployment rate.
   The indicators, saving, fiscal instruments and IS–LM readings each use
   a new independent exercise with a collapsed solution in both languages.
+- Eight Microeconomics lessons use new or separated practice, from the
+  production frontier and demand shifts to shutdown and external costs.
+  Existing graph, textbook and interactive activities were retained.
 - Course-specific database rehearsals kept instructor changes, prior completions,
   enrollment progress, and frozen attempts. They did not use production accounts
   or production student data. Each course's source map records the textbook or

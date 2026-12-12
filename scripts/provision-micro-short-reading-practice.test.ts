@@ -10,18 +10,21 @@ import {
 import { provisionMicroShortReadingPractice } from "./provision-micro-short-reading-practice";
 
 const courseId = "microeconomics";
+const targetCount = Object.keys(microShortReadingPractice).length;
 
 test("microeconomics tasks and solutions are separate and the calculations reconcile", () => {
   for (const exercise of Object.values(microShortReadingPractice)) {
     for (const lang of [0, 1] as const) {
       const original = "Worked story and [a graph](/some/figure).";
-      const before = exercise.removeHeading
+      const existing = exercise.removeHeading
         ? `${original}\n\n## ${exercise.removeHeading[lang]}\n\nOld answer.`
         : original;
-      const blocks = readingBlocks(
-        addMicroReadingPractice(before, exercise, lang),
-      );
-      assert.equal(blocks.length, 2);
+      const further = `\n\n${lang ? "Đọc thêm:" : "Further reading:"} [Book](/book)\n\n::economics-lab frontier`;
+      const before = existing + (exercise.keepFurtherReading ? further : "");
+      const updated = addMicroReadingPractice(before, exercise, lang);
+      const blocks = readingBlocks(updated);
+      assert.equal(blocks.length, exercise.keepFurtherReading ? 4 : 2);
+      if (exercise.keepFurtherReading) assert.ok(updated.endsWith(further));
       assert.ok(blocks[0]?.content.startsWith(original));
       assert.ok(blocks[0]?.content.includes(exercise.practice[0][lang]));
       assert.ok(!blocks[0]?.content.includes("Old answer."));
@@ -44,11 +47,16 @@ test("microeconomics tasks and solutions are separate and the calculations recon
     [-200, -300, -400],
   );
   assert.equal(14 - 12 - 1, 1);
+  assert.deepEqual([28 - 26, 27 - 28], [2, -1]);
+  assert.deepEqual([(25 + 15) / 2, (15 + 0) / 2], [20, 7.5]);
+  assert.deepEqual([40 - 2 * 8, 40 - 2 * 12, 44 - 2 * 8], [24, 16, 28]);
+  assert.ok(Math.abs(-20 / 70 / (2 / 5) - -5 / 7) < 1e-12);
+  assert.equal(6 * 60 - 4 * 80, 40);
 });
 
 const url = process.env.MICRO_SHORT_READING_TEST_DATABASE_URL;
 test(
-  "all four readings and workshop are provisioned without changing checks or edited content",
+  "practice upgrades do not change checks, reading links, or edited content",
   { skip: !url },
   async () => {
     assert.equal(new URL(url!).hostname, "127.0.0.1");
@@ -71,7 +79,10 @@ test(
               where: { id },
               data: { contentVi: edited.contentVi + "\n\nNội dung riêng." },
             });
-            assert.equal(await provisionMicroShortReadingPractice(tx), 3);
+            assert.equal(
+              await provisionMicroShortReadingPractice(tx),
+              targetCount - 1,
+            );
             assert.equal(await provisionMicroShortReadingPractice(tx), 0);
             assert.ok(
               (
