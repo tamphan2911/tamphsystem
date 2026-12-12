@@ -36,6 +36,11 @@ export function EconomicsLab({ modelKey }: { modelKey: EconomicsModelKey }) {
     ? [...curves.map(([label]) => label), vertical[0]]
     : curves.map(([label]) => label);
   const [maxX, maxY] = model.range;
+  const first = curves[0];
+  const feasible =
+    model.shadeFeasible && first && first[2] < 0
+      ? [first[1], -first[1] / first[2]]
+      : undefined;
   const square = modelKey === "keynesian-cross" || modelKey === "fiscal-cross";
   const [plotWidth, plotHeight] = square ? [300, 300] : [420, 196];
   const x = (num: number) => 44 + (plotWidth * num) / maxX;
@@ -162,6 +167,13 @@ export function EconomicsLab({ modelKey }: { modelKey: EconomicsModelKey }) {
                 );
               })}
               <g clipPath={`url(#${id}-clip)`}>
+                {feasible && (
+                  <path
+                    d={`M ${x(0)} ${y(0)} V ${y(feasible[0]!)} L ${x(feasible[1]!)} ${y(0)} Z`}
+                    fill={colors[0]}
+                    fillOpacity="0.12"
+                  />
+                )}
                 {modelKey !== "goods-market-is" &&
                   shifted.map(([label, intercept, slope]) => (
                     <line
@@ -209,6 +221,26 @@ export function EconomicsLab({ modelKey }: { modelKey: EconomicsModelKey }) {
                     strokeDasharray="9 4"
                   />
                 )}
+                {model.referencePoints?.map(({ label, at: [a, b] }) => (
+                  <g key={label} className="fill-learn-text" aria-hidden="true">
+                    <circle
+                      cx={x(a)}
+                      cy={y(b)}
+                      r={4}
+                      className="stroke-learn-panel"
+                      strokeWidth={1.5}
+                    />
+                    <text
+                      x={x(a) + 8}
+                      y={y(b) - 3}
+                      fontSize="17"
+                      className="stroke-learn-panel [paint-order:stroke]"
+                      strokeWidth={3}
+                    >
+                      {label}
+                    </text>
+                  </g>
+                ))}
                 {baseline.point && value !== initial && (
                   <circle
                     cx={x(baseline.point[0])}
@@ -265,6 +297,16 @@ export function EconomicsLab({ modelKey }: { modelKey: EconomicsModelKey }) {
                   {lang ? "Vị trí ban đầu" : "Starting position"}
                 </li>
               )}
+            {feasible && (
+              <li className="flex items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className="h-2.5 w-5"
+                  style={{ backgroundColor: colors[0], opacity: 0.24 }}
+                />
+                {lang ? "Các giỏ hàng mua được" : "Affordable bundles"}
+              </li>
+            )}
           </ul>
         </>
       )}

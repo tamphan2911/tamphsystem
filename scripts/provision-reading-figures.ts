@@ -20,8 +20,8 @@ export function insertReadingFigure(
 
 export async function provisionReadingFigures(tx: Prisma.TransactionClient) {
   const figures: Readonly<Record<string, ReadingFigure>> = readingFigureCatalog;
-  for (const [key, { target, before }] of Object.entries(figures)) {
-    if (Object.hasOwn(structuredReadingFigures, key)) continue;
+  for (const [key, { target, before, inline }] of Object.entries(figures)) {
+    if (inline || Object.hasOwn(structuredReadingFigures, key)) continue;
     const version = `static-reading-figure-v1:${key}`;
     if (await tx.learnProvisioning.findUnique({ where: { key: version } }))
       continue;

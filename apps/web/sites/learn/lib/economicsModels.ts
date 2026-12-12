@@ -13,6 +13,8 @@ export type EconomicsModel = {
   range: readonly [number, number];
   control: Bilingual;
   slider: readonly [min: number, max: number, initial: number, step?: number];
+  shadeFeasible?: boolean;
+  referencePoints?: readonly { label: string; at: Point }[];
   sample: (value: number) => Snapshot;
 };
 
@@ -96,6 +98,116 @@ export const economicsModels = {
       values: [
         [["Maximum meals", "Số bữa ăn tối đa"], budget / 4],
         [["Maximum trips", "Số chuyến tối đa"], budget / 2],
+      ],
+    }),
+  },
+  "foundation-budget-income": {
+    title: [
+      "A larger budget shifts the line in parallel",
+      "Tăng ngân sách làm đường dịch song song",
+    ],
+    axes: [
+      ["Meals per week", "Suất ăn mỗi tuần"],
+      ["Trips per week", "Lượt đi mỗi tuần"],
+    ],
+    range: [8, 24],
+    control: ["Weekly budget (thousand VND)", "Ngân sách tuần (nghìn đồng)"],
+    slider: [60, 240, 120, 30],
+    shadeFeasible: true,
+    referencePoints: [
+      { label: "A", at: [2, 4] },
+      { label: "B", at: [2, 6] },
+      { label: "C", at: [3, 4] },
+    ],
+    sample: (budget) => ({
+      curves: [[["Budget line", "Đường ngân sách"], budget / 10, -3]],
+      values: [
+        [["Maximum meals", "Số suất ăn tối đa"], budget / 30],
+        [["Maximum trips", "Số lượt đi tối đa"], budget / 10],
+        [
+          [
+            "Trips given up per extra meal",
+            "Số lượt đi phải bớt để thêm một suất ăn",
+          ],
+          3,
+        ],
+      ],
+    }),
+  },
+  "foundation-budget-price": {
+    title: [
+      "Changing the meal price pivots the line",
+      "Đổi giá suất ăn làm đường ngân sách xoay",
+    ],
+    axes: [
+      ["Meals per week", "Suất ăn mỗi tuần"],
+      ["Trips per week", "Lượt đi mỗi tuần"],
+    ],
+    range: [8, 16],
+    control: ["Price per meal (thousand VND)", "Giá mỗi suất ăn (nghìn đồng)"],
+    slider: [15, 60, 30, 5],
+    shadeFeasible: true,
+    sample: (meal) => ({
+      curves: [[["Budget line", "Đường ngân sách"], 12, -meal / 10]],
+      values: [
+        [["Maximum meals", "Số suất ăn tối đa"], 120 / meal],
+        [["Maximum trips", "Số lượt đi tối đa"], 12],
+        [
+          [
+            "Trips given up per extra meal",
+            "Số lượt đi phải bớt để thêm một suất ăn",
+          ],
+          meal / 10,
+        ],
+      ],
+    }),
+  },
+  "foundation-frontier-technology": {
+    title: [
+      "A productivity gain in one activity",
+      "Năng suất tăng ở một hoạt động",
+    ],
+    axes: [
+      ["Education sessions per week", "Buổi học mỗi tuần"],
+      ["Health visits per week", "Lượt khám mỗi tuần"],
+    ],
+    range: [24, 24],
+    control: [
+      "Maximum education sessions with all staff assigned",
+      "Số buổi học tối đa nếu dùng toàn bộ nhân lực",
+    ],
+    slider: [10, 24, 10, 2],
+    sample: (education) => ({
+      curves: [
+        [
+          ["Production frontier", "Đường giới hạn sản xuất"],
+          20,
+          -20 / education,
+        ],
+      ],
+      point: [6, 20 - 120 / education],
+      values: [
+        [
+          [
+            "Maximum visits with no education sessions",
+            "Số lượt khám tối đa nếu không tổ chức buổi học",
+          ],
+          20,
+        ],
+        [
+          [
+            "Maximum visits with six education sessions",
+            "Số lượt khám tối đa khi tổ chức 6 buổi học",
+          ],
+          20 - 120 / education,
+        ],
+        [
+          [
+            "Visits given up per extra session",
+            "Số lượt khám phải bớt để thêm một buổi học",
+          ],
+          20 / education,
+        ],
       ],
     }),
   },

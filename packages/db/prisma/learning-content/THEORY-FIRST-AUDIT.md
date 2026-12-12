@@ -153,6 +153,16 @@ The chapter practice points students to OpenStax Chapter 1 review questions
 section is updated in place, prior question feedback and source links are
 retained, and student progress and saved assessment attempts still resolve.
 
+The visual follow-up places seven original bilingual figures and comparison
+tables in the eight concepts. The circular-flow schematic pairs a real flow
+with its payment; the marginal chart distinguishes a positive, zero, and
+negative change in net benefit; the four-point table reads the existing rice
+and vegetable frontier. Three interactive plots isolate household income,
+the price of one good, and a productivity gain in one activity. Inputs and
+results have units, baseline and changed lines differ by style, and the two
+new prediction tasks have separate collapsed answers. Synthetic teaching
+quantities are not observations. Sources: OpenStax §§1.3, 1.4, and 2.1–2.3.
+
 ## Microeconomics before the campus cases
 
 Rechecked UEL's ECO1001 outline in Drive and retained coverage of its nine

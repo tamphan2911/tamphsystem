@@ -14,8 +14,15 @@ test("reading figures have distinct targets, bilingual context, and valid static
     kinds.add(figure.kind);
     const target =
       "id" in figure.target ? figure.target.id : figure.target.suffix;
-    assert(!targets.has(target), key);
-    targets.add(target);
+    if (!("inline" in figure && figure.inline)) {
+      assert(!targets.has(target), key);
+      targets.add(target);
+    }
+    if (figure.kind === "exchange") {
+      assert(figure.left.every(Boolean) && figure.right.every(Boolean), key);
+      assert(figure.markets.every(({ name, leftToRight, rightToLeft }) =>
+        [name, leftToRight, rightToLeft].every((label) => label.every(Boolean))), key);
+    }
     if (figure.kind === "matrix") {
       for (const row of figure.rows)
         assert.equal(row.cells.length, figure.columns.length, key);
@@ -63,7 +70,7 @@ test("reading figures have distinct targets, bilingual context, and valid static
       }
     }
   }
-  assert.deepEqual([...kinds].sort(), ["branches", "dag", "flow", "matrix", "plots"]);
+  assert.deepEqual([...kinds].sort(), ["branches", "dag", "exchange", "flow", "matrix", "plots"]);
   assert.equal(readingFigure("constructor"), undefined);
 });
 

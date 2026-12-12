@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowRight } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight } from "lucide-react";
 import type { ReadingFigure as Figure } from "@repo/db/prisma/learning-content/lesson-figures/model";
 import { LearnPlot } from "./LearnPlot";
 import { ReadingDag } from "./ReadingDag";
@@ -16,6 +16,64 @@ export function ReadingFigure({ data, lang }: { data: Figure; lang: 0 | 1 }) {
         {data.title[lang]}
       </figcaption>
       {data.kind === "dag" && <ReadingDag panels={data.panels} lang={lang} />}
+      {data.kind === "exchange" && (
+        <div className="mt-4 grid grid-cols-2 gap-x-3">
+          <strong className="border-b-2 border-learn-border pb-2 text-left text-sm">
+            {data.left[lang]}
+          </strong>
+          <strong className="border-b-2 border-learn-border pb-2 text-right text-sm">
+            {data.right[lang]}
+          </strong>
+          {data.markets.map(({ name, leftToRight, rightToLeft, payment }) => (
+            <div
+              key={name[0]}
+              className="col-span-2 space-y-2 border-b border-learn-border py-3"
+            >
+              <h3 className="text-center text-sm font-semibold">
+                {name[lang]}
+              </h3>
+              {(
+                [
+                  [leftToRight, true, ArrowRight],
+                  [rightToLeft, false, ArrowLeft],
+                ] as const
+              ).map(([label, rightward, Icon]) => {
+                const isPayment = payment === (rightward ? "right" : "left");
+                return (
+                  <div
+                    key={label[0]}
+                    className="grid grid-cols-[minmax(1rem,1fr)_auto_minmax(1rem,1fr)] items-center gap-2"
+                  >
+                    <span className="sr-only">
+                      {lang ? "Từ " : "From "}
+                      {rightward ? data.left[lang] : data.right[lang]}
+                      {lang ? " đến " : " to "}
+                      {rightward ? data.right[lang] : data.left[lang]}:{" "}
+                      {label[lang]}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className={`border-t-2 ${isPayment ? "border-dashed border-learn-muted" : "border-learn-accent"}`}
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="flex max-w-[10rem] items-center gap-2 text-center text-sm sm:max-w-none"
+                    >
+                      {!rightward && <Icon className="size-4 shrink-0" />}
+                      {label[lang]}
+                      {rightward && <Icon className="size-4 shrink-0" />}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className={`border-t-2 ${isPayment ? "border-dashed border-learn-muted" : "border-learn-accent"}`}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+      )}
       {data.kind === "plots" && (
         <div
           className={`mt-4 grid min-w-0 gap-6 ${data.panels.length > 1 ? "lg:grid-cols-2" : ""}`}

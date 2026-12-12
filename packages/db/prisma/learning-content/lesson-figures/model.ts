@@ -12,6 +12,17 @@ type Format =
   | { kind: "flow"; steps: readonly Node[] }
   | { kind: "branches"; source: Node; branches: readonly Node[] }
   | {
+      kind: "exchange";
+      left: FigureText;
+      right: FigureText;
+      markets: readonly {
+        name: FigureText;
+        leftToRight: FigureText;
+        rightToLeft: FigureText;
+        payment: "left" | "right";
+      }[];
+    }
+  | {
       kind: "dag";
       panels: readonly {
         label: FigureText;
@@ -37,6 +48,7 @@ export type ReadingFigure = {
   caption: FigureText;
   target: Target;
   before?: FigureText;
+  inline?: true;
 } & Format;
 
 export const p = (en: string, vi: string): FigureText => [en, vi];
