@@ -31,6 +31,7 @@ import { theoryDepthFigures } from "../theory-depth/figures";
 import { businessSystemsFigures } from "../theory-depth/business-systems-figures";
 import { securitiesFigures } from "../theory-depth/securities-figures";
 import { investmentFigures } from "../theory-depth/investment-figures";
+import { derivativesFigures } from "../theory-depth/derivatives-figures";
 
 const periods = [1, 2, 3, 4, 5, 6, 7, 8];
 const trend = [100, 104, 108, 112, 116, 120, 124, 128];
@@ -61,6 +62,7 @@ export const readingFigureCatalog = {
   ...businessSystemsFigures,
   ...securitiesFigures,
   ...investmentFigures,
+  ...derivativesFigures,
   ...dataVisualizationFigures,
   ...comparisonFigures,
   ...distributionFigures,
