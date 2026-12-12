@@ -54,7 +54,8 @@ import {
   pythonKernelTitle,
 } from "../packages/db/prisma/learning-content/uel/python-kernel-lesson";
 import { courseFiles } from "../packages/db/prisma/learning-content/large-scale-data-analytics/contract";
-import { analyticsBaselineNotebooks, baselineNotebookPath } from "../packages/db/prisma/learning-content/large-scale-data-analytics/baseline-notebooks";
+import { analyticsNotebookPath } from "../packages/db/prisma/learning-content/large-scale-data-analytics/notebook-companions";
+import { analyticsNotebookGroups } from "../packages/db/prisma/learning-content/large-scale-data-analytics/notebook-groups";
 import { mlLessonCompanion, mlLessonNotebooks, mlNotebookTask } from "../packages/db/prisma/learning-content/uel/ml-lesson-notebooks";
 import { mlAppliedCompanion, mlAppliedNotebooks, mlAppliedSetup } from "../packages/db/prisma/learning-content/uel/ml-applied-notebooks";
 import { mlArimaOrdersNotebook } from "../packages/db/prisma/learning-content/uel/ml-regression-coverage";
@@ -248,15 +249,21 @@ for (const plan of introConsoleNotebooks) {
   }
 }
 
-for (const { exercise, sample, explanation, program } of analyticsBaselineNotebooks) {
+const analyticsPlans = analyticsNotebookGroups.flatMap((group) =>
+  group.plans.map((plan) => ({ ...plan, group })),
+);
+for (const { exercise, sample, explanation, walkthrough, program, group } of analyticsPlans) {
   for (const lang of [0, 1] as const) {
     for (const solution of [false, true]) {
       const editable = exercise.initialCode + "\n\n" + (solution ? program : "raise NotImplementedError");
-      notebook(baselineNotebookPath(exercise.key, lang, solution), [
+      const expected = walkthrough
+        ? `\n\n${lang ? "Kết quả cần in từ mẫu này:" : "Expected output for this sample:"}\n\n\`\`\`text\n${sample[1]}\n\`\`\``
+        : "";
+      notebook(analyticsNotebookPath(group, exercise.key, lang, solution), [
         markdown(`# ${lang ? exercise.titleVi : exercise.title}${solution ? (lang ? " (lời giải)" : " (solution)") : ""}\n\n${lang ? exercise.contentVi : exercise.content}`),
-        markdown(lang
+        markdown((lang
           ? "## 1. Dữ liệu để thử\nDùng kernel Python 3 của Jupyter Notebook. Không cần Spark, thư viện ngoài hay tệp dữ liệu. Ô mã bên dưới chứa một mẫu mới, không phải ca chấm trên Learn."
-          : "## 1. Sample input\nUse a Python 3 kernel in Jupyter Notebook. No Spark, extra packages or input files are needed. The cell below contains a new example, not a Learn grading case."),
+          : "## 1. Sample input\nUse a Python 3 kernel in Jupyter Notebook. No Spark, extra packages or input files are needed. The cell below contains a new example, not a Learn grading case.") + expected),
         code(`from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -264,7 +271,7 @@ workspace = TemporaryDirectory(prefix="analytics-notebook-")
 program_file = Path(workspace.name) / "analytics_exercise.py"
 sample_input = ${JSON.stringify(sample[0])}
 expected = ${JSON.stringify(sample[1])}`),
-        markdown((lang ? "## 2. Chương trình\n" : "## 2. Program\n") + (solution ? explanation[lang] : lang
+        markdown((lang ? "## 2. Chương trình\n" : "## 2. Program\n") + (solution ? [explanation[lang], walkthrough?.[lang]].filter(Boolean).join("\n\n") : lang
           ? "Giữ phần đọc đầu vào và thay dòng `raise NotImplementedError` bằng mã của bạn. Ô chạy thử sẽ cấp đầu vào chuẩn cho đoạn mã này."
           : "Keep the input reader and replace `raise NotImplementedError` with your code. The test cell supplies standard input to this program.")),
         code(`%%writefile "{program_file}"\n${editable}`),

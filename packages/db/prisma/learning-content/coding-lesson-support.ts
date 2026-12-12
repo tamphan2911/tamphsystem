@@ -11,7 +11,8 @@ import { ledgerCases } from "./python-finance-lessons/remaster-cases";
 import { financePythonLabs } from "./uel/finance-python-labs";
 import { mlCasework, modelProgram } from "./uel/machine-learning-remaster";
 import { courseFiles } from "./large-scale-data-analytics/contract";
-import { baselineNotebookSupport } from "./large-scale-data-analytics/baseline-notebooks";
+import { analyticsNotebookSupport } from "./large-scale-data-analytics/notebook-companions";
+import { analyticsNotebookGroups } from "./large-scale-data-analytics/notebook-groups";
 import {
   pythonPracticeCode,
   pythonPracticeSession,
@@ -33,7 +34,9 @@ export function withCodingLessonSupport(
 ) {
   if (!body) return body;
   if (courseId === "large-scale-data-analytics")
-    return baselineNotebookSupport(
+    return analyticsNotebookSupport(
+      analyticsNotebookGroups,
+      moduleId,
       id,
       initialCode,
       body.replaceAll(
