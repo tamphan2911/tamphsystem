@@ -123,6 +123,7 @@ import { provisionMicroeconomicsRemaster } from "./provision-microeconomics-rema
 import { provisionMicroeconomicsBankDistractors } from "./provision-microeconomics-bank-distractors";
 import { provisionMicroeconomicsFirmBank } from "./provision-microeconomics-firm-bank";
 import { provisionMicroeconomicsFeedback } from "./provision-microeconomics-feedback";
+import { provisionMicroShortReadingPractice } from "./provision-micro-short-reading-practice";
 import { provisionMicroeconomicsGraphWalkthroughs } from "./provision-microeconomics-graph-walkthroughs";
 import { provisionMicroeconomicsWorkshopPractice } from "./provision-microeconomics-workshop-practice";
 import { provisionMicroeconomicsStudioInterpretation } from "./provision-microeconomics-studio-interpretation";
@@ -926,6 +927,7 @@ async function main() {
       await provisionMicroeconomicsChapterPractice(tx);
       await provisionMicroeconomicsFirmBank(tx);
       await provisionMicroeconomicsFeedback(tx);
+      await provisionMicroShortReadingPractice(tx);
       await provisionMacroTwoTextbookPath(tx);
       await provisionMacroTwoOpeningDepth(tx);
       await provisionMacroTwoOpeningBank(tx);
