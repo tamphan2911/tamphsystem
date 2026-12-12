@@ -657,6 +657,17 @@ audit is still open.
 
 ### Macroeconomics I: Opening and measurement readings
 
+The full-content pass starts with twelve standalone textbook readings in the
+overview, measurement and planned-expenditure sections. The bilingual rewrites
+explain definitions, mechanisms, model assumptions and limitations before
+worked examples. They add a labor-force diagram, paired price-level and
+inflation charts, a 45-degree expenditure plot and original numeric tables.
+Each reading keeps its assigned online source and adds an independent check
+with a collapsed explanation. Relevant existing OpenStax PDFs are linked at
+the lesson. The test rehearses an exact-stock update, preservation of a one-
+language instructor edit and unchanged order and assessments. Other lesson
+types and the remaining sections are not signed off by this pass.
+
 Reworked six inherited readings without changing their session IDs or order.
 The opening now distinguishes real GDP growth from the estimated output gap
 and explains how to read an AD–AS shift without inferring an adjustment path.
