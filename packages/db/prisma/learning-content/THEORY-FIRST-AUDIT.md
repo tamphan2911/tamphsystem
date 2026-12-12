@@ -858,3 +858,14 @@ citations now point to the European Commission's *Fiscal Sustainability
 Report 2021*, §A3.1, equation (1), printed p. 189 (PDF page 191). Each
 assignment identifies the relevant terms in the equation; custom citations
 and the rest of the original lesson text are preserved.
+
+### Macroeconomics II: Feedback on the original quick checks
+
+All 32 original checks now explain the reasoning in English and Vietnamese.
+For example, the labor lab separates a change in markups from a shift in
+wage setting, the demand lab distinguishes available credit from actual
+borrowing, and the growth lesson separates output per hour from the
+growth-accounting residual. Learners see the explanation after either
+answer without losing the question or its choices. The populated rehearsal
+retained session content and ordering, edited checks, both exams, the
+timed banks, a frozen final attempt, and saved reading and enrollment progress.

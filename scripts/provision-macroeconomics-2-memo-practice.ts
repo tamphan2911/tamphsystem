@@ -47,19 +47,35 @@ const replacements = [
   },
 ];
 
+export function macroTwoMemoReadingRevision(row: {
+  id: string;
+  content: string | null;
+  contentVi: string | null;
+}) {
+  const edit = replacements.find(({ id }) => id === row.id);
+  return edit
+    ? {
+        content: row.content?.replace(edit.priorEn, edit.nextEn) ?? null,
+        contentVi: row.contentVi?.replace(edit.priorVi, edit.nextVi) ?? null,
+      }
+    : { content: row.content, contentVi: row.contentVi };
+}
+
 export async function provisionMacroTwoMemoPractice(
   tx: Prisma.TransactionClient,
 ) {
   let references = 0;
-  for (const { id, priorEn, priorVi, nextEn, nextVi } of replacements) {
+  for (const { id } of replacements) {
     const where = { id, module: { courseId } };
     const prior = await tx.session.findFirst({
       where,
       select: { content: true, contentVi: true },
     });
     if (!prior) continue;
-    const content = prior.content?.replace(priorEn, nextEn) ?? null;
-    const contentVi = prior.contentVi?.replace(priorVi, nextVi) ?? null;
+    const { content, contentVi } = macroTwoMemoReadingRevision({
+      id,
+      ...prior,
+    });
     if (content === prior.content && contentVi === prior.contentVi) continue;
     const { count } = await tx.session.updateMany({
       where: { ...where, ...prior },
