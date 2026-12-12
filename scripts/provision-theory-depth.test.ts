@@ -12,6 +12,7 @@ import { expandTheory } from "../packages/db/prisma/learning-content/theory-dept
 import { macroTextbookReadings } from "../packages/db/prisma/learning-content/macroeconomics/textbook-depth";
 import { macroInheritedDepth } from "../packages/db/prisma/learning-content/macroeconomics/inherited-depth-extensions";
 import { macroCaseDepth } from "../packages/db/prisma/learning-content/macroeconomics/case-depth";
+import { validateCourseAssessments } from "../apps/web/sites/learn/lib/assessmentStructure";
 import stock from "./theory-depth-stock.json";
 import { provisionTheoryDepth } from "./provision-theory-depth";
 
@@ -106,6 +107,7 @@ test("a seeded LMS has every revision, skips a one-language edit, and remains id
         teaching.map(({id}) => id).sort(),
         [...new Set([...byId.keys(), ...coveredEarlier])].sort(),
       );
+      for (const courseId of courseIds) await validateCourseAssessments(tx, courseId);
       const revised = rows.find(row => row.id === "macroeconomics-2-fiscal-debt-ratio-reconciliation")!;
       const override = revised.contentVi + "\n\nInstructor edit.";
       await tx.session.update({where: {id: revised.id}, data: {contentVi: override}});

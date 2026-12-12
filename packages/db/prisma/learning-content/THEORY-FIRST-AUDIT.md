@@ -23,6 +23,37 @@ English and Vietnamese PDFs, with the textbook named separately for optional
 reading; these downloads are not publisher excerpts. This pass is the first
 session of each section, not a full re-audit of the seven courses.
 
+### Seven-course teaching-session pass
+
+The full teaching inventory contains 622 bilingual sessions, including 58
+openings. The earlier Macroeconomics I readings and quarterly cases account
+for 83 of them; the subsequent theory-depth rollout covers the other 539.
+These counts exclude quiz sessions: review questions, exams, and standalone
+quiz checkpoints were not rewritten in this pass.
+
+| Course | Openings | Written readings | Labs, practice, video, and capstones | Total |
+| --- | ---: | ---: | ---: | ---: |
+| Macroeconomics I | 8 | 75 | 97 | 180 |
+| Macroeconomics II | 8 | 43 | 25 | 76 |
+| Statistics | 8 | 57 | 17 | 82 |
+| Econometrics I | 9 | 43 | 19 | 71 |
+| Econometrics II | 10 | 53 | 21 | 84 |
+| Principles of Accounting | 8 | 35 | 19 | 62 |
+| Corporate Finance | 7 | 39 | 21 | 67 |
+
+The [provisioned teaching plans](theory-depth/index.ts) put definitions,
+mechanisms, and limits before application and retain the existing course
+order, assigned passages, downloads, practice materials, and solutions.
+Figures include a bank-settlement ledger, debt-ratio comparison,
+capital-accumulation curves, a sampling diagram, residual and
+counterfactual plots, accruals classification, and NPV profiles. The
+Macroeconomics II spending lab changes autonomous expenditure and shows
+the resulting equilibrium; other readings retain existing interactive labs.
+The database audit checks the complete inventory against seeded sessions,
+and local learner browser checks sample both languages, downloads, figures,
+and interactive controls. These checks do not substitute for a signed-in
+production review.
+
 | Course | Foundations to trace before the first applied task | State |
 | --- | --- | --- |
 | Crowd funding | Contract rights and funding models; two-sided platforms and fees; debt and equity; governance and controls; descriptive, predictive and causal evidence | Earlier remaster added fifteen theory-first worked lessons. The [chapter pass](crowdfunding/README.md#textbook-chapter-practice) adds ten standalone readings and five ungraded practice sets before the reviews. Rehearsed preservation of all banks, learner records and instructor wording. |
