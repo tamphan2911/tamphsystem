@@ -207,7 +207,7 @@ export default async function CoursesListingPage({
               data-course-layout={layout}
               className={
                 list
-                  ? "grid min-w-0 grid-cols-1 grid-rows-[minmax(0,1fr)_2.25rem_2.25rem] items-center gap-x-4 gap-y-1 border-b border-learn-border px-3 py-2 sm:grid-cols-[minmax(0,1fr)_12rem] sm:grid-rows-[minmax(0,1fr)_2.5rem] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_12rem] lg:grid-rows-1 lg:py-3"
+                  ? "grid min-w-0 grid-cols-1 grid-rows-[minmax(0,1fr)_2.25rem_2.25rem] items-center gap-x-4 gap-y-1 border-b border-learn-border px-3 py-2 sm:grid-cols-[minmax(0,1fr)_13.5rem] sm:grid-rows-[minmax(0,1fr)_2.5rem] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_13.5rem] lg:grid-rows-1 lg:py-3"
                   : "grid min-w-0 grid-rows-[minmax(7rem,1fr)_6.5rem_3.75rem] rounded-lg border border-learn-border bg-learn-panel"
               }
             >
