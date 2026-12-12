@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import test from "node:test";
 import { PrismaClient } from "@prisma/client";
-import { economicsModels } from "../apps/web/sites/learn/lib/economicsModels";
+import { economicsModels, teachingBondPrice } from "../apps/web/sites/learn/lib/economicsModels";
 import { readingFigure } from "../packages/db/prisma/learning-content/lesson-figures";
 import { sectionOpenings } from "../packages/db/prisma/learning-content/section-openings";
 import { openingBody } from "../packages/db/prisma/learning-content/section-openings/model";
@@ -73,6 +73,17 @@ test("the spending graph clears the expenditure line and applies the advertised 
 });
 
 const url = process.env.THEORY_DEPTH_TEST_DATABASE_URL;
+test("bond yield moves the price marker along a decreasing curve through par", () => {
+  const model = economicsModels["securities-bond-yield"];
+  assert.ok(Math.abs(teachingBondPrice(5) - 100) < 1e-9);
+  assert.ok(teachingBondPrice(0) > teachingBondPrice(5));
+  assert.ok(teachingBondPrice(10) < teachingBondPrice(5));
+  for (let yieldPct = 0; yieldPct <= 16; yieldPct += 0.5) {
+    const sample = model.sample(yieldPct);
+    assert.deepEqual(sample.point, sample.paths[0]![1][yieldPct * 2]);
+  }
+});
+
 test("a seeded LMS has every revision, skips a one-language edit, and remains idempotent", {skip: !url}, async () => {
   assert.equal(new URL(url!).hostname, "127.0.0.1");
   const db = new PrismaClient({ datasourceUrl: url });

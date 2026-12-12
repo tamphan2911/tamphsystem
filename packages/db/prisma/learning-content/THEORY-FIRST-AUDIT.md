@@ -65,7 +65,7 @@ reconciled. Do not treat a new opening or a textbook link alone as completion.
 | Course | Teaching-session progress in this pass |
 | --- | --- |
 | Business Information Systems | 53 of 53, including the capstone. Eight openings have original bilingual PDF notes, mapped to Magal and Word and linked to open SAP explanations. Verified all session rows, unchanged assessment structure, and six representative enrolled lesson pages in each language. |
-| Securities Analysis | Pending full course audit |
+| Securities Analysis | 75 of 75, including the capstone. Eight openings have original bilingual PDFs. Added the claim-priority table, dividend-growth sensitivity and a bond price/yield lab. Verified the full saved inventory, bond price at par, download and slider behavior in both languages. |
 | Financial Investment | Pending |
 | Derivatives Analysis | Pending |
 | Data Mining | Pending full course audit, beyond earlier targeted fixes |

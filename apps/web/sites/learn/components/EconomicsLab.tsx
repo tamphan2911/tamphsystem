@@ -22,7 +22,7 @@ export function EconomicsLab({ modelKey }: { modelKey: EconomicsModelKey }) {
   const model: EconomicsModel = economicsModels[modelKey];
   const [min, max, initial, step = 1] = model.slider;
   const [value, setValue] = useState<number>(initial);
-  const { point, curves, vertical, values } = model.sample(value);
+  const { point, curves, paths = [], vertical, values } = model.sample(value);
   const baseline = model.sample(initial);
   const shifted = baseline.curves.filter(
     ([, intercept, slope], i) =>
@@ -32,9 +32,11 @@ export function EconomicsLab({ modelKey }: { modelKey: EconomicsModelKey }) {
     baseline.vertical && baseline.vertical[1] !== vertical?.[1]
       ? baseline.vertical
       : undefined;
-  const legend = vertical
-    ? [...curves.map(([label]) => label), vertical[0]]
-    : curves.map(([label]) => label);
+  const legend = [
+    ...curves.map(([label]) => label),
+    ...paths.map(([label]) => label),
+    ...(vertical ? [vertical[0]] : []),
+  ];
   const [maxX, maxY] = model.range;
   const first = curves[0];
   const feasible =
@@ -210,13 +212,22 @@ export function EconomicsLab({ modelKey }: { modelKey: EconomicsModelKey }) {
                     strokeDasharray={i === 1 ? "9 4" : undefined}
                   />
                 ))}
+                {paths.map(([label, points], i) => (
+                  <polyline
+                    key={label[0]}
+                    points={points.map(([a, b]) => `${x(a)},${y(b)}`).join(" ")}
+                    fill="none"
+                    stroke={colors[(curves.length + i) % colors.length]}
+                    strokeWidth={3}
+                  />
+                ))}
                 {vertical && (
                   <line
                     x1={x(vertical[1])}
                     x2={x(vertical[1])}
                     y1={y(0)}
                     y2={y(maxY)}
-                    stroke={colors[curves.length]}
+                    stroke={colors[(curves.length + paths.length) % colors.length]}
                     strokeWidth={3}
                     strokeDasharray="9 4"
                   />

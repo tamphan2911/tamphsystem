@@ -3,6 +3,7 @@ type Segment = readonly [label: Bilingual, intercept: number, slope: number];
 type Point = readonly [number, number];
 type Snapshot = {
   curves: readonly Segment[];
+  paths?: readonly (readonly [label: Bilingual, points: readonly Point[]])[];
   vertical?: readonly [Bilingual, number];
   point?: Point;
   values: readonly (readonly [Bilingual, number])[];
@@ -29,6 +30,11 @@ const demand = ["Demand", "Cầu"] as const;
 const supply = ["Supply", "Cung"] as const;
 const spending = ["Planned expenditure", "Chi tiêu dự kiến"] as const;
 const inflation = ["Inflation (%)", "Lạm phát (%)"] as const;
+
+export const teachingBondPrice = (yieldPct: number) => {
+  const r = yieldPct / 100;
+  return 5 / (1 + r) + 5 / (1 + r) ** 2 + 105 / (1 + r) ** 3;
+};
 
 function lines(
   settings: Omit<EconomicsModel, "sample">,
@@ -488,6 +494,32 @@ export const economicsModels = {
       [["Foreign currency supply", "Cung ngoại tệ"], 25, 0.5],
     ],
   ),
+  "securities-bond-yield": {
+    title: ["Price of a three-year bond as yield changes", "Giá trái phiếu ba năm khi lợi suất thay đổi"],
+    axes: [
+      ["Yield to maturity (%)", "Lợi suất đáo hạn (%)"],
+      ["Price per 100 face value", "Giá trên mỗi 100 mệnh giá"],
+    ],
+    range: [16, 120],
+    control: ["Required annual yield (%)", "Lợi suất năm yêu cầu (%)"],
+    slider: [0, 16, 5, 0.5],
+    sample(yieldPct) {
+      const price = teachingBondPrice(yieldPct);
+      return {
+        curves: [],
+        paths: [[
+          ["Fixed annual coupon of 5", "Coupon cố định 5 mỗi năm"],
+          Array.from({ length: 33 }, (_, i) => [i / 2, teachingBondPrice(i / 2)]),
+        ]],
+        point: [yieldPct, price],
+        values: [
+          [["Bond price", "Giá trái phiếu"], price],
+          [["Annual coupon", "Coupon hằng năm"], 5],
+          [["Face value", "Mệnh giá"], 100],
+        ],
+      };
+    },
+  },
   "macro-two-expenditure": lines(
     {
       title: ["Autonomous spending and equilibrium output", "Chi tiêu tự định và sản lượng cân bằng"],
