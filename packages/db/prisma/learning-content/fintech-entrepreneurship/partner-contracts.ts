@@ -1,4 +1,4 @@
-import { fintechLesson, source, sources, t } from "./model";
+import { fintechExitReading, fintechLesson, source, sources, t } from "./model";
 
 export const partnerContracts = [
   fintechLesson({
@@ -98,7 +98,7 @@ export const partnerContracts = [
       ),
     ],
     reading: source(
-      "https://www.bis.org/bcbs/publ/d577.pdf#page=19",
+      fintechExitReading,
       "BCBS third-party risk principles: exit plans",
       t(
         "Use the guidance as a banking benchmark to list evidence needed for a feasible exit. Do not treat the classroom threshold as a banking rule.",

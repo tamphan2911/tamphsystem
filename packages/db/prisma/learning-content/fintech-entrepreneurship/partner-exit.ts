@@ -1,4 +1,11 @@
-import { fintechLesson, fintechPractice, source, sources, t } from "./model";
+import {
+  fintechExitReading,
+  fintechLesson,
+  fintechPractice,
+  source,
+  sources,
+  t,
+} from "./model";
 
 export const partnerExit = fintechLesson({
   key: "separate-an-export-from-a-repeatable-partner-exit",
@@ -33,7 +40,7 @@ export const partnerExit = fintechLesson({
     ),
   ],
   reading: source(
-    "https://www.bis.org/bcbs/publ/d577.pdf#page=19",
+    fintechExitReading,
     "BCBS third-party risk principles: exit planning and testing",
     t(
       "Identify one resource and one proof of readiness that a row-count-only exercise would miss.",

@@ -175,6 +175,7 @@ import { provisionCrowdfundingPracticeClarity } from "./provision-crowdfunding-p
 import { provisionBusinessAnalysisDraft, releaseBusinessAnalysisCourse } from "./provision-business-analysis";
 import { provisionBusinessAnalysisFeedback } from "./provision-business-analysis-feedback";
 import { provisionFintechDraft, releaseFintechCourse } from "./provision-fintech-entrepreneurship";
+import { provisionFintechExitReading } from "./provision-fintech-exit-reading";
 import { provisionWebDesignDraft, releaseWebDesignCourse } from "./provision-web-design";
 import { provisionEconometricsDraft, releaseEconometricsCourse } from "./provision-econometrics";
 import { provisionEconometricsLabSolutions } from "./provision-econometrics-lab-solutions";
@@ -828,6 +829,7 @@ async function main() {
       await provisionBusinessAnalysisFeedback(tx);
       await provisionFintechDraft(tx, author?.id);
       await releaseFintechCourse(tx);
+      await provisionFintechExitReading(tx);
       await provisionWebDesignDraft(tx, author?.id);
       await releaseWebDesignCourse(tx);
       await provisionEconometricsDraft(tx, author?.id);

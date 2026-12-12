@@ -55,6 +55,9 @@ counts required assessments only, not additional timed exercises.
 - Eight Microeconomics lessons use new or separated practice, from the
   production frontier and demand shifts to shutdown and external costs.
   Existing graph, textbook and interactive activities were retained.
+- Two FinTech Entrepreneurship workshops point to the final Basel Committee
+  guidance on exit plans (December 2025, Principle 9), replacing the earlier
+  consultation without changing the synthetic exercise.
 - Course-specific database rehearsals kept instructor changes, prior completions,
   enrollment progress, and frozen attempts. They did not use production accounts
   or production student data. Each course's source map records the textbook or

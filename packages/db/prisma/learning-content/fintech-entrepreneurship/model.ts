@@ -4,6 +4,8 @@ import { readingBody, type ReadingPractice } from "../reading-structure";
 
 export const fintechCourseId = "fintech-entrepreneurship";
 export const fintechPractice = `/course-materials/practice/${fintechCourseId}`;
+export const fintechExitReading =
+  "https://www.bis.org/publications/202512-guidelines-principles-sound-management-third-party-risk.pdf#page=20";
 export const t = (en: string, vi: string): Bilingual => [en, vi];
 
 const book =
