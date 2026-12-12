@@ -488,6 +488,20 @@ export const economicsModels = {
       [["Foreign currency supply", "Cung ngoại tệ"], 25, 0.5],
     ],
   ),
+  "macro-two-expenditure": lines(
+    {
+      title: ["Autonomous spending and equilibrium output", "Chi tiêu tự định và sản lượng cân bằng"],
+      axes: [output, spending],
+      range: [200, 200],
+      control: ["Autonomous spending (A)", "Chi tiêu tự định (A)"],
+      slider: [20, 80, 40, 5],
+    },
+    (a) => [
+      [spending, a, 0.5],
+      [["45-degree line: AE = Y", "Đường 45 độ: AE = Y"], 0, 1],
+    ],
+    [["Equilibrium output", "Sản lượng cân bằng"], ["Equilibrium expenditure", "Chi tiêu cân bằng"]],
+  ),
   "macro-two-wage-price": lines(
     {
       title: [

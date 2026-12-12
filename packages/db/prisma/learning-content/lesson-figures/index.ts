@@ -27,6 +27,7 @@ import { microOpeningFigures } from "../microeconomics/section-opening-figures";
 import { sectionOpeningFigures } from "../section-openings/figures";
 import { macroInheritedFigures, macroTextbookFigures } from "../macroeconomics/textbook-depth";
 import { macroCaseFigures } from "../macroeconomics/case-depth";
+import { theoryDepthFigures } from "../theory-depth/figures";
 
 const periods = [1, 2, 3, 4, 5, 6, 7, 8];
 const trend = [100, 104, 108, 112, 116, 120, 124, 128];
@@ -53,6 +54,7 @@ export const readingFigureCatalog = {
   ...macroTextbookFigures,
   ...macroInheritedFigures,
   ...macroCaseFigures,
+  ...theoryDepthFigures,
   ...dataVisualizationFigures,
   ...comparisonFigures,
   ...distributionFigures,

@@ -1,0 +1,78 @@
+import { modelNote as n, sectionDepth } from "./model";
+
+const c = "statistics";
+
+export const statisticsDepth = [
+  ...sectionDepth(c, "data-and-study-design", [
+    ["introduction", n("Check the claim in the right order", "Kiểm tra lập luận theo đúng thứ tự",
+      "Start with measurement: what is observed and how? Then assess selection: who could enter the data? Finally, examine assignment: what determined exposure? A large sample reduces some chance fluctuations, but cannot repair a broken measurement or turn selection into random assignment.",
+      "Bắt đầu từ phép đo: quan sát cái gì và đo bằng cách nào? Sau đó xem ai có cơ hội vào mẫu. Cuối cùng kiểm tra yếu tố nào quyết định mỗi người nhận phương án nào. Mẫu lớn làm giảm một số dao động ngẫu nhiên, nhưng không sửa được phép đo sai hay biến việc tự chọn thành phân nhóm ngẫu nhiên.",
+      "Use the chapter download to compare the definition of observational study with the conditions for experimental comparison.", "Dùng phần đọc tải xuống để đối chiếu định nghĩa nghiên cứu quan sát với điều kiện để so sánh trong thực nghiệm.")],
+    ["textbook-observational-unit-and-grain-v1", n("The denominator follows the research question", "Mẫu số phụ thuộc vào câu hỏi nghiên cứu",
+      "If the question asks about people, assign each eligible person one outcome before counting. A record-level calculation instead weights people who produce more records more heavily. Neither denominator is inherently correct; each answers a different question.",
+      "Nếu câu hỏi nói về người, hãy xác định một kết quả cho mỗi người đủ điều kiện rồi mới đếm. Tính theo bản ghi sẽ đặt trọng số lớn hơn lên người tạo nhiều bản ghi. Không có mẫu số đúng cho mọi tình huống: mỗi cách trả lời một câu hỏi khác nhau.",
+      "If unwanted duplicate records are possible, check the full record key and source timestamps before deleting anything.", "Nếu nghi có bản ghi trùng ngoài ý muốn, hãy kiểm tra đầy đủ khóa và thời điểm ghi nhận trước khi xóa.")],
+    ["textbook-variable-types-and-missingness-v1", n("Respect the ordering and the unit", "Tôn trọng thứ tự và đơn vị đo",
+      "The possible values and their meaning determine which comparisons survive recoding. For nominal categories, only sameness matters. For ordinal categories, order matters but equal gaps are not guaranteed. For a numerical length, both ordering and differences have a measurement meaning.",
+      "Tập giá trị và ý nghĩa của chúng quyết định phép so nào còn nguyên sau khi đổi mã. Với biến định danh, chỉ xét giá trị có cùng nhóm hay không. Với biến thứ bậc, thứ tự có ý nghĩa nhưng khoảng cách giữa hai bậc chưa chắc bằng nhau. Với chiều dài, cả thứ tự và chênh lệch đều có ý nghĩa đo lường.",
+      "A missing value is not a fifth severity level merely because it received the code 5.", "Giá trị thiếu không trở thành mức độ nghiêm trọng thứ năm chỉ vì được gán mã 5.")],
+    ["textbook-population-frame-and-selection-v1", n("Identify who had a chance to be counted", "Xác định ai có cơ hội được tính",
+      "Coverage error occurs when the frame leaves out eligible units or includes ineligible ones. Nonresponse occurs after someone is selected. Both can distort estimates when inclusion or response is associated with the outcome; more observations from the same mechanism do not remove that distortion.",
+      "Sai lệch bao phủ xảy ra khi khung lấy mẫu bỏ sót đơn vị đủ điều kiện hoặc chứa đơn vị không đủ điều kiện. Không phản hồi xảy ra sau khi đơn vị đã được chọn. Cả hai có thể làm lệch ước tính nếu việc được đưa vào mẫu hoặc việc trả lời liên quan đến kết quả; lấy thêm từ cùng cơ chế không xóa được sai lệch đó.",
+      "Report the frame, the eligible target, and the number responding separately.", "Báo riêng khung lấy mẫu, tổng thể đủ điều kiện và số đơn vị phản hồi.")],
+    ["textbook-random-sampling-methods-v1", n("Read where selection takes place", "Xem khâu nào được chọn ngẫu nhiên",
+      "In stratification, sample from every stratum; the strata ensure coverage of selected subgroups. In a cluster sample, select some intact groups, then observe all units in those groups or sample again in a multistage design. Units in a cluster can resemble one another, so counting them as independent can understate uncertainty.",
+      "Khi lấy mẫu phân tầng, lấy mẫu trong từng tầng để các nhóm cần xét đều có mặt. Khi lấy mẫu theo cụm, chọn một số cụm, rồi quan sát hết các đơn vị trong cụm đã chọn hoặc lấy mẫu thêm một bước. Các đơn vị cùng cụm thường giống nhau, nên xem chúng như quan sát độc lập có thể làm đánh giá thấp độ bất định.",
+      "Check unequal selection probabilities before using an unweighted estimate for the whole population.", "Kiểm tra xác suất chọn có bằng nhau không trước khi dùng số trung bình không trọng số cho toàn tổng thể."), {figure: "depth-stats-sampling"}],
+    ["textbook-association-confounding-and-claims-v1", n("Compare before-exposure differences", "So sánh các khác biệt có trước phơi nhiễm",
+      "A confounder can affect who is exposed and affect the outcome. An observed group difference can then include both a causal contribution and a difference that would exist even under the same exposure. Identify the time order before deciding whether to adjust for a third variable.",
+      "Yếu tố gây nhiễu có thể ảnh hưởng cả việc ai tiếp xúc với yếu tố đang xét lẫn kết quả. Chênh lệch quan sát giữa hai nhóm khi đó có thể gồm tác động nhân quả và phần chênh lệch vốn có dù cùng mức phơi nhiễm. Hãy xác định thứ tự thời gian trước khi quyết định hiệu chỉnh theo biến thứ ba.",
+      "A mediator occurs after exposure and transmits part of its effect; controlling it does not answer the same question as addressing a confounder.", "Biến trung gian xuất hiện sau phơi nhiễm và truyền một phần tác động. Kiểm soát biến này không trả lời cùng câu hỏi với xử lý yếu tố gây nhiễu.")],
+    ["textbook-assignment-blocking-and-scope-v1", n("Block first, assign within each block", "Chia khối trước, phân nhóm trong từng khối",
+      "In a blocked randomized design, group units by a pre-treatment characteristic associated with the outcome, then assign treatments randomly within each block. Comparing within these groups can reduce chance variation. Random sampling addresses which population you reached; assignment addresses causal comparisons within the study.",
+      "Trong thiết kế ngẫu nhiên theo khối, chia đơn vị theo đặc điểm có trước can thiệp và liên quan đến kết quả, rồi phân nhóm ngẫu nhiên trong từng khối. So sánh trong khối có thể giảm dao động ngẫu nhiên. Lấy mẫu ngẫu nhiên liên quan đến tổng thể tiếp cận; phân nhóm ngẫu nhiên hỗ trợ so sánh nhân quả trong nghiên cứu.",
+      "Check loss to follow-up and whether units influence one another before extending the causal conclusion.", "Kiểm tra việc mất theo dõi và liệu các đơn vị có ảnh hưởng lẫn nhau trước khi mở rộng kết luận nhân quả.")],
+  ]),
+  ...sectionDepth(c, "summarizing-data", [
+    ["textbook-mean-variance-and-spread-v1", n("Why the variance squares distances", "Vì sao phương sai bình phương độ lệch",
+      "Signed deviations from the mean sum to zero, even if observations are far apart. Squaring avoids cancellation and gives extra weight to large deviations. Sample variance divides by n − 1 under the usual independent common-variance model; the sample mean has used up one free deviation.",
+      "Các độ lệch có dấu so với trung bình cộng bằng không ngay cả khi các quan sát cách xa nhau. Bình phương tránh triệt tiêu và làm các độ lệch lớn có ảnh hưởng mạnh hơn. Với mẫu độc lập cùng phương sai, phương sai mẫu chia n − 1 vì việc tính trung bình đã ràng buộc một độ lệch.",
+      "Variance is in squared units. Taking the square root returns the original units, but does not make the measure resistant to unusual values.", "Phương sai có đơn vị bình phương. Lấy căn đưa về đơn vị ban đầu nhưng không làm thước đo bớt nhạy với giá trị khác thường.")],
+  ]),
+  ...sectionDepth(c, "probability", [
+    ["textbook-trees-and-bayes-v1", n("Multiply along branches, add across disjoint routes", "Nhân dọc nhánh, cộng giữa các đường loại trừ nhau",
+      "A probability tree describes an ordered decomposition. The probability of reaching a leaf equals the product of its successive conditional probabilities. To find the probability of an event occurring at several leaves, add those leaf masses. To reverse a condition, divide the relevant leaf mass by the sum over all compatible leaves.",
+      "Cây xác suất chia các khả năng theo trình tự. Xác suất đến một nút lá bằng tích xác suất có điều kiện trên đường đi. Nếu biến cố xuất hiện ở nhiều lá, cộng xác suất các lá đó. Muốn đổi chiều điều kiện, lấy xác suất lá tương ứng chia tổng xác suất của tất cả lá phù hợp điều kiện mới.",
+      "Never add conditional percentages from different parent branches before weighting them by the probability of reaching each parent.", "Không cộng các tỷ lệ có mẫu số là những nhánh cha khác nhau khi chưa nhân với xác suất đến từng nhánh cha.")],
+  ]),
+  ...sectionDepth(c, "probability-distributions", [
+    ["textbook-binomial-count-and-approximation-v1", n("A count with a fixed number of trials", "Đếm số lần thành công khi số lượt đã cố định",
+      "A binomial count sums n independent Bernoulli trials with common success probability p. Its mean is np and its variance is np(1 − p). Normal approximation depends on both possible sides of the count having enough expected observations, not just on n being large.",
+      "Biến đếm nhị thức cộng kết quả của n phép thử Bernoulli độc lập có cùng xác suất thành công p. Kỳ vọng là np, phương sai là np(1 − p). Muốn xấp xỉ chuẩn, cần đủ số thành công và thất bại kỳ vọng, không chỉ cần n lớn.",
+      "For a small or very skewed count, use exact binomial probabilities rather than forcing the approximation.", "Khi biến đếm nhỏ hoặc lệch mạnh, dùng xác suất nhị thức chính xác thay vì cố xấp xỉ chuẩn.")],
+  ]),
+  ...sectionDepth(c, "foundations-for-inference", [
+    ["textbook-sampling-distribution-and-standard-error-v1", n("One sample versus repeated samples", "Phân biệt một mẫu với quá trình lấy mẫu lặp lại",
+      "The distribution of observations describes individual values. The sampling distribution describes how a statistic would vary across repeated samples drawn by the same design. Its standard deviation is the standard error. For independent observations with common variance σ², averaging n values gives variance σ²/n.",
+      "Phân phối quan sát mô tả giá trị của từng đơn vị. Phân phối lấy mẫu mô tả thống kê biến động thế nào khi lấy nhiều mẫu theo cùng thiết kế. Độ lệch chuẩn của phân phối đó là sai số chuẩn. Nếu n quan sát độc lập có cùng phương sai σ², phương sai trung bình mẫu bằng σ²/n.",
+      "The square-root relationship quantifies precision only under its assumptions; clustered observations can carry less information.", "Quan hệ căn bậc hai chỉ lượng hóa độ chính xác khi thỏa giả định. Các quan sát cùng cụm có thể cung cấp ít thông tin độc lập hơn."), {figure: "depth-stats-standard-error"}],
+  ]),
+  ...sectionDepth(c, "inference-for-categorical-data", [
+    ["textbook-testing-two-proportion-equality-v1", n("Pool because the null asserts one common proportion", "Gộp mẫu vì giả thuyết không đặt cùng một tỷ lệ",
+      "Under H₀: p₁ = p₂, both sample groups estimate one common probability. Estimate it using total successes divided by total observations, not the unweighted average of the two percentages. The resulting pooled standard error describes differences expected by chance under the null.",
+      "Theo H₀: p₁ = p₂, cả hai nhóm mẫu cùng ước tính một xác suất. Dùng tổng số thành công chia tổng số quan sát, không lấy trung bình đơn giản của hai tỷ lệ. Sai số chuẩn gộp mô tả chênh lệch có thể xuất hiện ngẫu nhiên nếu H₀ đúng.",
+      "A usual large-sample confidence interval for p₁ − p₂ does not impose equality; it instead uses separate sample estimates.", "Khoảng tin cậy mẫu lớn thường dùng cho p₁ − p₂ không áp đặt điều kiện hai tỷ lệ bằng nhau, nên dùng hai ước tính riêng.")],
+  ]),
+  ...sectionDepth(c, "inference-for-numerical-data", [
+    ["textbook-paired-means-and-within-unit-change-v1", n("Reduce each pair to a single difference", "Quy mỗi cặp về một độ chênh lệch",
+      "Pairing makes the two observations within each pair dependent by design. Choose the subtraction direction consistently, calculate one difference per pair, and use a one-sample method on those differences. Variation between differences, not between all raw observations, determines precision.",
+      "Ghép cặp tạo quan hệ phụ thuộc giữa hai quan sát trong mỗi cặp. Chọn nhất quán chiều phép trừ, tính một chênh lệch cho mỗi cặp rồi áp dụng phương pháp một mẫu lên các chênh lệch ấy. Độ chính xác phụ thuộc độ phân tán giữa các chênh lệch, không phải giữa mọi quan sát gốc.",
+      "Check independence across pairs. Pairing does not cure systematic changes between the two measurement dates.", "Kiểm tra tính độc lập giữa các cặp. Ghép cặp không loại được thay đổi có hệ thống giữa hai lần đo.")],
+  ]),
+  ...sectionDepth(c, "simple-linear-regression", [
+    ["textbook-residual-outliers-leverage-and-influence-v1", n("Three checks answer three questions", "Ba phép kiểm tra trả lời ba câu hỏi",
+      "A residual outlier lies unusually far above or below the fitted line. A high-leverage point lies far from the center of the predictor values. A point is influential if fitting without it materially changes the result. A remote point on the trend can have high leverage without a large residual.",
+      "Điểm có phần dư bất thường nằm xa đường hồi quy theo phương dọc. Điểm đòn bẩy cao có giá trị biến giải thích xa trung tâm. Điểm có ảnh hưởng nếu bỏ nó ra làm kết quả ước lượng thay đổi đáng kể. Một điểm rất xa nhưng nằm đúng xu hướng có thể có đòn bẩy cao mà phần dư nhỏ.",
+      "Do not delete points just because a diagnostic is large. Check data quality and report how conclusions change with and without the point.", "Không xóa điểm chỉ vì chỉ số chẩn đoán lớn. Hãy kiểm tra chất lượng dữ liệu và báo kết luận thay đổi thế nào khi giữ hoặc bỏ điểm.")],
+  ]),
+];
