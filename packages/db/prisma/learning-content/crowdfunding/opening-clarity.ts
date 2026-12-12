@@ -1,10 +1,7 @@
 import { t } from "./model";
+import type { PracticeRevision } from "./practice-revision";
 
-type Text = ReturnType<typeof t>;
-type Rewrite = { before: Text; after: Text };
-type Revision = Rewrite & { key: string; answer?: Rewrite };
-
-export const openingClarity: readonly Revision[] = [
+export const openingClarity: readonly PracticeRevision[] = [
   {
     key: "check-if-the-funding-trigger-depends-on-a-single-unsettled-backer",
     before: t(
@@ -126,16 +123,3 @@ export const openingClarity: readonly Revision[] = [
     ),
   },
 ];
-
-export function rewriteOpeningPractice(
-  body: string,
-  revision: Revision,
-  lang: 0 | 1,
-) {
-  const edits = [revision, ...(revision.answer ? [revision.answer] : [])];
-  return edits.reduce((content, { before, after }) => {
-    if (content.split(before[lang]).length !== 2)
-      throw new Error(`Expected one stock practice passage: ${revision.key}`);
-    return content.replace(before[lang], () => after[lang]);
-  }, body);
-}

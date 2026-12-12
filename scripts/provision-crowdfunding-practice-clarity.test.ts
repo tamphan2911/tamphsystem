@@ -5,29 +5,38 @@ import { PrismaClient } from "@prisma/client";
 import { readingBlocks } from "../apps/web/sites/learn/lib/readingBlocks";
 import { crowdDraft } from "../packages/db/prisma/learning-content/crowdfunding";
 import { crowdCourseId } from "../packages/db/prisma/learning-content/crowdfunding/model";
-import {
-  openingClarity,
-  rewriteOpeningPractice,
-} from "../packages/db/prisma/learning-content/crowdfunding/opening-clarity";
+import { rewriteCrowdPractice } from "../packages/db/prisma/learning-content/crowdfunding/practice-revision";
 import { provisionCrowdfundingFeedback } from "./provision-crowdfunding-feedback";
-import { provisionCrowdfundingOpeningClarity } from "./provision-crowdfunding-opening-clarity";
+import {
+  crowdPracticeRevisions,
+  provisionCrowdfundingPracticeClarity,
+} from "./provision-crowdfunding-practice-clarity";
 
-const module = crowdDraft.find(({ key }) => key === "crowd-financing-models")!;
-const moduleId = `${crowdCourseId}-${module.key}`;
 const urls = (body: string) =>
   [...body.matchAll(/\]\(([^\s)]+)\)/g)].map(([, url]) => url);
 
+const entries = Object.entries(crowdPracticeRevisions).flatMap(
+  ([section, revisions]) => {
+    const module = crowdDraft.find(({ key }) => key === section)!;
+    return revisions.map((revision) => {
+      const lesson = module.lessons.find(({ key }) => key === revision.key)!;
+      return {
+        id: `${crowdCourseId}-${section}-${revision.key}`,
+        section,
+        lesson,
+        revision,
+      };
+    });
+  },
+);
+
 test("each bilingual edit updates the intended practice and retains links and collapsed solutions", () => {
-  assert.equal(openingClarity.length, 10);
-  assert.equal(
-    new Set(openingClarity.map(({ key }) => key)).size,
-    openingClarity.length,
-  );
-  for (const revision of openingClarity) {
-    const lesson = module.lessons.find(({ key }) => key === revision.key)!;
+  assert.equal(entries.length, 16);
+  assert.equal(new Set(entries.map(({ id }) => id)).size, entries.length);
+  for (const { lesson, revision, section } of entries) {
     for (const lang of [0, 1] as const) {
       const body = lang ? lesson.contentVi : lesson.content;
-      const next = rewriteOpeningPractice(body, revision, lang);
+      const next = rewriteCrowdPractice(body, revision, lang);
       const blocks = readingBlocks(next);
       assert.ok(
         blocks
@@ -44,14 +53,34 @@ test("each bilingual edit updates the intended practice and retains links and co
           readingBlocks(body).filter(({ kind }) => kind === "answer"),
         );
       assert.deepEqual(urls(next), urls(body));
-      assert.match(revision.after[lang], lang ? /(?:triệu|nghìn) đồng/ : /VND/);
+      if (section === "crowd-financing-models")
+        assert.match(
+          revision.after[lang],
+          lang ? /(?:triệu|nghìn) đồng/ : /VND/,
+        );
     }
   }
 });
 
+test("the clarified marketplace inputs reconcile to the existing results", () => {
+  assert.deepEqual(
+    [420 - 35, 420 - 35 + 50, 500 - 35 - (420 - 35 + 50)],
+    [385, 435, 30],
+  );
+  assert.equal(3600 - 420 - 95 - 180 + 40, 2945);
+  const paid = 8;
+  const stillReserved = 2;
+  const seats = 12;
+  assert.equal(seats - paid - stillReserved, 2);
+  assert.deepEqual(
+    [(12 / 15 - 9 / 15) * 100, (96 / 300 - 80 / 200) * 100].map(Math.round),
+    [20, -8],
+  );
+});
+
 const url = process.env.CROWD_BANKING_TEST_DATABASE_URL;
 test(
-  "the published opening update preserves edits, checks, lesson order and learner progress",
+  "the published practice update preserves edits, checks, lesson order and learner progress",
   { skip: !url },
   async () => {
     assert.equal(new URL(url!).hostname, "127.0.0.1");
@@ -62,7 +91,7 @@ test(
         db.$transaction(
           async (tx) => {
             await provisionCrowdfundingFeedback(tx);
-            const ids = openingClarity.map(({ key }) => `${moduleId}-${key}`);
+            const ids = entries.map(({ id }) => id);
             const [protectedId, learnerId] = ids as [
               string,
               string,
@@ -109,18 +138,15 @@ test(
             });
             const sessions = () =>
               tx.session.findMany({
-                where: { moduleId },
+                where: { module: { courseId: crowdCourseId } },
                 orderBy: { id: "asc" },
               });
             const before = await sessions();
             const byId = new Map(
-              openingClarity.map((revision) => [
-                `${moduleId}-${revision.key}`,
-                revision,
-              ]),
+              entries.map(({ id, revision }) => [id, revision]),
             );
             assert.equal(
-              await provisionCrowdfundingOpeningClarity(tx),
+              await provisionCrowdfundingPracticeClarity(tx),
               ids.length - 1,
             );
             assert.deepEqual(
@@ -131,12 +157,12 @@ test(
                 assert.ok(row.content && row.contentVi);
                 return {
                   ...row,
-                  content: rewriteOpeningPractice(row.content, revision, 0),
-                  contentVi: rewriteOpeningPractice(row.contentVi, revision, 1),
+                  content: rewriteCrowdPractice(row.content, revision, 0),
+                  contentVi: rewriteCrowdPractice(row.contentVi, revision, 1),
                 };
               }),
             );
-            assert.equal(await provisionCrowdfundingOpeningClarity(tx), 0);
+            assert.equal(await provisionCrowdfundingPracticeClarity(tx), 0);
             assert.deepEqual(
               await tx.enrollment.findUnique({ where: { id: enrollment.id } }),
               enrollment,
@@ -159,8 +185,8 @@ test(
               where: { id: protectedId },
               data: { contentVi: custom.contentVi },
             });
-            assert.equal(await provisionCrowdfundingOpeningClarity(tx), 1);
-            assert.equal(await provisionCrowdfundingOpeningClarity(tx), 0);
+            assert.equal(await provisionCrowdfundingPracticeClarity(tx), 1);
+            assert.equal(await provisionCrowdfundingPracticeClarity(tx), 0);
             throw rollback;
           },
           { timeout: 60_000 },
