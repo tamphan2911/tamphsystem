@@ -26,6 +26,7 @@ import { imperfectFactorsReviewFigures } from "../microeconomics/imperfect-facto
 import { microOpeningFigures } from "../microeconomics/section-opening-figures";
 import { sectionOpeningFigures } from "../section-openings/figures";
 import { macroInheritedFigures, macroTextbookFigures } from "../macroeconomics/textbook-depth";
+import { macroCaseFigures } from "../macroeconomics/case-depth";
 
 const periods = [1, 2, 3, 4, 5, 6, 7, 8];
 const trend = [100, 104, 108, 112, 116, 120, 124, 128];
@@ -51,6 +52,7 @@ export const readingFigureCatalog = {
   ...sectionOpeningFigures,
   ...macroTextbookFigures,
   ...macroInheritedFigures,
+  ...macroCaseFigures,
   ...dataVisualizationFigures,
   ...comparisonFigures,
   ...distributionFigures,

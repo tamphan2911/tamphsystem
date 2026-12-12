@@ -683,7 +683,10 @@ before the worked tasks. Their case values and solutions remain in place.
 The other 22 inherited concept readings now add topic-specific explanations,
 comparison tables and checks or keep the existing independent check. This
 completes the 75 Macroeconomics I text sessions in the populated rehearsal.
-The workshop, lab, video and ungraded practice reviews are not signed off.
+All eight quarterly policy cases now also teach the model and its assumptions
+before asking students to apply it; their original tasks and collapsed solutions
+are unchanged. The other 49 workshops, lab, video and ungraded practice
+reviews are not signed off.
 The six other courses retain their earlier first-session revision only for
 this pass.
 

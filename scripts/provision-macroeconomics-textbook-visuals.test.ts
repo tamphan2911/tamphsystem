@@ -15,7 +15,14 @@ import {
   deepenMacroTextbookReading,
   keyFor,
 } from "../packages/db/prisma/learning-content/macroeconomics/textbook-reading-depth-model";
-import { provisionMacroTextbookVisuals } from "./provision-macroeconomics-textbook-visuals";
+import {
+  provisionMacroCaseDepth,
+  provisionMacroTextbookVisuals,
+} from "./provision-macroeconomics-textbook-visuals";
+import {
+  extendMacroCase,
+  macroCaseDepth,
+} from "../packages/db/prisma/learning-content/macroeconomics/case-depth";
 
 test("bilingual theory precedes worked examples and the cited text and PDF remain available", () => {
   assert.equal(Object.keys(macroTextbookReadings).length, 27);
@@ -96,6 +103,25 @@ test("the CPI lesson moves its existing theory ahead of the worked example and k
 });
 
 const url = process.env.MACRO_TEXTBOOK_VISUAL_DB;
+test("case theory and figures precede the original tasks in both languages", () => {
+  for (const key of Object.keys(
+    macroCaseDepth,
+  ) as (keyof typeof macroCaseDepth)[])
+    for (const lang of [0, 1] as const) {
+      const original =
+        "Task data\n\n::reading-answer\n\nWorked answer\n\n::end-reading-answer";
+      const body = extendMacroCase(key, original, lang);
+      assert.ok(body.endsWith(original));
+      assert.ok(
+        body.indexOf(macroCaseDepth[key].concept[lang]) <
+          body.indexOf(original),
+      );
+      assert.deepEqual(readingFigure(`macro-case-depth-${key}`)?.target, {
+        id: `macroeconomics-1-${key}-quarterly-policy-case-v1`,
+      });
+    }
+});
+
 test(
   "exact stock content is deepened once, instructor edits are kept, and assessment paths are unchanged",
   { skip: !url },
@@ -128,19 +154,28 @@ test(
                   "::reading-figure macro-inherited-depth-",
                 ),
             );
+            const pendingCases = before.filter(
+              (row) =>
+                row.id.endsWith("-quarterly-policy-case-v1") &&
+                !row.content?.includes("::reading-figure macro-case-depth-"),
+            );
             assert.ok(
-              pending.length,
+              pending.length || pendingCases.length,
               "Use a fixture with stock lessons for this pass.",
             );
             const pendingIds = new Set(pending.map((row) => row.id));
-            const edited = pending[0]!;
+            const edited = pending[0] ?? pendingCases[0]!;
             await tx.session.update({
               where: { id: edited.id },
               data: { contentVi: edited.contentVi + "\n\nGhi chú riêng." },
             });
             assert.equal(
               await provisionMacroTextbookVisuals(tx),
-              pending.length - 1,
+              pending.length - (pending.length ? 1 : 0),
+            );
+            assert.equal(
+              await provisionMacroCaseDepth(tx),
+              pendingCases.length - (pending.length ? 0 : 1),
             );
             assert.ok(
               (
@@ -151,13 +186,29 @@ test(
               where: { id: edited.id },
               data: { contentVi: edited.contentVi },
             });
-            assert.equal(await provisionMacroTextbookVisuals(tx), 1);
+            assert.equal(
+              await provisionMacroTextbookVisuals(tx),
+              pending.length ? 1 : 0,
+            );
+            assert.equal(
+              await provisionMacroCaseDepth(tx),
+              pending.length ? 0 : 1,
+            );
             assert.equal(await provisionMacroTextbookVisuals(tx), 0);
+            assert.equal(await provisionMacroCaseDepth(tx), 0);
             const after = await query();
             assert.equal(before.length, after.length);
             for (const [i, row] of after.entries()) {
               const prior = before[i]!;
-              if (!pendingIds.has(row.id)) assert.deepEqual(row, prior);
+              if (pendingCases.some((candidate) => candidate.id === row.id)) {
+                assert.deepEqual(row, {
+                  ...prior,
+                  content: row.content,
+                  contentVi: row.contentVi,
+                });
+                assert.ok(row.content?.endsWith(prior.content!));
+                assert.ok(row.contentVi?.endsWith(prior.contentVi!));
+              } else if (!pendingIds.has(row.id)) assert.deepEqual(row, prior);
               else {
                 assert.deepEqual(row, {
                   ...prior,
