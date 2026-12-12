@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import {
   deepenMicroFoundationsPractice,
@@ -6,6 +7,10 @@ import {
   microFoundationsIntro,
   microFoundationsIntroTitle,
 } from "../packages/db/prisma/learning-content/microeconomics/foundations-depth";
+import {
+  addMicroReadingPractice,
+  microShortReadingPractice,
+} from "../packages/db/prisma/learning-content/microeconomics/short-reading-practice";
 import { lessonContentFingerprint } from "./lesson-content-fingerprint";
 
 export const microFoundationsModule = "microeconomics-foundations";
@@ -28,6 +33,22 @@ const stock: Readonly<Record<string, string>> = {
 };
 const intro = "campus-introduction-v1";
 const review = "textbook-chapter-practice-v1";
+// Earlier stock lesson bodies may carry different quiz feedback. Preserve it.
+const knownBodies: Readonly<Record<string, readonly string[]>> = {
+  scarcity: [
+    "958dc8150925ba642171b496f116f19e8f0f55fc9d543a72c061b1572e0de92d",
+  ],
+  margin: [
+    "3f0c0820f0091706da124da624efed1f19a917bb8c0ad8dffce7b98985ea5ea0",
+    "048bd73b30c9f7dc021eaf4d1431fe3a3ad3ce58cf873af9df4729317ed4ab64",
+  ],
+  ppf: [
+    "956aaa803425aad0ba1cd131d268943e1e4dd45a697a9f449af6967a550c72e4",
+    "808bb433947d8cf9fe5cf602390022a0c92527df70ed3e6a8d5e901c81d30265",
+  ],
+  claims: ["aa89a094cb94fc89689a73b8715486204aa92087fa8a1a30019ebbc6c532e21d"],
+  systems: ["e38e0d9eac1a0fe0f79778a69d20d56bb25d48718d270541f3d5e043993b996c"],
+};
 const original = Object.keys(stock).filter((key) => key !== review);
 export const microFoundationsReadingOrder = [
   intro,
@@ -70,7 +91,13 @@ export async function provisionMicroFoundationsDepth(
         ? "LESSON_INTRODUCTION"
         : key === review
           ? "LESSON_EXPLORATION"
-          : "LESSON_TEXT") && lessonContentFingerprint(row) === stock[key];
+          : "LESSON_TEXT") &&
+    (lessonContentFingerprint(row) === stock[key] ||
+      knownBodies[key]?.includes(
+        createHash("sha256")
+          .update(JSON.stringify([row.content, row.contentVi]))
+          .digest("hex"),
+      ));
   const reorder =
     rows.length > original.length &&
     rows[original.length]!.order > original.length &&
@@ -83,7 +110,6 @@ export async function provisionMicroFoundationsDepth(
     microFoundationsReadingOrder.map((key, i) => [key, i + 1]),
   );
   let revised = 0;
-  let revisedOpening = 0;
   for (const { completionCheck, ...row } of rows) {
     const key = keyOf(row.id);
     if (
@@ -94,6 +120,16 @@ export async function provisionMicroFoundationsDepth(
     )
       continue;
     const plan = microFoundationsDepth[key];
+    const deepen = (body: string, lang: 0 | 1) => {
+      const priorPractice = microShortReadingPractice[`foundations-${key}`];
+      return deepenMicroFoundationsReading(
+        priorPractice
+          ? addMicroReadingPractice(body, priorPractice, lang)
+          : body,
+        plan!,
+        lang,
+      );
+    };
     const next =
       key === intro
         ? microFoundationsIntro
@@ -103,10 +139,7 @@ export async function provisionMicroFoundationsDepth(
               deepenMicroFoundationsPractice(row.contentVi, 1),
             ]
           : plan
-            ? [
-                deepenMicroFoundationsReading(row.content, plan, 0),
-                deepenMicroFoundationsReading(row.contentVi, plan, 1),
-              ]
+            ? [deepen(row.content, 0), deepen(row.contentVi, 1)]
             : [];
     const [content, contentVi] = next;
     if (
@@ -139,10 +172,9 @@ export async function provisionMicroFoundationsDepth(
       },
     });
     revised += count;
-    if (key !== review) revisedOpening += count;
   }
   // Keep instructor ordering whenever the opening sequence is not the stock sequence.
-  if (reorder && revisedOpening === original.length) {
+  if (reorder) {
     for (const row of rows.slice(0, original.length)) {
       const order = orderByKey.get(keyOf(row.id));
       if (order === undefined || order === row.order) continue;

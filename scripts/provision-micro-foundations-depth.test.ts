@@ -123,6 +123,7 @@ test(
               where: { id: margin.id },
               data: {
                 contentVi: margin.contentVi + "\n\nGhi chú của giảng viên.",
+                order: 35,
               },
             });
             const edited = Error("restore editorial fixture");
@@ -133,7 +134,7 @@ test(
                 where: { id: margin.id },
               });
               assert.match(kept.contentVi!, /Ghi chú của giảng viên\.$/);
-              assert.equal(kept.order, margin.order);
+              assert.equal(kept.order, 35);
               throw edited;
             } catch (error) {
               if (error !== edited) throw error;
@@ -141,7 +142,7 @@ test(
             }
             await tx.session.update({
               where: { id: margin.id },
-              data: { contentVi: margin.contentVi },
+              data: { contentVi: margin.contentVi, order: margin.order },
             });
             assert.equal(await provisionMicroFoundationsDepth(tx), 10);
             assert.equal(await provisionMicroFoundationsDepth(tx), 0);
@@ -206,6 +207,16 @@ test(
               attempt,
             );
             await validateCourseAssessments(tx, courseId);
+            // Rehearse a release that updated text but retained the former order.
+            for (const row of before.filter(
+              (s) => s.moduleId === microFoundationsModule && s.order <= 9,
+            ))
+              await tx.session.update({
+                where: { id: row.id },
+                data: { order: row.order },
+              });
+            assert.equal(await provisionMicroFoundationsDepth(tx), 0);
+            assert.deepEqual(await list(), after);
             throw rollback;
           },
           { timeout: 30_000 },
