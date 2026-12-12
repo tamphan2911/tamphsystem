@@ -101,6 +101,7 @@ import { provisionBeginnerReconciliation } from "./provision-beginner-python-rec
 import { provisionMachineLearningRemaster } from "./provision-machine-learning-remaster";
 import { provisionMlTeachingDepth } from "./provision-ml-teaching-depth";
 import { provisionMlLessonNotebooks } from "./provision-ml-lesson-notebooks";
+import { provisionMlConceptGuides } from "./provision-ml-concept-guides";
 import { provisionMlAppliedNotebooks } from "./provision-ml-applied-notebooks";
 import {
   provisionMlEvidenceBank,
@@ -778,6 +779,7 @@ async function main() {
       await provisionMlTheoryFirst(tx);
       await provisionMlRegressionBank(tx);
       await provisionMlSyllabusLessons(tx);
+      await provisionMlConceptGuides(tx);
       await provisionDataMiningRemaster(tx);
       await provisionDataMiningTeaching(tx);
       await provisionDataMiningTheory(tx);
