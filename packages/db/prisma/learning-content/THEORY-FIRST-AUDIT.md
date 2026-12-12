@@ -680,10 +680,12 @@ planned inventory, fiscal-target sensitivity and simultaneous equilibrium.
 The CPI lesson moves its existing definitions before its exercises. All 16
 studio readings now also explain the inputs, interpretation, and assumptions
 before the worked tasks. Their case values and solutions remain in place.
-This brings the pass to 53 of the 75 Macroeconomics I text sessions. The other
-22 concept readings and the workshop, lab,
-video and ungraded practice reviews are not signed off. The six other
-courses retain their earlier first-session revision only for this pass.
+The other 22 inherited concept readings now add topic-specific explanations,
+comparison tables and checks or keep the existing independent check. This
+completes the 75 Macroeconomics I text sessions in the populated rehearsal.
+The workshop, lab, video and ungraded practice reviews are not signed off.
+The six other courses retain their earlier first-session revision only for
+this pass.
 
 Reworked six inherited readings without changing their session IDs or order.
 The opening now distinguishes real GDP growth from the estimated output gap

@@ -18,6 +18,8 @@ import {
 import { provisionMacroTextbookVisuals } from "./provision-macroeconomics-textbook-visuals";
 
 test("bilingual theory precedes worked examples and the cited text and PDF remain available", () => {
+  assert.equal(Object.keys(macroTextbookReadings).length, 27);
+  assert.equal(Object.keys(macroInheritedDepth).length, 48);
   for (const [key, plan] of Object.entries(macroTextbookReadings))
     for (const lang of [0, 1] as const) {
       const heading = lang ? "Đọc trong giáo trình" : "Read in the textbook";

@@ -13,6 +13,9 @@ import {
 import { macroAppliedDepth } from "./inherited-applied-depth";
 import { macroStudioDepth } from "./studio-depth";
 import { macroPolicyStudioDepth } from "./studio-policy-depth";
+import { macroDomesticDepth } from "./remaining-domestic-depth";
+import { macroRemainingPolicyDepth } from "./remaining-policy-depth";
+import { macroRemainingOverviewOpenDepth } from "./remaining-overview-open-depth";
 
 type Text = ReturnType<typeof p>;
 export type Extension = {
@@ -28,6 +31,9 @@ export const macroInheritedDepth: Readonly<Record<string, Extension>> = {
   ...macroAppliedDepth,
   ...macroStudioDepth,
   ...macroPolicyStudioDepth,
+  ...macroDomesticDepth,
+  ...macroRemainingPolicyDepth,
+  ...macroRemainingOverviewOpenDepth,
   "overview-potential": {
     title: p(
       "Capacity, utilization and uncertainty",
