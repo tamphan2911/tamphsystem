@@ -4,8 +4,10 @@ import { validRules } from "../apps/web/sites/learn/lib/exerciseRules";
 import {
   bankingCases,
   bankingLessonId,
+  bankingPassage,
   bankingPool,
   bankingReading,
+  previousBankingPassage,
 } from "../packages/db/prisma/learning-content/crowdfunding/banking-partnership";
 import { readingLendingServicing } from "../packages/db/prisma/learning-content/crowdfunding/lending-servicing";
 import { crowdCourseId } from "../packages/db/prisma/learning-content/crowdfunding/model";
@@ -34,9 +36,24 @@ export async function provisionCrowdfundingBanking(
   const { count: lessons } = await tx.session.updateMany({
     where: {
       ...where,
-      content: readingLendingServicing.content,
-      contentVi: readingLendingServicing.contentVi,
-      completionCheck: { equals: readingLendingServicing.completionCheck },
+      OR: [
+        {
+          content: readingLendingServicing.content,
+          contentVi: readingLendingServicing.contentVi,
+          completionCheck: { equals: readingLendingServicing.completionCheck },
+        },
+        {
+          content: bankingReading.content.replace(
+            bankingPassage,
+            previousBankingPassage,
+          ),
+          contentVi: bankingReading.contentVi.replace(
+            bankingPassage,
+            previousBankingPassage,
+          ),
+          completionCheck: { equals: bankingReading.completionCheck },
+        },
+      ],
     },
     data: bankingReading,
   });

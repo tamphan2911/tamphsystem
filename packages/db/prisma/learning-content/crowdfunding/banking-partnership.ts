@@ -8,9 +8,12 @@ import { passage, reference } from "./transfer";
 export const bankingPool = `${crowdCourseId}-lending-and-investment`;
 export const bankingLessonId = `${bankingPool}-${readingLendingServicing.key}`;
 
+export const previousBankingPassage = "A Classification of Crowdlending Models";
+export const bankingPassage = "A Continually Evolving Classification of Models";
+
 const loanReading = passage(
   4,
-  "A Classification of Crowdlending Models",
+  bankingPassage,
   t(
     "Compare who supplies funds in peer-to-peer and balance-sheet lending. The chapter describes lending models; it is not a definition of Banking as a Service.",
     "So sánh bên cấp vốn trong mô hình cho vay ngang hàng và mô hình cho vay bằng vốn trên bảng cân đối. Chương này phân loại các mô hình cho vay, không định nghĩa Banking as a Service.",

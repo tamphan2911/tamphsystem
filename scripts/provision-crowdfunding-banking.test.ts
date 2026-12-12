@@ -7,7 +7,9 @@ import { courseSequence } from "../apps/web/sites/learn/lib/assessmentStructure"
 import {
   bankingCases,
   bankingLessonId,
+  bankingPassage,
   bankingReading,
+  previousBankingPassage,
 } from "../packages/db/prisma/learning-content/crowdfunding/banking-partnership";
 import { readingLendingServicing } from "../packages/db/prisma/learning-content/crowdfunding/lending-servicing";
 import { crowdCourseId } from "../packages/db/prisma/learning-content/crowdfunding/model";
@@ -146,6 +148,23 @@ test(
             });
             assert.deepEqual(await provisionCrowdfundingBanking(tx), {
               lessons: 0,
+              questions: 0,
+            });
+            await tx.session.update({
+              where: { id: bankingLessonId },
+              data: {
+                content: bankingReading.content.replace(
+                  bankingPassage,
+                  previousBankingPassage,
+                ),
+                contentVi: bankingReading.contentVi.replace(
+                  bankingPassage,
+                  previousBankingPassage,
+                ),
+              },
+            });
+            assert.deepEqual(await provisionCrowdfundingBanking(tx), {
+              lessons: 1,
               questions: 0,
             });
             const after = await loadBanks();
