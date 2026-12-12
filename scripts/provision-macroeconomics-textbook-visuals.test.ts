@@ -76,6 +76,23 @@ test("inherited lessons preserve their worked text, links and figures after the 
     }
 });
 
+test("the CPI lesson moves its existing theory ahead of the worked example and keeps both", () => {
+  for (const lang of [0, 1] as const) {
+    const key = "measurement-prices";
+    const marker = macroInheritedDepth[key]!.theoryMarker![lang];
+    const body = extendInheritedMacroReading(
+      key,
+      `Prior example\n\n${marker}\n\nExisting theory and source.`,
+      lang,
+    );
+    assert.ok(
+      body.indexOf("Existing theory and source.") <
+        body.indexOf("Prior example"),
+    );
+    assert.ok(!body.includes(marker));
+  }
+});
+
 const url = process.env.MACRO_TEXTBOOK_VISUAL_DB;
 test(
   "exact stock content is deepened once, instructor edits are kept, and assessment paths are unchanged",
@@ -150,10 +167,7 @@ test(
                   const minimum = macroInheritedDepth[key]
                     ? prior[field]!.length + 440
                     : 1.5 * prior[field]!.length;
-                  assert.ok(
-                    row[field]!.length > minimum,
-                    row.id,
-                  );
+                  assert.ok(row[field]!.length > minimum, row.id);
                   for (const link of prior[field]!.matchAll(
                     /\]\((https:\/\/[^)]+)\)/g,
                   ))
