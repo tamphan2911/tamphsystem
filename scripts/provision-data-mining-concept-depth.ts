@@ -3,9 +3,14 @@ import {
   deepenMiningConcept,
   miningConceptDepth,
 } from "../packages/db/prisma/learning-content/uel/data-mining-concept-depth";
+import { miningMethodDepth } from "../packages/db/prisma/learning-content/uel/data-mining-method-depth";
 import { lessonContentFingerprint } from "./lesson-content-fingerprint";
 
 const courseId = "data-mining";
+export const miningDepthTargets = {
+  ...miningConceptDepth,
+  ...miningMethodDepth,
+};
 const stock: Readonly<Record<string, string>> = {
   "workflow-cutoff-concept":
     "cd9229d7b86f356db371a4f42b8f9abbb121c4b618a34d2b7536e4ea73c842cb",
@@ -27,6 +32,24 @@ const stock: Readonly<Record<string, string>> = {
     "f77aa47a496fca6c038a215ab4e6950c16afacfa475b2d82226ade35b2352b98",
   "similarity-neighborhood-concept":
     "fe7f49c048c8542c3abd5fd7c853096c36f8b55ec63a66bc8a2fbff4e24efdff",
+  "preparation-scale-concept":
+    "3b73980a24797c06b9321c257f32b6b2cddfc529995eca2c7bf6f75b00a8b6d8",
+  "preparation-ordered-transform-concept":
+    "82962ff7cd22c717d7185af2ba4081ab4e367f89d588973e103a7f99d74096bd",
+  "visualization-time-plots-concept":
+    "dd88b810599432bc28284a74e8ad383501519d44b028da915ce9fb8279ab1c9a",
+  "visualization-encoding-concept":
+    "b38746f92efeb298f5a9dddd10da7ca49fcd67477679056746eee961dc00b367",
+  "features-wrappers-concept":
+    "ec54d94d290c78f94d0411be444eaf4679e66b7ec10c19521d6c7d9850be7492",
+  "features-holdout-concept":
+    "c311c48d642dca09501fe556f8165297ecaf277f28986d09b24671ece7ab38fe",
+  "generalization-curve-concept":
+    "6f98ad17b84b10ead08faa5e52d974de53f7c68fa13883d040ef219ec6a6ce64",
+  "evaluation-comparison-concept":
+    "aa17daa6a6e35156f0c76b736c66dd4af486cec04acdb812282f32c1afa0b79e",
+  "text-text-evaluation-concept":
+    "5f8514858847adc1ef5c8251e2e148dbcbbf55627da6dba22e62581470b9c84e",
 };
 
 export async function provisionDataMiningConceptDepth(
@@ -62,7 +85,7 @@ export async function provisionDataMiningConceptDepth(
   let changed = 0;
   for (const { completionCheck, ...row } of rows) {
     const key = row.id.slice(courseId.length + 1);
-    const expansion = miningConceptDepth[key];
+    const expansion = miningDepthTargets[key];
     if (
       !expansion ||
       !row.content ||

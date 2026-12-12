@@ -3,23 +3,23 @@ import { randomUUID } from "node:crypto";
 import { test } from "node:test";
 import { PrismaClient } from "@prisma/client";
 import { validateCourseAssessments } from "../apps/web/sites/learn/lib/assessmentStructure";
+import { deepenMiningConcept } from "../packages/db/prisma/learning-content/uel/data-mining-concept-depth";
 import {
-  deepenMiningConcept,
-  miningConceptDepth,
-} from "../packages/db/prisma/learning-content/uel/data-mining-concept-depth";
-import { provisionDataMiningConceptDepth } from "./provision-data-mining-concept-depth";
+  miningDepthTargets,
+  provisionDataMiningConceptDepth,
+} from "./provision-data-mining-concept-depth";
 
 const courseId = "data-mining";
 const targets = new Map(
-  Object.entries(miningConceptDepth).map(([key, x]) => [
+  Object.entries(miningDepthTargets).map(([key, x]) => [
     courseId + "-" + key,
     x,
   ]),
 );
 const url = process.env.DATA_MINING_DEPTH_TEST_DATABASE_URL;
 
-test("ten bilingual concepts lead with the mechanism, then use independent practice and a closed answer", () => {
-  assert.equal(targets.size, 10);
+test("19 bilingual concepts lead with the mechanism, then use independent practice and a closed answer", () => {
+  assert.equal(targets.size, 19);
   for (const expansion of targets.values())
     for (const lang of [0, 1] as const) {
       const stub = lang
@@ -98,7 +98,7 @@ test(
               });
             const bank = await questions();
             const before = await sessions();
-            assert.equal(await provisionDataMiningConceptDepth(tx), 9);
+            assert.equal(await provisionDataMiningConceptDepth(tx), 18);
             assert.equal(await provisionDataMiningConceptDepth(tx), 0);
             const after = await sessions();
             for (const [i, row] of after.entries()) {

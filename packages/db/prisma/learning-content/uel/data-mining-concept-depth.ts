@@ -1,14 +1,17 @@
 import type { Text } from "./types";
 import { independentPractice, readingSection } from "../reading-structure";
 
-type Expansion = {
+export type MiningConceptExpansion = {
   explanation: Text;
   example: Text;
   task: Text;
   answer: Text;
+  replaceFoundation?: boolean;
 };
 
-export const miningConceptDepth: Readonly<Record<string, Expansion>> = {
+export const miningConceptDepth: Readonly<
+  Record<string, MiningConceptExpansion>
+> = {
   "workflow-cutoff-concept": {
     explanation: [
       "Fix the timestamp when the prediction will be made, then ask whether each input's value was visible then. An event may occur before that timestamp but reach the reporting system afterward. Conversely, a later outcome may be valid as a label for judging the prediction, although it must not be an input. Use the original values known at the cutoff, not the latest corrected copy.",
@@ -193,9 +196,29 @@ export const miningConceptDepth: Readonly<Record<string, Expansion>> = {
 
 export function deepenMiningConcept(
   body: string,
-  expansion: Expansion,
+  expansion: MiningConceptExpansion,
   lang: 0 | 1,
 ) {
+  const practice = [
+    readingSection(
+      ["Worked comparison", "Ví dụ đối chiếu"],
+      expansion.example[lang],
+      lang,
+    ),
+    independentPractice([expansion.task, expansion.answer], lang),
+  ];
+  if (expansion.replaceFoundation) {
+    const reading = body.search(/\n\n## (Related reading|Đọc thêm)/);
+    return [
+      readingSection(
+        ["Concept and method", "Khái niệm và cách làm"],
+        expansion.explanation[lang],
+        lang,
+      ),
+      ...(reading < 0 ? [] : [body.slice(reading).trim()]),
+      ...practice,
+    ].join("\n\n");
+  }
   const nextSection = body.indexOf("\n\n## ");
   if (nextSection < 0)
     throw Error("Expected a multi-section Data Mining concept");
@@ -218,13 +241,5 @@ export function deepenMiningConcept(
       );
   }
   concept += "\n\n" + expansion.explanation[lang];
-  return [
-    concept + rest,
-    readingSection(
-      ["Worked comparison", "Ví dụ đối chiếu"],
-      expansion.example[lang],
-      lang,
-    ),
-    independentPractice([expansion.task, expansion.answer], lang),
-  ].join("\n\n");
+  return [concept + rest, ...practice].join("\n\n");
 }

@@ -206,8 +206,11 @@ Ten brief inherited concepts now explain how the method works, then give
 a worked comparison and separate practice with a collapsed answer in both
 languages. They cover prediction cutoffs, independent verification, data
 types, density, feature filters, nearest neighbors, regularization,
-confusion matrices, event grain, and tokens. The rollout preserves the
-existing textbook assignments and grading, and adds no coding prerequisite.
+confusion matrices, event grain, and tokens. Nine further readings explain
+scaling, dated transformations and charts, feature-selection methods,
+learning curves, fair comparisons, and evaluation of document models.
+Both releases preserve existing textbook assignments and grading, and add
+no coding prerequisite.
 
 | Syllabus topic | Evidence students use |
 | --- | --- |
