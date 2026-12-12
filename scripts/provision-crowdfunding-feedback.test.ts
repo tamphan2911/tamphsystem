@@ -21,6 +21,12 @@ import { provisionCrowdfundingSources } from "./provision-crowdfunding-sources";
 
 const feedbackById = new Map<string, readonly [string, string]>();
 const explanations = new Set<string>();
+test("the feedback rollout accounts for every section in the course", () => {
+  assert.deepEqual(
+    Object.keys(crowdFeedbackSections),
+    crowdDraft.map(({ key }) => key),
+  );
+});
 for (const [sectionKey, feedback] of Object.entries(crowdFeedbackSections)) {
   const moduleId = `${crowdCourseId}-${sectionKey}`;
   const stockLessons = crowdDraft
@@ -82,7 +88,7 @@ for (const [sectionKey, feedback] of Object.entries(crowdFeedbackSections)) {
 
 const url = process.env.CROWD_BANKING_TEST_DATABASE_URL;
 test(
-  "rollout changes only stock self-check feedback, including the repaired platform reading",
+  "rollout changes only stock self-check feedback, including both repaired readings",
   { skip: !url },
   async () => {
     assert.equal(new URL(url!).hostname, "127.0.0.1");
@@ -95,10 +101,9 @@ test(
             await provisionCrowdfundingBanking(tx);
             await provisionCrowdfundingHistory(tx);
             await provisionCrowdfundingSources(tx);
-            const repaired = crowdReadingSources[0];
-            const repairedId = `${repaired.moduleId}-${repaired.lesson.key}`;
             const ids = [...feedbackById.keys()];
-            assert.ok(ids.includes(repairedId));
+            for (const { moduleId, lesson } of crowdReadingSources)
+              assert.ok(ids.includes(`${moduleId}-${lesson.key}`));
             const [bodyId, questionId, finishedId] = ids as [
               string,
               string,
@@ -234,6 +239,21 @@ test(
             });
             assert.equal(await provisionCrowdfundingFeedback(tx), 2);
             assert.equal(await provisionCrowdfundingFeedback(tx), 0);
+            const checks = (await sessions()).flatMap(({ completionCheck }) =>
+              completionCheck &&
+              typeof completionCheck === "object" &&
+              !Array.isArray(completionCheck) &&
+              typeof completionCheck.prompt === "string"
+                ? [completionCheck]
+                : [],
+            );
+            assert.equal(checks.length, 145);
+            for (const { explanation, explanationVi } of checks) {
+              assert.ok(typeof explanation === "string" && explanation.trim());
+              assert.ok(
+                typeof explanationVi === "string" && explanationVi.trim(),
+              );
+            }
             throw rollback;
           },
           { timeout: 60000 },
