@@ -27,7 +27,7 @@ export const openingId = (course: string, key: string) =>
   `${course}-${key}-${course === "macroeconomics-1" ? "policy-introduction-v1" : "introduction"}`;
 
 export const openingNotesPath = (course: string, key: string, lang: 0 | 1) =>
-  `/course-materials/section-openings/${course}/${key}-${lang ? "vi" : "en"}.pdf`;
+  `/course-materials/further-reading/opening-${course}-${key}-${lang ? "vi" : "en"}.pdf`;
 
 export function openingBody(
   course: string,
