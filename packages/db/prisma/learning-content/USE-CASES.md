@@ -9,6 +9,15 @@ Use Cases opens the **Research Idea Gallery**. Organize topic pages by field (Fi
 - Use `proposal` until the LMS has actually computed and verified a result. A cited paper's result is published evidence, not a new local result. Use `worked` for reproduced results with scope, deterministic steps and a result table, plus a script or an explicit spreadsheet check. A worked baseline is not a completed thesis.
 - For an open public source, link the publisher's exact data release or file. Distribute snapshots only after checking their terms. Keep data provenance, units, valid denominators and the retrieval or publication date visible. See the data acceptance checks below before releasing fuller replications.
 
+## Ranked reading lists
+
+The reading lists at `/use-cases/<field>/papers` are separate from worked cases.
+Keep 30 papers per field in `apps/web/sites/learn/lib/researchGallery/rankedPapersData.ts`.
+
+- Admit published journal articles only. Verify each DOI and match the journal by print or electronic ISSN to the official [2025 ABDC Journal Quality List](https://abdc.edu.au/abdc-journal-quality-list/). Require A or A*; these are ABDC ratings, not Scopus or JCR quartiles. Record the ranking edition explicitly and recheck every journal before switching editions.
+- Audit overlap across fields as well as within them. Keep one anchor per research question. If two papers share a setting or dataset, retain both only when the question, mechanism or main outcome materially differs. Exclude duplicate DOIs, working-paper versions, editorials and corrections.
+- Prioritize studies on Vietnam, followed by studies whose samples include Vietnam. Label international and theoretical benchmarks separately. Write an original direction and a feasible Vietnam application in both English and Vietnamese; don't present the proposed application as a finding. Keep the publisher citation and DOI in their original form. For an online-first article with a later issue year, show both.
+
 ## Fully worked case structure
 
 1. **Decision and context.** Explain the problem, who uses the result, the objective, and the contribution relative to a simple benchmark. Mark whether this is an original teaching analysis, a reconstruction of a public decision, or a replication of a named study. Do not invent a real organization, claim or intervention.

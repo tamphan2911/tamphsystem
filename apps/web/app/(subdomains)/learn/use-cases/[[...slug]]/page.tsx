@@ -9,6 +9,7 @@ import {
 } from "@/sites/learn/components/CaseLabs";
 import { ReadingCodeBlock } from "@/sites/learn/components/ReadingCodeBlock";
 import { ResearchGallery, ResearchStudy } from "@/sites/learn/components/ResearchGallery";
+import { ResearchPapers } from "@/sites/learn/components/ResearchPapers";
 import { translator, type LearnLanguage } from "@/sites/learn/lib/language";
 import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 import { learnCaseItems } from "@/sites/learn/lib/navigation";
@@ -34,6 +35,7 @@ function findRoute(slug: string[] = []) {
   if (field && isResearchField(field)) {
     if (slug.length === 1) return { kind: "field", field } as const;
     if (slug.length === 2 && topic) {
+      if (topic === "papers") return { kind: "papers", field } as const;
       const study = getResearchTopic(field, topic);
       if (study) return { kind: "research", study } as const;
     }
@@ -88,6 +90,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const route = findRoute((await params).slug);
   const language = await getLearnLanguage();
   const lang = language === "vi" ? 1 : 0;
+  if (route.kind === "papers") {
+    const title = researchFields[route.field].title[lang];
+    return {
+      title: `${lang ? "Bài báo xếp hạng cao" : "Ranked research papers"}: ${title} | Learning Hub`,
+      description: lang
+        ? "30 bài báo từ tạp chí hạng A hoặc A*, kèm gợi ý nghiên cứu tại Việt Nam."
+        : "30 papers in A and A* journals with suggested research directions for Vietnam.",
+    };
+  }
   const study = route.kind === "practice" ? getStudyCase(route.item.slug) : undefined;
   const field = route.kind === "field" ? researchFields[route.field] : undefined;
   const research = route.kind === "research" ? route.study : undefined;
@@ -100,6 +111,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function UseCasesPage({ params, searchParams }: Props) {
   const route = findRoute((await params).slug);
   const language = await getLearnLanguage();
+  if (route.kind === "papers") return <ResearchPapers field={route.field} language={language} />;
   if (route.kind === "index" || route.kind === "field") {
     const { q } = await searchParams;
     const query = typeof q === "string" ? q.slice(0, 120).trim() : "";

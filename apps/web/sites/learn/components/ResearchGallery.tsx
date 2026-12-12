@@ -1,6 +1,7 @@
 import {
   ArrowLeft,
   ArrowRight,
+  BookOpen,
   Download,
   ExternalLink,
   FlaskConical,
@@ -21,6 +22,7 @@ import {
   type ResearchField,
 } from "../lib/researchGallery/fields";
 import type { Access, ResearchTopic } from "../lib/researchGallery/model";
+import { rankedPapersHref } from "../lib/researchGallery/rankedPapers";
 import type { LearnLanguage } from "../lib/language";
 
 const l = (lang: number, en: string, vi: string) => (lang ? vi : en);
@@ -151,7 +153,40 @@ export function ResearchGallery({
                 "Khám phá đề tài về Việt Nam cho khóa luận hoặc dự án nghiên cứu, kèm bài báo đã công bố, nguồn dữ liệu và kế hoạch phân tích.",
               )}
         </p>
+        {field ? (
+          <Link href={rankedPapersHref(field)} className="learn-action mt-4 inline-flex min-h-10 items-center gap-2 rounded-md border border-learn-border bg-learn-panel px-3 text-[14px] font-medium text-learn-accent hover:bg-learn-hover">
+            <BookOpen aria-hidden="true" className="size-4 shrink-0" />
+            {l(lang, "30 ranked research papers", "30 bài báo từ tạp chí xếp hạng cao")}
+            <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+          </Link>
+        ) : (
+          <a href="#ranked-papers" className="learn-action mt-4 inline-flex min-h-10 items-center gap-2 rounded-md border border-learn-border bg-learn-panel px-3 text-[14px] font-medium text-learn-accent hover:bg-learn-hover">
+            <BookOpen aria-hidden="true" className="size-4 shrink-0" />
+            {l(lang, "120 ranked research papers", "120 bài báo từ tạp chí xếp hạng cao")}
+            <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+          </a>
+        )}
       </header>
+      {!field && (
+        <section id="ranked-papers" aria-labelledby="ranked-papers-heading" className="scroll-mt-24 border-b border-learn-border py-5">
+          <h2 id="ranked-papers-heading" className={sectionTitle}>
+            {l(lang, "Research papers by field", "Bài báo theo lĩnh vực")}
+          </h2>
+          <p className="mt-1 text-[14px] leading-6 text-learn-muted">
+            {l(lang, "30 papers per field in ABDC A or A* journals, each with a Vietnam research direction.", "Mỗi lĩnh vực có 30 bài báo từ tạp chí hạng A hoặc A* theo ABDC, kèm gợi ý nghiên cứu tại Việt Nam.")}
+          </p>
+          <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            {fieldIds.map((id) => (
+              <li key={id} className="min-w-0">
+                <Link href={rankedPapersHref(id)} className="learn-action flex min-h-10 items-center justify-between gap-2 rounded-md border border-learn-border bg-learn-panel px-3 py-2 text-[14px] font-medium hover:bg-learn-hover hover:text-learn-accent">
+                  {researchFields[id].title[lang]}
+                  <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-learn-accent" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <div
         id="research-fields"
         className="scroll-mt-24 border-b border-learn-border py-4"
