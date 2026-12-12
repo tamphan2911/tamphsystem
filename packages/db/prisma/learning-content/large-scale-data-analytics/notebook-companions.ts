@@ -1,4 +1,5 @@
 import { b, courseFiles } from "./contract";
+import { loadSqlite } from "./sql-coding";
 
 type Exercise = {
   key: string;
@@ -16,8 +17,30 @@ export type AnalyticsNotebook = {
   explanation: ReturnType<typeof b>;
   walkthrough?: ReturnType<typeof b>;
   placeholderIndent?: string;
+  sql?: { placeholder: string; starterOutput: string };
   program: string;
 };
+
+export function analyticsNotebookProgram(
+  plan: AnalyticsNotebook,
+  solved: boolean,
+) {
+  const { exercise, program, placeholderIndent = "", sql } = plan;
+  if (!sql)
+    return (
+      exercise.initialCode +
+      "\n\n" +
+      (solved ? program : `${placeholderIndent}raise NotImplementedError`)
+    );
+
+  const base = exercise.initialCode.replace(
+    loadSqlite,
+    "import sys\nimport sqlite3",
+  );
+  if (base === exercise.initialCode || !base.includes(sql.placeholder))
+    throw new Error(`Unexpected SQLite starter for ${exercise.key}`);
+  return solved ? base.replace(sql.placeholder, program) : base;
+}
 
 export type AnalyticsNotebookGroup = {
   moduleKey: string;

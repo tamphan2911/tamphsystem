@@ -6,7 +6,10 @@ import { fileURLToPath } from "node:url";
 import { readingBlocks } from "../../../../../apps/web/sites/learn/lib/readingBlocks";
 import { withCodingLessonSupport } from "../coding-lesson-support";
 import { analyticsAnalysis } from "./analysis";
-import { analyticsNotebookPath } from "./notebook-companions";
+import {
+  analyticsNotebookPath,
+  analyticsNotebookProgram,
+} from "./notebook-companions";
 import { analyticsNotebookGroups } from "./notebook-groups";
 import { analyticsOpening } from "./opening";
 import { analyticsReport } from "./reproducibility";
@@ -130,12 +133,23 @@ for (const group of analyticsNotebookGroups) {
           assert.ok(
             code.every((c: { outputs: unknown[] }) => c.outputs.length === 0),
           );
-          assert.ok(code[1].source.includes(initialCode));
+          assert.equal(
+            code[1].source,
+            `%%writefile "{program_file}"\n${analyticsNotebookProgram(plan, solved)}`.trim(),
+          );
           assert.equal(code[1].source.includes(plan.program), solved);
           assert.equal(
             code[1].source.includes("raise NotImplementedError"),
-            !solved,
+            !solved && !plan.sql,
           );
+          if (plan.sql) {
+            assert.ok(code[1].source.includes("import sqlite3"));
+            assert.ok(!code[1].source.includes("await loadPackage"));
+            assert.equal(
+              code[1].source.includes(plan.sql.placeholder),
+              !solved,
+            );
+          }
           const otherNotebook = JSON.parse(
             readFileSync(
               file(analyticsNotebookPath(group, key, sibling, solved)),
@@ -177,7 +191,7 @@ for item in json.load(sys.stdin):
                 for index, cell in enumerate(nb.cells):
                     client.execute_cell(cell, index, execution_count=None)
             output = nb.cells[-1].outputs[0]["text"].rstrip("\\n")
-            assert output == (item["output"] if solution else "TODO"), (path, output)
+            assert output == (item["output"] if solution else item["starter"]), (path, output)
             assert not (Path(directory) / "analytics_exercise.py").exists(), path
         runner = Path(directory) / "reference.py"
         runner.write_text(item["program"], encoding="utf-8")
@@ -189,25 +203,34 @@ for item in json.load(sys.stdin):
       execFileSync(python!, ["-c", runner], {
         encoding: "utf8",
         input: JSON.stringify(
-          group.plans.map(({ exercise, sample, program }) => ({
-            key: exercise.key,
-            output: sample[1],
-            program: exercise.initialCode + "\n\n" + program,
-            cases: exercises.find(({ key }) => key === exercise.key)!
-              .completionTests,
-            notebooks: [
-              ...([0, 1] as const).flatMap((lang) =>
-                [false, true].map((solved) => [
-                  fileURLToPath(
-                    file(
-                      analyticsNotebookPath(group, exercise.key, lang, solved),
+          group.plans.map((plan) => {
+            const { exercise, sample, sql } = plan;
+            return {
+              key: exercise.key,
+              output: sample[1],
+              starter: sql?.starterOutput ?? "TODO",
+              program: analyticsNotebookProgram(plan, true),
+              cases: exercises.find(({ key }) => key === exercise.key)!
+                .completionTests,
+              notebooks: [
+                ...([0, 1] as const).flatMap((lang) =>
+                  [false, true].map((solved) => [
+                    fileURLToPath(
+                      file(
+                        analyticsNotebookPath(
+                          group,
+                          exercise.key,
+                          lang,
+                          solved,
+                        ),
+                      ),
                     ),
-                  ),
-                  solved,
-                ]),
-              ),
-            ],
-          })),
+                    solved,
+                  ]),
+                ),
+              ],
+            };
+          }),
         ),
         env: { ...process.env, PYTHONUTF8: "1" },
         maxBuffer: 1024 * 1024,

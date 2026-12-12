@@ -1,5 +1,6 @@
 import { analyticsBaselineNotebooks } from "./baseline-notebooks";
 import { analyticsExecutionNotebooks } from "./execution-notebooks";
+import { analyticsExplorationNotebooks } from "./exploration-notebooks";
 import { analyticsIngestionNotebooks } from "./ingestion-notebooks";
 import { analyticsTransformNotebooks } from "./transform-notebooks";
 
@@ -8,4 +9,5 @@ export const analyticsNotebookGroups = [
   analyticsExecutionNotebooks,
   analyticsIngestionNotebooks,
   analyticsTransformNotebooks,
+  analyticsExplorationNotebooks,
 ] as const;

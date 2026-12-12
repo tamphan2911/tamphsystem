@@ -54,7 +54,7 @@ import {
   pythonKernelTitle,
 } from "../packages/db/prisma/learning-content/uel/python-kernel-lesson";
 import { courseFiles } from "../packages/db/prisma/learning-content/large-scale-data-analytics/contract";
-import { analyticsNotebookPath } from "../packages/db/prisma/learning-content/large-scale-data-analytics/notebook-companions";
+import { analyticsNotebookPath, analyticsNotebookProgram } from "../packages/db/prisma/learning-content/large-scale-data-analytics/notebook-companions";
 import { analyticsNotebookGroups } from "../packages/db/prisma/learning-content/large-scale-data-analytics/notebook-groups";
 import { mlLessonCompanion, mlLessonNotebooks, mlNotebookTask } from "../packages/db/prisma/learning-content/uel/ml-lesson-notebooks";
 import { mlAppliedCompanion, mlAppliedNotebooks, mlAppliedSetup } from "../packages/db/prisma/learning-content/uel/ml-applied-notebooks";
@@ -252,10 +252,11 @@ for (const plan of introConsoleNotebooks) {
 const analyticsPlans = analyticsNotebookGroups.flatMap((group) =>
   group.plans.map((plan) => ({ ...plan, group })),
 );
-for (const { exercise, sample, explanation, walkthrough, program, group, placeholderIndent = "" } of analyticsPlans) {
+for (const plan of analyticsPlans) {
+  const { exercise, sample, explanation, walkthrough, group, sql } = plan;
   for (const lang of [0, 1] as const) {
     for (const solution of [false, true]) {
-      const editable = exercise.initialCode + "\n\n" + (solution ? program : `${placeholderIndent}raise NotImplementedError`);
+      const editable = analyticsNotebookProgram(plan, solution);
       const expected = walkthrough
         ? `\n\n${lang ? "Kết quả cần in từ mẫu này:" : "Expected output for this sample:"}\n\n\`\`\`text\n${sample[1]}\n\`\`\``
         : "";
@@ -272,13 +273,17 @@ from tempfile import TemporaryDirectory
 
 workspace = TemporaryDirectory(prefix="analytics-notebook-")
 program_file = Path(workspace.name) / "analytics_exercise.py"
-${group.multilineInput ? `sample_lines = ${input}\nsample_input = "\\n".join(sample_lines)` : `sample_input = ${input}`}
+${group.multilineInput ? `sample_lines = ${input}\nsample_input = "\\n".join(sample_lines)` : `sample_input = ${input}`}${sql ? "\n\nimport json\n\nsample_input = json.dumps(json.loads(sample_input)) + \"\\n\"" : ""}
 expected = ${JSON.stringify(sample[1])}`),
-        markdown((lang ? "## 2. Chương trình\n" : "## 2. Program\n") + (solution ? [explanation[lang], walkthrough?.[lang]].filter(Boolean).join("\n\n") : lang
+        markdown((lang ? "## 2. Chương trình\n" : "## 2. Program\n") + (solution ? [explanation[lang], walkthrough?.[lang]].filter(Boolean).join("\n\n") : sql
+          ? (lang ? "Chỉ thay câu SELECT mẫu trong `query`. Ô này dùng SQLite có sẵn trong Python để tạo bảng tạm. Mã mẫu chưa trả dòng nào, nên kết quả ban đầu chưa phải đáp án." : "Replace only the sample SELECT inside `query`. This cell uses Python's built-in SQLite to create temporary tables. The placeholder returns no rows, so its initial output is not the answer.")
+          : lang
           ? "Giữ phần đọc đầu vào và thay dòng `raise NotImplementedError` bằng mã của bạn. Ô chạy thử sẽ cấp đầu vào chuẩn cho đoạn mã này."
           : "Keep the input reader and replace `raise NotImplementedError` with your code. The test cell supplies standard input to this program.")),
         code(`%%writefile "{program_file}"\n${editable}`),
-        markdown(lang
+        markdown(sql ? (lang
+          ? "## 3. Chạy và đối chiếu\nSau khi sửa SQL, chạy lại ô chương trình rồi chạy ô này. Khi nộp trên Learn, chỉ đưa câu SQL vào `query`; giữ phần khởi tạo SQLite có sẵn trong trình soạn thảo."
+          : "## 3. Run and compare\nAfter editing the SQL, rerun the program cell and then this one. In Learn, paste only the SQL into `query`; keep the editor's SQLite setup.") : lang
           ? "## 3. Chạy và đối chiếu\nChạy lại ô chương trình mỗi khi sửa mã, rồi chạy ô này. Khi nộp trên Learn, chỉ dùng mã trong tệp `analytics_exercise.py`, không đưa lệnh `%%writefile` hoặc ô chạy thử vào trình chấm."
           : "## 3. Run and compare\nAfter editing, rerun the program cell, then this cell. In Learn, use only the Python in `analytics_exercise.py`; do not submit the `%%writefile` command or this test cell."),
         code(`import subprocess
@@ -295,7 +300,7 @@ elif result.returncode:
 else:
     actual = result.stdout.rstrip("\\n")
     print(actual)
-    assert actual == expected, (actual, expected)`),
+    ${sql && !solution ? `if ${JSON.stringify(sql.placeholder)} not in program_file.read_text(encoding="utf-8"):\n        ` : ""}assert actual == expected, (actual, expected)`),
       ]);
     }
   }
