@@ -1,12 +1,16 @@
 import type { Prisma } from "@prisma/client";
 import { businessDraft } from "../packages/db/prisma/learning-content/business-analysis";
 import { enterpriseFeedback } from "../packages/db/prisma/learning-content/business-analysis/enterprise-feedback";
+import { feasibilityFeedback } from "../packages/db/prisma/learning-content/business-analysis/feasibility-feedback";
 import { baCourseId } from "../packages/db/prisma/learning-content/business-analysis/model";
+import { planningFeedback } from "../packages/db/prisma/learning-content/business-analysis/planning-feedback";
 import { professionFeedback } from "../packages/db/prisma/learning-content/business-analysis/profession-feedback";
 
 export const businessFeedbackSections = {
   profession: professionFeedback,
   enterprise: enterpriseFeedback,
+  feasibility: feasibilityFeedback,
+  planning: planningFeedback,
 } as const;
 
 export async function provisionBusinessAnalysisFeedback(

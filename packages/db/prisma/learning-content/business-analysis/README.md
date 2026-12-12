@@ -99,12 +99,12 @@ requirement categories, authority, conflicting observations, comparable
 denominators, and what to do when an option violates a guardrail. It is not
 the midterm or the final bank.
 
-The 17 inline checks in Needs, stakeholders and decisions and the 20 in
-Current operations and the target state explain the answer after either a
-correct or incorrect submission, in both languages. This update leaves
-question wording, options, keys, graded banks and saved records unchanged,
-and skips instructor-edited lessons. Feedback for the other sections is
-outside this first rollout.
+The 76 inline checks in Needs, stakeholders and decisions (17), Current
+operations and the target state (20), Feasibility (21) and Planning (18)
+explain the answer after either a correct or incorrect submission in both
+languages. This update leaves question wording, options, keys, graded banks
+and saved records unchanged and skips instructor-edited lessons. Feedback
+for the remaining four sections is still open.
 
 ## Enterprise module audit
 
