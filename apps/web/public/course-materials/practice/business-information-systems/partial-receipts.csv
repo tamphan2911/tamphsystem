@@ -1,0 +1,7 @@
+scenario,record_type,reference,purchase_order,order_line,unit,ordered,presented,accepted,reverses,reversal_quantity
+base,order,PO-702,PO-702,10,piece,20,,,,
+base,order,PO-702,PO-702,20,hour,6,,,,
+base,goods_receipt,GR-61,PO-702,10,piece,,12,9,,
+base,goods_receipt,GR-62,PO-702,10,piece,,5,5,,
+base,service_acceptance,SV-13,PO-702,20,hour,,6,4,,
+variation,reversal,RV-07,PO-702,10,piece,,,,GR-62,2

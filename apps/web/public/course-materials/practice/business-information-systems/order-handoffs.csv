@@ -1,0 +1,10 @@
+scenario,record_type,id,order_id,confirmed_or_accepted_june_day,promised_june_day,boxes
+base,order,O-101,,8,10,8
+base,order,O-102,,8,10,4
+base,order,O-103,,9,11,6
+base,order,O-104,,10,14,3
+base,delivery,D-41,O-101,9,,3
+base,delivery,D-42,O-101,10,,5
+base,delivery,D-43,O-102,11,,4
+base,delivery,D-44,O-103,10,,2
+variation,delivery,D-45,O-103,12,,4

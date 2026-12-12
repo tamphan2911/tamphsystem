@@ -1,0 +1,7 @@
+record_type,id,supplier_or_invoice,month,day,amount_thousand_vnd,basis
+invoice,IV-151,S-11,6,4,6000,repairs
+invoice,IV-152,S-12,6,11,12000,equipment
+payment,PAY-9,IV-151,6,20,2500,confirmed_and_applied
+payment,PAY-10,IV-152,6,26,4000,confirmed_and_applied
+gl_control,C-01,,6,30,12000,independent_extract
+depreciation,C-01,IV-152,6,30,500,specified

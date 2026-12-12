@@ -1,0 +1,10 @@
+record_type,source,record_id,entity_or_parent,verified_legal_id,name_or_address,effective_month,effective_day,quantity,state
+supplier,ERP,S-410,,TAX-A,Minh Son Supply; 12 North St,,,,active
+supplier,ERP,S-420,,TAX-B,Minh Son Logistics; 18 East St,,,,active
+supplier,Legacy A,081,,TAX-A,Minh Son Supply; 12 North St,,,,incoming
+supplier,Legacy B,081,,TAX-B,Minh Son Logistics; 18 East St,,,,incoming
+plant,ERP,P-01,C-01,,,,,,active
+invoice,ERP,I-22,S-410,,12 North St,5,19,,posted
+purchase_order,ERP,PO-16/10,S-410,,,6,2,9,approved
+goods_receipt,ERP,R-31/1,PO-16/10,,,,,5,saved_not_posted
+address_change,ERP,A-09,S-410,,25 West St,6,1,,approved_for_new_documents

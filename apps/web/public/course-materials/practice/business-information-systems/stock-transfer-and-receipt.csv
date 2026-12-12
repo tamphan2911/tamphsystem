@@ -1,0 +1,12 @@
+scenario,record_type,reference,refers_to,location,june_day,quantity,unit,unit_price_thousand_vnd
+base,assembly_plan,,,North,24,7,kits,
+base,material_per_kit,,,North,24,2,filters_per_kit,
+base,physical,,,North,23,18,filters,
+base,blocked,,,North,23,3,filters,
+base,reserved,,,North,23,5,filters,
+base,physical,,,South,23,10,filters,
+base,blocked,,,South,23,0,filters,
+base,reserved,,,South,23,6,filters,
+base,internal_transfer,TR-80,,South to North,24,4,filters,
+variation,delayed_transfer,TR-80,,South to North,25,4,filters,
+base,external_receipt,GR-93,PO-880/10,North,25,6,filters,190

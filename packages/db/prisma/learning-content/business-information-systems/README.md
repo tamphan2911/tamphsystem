@@ -44,6 +44,15 @@ The [capstone](capstone.ts) requires learners to trace the full purchase and sal
 
 ## Exams And Release Rehearsal
 
+Each of the eight workshops offers a CSV containing the source records used
+in that workshop. Both languages link to the same data, give the units and
+scenario assumptions in the lesson, and leave the answers collapsed. The
+CSV files contain transaction records, not answers; the signed-in workshop
+does not require either programming or an SAP account. The populated
+upgrade preserves the lesson IDs, instructor edits, bank, completion and
+frozen final. Verified the zero-prefixed supplier IDs, the late-delivery
+variant, and the invoice/return/payment calculation from the export.
+
 The 63 sessions include eight conceptual practice sets, eight timed reviews, two exams, and the capstone. The [midterm](exams.ts) covers the first six sections, draws 18 questions, and allows 48 minutes. The cumulative final draws 24 questions across eight sections and allows 64 minutes. Course-wide banks use original situations, keep English and Vietnamese answer keys aligned, and support ten non-repeating draws per assessment. Checks covered all eight workshop calculations and 22 assigned URLs. The production setup command ran twice on a local populated PostgreSQL copy. A separate rollback rehearsal verified enrollment, a frozen attempt, completion, instructor wording, capstone grading, and protection for an existing course.
 
 Release `400ca166`: verified the [public course](https://learn.tamph.com/courses/business-information-systems) in both languages, all 63 session titles and their section order, the reading sidebar, and the anonymous exam redirect. On the local app, a signed-in test student opened theory and practice in both languages, passed the midterm through the exercise API, and submitted the capstone after the upload route rejected an incomplete submission. No production learner account was used.

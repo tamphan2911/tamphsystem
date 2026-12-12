@@ -1,0 +1,14 @@
+scenario,record_type,reference,related_reference,party_or_role,june_day,quantity,amount_thousand_vnd
+base,inquiry,IQ-31,,R-09,,,
+base,quote,Q-401,IQ-31,R-09,,,200
+base,buyer_order,PO-B52,Q-401,R-09,14,12,
+base,seller_order,SO-906/10,PO-B52,R-09,14,12,200
+base,ship_to,ST-4,SO-906/10,receiver,,,
+base,bill_to,B-3,SO-906/10,invoice_recipient,,,
+base,on_hand,,SO-906/10,,14,16,
+base,prior_commitments,,SO-906/10,,14,4,
+base,quarantined,,SO-906/10,,14,3,
+base,later_usable_receipt,,SO-906/10,,16,5,
+base,credit_limit,,SO-906/10,PY-3,,,10000
+base,existing_exposure,,SO-906/10,PY-3,,,8000
+variation,confirmed_reduction,,SO-906/10,PY-3,,,650

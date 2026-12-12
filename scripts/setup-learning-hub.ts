@@ -175,6 +175,7 @@ import { provisionWebDesignDraft, releaseWebDesignCourse } from "./provision-web
 import { provisionEconometricsDraft, releaseEconometricsCourse } from "./provision-econometrics";
 import { completeEconometricsTwoDraft, provisionEconometricsTwoDid, provisionEconometricsTwoDiscontinuity, provisionEconometricsTwoDraft, provisionEconometricsTwoGraphs, provisionEconometricsTwoInstruments, provisionEconometricsTwoOverlap, provisionEconometricsTwoPanel, provisionEconometricsTwoStaggered, provisionEconometricsTwoSynthetic, provisionEconometricsTwoTimeSeries, releaseEconometricsTwo } from "./provision-econometrics-two";
 import { provisionBusinessInformationSystems } from "./provision-business-information-systems";
+import { provisionBusinessInformationWorkshopDownloads } from "./provision-business-information-workshop-downloads";
 import { provisionStatistics } from "./provision-statistics";
 import { completeAccountingDraft, provisionAccountingAdjustments, provisionAccountingCapital, provisionAccountingCashFlow, provisionAccountingCashReceivables, provisionAccountingClosing, provisionAccountingDraft, provisionAccountingInventory, provisionAccountingTransactions, releaseAccountingCourse } from "./provision-principles-of-accounting";
 import { completeCorporateFinanceDraft, provisionCorporateFinanceBudget, provisionCorporateFinanceDraft, provisionCorporateFinanceLiquidity, provisionCorporateFinanceRisk, provisionCorporateFinanceStructure, provisionCorporateFinanceTimeValue, provisionCorporateFinanceValuation, releaseCorporateFinanceCourse } from "./provision-corporate-finance";
@@ -838,6 +839,7 @@ async function main() {
       await completeEconometricsTwoDraft(tx);
       await releaseEconometricsTwo(tx);
       await provisionBusinessInformationSystems(tx, author?.id);
+      await provisionBusinessInformationWorkshopDownloads(tx);
       await provisionStatistics(tx, author?.id);
       await provisionAccountingDraft(tx, author?.id);
       await provisionAccountingTransactions(tx);

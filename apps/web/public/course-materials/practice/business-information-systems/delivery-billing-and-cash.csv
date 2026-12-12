@@ -1,0 +1,8 @@
+record_type,id,refers_to,june_day,quantity,unit_price_thousand_vnd,unit_inventory_cost_thousand_vnd,receipt_thousand_vnd,state
+order,SO-906/10,,,12,200,120,,credit_released
+goods_issue,D-61,SO-906/10,14,9,,,,posted
+goods_issue,D-62,SO-906/10,16,3,,,,posted
+invoice,AR-51,D-61,15,9,200,,,posted
+payment,RC-14,AR-51,17,,,,1100,confirmed_and_applied
+return,RT-07,D-61,19,2,,,,quarantined
+credit,CR-08,AR-51,21,2,200,,,posted_and_applied

@@ -1,0 +1,10 @@
+scenario,record_type,reference,refers_to,quantity,unit_price_thousand_vnd,payment_thousand_vnd,status
+base,purchase_order,PO-702/10,S-31,20,250,,approved
+base,net_acceptance,,PO-702/10,14,,,posted
+base,invoice,INV-741,PO-702/10,9,250,,posted
+base,payment,PAY-81,INV-741,,,1000,confirmed_and_applied
+independent_claim,invoice,INV-742,PO-702/10,6,250,,received
+independent_claim,invoice,INV-743,PO-702/10,5,270,,received
+independent_claim,invoice,INV-741,PO-702/10,9,250,,received
+variation,corrected_invoice,INV-742-R,INV-742,5,250,,authorized
+variation,payment,PAY-82,INV-741,,,700,scheduled
