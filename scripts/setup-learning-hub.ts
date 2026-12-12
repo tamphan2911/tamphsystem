@@ -114,6 +114,7 @@ import {
 } from "./provision-data-mining-teaching";
 import { provisionDataMiningWebPractice } from "./provision-data-mining-web-practice";
 import { provisionDataMiningFeedback } from "./provision-data-mining-feedback";
+import { provisionDataMiningConceptDepth } from "./provision-data-mining-concept-depth";
 import { provisionDataMiningRemaster } from "./provision-data-mining-remaster";
 import { provisionDataMiningTheory } from "./provision-data-mining-theory";
 import { provisionDataMiningPracticeAids } from "./provision-data-mining-practice-aids";
@@ -933,6 +934,7 @@ async function main() {
       await provisionDataMiningWebPractice(tx);
       await provisionDataMiningWebQuestions(tx);
       await provisionDataMiningFeedback(tx);
+      await provisionDataMiningConceptDepth(tx);
       for (const courseId of [
         ...(macroCreated ? [macroeconomics.id] : []),
         ...(researchCreated ? [researchMethods.id] : []),

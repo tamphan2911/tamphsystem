@@ -202,6 +202,13 @@ All four notebook variants ran; the required course remains no-code.
 The populated upgrade preserved lesson positions, timed banks, instructor
 edits, a saved answer, enrollment progress, and a frozen final attempt.
 
+Ten brief inherited concepts now explain how the method works, then give
+a worked comparison and separate practice with a collapsed answer in both
+languages. They cover prediction cutoffs, independent verification, data
+types, density, feature filters, nearest neighbors, regularization,
+confusion matrices, event grain, and tokens. The rollout preserves the
+existing textbook assignments and grading, and adds no coding prerequisite.
+
 | Syllabus topic | Evidence students use |
 | --- | --- |
 | Workflow | Define the decision and observation unit, preserve the cutoff, and compare queues at equal review capacity. |
