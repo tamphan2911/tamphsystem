@@ -491,6 +491,12 @@ solution. They cover issues such as affordability versus preference, output
 sold versus output produced, and a monetary transfer versus social damage.
 Existing interactive data, completion checks, and progress are preserved.
 
+The first 53 Microeconomics feedback updates cover foundations, markets,
+consumer choice, and all ten optional calculation drills. The opening
+workshop now identifies the no-resale comparison explicitly. Recomputed
+drill answers match the original keys, and a populated upgrade preserves
+edited lessons, question banks, and existing learner work.
+
 Macroeconomics I: nine slider labs now include a prediction, a worked graph
 comparison, and a new case with a worked answer. They distinguish price levels
 from inflation, inventory surprises from equilibrium changes, model interest
