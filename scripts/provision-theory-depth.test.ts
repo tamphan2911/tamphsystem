@@ -7,6 +7,8 @@ import { economicsModels, teachingBondPrice } from "../apps/web/sites/learn/lib/
 import { readingFigure } from "../packages/db/prisma/learning-content/lesson-figures";
 import { sectionOpenings } from "../packages/db/prisma/learning-content/section-openings";
 import { openingBody } from "../packages/db/prisma/learning-content/section-openings/model";
+import { microOpeningPlans } from "../packages/db/prisma/learning-content/microeconomics/section-openings";
+import { microOpeningBody } from "../packages/db/prisma/learning-content/microeconomics/section-opening-model";
 import { theoryTargets } from "../packages/db/prisma/learning-content/theory-depth";
 import { depthReadingPath, expandTheory } from "../packages/db/prisma/learning-content/theory-depth/model";
 import { macroTextbookReadings } from "../packages/db/prisma/learning-content/macroeconomics/textbook-depth";
@@ -38,7 +40,11 @@ test("theory precedes the example in both languages, and openings keep their dow
     for (const lang of [0, 1] as const) {
       const example = lang === 0 ? "## Worked example" : "## Ví dụ có lời giải";
       const previousOpening = sectionOpenings[target.courseId]?.[key];
-      const body = target.type === "LESSON_INTRODUCTION" && previousOpening
+      const microOpening = target.courseId === "microeconomics" &&
+        microOpeningPlans[key as keyof typeof microOpeningPlans];
+      const body = target.type === "LESSON_INTRODUCTION" && microOpening
+        ? microOpeningBody(key, microOpening, lang)
+        : target.type === "LESSON_INTRODUCTION" && previousOpening
         ? openingBody(target.courseId, key, previousOpening, lang)
         : `${example}\n\nAn existing example.\n\n::reading-answer\n\nAnswer\n\n::end-reading-answer`;
       const updated = expandTheory(body, target, lang);
@@ -109,16 +115,21 @@ test("a seeded LMS has every revision, skips a one-language edit, and remains id
           assessmentKind: null,
           type: {not: "EXERCISE_QUIZ"},
         },
-        select: {id: true},
+        select: {id: true, type: true},
       });
       const coveredEarlier = [
         ...Object.keys(macroTextbookReadings).map(key => "macroeconomics-1-" + key),
         ...Object.keys(macroInheritedDepth).map(key => "macroeconomics-1-" + key),
         ...Object.keys(macroCaseDepth).map(key => "macroeconomics-1-" + key + "-quarterly-policy-case-v1"),
       ];
+      // The earlier Microeconomics remaster owns the written readings.
+      const previouslyReviewedMicroReadings = teaching
+        .filter(row => row.type === "LESSON_TEXT" && row.id.startsWith("microeconomics-"))
+        .map(({id}) => id);
+      assert.equal(previouslyReviewedMicroReadings.length, 102);
       assert.deepEqual(
         teaching.map(({id}) => id).sort(),
-        [...new Set([...byId.keys(), ...coveredEarlier])].sort(),
+        [...new Set([...byId.keys(), ...coveredEarlier, ...previouslyReviewedMicroReadings])].sort(),
       );
       for (const courseId of courseIds) await validateCourseAssessments(tx, courseId);
       const revised = rows.find(row => row.id === "macroeconomics-2-fiscal-debt-ratio-reconciliation")!;

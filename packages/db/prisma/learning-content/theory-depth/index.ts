@@ -6,6 +6,7 @@ import { systemsDepth } from "./business-systems";
 import { securitiesDepth } from "./securities";
 import { investmentDepth } from "./investment";
 import { derivativesDepth } from "./derivatives";
+import { microActivities } from "./micro-activities";
 import { miningFoundationsDepth } from "./mining-foundations";
 import { miningMethodsDepth } from "./mining-methods";
 import { miningApplicationDepth } from "./mining-applications";
@@ -43,6 +44,7 @@ export const theoryTargets = [
   ...securitiesDepth,
   ...investmentDepth,
   ...derivativesDepth,
+  ...microActivities,
   ...miningFoundationsDepth,
   ...miningMethodsDepth,
   ...miningApplicationDepth,
