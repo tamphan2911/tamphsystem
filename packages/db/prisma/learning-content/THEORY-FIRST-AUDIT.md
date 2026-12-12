@@ -746,6 +746,13 @@ This finishes the eight-section core reading pass.
 
 ### Macroeconomics I: Opening activities and course synthesis
 
+The first session of each of the eight sections is now a bilingual concept
+lesson rather than a short chapter map. Each includes definitions, assumptions,
+a comparison table, an example, a collapsed independent check, and the exact
+OpenStax downloads used in that session. IS–LM distinguishes a fixed-real-money
+benchmark from a fixed-rate rule and uses the existing graph. The update keeps
+the first-session IDs, ordering, completion thresholds, and assessment banks.
+
 Revised four workshops and both quarterly cases without moving them.
 Students now receive a coherent set of figures and an independent prompt,
 then open the result to check both the calculation and the interpretation.

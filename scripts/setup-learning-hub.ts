@@ -129,6 +129,7 @@ import { provisionMicroFoundationsDepth } from "./provision-micro-foundations-de
 import { provisionMicroFoundationsVisuals } from "./provision-micro-foundations-visuals";
 import { provisionMicroChapterVisuals } from "./provision-micro-chapter-visuals";
 import { provisionMicroSectionOpenings } from "./provision-micro-section-openings";
+import { provisionSectionOpenings } from "./provision-section-openings";
 import { provisionMicroeconomicsGraphWalkthroughs } from "./provision-microeconomics-graph-walkthroughs";
 import { provisionMicroeconomicsWorkshopPractice } from "./provision-microeconomics-workshop-practice";
 import { provisionMicroeconomicsStudioInterpretation } from "./provision-microeconomics-studio-interpretation";
@@ -948,6 +949,8 @@ async function main() {
       await provisionMacroTwoOutcomeDepth(tx);
       await provisionMacroTwoMemoPractice(tx);
       await provisionMacroTwoFeedback(tx);
+      const openings = await provisionSectionOpenings(tx);
+      if (Object.keys(openings).length) console.info("Section introductions:", openings);
       await provisionDataMiningTextbookPath(tx);
       await provisionDataMiningWebPractice(tx);
       await provisionDataMiningWebQuestions(tx);
