@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import NextAuth from "next-auth";
 import { authConfig } from "./auth.config";
-import { isPublicLearnPath } from "./sites/learn/lib/publicRoutes";
+import { isPublicLearnPath, isPublicResearchGalleryFile } from "./sites/learn/lib/publicRoutes";
 import {
   isLessonPracticeFigure,
   isLessonPracticeFile,
@@ -40,6 +40,7 @@ export default auth((req) => {
     url.pathname === "/research-favicon.png" ||
     url.pathname === "/learn-runtime/runner.js" ||
     isLessonPracticeFile(url.pathname) ||
+    (currentHost === "learn" && isPublicResearchGalleryFile(url.pathname)) ||
     (currentHost === "learn" && isLessonPracticeFigure(url.pathname)) ||
     (currentHost === "learn" &&
       url.pathname.startsWith("/course-materials/python-finance/")) ||

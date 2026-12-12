@@ -9,6 +9,7 @@ import {
   FileText,
   GraduationCap,
   LibraryBig,
+  Landmark,
   MessageSquareText,
   Scale,
   Sparkles,
@@ -89,6 +90,13 @@ export const learnCaseItems = [
   },
 ] as const;
 
+export const learnResearchFieldItems = [
+  { title: "Finance & Banking", slug: "finance-banking", href: "/use-cases/finance-banking", icon: Landmark },
+  { title: "FinTech", slug: "fintech", href: "/use-cases/fintech", icon: Zap },
+  { title: "Business", slug: "business", href: "/use-cases/business", icon: Boxes },
+  { title: "Economics", slug: "economics", href: "/use-cases/economics", icon: Scale },
+] as const;
+
 export const learnMenus: {
   label: string;
   wide?: boolean;
@@ -134,7 +142,7 @@ export const learnMenus: {
     label: "Use cases",
     wide: true,
     indexHref: "/use-cases",
-    items: learnCaseItems,
+    items: learnResearchFieldItems,
   },
   {
     label: "Docs",
@@ -153,4 +161,5 @@ export function findLearnMenuItem(slug: string) {
     const item = group.items.find((item) => item.slug === slug);
     if (item) return item;
   }
+  return learnCaseItems.find(item => item.slug === slug);
 }

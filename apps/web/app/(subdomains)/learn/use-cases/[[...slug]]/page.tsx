@@ -8,10 +8,13 @@ import {
   TaxMarket,
 } from "@/sites/learn/components/CaseLabs";
 import { ReadingCodeBlock } from "@/sites/learn/components/ReadingCodeBlock";
+import { ResearchGallery, ResearchStudy } from "@/sites/learn/components/ResearchGallery";
 import { translator, type LearnLanguage } from "@/sites/learn/lib/language";
 import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 import { learnCaseItems } from "@/sites/learn/lib/navigation";
 import { rehypeLearnCode } from "@/sites/learn/lib/rehypeLearnCode";
+import { getResearchTopic } from "@/sites/learn/lib/researchGallery";
+import { isResearchField, researchFields } from "@/sites/learn/lib/researchGallery/fields";
 import { getStudyCase, type CaseSlug } from "@/sites/learn/lib/useCases";
 import { paymentCode } from "@/sites/learn/lib/useCaseModels";
 import { ArrowLeft, ArrowRight, BookOpen, ExternalLink } from "lucide-react";
@@ -20,14 +23,26 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Markdown from "react-markdown";
 
-type Props = { params: Promise<{ slug?: string[] }> };
+type Props = {
+  params: Promise<{ slug?: string[] }>;
+  searchParams: Promise<{ q?: string | string[] }>;
+};
 
-function findCase(slug?: string[]) {
-  if (!slug?.length) return undefined;
-  const item =
-    slug.length === 1 && learnCaseItems.find((entry) => entry.slug === slug[0]);
-  if (!item) notFound();
-  return item;
+function findRoute(slug: string[] = []) {
+  const [field, topic] = slug;
+  if (!slug.length) return { kind: "index" } as const;
+  if (field && isResearchField(field)) {
+    if (slug.length === 1) return { kind: "field", field } as const;
+    if (slug.length === 2 && topic) {
+      const study = getResearchTopic(field, topic);
+      if (study) return { kind: "research", study } as const;
+    }
+  }
+  if (slug.length === 1) {
+    const item = learnCaseItems.find(entry => entry.slug === field);
+    if (item) return { kind: "practice", item } as const;
+  }
+  notFound();
 }
 
 const caseWorkspaces = {
@@ -70,72 +85,32 @@ function PythonWorkspace({ language }: { language: LearnLanguage }) {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const item = findCase((await params).slug);
+  const route = findRoute((await params).slug);
   const language = await getLearnLanguage();
   const lang = language === "vi" ? 1 : 0;
-  const study = item && getStudyCase(item.slug);
+  const study = route.kind === "practice" ? getStudyCase(route.item.slug) : undefined;
+  const field = route.kind === "field" ? researchFields[route.field] : undefined;
+  const research = route.kind === "research" ? route.study : undefined;
   return {
-    title: `${study?.headline[lang] ?? translator(language)("Use cases")} | Learning Hub`,
-    description: study?.brief[lang],
+    title: `${research?.title[lang] ?? field?.title[lang] ?? study?.headline[lang] ?? (lang ? "Thư viện đề tài nghiên cứu" : "Research idea gallery")} | Learning Hub`,
+    description: research?.idea[lang] ?? field?.description[lang] ?? study?.brief[lang],
   };
 }
 
-export default async function UseCasesPage({ params }: Props) {
-  const item = findCase((await params).slug);
+export default async function UseCasesPage({ params, searchParams }: Props) {
+  const route = findRoute((await params).slug);
   const language = await getLearnLanguage();
+  if (route.kind === "index" || route.kind === "field") {
+    const { q } = await searchParams;
+    const query = typeof q === "string" ? q.slice(0, 120).trim() : "";
+    return <ResearchGallery field={route.kind === "field" ? route.field : undefined} language={language} query={query} />;
+  }
+  if (route.kind === "research") return <ResearchStudy topic={route.study} language={language} />;
+
+  const { item } = route;
   const lang = language === "vi" ? 1 : 0;
   const t = translator(language);
   const l = (en: string, vi: string) => (language === "vi" ? vi : en);
-
-  if (!item) {
-    return (
-      <div lang={language} className="mx-auto max-w-6xl pb-14 pt-5 sm:pt-10">
-        <header className="border-b border-learn-border pb-6">
-          <h1 className="text-[34px] font-semibold leading-tight sm:text-[44px]">
-            {t("Use cases")}
-          </h1>
-          <p className="mt-3 max-w-2xl text-[16px] leading-7 text-learn-muted">
-            {l(
-              "Explore how course concepts apply to everyday decisions in data, finance, research, and policy.",
-              "Khám phá cách vận dụng kiến thức từ các khóa học vào những quyết định thực tế về dữ liệu, tài chính, nghiên cứu và chính sách.",
-            )}
-          </p>
-        </header>
-        <ul className="grid gap-x-8 md:grid-cols-2">
-          {learnCaseItems.map(({ href, title, slug, icon: Icon }) => {
-            const study = getStudyCase(slug);
-            return (
-              <li key={slug} className="border-b border-learn-border">
-                <Link
-                  href={href}
-                  className="learn-action group grid h-full grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 rounded-md px-2 py-5 hover:bg-learn-hover sm:gap-4 sm:px-3"
-                >
-                  <span className="grid size-10 place-items-center rounded-md border border-learn-border bg-learn-raised text-learn-accent">
-                    <Icon aria-hidden="true" className="size-5" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-[13px] font-medium leading-5 text-learn-accent">
-                      {t(title)}
-                    </p>
-                    <h2 className="mt-1 text-[19px] font-semibold leading-snug">
-                      {study.headline[lang]}
-                    </h2>
-                    <p className="mt-2 text-[14px] leading-6 text-learn-muted">
-                      {study.brief[lang]}
-                    </p>
-                  </div>
-                  <ArrowRight
-                    aria-hidden="true"
-                    className="mt-3 size-4 text-learn-muted group-hover:text-learn-accent"
-                  />
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-    );
-  }
 
   const study = getStudyCase(item.slug);
   const Workspace = caseWorkspaces[item.slug];
@@ -151,11 +126,11 @@ export default async function UseCasesPage({ params }: Props) {
         className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[14px]"
       >
         <Link
-          href="/use-cases"
+          href="/use-cases#practice"
           className="learn-action inline-flex min-h-9 items-center gap-2 rounded-md text-learn-muted hover:text-learn-accent"
         >
           <ArrowLeft aria-hidden="true" className="size-4" />
-          {t("All use cases")}
+          {l("Interactive practice cases", "Tình huống thực hành tương tác")}
         </Link>
         <span className="inline-flex items-center gap-2 text-learn-accent">
           <Icon aria-hidden="true" className="size-4" />

@@ -1,8 +1,15 @@
 # Authoring Learning Hub use cases
 
-Use Cases is a catalog of broad **topics**, each with distinct investigations at Basic, Intermediate, and Advanced levels. Release at least two substantive investigations per level before claiming a topic is complete. Preserve established topic URLs and group new cases by their analytical question, not by the software used or by the number of courses.
+Use Cases opens the **Research Idea Gallery**. Organize topic pages by field (Finance & Banking, FinTech, Business, Economics) and use subfields as labels; keep old interactive practice URLs working. The typed catalog lives in `apps/web/sites/learn/lib/researchGallery`. Add topic pages to the owning field module; each uses `/use-cases/<field>/<topic>`. Group topics by their research question, not by software.
 
-## Case structure
+## Research gallery
+
+- Focus the question on Vietnam. Prefer peer-reviewed Vietnam evidence; use respected international journals as benchmarks when local evidence is limited. Verify the article title, authors, year, journal, DOI and actual finding against the journal or a trusted bibliographic record. Say what the paper studied and what can transfer. Do not assign a Q label without its ranking system, year and subject category.
+- Supply the research idea, question, objective, proposed or observed scope, sources and access conditions, method, ordered steps, result or planned output, conclusion criteria, limits and references in both languages. State what the learner can obtain now, and what requires collection, approval or a data license. Publisher code or replication packages should link to the original deposit.
+- Use `proposal` until the LMS has actually computed and verified a result. A cited paper's result is published evidence, not a new local result. Use `worked` for reproduced results with scope, deterministic steps and a result table, plus a script or an explicit spreadsheet check. A worked baseline is not a completed thesis.
+- For an open public source, link the publisher's exact data release or file. Distribute snapshots only after checking their terms. Keep data provenance, units, valid denominators and the retrieval or publication date visible. See the data acceptance checks below before releasing fuller replications.
+
+## Fully worked case structure
 
 1. **Decision and context.** Explain the problem, who uses the result, the objective, and the contribution relative to a simple benchmark. Mark whether this is an original teaching analysis, a reconstruction of a public decision, or a replication of a named study. Do not invent a real organization, claim or intervention.
 2. **Data and scope.** Name the publisher, exact release or retrieval date, license, units, observation grain, geography, date range and row counts. Distinguish publication dates, observation dates, revisions and missing data. Link to the original release and the exact distributable Excel snapshot used in the worked solution.
