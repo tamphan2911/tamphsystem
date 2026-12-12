@@ -15,12 +15,14 @@ export type AnalyticsNotebook = {
   sample: Example;
   explanation: ReturnType<typeof b>;
   walkthrough?: ReturnType<typeof b>;
+  placeholderIndent?: string;
   program: string;
 };
 
 export type AnalyticsNotebookGroup = {
   moduleKey: string;
   filePrefix: string;
+  multilineInput?: boolean;
   plans: readonly AnalyticsNotebook[];
 };
 

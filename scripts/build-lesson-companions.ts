@@ -252,13 +252,16 @@ for (const plan of introConsoleNotebooks) {
 const analyticsPlans = analyticsNotebookGroups.flatMap((group) =>
   group.plans.map((plan) => ({ ...plan, group })),
 );
-for (const { exercise, sample, explanation, walkthrough, program, group } of analyticsPlans) {
+for (const { exercise, sample, explanation, walkthrough, program, group, placeholderIndent = "" } of analyticsPlans) {
   for (const lang of [0, 1] as const) {
     for (const solution of [false, true]) {
-      const editable = exercise.initialCode + "\n\n" + (solution ? program : "raise NotImplementedError");
+      const editable = exercise.initialCode + "\n\n" + (solution ? program : `${placeholderIndent}raise NotImplementedError`);
       const expected = walkthrough
         ? `\n\n${lang ? "Kết quả cần in từ mẫu này:" : "Expected output for this sample:"}\n\n\`\`\`text\n${sample[1]}\n\`\`\``
         : "";
+      const input = group.multilineInput
+        ? `[\n${sample[0].split("\n").map((line) => `    ${JSON.stringify(line)},`).join("\n")}\n]`
+        : JSON.stringify(sample[0]);
       notebook(analyticsNotebookPath(group, exercise.key, lang, solution), [
         markdown(`# ${lang ? exercise.titleVi : exercise.title}${solution ? (lang ? " (lời giải)" : " (solution)") : ""}\n\n${lang ? exercise.contentVi : exercise.content}`),
         markdown((lang
@@ -269,7 +272,7 @@ from tempfile import TemporaryDirectory
 
 workspace = TemporaryDirectory(prefix="analytics-notebook-")
 program_file = Path(workspace.name) / "analytics_exercise.py"
-sample_input = ${JSON.stringify(sample[0])}
+${group.multilineInput ? `sample_lines = ${input}\nsample_input = "\\n".join(sample_lines)` : `sample_input = ${input}`}
 expected = ${JSON.stringify(sample[1])}`),
         markdown((lang ? "## 2. Chương trình\n" : "## 2. Program\n") + (solution ? [explanation[lang], walkthrough?.[lang]].filter(Boolean).join("\n\n") : lang
           ? "Giữ phần đọc đầu vào và thay dòng `raise NotImplementedError` bằng mã của bạn. Ô chạy thử sẽ cấp đầu vào chuẩn cho đoạn mã này."

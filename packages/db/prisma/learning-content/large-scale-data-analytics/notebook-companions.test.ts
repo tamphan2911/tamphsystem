@@ -155,7 +155,7 @@ for (const group of analyticsNotebookGroups) {
   });
 
   test(
-    "Jupyter runs the notebook starters and solutions in fresh kernels; reference programs satisfy independent browser inputs",
+    `${group.moduleKey}: fresh Jupyter kernels verify notebooks and reference programs satisfy independent browser inputs`,
     { skip: !hasNotebook },
     () => {
       const exercises = exercisesFor(group.moduleKey);
