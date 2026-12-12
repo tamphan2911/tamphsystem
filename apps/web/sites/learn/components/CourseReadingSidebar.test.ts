@@ -19,6 +19,10 @@ const published = [
   "large-scale-data-analytics",
   "crowdfunding-and-crowd-markets",
   "business-analysis",
+  "fintech-entrepreneurship",
+  "web-design-and-security",
+  "econometrics",
+  "business-information-systems",
   "basic-data-analysis",
   "research-methods-finance-banking",
 ];
@@ -88,7 +92,10 @@ test("sidebar renders localized downloads, source links and category names", () 
     /href="\/course-materials\/further-reading\/py4e-files\.pdf" download/,
   );
   assert.match(intro, /https:\/\/www\.py4e\.com\/html3\/07-files#persistence/);
-  assert.match(intro, /https:\/\/docs\.python\.org\/3\.12\/library\/tkinter\.html#a-hello-world-program/);
+  assert.match(
+    intro,
+    /https:\/\/docs\.python\.org\/3\.12\/library\/tkinter\.html#a-hello-world-program/,
+  );
   assert.equal(intro.match(/\.pdf" download=/g)?.length, 8);
   assert.match(intro, /Tải PDF \(tiếng Anh\)/);
   assert.doesNotMatch(intro, /Tải PDF \(tiếng Việt\)/);
@@ -102,6 +109,12 @@ test("sidebar renders localized downloads, source links and category names", () 
   assert.match(links, /Selected readings/);
   assert.match(links, /IIBA: The Business Analysis Standard/);
   assert.doesNotMatch(links, /\bdownload=|Textbook excerpts/);
+  assert.match(links, /Optional reading.*paid access/);
+  const fintech = render("fintech-entrepreneurship", "vi");
+  assert.match(fintech, /Giáo trình dùng để đọc thêm/);
+  assert.match(fintech, /Khởi nghiệp tinh gọn \(đọc miễn phí\)/);
+  assert.match(fintech, /third-party-risk\.pdf#page=20/);
+  assert.doesNotMatch(micro, /mua quyền truy cập/);
   assert.equal(render("__proto__", "en"), "");
 });
 

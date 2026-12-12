@@ -24,6 +24,7 @@ import { staggeredChapter } from "@repo/db/prisma/learning-content/econometrics-
 import { syntheticChapter } from "@repo/db/prisma/learning-content/econometrics-2/synthetic-data";
 import { timeSeriesReadings } from "@repo/db/prisma/learning-content/econometrics-2/time-series-data";
 import {
+  fintechExitReading,
   fintechTextbook,
   sources as fintechSources,
 } from "@repo/db/prisma/learning-content/fintech-entrepreneurship/model";
@@ -105,7 +106,13 @@ export type CourseReadingGroup = {
 };
 
 export type CourseReadings = {
-  book?: { author: string; title: string; url: string; edition?: Bilingual };
+  book?: {
+    author: string;
+    title: string;
+    url: string;
+    edition?: Bilingual;
+    optionalPublisherAccess?: true;
+  };
   groups: readonly CourseReadingGroup[];
 };
 
@@ -271,7 +278,7 @@ const catalog: Record<string, CourseReadings> = {
     ],
   },
   "data-mining": {
-    book: dataMiningTextbook,
+    book: { ...dataMiningTextbook, optionalPublisherAccess: true },
     groups: [
       onlineGroup(
         Object.values(miningReadings).flatMap((reading) =>
@@ -702,7 +709,7 @@ const catalog: Record<string, CourseReadings> = {
     ])],
   },
   econometrics: {
-    book: econometricsTextbook,
+    book: { ...econometricsTextbook, optionalPublisherAccess: true },
     groups: [
       onlineGroup([
         online(
@@ -771,6 +778,7 @@ const catalog: Record<string, CourseReadings> = {
       title: "Spark in Action",
       edition: pair("Second edition, 2020", "Ấn bản thứ hai, 2020"),
       url: "https://www.manning.com/books/spark-in-action-second-edition",
+      optionalPublisherAccess: true,
     },
     groups: [
       onlineGroup([
@@ -828,7 +836,7 @@ const catalog: Record<string, CourseReadings> = {
     ],
   },
   "business-analysis": {
-    book: baTextbook,
+    book: { ...baTextbook, optionalPublisherAccess: true },
     groups: [
       onlineGroup([
         online(
@@ -967,7 +975,7 @@ const catalog: Record<string, CourseReadings> = {
     ],
   },
   "fintech-entrepreneurship": {
-    book: fintechTextbook,
+    book: { ...fintechTextbook, optionalPublisherAccess: true },
     groups: [
       onlineGroup([
         online(
@@ -987,6 +995,10 @@ const catalog: Record<string, CourseReadings> = {
           fintechSources.credit,
         ),
         online(
+          pair("Basel Principle 9: Exit plans and testing", "Basel, Nguyên tắc 9: Lập và thử kế hoạch rời đối tác"),
+          fintechExitReading,
+        ),
+        online(
           pair("OpenStax: Lean startup (open access)", "OpenStax: Khởi nghiệp tinh gọn (đọc miễn phí)"),
           "https://openstax.org/books/entrepreneurship/pages/10-1-launching-the-imperfect-business-lean-startup",
         ),
@@ -994,7 +1006,7 @@ const catalog: Record<string, CourseReadings> = {
     ],
   },
   "web-design-and-security": {
-    book: webTextbook,
+    book: { ...webTextbook, optionalPublisherAccess: true },
     groups: [
       onlineGroup([
         online(

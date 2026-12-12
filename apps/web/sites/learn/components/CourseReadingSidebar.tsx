@@ -37,6 +37,13 @@ export function CourseReadingSidebar({
             {book.author}
             {book.edition && ` · ${book.edition[index]}`}
           </p>
+          {book.optionalPublisherAccess && (
+            <p className="mt-1">
+              {vi
+                ? "Giáo trình dùng để đọc thêm. Trang sách có thể yêu cầu đăng nhập hoặc mua quyền truy cập."
+                : "Optional reading. The publisher may require sign-in or paid access."}
+            </p>
+          )}
           <a
             href={book.url}
             target="_blank"
