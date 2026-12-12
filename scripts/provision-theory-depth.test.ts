@@ -132,19 +132,25 @@ test("a seeded LMS has every revision, skips a one-language edit, and remains id
         .filter(row => row.type === "LESSON_TEXT" && row.id.startsWith("microeconomics-"))
         .map(({id}) => id);
       assert.equal(previouslyReviewedMicroReadings.length, 102);
-      const previousCrowdReadings = teaching.filter(row =>
-        row.type === "LESSON_TEXT" && row.id.startsWith("crowdfunding-and-crowd-markets-"),
-      );
-      assert.equal(previousCrowdReadings.length, 139);
-      for (const row of previousCrowdReadings) {
-        for (const body of [row.content, row.contentVi]) {
-          const foundations = body?.split(/\n## /).slice(0, 3).join("\n");
-          assert.ok((foundations?.match(/\S+/g)?.length ?? 0) >= 90, row.id);
+      const retainedReadings = [
+        ["crowdfunding-and-crowd-markets", 139],
+        ["business-analysis", 148],
+      ].flatMap(([course, total]) => {
+        const readings = teaching.filter(row =>
+          row.type === "LESSON_TEXT" && row.id.startsWith(`${course}-`) && !byId.has(row.id),
+        );
+        assert.equal(readings.length, total);
+        for (const row of readings) {
+          for (const body of [row.content, row.contentVi]) {
+            const foundations = body?.split(/\n## /).slice(0, 3).join("\n");
+            assert.ok((foundations?.match(/\S+/g)?.length ?? 0) >= 90, row.id);
+          }
         }
-      }
+        return readings.map(row => row.id);
+      });
       assert.deepEqual(
         teaching.map(({id}) => id).sort(),
-        [...new Set([...byId.keys(), ...coveredEarlier, ...previouslyReviewedMicroReadings, ...previousCrowdReadings.map(row => row.id)])].sort(),
+        [...new Set([...byId.keys(), ...coveredEarlier, ...previouslyReviewedMicroReadings, ...retainedReadings])].sort(),
       );
       for (const courseId of courseIds) await validateCourseAssessments(tx, courseId);
       const revised = rows.find(row => row.id === "macroeconomics-2-fiscal-debt-ratio-reconciliation")!;
