@@ -4,6 +4,7 @@ import { financeActivities } from "./finance-activities";
 import { businessTheoryDepth } from "./business";
 import { systemsDepth } from "./business-systems";
 import { securitiesDepth } from "./securities";
+import { investmentDepth } from "./investment";
 import { capstoneTheory } from "./capstones";
 import { econometricsDepth } from "./econometrics";
 import { econometricsOne } from "./econometrics-one";
@@ -36,6 +37,7 @@ export const theoryTargets = [
   ...businessTheoryDepth,
   ...systemsDepth,
   ...securitiesDepth,
+  ...investmentDepth,
   ...capstoneTheory,
   ...accountingDepth,
   ...financeDepth,
