@@ -33,6 +33,10 @@ counts required assessments only, not additional timed exercises.
   sessions were present, and each of the 1,122 existing inline questions had
   feedback in both languages. All 13 structures passed the assessment validator
   for section review placement, scope, and rotating exam capacity.
+- Every question slot that the active timed assessments draw has bilingual
+  content. None of the 49 timed assessments in the five coding courses draws
+  a short-answer item. Retired pools were kept for existing history. The
+  local regression check is `scripts/learn-batch-bank-audit.test.ts`.
 - In a local signed-in rehearsal, sampled checks in six courses displayed
   feedback after both right and wrong responses. Questions and choices stayed
   visible after reload. Both languages passed on desktop or mobile. The optional
