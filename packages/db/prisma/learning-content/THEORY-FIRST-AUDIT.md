@@ -593,6 +593,21 @@ in both languages after `a31a17c2` deployed. A signed-in local rehearsal
 rendered the revised readings, asset practice, and six-question chapter
 set in both languages with the solutions closed by default.
 
+### Microeconomics: First session in each section
+
+All ten section introductions now open with learning objectives and two
+concept explanations. They include a comparison figure, a worked example,
+an independent check with a collapsed solution, and a study sequence.
+The markets and consumer openings also plot their worked examples. The
+case-based titles remain on the cases; these first sessions use topic titles.
+
+Every assigned passage in the openings has an inline downloadable PDF and
+a reading prompt in English and Vietnamese. The existing OpenStax excerpt
+files are reused, including both equilibrium and elasticity in the markets
+opening. The publisher PDFs are marked as English. Session IDs, order,
+completion rules and assessments are unchanged; edited introductions are
+not replaced.
+
 ### Microeconomics: Recorded lessons and study alternatives
 
 The supplied UEL outline covers economic choice, supply and demand, consumer

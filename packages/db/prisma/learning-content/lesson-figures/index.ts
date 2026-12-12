@@ -23,6 +23,7 @@ import { marketConsumerFigures } from "../microeconomics/market-consumer-figures
 import { productionCostFigures } from "../microeconomics/production-cost-figures";
 import { competitionMonopolyFigures } from "../microeconomics/competition-monopoly-figures";
 import { imperfectFactorsReviewFigures } from "../microeconomics/imperfect-factors-review-figures";
+import { microOpeningFigures } from "../microeconomics/section-opening-figures";
 
 const periods = [1, 2, 3, 4, 5, 6, 7, 8];
 const trend = [100, 104, 108, 112, 116, 120, 124, 128];
@@ -44,6 +45,7 @@ export const readingFigureCatalog = {
   ...productionCostFigures,
   ...competitionMonopolyFigures,
   ...imperfectFactorsReviewFigures,
+  ...microOpeningFigures,
   ...dataVisualizationFigures,
   ...comparisonFigures,
   ...distributionFigures,
