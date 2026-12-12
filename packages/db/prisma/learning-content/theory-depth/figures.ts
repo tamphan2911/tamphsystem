@@ -132,6 +132,18 @@ export const theoryDepthFigures = {
       {label: p("Liabilities, equity and revenue", "Nợ phải trả, vốn chủ sở hữu và doanh thu"), cells: [p("Credit", "Có"), p("Debit", "Nợ")]},
     ],
   },
+  "depth-accounting-accruals": {
+    kind: "matrix", inline: true,
+    target: {id: "principles-of-accounting-adjustments-textbook-accruals-deferrals-v1"},
+    title: p("Four timing patterns at the reporting date", "Bốn trường hợp lệch thời điểm vào ngày lập báo cáo"),
+    caption: p("The table identifies what is recognized at cut-off. In each case, adjust for the portion earned or incurred through that date.", "Bảng cho biết khoản mục cần ghi tại ngày khóa sổ. Mỗi trường hợp chỉ điều chỉnh cho phần doanh thu đã thực hiện hoặc chi phí đã phát sinh đến ngày đó."),
+    corner: p("Cash timing", "Thời điểm thu chi tiền"),
+    columns: [p("Revenue", "Doanh thu"), p("Expense", "Chi phí")],
+    rows: [
+      {label: p("Cash later", "Tiền chuyển sau"), cells: [p("Revenue and receivable", "Doanh thu và khoản phải thu"), p("Expense and payable", "Chi phí và khoản phải trả")]},
+      {label: p("Cash earlier", "Tiền chuyển trước"), cells: [p("Reduce unearned revenue as performance occurs", "Giảm doanh thu chưa thực hiện khi hoàn thành nghĩa vụ"), p("Reduce prepaid asset as benefit is used", "Giảm tài sản trả trước khi đã sử dụng phần lợi ích")]},
+    ],
+  },
   "depth-finance-discount": {
     kind: "plots", inline: true,
     target: {id: "corporate-finance-time-value-textbook-one-payment-v1"},
