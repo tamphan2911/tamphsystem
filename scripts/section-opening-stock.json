@@ -39,5 +39,17 @@
     "time": "49dc49718506980f911a92562491977182d56f644f110cfaa8de0137a23a4345",
     "panel": "651e0e39c67712070a253b21e31ef5a719158843e554753aa4adeea0a2bc746f",
     "binary": "1041014b4e294d66585b21050dbae72a52e30ac21060875e7a4a9bf96b6eab09"
+  },
+  "econometrics-2": {
+    "potential-outcomes-and-randomization": "26ae0a4f9d7a73cc88dd8f2f1f6e1f73e201ded71cc8a1297bd45d0a8f8cf126",
+    "causal-graphs": "0ad90b0ab2f9d7fa8965ccc65e197934b813a9f18f08e6f1d9c7aa8c75cd080e",
+    "unconfoundedness-and-overlap": "c416f30016dd884ba9c799aca88ff36131e75515a4594391041c32c38c94033e",
+    "regression-discontinuity": "012a88480e19b5372a115528b5e9391a898fae252bb1b9c328fa79bc6544b80c",
+    "instrumental-variables": "96d62db94b3293b47991680f4323e1f0b11b6cf3f0a78c568472849def2da728",
+    "causal-panel-data": "6f6217852e9fa128cd635dc512aa3f611aa30a7823e7deb26db45c6020414ea6",
+    "difference-in-differences": "7f6454ed026d5b2b4bcaa4c5a0f3c2dcd2af918abf9915d1a75e33c33262021a",
+    "staggered-adoption": "8396b33a478a5e612ee05a10f3e4bec703c9febbaa9ff2155271799262cf47e8",
+    "synthetic-control": "7faf6cf8a26cbd7eb6920cf5d6e2e233586f430d9ee0c12dadfd0468c9ffdf3b",
+    "applied-time-series": "ced1373383c27dc665094c54467806f1b95aa19f931467f0baa5e0a45d04d202"
   }
 }

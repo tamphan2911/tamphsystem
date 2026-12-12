@@ -5,6 +5,8 @@ import { macroTwoOutcomeOpenings } from "./macro-two-outcomes";
 import { statisticsOpenings } from "./statistics";
 import { statisticsInferenceOpenings } from "./statistics-inference";
 import { econometricsOneOpenings } from "./econometrics-one";
+import { econometricsTwoOpenings } from "./econometrics-two";
+import { econometricsTwoPanelOpenings } from "./econometrics-two-panel";
 import type { Opening } from "./model";
 import { p } from "./model";
 
@@ -60,4 +62,8 @@ export const sectionOpenings: Readonly<
   "macroeconomics-2": { ...macroTwoOpenings, ...macroTwoOutcomeOpenings },
   statistics,
   econometrics: econometricsOneOpenings,
+  "econometrics-2": {
+    ...econometricsTwoOpenings,
+    ...econometricsTwoPanelOpenings,
+  },
 };
