@@ -677,9 +677,11 @@ model conditions before their existing examples: potential GDP, AD–AS,
 national accounts, fiscal leakages, the money-to-base ratio, and exchange-
 rate regimes. Four additional inherited lessons develop CPI coverage,
 planned inventory, fiscal-target sensitivity and simultaneous equilibrium.
-The CPI lesson moves its existing definitions before its exercises. This
-brings the pass to 37 of the 75 Macroeconomics I text sessions. The other 38
-concept/studio readings and the workshop, lab,
+The CPI lesson moves its existing definitions before its exercises. All 16
+studio readings now also explain the inputs, interpretation, and assumptions
+before the worked tasks. Their case values and solutions remain in place.
+This brings the pass to 53 of the 75 Macroeconomics I text sessions. The other
+22 concept readings and the workshop, lab,
 video and ungraded practice reviews are not signed off. The six other
 courses retain their earlier first-session revision only for this pass.
 

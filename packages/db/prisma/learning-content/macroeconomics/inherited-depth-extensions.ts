@@ -11,6 +11,8 @@ import {
   type ReadingPractice,
 } from "../reading-structure";
 import { macroAppliedDepth } from "./inherited-applied-depth";
+import { macroStudioDepth } from "./studio-depth";
+import { macroPolicyStudioDepth } from "./studio-policy-depth";
 
 type Text = ReturnType<typeof p>;
 export type Extension = {
@@ -24,6 +26,8 @@ export type Extension = {
 
 export const macroInheritedDepth: Readonly<Record<string, Extension>> = {
   ...macroAppliedDepth,
+  ...macroStudioDepth,
+  ...macroPolicyStudioDepth,
   "overview-potential": {
     title: p(
       "Capacity, utilization and uncertainty",
@@ -393,6 +397,10 @@ export function extendInheritedMacroReading(
     ),
     `::reading-figure macro-inherited-depth-${key}`,
     ...preserved,
-    independentPractice(plan.practice, lang),
-  ].join("\n\n");
+    !body.includes("::reading-answer")
+      ? independentPractice(plan.practice, lang)
+      : null,
+  ]
+    .filter(Boolean)
+    .join("\n\n");
 }

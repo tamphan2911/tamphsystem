@@ -8,5 +8,21 @@
   "expenditure-inventories": "bf33bc1aa1b48735fecf1454eea2f08482e4ae3dc8d44512c8b18de53e57e4d2",
   "fiscal-target": "ac3d996d7ce4a2c35b838bc06f0eac213e24a0862340fc354cec97939af86286",
   "islm-joint": "4043a9e03cfc89a972f273288737c18acfb33d04eed6987061ccf2554c0bd4ef",
-  "measurement-prices": "3db1376bfec1d17cd2e3f71b03f97993cf5472193156e60aa5b35a5cd8f6792d"
+  "measurement-prices": "3db1376bfec1d17cd2e3f71b03f97993cf5472193156e60aa5b35a5cd8f6792d",
+  "expenditure-study-studios-v1-macro-inventory-reading": "8e9552ac82a82cfca58f230ca0314fe6866d468bbc87bcf156dd74e9d84ced55",
+  "expenditure-study-studios-v1-macro-leakage-reading": "8cdf37ec902fd81bdcfc1f44733fb0f36bbca5b11e1d7e03a3856e49c553734d",
+  "fiscal-study-studios-v1-macro-primary-reading": "acce6c26eb55285ee04acd43b4a99be2dbc238cf5ca1246e52448549c7b01ba4",
+  "fiscal-study-studios-v1-macro-stabilizer-reading": "4e69d318dec4dba5b697ee5539af1293828621ea10f1fe97878169faf6e9b1fd",
+  "inflation-study-studios-v1-macro-disinflation-reading": "e87f0bf154391ef549fe02c333ba8398923691989c273c6804bd05f0330c8cd5",
+  "inflation-study-studios-v1-macro-phillips-shock-reading": "606326807032b67a265b4cb1ae785532ebd543e35a42607c8bf5eabd11e90c41",
+  "islm-study-studios-v1-macro-is-interest-reading": "419fbcc50f10d25dfaa323d469d67afb0464810e2f3a47f1ba86ddc21e95db6f",
+  "islm-study-studios-v1-macro-lm-balance-reading": "0bd4520e2d346571d025cd066227125d064ce6d50d42823e6240ea16a95c1c14",
+  "measurement-study-studios-v1-macro-deflate-reading": "ca818f7a9f609d502bb4fbc8e58645f429e813c6fe3441df34fbb97f658ceebf",
+  "measurement-study-studios-v1-macro-participation-reading": "8e4605d87ec2919c3381ffbbf1499be858e8b90c66ced3b7b593529298030e6c",
+  "money-study-studios-v1-macro-real-rate-reading": "32d54fd6bcdbbe9896b79f4ab928a20d7b593e1b98cf7fa1918e7b7a6e6d14db",
+  "money-study-studios-v1-macro-reserves-reading": "50715b9e327e52a50a9f0ffac6da5979cde033f41e4bc11d9789e8c5eeab3753",
+  "open-study-studios-v1-macro-exchange-quote-reading": "69124ea2da9e08bd286d283b32ec7936cf412f447d6d0f7d6296bbc58f76a9f4",
+  "open-study-studios-v1-macro-saving-investment-reading": "b7f0de08b018821a6b690aa43b24d79acf0e2474672d831c7309f9b73dbdb53c",
+  "overview-study-studios-v1-macro-gap-reading": "d6797026c7d381da23fcf6fb5fc8e8677f6c5c8973224fb019a1f0a4e5e922b0",
+  "overview-study-studios-v1-macro-stocks-reading": "c581660f0646ccc5930b20e92fe000216895a2d34f5f48d11ed001bcda84c5d3"
 }
