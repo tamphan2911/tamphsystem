@@ -554,6 +554,15 @@ non-repeating attempts under each affected blueprint.
 
 ### Microeconomics: Cumulative model and policy review
 
+The chapter-opening visual pass covers 20 bilingual textbook readings in all
+nine sections after Foundations. In the later five sections it adds an entry
+diagram, a competitive-firm price slider with both operating and shutdown
+profits, a monopoly welfare graph and pricing lab, an oligopoly payoff
+matrix, a hiring schedule, a rent table, and separate figures for the
+external-cost wedge and policy instruments. Each reading puts definitions,
+mechanisms and assumptions before its illustration and independent practice.
+Textbook links, the existing practice, session IDs and assessments are kept.
+
 The saved review already opened with external costs and policy tools, but
 still used several inherited arithmetic prompts to test the cumulative
 pool. The revised readings explain who makes the modeled decision, what

@@ -2,12 +2,18 @@ import { createHash } from "node:crypto";
 import type { Prisma } from "@prisma/client";
 import { marketConsumerDepth } from "../packages/db/prisma/learning-content/microeconomics/market-consumer-depth";
 import { productionCostDepth } from "../packages/db/prisma/learning-content/microeconomics/production-cost-depth";
+import { competitionMonopolyDepth } from "../packages/db/prisma/learning-content/microeconomics/competition-monopoly-depth";
+import { imperfectDepth } from "../packages/db/prisma/learning-content/microeconomics/imperfect-depth";
+import { factorsReviewDepth } from "../packages/db/prisma/learning-content/microeconomics/factors-review-depth";
 import { expandChapterReading } from "../packages/db/prisma/learning-content/microeconomics/textbook-visual-model";
 
 const prefix = "microeconomics-";
 export const microChapterDepth = {
   ...marketConsumerDepth,
   ...productionCostDepth,
+  ...competitionMonopolyDepth,
+  ...imperfectDepth,
+  ...factorsReviewDepth,
 };
 const stock: Readonly<Record<string, string>> = {
   "markets-textbook-market-adjustment-v1":
@@ -30,6 +36,26 @@ const stock: Readonly<Record<string, string>> = {
     "7e5a61f5e35dd923caca453294dfea1661001682fc8d750b43cc860e2815f5d5",
   "costs-textbook-cost-curves-and-scale-v1":
     "418da53ca69e3807cc2bd8d120b6f55a00b8b47801b3f23a29aef1eba56a8ae0",
+  "competition-textbook-competition-output-and-shutdown-v1":
+    "86984b7c617a1abded67a2a6a4073e55d1632d1b4b92fe3c82671c67ada14041",
+  "competition-textbook-entry-and-exit-v1":
+    "ba1b81b43bb6a486e5816ae622415bd729e101924536ee1e031991e003611a35",
+  "monopoly-textbook-barriers-and-monopoly-welfare-v1":
+    "47e8cfd63f5a5321d20395d551719b6fc6eba16a5fc44256994ff9b5878cae1f",
+  "monopoly-textbook-price-and-marginal-revenue-v1":
+    "296aba37ed65758670b09ab5f9592f6533e7e4ae0714521ede2e9f661bbbe875",
+  "imperfect-textbook-differentiation-and-entry-v1":
+    "a37afb06b85183f73004ceecafa7ffa94057a7dd51faf7b3330c46632b9853f3",
+  "imperfect-textbook-best-responses-v1":
+    "7cc8f726ac7696cbaa9fb28f23ea24850d29fca1e19a88ca86312b4045348c34",
+  "factors-textbook-marginal-revenue-product-v1":
+    "3bd0c5e40fecb3ffea88eaba40cf848762e28cd5336431d6bf47ea9fcdf21e8b",
+  "factors-textbook-factor-supply-and-rent-v1":
+    "d1ef54e479d842a342cc767dfacc1a0fbfaec6bf3a46bb79b2b855f550fb283d",
+  "review-textbook-private-and-social-cost-v1":
+    "ca83921338487f5019a05cfc0a284843252e8f131ccc9ebe6e72bbb7eebf623f",
+  "review-textbook-externality-policy-instruments-v1":
+    "49df7d653e2303bde9116a066f2b0e37a651b18482a080aac3b1efa97a87a85f",
 };
 
 export async function provisionMicroChapterVisuals(

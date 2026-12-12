@@ -250,6 +250,38 @@ export const economicsModels = {
       [["Labor supply", "Cung lao động"], 20, 0.5],
     ],
   ),
+  "chapter-price-taker": {
+    title: [
+      "Output and profit at the market price",
+      "Sản lượng và lợi nhuận theo giá thị trường",
+    ],
+    axes: [
+      ["Firm output (units)", "Sản lượng doanh nghiệp (đơn vị)"],
+      ["Price or cost per unit", "Giá hoặc chi phí mỗi đơn vị"],
+    ],
+    range: [12, 15],
+    control: ["Market price per unit", "Giá thị trường mỗi đơn vị"],
+    slider: [1, 12, 5, 0.5],
+    sample: (p) => {
+      const q = Math.max(0, p - 2);
+      const contribution = q * (p - 2) - q ** 2 / 2;
+      return {
+        curves: [
+          [["Market price (P = MR)", "Giá thị trường (P = MR)"], p, 0],
+          [["Marginal cost (MC)", "Chi phí cận biên (MC)"], 2, 1],
+        ],
+        point: [q, p],
+        values: [
+          [["Chosen output", "Sản lượng được chọn"], q],
+          [
+            ["Profit at chosen output", "Lợi nhuận tại sản lượng đã chọn"],
+            contribution - 8,
+          ],
+          [["Profit if shut down", "Lợi nhuận nếu ngừng sản xuất"], -8],
+        ],
+      };
+    },
+  },
   monopoly: {
     title: ["Demand and marginal revenue", "Cầu và doanh thu cận biên"],
     axes: [quantity, price],
