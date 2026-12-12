@@ -109,6 +109,45 @@ const realMeasure: Omit<Concept, "after"> = {
   ],
 };
 
+const realGdpPreview: Omit<Concept, "after"> = {
+  key: realMeasure.key,
+  title: p("Read a GDP growth headline", "Đọc số liệu tăng trưởng GDP"),
+  passage: realGdp,
+  focus: p(
+    "In the textbook table, compare the same year's output at current prices and at base-year prices. Save the full calculation for the measurement section.",
+    "Trong bảng của giáo trình, so cùng một sản lượng theo giá hiện hành và theo giá năm gốc. Cách tính đầy đủ được trình bày ở phần đo lường.",
+  ),
+  theory: [
+    [
+      p("Find out what grew", "Xác định đại lượng đang tăng"),
+      p(
+        "Nominal GDP measures domestic final production at current prices. Real GDP removes the effect of changing prices so we can compare how much was produced. An economy that makes the same ten items at a price that rises from 5 to 6 has higher nominal GDP, 60 rather than 50, but unchanged real output. Calling that a 20% increase in production would confuse a price change with a quantity change.",
+        "GDP danh nghĩa đo giá trị sản phẩm cuối cùng làm ra trong nước theo giá hiện hành. GDP thực loại ảnh hưởng của giá thay đổi để so sánh lượng sản phẩm làm ra. Nếu nền kinh tế vẫn làm 10 sản phẩm nhưng giá tăng từ 5 lên 6, GDP danh nghĩa tăng từ 50 lên 60. Sản lượng thực không đổi. Nói sản xuất tăng 20% sẽ nhầm giá tăng với lượng tăng.",
+      ),
+    ],
+    [
+      p(
+        "Check the period and the population",
+        "Xem số liệu so với kỳ nào và tính cho ai",
+      ),
+      p(
+        "A quarter can be compared with the previous quarter or with the same quarter a year earlier. Those are different comparisons. Also distinguish total real GDP from real GDP per person. If total real output is unchanged and population grows, real output per person falls. Even output per person does not describe how income is distributed.",
+        "Có thể so một quý với quý liền trước hoặc với cùng quý năm trước. Hai cách đó trả lời hai câu hỏi khác nhau. Cũng cần phân biệt tổng GDP thực với GDP thực bình quân đầu người. Nếu tổng sản lượng thực giữ nguyên mà dân số tăng, sản lượng bình quân đầu người giảm. Ngay cả số bình quân cũng không cho biết thu nhập được chia ra sao.",
+      ),
+    ],
+    [
+      p(
+        "Use the measurement lesson for calculations",
+        "Đến bài đo lường để xem cách tính",
+      ),
+      p(
+        "For the fixed-price calculation and how the GDP price index changes between two periods, see [Nominal GDP, real GDP, and the GDP deflator](/courses/macroeconomics-1/sessions/macroeconomics-1-measurement-textbook-measuring-output-with-common-prices-v1).",
+        "Để xem cách tính theo giá cố định và cách so chỉ số giá GDP giữa hai kỳ, xem bài [GDP danh nghĩa, GDP thực và chỉ số giảm phát GDP](/courses/macroeconomics-1/sessions/macroeconomics-1-measurement-textbook-measuring-output-with-common-prices-v1).",
+      ),
+    ],
+  ],
+};
+
 const laborPreview: Omit<Concept, "after"> = {
   key: "labor-market-indicator-scope",
   title: p("Who counts as unemployed?", "Ai được tính là thất nghiệp?"),
@@ -244,7 +283,7 @@ export const macroOverviewDepth: TextbookSection = {
   ),
   concepts: [
     place(productionPreview, overview!.introKey),
-    place(realMeasure, overview!.introKey),
+    place(realGdpPreview, overview!.introKey),
     place(laborPreview, overview!.introKey),
     place(priceMeasure, overview!.introKey),
     ...overview!.concepts,

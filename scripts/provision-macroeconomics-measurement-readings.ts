@@ -163,12 +163,34 @@ function readingRevisions<K extends string>(
   });
 }
 
+const {
+  key: gdpPreviewKey,
+  title,
+  titleVi,
+  content,
+  contentVi,
+} = lessonRows(macroOverviewDepth).texts.find(
+  ({ key }) => key === "textbook-measuring-output-with-common-prices-v1",
+)!;
+
 const revisions = [
   ...readingRevisions(stock, macroMeasurementReading),
   ...readingRevisions(spendingFiscalStock, spendingFiscalReading),
   ...readingRevisions(moneyIslmStock, moneyIslmReading),
   ...readingRevisions(inflationOpenStock, inflationOpenReading),
   ...readingRevisions(openingWorkshopStock, openingWorkshop, "LESSON_WORKSHOP"),
+  {
+    id: `${macroOverviewDepth.moduleId}-${gdpPreviewKey}`,
+    type: "LESSON_TEXT" as const,
+    previousTitle: {
+      title: "Nominal GDP, real GDP, and the GDP deflator",
+      titleVi: "GDP danh nghĩa, GDP thực và chỉ số giảm phát GDP",
+    },
+    hashes: [
+      "69972c1402ad7131bcd40a9db2965de429856fe10918ee82accef98a8a019e9d",
+    ],
+    next: { title, titleVi, content, contentVi },
+  },
   ...(
     [
       [

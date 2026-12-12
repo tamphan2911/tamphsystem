@@ -7,6 +7,7 @@ import {
 } from "../apps/web/sites/learn/lib/assessmentStructure";
 import { readingBlocks } from "../apps/web/sites/learn/lib/readingBlocks";
 import { lessonRows } from "../packages/db/prisma/learning-content/textbook-path/model";
+import { provisionMacroeconomicsTheoryReadings } from "./provision-macroeconomics-measurement-readings";
 import {
   macroDetailedMeasurement,
   macroOverviewDepth,
@@ -291,6 +292,16 @@ test("Macro II follows the selected CORE Econ units and links to actual exercise
 test("Macro I measurement distinguishes theory, source sequence and ungraded interpretation", () => {
   const overview = lessonRows(macroOverviewDepth);
   const measurement = lessonRows(macroDetailedMeasurement);
+  const key = "textbook-measuring-output-with-common-prices-v1";
+  const preview = overview.texts.find((row) => row.key === key)!;
+  const detailed = measurement.texts.find((row) => row.key === key)!;
+  assert.notEqual(preview.title, detailed.title);
+  assert.notEqual(preview.content, detailed.content);
+  assert.notEqual(preview.contentVi, detailed.contentVi);
+  for (const content of [preview.content, preview.contentVi])
+    assert.ok(
+      content.includes(`/sessions/${macroDetailedMeasurement.moduleId}-${key}`),
+    );
   assert.deepEqual(
     overview.texts.slice(0, 4).map(({ key }) => key),
     [
@@ -319,6 +330,67 @@ test("Macro I measurement distinguishes theory, source sequence and ungraded int
     8,
   );
 });
+
+const macroPreviewDatabase = process.env.MACRO_OVERVIEW_TEST_DATABASE_URL;
+test(
+  "Macro I revises only the stock duplicate in the overview",
+  { skip: !macroPreviewDatabase },
+  async () => {
+    assert.equal(new URL(macroPreviewDatabase!).hostname, "127.0.0.1");
+    const db = new PrismaClient({ datasourceUrl: macroPreviewDatabase });
+    const rollback = Error("Macro I duplicate reading rehearsal");
+    const key = "textbook-measuring-output-with-common-prices-v1";
+    const id = `${macroOverviewDepth.moduleId}-${key}`;
+    const detailId = `${macroDetailedMeasurement.moduleId}-${key}`;
+    try {
+      await assert.rejects(
+        db.$transaction(async (tx) => {
+          const lesson = (id: string) =>
+            tx.session.findUniqueOrThrow({ where: { id } });
+          const before = await lesson(id);
+          const detail = await lesson(detailId);
+          assert.equal(before.content, detail.content);
+          await tx.session.update({
+            where: { id },
+            data: { contentVi: before.contentVi + "\n\nGhi chú riêng." },
+          });
+          assert.ok(
+            !(
+              await provisionMacroeconomicsTheoryReadings(tx, ["overview"])
+            ).includes(id),
+          );
+          await tx.session.update({
+            where: { id },
+            data: { contentVi: before.contentVi },
+          });
+          assert.deepEqual(
+            await provisionMacroeconomicsTheoryReadings(tx, ["overview"]),
+            [id],
+          );
+          const { title, titleVi, content, contentVi } = lessonRows(
+            macroOverviewDepth,
+          ).texts.find((row) => row.key === key)!;
+          assert.deepEqual(await lesson(id), {
+            ...before,
+            title,
+            titleVi,
+            content,
+            contentVi,
+          });
+          assert.deepEqual(await lesson(detailId), detail);
+          assert.deepEqual(
+            await provisionMacroeconomicsTheoryReadings(tx, ["overview"]),
+            [],
+          );
+          throw rollback;
+        }),
+        (error) => error === rollback,
+      );
+    } finally {
+      await db.$disconnect();
+    }
+  },
+);
 
 const updatedDatabase = process.env.TEXTBOOK_UPDATED_TEST_DATABASE_URL;
 test(
