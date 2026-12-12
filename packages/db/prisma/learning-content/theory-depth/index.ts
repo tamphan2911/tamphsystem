@@ -3,6 +3,8 @@ import { financeDepth } from "./finance";
 import { financeActivities } from "./finance-activities";
 import { businessTheoryDepth } from "./business";
 import { econometricsDepth } from "./econometrics";
+import { econometricsOne } from "./econometrics-one";
+import { econometricsOneActivities } from "./econometrics-one-activities";
 import { macroTwoDepth } from "./macro-two";
 import { macroTwoActivities } from "./macro-two-activities";
 import { statisticsDepth } from "./statistics";
@@ -18,6 +20,8 @@ export const theoryTargets = [
   ...statisticsInference,
   ...statisticsActivities,
   ...econometricsDepth,
+  ...econometricsOne,
+  ...econometricsOneActivities,
   ...businessTheoryDepth,
   ...accountingDepth,
   ...financeDepth,
