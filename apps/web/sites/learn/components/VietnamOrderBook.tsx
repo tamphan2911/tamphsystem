@@ -12,6 +12,7 @@ import {
   availableTypes,
   createBook,
   defaultScenario,
+  finishPlo,
   hgiScenario,
   hgiTicket,
   markets,
@@ -29,7 +30,11 @@ import {
   type Scenario,
   type Side,
   type Slot,
+  type Ticket,
 } from "../lib/vietnamOrderBook";
+import { VietnamOrderBookPractice } from "./VietnamOrderBookPractice";
+
+const headingId = "vietnam-order-book-title";
 
 export function VietnamOrderBook({ language }: { language: LearnLanguage }) {
   const vi = language === "vi";
@@ -45,17 +50,20 @@ export function VietnamOrderBook({ language }: { language: LearnLanguage }) {
   const [quantity, setQuantity] = useState("400");
   const [limit, setLimit] = useState("25000");
   const [lastId, setLastId] = useState<number>();
+  const [practiceId, setPracticeId] = useState<number>();
+  const [practiceTicket, setPracticeTicket] = useState<Ticket>();
   const [message, setMessage] = useState("");
   const [problem, setProblem] = useState(false);
   const session = phase(scenario);
   const choices = availableTypes(session);
   const { reference, floor, ceiling, last } = quote(scenario);
   const isPlo = session === "plo-call" || session === "plo-continuous";
+  const trackedId = practiceId ?? lastId;
   const current = [...book.orders, ...book.expired].find(
-    (o) => o.id === lastId,
+    (o) => o.id === trackedId,
   );
   const latestFills = book.fills.filter(
-    (f) => f.buy === lastId || f.sell === lastId,
+    (f) => f.buy === trackedId || f.sell === trackedId,
   );
   const filled = latestFills.reduce((sum, f) => sum + f.quantity, 0);
   const gross = latestFills.reduce((sum, f) => sum + f.quantity * f.price, 0);
@@ -74,31 +82,35 @@ export function VietnamOrderBook({ language }: { language: LearnLanguage }) {
     closed: t("Order matching closed", "Không khớp lệnh"),
   }[session];
 
-  function load(next: Scenario) {
+  function load(next: Scenario, preset?: Ticket) {
     setScenario(next);
     setBook(createBook(next));
     const nextPhase = phase(next);
     setType(
-      next.hgi
-        ? hgiTicket.type
-        : nextPhase === "opening"
-          ? "ATO"
-          : nextPhase === "closing"
-            ? "ATC"
-            : (availableTypes(nextPhase)[0] ?? "LO"),
+      preset?.type ??
+        (next.hgi
+          ? hgiTicket.type
+          : nextPhase === "opening"
+            ? "ATO"
+            : nextPhase === "closing"
+              ? "ATC"
+              : (availableTypes(nextPhase)[0] ?? "LO")),
     );
-    setSide("buy");
+    setSide(preset?.side ?? "buy");
     setQuantity(
       String(
-        next.hgi
-          ? hgiTicket.quantity
-          : nextPhase === "opening" || nextPhase === "closing"
-            ? 500
-            : 400,
+        preset?.quantity ??
+          (next.hgi
+            ? hgiTicket.quantity
+            : nextPhase === "opening" || nextPhase === "closing"
+              ? 500
+              : 400),
       ),
     );
     setLimit(String(next.hgi ? hgiTicket.limit : quote(next).reference));
     setLastId(undefined);
+    setPracticeId(undefined);
+    setPracticeTicket(preset);
     setProblem(false);
     setMessage("");
   }
@@ -145,6 +157,14 @@ export function VietnamOrderBook({ language }: { language: LearnLanguage }) {
     }
     setBook(result.book);
     setLastId(result.id);
+    if (
+      practiceTicket &&
+      practiceId === undefined &&
+      type === practiceTicket.type &&
+      side === practiceTicket.side &&
+      Number(quantity) === practiceTicket.quantity
+    )
+      setPracticeId(result.id);
     setProblem(false);
     setMessage(
       needsUncross(session)
@@ -185,11 +205,15 @@ export function VietnamOrderBook({ language }: { language: LearnLanguage }) {
 
   return (
     <section
-      aria-labelledby="vietnam-order-book-title"
+      aria-labelledby={headingId}
       className="min-w-0 space-y-4 rounded-lg border border-learn-border bg-learn-panel px-3 py-4 sm:px-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="vietnam-order-book-title" className="text-[18px] font-semibold">
+        <h2
+          id={headingId}
+          tabIndex={-1}
+          className="scroll-mt-24 text-[18px] font-semibold"
+        >
           {t("Interactive order book", "Sổ lệnh tương tác")}
         </h2>
         <div className="flex flex-wrap items-center gap-2">
@@ -203,7 +227,7 @@ export function VietnamOrderBook({ language }: { language: LearnLanguage }) {
           <button
             className={secondary}
             type="button"
-            onClick={() => load(scenario)}
+            onClick={() => load(scenario, practiceTicket)}
             title={t("Reset book", "Đặt lại sổ lệnh")}
             aria-label={t("Reset book", "Đặt lại sổ lệnh")}
           >
@@ -407,10 +431,30 @@ export function VietnamOrderBook({ language }: { language: LearnLanguage }) {
               onClick={() => {
                 setScenario({ ...scenario, slot: "14:57" });
                 setBook({ ...book, resolved: false });
+                setProblem(false);
                 setMessage("");
               }}
             >
               {t("Go to 14:57", "Chuyển sang 14:57")}
+            </button>
+          )}
+          {session === "plo-continuous" && (
+            <button
+              className={secondary}
+              type="button"
+              disabled={book.resolved}
+              onClick={() => {
+                setBook(finishPlo(scenario, book));
+                setProblem(false);
+                setMessage(
+                  t(
+                    "15:00. Unfilled PLO quantities have expired.",
+                    "15:00. Phần PLO chưa khớp đã hết hiệu lực.",
+                  ),
+                );
+              }}
+            >
+              {t("End session at 15:00", "Kết thúc phiên lúc 15:00")}
             </button>
           )}
           {type === "LO" && (
@@ -472,7 +516,7 @@ export function VietnamOrderBook({ language }: { language: LearnLanguage }) {
                 {queue.map((order) => (
                   <tr
                     key={order.id}
-                    className={order.id === lastId ? "bg-learn-hover" : ""}
+                    className={order.id === trackedId ? "bg-learn-hover" : ""}
                   >
                     <td className="px-2 py-1.5">
                       {id(order.id)}{" "}
@@ -551,6 +595,11 @@ export function VietnamOrderBook({ language }: { language: LearnLanguage }) {
           )}
         </p>
       </details>
+      <VietnamOrderBookPractice
+        language={language}
+        labHeadingId={headingId}
+        onLoad={(exercise) => load(exercise.scenario, exercise.ticket)}
+      />
       <details className="border-t border-learn-border pt-2 text-[13px] leading-6 text-learn-muted">
         <summary className="learn-action cursor-pointer font-medium">
           {t("Model scope", "Phạm vi mô phỏng")}

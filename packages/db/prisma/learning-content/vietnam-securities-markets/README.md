@@ -35,3 +35,6 @@ ATO, ATC and PLO snapshots. HGI's first-day quote parameters are historical;
 the order queue and executions are simulated. The lab separates HNX's
 fixed-price batch from its later continuous matching and deliberately does
 not model allocation across multiple PLO orders in the batch.
+Three bilingual prediction exercises cover the HOSE opening auction, earlier
+ceiling-price priority at the HNX close, and PLO carryover and expiry. Their
+answer keys are tested against the same simulator students use.

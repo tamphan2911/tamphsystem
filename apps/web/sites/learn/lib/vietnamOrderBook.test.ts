@@ -4,6 +4,7 @@ import {
   availableTypes,
   createBook,
   defaultScenario,
+  finishPlo,
   hgiScenario,
   hgiTicket,
   phase,
@@ -14,6 +15,7 @@ import {
   type Scenario,
   type Ticket,
 } from "./vietnamOrderBook";
+import { orderBookPractice } from "./vietnamOrderBookPractice";
 
 function place(scenario: Scenario, book: Book, ticket: Ticket) {
   const result = submitOrder(scenario, book, ticket);
@@ -198,4 +200,49 @@ test("HNX PLO uses a fixed marked price, waits until batch, and rejects missing 
     submitOrder({ ...scenario, noRegularTrade: true }, book, ticket),
     { error: "previous-trade" },
   );
+});
+
+test("the three practice answers reproduce price, fill, and remainder in the lab", () => {
+  for (const exercise of orderBookPractice) {
+    const { scenario, ticket, answer } = exercise;
+    const { book, id } = place(scenario, createBook(scenario), ticket);
+    const result = match(scenario, book);
+    const fills = result.fills.filter((fill) => fill.buy === id);
+    assert.ok(
+      fills.length && fills.every(({ price }) => price === answer.price),
+      exercise.type,
+    );
+    assert.equal(
+      fills.reduce((sum, fill) => sum + fill.quantity, 0),
+      answer.filled,
+      exercise.type,
+    );
+    const pending = ticket.quantity - answer.filled;
+    if (answer.remainder === "expire-auction") {
+      assert.equal(
+        result.expired.find((o) => o.id === id)?.remaining,
+        pending,
+        exercise.type,
+      );
+      if (exercise.type === "ATC") assert.equal(result.fills[0]?.buy, 1);
+      continue;
+    }
+    assert.equal(result.orders.find((o) => o.id === id)?.remaining, pending);
+    const later = { ...scenario, slot: "14:57" } as const;
+    const counter = place(
+      later,
+      { ...result, resolved: false },
+      { side: "sell", type: "PLO", quantity: 100 },
+    );
+    const ended = finishPlo(later, counter.book);
+    assert.equal(ended.expired.find((o) => o.id === id)?.remaining, 100);
+    assert.equal(
+      ended.fills.reduce((sum, f) => sum + f.quantity, 0),
+      300,
+    );
+    assert.deepEqual(submitOrder(later, ended, ticket), {
+      error: "unsupported",
+    });
+    assert.equal(finishPlo(later, ended), ended);
+  }
 });

@@ -19,6 +19,7 @@ export type Scenario = {
   slot: Slot;
   hgi?: true;
   noRegularTrade?: boolean;
+  queue?: "atc-ceiling";
 };
 export type Order = {
   id: number;
@@ -140,7 +141,7 @@ export function quote(scenario: Scenario) {
 
 export function createBook(scenario: Scenario): Book {
   const session = phase(scenario);
-  const { last } = quote(scenario);
+  const { last, ceiling } = quote(scenario);
   const limits = (side: Side, limit: number, quantity: number): Ticket => ({
     side,
     limit,
@@ -151,6 +152,8 @@ export function createBook(scenario: Scenario): Book {
   if (session === "plo-call" || session === "plo-continuous") {
     if (last !== undefined)
       tickets = [{ type: "PLO", side: "sell", quantity: 200 }];
+  } else if (session === "closing" && scenario.queue === "atc-ceiling") {
+    tickets = [limits("buy", ceiling, 100), limits("sell", ceiling, 300)];
   } else if (session === "opening" || session === "closing") {
     tickets = [
       limits("sell", 24_900, 100),
@@ -406,5 +409,15 @@ export function runAuction(
       clearingPrice:
         fills.length > book.fills.length ? auction.price : undefined,
     },
+  };
+}
+
+export function finishPlo(scenario: Scenario, book: Book) {
+  if (phase(scenario) !== "plo-continuous" || book.resolved) return book;
+  return {
+    ...book,
+    resolved: true,
+    orders: book.orders.filter((o) => !o.remaining),
+    expired: [...book.expired, ...book.orders.filter((o) => o.remaining > 0)],
   };
 }
