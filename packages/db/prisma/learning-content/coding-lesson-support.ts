@@ -7,6 +7,7 @@ import {
   rCompanion,
 } from "./coding-companions";
 import { renderLegacyScienceHello, renderScienceCodingTask } from "./data-science-coding-companions";
+import { renderChartAudit } from "./data-visualization/chart-audit-reference";
 import { currentLedgerCase } from "./python-finance-lessons/ledger-contract-audit";
 import { ledgerCases } from "./python-finance-lessons/remaster-cases";
 import { introCodeStructure } from "./python-finance-lessons/code-structure";
@@ -15,6 +16,7 @@ import { localizeSavingsCapstone, savingsCapstoneId } from "./python-finance-les
 import { renderFinanceLab } from "./uel/finance-python-lab-structure";
 import { financeConsoleExercises, financeConsoleStarter, financeConsoleStructure, renderFinanceMetricPractice } from "./uel/finance-console-companions";
 import { mlCasework, modelProgram } from "./uel/machine-learning-remaster";
+import { withMlCodeStructure } from "./uel/ml-code-structure";
 import { courseFiles } from "./large-scale-data-analytics/contract";
 import { analyticsNotebookSupport } from "./large-scale-data-analytics/notebook-companions";
 import { analyticsNotebookGroups } from "./large-scale-data-analytics/notebook-groups";
@@ -41,6 +43,7 @@ export function withCodingLessonSupport(
   const legacyHello = renderLegacyScienceHello(initialCode, body, lang);
   if (legacyHello) return legacyHello;
   if (!body) return body;
+  if (courseId === "data-visualization") return renderChartAudit(id, body, lang) ?? body;
   if (id.startsWith("python-data-science-") || id.includes("-study-studios-v1-ds-")) {
     const science = renderScienceCodingTask(id, initialCode, body, lang);
     if (science) return science;
@@ -140,6 +143,9 @@ export function withCodingLessonSupport(
       );
     return explained;
   }
+  if (courseId === "machine-learning" && id === "machine-learning-ensembles-synthesis-v1" && body.includes("synthesis-application")) {
+    return withMlCodeStructure("synthesis", body);
+  }
   if (
     courseId === "machine-learning" &&
     id === `${moduleId}-uel-machine-learning-${section}-code`
@@ -151,7 +157,7 @@ export function withCodingLessonSupport(
       body.includes(plan.task[lang])
     )
       return addCodingCompanion(
-        body,
+        withMlCodeStructure(section, body),
         mlCompanion(section),
         lang,
         plan.explanation,

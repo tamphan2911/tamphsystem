@@ -42,6 +42,8 @@ import { introCodeStructures } from "../python-finance-lessons/code-structure";
 import { financeLabFigures } from "../uel/finance-python-lab-structure";
 import { appliedRCodeFigures } from "../uel/r-applied/companions";
 import { scienceCodingFigures } from "../data-science-coding-companions";
+import { mlCodeStructures } from "../uel/ml-code-structure";
+import { chartAuditFigureEntry } from "../data-visualization/chart-audit-reference";
 
 const periods = [1, 2, 3, 4, 5, 6, 7, 8];
 const trend = [100, 104, 108, 112, 116, 120, 124, 128];
@@ -62,6 +64,8 @@ export const readingFigureCatalog = {
   ...financeLabFigures,
   ...appliedRCodeFigures,
   ...scienceCodingFigures,
+  ...mlCodeStructures,
+  ...chartAuditFigureEntry,
   ...microFoundationsFigures,
   ...marketConsumerFigures,
   ...productionCostFigures,

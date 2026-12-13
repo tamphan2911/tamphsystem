@@ -16,6 +16,9 @@ import outcomes from "../packages/db/prisma/learning-content/uel/r-applied/outco
 import { legacyScienceHelloPlan, legacyScienceHelloStarter, scienceCodingPlans, scienceStudioCoding } from "../packages/db/prisma/learning-content/data-science-coding-companions";
 import { scienceStudios } from "../packages/db/prisma/learning-content/studios/data-science";
 import { studioSessions } from "../packages/db/prisma/learning-content/studios/model";
+import { mlCasework, modelProgram } from "../packages/db/prisma/learning-content/uel/machine-learning-remaster";
+import { chartAuditPlan } from "../packages/db/prisma/learning-content/data-visualization/chart-audit-reference";
+import { chartAuditCapstone } from "../packages/db/prisma/learning-content/data-visualization/readability-unit";
 import { provisionAppliedDataScience } from "./provision-applied-learning";
 import { renameAnalyticsCourse } from "./provision-large-scale-data-analytics";
 
@@ -62,7 +65,68 @@ test("all nine stock Python for Finance console exercises have runnable bilingua
   }
 });
 
+test("Machine Learning introduces each model's code structure before the graded task", () => {
+  for (const [key, model] of Object.entries(mlCasework)) {
+    const course = "machine-learning";
+    const module = course + "-" + key;
+    for (const lang of locales) {
+      const blocks = readingBlocks(withCodingLessonSupport(
+        course, module, module + "-uel-machine-learning-" + key + "-code",
+        modelProgram("raise NotImplementedError"), model.task[lang], lang,
+      ));
+      assert.deepEqual(blocks.map(({ kind }) => kind), ["directive", "text", "answer"]);
+      const figure = readingFigure("ml-code-structure-" + key);
+      assert(figure?.kind === "flow" && figure.steps.length === 3);
+      for (const [i, block] of [blocks[1], blocks[2]].entries()) {
+        const [file] = notebookLinks(block!.content);
+        assert(file && existsSync(publicFile(file)), key);
+        assert.equal(file.includes("-solution-"), i === 1);
+      }
+    }
+  }
+});
+
 const databaseUrl = process.env.LEARN_CODING_AUDIT_DATABASE_URL;
+test("Data Visualization capstone recreates three charts without changing the CSV", {
+  skip: process.env.LEARN_FINANCE_LAB_TEST !== "1",
+}, () => {
+  for (const lang of locales) {
+    const project = chartAuditCapstone;
+    const blocks = readingBlocks(withCodingLessonSupport("data-visualization", "", project.id, null, lang ? project.contentVi : project.content, lang));
+    assert.deepEqual(blocks.map(({ kind }) => kind), ["directive", "text", "answer"]);
+    assert.equal(notebookLinks(blocks[1]!.content)[0], companionPath(chartAuditPlan, lang));
+    assert.equal(notebookLinks(blocks[2]!.content)[0], companionPath(chartAuditPlan, lang, true));
+  }
+  const assets = locales.flatMap((lang) => [false, true].map((finish) => [publicFile(companionPath(chartAuditPlan, lang, finish)), finish]));
+  const run = spawnSync(process.env.PYTHON_BIN ?? "python", ["-c", [
+    "import json, os, shutil, sys",
+    "from pathlib import Path",
+    "from tempfile import TemporaryDirectory",
+    "for name, finished in json.load(sys.stdin.buffer):",
+    "    book = Path(name)",
+    "    with TemporaryDirectory() as directory:",
+    "        try:",
+    "            os.chdir(directory)",
+    "            data = Path('quarter-chart-audit.csv')",
+    "            shutil.copyfile(book.parent / data, data)",
+    "            original = data.read_bytes()",
+    "            scope = {}",
+    "            for cell in json.loads(book.read_text(encoding='utf-8'))['cells']:",
+    "                if cell['cell_type'] == 'code':",
+    "                    exec(compile(cell['source'], name, 'exec'), scope)",
+    "            assert data.read_bytes() == original",
+    "            assert len(list(Path('.').glob('*.png'))) == (3 if finished else 0)",
+    "        finally:",
+    "            os.chdir(book.parent)",
+  ].join("\n")], {
+    input: JSON.stringify(assets),
+    encoding: "utf8",
+    timeout: 30000,
+    env: { ...process.env, MPLBACKEND: "Agg" },
+  });
+  assert.equal(run.status, 0, run.error?.message ?? run.stderr);
+});
+
 test("Masterclass labs use their grader inputs and keep the reference collapsed on a generated course ID", {
   skip: !databaseUrl,
 }, async () => {
