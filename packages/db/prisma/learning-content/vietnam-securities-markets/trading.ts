@@ -58,6 +58,7 @@ export const marketTrading = [
           "An order book shows available quotes and their quantities. A fill changes the available depth; the order confirmation distinguishes executed and remaining quantity. A negotiated transaction is a separate mechanism in which parties agree terms subject to market rules, not a proof that the same quantity was available in the public order book.",
           "Sổ lệnh cho biết giá và lượng đang chờ. Khi khớp, độ sâu còn lại thay đổi; xác nhận lệnh tách lượng đã khớp và chưa khớp. Giao dịch thỏa thuận là cơ chế riêng trong đó các bên đồng ý điều kiện theo quy định, không chứng minh lượng đó có sẵn trên sổ lệnh công khai.",
         ),
+        p("::vietnam-order-book", "::vietnam-order-book"),
       ],
       [
         "post-trade",

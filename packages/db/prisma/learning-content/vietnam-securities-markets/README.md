@@ -29,3 +29,9 @@ The trading lesson compares the three venues using March 2026 VNX decisions
 and applies the first-day UPCoM band and tick-size rules to the HGI trading
 notice of 2 November 2026. The market observations are historical; the orders
 are clearly labeled as hypothetical.
+
+The price–time priority lesson includes an interactive order book with LO,
+ATO, ATC and PLO snapshots. HGI's first-day quote parameters are historical;
+the order queue and executions are simulated. The lab separates HNX's
+fixed-price batch from its later continuous matching and deliberately does
+not model allocation across multiple PLO orders in the batch.

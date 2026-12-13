@@ -24,6 +24,7 @@ import { ReadingFigure } from "@/sites/learn/components/ReadingFigure";
 import { SectionOverview } from "@/sites/learn/components/SectionOverview";
 import { openingOrientation, sectionOverview } from "@/sites/learn/lib/sectionOverview";
 import { SecuritiesMarketLab } from "@/sites/learn/components/SecuritiesMarketLab";
+import { VietnamOrderBook } from "@/sites/learn/components/VietnamOrderBook";
 import { EconomicsLab } from "@/sites/learn/components/EconomicsLab";
 import { ResearchMixLab } from "@/sites/learn/components/ResearchMixLab";
 import { StudioLab } from "@/sites/learn/components/StudioLab";
@@ -366,6 +367,8 @@ export default async function SessionPage({
           );
         }
         if (kind === "directive") {
+          if (part === "::vietnam-order-book")
+            return <VietnamOrderBook key={i} language={language} />;
           const securitiesChart = /^::securities-market-lab (candles|trend|volatility|momentum|bond|valuation)$/.exec(part)?.[1];
           if (securitiesChart === "candles" || securitiesChart === "trend" || securitiesChart === "volatility" ||
               securitiesChart === "momentum" || securitiesChart === "bond" || securitiesChart === "valuation") {

@@ -22,6 +22,7 @@ import {
 const tradingDetailId = id + "-trading-order-book";
 const sectionOpeningId = id + "-trading-introduction";
 const tradingDetailKey = "learn-content:" + id + ":trading-rules-2026-12";
+const orderBookLessonId = id + "-trading-priority";
 
 export function buildVietnamMarketUnits(): Prisma.ModuleCreateWithoutCourseInput[] {
   const placement = assessmentPlacement(
@@ -165,5 +166,32 @@ export async function provisionVietnamMarketTradingDetail(
       );
   }
   await tx.learnProvisioning.create({ data: { key: tradingDetailKey } });
+  return true;
+}
+
+export async function provisionVietnamMarketOrderBook(
+  tx: Prisma.TransactionClient,
+) {
+  await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${"learn-provision:" + id}))`;
+  const directive = "::vietnam-order-book";
+  const lesson = await tx.session.findUnique({
+    where: { id: orderBookLessonId, module: { courseId: id } },
+    select: { content: true, contentVi: true },
+  });
+  if (!lesson) return false;
+  const append = (content: string | null) =>
+    content?.split(/\r?\n/).includes(directive)
+      ? content
+      : [content?.trimEnd(), directive].filter(Boolean).join("\n\n");
+  const content = append(lesson.content);
+  const contentVi = append(lesson.contentVi);
+  if (content === lesson.content && contentVi === lesson.contentVi)
+    return false;
+  const changed = await tx.session.updateMany({
+    where: { id: orderBookLessonId, ...lesson },
+    data: { content, contentVi },
+  });
+  if (changed.count !== 1)
+    throw new Error("Trading lesson changed during order-book provisioning.");
   return true;
 }

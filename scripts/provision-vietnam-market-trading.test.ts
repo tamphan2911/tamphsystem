@@ -10,10 +10,29 @@ import {
   listedTradingAppendix,
   upcomTradingRules,
 } from "../packages/db/prisma/learning-content/vietnam-securities-markets/trading-rule-comparison";
-import { provisionVietnamMarketTradingDetail } from "./provision-vietnam-securities-markets";
+import {
+  provisionVietnamMarketOrderBook,
+  provisionVietnamMarketTradingDetail,
+} from "./provision-vietnam-securities-markets";
 
 const detailId = courseId + "-trading-order-book";
 const openingId = courseId + "-trading-introduction";
+const priorityId = courseId + "-trading-priority";
+
+test("the order book renders as a lesson block in both languages", () => {
+  const lesson = vietnamMarketUnits
+    .flatMap(({ lessons }) => lessons)
+    .find(({ id }) => id === priorityId)!;
+  for (const body of [lesson.content, lesson.contentVi]) {
+    assert.equal(
+      readingBlocks(body).filter(
+        ({ kind, content }) =>
+          kind === "directive" && content === "::vietnam-order-book",
+      ).length,
+      1,
+    );
+  }
+});
 
 test("the trading lesson compares ordinary and first-day rules and reproduces HGI's first-day pricing checks", () => {
   const detail = vietnamMarketUnits
@@ -58,6 +77,31 @@ test(
             const detail = await tx.session.findUniqueOrThrow({
               where: { id: detailId },
             });
+            const priority = await tx.session.findUniqueOrThrow({
+              where: { id: priorityId },
+            });
+            const instructorEdit = {
+              content: "Original instructor notes.",
+              contentVi: "Ghi chú ban đầu.",
+            };
+            await tx.session.update({
+              where: { id: priorityId },
+              data: instructorEdit,
+            });
+            assert.equal(await provisionVietnamMarketOrderBook(tx), true);
+            assert.equal(await provisionVietnamMarketOrderBook(tx), false);
+            const withLab = await tx.session.findUniqueOrThrow({
+              where: { id: priorityId },
+            });
+            assert.equal(
+              withLab.content,
+              instructorEdit.content + "\n\n::vietnam-order-book",
+            );
+            assert.equal(
+              withLab.contentVi,
+              instructorEdit.contentVi + "\n\n::vietnam-order-book",
+            );
+            assert.equal(withLab.order, priority.order);
             const course = await tx.course.findUniqueOrThrow({
               where: { id: courseId },
             });
