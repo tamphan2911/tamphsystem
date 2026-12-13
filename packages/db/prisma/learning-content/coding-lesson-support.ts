@@ -8,6 +8,9 @@ import {
 } from "./coding-companions";
 import { renderLegacyScienceHello, renderScienceCodingTask } from "./data-science-coding-companions";
 import { renderChartAudit } from "./data-visualization/chart-audit-reference";
+import { renderEconometricsCapstone } from "./econometrics/capstone-companions";
+import { renderSqlProject } from "./sql/project-companion";
+import { renderDirectoryCapstone } from "./web-design-and-security/capstone-kit";
 import { currentLedgerCase } from "./python-finance-lessons/ledger-contract-audit";
 import { ledgerCases } from "./python-finance-lessons/remaster-cases";
 import { introCodeStructure } from "./python-finance-lessons/code-structure";
@@ -18,6 +21,7 @@ import { financeConsoleExercises, financeConsoleStarter, financeConsoleStructure
 import { mlCasework, modelProgram } from "./uel/machine-learning-remaster";
 import { withMlCodeStructure } from "./uel/ml-code-structure";
 import { courseFiles } from "./large-scale-data-analytics/contract";
+import { renderDispatchProject } from "./large-scale-data-analytics/capstone-companion";
 import { analyticsNotebookSupport } from "./large-scale-data-analytics/notebook-companions";
 import { analyticsNotebookGroups } from "./large-scale-data-analytics/notebook-groups";
 import {
@@ -44,6 +48,9 @@ export function withCodingLessonSupport(
   if (legacyHello) return legacyHello;
   if (!body) return body;
   if (courseId === "data-visualization") return renderChartAudit(id, body, lang) ?? body;
+  if (courseId === "econometrics" || courseId === "econometrics-2") return renderEconometricsCapstone(id, body, lang);
+  if (courseId === "sql") return renderSqlProject(id, body, lang);
+  if (courseId === "web-design-and-security") return renderDirectoryCapstone(id, body, lang);
   if (id.startsWith("python-data-science-") || id.includes("-study-studios-v1-ds-")) {
     const science = renderScienceCodingTask(id, initialCode, body, lang);
     if (science) return science;
@@ -54,7 +61,7 @@ export function withCodingLessonSupport(
       moduleId,
       id,
       initialCode,
-      body.replaceAll(
+      renderDispatchProject(id, body, lang).replaceAll(
         `${courseFiles}/dispatch-exploration.ipynb`,
         `${courseFiles}/dispatch-exploration-${lang ? "vi" : "en"}.ipynb`,
       ),

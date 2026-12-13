@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { test } from "node:test";
 import { PrismaClient } from "@prisma/client";
@@ -19,6 +20,15 @@ import { studioSessions } from "../packages/db/prisma/learning-content/studios/m
 import { mlCasework, modelProgram } from "../packages/db/prisma/learning-content/uel/machine-learning-remaster";
 import { chartAuditPlan } from "../packages/db/prisma/learning-content/data-visualization/chart-audit-reference";
 import { chartAuditCapstone } from "../packages/db/prisma/learning-content/data-visualization/readability-unit";
+import { analyticsCapstone } from "../packages/db/prisma/learning-content/large-scale-data-analytics/capstone";
+import { dispatchProjectFiles, dispatchProjectPlan } from "../packages/db/prisma/learning-content/large-scale-data-analytics/capstone-companion";
+import { courseFiles } from "../packages/db/prisma/learning-content/large-scale-data-analytics/contract";
+import { econometricsReferences } from "../packages/db/prisma/learning-content/econometrics/capstone-companions";
+import { econometricsCapstone } from "../packages/db/prisma/learning-content/econometrics/capstone";
+import { replicationCapstone } from "../packages/db/prisma/learning-content/econometrics-2/capstone";
+import { webDesignCapstone } from "../packages/db/prisma/learning-content/web-design-and-security/capstone";
+import { directoryKitRoot } from "../packages/db/prisma/learning-content/web-design-and-security/capstone-kit";
+import { isLessonPracticeFile } from "../apps/web/sites/learn/lib/lessonDownloads";
 import { provisionAppliedDataScience } from "./provision-applied-learning";
 import { renameAnalyticsCourse } from "./provision-large-scale-data-analytics";
 
@@ -87,6 +97,111 @@ test("Machine Learning introduces each model's code structure before the graded 
 });
 
 const databaseUrl = process.env.LEARN_CODING_AUDIT_DATABASE_URL;
+test("Defensive web capstone opens locally and distinguishes the wrong room from a valid restore", () => {
+  for (const lang of locales) {
+    const task = webDesignCapstone;
+    const blocks = readingBlocks(withCodingLessonSupport("web-design-and-security", "", task.id, null, lang ? task.contentVi : task.content, lang));
+    assert.deepEqual(blocks.map(({ kind }) => kind), ["directive", "text", "answer"]);
+    for (const answer of [false, true]) {
+      const file = directoryKitRoot + "/directory-capstone-" + (answer ? "solution-" : "starter-") + (lang ? "vi" : "en") + ".zip";
+      assert(isLessonPracticeFile(file));
+      assert(blocks[answer ? 2 : 1]!.content.includes(file));
+      const dir = mkdtempSync(resolve(tmpdir(), "learn-directory-"));
+      try {
+        const extracted = spawnSync(process.env.PYTHON_BIN ?? "python", ["-m", "zipfile", "-e", publicFile(file), dir], {
+          encoding: "utf8", timeout: 10000,
+        });
+        assert.equal(extracted.status, 0, extracted.error?.message ?? extracted.stderr);
+        const verifying = spawnSync(process.execPath, ["verify-capstone.mjs"], {
+          cwd: dir, encoding: "utf8", timeout: 15000,
+        });
+        assert.equal(verifying.status, answer ? 0 : 1, verifying.error?.message ?? verifying.stderr);
+        if (answer) {
+          assert.equal(verifying.stdout.match(/^PASS/gm)?.length, 4);
+        } else {
+          assert.match(verifying.stderr, /weekday opening-hour boundaries/);
+        }
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    }
+  }
+});
+
+test("Econometrics capstones run the localized reference scripts on their assigned data", {
+  skip: !process.env.LEARN_RSCRIPT_BIN,
+}, () => {
+  for (const [i, project] of [econometricsCapstone, replicationCapstone].entries()) {
+    const { plan } = econometricsReferences[i]!;
+    for (const lang of locales) {
+      const files = i === 0
+        ? [lang ? "branch-study-vi.r" : "branch-study.r"]
+        : ["dispatch-replication-panel.csv", "replication-starter-" + (lang ? "vi" : "en") + ".r"];
+      const reference = companionPath(plan, lang, true);
+      const blocks = readingBlocks(withCodingLessonSupport(plan.course, "", project.id, null, lang ? project.contentVi : project.content, lang));
+      assert.equal(blocks[0]?.kind, "directive");
+      assert(blocks.some((b) => b.kind === "answer" && b.content.includes(reference)));
+      const dir = mkdtempSync(resolve(tmpdir(), "learn-econometrics-"));
+      try {
+        for (const file of files) copyFileSync(publicFile("/course-materials/practice/" + plan.course + "/" + file), resolve(dir, file));
+        const cases = [publicFile(reference), resolve(dir, files.at(-1)!)];
+        for (const path of cases) {
+          const run = spawnSync(process.env.LEARN_RSCRIPT_BIN!, ["--vanilla", path], {
+            cwd: dir, encoding: "utf8", timeout: 20000,
+          });
+          assert.equal(run.status, 0, run.error?.message ?? run.stderr);
+          if (path === cases[0]) assert.match(run.stdout, i === 0 ? /pooled_MAE/ : /with_N1/);
+        }
+        if (i === 1) assert(existsSync(resolve(dir, "replication-event-profiles.png")));
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    }
+  }
+});
+
+test("Big Data capstone runs from clean folders and produces matching Spark reports", {
+  skip: !process.env.LEARN_CODING_SPARK_PYTHON,
+}, () => {
+  const reports: string[] = [];
+  for (const lang of locales) {
+    const project = analyticsCapstone;
+    const blocks = readingBlocks(withCodingLessonSupport(
+      dispatchProjectPlan.course, "", project.id, null, lang ? project.contentVi : project.content, lang,
+    ));
+    assert.deepEqual(blocks.map(({ kind }) => kind), ["directive", "text", "answer"]);
+    for (const solution of [false, true]) {
+      const path = companionPath(dispatchProjectPlan, lang, solution);
+      assert.deepEqual(notebookLinks(blocks[solution ? 2 : 1]!.content), [path]);
+      const dir = mkdtempSync(resolve(tmpdir(), "learn-dispatch-"));
+      try {
+        for (const file of dispatchProjectFiles) copyFileSync(publicFile(courseFiles + "/" + file), resolve(dir, file));
+        const python = process.env.LEARN_CODING_SPARK_PYTHON!;
+        const run = spawnSync(python, ["-c", [
+          "import json, sys",
+          "from pathlib import Path",
+          "book = Path(sys.argv[1])",
+          "for cell in json.loads(book.read_text(encoding='utf-8'))['cells']:",
+          "    if cell['cell_type'] == 'code':",
+          "        exec(compile(cell['source'], str(book), 'exec'))",
+        ].join("\n"), publicFile(path)], {
+          cwd: dir,
+          env: { ...process.env, SPARK_LOCAL_IP: "127.0.0.1", PYSPARK_PYTHON: python, PYTHONUTF8: "1" },
+          encoding: "utf8",
+          timeout: 90000,
+        });
+        assert.equal(run.status, 0, run.error?.message ?? run.stderr);
+        const output = resolve(dir, "dispatch-project-result.json");
+        assert.equal(existsSync(output), solution);
+        if (solution) reports.push(readFileSync(output, "utf8"));
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    }
+  }
+  assert.equal(reports[0], reports[1]);
+});
+
 test("Data Visualization capstone recreates three charts without changing the CSV", {
   skip: process.env.LEARN_FINANCE_LAB_TEST !== "1",
 }, () => {

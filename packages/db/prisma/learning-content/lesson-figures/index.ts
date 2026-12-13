@@ -44,6 +44,10 @@ import { appliedRCodeFigures } from "../uel/r-applied/companions";
 import { scienceCodingFigures } from "../data-science-coding-companions";
 import { mlCodeStructures } from "../uel/ml-code-structure";
 import { chartAuditFigureEntry } from "../data-visualization/chart-audit-reference";
+import { dispatchProjectFigures } from "../large-scale-data-analytics/capstone-companion";
+import { econometricsCapstoneFigures } from "../econometrics/capstone-companions";
+import { sqlProjectFigures } from "../sql/project-companion";
+import { directoryCapstoneFigures } from "../web-design-and-security/capstone-kit";
 
 const periods = [1, 2, 3, 4, 5, 6, 7, 8];
 const trend = [100, 104, 108, 112, 116, 120, 124, 128];
@@ -66,6 +70,10 @@ export const readingFigureCatalog = {
   ...scienceCodingFigures,
   ...mlCodeStructures,
   ...chartAuditFigureEntry,
+  ...dispatchProjectFigures,
+  ...econometricsCapstoneFigures,
+  ...sqlProjectFigures,
+  ...directoryCapstoneFigures,
   ...microFoundationsFigures,
   ...marketConsumerFigures,
   ...productionCostFigures,

@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
+import { spawnSync } from "node:child_process";
 import {
   companionPath,
   financeCompanion,
@@ -50,6 +51,10 @@ import { rFinanceSections } from "../packages/db/prisma/learning-content/uel/r-f
 import { appliedRCompanions, appliedRScript } from "../packages/db/prisma/learning-content/uel/r-applied/companions";
 import { legacyScienceHelloPlan, legacyScienceHelloTask, scienceCodingPlans, scienceStudioCoding } from "../packages/db/prisma/learning-content/data-science-coding-companions";
 import { chartAuditInterpretation, chartAuditPlan, chartAuditReference } from "../packages/db/prisma/learning-content/data-visualization/chart-audit-reference";
+import { dispatchProjectCheck, dispatchProjectCode, dispatchProjectPlan, dispatchProjectSetup } from "../packages/db/prisma/learning-content/large-scale-data-analytics/capstone-companion";
+import { econometricsReferences } from "../packages/db/prisma/learning-content/econometrics/capstone-companions";
+import { sqlProjectCheck } from "../packages/db/prisma/learning-content/sql/project-companion";
+import { directoryKitCheck, directoryKitReadme, directoryKitRoot } from "../packages/db/prisma/learning-content/web-design-and-security/capstone-kit";
 import {
   kernelCode,
   kernelCompare,
@@ -117,6 +122,108 @@ const sampleCode = ([input, result]: readonly [unknown, unknown]) =>
   `import json\n\ndata = json.loads(${pythonLiteralJson(input)})\nexpected = json.loads(${pythonLiteralJson(result)})`;
 const start = "def solve(data):\n    return NotImplemented";
 type Plan = ReturnType<typeof introCompanion>;
+
+for (const lang of [0, 1] as const) for (const solution of [false, true]) {
+  const root = "apps/web/public" + directoryKitRoot;
+  const locale = lang ? "vi" : "en";
+  const suffix = lang ? "-vi" : "";
+  const read = (file: string) => readFileSync(root + "/" + file, "utf8").replaceAll("\r\n", "\n");
+  let html = read("behavior-directory" + suffix + ".html.txt");
+  let hours = read("directory-hours" + suffix + ".mjs.txt");
+  let notices = read("async-directory" + suffix + ".html.txt");
+  let noticesXml = read("directory-notices.xml.txt");
+  const noticesJson = JSON.parse(read("directory-notices.json"));
+  const approval = JSON.parse(read("directory-restore-evidence.json"));
+  const snapshot = JSON.parse(read("directory-snapshot.json"));
+  let candidate = JSON.parse(read("directory-candidate.json"));
+  if (solution) {
+    const name = lang ? "Phòng học yên tĩnh" : "Quiet study";
+    html = html.replace("</tbody>", "  <tr><th scope=\"row\">" + name + "</th><td>C4</td><td>10:00 " + (lang ? "đến" : "to") + " 14:00</td></tr>\n          </tbody>")
+      .replace("</select>", '  <option value="quiet-study">' + name + "</option>\n              </select>");
+    hours = hours.replace("]);", '  Object.freeze({ id: "quiet-study", opens: 10, closes: 14 }),\n]);');
+    notices = notices.replace("</p>", " " + name + ": C4.</p>");
+    const label = { en: "Quiet study: use the east stairs", vi: "Phòng học yên tĩnh: đi cầu thang phía đông" };
+    noticesJson.push({ label, room: "C4" });
+    noticesXml = noticesXml.replace("</notices>", '  <notice room="C4">\n    <en>' + label.en + "</en>\n    <vi>" + label.vi + "</vi>\n  </notice>\n</notices>");
+    const service = { id: "quiet-study", room: "C4", opens: 10, closes: 14 };
+    approval.expectedRevision = snapshot.revision = "approved-016";
+    approval.approvedServices.push(service);
+    snapshot.services.push(service);
+    candidate = { revision: snapshot.revision, services: snapshot.services.map((row: typeof service) => row.id === service.id ? { ...row, room: "C5" } : row) };
+  }
+  const formatted = (raw: unknown) => JSON.stringify(raw, null, 2) + "\n";
+  const files = {
+    "README.md": directoryKitReadme[lang],
+    "directory.html": html,
+    "notices.html": notices,
+    "directory.css": read("responsive-directory.css.txt"),
+    "directory-hours.mjs": hours,
+    "directory-behavior.mjs": read("directory-behavior.mjs.txt"),
+    "directory-notices.mjs": read("directory-notices.mjs.txt"),
+    "directory-notices.json": formatted(noticesJson),
+    "directory-notices.xml": noticesXml,
+    "directory-notices-empty.json": read("directory-notices-empty.json"),
+    "directory-notices-empty.xml": read("directory-notices-empty.xml.txt"),
+    "check-directory-restore.mjs": read("check-directory-restore" + suffix + ".mjs.txt"),
+    "verify-capstone.mjs": directoryKitCheck,
+    "directory-restore-evidence.json": formatted(approval),
+    "directory-snapshot.json": formatted(snapshot),
+    "directory-candidate.json": formatted(candidate),
+    "directory-restored.json": formatted(snapshot),
+  };
+  const zipped = spawnSync(process.env.PYTHON_BIN ?? "python", ["-c", [
+    "import json, sys, zipfile",
+    "with zipfile.ZipFile(sys.argv[1], 'w') as archive:",
+    "    for name, content in json.load(sys.stdin.buffer).items():",
+    "        item = zipfile.ZipInfo(name, date_time=(2025, 1, 1, 0, 0, 0))",
+    "        archive.writestr(item, content.encode('utf-8'), compress_type=zipfile.ZIP_DEFLATED)",
+  ].join("\n"), root + "/directory-capstone-" + (solution ? "solution-" : "starter-") + locale + ".zip"], {
+    input: JSON.stringify(files), encoding: "utf8", timeout: 15000,
+  });
+  if (zipped.status !== 0) throw new Error(zipped.error?.message ?? zipped.stderr);
+}
+
+for (const locale of ["en", "vi"] as const) {
+  const root = "/course-materials/practice/sql/";
+  const starter = readFileSync("apps/web/public" + root + "close-project-starter-" + locale + ".sql", "utf8");
+  const method = readFileSync("apps/web/public" + root + "close-calibration-solution-" + locale + ".sql", "utf8");
+  const section = method.indexOf("CREATE TEMP VIEW close_report AS");
+  const header = locale === "vi"
+    ? "-- Lời giải tham khảo. Chạy trong cơ sở dữ liệu thực hành riêng.\n-- Đối chiếu số dòng theo kỳ và theo nguồn, rồi thử thay đổi trong savepoint."
+    : "-- Reference solution. Run in a separate practice database.\n-- Compare period and source counts, then verify a saved change.";
+  write(root + "close-project-solution-" + locale + ".sql", [
+    header,
+    starter.slice(0, starter.indexOf("CREATE TEMP VIEW close_report AS")).trimEnd(),
+    method.slice(section, method.lastIndexOf("ROLLBACK;")).trimEnd(),
+    locale === "vi"
+      ? sqlProjectCheck.replace("-- Verify the report against independently counted source rows.", "-- So báo cáo với số dòng được đếm độc lập từ nguồn.")
+      : sqlProjectCheck,
+  ].join("\n\n"));
+}
+
+for (const item of econometricsReferences) for (const lang of [0, 1] as const) {
+  write(companionPath(item.plan, lang, true), item.program(lang));
+}
+
+const dispatchProjectNotes: Text[] = [
+  ["## 1. Validate keys\nReject blank or duplicate IDs and composite route keys. Use an anti-join to list scan-only IDs.", "## 1. Kiểm tra khóa\nTừ chối mã vận đơn hoặc khóa ghép của tuyến bị trống hay trùng. Dùng anti-join để tìm mã chỉ có trong nguồn quét."],
+  ["## 2. Classify the joined records\nKeep every manifest row. Check scan validity before checking for a conflict. Preserve the distinction between a missing route and a blank distance.", "## 2. Phân loại các dòng đã nối\nGiữ mọi dòng điều phối. Kiểm tra lượt quét có hợp lệ rồi mới so điểm trung chuyển. Phân biệt tuyến không khớp và tuyến có mặt nhưng thiếu quãng đường."],
+  ["## 3. Summarize by hub\nReport the state counts, coverage and on-time share among measured deliveries. Use a missing result rather than zero when the denominator is zero.", "## 3. Tổng hợp theo điểm trung chuyển\nBáo số đếm theo trạng thái, tỷ lệ có số đo và tỷ lệ đúng hẹn trong số đơn có số đo. Khi mẫu số bằng 0, để kết quả thiếu thay vì ghi 0."],
+  ["## 4. Rerun with one correction\nChange scan 0907 to COAST in memory. Check unchanged counts and input hashes. Run again on unchanged copies in another folder and compare the outputs.", "## 4. Chạy lại sau một điều chỉnh\nĐổi lượt quét 0907 sang COAST trong bộ nhớ. Kiểm tra số đếm không đổi và mã băm của tệp gốc. Chạy lại trên bản sao không chỉnh sửa trong thư mục khác rồi so kết quả."],
+];
+for (const lang of [0, 1] as const) for (const solution of [false, true]) {
+  notebook(companionPath(dispatchProjectPlan, lang, solution), [
+    markdown(lang ? "# Bài tổng hợp Big Data: đối chiếu vận đơn\nĐặt ba tệp dữ liệu cạnh notebook. Dùng Python 3.12, Java 17 và PySpark 3.5.10. Chạy các ô theo thứ tự."
+      : "# Big Data capstone: dispatch audit\nKeep the three data files beside the notebook. Use Python 3.12, Java 17, and PySpark 3.5.10. Run cells in order."),
+    code(dispatchProjectSetup),
+    ...dispatchProjectNotes.flatMap((note, i) => [
+      markdown(note[lang]),
+      code(solution ? dispatchProjectCode[i]! : lang ? "# Viết mã ở đây." : "# Write your code here."),
+    ]),
+    ...(solution ? [markdown(dispatchProjectCheck[lang])] : []),
+    code("spark.stop()"),
+  ]);
+}
 
 for (const lang of [0, 1] as const) {
   const path = companionPath(chartAuditPlan, lang);

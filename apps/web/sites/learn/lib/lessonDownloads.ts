@@ -2,6 +2,8 @@ const practiceFile =
   /^\/course-materials\/practice\/[a-z0-9-]+\/[a-z0-9-]+\.(?:arff|csv|ipynb|json|jsonl|parquet|py|r|rds|tsv|txt|xls|xlsx)$/;
 const webSourceDownload =
   /^\/course-materials\/practice\/web-design-and-security\/(?:[a-z0-9-]+\.(?:html|css|mjs)|semantic-route\.svg|directory-notices(?:-empty)?\.xml)\.txt$/;
+const webCapstoneDownload =
+  /^\/course-materials\/practice\/web-design-and-security\/directory-capstone-(?:starter|solution)-(?:en|vi)\.zip$/;
 const sqlPracticeFile =
   /^\/course-materials\/practice\/sql\/(?:[a-z0-9-]+-(?:starter|solution)|settlement-plans)-(?:en|vi)\.sql$/;
 const savingsProjectFile =
@@ -16,6 +18,7 @@ export function isLessonPracticeFile(path?: string) {
     !!path &&
     (practiceFile.test(path) ||
       webSourceDownload.test(path) ||
+      webCapstoneDownload.test(path) ||
       sqlPracticeFile.test(path) ||
       savingsProjectFile.test(path))
   );
