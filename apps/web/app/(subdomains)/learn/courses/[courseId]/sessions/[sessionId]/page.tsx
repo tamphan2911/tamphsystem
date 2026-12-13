@@ -25,6 +25,7 @@ import { SectionOverview } from "@/sites/learn/components/SectionOverview";
 import { openingOrientation, sectionOverview } from "@/sites/learn/lib/sectionOverview";
 import { SecuritiesMarketLab } from "@/sites/learn/components/SecuritiesMarketLab";
 import { ModelClinicLab } from "@/sites/learn/components/ModelClinicLab";
+import { MiningVizLab } from "@/sites/learn/components/MiningVizLab";
 import { isClinicLab } from "@repo/db/prisma/learning-content/model-clinics/calculations";
 import { VietnamOrderBook } from "@/sites/learn/components/VietnamOrderBook";
 import { EconomicsLab } from "@/sites/learn/components/EconomicsLab";
@@ -369,6 +370,9 @@ export default async function SessionPage({
           );
         }
         if (kind === "directive") {
+          const miningViz = /^::mining-viz (histogram|scatter)$/.exec(part)?.[1];
+          if (miningViz === "histogram" || miningViz === "scatter")
+            return <MiningVizLab key={i} mode={miningViz} lang={lang} />;
           const clinicLab = /^::model-clinic-lab ([a-z-]+)$/.exec(part)?.[1];
           if (clinicLab && isClinicLab(clinicLab))
             return <ModelClinicLab key={i} lab={clinicLab} vi={language === "vi"} />;

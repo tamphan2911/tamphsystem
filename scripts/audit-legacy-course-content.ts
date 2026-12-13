@@ -8,8 +8,12 @@ import { modelClinics } from "../packages/db/prisma/learning-content/model-clini
 
 const db = new PrismaClient();
 const courses = Object.keys(modelClinics);
-const clip = (s: string) =>
-  s.split(/\n## (?:Model clinic:|Phân tích mô hình:)/)[0]!;
+const clip = (s: string) => {
+  const legacy = s
+    .split(/\n## (?:Additional examples and notes|Ví dụ và ghi chú bổ sung)\n/)
+    .at(-1)!;
+  return legacy.split(/\n#{2,3} (?:Model clinic:|Phân tích mô hình:)/)[0]!;
+};
 const links = (s: string) =>
   [
     ...s.matchAll(/\]\((https?:\/\/[^)\s]+|\/course-materials\/[^)\s]+)\)/g),
