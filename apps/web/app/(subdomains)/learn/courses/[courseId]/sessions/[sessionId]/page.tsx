@@ -10,6 +10,8 @@ import { CodingExercise } from "@/sites/learn/components/CodingExercise";
 import { LessonMarkdown } from "@/sites/learn/components/LessonMarkdown";
 import { TextbookExcerpts } from "@/sites/learn/components/TextbookExcerpts";
 import { withAuditedEconomicsReading } from "@repo/db/prisma/learning-content/economics-assigned-readings";
+import { financialInvestmentId } from "@repo/db/prisma/learning-content/financial-investment/textbook";
+import { withInvestmentRemaster } from "@repo/db/prisma/learning-content/financial-investment/remaster";
 import { withCodingLessonSupport } from "@repo/db/prisma/learning-content/coding-lesson-support";
 import {
   rFinanceManualBook,
@@ -181,7 +183,10 @@ export default async function SessionPage({
     : typeLabel;
   const title = localized(language, session.title, session.titleVi);
   const lang = language === "vi" ? 1 : 0;
-  const rawContent = localized(language, session.content, session.contentVi);
+  const storedContent = localized(language, session.content, session.contentVi);
+  const rawContent = storedContent && courseId === financialInvestmentId
+    ? withInvestmentRemaster(session.moduleId, session.id, storedContent, lang)
+    : storedContent;
   const localizedContent = session.moduleId === rVisualizationModuleId && rawContent
     ? withoutLegacyVisualizationReferences(rawContent, lang)
     : withAuditedEconomicsReading(courseId, session.moduleId, session.id, rawContent, lang);

@@ -1,0 +1,24 @@
+{
+  "title": "Total Portfolio Management: An Introduction to Institutional Investing and Asset Allocation",
+  "author": "Redouane Elkamhi and Jacky S. H. Lee",
+  "source": "https://doi.org/10.1007/978-3-032-36706-8",
+  "license": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+  "pdf": "https://link.springer.com/content/pdf/10.1007/978-3-032-36706-8.pdf",
+  "readings": {
+    "purpose": [6, 12, "§§1.2–1.6: Purpose, objectives and governance", "Mục 1.2–1.6: Mục tiêu, nguyên tắc và quản trị"],
+    "assumptions": [318, 324, "§§4.2–4.3.1: Capital market assumptions and historical evidence", "Mục 4.2–4.3.1: Giả định thị trường vốn và dữ liệu lịch sử"],
+    "utility": [434, 437, "§6.2: Utility and risk aversion", "Mục 6.2: Hàm hữu dụng và mức ngại rủi ro"],
+    "frontier": [438, 443, "§§6.3.1–6.3.5: Minimum variance, tangency and scaling", "Mục 6.3.1–6.3.5: Phương sai tối thiểu, danh mục tiếp tuyến và phân bổ"],
+    "robustness": [446, 451, "§§6.3.7–6.3.9: Constraints and model limitations", "Mục 6.3.7–6.3.9: Ràng buộc và giới hạn mô hình"],
+    "capm": [397, 404, "§§5.5.1–5.5.3: CAPM, assumptions and applications", "Mục 5.5.1–5.5.3: CAPM, giả định và ứng dụng"],
+    "factors": [409, 412, "§5.6: APT and multifactor models", "Mục 5.6: APT và mô hình nhiều nhân tố"],
+    "duration": [161, 167, "§§3.2.5–3.2.12: Yield curve, duration and fixed-income risk", "Mục 3.2.5–3.2.12: Đường cong lợi suất, duration và rủi ro trái phiếu"],
+    "currency": [681, 686, "§§12.1–12.2.2: Exchange rates, forwards and base-currency returns", "Mục 12.1–12.2.2: Tỷ giá, hợp đồng kỳ hạn và tỷ suất theo đồng tiền báo cáo"],
+    "rebalancing": [745, 752, "§§15.1–15.2.3: Drift, calendars and thresholds", "Mục 15.1–15.2.3: Lệch tỷ trọng, lịch và ngưỡng tái cân bằng"],
+    "attribution": [656, 667, "§§11.2–11.3: Allocation, selection, interaction and active risk", "Mục 11.2–11.3: Phân bổ, lựa chọn, tương tác và rủi ro chủ động"],
+    "benchmark": [769, 777, "§§16.2–16.3: Benchmark roles and attribution", "Mục 16.2–16.3: Vai trò của chuẩn so sánh và phân tích chênh lệch"],
+    "governance": [804, 807, "§16.12: Verification, accountability and changing benchmarks", "Mục 16.12: Kiểm chứng, trách nhiệm và thay đổi chuẩn"],
+    "liquidity": [107, 110, "§§2.5–2.5.2: Balance sheet, liquidity and currency", "Mục 2.5–2.5.2: Bảng cân đối, thanh khoản và tỷ giá"],
+    "risk": [598, 603, "§10.2: Marginal and total risk contributions", "Mục 10.2: Rủi ro biên và phần đóng góp vào rủi ro"]
+  }
+}

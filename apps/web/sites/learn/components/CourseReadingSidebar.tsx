@@ -50,8 +50,12 @@ export function CourseReadingSidebar({
             rel="noreferrer"
             className="learn-action inline-flex min-h-9 items-center gap-1 rounded-sm font-medium text-learn-accent hover:underline"
           >
-            {vi ? "Xem giáo trình (tiếng Anh)" : "View textbook (English)"}
-            <ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0" />
+            {book.directPdf
+              ? vi ? "Tải giáo trình từ nhà xuất bản (PDF tiếng Anh)" : "Download the publisher's textbook (English PDF)"
+              : vi ? "Xem giáo trình (tiếng Anh)" : "View textbook (English)"}
+            {book.directPdf
+              ? <Download aria-hidden="true" className="size-3.5 shrink-0" />
+              : <ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0" />}
           </a>
         </div>
       )}

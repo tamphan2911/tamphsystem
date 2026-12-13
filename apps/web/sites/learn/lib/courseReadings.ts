@@ -6,7 +6,8 @@ import {
 } from "@repo/db/prisma/learning-content/business-information-systems/model";
 import { crowdTextbook } from "@repo/db/prisma/learning-content/crowdfunding/textbook";
 import { corporateFinanceBook, corporateFinanceId, financeBudgetReadings, financeFoundationsReadings, financeLiquidityReadings, financeRiskReadings, financeStructureReadings, financeTimeValueReadings, financeValuationReadings } from "@repo/db/prisma/learning-content/corporate-finance/textbook";
-import { financialInvestmentId, investmentBook, investmentPolicyReadings, investmentReturnsId, investmentReturnReadings, investmentDiversificationId, investmentDiversificationReadings, investmentFactorsId, investmentFactorReadings, investmentBondCurrencyId, investmentBondCurrencyReadings, investmentRebalancingId, investmentRebalancingReadings, investmentPerformanceId, investmentPerformanceReadings, investmentGovernanceId, investmentGovernanceReadings } from "@repo/db/prisma/learning-content/financial-investment/textbook";
+import { financialInvestmentId } from "@repo/db/prisma/learning-content/financial-investment/textbook";
+import { offlineInvestmentBook, offlineInvestmentReading, offlineInvestmentUnits } from "@repo/db/prisma/learning-content/financial-investment/offline-reading";
 import { dataVisualizationId, visualBook } from "@repo/db/prisma/learning-content/data-visualization/model";
 import { derivativeBinomialId, derivativeBinomialReadings, derivativeBsmId, derivativeBsmReadings, derivativeControlsId, derivativeControlsReadings, derivativeForwardId, derivativeForwardReadings, derivativeHedgingId, derivativeHedgingReadings, derivativeMechanicsReadings, derivativeOptionsId, derivativeOptionsReadings, derivativeSwapsId, derivativeSwapsReadings, derivativesAnalysisId, derivativesBook } from "@repo/db/prisma/learning-content/derivatives-analysis/textbook";
 import {
@@ -111,6 +112,7 @@ export type CourseReadings = {
     title: string;
     url: string;
     edition?: Bilingual;
+    directPdf?: true;
     optionalPublisherAccess?: true;
   };
   groups: readonly CourseReadingGroup[];
@@ -381,90 +383,6 @@ const catalog: Record<string, CourseReadings> = {
         online(pair("BIS: Commodity margins in stress", "BIS: Ký quỹ hàng hóa khi thị trường căng thẳng"), derivativeControlsReadings.funding[1]),
         online(pair("Bank of England: Stress testing margin and liquidity", "Ngân hàng Trung ương Anh: Thử sức chịu đựng về ký quỹ và thanh khoản"), derivativeControlsReadings.stress[1]),
         online(pair("BIS: Liquidity governance and readiness", "BIS: Quản trị và chuẩn bị nguồn thanh khoản"), derivativeControlsReadings.controls[1]),
-      ],
-    }],
-  },
-  [financialInvestmentId]: {
-    book: investmentBook,
-    groups: [{
-      id: "investment-policy-readings",
-      title: pair("Portfolio policy and constraints", "Chính sách và ràng buộc đầu tư"),
-      items: [
-        online(pair("CFA Institute: Portfolio planning and construction", "CFA Institute: Lập kế hoạch và xây dựng danh mục"), investmentPolicyReadings.planning[1]),
-        online(pair("OpenStax 2e §15.1: Risk and return", "OpenStax 2e mục 15.1: Rủi ro và tỷ suất sinh lời"), investmentPolicyReadings.objectives[1]),
-        online(pair("CFA Institute: Suitability and investor constraints", "CFA Institute: Tính phù hợp và ràng buộc của nhà đầu tư"), investmentPolicyReadings.suitability[1]),
-        online(pair("CFA Institute: Benchmark selection and evaluation", "CFA Institute: Chọn chuẩn và đánh giá kết quả"), investmentPolicyReadings.benchmark[1]),
-        online(pair("CFA Institute: Writing and monitoring an investment policy", "CFA Institute: Soạn và theo dõi chính sách đầu tư"), investmentPolicyReadings.governance[1]),
-      ],
-    }, {
-      id: "investment-return-readings",
-      title: pair("Returns and capital allocation", "Tỷ suất sinh lời và phân bổ vốn"),
-      items: [
-        online(pair("OpenStax 2e §15.1: Realized investment return", "OpenStax 2e mục 15.1: Tỷ suất đầu tư thực tế"), investmentReturnReadings.holding[1]),
-        online(pair("OpenStax 2e §8.4: Stated and effective rates", "OpenStax 2e mục 8.4: Lãi suất công bố và hiệu dụng"), investmentReturnReadings.compounding[1]),
-        online(pair("OpenStax 2e §13.5: Probability distributions", "OpenStax 2e mục 13.5: Phân phối xác suất"), investmentReturnReadings.probabilities[1]),
-        online(pair("CFA Institute: Portfolio risk and return, Part I", "CFA Institute: Rủi ro và tỷ suất danh mục, phần I"), investmentReturnReadings.allocation[1]),
-        online(pair("OpenStax Chapter 15: Practice problems 2–4", "OpenStax chương 15: Bài tập 2–4"), investmentReturnReadings.practice[1]),
-      ],
-    }, {
-      id: "investment-diversification-readings",
-      title: pair("Diversification and efficient portfolios", "Đa dạng hóa và danh mục hiệu quả"),
-      items: [
-        online(pair("OpenStax 2e §15.2: Diversification", "OpenStax 2e mục 15.2: Đa dạng hóa"), investmentDiversificationReadings.diversification[1]),
-        online(pair("CFA Institute: Covariance and correlation", "CFA Institute: Hiệp phương sai và tương quan"), investmentDiversificationReadings.covariance[1]),
-        online(pair("MIT OpenCourseWare: Two-asset portfolio theory", "MIT OpenCourseWare: Lý thuyết danh mục hai tài sản"), investmentDiversificationReadings.feasible[1]),
-        online(pair("CFA Institute: Minimum-variance and efficient frontiers", "CFA Institute: Đường biên phương sai tối thiểu và đường biên hiệu quả"), investmentDiversificationReadings.frontier[1]),
-        online(pair("CFA Institute: Real-world allocation constraints", "CFA Institute: Ràng buộc khi phân bổ vốn trong thực tế"), investmentDiversificationReadings.stress[1]),
-      ],
-    }, {
-      id: "investment-factor-readings",
-      title: pair("Market beta, exposures and tracking risk", "Beta thị trường, mức tiếp xúc và rủi ro so với chuẩn"),
-      items: [
-        online(pair("CFA Institute: Index models and beta", "CFA Institute: Mô hình chỉ số và beta"), investmentFactorReadings.beta[1]),
-        online(pair("MIT OpenCourseWare: CAPM and APT", "MIT OpenCourseWare: CAPM và APT"), investmentFactorReadings.capm[1]),
-        online(pair("CFA Institute: Using multifactor models", "CFA Institute: Dùng mô hình nhiều nhân tố"), investmentFactorReadings.multifactor[1]),
-        online(pair("CFA Institute: Tracking error and market risk", "CFA Institute: Tracking error và rủi ro thị trường"), investmentFactorReadings.tracking[1]),
-        online(pair("CFA Institute: Portfolio performance appraisal", "CFA Institute: Đánh giá kết quả quản lý danh mục"), investmentFactorReadings.appraisal[1]),
-      ],
-    }, {
-      id: "investment-bond-currency-readings",
-      title: pair("Bond portfolio risk and currency hedging", "Rủi ro danh mục trái phiếu và phòng hộ tỷ giá"),
-      items: [
-        online(pair("CFA Institute: Portfolio duration and convexity", "CFA Institute: Duration danh mục và độ lồi"), investmentBondCurrencyReadings.duration[1]),
-        online(pair("CFA Institute: Key-rate duration and curve strategies", "CFA Institute: Duration theo kỳ hạn và đường cong lợi suất"), investmentBondCurrencyReadings.curve[1]),
-        online(pair("CFA Institute: Credit spread risk", "CFA Institute: Rủi ro chênh lệch tín dụng"), investmentBondCurrencyReadings.spread[1]),
-        online(pair("CFA Institute: Liability-driven bond portfolios", "CFA Institute: Danh mục trái phiếu theo nghĩa vụ chi trả"), investmentBondCurrencyReadings.liabilities[1]),
-        online(pair("CFA Institute: Currency translation and hedging", "CFA Institute: Quy đổi và phòng hộ tỷ giá"), investmentBondCurrencyReadings.currency[1]),
-      ],
-    }, {
-      id: "investment-rebalancing-readings",
-      title: pair("Portfolio implementation and rebalancing", "Triển khai và tái cân bằng danh mục"),
-      items: [
-        online(pair("CFA Institute: Principles of Asset Allocation", "CFA Institute: Nguyên tắc phân bổ tài sản"), investmentRebalancingReadings.policy[1]),
-        online(pair("CFA Institute: Asset allocation with practical constraints", "CFA Institute: Ràng buộc thực tế khi phân bổ"), investmentRebalancingReadings.bands[1]),
-        online(pair("Investor.gov: Ways to rebalance", "Investor.gov: Các cách tái cân bằng"), investmentRebalancingReadings.flows[1]),
-        online(pair("CFA Institute: Turnover and implementation costs", "CFA Institute: Vòng quay và chi phí thực thi"), investmentRebalancingReadings.turnover[1]),
-        online(pair("CFA Institute: Trade strategy and execution", "CFA Institute: Chiến lược và thực hiện lệnh"), investmentRebalancingReadings.execution[1]),
-      ],
-    }, {
-      id: "investment-performance-readings",
-      title: pair("Performance measurement and attribution", "Đo lường hiệu quả và phân tích chênh lệch so với chuẩn"),
-      items: [
-        online(pair("GIPS Handbook: §2.A, return calculation methods", "Sổ tay GIPS: Mục 2.A, cách tính tỷ suất"), investmentPerformanceReadings.measurement[1]),
-        online(pair("CFA Institute: Selecting an appropriate benchmark", "CFA Institute: Chọn chuẩn phù hợp"), investmentPerformanceReadings.benchmark[1]),
-        online(pair("CFA Institute: Return attribution reporting guide", "CFA Institute: Hướng dẫn trình bày nguồn tạo chênh lệch"), investmentPerformanceReadings.contribution[1]),
-        online(pair("CFA Research Foundation: Brinson–Fachler attribution", "Quỹ Nghiên cứu CFA Institute: Phân tích theo Brinson–Fachler"), investmentPerformanceReadings.attribution[1]),
-        online(pair("CFA Institute: Sharpe and information ratios", "CFA Institute: Sharpe và hệ số thông tin"), investmentPerformanceReadings.appraisal[1]),
-      ],
-    }, {
-      id: "investment-governance-readings",
-      title: pair("Portfolio monitoring and governance", "Theo dõi và quản trị danh mục"),
-      items: [
-        online(pair("CFA Institute: Roles and portfolio monitoring in an IPS", "CFA Institute: Phân công và theo dõi trong chính sách đầu tư"), investmentGovernanceReadings.monitoring[1]),
-        online(pair("CFA Institute: When to review strategic allocation", "CFA Institute: Khi nào cần rà soát phân bổ chiến lược"), investmentGovernanceReadings.policy[1]),
-        online(pair("Bank of England: Margin calls and funding under stress", "Ngân hàng Trung ương Anh: Gọi ký quỹ và thu xếp tiền khi căng thẳng"), investmentGovernanceReadings.liquidity[1]),
-        online(pair("CFA Institute: Market risk measures and scenarios", "CFA Institute: Chỉ tiêu rủi ro thị trường và kịch bản"), investmentGovernanceReadings.model[1]),
-        online(pair("CFA Institute: Avoid or Disclose Conflicts", "CFA Institute: Tránh hoặc công bố xung đột lợi ích"), investmentGovernanceReadings.conflicts[1]),
       ],
     }],
   },
@@ -1100,6 +1018,14 @@ export function courseReadings(
   courseId: string,
   moduleIds: readonly string[],
 ): CourseReadings {
+  if (courseId === financialInvestmentId)
+    return {
+      book: offlineInvestmentBook,
+      groups: offlineInvestmentUnits.filter(({ id }) => moduleIds.includes(id)).map(({ id, title, read }) => ({
+        id, title, detail: "CC BY-NC-ND 4.0",
+        items: read.map((key) => download(offlineInvestmentReading(key))),
+      })),
+    };
   if (!Object.hasOwn(catalog, courseId)) return { groups: [] };
   const entry = catalog[courseId]!;
   if (courseId === derivativesAnalysisId)
@@ -1113,19 +1039,6 @@ export function courseReadings(
         (id !== "derivative-binomial-readings" || moduleIds.includes(derivativeBinomialId)) &&
         (id !== "derivative-bsm-readings" || moduleIds.includes(derivativeBsmId)) &&
         (id !== "derivative-controls-readings" || moduleIds.includes(derivativeControlsId)),
-      ),
-    };
-  if (courseId === financialInvestmentId)
-    return {
-      ...entry,
-      groups: entry.groups.filter(({ id }) =>
-        (id !== "investment-return-readings" || moduleIds.includes(investmentReturnsId)) &&
-        (id !== "investment-diversification-readings" || moduleIds.includes(investmentDiversificationId)) &&
-        (id !== "investment-factor-readings" || moduleIds.includes(investmentFactorsId)) &&
-        (id !== "investment-bond-currency-readings" || moduleIds.includes(investmentBondCurrencyId)) &&
-        (id !== "investment-rebalancing-readings" || moduleIds.includes(investmentRebalancingId)) &&
-        (id !== "investment-performance-readings" || moduleIds.includes(investmentPerformanceId)) &&
-        (id !== "investment-governance-readings" || moduleIds.includes(investmentGovernanceId)),
       ),
     };
   if (courseId === securitiesAnalysisId)

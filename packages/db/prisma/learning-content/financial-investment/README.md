@@ -8,7 +8,50 @@ decision, and how to tell what drove the result. No live brokerage account,
 paid data feed or coding prerequisite is required. Calculations may be shown in
 a spreadsheet; any optional code should be verified and supplied with the task.
 
-## Primary textbook and access
+## Primary Textbook
+
+Redouane Elkamhi and Jacky S. H. Lee, [*Total Portfolio Management: An
+Introduction to Institutional Investing and Asset Allocation*](https://doi.org/10.1007/978-3-032-36706-8),
+1st ed., Palgrave Macmillan (published October 2026; © 2027).
+The course serves unmodified selections from the publisher PDF under
+CC BY-NC-ND 4.0. Each excerpt includes the original title and license pages.
+The book is English; the required teaching and explanations remain available
+in both English and Vietnamese. A copy of the full PDF is kept locally rather
+than bundled with the site.
+
+| Unit | Publisher selections | Model skills and application |
+| --- | --- | --- |
+| Policy | §§1.2–1.6 | Objectives, beliefs, constraints, delegation and a valid policy benchmark |
+| Returns | §§4.2–4.3.1, §6.2; preview §6.3.5 | Historical inputs versus assumptions, compounding, capital allocation and utility; Excel returns |
+| Diversification | §§6.3.1–6.3.5 and 6.3.7–6.3.9 | Long-only frontier, minimum variance and testing changed correlation; Excel FPT–VCB frontier |
+| Factors | §§5.5–5.6; §11.3 for tracking error | Regression beta versus CAPM, factor sensitivities and active risk; Excel matched market regressions |
+| Bonds and FX | §§3.2.5–3.2.12 and 12.1–12.2.2 | Duration, curves, credit, dated obligations and FX exposure |
+| Rebalancing | §§15.1–15.2 | Drift, calendar/band rules and execution; Excel FPT band test |
+| Performance | §§11.2–11.3 and 16.2–16.3 | Measurement, matching benchmarks and attribution; Excel allocation bridge |
+| Governance | §§16.12, 2.5–2.5.2 and 10.2 | Escalation, liquidity ladder, data checks and risk contributions |
+
+The existing portfolio course sequence and assessments remain stable:
+chapter 6 supplies the math before students estimate beta, and chapter 11 is
+revisited after implementation to compare results. The retained independent
+cases cover course extensions such as money-weighted versus time-weighted
+return, liability matching, active risk and implementation costs. They use
+original problems and do not require outside access or textbook solutions.
+
+The eight section introductions link to the relevant textbook downloads.
+The public CSV and bilingual starter/solution workbooks cover 90 matched
+Vietnamese trading dates, 4 February–13 June 2025. Stock observations are
+CafeF adjusted closes, in thousands of VND per share; the VN-Index series is
+a price index in points. The stock basket used for attribution is a separate,
+matched equal-weight reference, not the VN-Index. No prices are simulated or
+claimed executable. See the [excerpt manifest](offline-readings.json),
+[excerpt builder](../../../../../scripts/prepare-investment-readings.py),
+[data capture](../../../../../scripts/fetch-investment-market-sample.py) and
+[workbook builder](../../../../../scripts/prepare-investment-workbooks.mjs).
+
+## Previous Release Notes
+
+The following records document the prior release, not assigned reading for
+the current course.
 
 Zvi Bodie, Alex Kane and Alan J. Marcus, *Investments*, **11th ed.**,
 McGraw-Hill Education, 2018, ISBN `9781259277177`,

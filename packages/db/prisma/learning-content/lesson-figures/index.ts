@@ -32,6 +32,7 @@ import { businessSystemsFigures } from "../theory-depth/business-systems-figures
 import { securitiesFigures } from "../theory-depth/securities-figures";
 import { securitiesVietnamFigures } from "../securities-analysis/vietnam-figures";
 import { investmentFigures } from "../theory-depth/investment-figures";
+import { remasteredInvestmentFigures } from "../financial-investment/remaster-figures";
 import { derivativesFigures } from "../theory-depth/derivatives-figures";
 import { miningFigures } from "../theory-depth/mining-figures";
 import { dataFoundationsFigures } from "../theory-depth/data-foundations-figures";
@@ -92,6 +93,7 @@ export const readingFigureCatalog = {
   ...securitiesFigures,
   ...securitiesVietnamFigures,
   ...investmentFigures,
+  ...remasteredInvestmentFigures,
   ...derivativesFigures,
   ...miningFigures,
   ...dataFoundationsFigures,
