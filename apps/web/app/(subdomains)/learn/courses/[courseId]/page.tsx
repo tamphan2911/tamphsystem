@@ -27,6 +27,9 @@ import { assessmentLabels } from "@/sites/learn/lib/assessmentStructure";
 import { SessionStatus } from "@/sites/learn/components/SessionStatus";
 import { courseLevelLabels } from "@/sites/learn/lib/courseLevels";
 import { EnrollmentCodeForm } from "@/sites/learn/components/EnrollmentCodeForm";
+import { Fragment } from "react";
+import { securitiesPartIndex, securitiesParts, securitiesTechnicalOpeningId } from "@repo/db/prisma/learning-content/securities-analysis/curriculum";
+import { securitiesAnalysisId } from "@repo/db/prisma/learning-content/securities-analysis/textbook";
 
 export const dynamic = "force-dynamic";
 
@@ -309,8 +312,14 @@ export default async function CourseDetailPage({
           )}
 
           {course.modules.map((module, index) => (
+            <Fragment key={module.id}>
+            {course.id === securitiesAnalysisId && (index === 0 || securitiesPartIndex(course.modules[index - 1]!.id) !== securitiesPartIndex(module.id)) && (
+              <h3 className="border-b border-learn-border pb-2 pt-4 text-[17px] font-semibold text-learn-text">
+                <span className="mr-2 text-learn-accent">{securitiesPartIndex(module.id) + 1}.</span>
+                {securitiesParts[securitiesPartIndex(module.id)]!.title[language === "vi" ? 1 : 0]}
+              </h3>
+            )}
             <details
-              key={module.id}
               open={openModule?.id === module.id}
               className="group rounded-lg border border-learn-border bg-learn-panel"
             >
@@ -391,7 +400,13 @@ export default async function CourseDetailPage({
                       </>
                     );
                     return (
-                      <li key={item.id}>
+                      <Fragment key={item.id}>
+                      {item.id === securitiesTechnicalOpeningId && (
+                        <li className="bg-learn-raised px-4 py-2 text-[13px] font-semibold text-learn-accent">
+                          {language === "vi" ? "Phân tích kỹ thuật: thực hành trên đồ thị FPT" : "Technical analysis: FPT chart labs"}
+                        </li>
+                      )}
+                      <li>
                         {enrollment ? (
                           <Link
                             href={`${courseHref}/sessions/${item.id}`}
@@ -405,6 +420,7 @@ export default async function CourseDetailPage({
                           </div>
                         )}
                       </li>
+                      </Fragment>
                     );
                   })}
                 </ul>
@@ -414,6 +430,7 @@ export default async function CourseDetailPage({
                 </p>
               )}
             </details>
+            </Fragment>
           ))}
         </section>
       </div>

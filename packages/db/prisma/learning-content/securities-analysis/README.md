@@ -4,6 +4,19 @@ Intermediate. This course analyzes the rights, value and risks of a single
 security; Corporate Finance considers the firm's own capital decisions, and
 Financial Investment will consider positions together in a portfolio.
 
+The Vietnam edition groups the original eight modules into three parts:
+securities and their rights, stock analysis, and bond analysis. It links to the
+separate Derivatives Analysis course. The stock part introduces both methods
+before covering top-down/bottom-up research, brokerage reports, valuation and
+technical analysis. Five technical lessons use 90 dated, unadjusted CafeF FPT
+observations (Feb–Jun 2025) with the cash ex-date marked. Historical filing
+figures, actual prices and illustrative model assumptions are kept separate.
+The bond part includes HNX government auctions and the VSDC ACB12501 notice.
+
+The existing module, lesson and exam IDs are preserved. New lessons count
+toward progress; the existing claims review, comparative-valuation review
+and exam banks gain new questions without replacing saved draws.
+
 The primary text is Jerald E. Pinto (ed.), [Equity Asset Valuation, 4e](https://www.wiley.com/en-us/equity-asset-valuation-4th-edition-p-9781119628101)
 (Wiley, 2020). Use CFA Institute's [Fixed Income Analysis, 5e](https://catalogimages.wiley.com/images/db/pdf/9781119850540.toc.pdf)
 for bond topics. The connected Drive title search and synced `UEL/Ebook`

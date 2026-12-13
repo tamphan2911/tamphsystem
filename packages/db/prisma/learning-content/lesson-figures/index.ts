@@ -30,6 +30,7 @@ import { macroCaseFigures } from "../macroeconomics/case-depth";
 import { theoryDepthFigures } from "../theory-depth/figures";
 import { businessSystemsFigures } from "../theory-depth/business-systems-figures";
 import { securitiesFigures } from "../theory-depth/securities-figures";
+import { securitiesVietnamFigures } from "../securities-analysis/vietnam-figures";
 import { investmentFigures } from "../theory-depth/investment-figures";
 import { derivativesFigures } from "../theory-depth/derivatives-figures";
 import { miningFigures } from "../theory-depth/mining-figures";
@@ -89,6 +90,7 @@ export const readingFigureCatalog = {
   ...theoryDepthFigures,
   ...businessSystemsFigures,
   ...securitiesFigures,
+  ...securitiesVietnamFigures,
   ...investmentFigures,
   ...derivativesFigures,
   ...miningFigures,

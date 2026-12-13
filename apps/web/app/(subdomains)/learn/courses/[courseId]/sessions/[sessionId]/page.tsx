@@ -17,6 +17,7 @@ import {
   rFinanceSupportForSession,
 } from "@repo/db/prisma/learning-content/uel/r-finance-readings";
 import { ReadingFigure } from "@/sites/learn/components/ReadingFigure";
+import { SecuritiesMarketLab } from "@/sites/learn/components/SecuritiesMarketLab";
 import { EconomicsLab } from "@/sites/learn/components/EconomicsLab";
 import { ResearchMixLab } from "@/sites/learn/components/ResearchMixLab";
 import { StudioLab } from "@/sites/learn/components/StudioLab";
@@ -341,6 +342,11 @@ export default async function SessionPage({
           );
         }
         if (kind === "directive") {
+          const securitiesChart = /^::securities-market-lab (candles|trend|volatility|momentum|bond|valuation)$/.exec(part)?.[1];
+          if (securitiesChart === "candles" || securitiesChart === "trend" || securitiesChart === "volatility" ||
+              securitiesChart === "momentum" || securitiesChart === "bond" || securitiesChart === "valuation") {
+            return <SecuritiesMarketLab key={i} lab={securitiesChart} vi={language === "vi"} />;
+          }
           const marketKey = /^::r-market-example ([a-z-]+)$/.exec(part)?.[1];
           const market = marketKey && rMarketExample(marketKey, language === "vi" ? 1 : 0);
           if (market) return (
