@@ -12,6 +12,8 @@ import { TextbookExcerpts } from "@/sites/learn/components/TextbookExcerpts";
 import { withAuditedEconomicsReading } from "@repo/db/prisma/learning-content/economics-assigned-readings";
 import { financialInvestmentId } from "@repo/db/prisma/learning-content/financial-investment/textbook";
 import { withInvestmentRemaster } from "@repo/db/prisma/learning-content/financial-investment/remaster";
+import { securitiesValuationFigureBySession } from "@repo/db/prisma/learning-content/securities-analysis/valuation-figures";
+import { mlEvaluationFigureBySession } from "@repo/db/prisma/learning-content/uel/ml-evaluation-figures";
 import { withCodingLessonSupport } from "@repo/db/prisma/learning-content/coding-lesson-support";
 import {
   rFinanceManualBook,
@@ -19,6 +21,8 @@ import {
   rFinanceSupportForSession,
 } from "@repo/db/prisma/learning-content/uel/r-finance-readings";
 import { ReadingFigure } from "@/sites/learn/components/ReadingFigure";
+import { SectionOverview } from "@/sites/learn/components/SectionOverview";
+import { openingOrientation, sectionOverview } from "@/sites/learn/lib/sectionOverview";
 import { SecuritiesMarketLab } from "@/sites/learn/components/SecuritiesMarketLab";
 import { EconomicsLab } from "@/sites/learn/components/EconomicsLab";
 import { ResearchMixLab } from "@/sites/learn/components/ResearchMixLab";
@@ -109,7 +113,11 @@ export default async function SessionPage({
         modules: {
           orderBy: { order: "asc" },
           select: {
-            sessions: { orderBy: { order: "asc" }, select: { id: true } },
+            id: true,
+            sessions: {
+              orderBy: { order: "asc" },
+              select: { id: true, title: true, titleVi: true, type: true, assessmentKind: true },
+            },
           },
         },
       },
@@ -156,6 +164,9 @@ export default async function SessionPage({
         ? "Open transcript (Vietnamese)"
         : "Open transcript";
   const intro = session.type === "LESSON_INTRODUCTION";
+  const outline = !timed && sectionOverview(
+    course.modules.find(({ id }) => id === session.moduleId)?.sessions ?? [], session.id,
+  );
   const exploration = session.type === "LESSON_EXPLORATION";
   const check = readCompletionCheck(session.completionCheck);
   const lessonNotes = hasMediaLessonNotes(session, check);
@@ -191,6 +202,9 @@ export default async function SessionPage({
     ? withoutLegacyVisualizationReferences(rawContent, lang)
     : withAuditedEconomicsReading(courseId, session.moduleId, session.id, rawContent, lang);
   const content = withCodingLessonSupport(courseId, session.moduleId, session.id, session.initialCode, localizedContent, lang);
+  const orientation = outline ? openingOrientation(content) : undefined;
+  const modelFigureKey = securitiesValuationFigureBySession.get(session.id) ?? mlEvaluationFigureBySession.get(session.id);
+  const modelFigure = modelFigureKey ? readingFigure(modelFigureKey) : undefined;
   const duration = sessionDuration(session, language);
   const codingTests = sessionCodingTests(session);
   const mode = nextRequirement({
@@ -278,6 +292,11 @@ export default async function SessionPage({
         </div>
       </header>
 
+      {outline && <SectionOverview
+        overview={outline} title={localized(language, session.module.title, session.module.titleVi)}
+        base={courseHref + "/sessions"} language={language} orientation={orientation?.highlights ?? []}
+      />}
+
       <TextbookExcerpts
         book={isPythonFinance ? pythonFinanceReadingBook : rVisualizationReadingBook}
         language={language}
@@ -324,7 +343,7 @@ export default async function SessionPage({
         </section>
       )}
 
-      {readingBlocks(content).map(({ kind, content: part }, i) => {
+      {readingBlocks(orientation?.body ?? content).map(({ kind, content: part }, i) => {
         if (kind === "answer") {
           return (
             <details
@@ -390,6 +409,7 @@ export default async function SessionPage({
           </div>
         );
       })}
+      {modelFigure && <ReadingFigure data={modelFigure} lang={lang} />}
       {session.type === "PROJECT" && (
         <StudentProject
           sessionId={sessionId}

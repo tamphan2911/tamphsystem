@@ -5,19 +5,11 @@ import json
 import re
 import sys
 from pathlib import Path
-from xml.sax.saxutils import escape
+from xml.sax.saxutils import escape, quoteattr
 
-from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import ParagraphStyle
-from reportlab.pdfbase import pdfmetrics
-from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import Flowable, PageBreak, Paragraph, SimpleDocTemplate, Spacer
-
-
-INK = colors.HexColor("#12243a")
-BLUE = colors.HexColor("#205b90")
-RULE = colors.HexColor("#c7d7e5")
+from learn_pdf_style import RULE, fonts, page_chrome, styles
 
 
 class WorkArea(Flowable):
@@ -47,66 +39,50 @@ def write_worksheet(item, output):
         topMargin=49, bottomMargin=48, title=item["title"],
         author="TampH Learning Hub", invariant=True,
     )
-    styles = {
-        "label": ParagraphStyle("label", fontName="WorksheetBold", fontSize=10,
-                                leading=14, textColor=BLUE, spaceAfter=10),
-        "title": ParagraphStyle("title", fontName="WorksheetBold", fontSize=24,
-                                leading=31, textColor=INK, spaceAfter=17),
-        "head": ParagraphStyle("head", fontName="WorksheetBold", fontSize=13,
-                               leading=18, textColor=INK, spaceAfter=6),
-        "body": ParagraphStyle("body", fontName="Worksheet", fontSize=11,
-                               leading=17, textColor=INK, spaceAfter=10),
-    }
+    design = styles()
 
     def para(value, style="body"):
-        return Paragraph(escape(value), styles[style])
-
-    def footer(canvas, _doc):
-        page = canvas.getPageNumber()
-        canvas.setStrokeColor(RULE)
-        canvas.line(48, 40, A4[0] - 48, 40)
-        canvas.setFillColor(BLUE)
-        canvas.setFont("Worksheet", 9)
-        canvas.drawString(48, 25, "TampH Learning Hub | " + (
-            "Phiếu thực hành tự biên soạn" if vi else "Original practice material"
-        ))
-        canvas.drawRightString(A4[0] - 48, 25, str(page))
+        return Paragraph(escape(value), design[style])
 
     story = [
-        para("HỌC MÁY / THỰC HÀNH" if vi else "MACHINE LEARNING / PRACTICE", "label"),
+        para(item["course"] + (" / Thực hành" if vi else " / Worksheet"), "eyebrow"),
         para(item["title"], "title"),
-        para("Dữ liệu và giả định" if vi else "Inputs and assumptions", "head"),
+        para("1. Phương pháp cần nắm" if vi else "1. Method to review", "heading"),
+        para(item["model"], "sub"),
+        *[para(step) for step in item["method"]],
+        para("2. Dữ liệu và giả định" if vi else "2. Inputs and assumptions", "heading"),
         para(item["setup"]),
-        para("Việc cần làm" if vi else "Your tasks", "head"),
+        para("3. Việc cần làm" if vi else "3. Your tasks", "heading"),
     ]
     for n, task in enumerate(item["tasks"], 1):
         story.append(para(f"{n}. {task}"))
     story.extend([
         Spacer(1, 7),
-        para("Ghi kết quả chạy và cách kiểm tra" if vi else "Record your output and how you checked it", "head"),
-        WorkArea(),
+        para("Ghi kết quả và cách kiểm tra" if vi else "Record your output and how you checked it", "sub"),
+        WorkArea(3),
         PageBreak(),
-        para("HỌC MÁY / ĐÁP ÁN" if vi else "MACHINE LEARNING / ANSWER KEY", "label"),
+        para(item["course"] + (" / Giải thích đáp án" if vi else " / Answer guide"), "eyebrow"),
         para(item["title"], "title"),
-        para("Đối chiếu kết quả" if vi else "Check your results", "head"),
+        para("4. Đối chiếu kết quả" if vi else "4. Check your results", "heading"),
     ])
     story.extend(para(answer) for answer in item["checks"])
     story.extend([
         Spacer(1, 7),
-        para("Rút kinh nghiệm từ kết quả" if vi else "Interpretation and limits", "head"),
+        para("5. Diễn giải và giới hạn" if vi else "5. Interpretation and limits", "heading"),
         para(item["connections"]),
     ])
-    doc.build(story, onFirstPage=footer, onLaterPages=footer)
+    if item.get("source"):
+        label, url = item["source"]
+        story.append(Paragraph(f'{escape(label)}. <link href={quoteattr(url)} color="#9e3c28"><u>Source</u></link>', design["small"]))
+    chrome = page_chrome(item["course"], vi)
+    doc.build(story, onFirstPage=chrome, onLaterPages=chrome)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=Path("apps/web/public/course-materials/further-reading"))
-    parser.add_argument("--font", default="C:/Windows/Fonts/arial.ttf")
-    parser.add_argument("--bold-font", default="C:/Windows/Fonts/arialbd.ttf")
     args = parser.parse_args()
-    pdfmetrics.registerFont(TTFont("Worksheet", args.font))
-    pdfmetrics.registerFont(TTFont("WorksheetBold", args.bold_font))
+    fonts()
     args.output.mkdir(parents=True, exist_ok=True)
     for item in json.load(sys.stdin):
         write_worksheet(item, args.output)

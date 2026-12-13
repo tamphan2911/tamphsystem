@@ -1,89 +1,125 @@
-"""Render original, bilingual opening readings from the course source."""
+"""Generate course-authored study readings, not publisher excerpts."""
 
+import argparse
 import json
-import os
 import subprocess
-import sys
 from pathlib import Path
-from xml.sax.saxutils import escape
+from xml.sax.saxutils import escape, quoteattr
 
-from pypdf import PdfReader
-from reportlab.lib.colors import HexColor
+import fitz
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import ParagraphStyle
-from reportlab.pdfbase import pdfmetrics
-from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import KeepTogether, Paragraph, SimpleDocTemplate
+from reportlab.platypus import KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+
+from learn_pdf_style import ACCENT, PANEL, RULE, fonts, page_chrome, styles
+
 
 ROOT = Path(__file__).resolve().parents[1]
-FONT_DIR = Path(os.environ.get("SECTION_NOTES_FONT_DIR", Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"))
-pdfmetrics.registerFont(TTFont("Reading", str(FONT_DIR / "arial.ttf")))
-pdfmetrics.registerFont(TTFont("ReadingBold", str(FONT_DIR / "arialbd.ttf")))
-
-code = """
-import { sectionOpenings } from './packages/db/prisma/learning-content/section-openings/index.ts';
-import { openingNotesPath } from './packages/db/prisma/learning-content/section-openings/model.ts';
-console.log(JSON.stringify(Object.entries(sectionOpenings).flatMap(([course, units]) =>
-  Object.entries(units).filter(([, topic]) => !topic.readings?.length).flatMap(([key, topic]) =>
-    [0, 1].map(lang => ({ topic, lang, path: openingNotesPath(course, key, lang) }))))));
-"""
-if len(sys.argv) > 1:
-    code = """
-import { theoryTargets } from './packages/db/prisma/learning-content/theory-depth/index.ts';
-import { depthReadingPath } from './packages/db/prisma/learning-content/theory-depth/model.ts';
-const courseId = process.argv[1];
-console.log(JSON.stringify(theoryTargets.filter(t => t.courseId === courseId && t.visual?.openingReading)
-  .flatMap(t => [0, 1].map(lang => {
-    const { title, example, check, reference } = t.visual.openingReading;
-    const [heading, concept, boundary] = t.note;
-    return { lang, path: depthReadingPath(t, lang), topic: {
-      title, example, practice: [check],
-      theory: [[heading, concept], [['Conditions and limits', 'Điều kiện và giới hạn'], boundary]],
-      reference: { name: reference[0], url: reference[1] },
-      original: true,
-    } };
-  }))));
-"""
-notes = json.loads(subprocess.check_output(["node", "--import", "tsx", "--input-type=module", "-e", code, *sys.argv[1:]], cwd=ROOT, encoding="utf-8"))
-if not notes:
-    raise SystemExit("No matching opening readings")
-
-ink = HexColor("#182432")
-accent = HexColor("#275975")
-heading = ParagraphStyle("Heading", fontName="ReadingBold", fontSize=13, leading=17, spaceAfter=5, textColor=accent)
-title = ParagraphStyle("Title", parent=heading, fontSize=23, leading=28, spaceAfter=14, textColor=ink)
-body = ParagraphStyle("Body", fontName="Reading", fontSize=10.5, leading=15, spaceAfter=12, textColor=ink)
 
 
-def footer(canvas, document):
-    canvas.setFont("Reading", 9)
-    canvas.setFillColor(accent)
-    canvas.drawString(document.leftMargin, 30, "TamphSystem Learn")
-    canvas.drawRightString(A4[0] - document.rightMargin, 30, str(document.page))
+def render(item, output):
+    lang = item["lang"]
+    t = lambda en, vi: (en, vi)[lang]
+    course = item["course"][lang]
+    title = item["reading"][lang]
+    unit = item["title"][lang]
+    path = output / Path(item["path"]).name
+    design = styles()
+    story = []
+
+    def add(text, kind="body"):
+        story.append(Paragraph(escape(text), design[kind]))
+
+    add(course + "  •  " + t("Section reading", "Tài liệu đọc theo phần"), "eyebrow")
+    add(title, "title")
+    if unit != title:
+        add(t("Section: ", "Phần học: ") + unit, "small")
+    if item.get("objective"):
+        add(item["objective"][lang], "callout")
+    add(t("1. Concepts and reasoning", "1. Khái niệm và cách lập luận"), "heading")
+    for heading, content in item["theory"]:
+        add(heading[lang], "sub")
+        add(content[lang])
+    if item.get("boundary"):
+        add(t("Check the conditions: ", "Điều kiện cần kiểm tra: ") + item["boundary"][lang], "callout")
+
+    comparison = item.get("comparison", [])
+    concepts = item.get("concepts", [])
+    if comparison or concepts:
+        add(t("2. Distinctions and implications", "2. Phân biệt và diễn giải"), "heading")
+        if comparison:
+            columns = [[Paragraph(escape(text), design["small"]) for text in row] for row in
+                       [(t("Concept", "Khái niệm"), t("Distinction to retain", "Điểm cần phân biệt")),
+                        *((name[lang], description[lang]) for name, description in comparison)]]
+            table = Table(columns, colWidths=[154, A4[0] - 104 - 154], repeatRows=1)
+            table.setStyle(TableStyle([
+                ("BACKGROUND", (0, 0), (-1, 0), PANEL),
+                ("LINEBELOW", (0, 0), (-1, -1), .5, RULE),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("TOPPADDING", (0, 0), (-1, -1), 7),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+            ]))
+            story.append(table)
+        for concept in concepts:
+            add(concept["title"][lang], "sub")
+            add(concept["content"][lang])
+            if concept.get("detail"):
+                add(concept["detail"][lang])
+            if concept.get("boundary"):
+                add(concept["boundary"][lang], "small")
+
+    add(t("3. Worked application", "3. Ví dụ vận dụng") if comparison or concepts else
+        t("2. Worked application", "2. Ví dụ vận dụng"), "heading")
+    add(item["example"][lang])
+    practice_index = len(story) - 2  # Keep the worked application with its practice and source.
+    add(t("4. Review and practice", "4. Ôn tập và tự kiểm tra") if comparison or concepts else
+        t("3. Review and practice", "3. Ôn tập và tự kiểm tra"), "heading")
+    add(item["practice"][0][lang], "callout")
+    if len(item["practice"]) > 1:
+        story.append(Spacer(1, 6))
+        add(t("Answer and reasoning", "Đáp án và giải thích"), "sub")
+        add(item["practice"][1][lang])
+    if item.get("next"):
+        add(t("Next in this section", "Bài học tiếp theo"), "sub")
+        add(item["next"][lang])
+    if item.get("reference"):
+        ref = item["reference"]
+        add(t("Further reference", "Tài liệu tham khảo"), "sub")
+        story.append(Paragraph(
+            f'{escape(ref["name"])}. <link href={quoteattr(ref["url"])} color="{ACCENT.hexval().replace("0x", "#")}"><u>Source</u></link>',
+            design["small"],
+        ))
+
+    story[practice_index:] = [KeepTogether(story[practice_index:])]
+    doc = SimpleDocTemplate(str(path), pagesize=A4, title=title, author="TamphSystem Learn",
+                            topMargin=55, bottomMargin=56, leftMargin=52, rightMargin=52,
+                            invariant=True, pageCompression=1)
+    chrome = page_chrome(course, lang == 1)
+    doc.build(story, onFirstPage=chrome, onLaterPages=chrome)
+    with fitz.open(path) as pdf:
+        contents = " ".join(page.get_text() for page in pdf)
+        assert len(contents.split()) >= 240, (path, len(contents.split()))
+        assert all("TamphSystem Learn" in page.get_text() for page in pdf), path
+        assert unit in contents.replace("\n", " ") or title in contents.replace("\n", " "), path
+        for page in pdf:
+            assert all(block[1] > 12 and block[3] < A4[1] - 10 for block in page.get_text("blocks")), path
+        return len(pdf), len(contents.split())
 
 
-for item in notes:
-    topic, lang = item["topic"], item["lang"]
-    file = ROOT / "apps/web/public" / item["path"].lstrip("/")
-    story = [Paragraph(escape(topic["title"][lang]), title)]
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--contains", help="Generate only files whose name contains this string")
+    parser.add_argument("--output", type=Path, default=ROOT / "apps/web/public/course-materials/further-reading")
+    args = parser.parse_args()
+    args.output.mkdir(parents=True, exist_ok=True)
+    fonts()
+    raw = subprocess.check_output(["node", "--import", "tsx", "scripts/export-learn-opening-readings.ts"], cwd=ROOT)
+    readings = [item for item in json.loads(raw) if not args.contains or args.contains in item["path"]]
+    if not readings:
+        raise SystemExit("No matching course readings")
+    sizes = [render(item, args.output) for item in readings]
+    print(f"{len(sizes)} PDFs; {sum(pages for pages, _ in sizes)} pages; "
+          f"{min(words for _, words in sizes)}–{max(words for _, words in sizes)} extracted words each")
 
-    def section(label, text):
-        story.append(KeepTogether([Paragraph(escape(label), heading), Paragraph(escape(text), body)]))
 
-    if topic.get("original"):
-        story.append(Paragraph(("Original course reading. This is not a textbook excerpt.", "Bài đọc do khóa học biên soạn, không phải trích đoạn giáo trình.")[lang], body))
-    if "objective" in topic:
-        section(("Learning objective", "Mục tiêu học tập")[lang], topic["objective"][lang])
-    for label, text in topic["theory"]:
-        section(label[lang], text[lang])
-    section(("Worked example", "Ví dụ có lời giải")[lang], topic["example"][lang])
-    section(("Check your understanding", "Tự kiểm tra")[lang], topic["practice"][0][lang])
-    if topic.get("reference"):
-        label = escape(topic["reference"]["name"])
-        url = escape(topic["reference"]["url"], {'"': '&quot;'})
-        story.append(Paragraph(f'<link href="{url}" color="#275975">{label}</link>', body))
-    doc = SimpleDocTemplate(str(file), pagesize=A4, title=topic["title"][lang], author="TamphSystem Learn", topMargin=52, bottomMargin=52, leftMargin=55, rightMargin=55, invariant=1)
-    doc.build(story, onFirstPage=footer, onLaterPages=footer)
-    pdf = PdfReader(file)
-    assert 1 <= len(pdf.pages) <= 2 and topic["title"][lang].split(":")[0] in " ".join(pdf.pages[0].extract_text().split()), file
-    print(item["path"])
+if __name__ == "__main__":
+    main()

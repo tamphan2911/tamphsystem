@@ -31,6 +31,7 @@ import { theoryDepthFigures } from "../theory-depth/figures";
 import { businessSystemsFigures } from "../theory-depth/business-systems-figures";
 import { securitiesFigures } from "../theory-depth/securities-figures";
 import { securitiesVietnamFigures } from "../securities-analysis/vietnam-figures";
+import { securitiesValuationFigures } from "../securities-analysis/valuation-figures";
 import { investmentFigures } from "../theory-depth/investment-figures";
 import { remasteredInvestmentFigures } from "../financial-investment/remaster-figures";
 import { derivativesFigures } from "../theory-depth/derivatives-figures";
@@ -45,6 +46,7 @@ import { financeLabFigures } from "../uel/finance-python-lab-structure";
 import { appliedRCodeFigures } from "../uel/r-applied/companions";
 import { scienceCodingFigures } from "../data-science-coding-companions";
 import { mlCodeStructures } from "../uel/ml-code-structure";
+import { mlEvaluationFigures } from "../uel/ml-evaluation-figures";
 import { chartAuditFigureEntry } from "../data-visualization/chart-audit-reference";
 import { dispatchProjectFigures } from "../large-scale-data-analytics/capstone-companion";
 import { econometricsCapstoneFigures } from "../econometrics/capstone-companions";
@@ -72,6 +74,7 @@ export const readingFigureCatalog = {
   ...appliedRCodeFigures,
   ...scienceCodingFigures,
   ...mlCodeStructures,
+  ...mlEvaluationFigures,
   ...chartAuditFigureEntry,
   ...dispatchProjectFigures,
   ...econometricsCapstoneFigures,
@@ -92,6 +95,7 @@ export const readingFigureCatalog = {
   ...businessSystemsFigures,
   ...securitiesFigures,
   ...securitiesVietnamFigures,
+  ...securitiesValuationFigures,
   ...investmentFigures,
   ...remasteredInvestmentFigures,
   ...derivativesFigures,

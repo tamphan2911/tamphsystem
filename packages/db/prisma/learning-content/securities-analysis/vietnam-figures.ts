@@ -51,62 +51,109 @@ const pattern = (
     "time-series",
   );
 export const securitiesVietnamFigures: Record<string, ReadingFigure> = {
-  "securities-claim-map": flow(
-    securityClaimsId + "-instruments-and-boundary",
-    p("What has the buyer acquired?", "Người mua có quyền gì?"),
-    p(
-      "Start with the documents: similar names do not create identical rights.",
-      "Bắt đầu từ văn bản: tên gọi gần giống nhau không tạo ra quyền giống nhau.",
+  "securities-claim-map": {
+    kind: "matrix",
+    target: { id: securityClaimsId + "-instruments-and-boundary" },
+    inline: true,
+    title: p("What has the buyer acquired?", "Người mua có quyền gì?"),
+    caption: p(
+      "These are three kinds of claim, not stages or a priority ranking. Check the actual terms before inferring rights.",
+      "Đây là ba loại quyền, không phải các bước hay thứ tự ưu tiên. Hãy đọc đúng điều khoản để xác định quyền.",
     ),
-    [
-      node(
-        p("Stock", "Cổ phiếu"),
-        p(
-          "Ownership and a residual claim",
-          "Quyền sở hữu và hưởng phần còn lại",
-        ),
-      ),
-      node(
-        p("Bond", "Trái phiếu"),
-        p("Contractual debt claim", "Quyền đòi nợ theo điều khoản"),
-      ),
-      node(
-        p("Derivative", "Phái sinh"),
-        p("Exposure through a contract", "Quyền và nghĩa vụ theo hợp đồng"),
-      ),
+    corner: p("Instrument", "Công cụ"),
+    columns: [
+      p("Right or obligation", "Quyền hoặc nghĩa vụ"),
+      p("Example", "Ví dụ"),
     ],
-  ),
-  "securities-stock-methods": flow(
-    securityIssuerId + "-fundamental-and-technical",
-    p("Evidence, method and conclusion", "Bằng chứng, phương pháp và kết luận"),
-    p(
-      "Don't treat agreement between a valuation model and a price indicator as independent proof.",
-      "Đừng coi định giá và chỉ báo giá cùng hướng là hai bằng chứng độc lập chứng minh kết luận.",
+    rows: [
+      {
+        label: p("Stock", "Cổ phiếu"),
+        cells: [
+          p(
+            "Ownership and a residual claim",
+            "Quyền sở hữu và hưởng phần còn lại",
+          ),
+          p("FPT common share", "Cổ phiếu phổ thông FPT"),
+        ],
+      },
+      {
+        label: p("Bond", "Trái phiếu"),
+        cells: [
+          p("Contractual debt claim", "Quyền đòi nợ theo điều khoản"),
+          p("Vietnamese government bond", "Trái phiếu Chính phủ Việt Nam"),
+        ],
+      },
+      {
+        label: p("Derivative", "Phái sinh"),
+        cells: [
+          p(
+            "Contract exposure to a reference asset",
+            "Quyền và nghĩa vụ theo hợp đồng gắn với tài sản cơ sở",
+          ),
+          p("VN30 index futures", "Hợp đồng tương lai chỉ số VN30"),
+        ],
+      },
+    ],
+  },
+  "securities-stock-methods": {
+    kind: "matrix",
+    target: { id: securityIssuerId + "-fundamental-and-technical" },
+    inline: true,
+    title: p(
+      "Two ways to investigate the same stock",
+      "Hai cách phân tích cùng một cổ phiếu",
     ),
-    [
-      node(
-        p("Fundamental", "Cơ bản"),
-        p(
-          "Disclosure → cash-flow assumptions → value range",
-          "Công bố → giả định dòng tiền → khoảng giá trị",
-        ),
-      ),
-      node(
-        p("Technical", "Kỹ thuật"),
-        p(
-          "Trading records → repeatable rules → description",
-          "Dữ liệu giao dịch → quy tắc rõ ràng → mô tả giá",
-        ),
-      ),
-      node(
-        p("Reconcile", "Đối chiếu"),
-        p(
-          "State the date, risk and what would change each conclusion.",
-          "Ghi ngày, rủi ro và yếu tố có thể làm đổi từng kết luận.",
-        ),
-      ),
+    caption: p(
+      "The methods answer different questions. If you use both, date each conclusion and say what would change it; agreement is not independent proof.",
+      "Hai phương pháp trả lời hai câu hỏi khác nhau. Nếu dùng cả hai, ghi ngày phân tích và điều kiện làm đổi từng kết luận; kết quả cùng hướng chưa đủ để chứng minh.",
+    ),
+    corner: p("Compare", "Tiêu chí"),
+    columns: [
+      p("Fundamental analysis", "Phân tích cơ bản"),
+      p("Technical analysis", "Phân tích kỹ thuật"),
     ],
-  ),
+    rows: [
+      {
+        label: p("Question", "Câu hỏi"),
+        cells: [
+          p(
+            "What value do the business and its risks justify?",
+            "Hoạt động và rủi ro của doanh nghiệp hỗ trợ mức giá trị nào?",
+          ),
+          p(
+            "What pattern does an explicit rule identify?",
+            "Quy tắc đã định nhận diện đặc điểm gì trên đồ thị?",
+          ),
+        ],
+      },
+      {
+        label: p("Evidence", "Bằng chứng"),
+        cells: [
+          p(
+            "Operating drivers and issuer disclosures",
+            "Yếu tố chi phối hoạt động và công bố doanh nghiệp",
+          ),
+          p(
+            "Historical price and volume",
+            "Giá và khối lượng giao dịch lịch sử",
+          ),
+        ],
+      },
+      {
+        label: p("Output", "Kết quả"),
+        cells: [
+          p(
+            "Value range under stated assumptions",
+            "Khoảng giá trị theo giả định đã nêu",
+          ),
+          p(
+            "Dated pattern or signal, with invalidation criteria",
+            "Mẫu hình hoặc tín hiệu có ngày và điều kiện bác bỏ",
+          ),
+        ],
+      },
+    ],
+  },
   "securities-report-flow": flow(
     securityIssuerId + "-vietnam-equity-research",
     p(

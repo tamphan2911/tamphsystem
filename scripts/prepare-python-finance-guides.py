@@ -15,7 +15,6 @@ from urllib.parse import urljoin
 from xml.sax.saxutils import escape, quoteattr
 
 from matplotlib import get_data_path
-from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.pdfbase import pdfmetrics
@@ -24,10 +23,11 @@ from reportlab.platypus import (
     Image,
     PageBreak,
     Paragraph,
-    Preformatted,
+    Preformatted, Table, TableStyle,
     SimpleDocTemplate,
     Spacer,
 )
+from learn_pdf_style import ACCENT, INK, MUTED, PANEL, RULE, fonts, page_chrome
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = json.loads(
@@ -46,6 +46,46 @@ class Example:
     code: str
     output: str
     figure: str | None = None
+
+
+MODEL_NOTES = {
+    "workflow": (
+        "Start with quantities, not with a rounded fee. Multiplying quantity by price produces gross proceeds; the proportional and fixed charges then enter once. Decimal values constructed from text preserve the chosen decimal amount, while the rounding rule defines when the amount becomes a payable number of đồng. Rounding each component independently can change the final fee. Check that the result changes with quantity but the fixed component does not. If terminal and notebook disagree, compare interpreters before changing the calculation.",
+        "Bắt đầu từ số lượng và đơn giá, chưa làm tròn phí. Tích hai số là tổng tiền bán; phí theo tỷ lệ và phí cố định chỉ tính một lần. Decimal tạo từ chuỗi giữ đúng giá trị thập phân đã nhập; quy tắc làm tròn quyết định lúc nào quy về số đồng phải trả. Làm tròn từng khoản riêng có thể lệch phí cuối. Khi đổi số lượng, số tiền phải đổi nhưng phần phí cố định giữ nguyên. Nếu terminal và notebook cho kết quả khác nhau, đối chiếu trình thông dịch trước khi sửa phép tính.",
+    ),
+    "collections": (
+        "An account identifier is a label, not a quantity: converting 0012 to an integer loses the formatting needed for joins and reconciliations. A missing balance does not establish zero exposure. Keep a separate denominator for records with a known value, and make its meaning visible beside the total. When a file has mixed blanks and zeroes, filter blanks before conversion but retain the string '0' as a confirmed observation. Recheck that each original ID still maps to exactly one row.",
+        "Mã tài khoản là nhãn chứ không phải số lượng: đổi 0012 thành số nguyên sẽ mất định dạng cần cho ghép bảng và đối chiếu. Ô trống không chứng minh số dư bằng 0. Đếm riêng số dòng có số liệu và ghi rõ con số đó cạnh tổng tiền. Khi tệp có cả ô trống và số 0, loại ô trống trước khi chuyển kiểu nhưng giữ chuỗi '0' vì đó là quan sát đã xác nhận. Kiểm tra mỗi mã gốc còn ứng với đúng một dòng.",
+    ),
+    "panels": (
+        "A panel has both an entity and a time coordinate. Decide whether you need one row per entity or one result next to every original row. A group aggregate reduces the number of rows, whereas transform repeats a group's statistic at the positions where it applies. Centering within each asset is not the same as centering by the mean of the full table. Check that deviations sum to zero within each group, subject to rounding, and that the original order and entity identifiers remain unchanged.",
+        "Dữ liệu bảng có hai chiều: đối tượng và thời gian. Xác định cần một dòng cho mỗi đối tượng hay một kết quả ngay bên cạnh mỗi dòng gốc. Tổng hợp theo nhóm làm giảm số dòng; transform đưa thống kê của nhóm về đúng vị trí áp dụng. Trừ trung bình riêng của từng mã khác với trừ trung bình toàn bảng. Kiểm tra tổng độ lệch từng nhóm bằng 0 trong sai số làm tròn; thứ tự và mã gốc phải giữ nguyên.",
+    ),
+    "numpy": (
+        "Pair observations by position only after checking that each position represents the next scheduled interval. Dropping missing prices first would connect dates that were not adjacent and turn a multi-session move into an apparent daily return. An equal pair produces a real zero; an invalid pair stays unavailable. Keep the validity mask and verify its count independently from the returned values. Do not include placeholder values when computing average returns or volatility.",
+        "Chỉ ghép theo vị trí sau khi biết mỗi vị trí ứng với khoảng giao dịch kế tiếp. Nếu bỏ giá thiếu trước, hai ngày không liền nhau có thể bị nối lại và biến động nhiều phiên bị đọc nhầm thành tỷ suất ngày. Hai giá bằng nhau cho tỷ suất 0 thực; cặp không hợp lệ vẫn phải để thiếu. Giữ mặt nạ hợp lệ và kiểm tra số phần tử riêng với kết quả. Không đưa giá trị giữ chỗ vào bình quân hay độ biến động.",
+    ),
+    "pandas": (
+        "Before merging, state what one row means on each side and which columns identify it. A many-to-one lookup can enrich a transaction without changing the transaction count, but duplicated lookup keys can silently repeat amounts. Inspect keys before joining, use a cardinality check, and inspect unmatched records separately rather than treating their attributes as confirmed zeroes. Reconcile the original amount sum and row count independently of the joined columns.",
+        "Trước khi ghép, nêu mỗi dòng ở hai bảng đại diện cho gì và cột nào nhận diện dòng. Ghép nhiều-một có thể bổ sung thông tin mà không đổi số giao dịch, nhưng khóa tra cứu trùng dễ làm tiền bị lặp. Kiểm tra khóa trước, kiểm tra quan hệ khi ghép và xem riêng dòng không khớp thay vì coi thuộc tính thiếu là số 0 đã xác nhận. Đối chiếu tổng tiền và số dòng gốc độc lập với các cột ghép thêm.",
+    ),
+    "visualization": (
+        "A time-series line describes observations in order. Its vertical scale and reference line must use the same unit as the plotted returns. A policy threshold is a stated rule, not an estimate of a long-run average. Distinguish a breach from an observation exactly on the threshold. A figure may reveal the dates to inspect, but confirm the breach count in the underlying table before reporting it.",
+        "Đường thời gian thể hiện quan sát theo thứ tự. Trục tung và đường tham chiếu phải dùng cùng đơn vị với tỷ suất. Ngưỡng chính sách là quy tắc đã đặt, không phải trung bình dài hạn ước lượng. Phân biệt phiên vượt ngưỡng với phiên nằm đúng ngưỡng. Đồ thị giúp tìm ngày cần xem; trước khi báo cáo, đếm lại số phiên vi phạm từ bảng dữ liệu.",
+    ),
+    "time-series": (
+        "A label at the end of a period does not establish when every input was available. Specify the window boundaries, label convention, and treatment of missing dates before aggregation. For a month-end closing price, selecting the last observation is different from averaging weekly observations. Compare the counts and dates behind each output period. If an incomplete period appears, keep it identified so it cannot be mistaken for a comparable full period.",
+        "Nhãn cuối kỳ không cho biết lúc nào mọi đầu vào đã có. Trước khi gộp, nêu ranh giới kỳ, cách đặt nhãn và cách xử lý ngày thiếu. Chọn giá cuối tháng khác lấy trung bình các giá tuần. Kiểm tra số quan sát và ngày đứng sau từng kỳ. Nếu xuất hiện kỳ chưa đủ dữ liệu, đánh dấu để không bị so ngang với kỳ đầy đủ.",
+    ),
+    "volatility": (
+        "Separate the forecast error, the variance forecast, and the count below a price threshold. Squaring an error removes its sign, so equal positive and negative shocks contribute equally to the symmetric update in this example. Variance remains in squared units; take the square root for volatility in the original units. A handful of simulated prices illustrates the threshold rule, not a precise probability estimate. State whether the rule is strict before comparing counts.",
+        "Tách sai số dự báo, phương sai dự báo và số giá dưới ngưỡng. Bình phương sai số làm mất dấu, nên cú sốc âm và dương cùng độ lớn tác động như nhau trong công thức đối xứng này. Phương sai có đơn vị bình phương; lấy căn để ra độ biến động theo đơn vị gốc. Một số ít giá mô phỏng minh họa quy tắc ngưỡng chứ không ước lượng xác suất chính xác. Quy định có lấy dấu bằng không trước khi so số đếm.",
+    ),
+    "model-validation": (
+        "The training window determines what the model may learn; the later test window represents what it must predict without adjustment. Fit transformations using only training rows, then apply the learned transformation to evaluation rows. Compare on common eligible observations and with the same loss definition. A lower error is evidence for that split and metric, not a guarantee in future regimes. Retain a naive baseline and recheck that the final outcome was not available at prediction time.",
+        "Cửa sổ huấn luyện quy định mô hình được học gì; cửa sổ kiểm tra sau đó cho biết phải dự báo gì khi không được chỉnh mô hình. Chỉ học phép biến đổi từ dòng huấn luyện, rồi áp phép đã học cho tập đánh giá. So trên các quan sát đủ điều kiện như nhau và dùng cùng cách đo sai số. Sai số thấp hơn là bằng chứng trong lần chia và chỉ tiêu đó, không bảo đảm cho giai đoạn khác. Giữ mô hình chuẩn đơn giản và xác minh chưa biết kết quả cuối lúc dự báo.",
+    ),
+}
 
 
 EXAMPLES = {
@@ -314,13 +354,6 @@ Last actual MAE: 2.67 million VND""",
     ),
 }
 
-INK = colors.HexColor("#182a33")
-ACCENT = colors.HexColor("#176660")
-MUTED = colors.HexColor("#4e626c")
-PANEL = colors.HexColor("#edf3f5")
-RULE = colors.HexColor("#b1c7cd")
-
-
 def text_style(name, font="Guide", size=10, leading=14, **options):
     return ParagraphStyle(
         name, fontName=font, fontSize=size, leading=leading,
@@ -331,11 +364,11 @@ def text_style(name, font="Guide", size=10, leading=14, **options):
 def guide_page(guide, example, lang, folder):
     vi = lang == "vi"
     index = int(vi)
-    body = text_style("body")
-    kicker = text_style("kicker", "GuideBold", 8.5, 11, textColor=ACCENT)
-    title = text_style("title", "GuideBold", 22, 27, spaceBefore=4, spaceAfter=8)
-    heading = text_style("heading", "GuideBold", 10, 13, spaceBefore=8, spaceAfter=3)
-    small = text_style("small", size=8.5, leading=12, textColor=MUTED)
+    body = text_style("body", "Learn", size=10.5, leading=15)
+    kicker = text_style("kicker", "LearnBold", 8.5, 11, textColor=ACCENT)
+    title = text_style("title", "LearnBold", 22, 27, spaceBefore=4, spaceAfter=8)
+    heading = text_style("heading", "LearnBold", 12, 16, spaceBefore=11, spaceAfter=5, textColor=ACCENT, keepWithNext=True)
+    small = text_style("small", "Learn", size=9, leading=13, textColor=MUTED)
     code_style = text_style(
         "code", "GuideMono", 7.9, 10.6, backColor=PANEL,
         borderPadding=(4, 8, 4, 8), leftIndent=8, rightIndent=8,
@@ -356,30 +389,55 @@ def guide_page(guide, example, lang, folder):
         source_lines.append(
             f'{escape(source["title"])} ({("tr." if vi else "pp.")} '
             f'{escape(source["pages"])}). '
-            f'<link href={quoteattr(url)} color="#176660"><u>Source</u></link>'
+            f'<link href={quoteattr(url)} color="#9e3c28"><u>Source</u></link>'
         )
+    steps = [
+        ("Đầu vào", "Input", example.case[index]),
+        ("Xử lý", "Transformation", example.method[index]),
+        ("Kiểm chứng", "Verification", "So sánh đầu ra khi chạy với khối kết quả đã kiểm tra bên dưới." if vi else "Compare your output with the verified result below."),
+    ]
+    outline = Table([[Paragraph(escape(vn if vi else en), heading), Paragraph(escape(prose), body)] for vn, en, prose in steps],
+                    colWidths=[106, 399])
+    outline.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (0, -1), PANEL), ("LINEBELOW", (0, 0), (-1, -1), .5, RULE),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"), ("TOPPADDING", (0, 0), (-1, -1), 7),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
+    ]))
     story = [
         Paragraph("Python trong tài chính / Bài thực hành" if vi else "Python for Finance / Practice guide", kicker),
         Paragraph(escape(guide["title"][lang]), title),
-        Paragraph(escape(example.case[index]), body),
+        Paragraph("1. Cấu trúc và cách kiểm tra chương trình" if vi else "1. Program structure and verification", heading),
+        outline,
         Spacer(1, 5),
         Paragraph(escape(runtime), small),
-        Paragraph("Ví dụ có lời giải" if vi else "Worked example", heading),
+        Paragraph("Điều kiện và lỗi thường gặp" if vi else "Assumptions and common errors", heading),
+        Paragraph(escape(MODEL_NOTES[guide["slug"]][index]), body),
+        Paragraph("2. Ví dụ có lời giải" if vi else "2. Worked example", heading),
         Preformatted(example.code, code_style),
         Paragraph("Kết quả đã kiểm tra" if vi else "Verified output", heading),
         Preformatted(example.output, code_style),
     ]
     if example.figure:
+        story.append(PageBreak())
+        story.append(Paragraph("Kết quả trực quan" if vi else "Visual output", heading))
         story.append(Spacer(1, 5))
         story.append(Image(str(folder / example.figure), width=310, height=108.5))
         story.append(Paragraph(
             "Đường đứt đánh dấu ngưỡng -1%. Trục biểu đồ dùng tiếng Anh."
             if vi else "The dashed line marks the -1% threshold.", small,
         ))
+        story.append(Paragraph(
+            "Đối chiếu các điểm dưới đường đứt với dữ liệu trước khi đếm số phiên vi phạm. Nếu đổi ngưỡng, cập nhật đồng thời phép thử trong mã và đường tham chiếu. Giữ nguyên dữ liệu để so tác động của riêng ngưỡng."
+            if vi else "Match the observations below the dashed line to the input table before counting breaches. When changing the threshold, update the test and the reference line together. Keep the input series fixed to isolate the effect of the threshold.", body,
+        ))
+    elif guide["slug"] in {"workflow", "pandas", "time-series", "model-validation"}:
+        story.append(PageBreak())
+        story.append(Paragraph("Kiểm tra sau khi chạy" if vi else "Checks after running", heading))
+        story.append(Paragraph(escape(example.method[index]), body))
     story.extend([
-        Paragraph("Giải thích kết quả" if vi else "Interpret the result", heading),
-        Paragraph(escape(example.method[index]), body),
-        Paragraph("Tự thực hành" if vi else "Try it yourself", heading),
+        Paragraph("3. Kiểm tra trên đầu vào đã thay đổi" if vi else "3. Check a changed input", heading),
+        Paragraph("Chạy bản gốc trước. Sau khi đổi đúng dữ liệu yêu cầu, chạy lại từ đầu. Lưu riêng kết quả gốc và kết quả mới, cùng một điều không đổi." if vi else
+                  "Run the original first. After changing the requested input, rerun from a clean state. Record the original and revised outputs and name one property that stayed unchanged.", body),
         Paragraph(escape(example.practice[index]), body),
         Paragraph("Đọc thêm (tiếng Anh)" if vi else "Further reading (English)", heading),
         Paragraph(
@@ -391,21 +449,8 @@ def guide_page(guide, example, lang, folder):
     return story
 
 
-def footer(canvas, document):
-    y = 36
-    canvas.setStrokeColor(RULE)
-    canvas.line(document.leftMargin, y + 10, A4[0] - document.rightMargin, y + 10)
-    canvas.setFillColor(MUTED)
-    canvas.setFont("Guide", 8)
-    label = (
-        "Tình huống tài chính giả lập"
-        if document.page == 2 else "Synthetic finance example"
-    )
-    canvas.drawString(document.leftMargin, y - 2, label)
-    canvas.drawRightString(A4[0] - document.rightMargin, y - 2, str(document.page))
-
-
 def main():
+    fonts()
     font_dir = Path(get_data_path()) / "fonts/ttf"
     for name, file in (
         ("Guide", "DejaVuSans.ttf"),
@@ -418,7 +463,7 @@ def main():
         "Guide", normal="Guide", bold="GuideBold", italic="GuideItalic",
         boldItalic="GuideBold",
     )
-    if set(EXAMPLES) != {guide["slug"] for guide in MANIFEST["guides"]}:
+    if set(EXAMPLES) != set(MODEL_NOTES) or set(EXAMPLES) != {guide["slug"] for guide in MANIFEST["guides"]}:
         raise ValueError("Every assigned reading must have one practice example.")
 
     with TemporaryDirectory(prefix="python-finance-guides-") as temp:
@@ -438,19 +483,16 @@ def main():
             filename = f"python-finance-{slug}.pdf"
             document = SimpleDocTemplate(
                 str(folder / filename), pagesize=A4, leftMargin=45,
-                rightMargin=45, topMargin=34, bottomMargin=61, pageCompression=1,
+                rightMargin=45, topMargin=55, bottomMargin=56, pageCompression=1,
                 invariant=True, title=guide["title"]["en"], author="Learning Hub",
                 subject="Python for Finance / Bilingual practice guide",
             )
-            document.build(
-                guide_page(guide, example, "en", folder) + [PageBreak()]
-                + guide_page(guide, example, "vi", folder),
-                onFirstPage=footer, onLaterPages=footer,
-            )
-            if document.page != 2:
-                raise ValueError(f"{slug}: expected one page per language.")
+            chrome = page_chrome("Python for Finance / Python trong tài chính", False)
+            document.build(guide_page(guide, example, "en", folder) + [PageBreak()]
+                           + guide_page(guide, example, "vi", folder),
+                           onFirstPage=chrome, onLaterPages=chrome)
             (DEST / filename).write_bytes((folder / filename).read_bytes())
-            print(f"{filename}: 2 pages, example output verified")
+            print(f"{filename}: {document.page} pages, example output verified")
 
 
 if __name__ == "__main__":
