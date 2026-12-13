@@ -38,3 +38,9 @@ not model allocation across multiple PLO orders in the batch.
 Three bilingual prediction exercises cover the HOSE opening auction, earlier
 ceiling-price priority at the HNX close, and PLO carryover and expiry. Their
 answer keys are tested against the same simulator students use.
+
+The trading review draws at least one of each order type on every attempt.
+The midterm and final each draw one trading scenario from the four order
+types. New questions use single or multiple choice and test price, fill
+quantity and the remainder; the existing true/false questions remain.
+The review and exam lengths, point totals, and timers are unchanged.

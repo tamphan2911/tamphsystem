@@ -195,7 +195,7 @@ import { completeAccountingDraft, provisionAccountingAdjustments, provisionAccou
 import { completeCorporateFinanceDraft, provisionCorporateFinanceBudget, provisionCorporateFinanceDraft, provisionCorporateFinanceLiquidity, provisionCorporateFinanceRisk, provisionCorporateFinanceStructure, provisionCorporateFinanceTimeValue, provisionCorporateFinanceValuation, releaseCorporateFinanceCourse } from "./provision-corporate-finance";
 import { completeSecuritiesAnalysisDraft, provisionSecuritiesAnalysisDraft, provisionSecuritiesBondPricing, provisionSecuritiesBondRisk, provisionSecuritiesCashFlows, provisionSecuritiesComparatives, provisionSecuritiesDividends, provisionSecuritiesIssuer, provisionSecuritiesValuationFoundations, releaseSecuritiesAnalysisCourse } from "./provision-securities-analysis";
 import { provisionSecuritiesVietnam } from "./provision-securities-vietnam";
-import { provisionVietnamMarketOrderBook, provisionVietnamMarketTradingDetail, provisionVietnamSecuritiesMarkets } from "./provision-vietnam-securities-markets";
+import { provisionVietnamMarketOrderBook, provisionVietnamMarketTradingBank, provisionVietnamMarketTradingDetail, provisionVietnamSecuritiesMarkets } from "./provision-vietnam-securities-markets";
 import { provisionDerivativesVietnam, reviseMarketFamilyBanks } from "./provision-market-family";
 import { completeFinancialInvestmentDraft, provisionFinancialInvestmentDraft, provisionInvestmentBondCurrency, provisionInvestmentDiversification, provisionInvestmentFactors, provisionInvestmentGovernance, provisionInvestmentPerformance, provisionInvestmentRebalancing, provisionInvestmentReturns, releaseFinancialInvestmentCourse } from "./provision-financial-investment";
 import { completeDerivativesAnalysisDraft, provisionDerivativeBinomial, provisionDerivativeBsm, provisionDerivativeControls, provisionDerivativeForward, provisionDerivativeHedging, provisionDerivativeOptions, provisionDerivativeSwaps, provisionDerivativesAnalysisDraft, releaseDerivativesAnalysis } from "./provision-derivatives-analysis";
@@ -917,6 +917,7 @@ async function main() {
       await provisionVietnamSecuritiesMarkets(tx, author?.id);
       await provisionVietnamMarketTradingDetail(tx);
       await provisionVietnamMarketOrderBook(tx);
+      await provisionVietnamMarketTradingBank(tx);
       await provisionDerivativesVietnam(tx);
       await reviseMarketFamilyBanks(tx);
       await provisionSqlDraft(tx, author?.id);

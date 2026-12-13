@@ -8,6 +8,7 @@ import {
 import { p } from "../textbook-path/model";
 import { marketModuleId } from "./model";
 import { marketPrinciples } from "./question-topics";
+import { replacesTradingSlot, tradingAssessmentBlueprint, tradingAssessmentQuestions } from "./trading-assessment";
 
 const caseInputs: Record<
   string,
@@ -385,9 +386,18 @@ export function vietnamMarketAssessment(
   keys: string[],
   kind: ExamKind,
 ) {
-  return objectiveBlueprint(
+  const bank = objectiveBlueprint(
     id,
     keys.map((key) => vietnamMarketPool(key, kind)),
     kind,
   );
+  if (!keys.includes("trading")) return bank;
+  return {
+    ...bank,
+    blueprint: tradingAssessmentBlueprint(bank.blueprint, kind),
+    questions: [
+      ...bank.questions.filter((row) => !replacesTradingSlot(row, kind)),
+      ...tradingAssessmentQuestions(id, kind),
+    ],
+  };
 }

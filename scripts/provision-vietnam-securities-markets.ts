@@ -6,8 +6,15 @@ import {
   validateCourseAssessments,
 } from "../apps/web/sites/learn/lib/assessmentStructure";
 import { createEnrollmentCode } from "../apps/web/sites/learn/lib/enrollmentCodes";
+import { validRules } from "../apps/web/sites/learn/lib/exerciseRules";
 import type { ExamKind } from "../packages/db/prisma/learning-content/objective-exams";
 import { vietnamMarketAssessment } from "../packages/db/prisma/learning-content/vietnam-securities-markets/exams";
+import {
+  replacesTradingSlot,
+  tradingAssessmentBlueprint,
+  tradingAssessmentQuestions,
+  tradingPool,
+} from "../packages/db/prisma/learning-content/vietnam-securities-markets/trading-assessment";
 import {
   marketChapters,
   vietnamMarketUnits,
@@ -193,5 +200,82 @@ export async function provisionVietnamMarketOrderBook(
   });
   if (changed.count !== 1)
     throw new Error("Trading lesson changed during order-book provisioning.");
+  return true;
+}
+
+export async function provisionVietnamMarketTradingBank(
+  tx: Prisma.TransactionClient,
+) {
+  await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${"learn-provision:" + id}))`;
+  const key = "learn-content:" + id + ":trading-order-assessment-v1";
+  if (await tx.learnProvisioning.findUnique({ where: { key } })) return false;
+  if (!(await tx.course.findUnique({ where: { id }, select: { id: true } })))
+    return false;
+  for (const [sessionId, kind] of [
+    [tradingPool + "-review", "SECTION_REVIEW"],
+    [id + "-midterm", "MIDTERM"],
+    [id + "-final", "FINAL"],
+  ] as const) {
+    const session = await tx.session.findUniqueOrThrow({
+      where: { id: sessionId, module: { courseId: id } },
+      select: {
+        learnBank: {
+          select: {
+            id: true,
+            questions: {
+              where: { poolKey: tradingPool },
+              select: {
+                id: true,
+                poolKey: true,
+                kind: true,
+                difficulty: true,
+              },
+            },
+          },
+        },
+        learnExercise: { select: { blueprint: true } },
+      },
+    });
+    const bank = session.learnBank;
+    if (!bank || !session.learnExercise)
+      throw new Error("Missing trading assessment: " + sessionId);
+    const { blueprint } = session.learnExercise;
+    if (
+      !validRules(blueprint) ||
+      blueprint.some(
+        (rule) =>
+          !["SINGLE_CHOICE", "MULTIPLE_CHOICE", "TRUE_FALSE"].includes(
+            rule.kind,
+          ),
+      )
+    )
+      throw new Error("Invalid objective trading assessment: " + sessionId);
+    const next = tradingAssessmentBlueprint(blueprint, kind);
+    const rows = tradingAssessmentQuestions(sessionId, kind);
+    const ids = new Set(rows.map((row) => row.id));
+    // Saved attempts grade the frozen questions on the attempt, not these live pool rows.
+    const retired = bank.questions
+      .filter((row) => replacesTradingSlot(row, kind) && !ids.has(row.id))
+      .map((row) => row.id);
+    await tx.learnBankQuestion.deleteMany({
+      where: { bankId: bank.id, id: { in: retired } },
+    });
+    await tx.learnBankQuestion.createMany({
+      skipDuplicates: true,
+      data: rows.map(({ definition, definitionVi, ...row }) => ({
+        ...row,
+        bankId: bank.id,
+        definition: definition as Prisma.InputJsonValue,
+        definitionVi: definitionVi as Prisma.InputJsonValue,
+      })),
+    });
+    if (next !== blueprint)
+      await tx.learnExercise.update({
+        where: { sessionId },
+        data: { blueprint: next },
+      });
+  }
+  await validateCourseAssessments(tx, id);
+  await tx.learnProvisioning.create({ data: { key } });
   return true;
 }
