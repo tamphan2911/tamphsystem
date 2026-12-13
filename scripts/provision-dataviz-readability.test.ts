@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { PrismaClient } from "@prisma/client";
+import { readingBlocks } from "../apps/web/sites/learn/lib/readingBlocks";
+import { renderChartAudit } from "../packages/db/prisma/learning-content/data-visualization/chart-audit-reference";
 import {
   courseSequence,
   validateCourseAssessments,
@@ -79,12 +81,12 @@ test("lesson and capstone files are separate and the native chart preserves the 
       !capstone?.includes("solution-") &&
         !capstone?.includes("caption-calibration"),
     );
+    const blocks = readingBlocks(renderChartAudit(capstoneId, capstone, locale === "vi" ? 1 : 0));
+    const reference = `chart-audit-project-solution-${locale}.ipynb`;
+    assert.ok(existsSync(new URL(reference, root)));
+    assert.ok(blocks.every(({ kind, content }) => kind === "answer" || !content.includes(reference)));
+    assert.ok(blocks.some(({ kind, content }) => kind === "answer" && content.includes(reference)));
   }
-  assert.ok(
-    !readdirSync(root).some(
-      (name) => name.includes("chart-audit") && name.includes("solution"),
-    ),
-  );
 });
 
 test("localized calibration notebooks execute and the capstone dataset supports all three audits", () => {
