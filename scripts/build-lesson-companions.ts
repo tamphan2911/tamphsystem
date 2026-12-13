@@ -54,6 +54,7 @@ import { chartAuditInterpretation, chartAuditPlan, chartAuditReference } from ".
 import { dispatchProjectCheck, dispatchProjectCode, dispatchProjectPlan, dispatchProjectSetup } from "../packages/db/prisma/learning-content/large-scale-data-analytics/capstone-companion";
 import { econometricsReferences } from "../packages/db/prisma/learning-content/econometrics/capstone-companions";
 import { sqlProjectCheck } from "../packages/db/prisma/learning-content/sql/project-companion";
+import { sqlLocalPath, sqlLocalPlans } from "../packages/db/prisma/learning-content/sql/local-companions";
 import { directoryKitCheck, directoryKitReadme, directoryKitRoot } from "../packages/db/prisma/learning-content/web-design-and-security/capstone-kit";
 import {
   kernelCode,
@@ -122,6 +123,13 @@ const sampleCode = ([input, result]: readonly [unknown, unknown]) =>
   `import json\n\ndata = json.loads(${pythonLiteralJson(input)})\nexpected = json.loads(${pythonLiteralJson(result)})`;
 const start = "def solve(data):\n    return NotImplemented";
 type Plan = ReturnType<typeof introCompanion>;
+
+for (const task of sqlLocalPlans) for (const lang of [0, 1] as const) for (const solution of [false, true]) {
+  const notes = task.stem === "workshop-check-csv"
+    ? (lang ? "-- Chạy bằng psql trong thư mục chứa import-batch.csv (lệnh copy không chạy trong Query Tool)." : "-- Run with psql from the folder containing import-batch.csv; the copy command is not Query Tool SQL.")
+    : (lang ? "-- Chạy trong PostgreSQL thực hành, trong cùng một cửa sổ kết nối." : "-- Use a PostgreSQL practice database in one connection.");
+  write(sqlLocalPath(task.stem, lang, solution), [notes, "-- " + task.flow[lang], "BEGIN;", solution ? task.solution : task.starter, "ROLLBACK;"].join("\n\n"));
+}
 
 for (const lang of [0, 1] as const) for (const solution of [false, true]) {
   const root = "apps/web/public" + directoryKitRoot;

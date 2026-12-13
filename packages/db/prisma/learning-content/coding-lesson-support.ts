@@ -10,6 +10,7 @@ import { renderLegacyScienceHello, renderScienceCodingTask } from "./data-scienc
 import { renderChartAudit } from "./data-visualization/chart-audit-reference";
 import { renderEconometricsCapstone } from "./econometrics/capstone-companions";
 import { renderSqlProject } from "./sql/project-companion";
+import { renderSqlLocal } from "./sql/local-companions";
 import { renderDirectoryCapstone } from "./web-design-and-security/capstone-kit";
 import { currentLedgerCase } from "./python-finance-lessons/ledger-contract-audit";
 import { ledgerCases } from "./python-finance-lessons/remaster-cases";
@@ -49,7 +50,7 @@ export function withCodingLessonSupport(
   if (!body) return body;
   if (courseId === "data-visualization") return renderChartAudit(id, body, lang) ?? body;
   if (courseId === "econometrics" || courseId === "econometrics-2") return renderEconometricsCapstone(id, body, lang);
-  if (courseId === "sql") return renderSqlProject(id, body, lang);
+  if (courseId === "sql") return renderSqlLocal(id, renderSqlProject(id, body, lang), lang);
   if (courseId === "web-design-and-security") return renderDirectoryCapstone(id, body, lang);
   if (id.startsWith("python-data-science-") || id.includes("-study-studios-v1-ds-")) {
     const science = renderScienceCodingTask(id, initialCode, body, lang);

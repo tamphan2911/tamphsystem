@@ -47,6 +47,7 @@ import { chartAuditFigureEntry } from "../data-visualization/chart-audit-referen
 import { dispatchProjectFigures } from "../large-scale-data-analytics/capstone-companion";
 import { econometricsCapstoneFigures } from "../econometrics/capstone-companions";
 import { sqlProjectFigures } from "../sql/project-companion";
+import { sqlLocalFigures } from "../sql/local-companions";
 import { directoryCapstoneFigures } from "../web-design-and-security/capstone-kit";
 
 const periods = [1, 2, 3, 4, 5, 6, 7, 8];
@@ -73,6 +74,7 @@ export const readingFigureCatalog = {
   ...dispatchProjectFigures,
   ...econometricsCapstoneFigures,
   ...sqlProjectFigures,
+  ...sqlLocalFigures,
   ...directoryCapstoneFigures,
   ...microFoundationsFigures,
   ...marketConsumerFigures,

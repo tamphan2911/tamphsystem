@@ -29,6 +29,7 @@ import { replicationCapstone } from "../packages/db/prisma/learning-content/econ
 import { webDesignCapstone } from "../packages/db/prisma/learning-content/web-design-and-security/capstone";
 import { directoryKitRoot } from "../packages/db/prisma/learning-content/web-design-and-security/capstone-kit";
 import { isLessonPracticeFile } from "../apps/web/sites/learn/lib/lessonDownloads";
+import { sqlLocalPath, sqlLocalPlans } from "../packages/db/prisma/learning-content/sql/local-companions";
 import { provisionAppliedDataScience } from "./provision-applied-learning";
 import { renameAnalyticsCourse } from "./provision-large-scale-data-analytics";
 
@@ -97,6 +98,64 @@ test("Machine Learning introduces each model's code structure before the graded 
 });
 
 const databaseUrl = process.env.LEARN_CODING_AUDIT_DATABASE_URL;
+test("PostgreSQL workshop downloads match their bilingual tasks and execute in PostgreSQL", {
+  skip: !databaseUrl || process.env.LEARN_SQL_COMPANION_TEST !== "1",
+}, async () => {
+  const url = new URL(databaseUrl!);
+  assert.equal(url.hostname, "127.0.0.1");
+  const db = new PrismaClient({ datasourceUrl: databaseUrl });
+  try {
+    const links: [string, string, boolean][] = [];
+    for (const item of sqlLocalPlans) {
+      const row = await db.session.findUniqueOrThrow({ where: { id: item.id } });
+      for (const lang of locales) {
+        const body = withCodingLessonSupport("sql", row.moduleId, row.id, null, lang ? row.contentVi : row.content, lang);
+        const blocks = readingBlocks(body);
+        assert.equal(blocks[0]?.kind, "directive", item.id);
+        for (const answer of [false, true]) {
+          const path = sqlLocalPath(item.stem, lang, answer);
+          assert(blocks.some((b) => b.kind === (answer ? "answer" : "text") && b.content.includes(path)), item.id);
+          assert(isLessonPracticeFile(path));
+          links.push([item.stem, publicFile(path), answer]);
+        }
+      }
+    }
+    const run = spawnSync(process.env.PYTHON_BIN ?? "python", ["-c", [
+      "import json, sys, psycopg",
+      "from pathlib import Path",
+      "for stem, path, answer in json.load(sys.stdin.buffer):",
+      "    with psycopg.connect(sys.argv[1], autocommit=True) as db, db.cursor() as cur:",
+      "        sql = Path(path).read_text(encoding='utf-8')",
+      "        if stem == 'workshop-check-csv':",
+      "            before, command, after = sql.partition(chr(92) + 'copy batch_raw')",
+      "            assert command",
+      "            cur.execute(before)",
+      "            with cur.copy('COPY batch_raw FROM STDIN WITH (FORMAT csv, HEADER MATCH)') as copy:",
+      "                copy.write(Path(path).with_name('import-batch.csv').read_bytes())",
+      "            sql = after.splitlines()[1:]",
+      "            sql = chr(10).join(sql)",
+      "        cur.execute(sql, prepare=False)",
+      "        results = []",
+      "        while True:",
+      "            if cur.description:",
+      "                results.append(cur.fetchall())",
+      "            if not cur.nextset(): break",
+      "        assert results, stem",
+      "        if answer and stem == 'workshop-check-csv':",
+      "            assert results[0] == [(8, 3, 1)] and results[1][0][1] == '0007', results",
+      "        if answer and stem == 'workshop-constraints':",
+      "            assert results[-1] == [(13, None)], results",
+      "        if answer and stem == 'workshop-zone-boundaries':",
+      "            assert results[0] == results[1], results",
+      "        if answer and stem == 'workshop-exists-joins':",
+      "            assert results == [[('A',)], [('A',), ('A',)], [('B',), ('C',)], []], results",
+    ].join("\n"), url.toString()], { input: JSON.stringify(links), encoding: "utf8", timeout: 45000 });
+    assert.equal(run.status, 0, run.error?.message ?? run.stderr);
+  } finally {
+    await db.$disconnect();
+  }
+});
+
 test("Defensive web capstone opens locally and distinguishes the wrong room from a valid restore", () => {
   for (const lang of locales) {
     const task = webDesignCapstone;
