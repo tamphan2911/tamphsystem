@@ -1,4 +1,5 @@
 import type { Text } from "./types";
+import { irWeightingChapter } from "./ir-companion";
 
 const doi = "https://doi.org/10.1016/B978-0-12-804291-5.";
 const appendix =
@@ -56,7 +57,7 @@ export const miningReadings: Readonly<Partial<Record<string, Assignment>>> = {
   ],
   "text-weights-concept": [
     "Manning, Raghavan and Schütze: TF–IDF weighting",
-    "https://nlp.stanford.edu/IR-book/html/htmledition/tf-idf-weighting-1.html",
+    irWeightingChapter,
     [
       "Compare the meaning of document frequency with a word's count inside one document; the reference uses a different IDF convention.",
       "Phân biệt số tài liệu có chứa từ với số lần từ xuất hiện trong một tài liệu. Tài liệu tham khảo dùng công thức IDF khác bài học.",

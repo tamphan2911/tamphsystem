@@ -1,4 +1,5 @@
 import { node, p, panel, value as v } from "../lesson-figures/model";
+import { irWeightingChapter } from "../uel/ir-companion";
 import { choice, multi, section as s, source, type Clinic } from "./model";
 
 const weka = (page: number, en: string, vi: string) =>
@@ -703,7 +704,7 @@ export const miningRemaining = [
           "Stanford IR textbook: TF–IDF weighting",
           "Giáo trình Stanford IR: Trọng số TF–IDF",
         ),
-        "https://nlp.stanford.edu/IR-book/html/htmledition/tf-idf-weighting-1.html",
+        irWeightingChapter,
       ),
       source(
         p(

@@ -112,8 +112,8 @@ const exercises: Readonly<
   "rebalancing-funded-reset-workshop": {
     sheet: "Drift",
     intro: p(
-      "Start with FPT/VCB/HPG weights of 50%/30%/20%, no new flows, and a monitoring band of ±3 percentage points on FPT.",
-      "Tỷ trọng ban đầu FPT/VCB/HPG là 50%/30%/20%, không có dòng tiền ngoài; biên theo dõi FPT là ±3 điểm phần trăm.",
+      "This is a separate, historical monitoring exercise. It does not use the 650/350 account, the 12% trade cap, or the fees in the fictional reset above. Start at FPT/VCB/HPG weights of 50%/30%/20%, with no external flows and a monitoring band of ±3 percentage points on FPT.",
+      "Đây là bài theo dõi riêng dùng giá lịch sử. Không dùng số dư 650/350, giới hạn giao dịch 12% hay mức phí của tình huống giả định ở trên. Bắt đầu với tỷ trọng FPT/VCB/HPG là 50%/30%/20%, không có dòng tiền ngoài; biên theo dõi FPT là ±3 điểm phần trăm.",
     ),
     task: p(
       "Grow each holding from the initial adjusted close and divide its value by current total wealth. Flag a breach only when the absolute drift exceeds three points. Report the first flagged date and final FPT weight if no rebalancing is executed. This task stops before simulating a fill.",
@@ -204,9 +204,14 @@ export function withInvestmentRemaster(
   }
   const exercise = exercises[id.slice("financial-investment-".length)];
   if (!exercise) return base + diagram;
-  const h = lang
-    ? "Thực hành Excel với dữ liệu Việt Nam"
-    : "Excel application with Vietnamese market data";
+  const h =
+    slug === "funded-reset-workshop"
+      ? lang
+        ? "Bài riêng: theo dõi tỷ trọng theo giá lịch sử"
+        : "Separate exercise: monitor weights using historical prices"
+      : lang
+        ? "Thực hành Excel với dữ liệu Việt Nam"
+        : "Excel application with Vietnamese market data";
   const datasets =
     "[" +
     (lang ? "Tải CSV gốc" : "Download the source CSV") +

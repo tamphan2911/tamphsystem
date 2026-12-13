@@ -226,6 +226,14 @@ export function investmentOfflineBody(
       .replace(
         /^## (?:Read before the workshop|Bài đọc trước buổi thực hành)\r?\n\r?\n([^\r\n]*\/further-reading\/study-financial-investment-[^\r\n]*)[\r\n]*/m,
         "",
+      )
+      .replace(
+        "Chương 2 coi phần tài sản rủi ro",
+        "Phần Lợi suất, rủi ro và phân bổ vốn coi phần tài sản rủi ro",
+      )
+      .replace(
+        "Vận dụng chính sách ở Chương 1, đồng thời phân biệt vấn đề thực hiện lệnh và báo cáo ở Chương 6–7.",
+        "Vận dụng phần Chính sách danh mục, đồng thời phân biệt nội dung đã học về thực hiện lệnh và báo cáo ở các phần Tái cân bằng và Phân tích kết quả.",
       );
     return [about, previous.trim()].join("\n\n");
   }
@@ -241,28 +249,40 @@ export function investmentOfflineBody(
       )
     ) {
       const assignment = concepts[key];
+      if (!assignment) return [part];
       if (
-        !assignment ||
         /^## (Open companion reading|Tài liệu đọc bổ sung miễn phí)/.test(part)
       )
         return [];
+      const focus = part
+        .split(/\r?\n/)
+        .find((line) => /^\[[^\]]+\]\(https?:\/\/[^)]+\)\.?\s+\S/.test(line))
+        ?.replace(
+          /^\[[^\]]+\]\(https?:\/\/[^)]+\)(?: \(tiếng Anh\))?\.?\s+/,
+          "",
+        );
       return [
         section(
           "Textbook excerpt",
           "Trích đoạn giáo trình",
-          excerpts([assignment], lang),
+          excerpts([assignment], lang) + (focus ? "\n\n" + focus : ""),
           lang,
         ) + "\n\n",
       ];
     }
     if (
       key === "chapter-practice" &&
-      /^## (Further practice and review|Bài tập và tài liệu ôn thêm)/.test(
+      /^## (?:Further practice and review|Bài tập và tài liệu ôn thêm|Bài tập và ôn thêm|Tài liệu và bài tập ôn thêm)\r?\n/.test(
         part,
-      ) &&
-      /https?:\/\/openstax\.org\//.test(part)
+      )
     ) {
-      return [];
+      return [
+        about +
+          "\n\n" +
+          (lang
+            ? "Dùng các trích đoạn trên để đối chiếu khái niệm khi xem lại lời giải. Bài tập trong khóa có đủ dữ liệu; không phải mua một giáo trình khác."
+            : "Use these excerpts to verify the concepts when you review the solutions. The exercises in this course are self-contained; no second textbook is required."),
+      ];
     }
     return [part];
   });

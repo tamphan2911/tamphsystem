@@ -143,8 +143,8 @@ export const investmentRebalancingReadings = {
   ),
   bands: investmentDiversificationReadings.stress,
   flows: [
-    "Investor.gov: Asset Allocation, Diversification, and Rebalancing",
-    "https://www.investor.gov/additional-resources/general-resources/publications-research/info-sheets/beginners-guide-asset",
+    "Elkamhi and Lee, Chapter 15: Rebalancing",
+    "https://link.springer.com/chapter/10.1007/978-3-032-36706-8_15",
   ] as const,
   turnover: [
     "CFA Institute Research and Policy Center: Implementation Shortfalls Hamstring Factor Strategies",

@@ -1,5 +1,6 @@
 import { miningChapter, miningSection, wekaLesson } from "./mining-foundations";
 import { p } from "./model";
+import { irWeightingChapter } from "../uel/ir-companion";
 
 export const miningApplications = [
   miningSection("evaluation", {
@@ -281,7 +282,7 @@ export const miningApplications = [
     reviewLinks: [
       [
         "Stanford, Introduction to Information Retrieval, §6.2.2: TF–IDF",
-        "https://nlp.stanford.edu/IR-book/html/htmledition/tf-idf-weighting-1.html",
+        irWeightingChapter,
       ],
       [
         "University of Waikato, More Data Mining with Weka: text classification",
