@@ -8,6 +8,7 @@ export type MarketChapter = {
   title: Text;
   reading: keyof typeof marketReadings;
   additionalReading?: keyof typeof marketReadings;
+  introductionNotes?: readonly Text[];
   focus: Text;
   objective: Text;
   concepts: readonly (readonly [
@@ -105,6 +106,7 @@ export function marketModuleRows(chapter: MarketChapter) {
           : []),
         header(p("Official sources", "Nguồn chính thức")),
         p(sources, sources),
+        ...(chapter.introductionNotes ?? []),
       ]),
       ...chapter.concepts.map(([key, title, ...parts]) =>
         session(key, "LESSON_TEXT", title, 15, parts),

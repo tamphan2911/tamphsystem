@@ -24,3 +24,8 @@ The midterm follows section 5; the final covers all seven. Both use
 single choice, multiple choice and true/false only. The VNX transfer of
 listed equities from HNX to HOSE appears as a dated case; UPCoM should
 not be described as part of that transfer.
+
+The trading lesson compares the three venues using March 2026 VNX decisions
+and applies the first-day UPCoM band and tick-size rules to the HGI trading
+notice of 2 November 2026. The market observations are historical; the orders
+are clearly labeled as hypothetical.

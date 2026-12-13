@@ -13,6 +13,15 @@ import {
   vietnamMarketUnits,
 } from "../packages/db/prisma/learning-content/vietnam-securities-markets/products";
 import { vietnamMarketCourseId as id } from "../packages/db/prisma/learning-content/vietnam-securities-markets/reference";
+import {
+  hgiWorkedExample,
+  stockVenueReading,
+  stockVenueRules,
+} from "../packages/db/prisma/learning-content/vietnam-securities-markets/trading-rule-comparison";
+
+const tradingDetailId = id + "-trading-order-book";
+const sectionOpeningId = id + "-trading-introduction";
+const tradingDetailKey = "learn-content:" + id + ":trading-rules-2026-12";
 
 export function buildVietnamMarketUnits(): Prisma.ModuleCreateWithoutCourseInput[] {
   const placement = assessmentPlacement(
@@ -113,5 +122,48 @@ export async function provisionVietnamSecuritiesMarkets(
     },
   });
   await validateCourseAssessments(tx, id);
+  return true;
+}
+
+export async function provisionVietnamMarketTradingDetail(
+  tx: Prisma.TransactionClient,
+) {
+  await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${"learn-provision:" + id}))`;
+  if (
+    await tx.learnProvisioning.findUnique({ where: { key: tradingDetailKey } })
+  )
+    return false;
+  const path = [tradingDetailId, sectionOpeningId];
+  const lessons = await tx.session.findMany({
+    where: { id: { in: path }, module: { courseId: id } },
+  });
+  if (lessons.length !== path.length) return false;
+
+  // Append only the new blocks to published lessons, preserving any instructor edits.
+  for (const { id: sessionId, content, contentVi } of lessons) {
+    const append = (body: string | null, lang: 0 | 1) => {
+      const original = body?.trimEnd() ?? "";
+      const additions =
+        sessionId === tradingDetailId
+          ? [stockVenueRules[lang], hgiWorkedExample[lang]]
+          : [stockVenueReading[lang]];
+      const newBlocks = additions.filter((block) => !original.includes(block));
+      return newBlocks.length
+        ? [original, ...newBlocks].filter(Boolean).join("\n\n")
+        : body;
+    };
+    const en = append(content, 0);
+    const vi = append(contentVi, 1);
+    if (en === content && vi === contentVi) continue;
+    const changed = await tx.session.updateMany({
+      where: { id: sessionId, content, contentVi },
+      data: { content: en, contentVi: vi },
+    });
+    if (changed.count !== 1)
+      throw new Error(
+        "Vietnam market lesson changed during provisioning: " + sessionId,
+      );
+  }
+  await tx.learnProvisioning.create({ data: { key: tradingDetailKey } });
   return true;
 }

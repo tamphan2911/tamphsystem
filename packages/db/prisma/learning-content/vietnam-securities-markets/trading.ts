@@ -1,6 +1,11 @@
 import { p } from "../textbook-path/model";
 import { figure, type MarketChapter } from "./model";
 import { vietnamMarketSources as s } from "./reference";
+import {
+  hgiWorkedExample,
+  stockVenueReading,
+  stockVenueRules,
+} from "./trading-rule-comparison";
 
 export const marketTrading = [
   {
@@ -10,6 +15,7 @@ export const marketTrading = [
       "Đặt lệnh, khớp lệnh và thanh toán",
     ),
     additionalReading: "access",
+    introductionNotes: [stockVenueReading],
     reading: "exchanges",
     focus: p(
       "Use the OECD excerpt for the KRX context; use the VNX rulebook and VSDC procedure for how an order is handled.",
@@ -34,6 +40,8 @@ export const marketTrading = [
           "The reference price is the starting point for the prescribed price range. A tick is the smallest permitted price step for the relevant rule; a lot specifies an order unit. These are separate constraints. The rules for updating or canceling an order can depend on the venue, phase, and order type. Use the current VNX or operator rulebook when checking a real order; never infer rules for a different board from a demonstration.",
           "Giá tham chiếu là mốc tính biên giá theo quy định. Bước giá là khoảng cách nhỏ nhất giữa các mức giá hợp lệ theo từng trường hợp; lô giao dịch quy định đơn vị đặt lệnh. Đây là các giới hạn khác nhau. Sửa/hủy lệnh còn tùy sở, phiên và loại lệnh. Khi xem lệnh thật, dùng quy chế hiện hành của VNX hoặc đơn vị vận hành; không suy quy định của bảng khác từ ví dụ.",
         ),
+        stockVenueRules,
+        hgiWorkedExample,
       ],
       [
         "priority",
