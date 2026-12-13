@@ -85,6 +85,7 @@ test("new Data Mining tests keep count, points, section scope and difficulty whi
         assert.equal(
           definition.options!.length,
           new Set(definition.options).size,
+          q.id,
         );
         assert(
           definition.correct!.every(

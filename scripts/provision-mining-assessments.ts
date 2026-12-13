@@ -10,6 +10,7 @@ import {
   miningAssessmentMarker,
   miningBlueprint,
   miningQuestions,
+  previousMiningAssessmentMarker,
 } from "../packages/db/prisma/learning-content/mining-depth/assessment/bank";
 
 const courseId = "data-mining";
@@ -101,6 +102,11 @@ export async function provisionMiningAssessments(tx: Prisma.TransactionClient) {
     if (count !== 1) throw new Error("Concurrent exam change: " + id);
     if (!content || !contentVi)
       throw new Error("Missing bilingual assessment overview: " + id);
+    if (
+      content.includes("Use the evidence shown with each question.") &&
+      contentVi.includes("Dùng bằng chứng có sẵn trong từng câu.")
+    )
+      continue;
     const { count: copy } = await tx.session.updateMany({
       where: { id, content, contentVi },
       data: {
@@ -116,6 +122,10 @@ export async function provisionMiningAssessments(tx: Prisma.TransactionClient) {
       throw new Error("Concurrent assessment overview change: " + id);
   }
   await validateCourseAssessments(tx, courseId);
+  await tx.learnProvisioning.createMany({
+    data: [{ key: previousMiningAssessmentMarker }],
+    skipDuplicates: true,
+  });
   await tx.learnProvisioning.create({ data: { key: miningAssessmentMarker } });
   return { banks: assessments.length, activeQuestions, retiredQuestions };
 }

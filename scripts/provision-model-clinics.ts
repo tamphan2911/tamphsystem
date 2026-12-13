@@ -15,7 +15,7 @@ import {
   openingHeader,
   type Clinic,
 } from "../packages/db/prisma/learning-content/model-clinics/model";
-import { miningAssessmentMarker } from "../packages/db/prisma/learning-content/mining-depth/assessment/bank";
+import { previousMiningAssessmentMarker } from "../packages/db/prisma/learning-content/mining-depth/assessment/bank";
 
 const selectContent = { id: true, content: true, contentVi: true } as const;
 
@@ -80,7 +80,7 @@ export async function provisionModelClinics(tx: Prisma.TransactionClient) {
   for (const [courseId, clinics] of Object.entries(modelClinics)) {
     const revisedMining =
       courseId === "data-mining" &&
-      !!(await tx.learnProvisioning.findUnique({ where: { key: miningAssessmentMarker } }));
+      !!(await tx.learnProvisioning.findUnique({ where: { key: previousMiningAssessmentMarker } }));
     const course = await tx.course.findUnique({
       where: { id: courseId },
       select: { isPublished: true },

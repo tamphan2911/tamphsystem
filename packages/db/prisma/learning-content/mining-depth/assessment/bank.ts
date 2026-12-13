@@ -7,9 +7,12 @@ import { applications } from "./applications";
 import { foundations } from "./foundations";
 import { models } from "./models";
 import { promptFor, type CaseFamily } from "./model";
+import { transferFamilies } from "./transfer";
 
-export const miningAssessmentMarker = "data-mining-evidence-assessments-v2";
-const version = "-evidence-v2-";
+export const miningAssessmentMarker = "data-mining-evidence-assessments-v3";
+export const previousMiningAssessmentMarker =
+  "data-mining-evidence-assessments-v2";
+const version = "-evidence-v3-";
 export const miningSections = [...foundations, ...models, ...applications];
 export const isRevisedMiningQuestion = (id: string) => id.includes(version);
 const guaranteedChart = new Set([
@@ -45,12 +48,12 @@ export type MiningQuestion = BankQuestion & {
 
 const familiesFor = (family: CaseFamily, difficulty: Rule["difficulty"]) => {
   const alternate = alternates.find(({ key }) => key === family.key);
-  if (difficulty !== "HARD" || !guaranteedChart.has(family.key))
-    return alternate ? [family, alternate] : [family];
-  return (family.key === "evaluation" || family.key === "visualization") &&
-    alternate
-    ? [family, alternate]
-    : [family];
+  const transfer = transferFamilies.find(({ key }) => key === family.key);
+  const forms = [family, transfer, alternate].filter(
+    (form): form is CaseFamily => !!form,
+  );
+  if (difficulty !== "HARD" || !guaranteedChart.has(family.key)) return forms;
+  return forms.filter((form) => "chart" in form.build(0).evidence);
 };
 
 export function miningQuestions(
