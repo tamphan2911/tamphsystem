@@ -13,6 +13,10 @@ import { financeConsoleExercises, financeConsoleStarter } from "../packages/db/p
 import { financeLabPractices, renderFinanceLab } from "../packages/db/prisma/learning-content/uel/finance-python-lab-structure";
 import { appliedRCompanions } from "../packages/db/prisma/learning-content/uel/r-applied/companions";
 import outcomes from "../packages/db/prisma/learning-content/uel/r-applied/outcomes.json";
+import { legacyScienceHelloPlan, legacyScienceHelloStarter, scienceCodingPlans, scienceStudioCoding } from "../packages/db/prisma/learning-content/data-science-coding-companions";
+import { scienceStudios } from "../packages/db/prisma/learning-content/studios/data-science";
+import { studioSessions } from "../packages/db/prisma/learning-content/studios/model";
+import { provisionAppliedDataScience } from "./provision-applied-learning";
 import { renameAnalyticsCourse } from "./provision-large-scale-data-analytics";
 
 const intro = "introduction-to-python-in-finance";
@@ -59,6 +63,90 @@ test("all nine stock Python for Finance console exercises have runnable bilingua
 });
 
 const databaseUrl = process.env.LEARN_CODING_AUDIT_DATABASE_URL;
+test("Masterclass labs use their grader inputs and keep the reference collapsed on a generated course ID", {
+  skip: !databaseUrl,
+}, async () => {
+  assert.equal(new URL(databaseUrl!).hostname, "127.0.0.1");
+  const db = new PrismaClient({ datasourceUrl: databaseUrl });
+  const rollback = new Error("rollback Masterclass fixture");
+  const assets: string[] = [];
+  try {
+    await assert.rejects(db.$transaction(async (tx) => {
+      await tx.learnProvisioning.deleteMany({ where: { key: "python-data-science-applied-practice-v1" } });
+      const author = await tx.user.findFirstOrThrow({ select: { id: true } });
+      const course = await tx.course.create({ data: {
+        title: "Python for Data Science Masterclass",
+        authorId: author.id,
+        modules: { create: { title: "Section 1: Introduction to Python", order: 1 } },
+      } });
+      await provisionAppliedDataScience(tx);
+      const rows = await tx.session.findMany({ where: { module: { courseId: course.id }, type: "EXERCISE_CODING" } });
+      assert.equal(rows.length, 4);
+      for (const lang of locales) {
+        const blocks = readingBlocks(withCodingLessonSupport(course.id, "", "generated", legacyScienceHelloStarter, null, lang));
+        assert.deepEqual(blocks.map(({ kind }) => kind), ["directive", "text", "answer"]);
+        for (const solution of [false, true]) {
+          const file = companionPath(legacyScienceHelloPlan, lang, solution);
+          assert.deepEqual(notebookLinks(blocks[solution ? 2 : 1]!.content), [file]);
+          assets.push(publicFile(file));
+        }
+        assert.equal(withCodingLessonSupport(course.id, "", "generated", legacyScienceHelloStarter, "Instructor prompt", lang), "Instructor prompt");
+      }
+      for (const task of scienceCodingPlans) {
+        const row = rows.find(({ id }) => id === task.id)!;
+        assert.deepEqual(row.completionTests, task.cases.map(({ input, expected }) => ({
+          input: input.join(" "),
+          expectedOutput: String(expected),
+        })));
+        for (const lang of locales) {
+          const blocks = readingBlocks(withCodingLessonSupport(course.id, row.moduleId, row.id, row.initialCode, lang ? row.contentVi : row.content, lang));
+          assert.deepEqual(blocks.map(({ kind }) => kind), ["directive", "text", "answer"]);
+          for (const solution of [false, true]) {
+            const file = companionPath(task.plan, lang, solution);
+            assert.deepEqual(notebookLinks(blocks[solution ? 2 : 1]!.content), [file]);
+            assets.push(publicFile(file));
+          }
+        }
+      }
+      assert.equal(scienceStudioCoding.length, 27);
+      for (const [index, section] of scienceStudios.entries()) {
+        const module = await tx.module.findFirstOrThrow({ where: { courseId: course.id, order: index + 1 } });
+        for (const studio of section) {
+          const task = scienceStudioCoding.find((entry) => entry.id === studio.id + "-code")!;
+          for (const lesson of studioSessions(studio).filter(({ key }) => key === task.id || key === task.practiceId)) {
+            const id = module.id + "-study-studios-v1-" + lesson.key;
+            for (const lang of locales) {
+              const body = withCodingLessonSupport(course.id, module.id, id, lesson.initialCode ?? null, (lang ? lesson.contentVi : lesson.content) ?? null, lang);
+              const blocks = readingBlocks(body);
+              const visible = blocks.find((b) => b.kind === "text");
+              const solution = blocks.find((b) => b.kind === "answer");
+              assert(visible && solution, id);
+              for (const answer of [false, true]) {
+                const file = companionPath(task.plan, lang, answer);
+                assert.deepEqual(notebookLinks((answer ? solution : visible).content), [file]);
+                assets.push(publicFile(file));
+              }
+            }
+          }
+        }
+      }
+      throw rollback;
+    }), (error) => error === rollback);
+    const run = spawnSync(process.env.PYTHON_BIN ?? "python", ["-c", [
+      "import json, sys",
+      "from pathlib import Path",
+      "for name in json.load(sys.stdin.buffer):",
+      "    scope = {}",
+      "    for cell in json.loads(Path(name).read_text(encoding='utf-8'))['cells']:",
+      "        if cell['cell_type'] == 'code':",
+      "            exec(compile(cell['source'], name, 'exec'), scope)",
+    ].join("\n")], { input: JSON.stringify(assets), encoding: "utf8", timeout: 30000 });
+    assert.equal(run.status, 0, run.error?.message ?? run.stderr);
+  } finally {
+    await db.$disconnect();
+  }
+});
+
 test("local stock Python tasks expose a matching starter and a collapsed solution for both locales", { skip: !databaseUrl }, async () => {
   assert.equal(new URL(databaseUrl!).hostname, "127.0.0.1");
   const db = new PrismaClient({ datasourceUrl: databaseUrl });

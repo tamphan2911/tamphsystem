@@ -48,6 +48,7 @@ import {
 import { financeLabPractices, financeLabSetup } from "../packages/db/prisma/learning-content/uel/finance-python-lab-structure";
 import { rFinanceSections } from "../packages/db/prisma/learning-content/uel/r-finance-remaster";
 import { appliedRCompanions, appliedRScript } from "../packages/db/prisma/learning-content/uel/r-applied/companions";
+import { legacyScienceHelloPlan, legacyScienceHelloTask, scienceCodingPlans, scienceStudioCoding } from "../packages/db/prisma/learning-content/data-science-coding-companions";
 import {
   kernelCode,
   kernelCompare,
@@ -116,6 +117,40 @@ const sampleCode = ([input, result]: readonly [unknown, unknown]) =>
 const start = "def solve(data):\n    return NotImplemented";
 type Plan = ReturnType<typeof introCompanion>;
 
+for (const lang of [0, 1] as const) {
+  for (const solution of [false, true]) {
+    notebook(companionPath(legacyScienceHelloPlan, lang, solution), [
+      markdown(legacyScienceHelloTask[lang]),
+      code(solution
+        ? 'def say_hello():\n    print("Hello World!")'
+        : lang ? "def say_hello():\n    # Thay pass bằng lệnh in.\n    pass" : "def say_hello():\n    # Replace pass with a print statement.\n    pass"),
+      markdown(lang ? "Chạy ô dưới để gọi hàm." : "Run the next cell to call the function."),
+      code("say_hello()"),
+      ...(solution ? [code('from contextlib import redirect_stdout\nfrom io import StringIO\n\noutput = StringIO()\nwith redirect_stdout(output):\n    say_hello()\nassert output.getvalue() == "Hello World!\\n"')] : []),
+    ]);
+  }
+}
+
+for (const task of scienceCodingPlans) {
+  const vars = task.unit.vars.join(", ");
+  const reference = task.unit.stages[2].code;
+  for (const lang of [0, 1] as const) {
+    for (const solution of [false, true]) {
+      notebook(companionPath(task.plan, lang, solution), [
+        markdown(`# ${task.unit.title[lang]}\n\n${task.flow.map((part) => "- " + part[lang]).join("\n")}\n\n${task.unit.labGoal[lang]}`),
+        markdown(lang ? "Chọn dòng 0 để chạy ví dụ đầu hoặc dòng 1 để thử trường hợp biên." : "Select row 0 for the first sample or row 1 for the boundary case."),
+        code(`cases = ${JSON.stringify(task.cases.map(({ input }) => input))}\nrow = 0\n${vars} = cases[row]`),
+        markdown(lang ? "Viết phần xử lý bên dưới, rồi chạy ô. Chỉ in một số nguyên, không kèm nhãn." : "Write the calculation below and run the cell. Print one integer without a label."),
+        code(solution ? reference : lang ? "# Viết mã ở đây." : "# Write your code here."),
+        ...(solution ? [
+          markdown(task.unit.stages[2].explain[lang]),
+          code(`from contextlib import redirect_stdout\nfrom io import StringIO\n\nfor (${vars}), expected in zip(cases, ${JSON.stringify(task.cases.map(({ expected }) => expected))}):\n    output = StringIO()\n    with redirect_stdout(output):\n${reference.split("\n").map((line) => "        " + line).join("\n")}\n    assert output.getvalue().strip() == str(expected)`),
+        ] : []),
+      ]);
+    }
+  }
+}
+
 for (const item of appliedRCompanions) {
   for (const lang of [0, 1] as const) {
     for (const solution of [false, true]) {
@@ -151,7 +186,7 @@ for (const folder of ["", "reference/"]) {
   }
 }
 
-for (const exercise of financeConsoleExercises) {
+for (const exercise of [...financeConsoleExercises, ...scienceStudioCoding]) {
   for (const lang of [0, 1] as const) {
     for (const solution of [false, true]) {
       notebook(companionPath(exercise.plan, lang, solution), [

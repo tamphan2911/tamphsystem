@@ -6,6 +6,7 @@ import {
   mlCompanion,
   rCompanion,
 } from "./coding-companions";
+import { renderLegacyScienceHello, renderScienceCodingTask } from "./data-science-coding-companions";
 import { currentLedgerCase } from "./python-finance-lessons/ledger-contract-audit";
 import { ledgerCases } from "./python-finance-lessons/remaster-cases";
 import { introCodeStructure } from "./python-finance-lessons/code-structure";
@@ -37,7 +38,13 @@ export function withCodingLessonSupport(
   body: string | null,
   lang: 0 | 1,
 ) {
+  const legacyHello = renderLegacyScienceHello(initialCode, body, lang);
+  if (legacyHello) return legacyHello;
   if (!body) return body;
+  if (id.startsWith("python-data-science-") || id.includes("-study-studios-v1-ds-")) {
+    const science = renderScienceCodingTask(id, initialCode, body, lang);
+    if (science) return science;
+  }
   if (courseId === "large-scale-data-analytics")
     return analyticsNotebookSupport(
       analyticsNotebookGroups,

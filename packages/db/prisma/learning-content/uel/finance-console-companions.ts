@@ -1,15 +1,20 @@
 import { companionLink, financeCompanion, type Text } from "../coding-companions";
-import { studioNumber, studioSessions } from "../studios/model";
+import { studioNumber, studioSessions, type Studio } from "../studios/model";
 import { financePythonModules } from "./finance-python";
 
 export const financeConsoleStarter =
   'a, b, c = map(int, input().split())\n\n# Calculate answer here.\n\nprint(format(round(answer, 4), ".12g"))\n';
 
-export const financeConsoleExercises = financePythonModules.flatMap(({ key, studio }) =>
-  studio.python ? [{
-    id: `financial-software-python-${key}-${studio.id}-code`,
-    practiceId: `financial-software-python-${key}-${studio.id}-practice`,
-    plan: financeCompanion(key, "console-metric"),
+export function consoleStudioExercise(
+  studio: Studio,
+  plan: ReturnType<typeof financeCompanion>,
+  prefix: string,
+) {
+  if (!studio.python) return [];
+  return [{
+    id: prefix + studio.id + "-code",
+    practiceId: prefix + studio.id + "-practice",
+    plan,
     title: studio.title,
     rule: studio.rule,
     inputs: studio.variables,
@@ -21,7 +26,11 @@ export const financeConsoleExercises = financePythonModules.flatMap(({ key, stud
       input,
       expected: Number(studio.calculate(...input).toFixed(4)),
     })),
-  }] : [],
+  }];
+}
+
+export const financeConsoleExercises = financePythonModules.flatMap(({ key, studio }) =>
+  consoleStudioExercise(studio, financeCompanion(key, "console-metric"), "financial-software-python-" + key + "-"),
 );
 
 export const financeConsoleStructure: Text = [
@@ -30,7 +39,11 @@ export const financeConsoleStructure: Text = [
 ];
 
 export function renderFinanceMetricPractice(id: string, body: string, lang: 0 | 1) {
-  const task = financeConsoleExercises.find((exercise) => exercise.practiceId === id);
+  return renderMetricPractice(financeConsoleExercises, id, body, lang);
+}
+
+export function renderMetricPractice(tasks: ReturnType<typeof consoleStudioExercise>, id: string, body: string, lang: 0 | 1) {
+  const task = tasks.find((exercise) => exercise.practiceId === id);
   if (!task || body !== (lang ? task.originalPractice?.contentVi : task.originalPractice?.content)) return;
   const caseHeader = body.split("\n\n").slice(0, 2).join("\n\n");
   const sample = task.examples[2]!;
