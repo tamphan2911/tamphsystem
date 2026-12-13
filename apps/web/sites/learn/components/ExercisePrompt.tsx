@@ -2,6 +2,7 @@ import { memo, type ReactNode } from "react";
 import { splitExercisePrompt } from "../lib/exercisePrompt";
 import { highlightLearnCode, type HighlightedCode } from "../lib/learnSyntax";
 import { LearnMathText } from "./LearnMathText";
+import { ExerciseEvidenceChart } from "./ExerciseEvidenceChart";
 
 function renderToken(
   node: HighlightedCode["children"][number],
@@ -38,9 +39,11 @@ export const ExercisePrompt = memo(function ExercisePrompt({
   return (
     <div className="mb-4 grid min-w-0 gap-3">
       {parts.map((part, index) => {
+        if (part.kind === "chart")
+          return <ExerciseEvidenceChart key={index} chart={part.chart} vi={!!translation} />;
         if (part.kind === "text") {
           if (
-            /^\|\s*(Session|Phiên)\s*\|/m.test(part.text) ||
+            /^\s*\|.+\|\s*\n\s*\|[\s:|-]+\|/m.test(part.text) ||
             part.text.includes("$$")
           )
             return (

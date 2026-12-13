@@ -1,11 +1,14 @@
+import { readExerciseChart, type ExerciseChart } from "./exerciseChart";
+
 export type CodeLanguage = "python" | "r";
 
 export type PromptPart =
   | { kind: "text"; text: string }
+  | { kind: "chart"; chart: ExerciseChart }
   | { kind: "code"; text: string; language: CodeLanguage };
 
 const fence =
-  /^ {0,3}```(python|py|r)[ \t]*\n([\s\S]*?)^ {0,3}```[ \t]*(?=\n|$)/gim;
+  /^ {0,3}```(python|py|r|learn-chart)[ \t]*\n([\s\S]*?)^ {0,3}```[ \t]*(?=\n|$)/gim;
 const python =
   /^(?:[ \t]*(?:print\(|(?:from|import)[ \t]+\w|(?:def|class|if|elif|for|while)\b[^\n]*:[ \t]*$))/m;
 const r = /^[ \t]*(?:[\w.]+[ \t]*<-|library\()/m;
@@ -63,11 +66,17 @@ export function splitExercisePrompt(prompt: string): PromptPart[] {
   let offset = 0;
   for (const match of source.matchAll(fence)) {
     parts.push(...legacyParts(source.slice(offset, match.index)));
-    parts.push({
-      kind: "code",
-      language: match[1]!.toLowerCase() === "r" ? "r" : "python",
-      text: match[2]!,
-    });
+    const language = match[1]!.toLowerCase();
+    if (language === "learn-chart") {
+      const chart = readExerciseChart(match[2]!);
+      if (chart) parts.push({ kind: "chart", chart });
+    } else {
+      parts.push({
+        kind: "code",
+        language: language === "r" ? "r" : "python",
+        text: match[2]!,
+      });
+    }
     offset = match.index + match[0].length;
   }
   return parts.concat(legacyParts(source.slice(offset)));

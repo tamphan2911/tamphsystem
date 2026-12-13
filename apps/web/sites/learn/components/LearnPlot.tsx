@@ -49,12 +49,14 @@ export function LearnPlot({
   lang,
   format,
   focus,
+  showValues = true,
 }: {
   data: StudioVisual;
   active?: number;
   lang: 0 | 1;
   format: (value: number) => string;
   focus?: readonly [number, number];
+  showValues?: boolean;
 }) {
   const clipId = useId();
   const frame = data.frames[active]!;
@@ -403,7 +405,7 @@ export function LearnPlot({
           ))}
         </ul>
       )}
-      {marks.length > 0 && (
+      {showValues && marks.length > 0 && (
         <details className="border-t border-learn-border pt-2">
           <summary className="cursor-pointer rounded-sm py-2 text-[14px] font-medium text-learn-accent">
             {lang ? "Số liệu của hình" : "Values in this figure"}

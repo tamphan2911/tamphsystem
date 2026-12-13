@@ -8,6 +8,7 @@ import {
   modelClinics,
 } from "../packages/db/prisma/learning-content/model-clinics";
 import { clinicQuestions } from "./provision-model-clinics";
+import { miningAssessmentMarker } from "../packages/db/prisma/learning-content/mining-depth/assessment/bank";
 
 const normal = (text: string) =>
   text.normalize("NFC").trim().toLowerCase().replace(/\s+/g, " ");
@@ -20,6 +21,9 @@ const object = (value: Prisma.JsonValue | null) =>
 
 async function audit(tx: Prisma.TransactionClient, courseId: string) {
   const clinics = modelClinics[courseId]!;
+  const revisedMining =
+    courseId === "data-mining" &&
+    !!(await tx.learnProvisioning.findUnique({ where: { key: miningAssessmentMarker } }));
   await validateCourseAssessments(tx, courseId);
   const course = await tx.course.findUniqueOrThrow({
     where: { id: courseId },
@@ -150,7 +154,7 @@ async function audit(tx: Prisma.TransactionClient, courseId: string) {
       assert(!exact.has(fingerprint), "Exact duplicate question: " + q.id);
       exact.add(fingerprint);
     }
-    for (const clinic of clinics) {
+    for (const clinic of revisedMining ? [] : clinics) {
       for (const expected of clinicQuestions(clinic, rules, id, bank.id)) {
         const actual = rows.get(expected.id!);
         assert(actual, expected.id);

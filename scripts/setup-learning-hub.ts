@@ -121,6 +121,7 @@ import { provisionModelClinics } from "./provision-model-clinics";
 import { provisionLegacyAlignment } from "./provision-legacy-alignment";
 import { provisionMiningDepth } from "./provision-mining-depth";
 import { provisionMiningRevision } from "./provision-mining-revision";
+import { provisionMiningAssessments } from "./provision-mining-assessments";
 import { provisionDataMiningRemaster } from "./provision-data-mining-remaster";
 import { provisionDataMiningTheory } from "./provision-data-mining-theory";
 import { provisionDataMiningPracticeAids } from "./provision-data-mining-practice-aids";
@@ -988,6 +989,8 @@ async function main() {
       if (miningDepth) console.info("Data Mining visualization and theory:", miningDepth);
       const miningRevision = await provisionMiningRevision(tx);
       if (miningRevision) console.info("Data Mining instructional structure:", miningRevision);
+      const miningAssessments = await provisionMiningAssessments(tx);
+      if (miningAssessments) console.info("Data Mining assessment evidence:", miningAssessments);
       for (const courseId of [
         ...(macroCreated ? [macroeconomics.id] : []),
         ...(researchCreated ? [researchMethods.id] : []),
