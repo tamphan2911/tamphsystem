@@ -37,6 +37,7 @@ export const courseIcons = {
   accounting: Calculator,
   banking: Landmark,
   markets: ChartColumn,
+  "vietnam-markets": Landmark,
   investing: PieChart,
   economics: Globe,
   money: Banknote,

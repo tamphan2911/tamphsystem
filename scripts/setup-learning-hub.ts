@@ -195,6 +195,8 @@ import { completeAccountingDraft, provisionAccountingAdjustments, provisionAccou
 import { completeCorporateFinanceDraft, provisionCorporateFinanceBudget, provisionCorporateFinanceDraft, provisionCorporateFinanceLiquidity, provisionCorporateFinanceRisk, provisionCorporateFinanceStructure, provisionCorporateFinanceTimeValue, provisionCorporateFinanceValuation, releaseCorporateFinanceCourse } from "./provision-corporate-finance";
 import { completeSecuritiesAnalysisDraft, provisionSecuritiesAnalysisDraft, provisionSecuritiesBondPricing, provisionSecuritiesBondRisk, provisionSecuritiesCashFlows, provisionSecuritiesComparatives, provisionSecuritiesDividends, provisionSecuritiesIssuer, provisionSecuritiesValuationFoundations, releaseSecuritiesAnalysisCourse } from "./provision-securities-analysis";
 import { provisionSecuritiesVietnam } from "./provision-securities-vietnam";
+import { provisionVietnamSecuritiesMarkets } from "./provision-vietnam-securities-markets";
+import { provisionDerivativesVietnam, reviseMarketFamilyBanks } from "./provision-market-family";
 import { completeFinancialInvestmentDraft, provisionFinancialInvestmentDraft, provisionInvestmentBondCurrency, provisionInvestmentDiversification, provisionInvestmentFactors, provisionInvestmentGovernance, provisionInvestmentPerformance, provisionInvestmentRebalancing, provisionInvestmentReturns, releaseFinancialInvestmentCourse } from "./provision-financial-investment";
 import { completeDerivativesAnalysisDraft, provisionDerivativeBinomial, provisionDerivativeBsm, provisionDerivativeControls, provisionDerivativeForward, provisionDerivativeHedging, provisionDerivativeOptions, provisionDerivativeSwaps, provisionDerivativesAnalysisDraft, releaseDerivativesAnalysis } from "./provision-derivatives-analysis";
 import { completeDataVisualizationDraft, provisionDataVisualizationComparisons, provisionDataVisualizationDistributions, provisionDataVisualizationDraft, provisionDataVisualizationRelationships, provisionDataVisualizationTimeSeries, releaseDataVisualization } from "./provision-data-visualization";
@@ -912,6 +914,9 @@ async function main() {
       await provisionDerivativeControls(tx);
       await completeDerivativesAnalysisDraft(tx);
       await releaseDerivativesAnalysis(tx);
+      await provisionVietnamSecuritiesMarkets(tx, author?.id);
+      await provisionDerivativesVietnam(tx);
+      await reviseMarketFamilyBanks(tx);
       await provisionSqlDraft(tx, author?.id);
       await provisionSqlImportUnit(tx);
       await provisionSqlJoinUnit(tx);

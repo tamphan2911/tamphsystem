@@ -30,6 +30,8 @@ import { EnrollmentCodeForm } from "@/sites/learn/components/EnrollmentCodeForm"
 import { Fragment } from "react";
 import { securitiesPartIndex, securitiesParts, securitiesTechnicalOpeningId } from "@repo/db/prisma/learning-content/securities-analysis/curriculum";
 import { securitiesAnalysisId } from "@repo/db/prisma/learning-content/securities-analysis/textbook";
+import { derivativePartIndex, derivativesParts } from "@repo/db/prisma/learning-content/derivatives-analysis/curriculum";
+import { derivativesAnalysisId } from "@repo/db/prisma/learning-content/derivatives-analysis/textbook";
 
 export const dynamic = "force-dynamic";
 
@@ -317,6 +319,12 @@ export default async function CourseDetailPage({
               <h3 className="border-b border-learn-border pb-2 pt-4 text-[17px] font-semibold text-learn-text">
                 <span className="mr-2 text-learn-accent">{securitiesPartIndex(module.id) + 1}.</span>
                 {securitiesParts[securitiesPartIndex(module.id)]!.title[language === "vi" ? 1 : 0]}
+              </h3>
+            )}
+            {course.id === derivativesAnalysisId && (index === 0 || derivativePartIndex(course.modules[index - 1]!.id) !== derivativePartIndex(module.id)) && (
+              <h3 className="border-b border-learn-border pb-2 pt-4 text-[17px] font-semibold text-learn-text">
+                <span className="mr-2 text-learn-accent">{derivativePartIndex(module.id) + 1}.</span>
+                {derivativesParts[derivativePartIndex(module.id)]![language === "vi" ? 1 : 0]}
               </h3>
             )}
             <details

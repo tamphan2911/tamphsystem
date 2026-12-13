@@ -1,0 +1,26 @@
+# Securities Markets in Vietnam
+
+Basic, bilingual, with no trading-account requirement. The main reading is
+the [OECD Capital Market Review of Viet Nam 2026](https://doi.org/10.1787/7a3aeb01-en).
+The seven local PDFs preserve the original printed page numbering and add
+attribution. Panels sourced solely from third parties are omitted where
+marked; the full source remains available from the publisher. These excerpts
+are not the source of current order parameters: the
+[VNX rulebook](https://stream.vnx.vn/VNX/Article/20260318144258312VNX.Quy-che-niem-yet_QD22.pdf#page=27)
+and [VSDC procedure](https://vsdc.vn/en/sd/XAz40d2Q-9j569TvBgLQaQ) are
+separate references.
+
+| Section | Primary learning outcome |
+| --- | --- |
+| Foundations | Distinguish primary issuance from resale and explain major milestones. |
+| Institutions | Route a venue, legal, post-trade or account question to the right source. |
+| Size and indices | Interpret market cap, transaction value, liquidity and index weights. |
+| Issuance | Distinguish a public offer, admission to trading and dated disclosure. |
+| Trading | Read a limit order, apply price/time priority, and date settlement. |
+| Regulation | Check source hierarchy, effective date, market scope and investor eligibility. |
+| Products | Compare the claims and market evidence for bonds, ETFs and listed derivatives. |
+
+The midterm follows section 5; the final covers all seven. Both use
+single choice, multiple choice and true/false only. The VNX transfer of
+listed equities from HNX to HOSE appears as a dated case; UPCoM should
+not be described as part of that transfer.

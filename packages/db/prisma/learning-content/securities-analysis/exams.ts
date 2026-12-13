@@ -54,7 +54,7 @@ const label = (what: Text, value: Text) =>
 const pv = (amount: number, rate: number, date = 1) =>
   amount / (1 + rate) ** date;
 
-export function securitiesExam(kind: SecuritiesExamKind) {
+export function securitiesExamPools(kind: SecuritiesExamKind) {
   const offset = kind === "FINAL" ? 20 : 0;
   const series = <T>(count: number, fn: (n: number) => T) =>
     Array.from({ length: count }, (_, i) => fn(1 + i + offset));
@@ -605,9 +605,9 @@ export function securitiesExam(kind: SecuritiesExamKind) {
   );
 
   const pools = [claims, issuer, value, dividends, cash, peer, bond, credit];
-  return composeAssessment(
-    securitiesExamId(kind),
-    kind === "MIDTERM" ? pools.slice(0, securitiesMidtermScope.length) : pools,
-    kind,
-  );
+  return kind === "MIDTERM" ? pools.slice(0, securitiesMidtermScope.length) : pools;
+}
+
+export function securitiesExam(kind: SecuritiesExamKind) {
+  return composeAssessment(securitiesExamId(kind), securitiesExamPools(kind), kind);
 }

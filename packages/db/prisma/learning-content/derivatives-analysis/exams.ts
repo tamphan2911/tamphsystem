@@ -461,7 +461,7 @@ const controlsDiagnose = cards([
   ],
 ]);
 
-export function derivativesExam(kind: DerivativesExamKind) {
+export function derivativesExamPools(kind: DerivativesExamKind) {
   const final = kind === "FINAL";
   const series = <T>(make: (n: number) => T) =>
     Array.from({ length: 10 }, (_, i) => make(i + (final ? 14 : 2)));
@@ -1165,9 +1165,7 @@ export function derivativesExam(kind: DerivativesExamKind) {
     controlsCards,
     controlsDiagnose,
   );
-  return composeAssessment(
-    derivativesExamId(kind),
-    [
+  return [
       mechanics,
       hedge,
       forward,
@@ -1175,7 +1173,9 @@ export function derivativesExam(kind: DerivativesExamKind) {
       options,
       binomial,
       ...(final ? [bsm, controls] : []),
-    ],
-    kind,
-  );
+    ];
+}
+
+export function derivativesExam(kind: DerivativesExamKind) {
+  return composeAssessment(derivativesExamId(kind), derivativesExamPools(kind), kind);
 }

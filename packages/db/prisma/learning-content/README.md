@@ -169,3 +169,14 @@ Use the separate [Use Cases authoring guide](USE-CASES.md) for topic pages, data
 - Keep console whitespace, tables, and multiline output intact. Use `none` when a script defines or assigns values without printing; explain what it does. For graphical output, state what appears and where, and attach compressed local figures if they help. For a deliberate error, keep the real traceback (with a neutral filename), explain the cause and the smallest fix, and distinguish it from a warning. Never present an accidental failure as a teaching example.
 - Do not include outcomes for graded starter code or hidden checks. Verify the finished lesson in both languages without changing the copied source.
 - Disable ordinary selection, copy, and paste on session content and in learner code editors. The copy icon on a lesson's example block is the exception: copy the runnable source exactly, show a check icon and localized “Copied” text, then restore the copy icon after about three seconds. Give a short localized message if the learner tries to copy or paste in the editor. Distinguish successful outputs from errors visually in both themes.
+
+## Securities assessment standard
+
+Securities Markets in Vietnam, Securities Analysis, and Derivatives Analysis use
+only single-choice, multiple-choice, and true/false for timed midterms and finals.
+Require every in-scope section on each form, start with definitions or contract
+interpretation, then test model choice or application. Keep stems, answer keys
+and time/units consistent across languages; supply dated market assumptions where
+needed. Avoid trick wording and asking learners to memorize rates, tick sizes,
+or regulatory provisions that can change. Keep attempts already started on
+their saved question snapshot when replacing an active bank.

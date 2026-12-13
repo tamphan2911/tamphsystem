@@ -35,6 +35,8 @@ import { securitiesValuationFigures } from "../securities-analysis/valuation-fig
 import { investmentFigures } from "../theory-depth/investment-figures";
 import { remasteredInvestmentFigures } from "../financial-investment/remaster-figures";
 import { derivativesFigures } from "../theory-depth/derivatives-figures";
+import { vietnamMarketFigures } from "../vietnam-securities-markets/figures";
+import { derivativesVietnamFigures } from "../derivatives-analysis/vietnam-figures";
 import { miningFigures } from "../theory-depth/mining-figures";
 import { dataFoundationsFigures } from "../theory-depth/data-foundations-figures";
 import { researchMethodsFigures } from "../theory-depth/research-methods-figures";
@@ -99,6 +101,8 @@ export const readingFigureCatalog = {
   ...investmentFigures,
   ...remasteredInvestmentFigures,
   ...derivativesFigures,
+  ...derivativesVietnamFigures,
+  ...vietnamMarketFigures,
   ...miningFigures,
   ...dataFoundationsFigures,
   ...researchMethodsFigures,

@@ -10,6 +10,7 @@ import { financialInvestmentId } from "@repo/db/prisma/learning-content/financia
 import { offlineInvestmentBook, offlineInvestmentReading, offlineInvestmentUnits } from "@repo/db/prisma/learning-content/financial-investment/offline-reading";
 import { dataVisualizationId, visualBook } from "@repo/db/prisma/learning-content/data-visualization/model";
 import { derivativeBinomialId, derivativeBinomialReadings, derivativeBsmId, derivativeBsmReadings, derivativeControlsId, derivativeControlsReadings, derivativeForwardId, derivativeForwardReadings, derivativeHedgingId, derivativeHedgingReadings, derivativeMechanicsReadings, derivativeOptionsId, derivativeOptionsReadings, derivativeSwapsId, derivativeSwapsReadings, derivativesAnalysisId, derivativesBook } from "@repo/db/prisma/learning-content/derivatives-analysis/textbook";
+import { marketPdf, marketReadings, oecdVietnamBook, vietnamMarketCourseId, vietnamMarketSources } from "@repo/db/prisma/learning-content/vietnam-securities-markets/reference";
 import {
   econometricsCompanion,
   econometricsTextbook,
@@ -191,6 +192,15 @@ const statsChapter =
   "https://openstax.org/books/introductory-statistics-2e/pages/";
 
 const catalog: Record<string, CourseReadings> = {
+  [vietnamMarketCourseId]: {
+    book: oecdVietnamBook,
+    groups: [{
+      id: "vietnam-market-excerpts", title: excerpts,
+      items: (Object.keys(marketReadings) as (keyof typeof marketReadings)[]).map((key) => ({
+        label: marketReadings[key].label, pdf: marketPdf(key), source: vietnamMarketSources.oecd,
+      })),
+    }],
+  },
   [rFinanceCourseId]: {
     book: rFinanceTextbook,
     groups: [

@@ -29,10 +29,18 @@ are hosted.
 | 7. Black–Scholes–Merton and Greeks | Chapters 15 and 19–20 | Model inputs and units, delta/gamma/vega/theta, implied volatility and model limits | Compare repricing with a Greek approximation and explain residual exposure |
 | 8. Hedge performance and controls | Chapters 3 and 19–20, with risk cases | Hedge P&L decomposition, discrete rebalancing, costs, model and liquidity limits | Explain why a nominally effective hedge might miss a cash cutoff; produce a hedge decision memo |
 
-The midterm follows Unit 6 (51 of 69 instructional sessions). The cumulative
+The midterm follows Unit 6 (57 of 77 instructional sessions). The cumulative
 final follows the Unit 8 review. The capstone is a separate submission after
 the final. Each unit includes a theory-first sequence, original workshops,
 independent checks with explanations, and a timed review.
+
+The Vietnam remaster inserts one illustrated lesson per unit. It uses the
+[HNX derivative product specifications](https://knowledge.hnx.vn/vi-vn/huong-dan/chi-tiet-thu-tuc-36-65.html)
+for real contract terms and marks worked prices and rates as illustrative.
+Review the HNX specification in the contract lesson, then connect it to the
+VN30 portfolio hedge and the dated cash-stress exercise. The two timed exams
+use single choice, multiple choice, and true/false; they do not use matching
+or written responses. The separate capstone keeps its original format.
 
 ## Unit 1: Contract Mechanics
 
