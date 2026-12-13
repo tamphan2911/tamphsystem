@@ -117,6 +117,7 @@ import {
 import { provisionDataMiningWebPractice } from "./provision-data-mining-web-practice";
 import { provisionDataMiningFeedback } from "./provision-data-mining-feedback";
 import { provisionDataMiningConceptDepth } from "./provision-data-mining-concept-depth";
+import { provisionModelClinics } from "./provision-model-clinics";
 import { provisionDataMiningRemaster } from "./provision-data-mining-remaster";
 import { provisionDataMiningTheory } from "./provision-data-mining-theory";
 import { provisionDataMiningPracticeAids } from "./provision-data-mining-practice-aids";
@@ -976,6 +977,8 @@ async function main() {
       await provisionDataMiningConceptDepth(tx);
       const theoryDepth = await provisionTheoryDepth(tx);
       if (Object.keys(theoryDepth).length) console.info("Expanded theory sessions:", theoryDepth);
+      const modelClinics = await provisionModelClinics(tx);
+      if (Object.keys(modelClinics).length) console.info("Model clinics:", modelClinics);
       for (const courseId of [
         ...(macroCreated ? [macroeconomics.id] : []),
         ...(researchCreated ? [researchMethods.id] : []),

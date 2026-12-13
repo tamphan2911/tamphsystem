@@ -24,6 +24,8 @@ import { ReadingFigure } from "@/sites/learn/components/ReadingFigure";
 import { SectionOverview } from "@/sites/learn/components/SectionOverview";
 import { openingOrientation, sectionOverview } from "@/sites/learn/lib/sectionOverview";
 import { SecuritiesMarketLab } from "@/sites/learn/components/SecuritiesMarketLab";
+import { ModelClinicLab } from "@/sites/learn/components/ModelClinicLab";
+import { isClinicLab } from "@repo/db/prisma/learning-content/model-clinics/calculations";
 import { VietnamOrderBook } from "@/sites/learn/components/VietnamOrderBook";
 import { EconomicsLab } from "@/sites/learn/components/EconomicsLab";
 import { ResearchMixLab } from "@/sites/learn/components/ResearchMixLab";
@@ -367,6 +369,9 @@ export default async function SessionPage({
           );
         }
         if (kind === "directive") {
+          const clinicLab = /^::model-clinic-lab ([a-z-]+)$/.exec(part)?.[1];
+          if (clinicLab && isClinicLab(clinicLab))
+            return <ModelClinicLab key={i} lab={clinicLab} vi={language === "vi"} />;
           if (part === "::vietnam-order-book")
             return <VietnamOrderBook key={i} language={language} />;
           const securitiesChart = /^::securities-market-lab (candles|trend|volatility|momentum|bond|valuation)$/.exec(part)?.[1];
