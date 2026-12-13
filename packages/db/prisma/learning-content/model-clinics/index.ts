@@ -1,17 +1,22 @@
 import type { ReadingFigure } from "../lesson-figures/model";
 import { accountingClinics } from "./accounting";
+import { accountingRemaining } from "./accounting-remaining";
 import { corporateClinics } from "./corporate";
+import { corporateRemaining } from "./corporate-remaining";
 import { crowdClinics } from "./crowdfunding";
+import { crowdRemaining } from "./crowdfunding-remaining";
 import { investmentClinics } from "./investment";
+import { investmentRemaining } from "./investment-remaining";
 import { miningClinics } from "./mining";
+import { miningRemaining } from "./mining-remaining";
 import type { Clinic } from "./model";
 
 export const modelClinics: Readonly<Record<string, readonly Clinic[]>> = {
-  "corporate-finance": corporateClinics,
-  "principles-of-accounting": accountingClinics,
-  "financial-investment": investmentClinics,
-  "crowdfunding-and-crowd-markets": crowdClinics,
-  "data-mining": miningClinics,
+  "corporate-finance": [...corporateClinics, ...corporateRemaining],
+  "principles-of-accounting": [...accountingClinics, ...accountingRemaining],
+  "financial-investment": [...investmentClinics, ...investmentRemaining],
+  "crowdfunding-and-crowd-markets": [...crowdClinics, ...crowdRemaining],
+  "data-mining": [...miningClinics, ...miningRemaining],
 };
 
 export const clinicLesson = ({ module, lesson }: Clinic) =>

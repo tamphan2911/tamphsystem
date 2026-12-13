@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { existsSync } from "node:fs";
+import { clinicQuestions } from "./provision-model-clinics";
 import { readingBlocks } from "../apps/web/sites/learn/lib/readingBlocks";
 import { readingFigure } from "../packages/db/prisma/learning-content/lesson-figures";
 import {
@@ -21,8 +23,16 @@ import {
 test("all five courses have separate bilingual theory, case, practice and solution blocks", () => {
   const keys = new Set<string>();
   const labs = new Set<string>();
+  assert.deepEqual(
+    Object.values(modelClinics).map((clinics) => clinics.length),
+    [7, 8, 8, 5, 9],
+  );
   for (const [course, clinics] of Object.entries(modelClinics)) {
-    assert.equal(clinics.length, 3, course);
+    assert.equal(
+      new Set(clinics.map(({ module }) => module)).size,
+      clinics.length,
+      course,
+    );
     for (const clinic of clinics) {
       assert(!keys.has(clinic.key));
       keys.add(clinic.key);
@@ -61,8 +71,12 @@ test("all five courses have separate bilingual theory, case, practice and soluti
                 content === "::model-clinic-lab " + clinic.lab,
             ),
           );
-        for (const source of clinic.sources)
-          assert(body.at(-1)?.content.includes(new URL(source.url).href));
+        for (const source of clinic.sources) {
+          assert(body.at(-1)?.content.includes(source.url));
+          if (source.url.startsWith("/"))
+            assert(existsSync("apps/web/public" + source.url));
+          else assert.equal(new URL(source.url).protocol, "https:");
+        }
       }
       assert.deepEqual(
         blocks[0]?.map(({ kind }) => kind),
@@ -74,8 +88,55 @@ test("all five courses have separate bilingual theory, case, practice and soluti
       }
     }
   }
-  assert.equal(keys.size, 15);
+  assert.equal(keys.size, 37);
   assert.deepEqual(labs, new Set(clinicLabs));
+});
+
+test("applied variants go only into matching blueprint pools", () => {
+  const sections = Object.values(modelClinics)
+    .flat()
+    .filter(({ applied }) => applied);
+  assert.equal(sections.length, 22);
+  for (const clinic of sections) {
+    const applied = clinic.applied!;
+    assert.equal(new Set(applied.correct).size, 2);
+    assert(applied.correct.every((index) => index >= 0 && index < 4));
+    for (const lang of [0, 1] as const)
+      assert.equal(
+        new Set(applied.options.map((option) => option[lang])).size,
+        4,
+      );
+    const row = { poolKey: clinic.module, points: 1, count: 1 };
+    assert.deepEqual(
+      clinicQuestions(
+        clinic,
+        [{ ...row, kind: "MATCHING", difficulty: "MEDIUM" }],
+        "test",
+        "bank",
+      ),
+      [],
+    );
+    const items = clinicQuestions(
+      clinic,
+      [
+        { ...row, kind: "SINGLE_CHOICE", difficulty: "EASY" },
+        { ...row, kind: "MULTIPLE_CHOICE", difficulty: "HARD" },
+      ],
+      "test",
+      "bank",
+    );
+    assert.equal(items.length, 2);
+    assert.equal(items[1]?.difficulty, "HARD");
+    assert.equal(items[1]?.poolKey, clinic.module);
+    assert.deepEqual(
+      (items[1]?.definition as { correct: number[] }).correct,
+      applied.correct,
+    );
+    assert.deepEqual(
+      (items[1]?.definitionVi as { correct: number[] }).correct,
+      applied.correct,
+    );
+  }
 });
 
 test("interactive cases reproduce teaching examples and boundary behavior", () => {

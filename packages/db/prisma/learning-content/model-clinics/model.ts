@@ -5,6 +5,18 @@ export type Pair = ReturnType<typeof p>;
 export const section = (title: Pair, body: Pair): Pair =>
   p("### " + title[0] + "\n\n" + body[0], "### " + title[1] + "\n\n" + body[1]);
 
+export const source = (label: Pair, url: string) => ({ label, url });
+export const choice = (
+  prompt: Pair,
+  correct: 0 | 1 | 2,
+  ...options: [Pair, Pair, Pair]
+) => ({ prompt, options, correct });
+export const multi = (
+  prompt: Pair,
+  correct: readonly number[],
+  ...options: [Pair, Pair, Pair, Pair]
+) => ({ prompt, options, correct });
+
 export type Clinic = {
   key: string;
   module: string;
@@ -26,6 +38,7 @@ export type Clinic = {
     options: readonly [Pair, Pair, Pair];
     correct: 0 | 1 | 2;
   };
+  applied?: ReturnType<typeof multi>;
 };
 
 export const fptFiling =

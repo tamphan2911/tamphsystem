@@ -1,5 +1,9 @@
-import type { LearnDifficulty, Prisma } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
 import { validateCourseAssessments } from "../apps/web/sites/learn/lib/assessmentStructure";
+import {
+  validRules,
+  type Rule,
+} from "../apps/web/sites/learn/lib/exerciseRules";
 import {
   clinicLesson,
   clinicOpening,
@@ -13,6 +17,58 @@ import {
 } from "../packages/db/prisma/learning-content/model-clinics/model";
 
 const selectContent = { id: true, content: true, contentVi: true } as const;
+
+export function clinicQuestions(
+  clinic: Clinic,
+  rules: readonly Rule[],
+  testId: string,
+  bankId: string,
+): Prisma.LearnBankQuestionCreateManyInput[] {
+  const slot = (
+    kind: Rule["kind"],
+    difficulties: readonly Rule["difficulty"][],
+  ) =>
+    difficulties
+      .map((difficulty) =>
+        rules.find(
+          (rule) =>
+            rule.kind === kind &&
+            rule.poolKey === clinic.module &&
+            rule.difficulty === difficulty,
+        ),
+      )
+      .find(Boolean);
+  const make = (
+    item: Clinic["check"] | NonNullable<Clinic["applied"]>,
+    rule: Rule,
+    suffix: string,
+  ) => {
+    const correct =
+      typeof item.correct === "number" ? [item.correct] : [...item.correct];
+    return {
+      id: testId + "-model-clinic-v1-" + clinic.key + suffix,
+      bankId,
+      poolKey: clinic.module,
+      kind: rule.kind,
+      difficulty: rule.difficulty,
+      prompt: item.prompt[0],
+      promptVi: item.prompt[1],
+      definition: { options: item.options.map((option) => option[0]), correct },
+      definitionVi: {
+        options: item.options.map((option) => option[1]),
+        correct,
+      },
+    };
+  };
+  const easy = slot("SINGLE_CHOICE", ["EASY"]);
+  const applied = clinic.applied && slot("MULTIPLE_CHOICE", ["MEDIUM", "HARD"]);
+  return [
+    ...(easy ? [make(clinic.check, easy, "")] : []),
+    ...(clinic.applied && applied
+      ? [make(clinic.applied, applied, "-applied")]
+      : []),
+  ];
+}
 
 export async function provisionModelClinics(tx: Prisma.TransactionClient) {
   await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(hashtext('learn-model-clinics-v1'))`;
@@ -132,7 +188,7 @@ export async function provisionModelClinics(tx: Prisma.TransactionClient) {
     const rows: Prisma.LearnBankQuestionCreateManyInput[] = [];
     for (const test of tests) {
       const blueprint = test.learnExercise?.blueprint;
-      if (!test.learnBank || !Array.isArray(blueprint)) {
+      if (!test.learnBank || !validRules(blueprint)) {
         throw new Error("Missing model clinic assessment bank: " + test.id);
       }
       for (const clinic of active) {
@@ -141,36 +197,9 @@ export async function provisionModelClinics(tx: Prisma.TransactionClient) {
           clinic.module !== test.moduleId
         )
           continue;
-        const pool = blueprint.find(
-          (rule) =>
-            rule &&
-            typeof rule === "object" &&
-            !Array.isArray(rule) &&
-            rule.kind === "SINGLE_CHOICE" &&
-            rule.poolKey === clinic.module &&
-            rule.difficulty === "EASY" &&
-            typeof rule.count === "number" &&
-            rule.count > 0,
+        rows.push(
+          ...clinicQuestions(clinic, blueprint, test.id, test.learnBank.id),
         );
-        if (!pool) continue;
-        const { prompt, options, correct } = clinic.check;
-        rows.push({
-          id: test.id + "-model-clinic-v1-" + clinic.key,
-          bankId: test.learnBank.id,
-          poolKey: clinic.module,
-          kind: "SINGLE_CHOICE",
-          difficulty: "EASY" satisfies LearnDifficulty,
-          prompt: prompt[0],
-          promptVi: prompt[1],
-          definition: {
-            options: options.map((option) => option[0]),
-            correct: [correct],
-          },
-          definitionVi: {
-            options: options.map((option) => option[1]),
-            correct: [correct],
-          },
-        });
       }
     }
     for (const clinic of active) {
@@ -186,7 +215,16 @@ export async function provisionModelClinics(tx: Prisma.TransactionClient) {
           ({ id }) =>
             !rows.some(
               (row) => row.id === id + "-model-clinic-v1-" + clinic.key,
-            ),
+            ) ||
+            (clinic.applied &&
+              tests.some(
+                (test) =>
+                  test.id === id && test.assessmentKind === "SECTION_REVIEW",
+              ) &&
+              !rows.some(
+                (row) =>
+                  row.id === id + "-model-clinic-v1-" + clinic.key + "-applied",
+              )),
         )
       ) {
         throw new Error(
