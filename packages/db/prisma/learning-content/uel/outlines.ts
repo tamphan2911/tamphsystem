@@ -342,7 +342,7 @@ export const outlines = [
   {
     id: "large-scale-data-analytics",
     source: 56,
-    title: p("Large-Scale Data Analytics", "Phân tích dữ liệu quy mô lớn"),
+    title: p("Big Data", "Big Data"),
     level: "INTERMEDIATE",
     icon: "large-scale-data",
     description: p(

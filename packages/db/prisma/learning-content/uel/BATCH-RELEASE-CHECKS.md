@@ -14,7 +14,7 @@ covered by this report.
 | Microeconomics                    |       10 |      212 |                     141 | 10/1/1                      | [Theory-first sequence](../THEORY-FIRST-AUDIT.md)                                            |
 | Macroeconomics I                  |        8 |      206 |                     137 | 8/1/1                       | [Reading and practice audit](COURSE-QUALITY-AUDIT.md)                                        |
 | Macroeconomics II                 |        8 |       86 |                      32 | 8/1/1                       | [CORE Econ sequence](../THEORY-FIRST-AUDIT.md#macroeconomics-ii-core-econ-sequence)          |
-| Large-Scale Data Analytics        |        6 |      160 |                      98 | 6/1/1                       | [Syllabus, files and code](../large-scale-data-analytics/RELEASE-AUDIT.md)                   |
+| Big Data        |        6 |      160 |                      98 | 6/1/1                       | [Syllabus, files and code](../large-scale-data-analytics/RELEASE-AUDIT.md)                   |
 | Crowd funding                     |        5 |      173 |                     145 | 5/1/1                       | [Textbook and syllabus audit](../crowdfunding/SYLLABUS-AUDIT.md)                             |
 | Business Analysis                 |        8 |      193 |                     150 | 8/1/1                       | [Textbook, syllabus and release](../business-analysis/README.md)                             |
 | FinTech Entrepreneurship          |        8 |      177 |                     150 | 8/1/1                       | [Textbook and syllabus crosswalk](../fintech-entrepreneurship/README.md)                     |

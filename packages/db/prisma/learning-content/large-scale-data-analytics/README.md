@@ -1,4 +1,4 @@
-# Large-Scale Data Analytics
+# Big Data
 
 Primary textbook: Jean-Georges Perrin, [Spark in Action, second edition](https://www.manning.com/books/spark-in-action-second-edition), Manning, 2020, ISBN 9781617295522. Verified the title and copyright pages of the copy in the synced Drive library at `UEL/Ebook/Print/4/02. Spark in Action.pdf`. Follow the textbook's structure from Spark architecture and typed data through ingestion, SQL, aggregations and delivery. Use its chapter references as assignments only when directly relevant; the student's runnable material is original and does not require a purchase. Link to [Apache Spark 3.5.10 documentation](https://spark.apache.org/docs/3.5.10/) for the chosen runtime, rather than redistributing the Drive PDF. Some textbook examples use Java; the course examples use Python.
 

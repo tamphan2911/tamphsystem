@@ -5,7 +5,7 @@ const webSourceDownload =
 const sqlPracticeFile =
   /^\/course-materials\/practice\/sql\/(?:[a-z0-9-]+-(?:starter|solution)|settlement-plans)-(?:en|vi)\.sql$/;
 const savingsProjectFile =
-  /^\/course-materials\/python-finance\/savings-capstone\/(?:(?:reference\/)?savings_(?:app|core)\.py|test_savings\.py|acceptance_cases\.csv)$/;
+  /^\/course-materials\/python-finance\/savings-capstone\/(?:(?:vi\/)?(?:reference\/)?savings_(?:app|core)\.py|test_savings\.py|acceptance_cases\.csv)$/;
 const rFinanceFigure =
   /^\/course-materials\/practice\/r-finance\/(?:series|viz)-[a-z0-9-]+\.png$/;
 const desktopSetupFigure =

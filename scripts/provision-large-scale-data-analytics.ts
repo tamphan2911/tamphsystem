@@ -24,8 +24,8 @@ const releaseMarker = `${analyticsCourseId}-release-v1`;
 
 export const analyticsCourse = {
   id: analyticsCourseId,
-  title: "Large-Scale Data Analytics",
-  titleVi: "Phân tích dữ liệu quy mô lớn",
+  title: "Big Data",
+  titleVi: "Big Data",
   level: "INTERMEDIATE",
   learnIcon: "large-scale-data",
   description:
@@ -34,6 +34,21 @@ export const analyticsCourse = {
     "Dùng Python, Spark DataFrame và SQL để đối chiếu dữ liệu vận đơn, phân tích tác vụ phân tán và lập báo cáo có thể chạy lại. Bạn cần biết Python cơ bản, cách nối và nhóm dữ liệu bằng SQL, cùng phân tích khám phá. Giáo trình chính là Spark in Action, ấn bản thứ hai của Jean-Georges Perrin.",
   isPublished: false,
 } as const;
+
+export async function renameAnalyticsCourse(tx: Prisma.TransactionClient) {
+  const { count } = await tx.course.updateMany({
+    where: {
+      id: analyticsCourseId,
+      OR: [
+        { title: { not: analyticsCourse.title } },
+        { titleVi: { not: analyticsCourse.titleVi } },
+        { titleVi: null },
+      ],
+    },
+    data: { title: analyticsCourse.title, titleVi: analyticsCourse.titleVi },
+  });
+  return count;
+}
 
 export const analyticsSequence = [
   ...analyticsOpening,

@@ -10,7 +10,25 @@ Use the [release checklist](README.md#task-materials-and-solutions). Review the 
 | Introduction to Python | Added bilingual starter and solution notebooks to the eight ledger submissions. | Inherited exercises, desktop checks, and hands-on examples outside the ledger submission sequence. |
 | Machine Learning | Added bilingual starter and solution notebooks to the eight credit-model coding submissions. | Inherited model examples, labs and memos, the deployment synthesis, and explanation gaps. |
 | R for Finance | Added bilingual RStudio scripts for the eleven section coding submissions. | Remaining hands-on readings and examples; verify how every manual excerpt is used in the activity. |
-| Large-Scale Data Analytics | Split the scan-coverage notebook into English and Vietnamese versions; retained the same data and collapsed lesson solution. | Remaining Spark/SQL projects and exercises, their local files and closed solutions, and quick-check explanations. |
+| Big Data | Split the scan-coverage notebook into English and Vietnamese versions; retained the same data and collapsed lesson solution. | Remaining Spark/SQL projects and exercises, their local files and closed solutions, and quick-check explanations. |
 | Eight other published courses | Checked the stock catalog for structural signs of missing solutions and explanations. The shared quick-check and solution UI applies here too. | Review each task on its own merits. A worked case can already contain an adequate answer; add or move it into the collapsed section when the task asks students to produce their own result. Noncoding work does not need a notebook. |
 
-The stock database scan found explanation gaps in Python for Finance, Introduction to Python, Machine Learning, Large-Scale Data Analytics, and the eight other published courses. A correct option is shown after submission even when a separate rationale is missing. Do not substitute a restatement of the option for the reasoning during the editorial pass. The first pass does not certify these courses as fully audited.
+The stock database scan found explanation gaps in Python for Finance, Introduction to Python, Machine Learning, Big Data, and the eight other published courses. A correct option is shown after submission even when a separate rationale is missing. Do not substitute a restatement of the option for the reasoning during the editorial pass. The first pass does not certify these courses as fully audited.
+
+## Coding-course review queue
+
+Process one course at a time. Inventory not just editor submissions but also worked readings that require changes, local workshops, and programming capstones. Exclude read-only demonstrations, noncoding memos, and timed code-reading questions. Check both locale links and the answer disclosure, execute from a clean working directory, and compare the results with the exact task or public grading examples. Do not treat a file extension or an answer marker as evidence of correct content.
+
+| Order | Published course | Current review |
+| --- | --- | --- |
+| 1 | Introduction to Python | Local stock inventory: 188 sessions, 42 editor submissions and nine workshops. Executed notebooks linked to all 51 tasks in both languages. Added eight code-structure diagrams and localized the first-workspace exercise and the Tkinter capstone. Both capstone references pass the public tests; the unchanged starter still leaves the graded work to the student. The desktop window still needs a manual review. |
+| 2 | Python for Finance | Added localized starter/reference notebooks for nine inherited console submissions, using the same three sample inputs as the Learn grader. Audit remaining worked lessons and workshops against their actual tasks. |
+| 3 | R for Finance | Check standalone R/RStudio activities and figures, not just the 11 editor submissions. |
+| 4 | Python for Data Science Masterclass | Locate by the published title; this legacy course has a generated ID. Review on a populated local fixture. |
+| 5 | Machine Learning | Review inherited worked notebooks and the synthesis; distinguish fully worked demos from independent tasks. |
+| 6 | Data Visualization | Recheck charts and notebooks and complete the chart-audit capstone starter/solution pair. |
+| 7 | Big Data | Existing course ID `large-scale-data-analytics`; the inventory has 46 editor submissions with localized companions. Review the separate dispatch audit capstone and non-editor tasks. |
+| 8 | Econometrics I | Review all nine R workshops and the branch-study capstone. |
+| 9 | Econometrics II | Review all ten R workshops and the policy replication capstone. |
+| 10 | SQL | Check starter dialect and version across embedded SQLite and local PostgreSQL, including the reconciliation capstone. |
+| 11 | Web Design and Defensive Security | Review local workshop source files and directory capstone. Keep exercises defensive and local. |

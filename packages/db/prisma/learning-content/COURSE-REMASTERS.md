@@ -24,7 +24,7 @@ A course being live does not mean this audit is complete.
 | 4     | Microeconomics                    | Remastered: 10 applied section cases, 28 timed banks, focused PDFs   |
 | 5     | Macroeconomics I                  | Remastered: eight policy cases, 26 timed banks, synthesis            |
 | 6     | Macroeconomics II                 | Live: eight sections, 40 lessons, 10 timed banks and policy memo     |
-| 7     | Large-Scale Data Analytics        | Live: 150 lessons, eight assessments, and a capstone                 |
+| 7     | Big Data        | Live: 150 lessons, eight assessments, and a capstone                 |
 | 8     | Crowdfunding and Crowd Markets    | 150 bilingual teaching sessions, seven timed banks and a capstone    |
 | 9     | Business Analysis                 | [Release](business-analysis/README.md): 150 teaching/workshop sessions, eight introductions, eight reviews, midterm, final and capstone; local student-path rehearsal passed |
 | 10    | FinTech Entrepreneurship          | [Live](https://learn.tamph.com/courses/fintech-entrepreneurship); see the [release notes](fintech-entrepreneurship/README.md) |
@@ -124,7 +124,7 @@ preserves already earned completions.
 
 Final deliverable: a policy memo using an original quarterly dataset. Compare a demand slowdown with an external cost shock, reconcile household, banking, and fiscal evidence, and defend a policy path with a sensitivity check. Publish only after each section has bilingual concept lessons, a worked case, independent practice, relevant reading, and validated rotating assessments. The source map is not a published course.
 
-## Large-Scale Data Analytics
+## Big Data
 
 The [course source map](large-scale-data-analytics/README.md) records the
 verified Drive textbook, chapter coverage, and local and browser runtimes.

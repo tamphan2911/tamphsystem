@@ -1,7 +1,43 @@
 import { py } from "./shared";
+import { companionLink, companionPath, introCompanion } from "../coding-companions";
 
 export const firstNotebook =
   "/course-materials/practice/introduction-to-python-in-finance/first-python-notebook.ipynb";
+
+export const firstNotebookCompanion = introCompanion("first-balance");
+
+const checkSteps = [
+  "1. Run the input cell and then the calculation cell. Record the result.\n2. Change only the deposit from 150 to 200. Rerun the input cell before rerunning the calculation.\n3. Restart the kernel and run all cells from the top. The second result should survive a restart. If an import fails, check the interpreter path printed by **sys.executable**.",
+  "1. Chạy ô gán đầu vào rồi chạy ô tính. Ghi lại kết quả.\n2. Chỉ đổi khoản nộp từ 150 thành 200. Chạy lại ô gán trước khi chạy lại ô tính.\n3. Khởi động lại kernel rồi chạy mọi ô từ đầu. Kết quả thứ hai phải giữ nguyên sau khi khởi động lại. Nếu lệnh nhập thư viện báo lỗi, kiểm tra đường dẫn Python do **sys.executable** in ra.",
+] as const;
+
+const setupAnswer = [
+  "The original notebook prints **1350**. After setting the deposit to 200 and rerunning both cells, it prints **1400**. If you rerun only the calculation, the kernel still has the old deposit. The reference notebook verifies both values.",
+  "Ban đầu notebook in **1350**. Sau khi đổi khoản nộp thành 200 và chạy lại cả hai ô, notebook in **1400**. Nếu chỉ chạy lại ô tính, kernel vẫn giữ khoản nộp cũ. Notebook lời giải kiểm tra cả hai kết quả.",
+] as const;
+
+export function localizeFirstNotebook(body: string, lang: 0 | 1) {
+  if (!body.includes(firstNotebook)) return body;
+  const heading = lang ? "## Chạy và kiểm tra lại notebook" : "## Run and rerun the notebook";
+  const nextHeading = lang ? "## Dùng VS Code nếu đã quen" : "## VS Code alternative";
+  const start = body.indexOf(heading);
+  const end = body.indexOf(nextHeading);
+  if (start < 0 || end <= start) return body;
+  // Avoid replacing instructor-written setup steps whose exercise no longer matches.
+  const original = body.slice(start, end);
+  if (!original.includes("**1350**") || !original.includes("**1400**")) return body;
+  return [
+    body.slice(0, start).replace(firstNotebook, companionPath(firstNotebookCompanion, lang)).trimEnd(),
+    heading,
+    "::reading-figure intro-code-setup",
+    checkSteps[lang],
+    "::reading-answer",
+    setupAnswer[lang],
+    companionLink(firstNotebookCompanion, lang, true),
+    "::end-reading-answer",
+    body.slice(end),
+  ].join("\n\n");
+}
 
 export const pythonSetupTitles = [
   "Set up Jupyter Notebook, VS Code and PyCharm",

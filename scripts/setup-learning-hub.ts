@@ -211,6 +211,7 @@ import {
 import {
   provisionAnalyticsDraft,
   releaseAnalyticsCourse,
+  renameAnalyticsCourse,
 } from "./provision-large-scale-data-analytics";
 import { provisionReadingHeadings } from "./provision-reading-headings";
 import { provisionUELCourses } from "./provision-uel-courses";
@@ -817,6 +818,7 @@ async function main() {
       await provisionMacroeconomicsTwoIntroductions(tx);
       await provisionMacroeconomicsTwoTheory(tx);
       await provisionAnalyticsDraft(tx, author?.id);
+      await renameAnalyticsCourse(tx);
       await releaseAnalyticsCourse(tx);
       await provisionAnalyticsFoundations(tx);
       await provisionAnalyticsMissingness(tx);

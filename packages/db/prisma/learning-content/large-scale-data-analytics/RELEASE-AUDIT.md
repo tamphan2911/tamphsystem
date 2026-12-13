@@ -1,4 +1,4 @@
-# Large-Scale Data Analytics release audit
+# Big Data release audit
 
 Status: [live](https://learn.tamph.com/courses/large-scale-data-analytics). Deployment `921fbad8` succeeded.
 

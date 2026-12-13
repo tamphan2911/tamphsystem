@@ -85,7 +85,7 @@ reconciled. Do not treat a new opening or a textbook link alone as completion.
 | Microeconomics | Scarcity, opportunity cost and assumptions; demand vs. quantity demanded; elasticity; marginal choice; costs and market structures | Reviewed the saved sequence in all ten modules. Expanded twelve foundations and moved five readings to earlier instruction. Authenticated production review remains open. |
 | Macroeconomics I | Stocks and flows; real vs. nominal; accounting identities vs. behavioral relations; monetary, fiscal and open-economy mechanisms | Reconciled twelve existing workshops and readings across all eight modules. Rehearsed earlier source placements and preserved the assessment path. Authenticated production review remains open. |
 | Macroeconomics II | Baseline models, identifying assumptions, adjustment and policy transmission, limits of the models | Reordered 31 readings and clarified one model's limits in each of the eight modules. Rehearsed preservation of the published path and all ten timed assessments. Authenticated production review remains open. |
-| Large-Scale Data Analytics | Data grain and partitions; execution vs. logical plans; storage, reproducibility and failure/retry semantics | Traced the 160-session path. Expanded 16 existing foundations and placed primary-text passages and supporting references before the relevant labs. Rehearsed preservation of grading and learner records. Authenticated production review remains open. |
+| Big Data | Data grain and partitions; execution vs. logical plans; storage, reproducibility and failure/retry semantics | Traced the 160-session path. Expanded 16 existing foundations and placed primary-text passages and supporting references before the relevant labs. Rehearsed preservation of grading and learner records. Authenticated production review remains open. |
 | R for Finance and Python for Finance | Basic language types, evaluation and data operations before financial assumptions, metrics and practice | Check the existing reference paths as benchmarks; revise any uncovered gaps without replacing tested code or progress. |
 
 For each completed section, record the first learner-facing explanation and
@@ -308,7 +308,7 @@ practice, the capstone, and the ten banks. The populated PostgreSQL rehearsal
 also retained enrollment, reading time, a completed lesson, an instructor
 translation and a frozen midterm. The study path still requires no coding.
 
-## Large-Scale Data Analytics before the labs
+## Big Data before the labs
 
 Checked the 160 saved session IDs against the six-module path. Reopened the
 Drive copy of Perrin's *Spark in Action*, second edition, to confirm section
@@ -378,7 +378,7 @@ Reviewed the published catalog in a populated local release rehearsal. Scope: th
 | Machine Learning                        |                        56 | Sampled foundations in each section; retained clear definitions such as odds vs probability and class priors vs likelihood. Remaining priority: thin inherited reading/trace openings; review them as separate activities, not by headings alone.                                                                                                     |
 | Business Analysis                       |                       132 | The [chapter pass](business-analysis/README.md#textbook-chapter-practice) adds two standalone theory readings and four untimed concept questions to each of the eight sections. The populated rehearsal preserves all existing assessment and learner records. The inherited worked lessons were not rewritten in this pass. |
 | Crowd funding                           |                       129 | Sampled all five section foundations, including platform roles and lending vs equity; no comparable jump verified in those openings. Full lesson-by-lesson review is still open.                                                                                                                                                                      |
-| Large-Scale Data Analytics              |                        98 | Sampled six section foundations. Checked distinctions such as storage blocks vs processing partitions and matching join keys vs preserving input grain. Continue reviewing procedural lessons for a clear connection to the foundations.                                                                                                              |
+| Big Data              |                        98 | Sampled six section foundations. Checked distinctions such as storage blocks vs processing partitions and matching join keys vs preserving input grain. Continue reviewing procedural lessons for a clear connection to the foundations.                                                                                                              |
 
 For the remaining review, select each session in the actual learner sequence, including inherited readings. Record its learning objective, the exact textbook passage if assigned, the definitions and mechanism before the worked case, and how the result, limits, practice and quick check follow. Verify both languages; a unit, denominator, time period, level of aggregation or causal claim must not change without explanation. See the [authoring rules](README.md#theory-before-application).
 

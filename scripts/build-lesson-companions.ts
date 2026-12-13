@@ -59,6 +59,9 @@ import { analyticsNotebookGroups } from "../packages/db/prisma/learning-content/
 import { mlLessonCompanion, mlLessonNotebooks, mlNotebookTask } from "../packages/db/prisma/learning-content/uel/ml-lesson-notebooks";
 import { mlAppliedCompanion, mlAppliedNotebooks, mlAppliedSetup } from "../packages/db/prisma/learning-content/uel/ml-applied-notebooks";
 import { mlArimaOrdersNotebook } from "../packages/db/prisma/learning-content/uel/ml-regression-coverage";
+import { firstNotebookCompanion } from "../packages/db/prisma/learning-content/python-finance-lessons/notebook-setup";
+import { savingsCapstoneDir } from "../packages/db/prisma/learning-content/python-finance-lessons/savings-capstone";
+import { financeConsoleExercises, financeConsoleStructure } from "../packages/db/prisma/learning-content/uel/finance-console-companions";
 
 type Text = readonly [string, string];
 type NotebookCell = { cell_type: "markdown" | "code"; source: string };
@@ -111,6 +114,80 @@ const sampleCode = ([input, result]: readonly [unknown, unknown]) =>
   `import json\n\ndata = json.loads(${pythonLiteralJson(input)})\nexpected = json.loads(${pythonLiteralJson(result)})`;
 const start = "def solve(data):\n    return NotImplemented";
 type Plan = ReturnType<typeof introCompanion>;
+
+const savingsNotes: Text[] = [
+  ["Return (Decimal principal, Decimal rate in percent, int years).", "Trả về (tiền gốc kiểu Decimal, lãi suất phần trăm kiểu Decimal, số năm kiểu int)."],
+  ["TODO: Trim each field. Validate format and range; raise ValueError on an invalid field.", "TODO: Bỏ khoảng trắng hai đầu. Kiểm tra định dạng và khoảng giá trị; báo ValueError nếu dữ liệu sai."],
+  ["Return the projected balance as a Decimal, rounded to cents at the end.", "Trả về số dư kiểu Decimal. Chỉ làm tròn đến hai chữ số thập phân ở bước cuối."],
+  ["TODO: Calculate the balance, then use quantize(CENT, rounding=ROUND_HALF_UP).", "TODO: Tính số dư, sau đó làm tròn bằng quantize(CENT, rounding=ROUND_HALF_UP)."],
+  ["Connect three raw field values to a display message without importing Tkinter.", "Đọc ba ô nhập và gửi thông báo ra giao diện mà không cần nhập Tkinter ở đây."],
+  ["TODO: Call read_fields() once. Parse and calculate, then call show_message(text).", "TODO: Gọi read_fields() một lần. Kiểm tra dữ liệu, tính số dư rồi gọi show_message(text)."],
+  ['On ValueError, show "Error: " followed by a useful message instead.', 'Nếu gặp ValueError, hiển thị "Error: " kèm lý do cụ thể.'],
+  ["The input bounds use at most 12 principal digits and at most", "Theo giới hạn đề bài, tiền gốc có tối đa 12 chữ số và"],
+  ["7 digits per annual factor, repeated no more than 50 times.", "hệ số tăng mỗi năm có tối đa 7 chữ số, lũy thừa không quá 50."],
+];
+for (const folder of ["", "reference/"]) {
+  for (const file of ["savings_core.py", "savings_app.py"]) {
+    const source = readFileSync("apps/web/public" + savingsCapstoneDir + "/" + folder + file, "utf8");
+    const localized = savingsNotes.reduce(
+      (program, [english, vietnamese]) => program.replaceAll(english, vietnamese),
+      source,
+    );
+    const annotated = folder && file === "savings_app.py"
+      ? localized
+          .replace("    try:\n", "    # Kiểm tra dữ liệu trước; nếu sai thì hiển thị lỗi và dừng lượt tính này.\n    try:\n")
+          .replace("    balance = ", "    # Dữ liệu hợp lệ: tính số dư và thay nội dung thông báo hiện tại.\n    balance = ")
+      : localized;
+    write(savingsCapstoneDir + "/vi/" + folder + file, annotated.trimEnd());
+  }
+}
+
+for (const exercise of financeConsoleExercises) {
+  for (const lang of [0, 1] as const) {
+    for (const solution of [false, true]) {
+      const [reference, ...checks] = exercise.examples;
+      notebook(companionPath(exercise.plan, lang, solution), [
+        markdown(`# ${exercise.title[lang]}\n\n${financeConsoleStructure[lang]}`),
+        markdown(exercise.inputs.map((name, i) => `- \`${"abc"[i]}\`: ${name[lang]}`).join("\n")),
+        code(`a, b, c = ${reference!.input.join(", ")}`),
+        markdown(exercise.rule[lang]),
+        code(solution ? exercise.solution : "answer = None"),
+        markdown(lang ? "Chạy ô sau để xem kết quả và đối chiếu mẫu." : "Run the next cell to display the result and check the sample."),
+        code(`if answer is not None:\n    print(format(round(answer, 4), ".12g"))\n    assert round(answer, 4) == ${reference!.expected}\nelse:\n    print("TODO")`),
+        ...(solution ? [
+          markdown(exercise.interpretation[lang]),
+          code(`for (a, b, c), expected in ${JSON.stringify(checks.map(({ input, expected }) => [input, expected]))}:\n${exercise.solution.split("\n").map((s) => "    " + s).join("\n")}\n    assert round(answer, 4) == expected`),
+        ] : []),
+      ]);
+    }
+  }
+}
+
+for (const lang of [0, 1] as const) {
+  for (const solution of [false, true]) {
+    notebook(companionPath(firstNotebookCompanion, lang, solution), [
+      markdown(lang ? "# Notebook Python đầu tiên" : "# Your first Python notebook"),
+      markdown(lang
+        ? "## 1. Kiểm tra kernel\nÔ đầu in phiên bản và đường dẫn Python. Notebook không cần thư viện bổ sung."
+        : "## 1. Check the kernel\nThe first cell prints the Python version and interpreter path. No extra libraries are required."),
+      code("import sys\n\nprint(sys.version.split()[0])\nprint(sys.executable)"),
+      markdown(lang
+        ? "## 2. Gán đầu vào\nPhép gán đặt giá trị cho hai biến. Tiền tính theo nghìn đồng."
+        : "## 2. Assign inputs\nAssignment binds values to two names. Amounts are in thousands of VND."),
+      code("opening_balance = 1200\ndeposit = 150"),
+      markdown(lang
+        ? "## 3. Tính và in kết quả\nÔ sau đọc hai biến từ kernel. Sau lần chạy đầu, đổi khoản nộp thành 200, rồi chạy lại cả hai ô."
+        : "## 3. Calculate and display\nThis cell reads the two values from the kernel. After the first run, change the deposit to 200 and rerun both cells."),
+      code("balance = opening_balance + deposit\nprint(balance)"),
+      ...(solution ? [
+        markdown(lang
+          ? "## Đối chiếu\nKiểm tra độc lập cả hai khoản nộp. Nếu chỉ chạy lại ô tính sau khi sửa, trạng thái cũ trong kernel chưa thay đổi."
+          : "## Check both runs\nVerify the results for both deposits independently. Only rerunning the calculation after editing leaves the previous input in the kernel."),
+        code("assert opening_balance + 150 == 1350\nassert opening_balance + 200 == 1400\nprint(1400)"),
+      ] : []),
+    ]);
+  }
+}
 
 function exercise(
   plan: Plan,

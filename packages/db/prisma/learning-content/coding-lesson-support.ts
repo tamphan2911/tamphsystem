@@ -8,7 +8,11 @@ import {
 } from "./coding-companions";
 import { currentLedgerCase } from "./python-finance-lessons/ledger-contract-audit";
 import { ledgerCases } from "./python-finance-lessons/remaster-cases";
+import { introCodeStructure } from "./python-finance-lessons/code-structure";
+import { localizeFirstNotebook } from "./python-finance-lessons/notebook-setup";
+import { localizeSavingsCapstone, savingsCapstoneId } from "./python-finance-lessons/savings-capstone";
 import { financePythonLabs } from "./uel/finance-python-labs";
+import { financeConsoleExercises, financeConsoleStarter, financeConsoleStructure } from "./uel/finance-console-companions";
 import { mlCasework, modelProgram } from "./uel/machine-learning-remaster";
 import { courseFiles } from "./large-scale-data-analytics/contract";
 import { analyticsNotebookSupport } from "./large-scale-data-analytics/notebook-companions";
@@ -47,6 +51,19 @@ export function withCodingLessonSupport(
     );
   const section = moduleId.slice(courseId.length + 1);
   if (courseId === "financial-software-python") {
+    const consoleExercise = financeConsoleExercises.find((exercise) => exercise.id === id);
+    if (consoleExercise && initialCode === financeConsoleStarter && body.includes(consoleExercise.rule[lang])) {
+      return [
+        lang ? "## Cấu trúc mã" : "## Code structure",
+        financeConsoleStructure[lang],
+        body,
+        companionLink(consoleExercise.plan, lang),
+        "::reading-answer",
+        consoleExercise.interpretation[lang],
+        companionLink(consoleExercise.plan, lang, true),
+        "::end-reading-answer",
+      ].join("\n\n");
+    }
     const key = id.startsWith(`${moduleId}-`)
       ? id.slice(moduleId.length + 1)
       : id.slice(courseId.length + 1);
@@ -96,6 +113,10 @@ export function withCodingLessonSupport(
     }
   }
   if (courseId === "introduction-to-python-in-finance") {
+    if (id === "python-finance-setup-desktop-setup")
+      return localizeFirstNotebook(body, lang);
+    const explained = introCodeStructure(id, body);
+    if (id === savingsCapstoneId) return localizeSavingsCapstone(explained, lang);
     const match = /^python-finance-([a-z]+)-ledger-submit-v1$/.exec(id)?.[1];
     const key =
       match && Object.hasOwn(ledgerCases, match)
@@ -111,11 +132,12 @@ export function withCodingLessonSupport(
       body.includes(plan.contract[lang])
     )
       return addCodingCompanion(
-        body,
+        explained,
         introCompanion(key),
         lang,
         plan.explanation,
       );
+    return explained;
   }
   if (
     courseId === "machine-learning" &&

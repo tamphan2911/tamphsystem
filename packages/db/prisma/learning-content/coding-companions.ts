@@ -1,4 +1,4 @@
-type Text = readonly [string, string];
+export type Text = readonly [string, string];
 type Companion = { course: string; stem: string; base: string };
 
 export const companionRoot = "/course-materials/practice";

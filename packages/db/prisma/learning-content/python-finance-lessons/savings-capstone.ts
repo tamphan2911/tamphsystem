@@ -14,6 +14,18 @@ export const savingsCapstoneReferenceFiles = [
   "savings_app.py",
 ] as const;
 
+export function localizeSavingsCapstone(body: string, lang: 0 | 1) {
+  if (!lang) return body;
+  for (const name of savingsCapstoneReferenceFiles) {
+    for (const folder of ["", "reference/"]) {
+      const source = savingsCapstoneDir + "/" + folder + name;
+      const localized = savingsCapstoneDir + "/vi/" + folder + name;
+      body = body.replaceAll("](" + source + ")", "](" + localized + ")");
+    }
+  }
+  return body;
+}
+
 export const savingsCapstoneReference = [
   `::reading-answer
 

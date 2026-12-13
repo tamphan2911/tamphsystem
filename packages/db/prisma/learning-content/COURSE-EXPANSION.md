@@ -26,7 +26,7 @@ practice, supporting materials, and assessments can be used as a complete course
    `econometrics` as its course ID. Start Statistics before that slot so
    learners have a first course to take. Build Econometrics II separately.
 3. Build the remaining courses in prerequisite order within each group below.
-   SQL can precede Large-Scale Data Analytics when the latter needs it.
+   SQL can precede Big Data when the latter needs it.
    Accounting precedes finance valuation and investments. Blockchain precedes
    Cryptocurrency. Machine Learning and Python precede Deep Learning in Finance;
    Quantum Machine Learning in Finance follows the deep learning course and adds
