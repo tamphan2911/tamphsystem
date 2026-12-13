@@ -12,6 +12,10 @@ export const studySettings = {
   "VN+TH": ["Vietnam and Thailand", "Việt Nam và Thái Lan"],
   "VN+World": ["International sample including Vietnam", "Mẫu quốc tế có Việt Nam"],
   US: ["United States", "Hoa Kỳ"],
+  BE: ["Belgium", "Bỉ"],
+  CH: ["Switzerland", "Thụy Sĩ"],
+  DE: ["Germany", "Đức"],
+  FR: ["France", "Pháp"],
   CN: ["China", "Trung Quốc"],
   BR: ["Brazil", "Brazil"],
   IN: ["India", "Ấn Độ"],
@@ -40,6 +44,7 @@ export type RankedPaper = {
   setting: StudySetting;
   direction: LocalText;
   vietnamPrompt: LocalText;
+  evidence?: LocalText;
 };
 
 export type PaperGroup = { label: LocalText; papers: RankedPaper[] };

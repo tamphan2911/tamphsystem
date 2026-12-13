@@ -52,6 +52,10 @@ test("each field has 30 ranked articles, with no repeated DOI, title or directio
       titles.add(normalized(paper.title));
       assertBilingual(paper.direction);
       assertBilingual(paper.vietnamPrompt);
+      if (field === "finance-banking" || field === "fintech") {
+        assert(paper.evidence, paper.doi);
+        assertBilingual(paper.evidence);
+      }
       paper.direction.forEach((direction, i) => {
         const key = normalized(direction);
         assert(!directions[i]!.has(key), direction);

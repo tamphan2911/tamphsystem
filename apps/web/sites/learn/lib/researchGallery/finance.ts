@@ -3,8 +3,6 @@ import { proposal, type Topic } from "./model";
 import { references as p } from "./papers";
 import {
   disclosures,
-  enterprise,
-  enterpriseProfile,
   source,
   wdi,
 } from "./sources";
@@ -14,79 +12,44 @@ const markets = b("Capital markets", "Thị trường vốn");
 export const financeTopics = [
   {
     slug: "bank-financing-by-firm-size",
-    subfield: b("Credit access", "Tiếp cận tín dụng"),
-    title: b(
-      "How much do Vietnamese firms rely on banks to finance investment?",
-      "Doanh nghiệp Việt Nam dựa vào vốn ngân hàng để đầu tư ở mức nào?",
-    ),
-    idea: b(
-      "Compare published survey estimates by firm size and distinguish how many firms use banks from how much investment banks finance.",
-      "So ước lượng khảo sát theo quy mô, phân biệt bao nhiêu doanh nghiệp dùng vốn ngân hàng với bao nhiêu vốn đầu tư do ngân hàng tài trợ.",
-    ),
-    question: b(
-      "How large is the small–large firm gap in the reported use of bank finance for investment?",
-      "Tỷ lệ dùng vốn ngân hàng để đầu tư chênh bao nhiêu giữa doanh nghiệp nhỏ và lớn?",
-    ),
-    objective: b(
-      "Reproduce two survey indicators and explain why a financing-use gap is not a loan-rejection gap.",
-      "Tái lập hai chỉ tiêu khảo sát và giải thích vì sao chênh lệch sử dụng vốn không phải chênh lệch bị từ chối vay.",
-    ),
-    scope: b(
-      "Vietnam Enterprise Survey 2023 profile appendix, four published groups, with 1,028 interviews in the full survey. Small: 5–19 employees; medium: 20–99; large: 100+. The valid count for each indicator cannot be read from these aggregate rows.",
-      "Phụ lục hồ sơ Khảo sát doanh nghiệp Việt Nam 2023, gồm bốn nhóm đã công bố; toàn khảo sát có 1.028 cuộc phỏng vấn. Nhỏ: 5–19 lao động; vừa: 20–99; lớn: từ 100. Các dòng gộp không cho biết số quan sát hợp lệ của từng chỉ tiêu.",
-    ),
+    subfield: b("Bank credit and deposits", "Tín dụng và huy động vốn"),
+    title: b("Vietnam's credit and funding growth, 2019–2023", "Tăng trưởng tín dụng và huy động vốn tại Việt Nam, 2019–2023"),
+    idea: b("Use published banking figures to compare growth in outstanding credit with growth in funds raised by credit institutions.", "Dùng số liệu đã công bố để so tốc độ tăng dư nợ tín dụng với tốc độ tăng vốn huy động của các tổ chức tín dụng."),
+    question: b("When did credit grow faster than funding, and by how many percentage points?", "Tín dụng tăng nhanh hơn huy động vốn vào những năm nào và chênh bao nhiêu điểm phần trăm?"),
+    objective: b("Distinguish a gap between growth rates from a gap between the underlying balance levels.", "Phân biệt chênh lệch giữa hai tốc độ tăng với chênh lệch giữa hai số dư."),
+    scope: b("Vietnamese credit institutions, five calendar years. Use the reported year-on-year rates in Figure 15 of the ADB report; the underlying source is the State Bank of Vietnam.", "Các tổ chức tín dụng Việt Nam trong 5 năm. Lấy tốc độ tăng so với năm trước ở Hình 15 của báo cáo ADB; nguồn số liệu gốc là Ngân hàng Nhà nước Việt Nam."),
     sources: [
-      enterpriseProfile(
-        "In the appendix, under Finance, use the two rows on use of banks for investment and the bank-financed share. Use only Vietnam columns.",
-        "Trong phụ lục mục Finance, dùng hai dòng về doanh nghiệp dùng vốn ngân hàng và tỷ trọng đầu tư do ngân hàng tài trợ. Chỉ dùng các cột Việt Nam.",
+      source(
+        "ADB, Viet Nam’s Financial Markets (Figure 15)",
+        "https://www.adb.org/sites/default/files/publication/1032456/viet-nam-financial-markets-2023-outlook-2024.pdf#page=37",
+        "public",
+        "Use the two growth series from the same chart and publication vintage.",
+        "Lấy cả hai chuỗi tốc độ tăng từ cùng biểu đồ và cùng bản công bố.",
       ),
     ],
-    model: b(
-      "Subtract the small-firm percentage from the large-firm percentage separately for each indicator, using the printed estimates at one decimal.",
-      "Lấy tỷ lệ nhóm lớn trừ nhóm nhỏ riêng cho từng chỉ tiêu, dùng số công bố đến một chữ số thập phân.",
-    ),
+    model: b("Subtract the funding growth rate from the credit growth rate for each year.", "Lấy tốc độ tăng tín dụng trừ tốc độ tăng vốn huy động cho từng năm."),
     steps: [
-      b(
-        "Enter the four Vietnam group labels in column A of a workbook and the printed percentages in columns B and C.",
-        "Nhập bốn nhóm Việt Nam ở cột A của bảng tính và hai tỷ lệ công bố vào cột B, C.",
-      ),
-      b(
-        "With All, Small, Medium and Large in rows 2–5, use =B5-B3 and =C5-C3. Enter values as numbers like 44.4, so the formulas give percentage points directly.",
-        "Với thứ tự toàn bộ, nhỏ, vừa, lớn ở dòng 2–5, dùng =B5-B3 và =C5-C3. Nhập dưới dạng số như 44,4 để công thức trả thẳng điểm phần trăm.",
-      ),
+      b("Enter the two rates as reported, retaining the precision shown in the source.", "Nhập hai tốc độ tăng theo đúng số chữ số trong nguồn."),
+      b("In Excel enter =C2-B2 and fill down; with the rates entered as numbers such as 14.18, the difference is in percentage points.", "Trong Excel nhập =C2-B2 rồi kéo xuống. Nếu nhập tốc độ tăng dưới dạng số như 14,18, chênh lệch tính bằng điểm phần trăm."),
+      b("Compare the largest positive and negative gaps and explain what a negative sign means.", "So năm có chênh lệch dương lớn nhất và năm có chênh lệch âm lớn nhất; giải thích ý nghĩa của dấu âm."),
     ],
     output: {
       status: "worked",
-      result: b(
-        "Large firms were 27.0 percentage points more likely than small firms to use banks to finance investment in the published estimates (44.4% minus 17.4%). The difference in the second indicator was 19.5 points.",
-        "Theo ước lượng đã công bố, tỷ lệ dùng vốn ngân hàng để đầu tư ở nhóm lớn cao hơn nhóm nhỏ 27,0 điểm phần trăm (44,4% trừ 17,4%). Chỉ tiêu thứ hai chênh 19,5 điểm.",
-      ),
+      result: b("Credit growth exceeded funding growth in 2021–2023. The largest gap was 6.18 percentage points in 2022; it narrowed to 0.58 in 2023.", "Tín dụng tăng nhanh hơn huy động vốn trong giai đoạn 2021–2023. Chênh lệch lớn nhất là 6,18 điểm phần trăm năm 2022, rồi giảm còn 0,58 điểm năm 2023."),
       table: {
-        columns: [
-          b("Firm size", "Quy mô"),
-          b("Firms using banks (%)", "Doanh nghiệp dùng vốn ngân hàng (%)"),
-          b(
-            "Investment financed by banks (%)",
-            "Đầu tư do ngân hàng tài trợ (%)",
-          ),
-        ],
+        columns: [b("Year", "Năm"), b("Funding growth (%)", "Tăng vốn huy động (%)"), b("Credit growth (%)", "Tăng tín dụng (%)"), b("Gap (pp)", "Chênh lệch (điểm %)")],
         rows: [
-          [b("All", "Toàn bộ"), b("29.2", "29,2"), b("15.7", "15,7")],
-          [b("Small", "Nhỏ"), b("17.4", "17,4"), b("8.1", "8,1")],
-          [b("Medium", "Vừa"), b("34.9", "34,9"), b("18.6", "18,6")],
-          [b("Large", "Lớn"), b("44.4", "44,4"), b("27.6", "27,6")],
+          [b("2019", "2019"), b("14.10", "14,10"), b("13.70", "13,70"), b("-0.40", "-0,40")],
+          [b("2020", "2020"), b("13.00", "13,00"), b("12.10", "12,10"), b("-0.90", "-0,90")],
+          [b("2021", "2021"), b("9.20", "9,20"), b("13.60", "13,60"), b("4.40", "4,40")],
+          [b("2022", "2022"), b("8.00", "8,00"), b("14.18", "14,18"), b("6.18", "6,18")],
+          [b("2023", "2023"), b("13.20", "13,20"), b("13.78", "13,78"), b("0.58", "0,58")],
         ],
       },
     },
-    conclusion: b(
-      "Bank use and the bank-financed investment share both rise across the published size groups. The natural extension is to examine demand, applications and approvals separately in the microdata.",
-      "Cả tỷ lệ dùng ngân hàng và tỷ trọng đầu tư do ngân hàng tài trợ đều tăng theo nhóm quy mô. Có thể mở rộng bằng dữ liệu vi mô để tách nhu cầu, nộp hồ sơ và phê duyệt.",
-    ),
-    limit: b(
-      "The source table does not show sampling uncertainty here. Industry mix and demand may differ by size; the gaps are not rejection rates or causal effects.",
-      "Bảng nguồn không thể hiện độ bất định lấy mẫu tại đây. Cơ cấu ngành và nhu cầu vốn có thể khác theo quy mô; các chênh lệch không phải tỷ lệ bị từ chối hay tác động nhân quả.",
-    ),
-    papers: [p.constraints, p.formalCredit],
+    conclusion: b("State which series grew faster and how the gap changed from one year to the next.", "Nêu chuỗi nào tăng nhanh hơn và chênh lệch thay đổi thế nào qua từng năm."),
+    limit: b("The figures are system aggregates. They do not identify individual banks, funding shortages, firm-size differences or causal effects.", "Đây là số liệu tổng hợp toàn hệ thống. Không thể dùng để xác định ngân hàng nào thiếu vốn, so sánh theo quy mô doanh nghiệp hay suy ra quan hệ nhân quả."),
+    papers: [p.vietnamLoanGrowth],
   },
   {
     slug: "bank-funding-and-loan-growth",
@@ -281,65 +244,30 @@ export const financeTopics = [
   },
   {
     slug: "small-firm-credit-constraints",
-    subfield: b("Credit access", "Tiếp cận tín dụng"),
-    title: b(
-      "Which Vietnamese firms face barriers to formal credit?",
-      "Doanh nghiệp Việt Nam nào gặp trở ngại khi tiếp cận vốn chính thức?",
-    ),
-    idea: b(
-      "Separate firms that do not need credit from firms that want it but do not apply.",
-      "Tách doanh nghiệp không cần vốn vay khỏi doanh nghiệp có nhu cầu nhưng không nộp hồ sơ.",
-    ),
-    question: b(
-      "How do reported application, discouragement and rejection rates vary with firm size?",
-      "Tỷ lệ nộp hồ sơ, thôi không nộp vì trở ngại và bị từ chối khác nhau thế nào theo quy mô?",
-    ),
-    objective: b(
-      "Identify which stage accounts for the largest observed gap across firm-size groups.",
-      "Xác định bước nào tạo ra chênh lệch quan sát lớn nhất giữa các nhóm quy mô.",
-    ),
-    scope: b(
-      "Vietnam Enterprise Survey 2023, one row per responding establishment. Use the survey definitions and eligible subsamples, not all Vietnamese businesses.",
-      "Khảo sát doanh nghiệp Việt Nam 2023, một dòng cho mỗi cơ sở trả lời. Dùng định nghĩa và mẫu đủ điều kiện của khảo sát, không suy rộng sang mọi doanh nghiệp tại Việt Nam.",
-    ),
+    subfield: b("Firm lending", "Tín dụng doanh nghiệp"),
+    title: b("Do smaller firms lose more credit when a bank faces tighter capital requirements?", "Doanh nghiệp nhỏ có bị giảm tín dụng nhiều hơn khi ngân hàng phải đáp ứng yêu cầu vốn chặt hơn?"),
+    idea: b("Use de-identified loan records rather than business questionnaires to measure actual credit supply.", "Dùng hồ sơ cho vay đã loại thông tin nhận dạng để đo tín dụng thực cấp thay vì hỏi ý kiến doanh nghiệp."),
+    question: b("After a documented capital requirement change, do smaller firms receive less credit from affected banks than from their other lenders?", "Sau một thay đổi yêu cầu vốn có mốc rõ ràng, doanh nghiệp nhỏ có nhận ít tín dụng hơn từ ngân hàng bị tác động so với các ngân hàng khác đang cho cùng doanh nghiệp vay hay không?"),
+    objective: b("Separate changes in lenders' willingness to supply credit from changes in the firms' demand for borrowing.", "Phân biệt việc ngân hàng điều chỉnh lượng vốn sẵn sàng cho vay với thay đổi nhu cầu vay của doanh nghiệp."),
+    scope: b("Proposed Vietnamese firm–lender panel with loan balances or new commitments, dated supervisory changes and firm-size indicators from administrative records.", "Dự kiến bảng doanh nghiệp–ngân hàng ở Việt Nam, gồm dư nợ hoặc cam kết cấp tín dụng mới, ngày thay đổi yêu cầu giám sát và chỉ tiêu quy mô từ hồ sơ hành chính."),
     sources: [
-      enterprise(
-        "Download the questionnaire and request microdata to check application, outcome, and reasons for not applying.",
-        "Tải bảng hỏi và làm thủ tục lấy dữ liệu vi mô để kiểm tra hồ sơ, kết quả và lý do không nộp.",
-      ),
-      wdi(
-        "Use country aggregates only as context, not as firm-level inputs.",
-        "Chỉ dùng số liệu gộp cấp quốc gia làm bối cảnh, không ghép làm dữ liệu cấp doanh nghiệp.",
+      source(
+        "Loan-register study and reference design",
+        "https://doi.org/10.1016/j.jcorpfin.2019.101518",
+        "request",
+        "The paper uses Belgian records; request a permitted Vietnamese extract from a lender or supervisory partner.",
+        "Bài báo dùng hồ sơ của Bỉ; cần xin trích xuất được cấp phép từ ngân hàng hoặc cơ quan giám sát ở Việt Nam.",
       ),
     ],
-    model: b(
-      "Survey-weighted sequential rates, followed by a logit or linear probability model with sector and region controls. Use an eligible denominator at each stage.",
-      "Tính tỷ lệ theo từng bước có trọng số khảo sát, rồi dùng logit hoặc mô hình xác suất tuyến tính kiểm soát ngành và vùng. Dùng mẫu số đủ điều kiện riêng cho mỗi bước.",
-    ),
+    model: b("If several banks lend to the same firm and dates overlap, compare affected and less affected lenders within each borrower and reporting period.", "Nếu một doanh nghiệp vay nhiều ngân hàng và các kỳ trùng nhau, so ngân hàng chịu tác động mạnh và nhẹ hơn trong cùng doanh nghiệp và kỳ báo cáo."),
     steps: [
-      b(
-        "Map skip patterns and separate missing answers from non-applicants.",
-        "Đọc luồng nhảy câu, tách phản hồi thiếu khỏi trường hợp không nộp.",
-      ),
-      b(
-        "Report unweighted counts and weighted percentages for every stage by size.",
-        "Báo số đếm chưa gán trọng số và tỷ lệ có trọng số từng bước theo quy mô.",
-      ),
+      b("Verify the actual effective date and which banks were exposed. Do not infer exposure from reported lending changes.", "Xác minh ngày hiệu lực và ngân hàng nào chịu tác động. Không suy ngược mức tác động từ biến động cho vay."),
+      b("Define firm size before the change. Report new commitments separately from drawn balances.", "Xác định quy mô doanh nghiệp trước thay đổi. Báo cáo cam kết cấp tín dụng mới riêng với dư nợ đã giải ngân."),
+      b("Check pre-event trends and repeat the comparison at placebo dates.", "Kiểm tra xu hướng trước sự kiện và lặp lại phép so sánh với các mốc giả định."),
     ],
-    output: proposal(
-      b(
-        "A credit-access flow table with stage-specific denominators and an adjusted comparison by size.",
-        "Bảng luồng tiếp cận tín dụng có mẫu số từng bước và phép so đã điều chỉnh theo quy mô.",
-      ),
-    ),
-    conclusion: b(
-      "Describe whether the gap is mostly in application, rejection, or self-reported reasons; avoid calling all non-borrowers constrained.",
-      "Mô tả chênh lệch chủ yếu xảy ra lúc nộp, lúc xét duyệt hay trong lý do doanh nghiệp nêu; không coi tất cả trường hợp không vay là bị hạn chế.",
-    ),
-    limit: b(
-      "Self-reported barriers are not bank underwriting records. The survey excludes informal firms and establishments outside its scope.",
-      "Trở ngại do doanh nghiệp tự báo không phải hồ sơ thẩm định của ngân hàng. Khảo sát không gồm cơ sở phi chính thức và cơ sở ngoài phạm vi mẫu.",
-    ),
-    papers: [p.formalCredit, p.constraints],
+    output: proposal(b("A table by firm size and lender exposure, or a clearly labeled design if records cannot be obtained.", "Bảng kết quả theo quy mô doanh nghiệp và mức tác động lên ngân hàng, hoặc đề cương ghi rõ là dự kiến nếu không xin được dữ liệu.")),
+    conclusion: b("Distinguish substitution toward another bank from a reduction in total credit to the firm.", "Phân biệt chuyển sang vay ngân hàng khác với tổng tín dụng doanh nghiệp nhận được giảm."),
+    limit: b("Credit records may omit rejected applications and do not represent necessarily informal firms. An unmatched comparison cannot isolate supply.", "Hồ sơ tín dụng có thể thiếu hồ sơ bị từ chối và không nhất thiết đại diện cho cơ sở phi chính thức. So sánh không ghép theo người vay không tách được tác động lên nguồn cung."),
+    papers: [p.capitalCredit],
   },
 ] satisfies readonly Topic[];

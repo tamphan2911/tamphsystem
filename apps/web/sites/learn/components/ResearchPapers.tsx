@@ -108,6 +108,12 @@ export function ResearchPapers({
                     ? l(`online ${paper.onlineYear}; issue ${paper.year}`, `trực tuyến ${paper.onlineYear}; số tạp chí ${paper.year}`)
                     : paper.year})
                 </p>
+                {paper.evidence && (
+                  <p className="mt-1 text-[13px] leading-5 text-learn-muted">
+                    <span className="font-medium">{l("Evidence:", "Nguồn dữ liệu và phương pháp:")}</span>{" "}
+                    {paper.evidence[lang]}
+                  </p>
+                )}
                 <p className="mt-2 max-w-4xl text-[14px] leading-6">
                   <span className="font-semibold">{l("Vietnam research direction:", "Gợi ý nghiên cứu tại Việt Nam:")}</span>{" "}
                   {paper.vietnamPrompt[lang]}

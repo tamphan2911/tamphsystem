@@ -33,14 +33,6 @@ export const disclosures = (en: string, vi: string) =>
     en,
     vi,
   );
-export const findex = (en: string, vi: string) =>
-  source(
-    "World Bank Global Findex 2025",
-    "https://www.worldbank.org/en/publication/globalfindex/download-data",
-    "public",
-    en,
-    vi,
-  );
 export const wdi = (en: string, vi: string) =>
   source(
     "World Development Indicators: Viet Nam",

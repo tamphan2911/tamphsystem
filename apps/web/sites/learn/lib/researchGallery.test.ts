@@ -1,9 +1,7 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
-import { resolve } from "node:path";
 import { test } from "node:test";
 import { learnCaseItems, learnResearchFieldItems } from "./navigation";
-import { isPublicLearnPath, isPublicResearchGalleryFile } from "./publicRoutes";
+import { isPublicLearnPath } from "./publicRoutes";
 import {
   getResearchTopic,
   researchFieldHref,
@@ -68,19 +66,8 @@ test("the public gallery has bilingual studies and a worked example in each fiel
       assert(topic.output.deliverable[0] && topic.output.deliverable[1]);
       assert(!("result" in topic.output), topic.slug);
     }
-    for (const resource of topic.replication ?? []) {
-      if (resource.href.startsWith("/")) {
-        assert.match(
-          resource.href,
-          /^\/course-materials\/research-gallery\/[a-z0-9.-]+$/,
-        );
-        assert(isPublicResearchGalleryFile(resource.href));
-        assert(
-          existsSync(resolve("apps/web/public", `.${resource.href}`)) ||
-            existsSync(resolve("public", `.${resource.href}`)),
-        );
-      } else assert.equal(new URL(resource.href).protocol, "https:");
-    }
+    for (const resource of topic.replication ?? [])
+      assert.equal(new URL(resource.href).protocol, "https:");
   }
   assert.equal(
     getResearchTopic("fintech", "export-access-and-formal-jobs"),
@@ -88,11 +75,7 @@ test("the public gallery has bilingual studies and a worked example in each fiel
   );
   assert(!isPublicLearnPath("/use-cases/other/test"));
   assert(!isPublicLearnPath("/use-cases/fintech/test/edit"));
-  assert(
-    !isPublicResearchGalleryFile(
-      "/course-materials/research-gallery/private.csv",
-    ),
-  );
+  assert(!isPublicLearnPath("/course-materials/research-gallery/private.csv"));
 });
 
 test("search supports field filtering, paper names and Vietnamese without diacritics", () => {
@@ -107,7 +90,7 @@ test("search supports field filtering, paper names and Vietnamese without diacri
   assert.deepEqual(searchResearchTopics("business", "no match xcbzz"), []);
 });
 
-test("worked survey profile comparisons reproduce the printed point differences", () => {
+test("worked examples reproduce the printed growth and survey comparisons", () => {
   const finance = getResearchTopic(
     "finance-banking",
     "bank-financing-by-firm-size",
@@ -116,21 +99,27 @@ test("worked survey profile comparisons reproduce the printed point differences"
     "business",
     "export-channels-by-firm-size",
   )!.output;
-  assert(finance.status === "worked" && business.status === "worked");
-  const small = finance.table.rows[1]!;
-  const large = finance.table.rows[3]!;
-  assert.equal(
-    (Number(large[1]![0]) - Number(small[1]![0])).toFixed(1),
-    "27.0",
-  );
-  assert.equal(
-    (Number(large[2]![0]) - Number(small[2]![0])).toFixed(1),
-    "19.5",
-  );
+  const fintech = getResearchTopic("fintech", "digital-payment-gaps")!.output;
+  assert(finance.status === "worked" && business.status === "worked" && fintech.status === "worked");
+  for (const [, funding, credit, diff] of finance.table.rows)
+    assert.equal((Number(credit![0]) - Number(funding![0])).toFixed(2), diff![0]);
+  for (const [, count, value, average] of fintech.table.rows)
+    assert.equal(((100 * (100 + Number(value![0]))) / (100 + Number(count![0])) - 100).toFixed(1), average![0]);
   for (const [, direct, both, difference] of business.table.rows) {
     assert.equal(
       (Number(both![0]) - Number(direct![0])).toFixed(1),
       difference![0],
     );
+  }
+});
+
+test("the banking and FinTech case pages do not cite the replaced survey studies", () => {
+  for (const topic of researchTopics.filter(({ field }) => field === "finance-banking" || field === "fintech")) {
+    for (const source of topic.sources) {
+      assert(!/findex|enterprisesurveys|survey/i.test(source.title + source.href), topic.slug);
+    }
+    for (const paper of topic.papers) {
+      assert(!/^(10\.1111\/jofi\.70062|10\.1257\/aer\.104\.1\.183|10\.1016\/j\.(frl\.2022\.102729|bir\.2023\.10\.009)|10\.1002\/ijfe\.70173|10\.1111\/j\.1540-6261\.2005\.00727\.x)$/i.test(paper.doi), topic.slug);
+    }
   }
 });
