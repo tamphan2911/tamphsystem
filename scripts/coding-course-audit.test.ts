@@ -11,6 +11,8 @@ import { readingFigure } from "../packages/db/prisma/learning-content/lesson-fig
 import { pythonSetupBody, firstNotebookCompanion } from "../packages/db/prisma/learning-content/python-finance-lessons/notebook-setup";
 import { financeConsoleExercises, financeConsoleStarter } from "../packages/db/prisma/learning-content/uel/finance-console-companions";
 import { financeLabPractices, renderFinanceLab } from "../packages/db/prisma/learning-content/uel/finance-python-lab-structure";
+import { appliedRCompanions } from "../packages/db/prisma/learning-content/uel/r-applied/companions";
+import outcomes from "../packages/db/prisma/learning-content/uel/r-applied/outcomes.json";
 import { renameAnalyticsCourse } from "./provision-large-scale-data-analytics";
 
 const intro = "introduction-to-python-in-finance";
@@ -198,6 +200,66 @@ test("Big Data rename changes only the bilingual title and is idempotent", { ski
       assert.deepEqual(after, { ...before, title: "Big Data", titleVi: "Big Data", updatedAt: after.updatedAt });
       throw rollback;
     }), (error) => error === rollback);
+  } finally {
+    await db.$disconnect();
+  }
+});
+
+test("applied R scripts for seven sections match their recorded worked and transfer outputs", {
+  skip: !databaseUrl || !process.env.LEARN_RSCRIPT_BIN,
+}, async () => {
+  assert.equal(new URL(databaseUrl!).hostname, "127.0.0.1");
+  const db = new PrismaClient({ datasourceUrl: databaseUrl });
+  try {
+    const courseId = "financial-software-r";
+    const rows = await db.session.findMany({ where: { module: { courseId } } });
+    const checks: string[] = [];
+    let workshops = 0;
+    let sessions = 0;
+    for (const row of rows) {
+      const item = appliedRCompanions.find(({ ids }) => ids.includes(row.id));
+      if (!item) continue;
+      let paired = false;
+      for (const lang of locales) {
+        const body = withCodingLessonSupport(courseId, row.moduleId, row.id, row.initialCode, lang ? row.contentVi : row.content, lang);
+        const starter = companionPath(item.plan, lang);
+        const answer = companionPath(item.plan, lang, true);
+        if (!body?.includes(starter) && row.type !== "LESSON_WORKSHOP") continue;
+        const blocks = readingBlocks(body);
+        assert(blocks.some((b) => b.kind === "text" && b.content.includes(starter)), row.id);
+        assert(blocks.some((b) => b.kind === "answer" && b.content.includes(answer)), row.id);
+        assert(blocks.some((b) => b.kind === "directive" && b.content.includes("structure-" + item.plan.stem)), row.id);
+        paired = true;
+      }
+      if (paired) sessions++;
+      if (row.type === "LESSON_WORKSHOP") workshops++;
+    }
+    assert.equal(sessions, 120);
+    assert.equal(workshops, 71);
+    for (const item of appliedRCompanions) for (const lang of locales) for (const solution of [false, true]) {
+      const mode = solution ? "transfer" : "worked";
+      const name = publicFile(companionPath(item.plan, lang, solution));
+      assert(existsSync(name), name);
+      assert(existsSync(publicFile("/course-materials/practice/r-finance/" + item.section.file)));
+      const expected = (outcomes as Record<string, string>)[item.section.key + "/" + item.slug + "/" + mode];
+      assert(expected, name);
+      checks.push("check(" + JSON.stringify(item.plan.stem + "/" + lang + "/" + mode) + ", " + JSON.stringify(name.replaceAll("\\", "/")) + ", " + JSON.stringify(expected.trimEnd()) + ")");
+    }
+    const dir = publicFile("/course-materials/practice/r-finance").replaceAll("\\", "/");
+    const run = spawnSync(process.env.LEARN_RSCRIPT_BIN!, ["--vanilla", "-"], {
+      input: [
+        "setwd(" + JSON.stringify(dir) + ")",
+        "pdf(NULL)",
+        "check <- function(label, script, expected) {",
+        '  actual <- paste(capture.output(sys.source(script, envir = new.env(), keep.source = FALSE)), collapse = "\\n")',
+        '  if (!identical(trimws(actual), trimws(expected))) stop(label, ": expected ", expected, "; got ", actual)',
+        "}",
+        ...checks,
+      ].join("\n"),
+      encoding: "utf8",
+      timeout: 90000,
+    });
+    assert.equal(run.status, 0, run.error?.message ?? run.stderr);
   } finally {
     await db.$disconnect();
   }

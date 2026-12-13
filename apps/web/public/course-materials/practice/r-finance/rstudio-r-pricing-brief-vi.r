@@ -1,0 +1,28 @@
+# Yêu cầu phân tích đóng góp
+
+# Giữ nguyên tên tệp CSV trong thư mục làm việc của R (xem bằng getwd()). Chạy tệp khởi đầu một lần rồi chỉ sửa các dòng thiết lập cho đúng với tình huống tự luyện.
+
+# 1. Kiểm mỗi tháng một dòng và sắp trước khi cắt đoạn. Trừ tiền mặt khỏi cả hai lợi suất gộp; không trừ lần nữa khỏi chênh lệch nhân tố mua–bán.
+# 2. Khớp `lm(fund_excess ~ mkt)` có hệ số chặn. Kiểm hệ số góc bằng hiệp phương sai(quỹ, thị trường)/phương sai(thị trường) trên đúng các dòng ấy.
+# 3. Diễn giải theo đơn vị: nếu thị trường từ 2% lên 3%, lợi suất vượt trội khớp của quỹ tăng beta điểm, không phải beta nhân mức giá quỹ.
+
+d <- read.csv("riverbank-pricing.csv", stringsAsFactors = FALSE)
+show <- function(label, value) {
+  if (is.numeric(value)) value <- round(value, 4)
+  cat(paste0(label, ": "), paste(value, collapse = " "), "\n", sep = "")
+}
+
+first <- 1
+last <- 48
+
+stopifnot(!anyDuplicated(d$date))
+d <- d[order(d$date), ]
+d$fund_excess <- d$fund_pct - d$rf_pct
+d$mkt <- d$market_pct - d$rf_pct
+keep <- complete.cases(d[c("fund_excess", "mkt", "size_pct", "value_pct")])
+z <- d[seq.int(first, last), ]
+stopifnot(all(is.finite(z$fund_excess)), all(is.finite(z$mkt)))
+fit <- lm(fund_excess ~ mkt, z)
+show("First fund / market excess (%)", c(z$fund_excess[1], z$mkt[1]))
+show("Regression beta / covariance beta / correlation",
+     c(coef(fit)[["mkt"]], cov(z$fund_excess, z$mkt) / var(z$mkt), cor(z$fund_excess, z$mkt)))

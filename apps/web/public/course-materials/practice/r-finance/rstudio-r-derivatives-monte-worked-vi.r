@@ -1,0 +1,42 @@
+# So các lượt đổi hạt giống với chuẩn giải tích chung
+
+# Giữ nguyên tên tệp CSV trong thư mục làm việc của R (xem bằng getwd()). Chạy tệp khởi đầu một lần rồi chỉ sửa các dòng thiết lập cho đúng với tình huống tự luyện.
+
+# 1. Đặt hạt giống, lấy nhiễu chuẩn độc lập và mô phỏng giá cuối. Không lấy trung bình giá cuối trước khi áp dòng tiền phi tuyến.
+# 2. Chiết khấu từng dòng tiền rồi lấy trung bình. Sai số chuẩn Monte Carlo là độ lệch chuẩn mẫu của dòng tiền chiết khấu chia √số mẫu.
+# 3. So với công thức đóng cùng đầu vào. Khoảng mô phỏng 95% gần đúng là ước lượng ±1,96 SE; nó phản ánh nhiễu tính toán, không phản ánh sai mô hình hay sai hiệu chỉnh.
+
+d <- read.csv("riverbank-derivatives.csv", stringsAsFactors = FALSE)
+show <- function(label, value) {
+  if (is.numeric(value)) value <- round(value, 4)
+  cat(paste0(label, ": "), paste(value, collapse = " "), "\n", sep = "")
+}
+
+case_id <- "D04"
+paths <- 6000
+seed <- 31
+
+z <- d[d$case_id == case_id, ]
+stopifnot(nrow(z) == 1)
+S <- z$spot
+K <- z$strike
+r <- z$rate_pct / 100
+sigma <- z$vol_pct / 100
+T <- z$tenor_years
+stopifnot(S > 0, K > 0, sigma > 0, T > 0)
+call <- function(s, v) {
+  d1 <- (log(s / K) + (r + v^2 / 2) * T) / (v * sqrt(T))
+  d2 <- d1 - v * sqrt(T)
+  s * pnorm(d1) - K * exp(-r * T) * pnorm(d2)
+}
+stopifnot(paths >= 2)
+RNGkind("Mersenne-Twister", "Inversion")
+set.seed(seed)
+ST <- S * exp((r - sigma^2 / 2) * T + sigma * sqrt(T) * rnorm(paths))
+discounted <- exp(-r * T) * pmax(ST - K, 0)
+est <- mean(discounted)
+se <- sd(discounted) / sqrt(paths)
+exact <- call(S, sigma)
+show("MC price / closed form / SE", c(est, exact, se))
+show("Price minus closed form", est - exact)
+show("Approx. simulation interval", est + c(-1, 1) * 1.96 * se)

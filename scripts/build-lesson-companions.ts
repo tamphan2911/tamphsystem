@@ -47,6 +47,7 @@ import {
 } from "../packages/db/prisma/learning-content/uel/python-finance-practice";
 import { financeLabPractices, financeLabSetup } from "../packages/db/prisma/learning-content/uel/finance-python-lab-structure";
 import { rFinanceSections } from "../packages/db/prisma/learning-content/uel/r-finance-remaster";
+import { appliedRCompanions, appliedRScript } from "../packages/db/prisma/learning-content/uel/r-applied/companions";
 import {
   kernelCode,
   kernelCompare,
@@ -114,6 +115,14 @@ const sampleCode = ([input, result]: readonly [unknown, unknown]) =>
   `import json\n\ndata = json.loads(${pythonLiteralJson(input)})\nexpected = json.loads(${pythonLiteralJson(result)})`;
 const start = "def solve(data):\n    return NotImplemented";
 type Plan = ReturnType<typeof introCompanion>;
+
+for (const item of appliedRCompanions) {
+  for (const lang of [0, 1] as const) {
+    for (const solution of [false, true]) {
+      write(companionPath(item.plan, lang, solution), appliedRScript(item, lang, solution));
+    }
+  }
+}
 
 const savingsNotes: Text[] = [
   ["Return (Decimal principal, Decimal rate in percent, int years).", "Trả về (tiền gốc kiểu Decimal, lãi suất phần trăm kiểu Decimal, số năm kiểu int)."],

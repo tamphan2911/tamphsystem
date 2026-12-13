@@ -22,6 +22,7 @@ import {
   pythonPracticeSession,
 } from "./uel/python-finance-practice";
 import { rFinanceCodeTests, rFinanceSection } from "./uel/r-finance-remaster";
+import { withAppliedRCompanion } from "./uel/r-applied/companions";
 
 const rNotes = [
   "Use the example to trace each input before comparing the result. Read the comments in the solution and check the units and rounding against the task.",
@@ -50,6 +51,9 @@ export function withCodingLessonSupport(
       lang,
     );
   const section = moduleId.slice(courseId.length + 1);
+  if (courseId === "financial-software-r") {
+    body = withAppliedRCompanion(id, body, lang) ?? body;
+  }
   if (courseId === "financial-software-python") {
     const consoleExercise = financeConsoleExercises.find((exercise) => exercise.id === id);
     if (consoleExercise && initialCode === financeConsoleStarter && body.includes(consoleExercise.rule[lang])) {
