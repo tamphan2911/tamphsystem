@@ -55,6 +55,7 @@ export async function provisionMiningDepth(tx: Prisma.TransactionClient) {
     select: { isPublished: true },
   });
   if (!published?.isPublished) return;
+  if (await tx.learnProvisioning.findUnique({ where: { key: "data-mining-continuous-instruction-v1" } })) return;
   const rows = await tx.session.findMany({
     where: {
       id: { in: [intro, ...miningDepthLessons.map(({ id }) => id)] },

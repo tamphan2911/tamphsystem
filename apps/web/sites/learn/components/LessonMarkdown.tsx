@@ -16,9 +16,11 @@ import { learnMathRehype, learnMathRemark } from "../lib/learnMath";
 export function LessonMarkdown({
   children,
   language = "en",
+  scrollWideTables = false,
 }: {
   children: string;
   language?: LearnLanguage;
+  scrollWideTables?: boolean;
 }) {
   return (
     <Markdown
@@ -26,6 +28,31 @@ export function LessonMarkdown({
       remarkPlugins={[[remarkGfm, { singleTilde: false }], learnMathRemark]}
       rehypePlugins={[learnMathRehype, rehypeLessonOutcomes, rehypeLearnCode]}
       components={{
+        table: ({ node, children, ...props }) => {
+          const header = node?.children.find(
+            (child) => child.type === "element" && child.tagName === "thead",
+          );
+          const row = header?.type === "element"
+            ? header.children.find(
+                (child) => child.type === "element" && child.tagName === "tr",
+              )
+            : undefined;
+          const columns = row?.type === "element"
+            ? row.children.filter((child) => child.type === "element").length
+            : 0;
+          const table = <table {...props}>{children}</table>;
+          if (!scrollWideTables || columns < 5) return table;
+          return (
+            <div
+              className="learn-wide-table"
+              tabIndex={0}
+              role="region"
+              aria-label={language === "vi" ? "Bảng số liệu" : "Data table"}
+            >
+              {table}
+            </div>
+          );
+        },
         a: ({ href, title, children }) => {
           if (
             /^https:\/\/creativecommons\.org\/licenses\/by\/4\.0\/?$/.test(

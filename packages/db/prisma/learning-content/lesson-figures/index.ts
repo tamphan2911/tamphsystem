@@ -58,6 +58,7 @@ import { directoryCapstoneFigures } from "../web-design-and-security/capstone-ki
 import { modelClinicFigures } from "../model-clinics";
 import { vizFigures } from "../mining-depth/visualization";
 import { methodFigures } from "../mining-depth/methods";
+import { revisionFigures } from "../mining-depth/revision/figures";
 
 const periods = [1, 2, 3, 4, 5, 6, 7, 8];
 const trend = [100, 104, 108, 112, 116, 120, 124, 128];
@@ -77,6 +78,7 @@ export const readingFigureCatalog = {
   ...modelClinicFigures,
   ...vizFigures,
   ...methodFigures,
+  ...revisionFigures,
   ...introCodeStructures,
   ...financeLabFigures,
   ...appliedRCodeFigures,

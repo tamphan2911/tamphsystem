@@ -191,6 +191,13 @@
 }
 .learn-theme .learn-reading :is(th, td):not([align]) { text-align: start; }
 
+.learn-theme .learn-wide-table { overflow-x: auto; }
+.learn-theme .learn-wide-table table {
+  min-width: 31rem;
+  table-layout: auto;
+}
+.learn-theme .learn-wide-table :is(th, td) { overflow-wrap: normal; }
+
 .learn-theme .learn-foundations-reading {
   line-height: 1.8;
 }

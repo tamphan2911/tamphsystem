@@ -364,7 +364,7 @@ export default async function SessionPage({
                 <p className="mb-3 text-[14px] text-learn-muted">
                   {t("Try the task first. Open this solution only if you get stuck or want to check your work.")}
                 </p>
-                <LessonMarkdown language={language}>{part}</LessonMarkdown>
+                <LessonMarkdown language={language} scrollWideTables={courseId === "data-mining"}>{part}</LessonMarkdown>
               </div>
             </details>
           );
@@ -417,7 +417,7 @@ export default async function SessionPage({
             key={i}
             className={`${readingClass} rounded-lg border border-learn-border bg-learn-panel py-5`}
           >
-            <LessonMarkdown language={language}>{part}</LessonMarkdown>
+            <LessonMarkdown language={language} scrollWideTables={courseId === "data-mining"}>{part}</LessonMarkdown>
           </div>
         );
       })}
