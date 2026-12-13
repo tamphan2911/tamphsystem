@@ -39,6 +39,7 @@ import { crowdfundingFigures } from "../theory-depth/crowdfunding-figures";
 import { businessAnalysisFigures } from "../theory-depth/business-analysis-figures";
 import { fintechFigures } from "../theory-depth/fintech-figures";
 import { introCodeStructures } from "../python-finance-lessons/code-structure";
+import { financeLabFigures } from "../uel/finance-python-lab-structure";
 
 const periods = [1, 2, 3, 4, 5, 6, 7, 8];
 const trend = [100, 104, 108, 112, 116, 120, 124, 128];
@@ -56,6 +57,7 @@ const ordered = (values: readonly number[], tone = 0) => ({
 
 export const readingFigureCatalog = {
   ...introCodeStructures,
+  ...financeLabFigures,
   ...microFoundationsFigures,
   ...marketConsumerFigures,
   ...productionCostFigures,

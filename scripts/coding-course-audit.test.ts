@@ -10,6 +10,7 @@ import { withCodingLessonSupport } from "../packages/db/prisma/learning-content/
 import { readingFigure } from "../packages/db/prisma/learning-content/lesson-figures";
 import { pythonSetupBody, firstNotebookCompanion } from "../packages/db/prisma/learning-content/python-finance-lessons/notebook-setup";
 import { financeConsoleExercises, financeConsoleStarter } from "../packages/db/prisma/learning-content/uel/finance-console-companions";
+import { financeLabPractices, renderFinanceLab } from "../packages/db/prisma/learning-content/uel/finance-python-lab-structure";
 import { renameAnalyticsCourse } from "./provision-large-scale-data-analytics";
 
 const intro = "introduction-to-python-in-finance";
@@ -85,6 +86,15 @@ test("local stock Python tasks expose a matching starter and a collapsed solutio
         }
       }
     }
+    for (const exercise of financeConsoleExercises) {
+      const row = await db.session.findUniqueOrThrow({ where: { id: exercise.practiceId } });
+      for (const lang of locales) {
+        const body = withCodingLessonSupport(finance, row.moduleId, row.id, null, lang ? row.contentVi : row.content, lang);
+        const blocks = readingBlocks(body);
+        assert.deepEqual(notebookLinks(blocks.find(({ kind }) => kind === "answer")?.content ?? ""), [companionPath(exercise.plan, lang, true)], row.id);
+        assert.match(body!, lang ? /trường hợp 3/ : /case 3/);
+      }
+    }
     for (const lang of locales) for (const solution of [false, true]) {
       assets.add(publicFile(companionPath(firstNotebookCompanion, lang, solution)));
     }
@@ -103,6 +113,69 @@ test("local stock Python tasks expose a matching starter and a collapsed solutio
       input: JSON.stringify([...assets]),
       encoding: "utf8",
       timeout: 60000,
+    });
+    assert.equal(run.status, 0, run.error?.message ?? run.stderr);
+  } finally {
+    await db.$disconnect();
+  }
+});
+
+test("twelve Python for Finance labs have distinct runnable setups and revealed references", {
+  skip: !databaseUrl || process.env.LEARN_FINANCE_LAB_TEST !== "1",
+}, async () => {
+  assert.equal(new URL(databaseUrl!).hostname, "127.0.0.1");
+  const db = new PrismaClient({ datasourceUrl: databaseUrl });
+  try {
+    const assets: [string, string, boolean][] = [];
+    assert.equal(financeLabPractices.length, 12);
+    for (const lab of financeLabPractices) {
+      assert(lab.seed && lab.analysis && lab.seed.length + 1 + lab.analysis.length === lab.code.length, lab.id);
+      const row = await db.session.findUniqueOrThrow({ where: { id: lab.id } });
+      for (const lang of locales) {
+        const source = lang ? row.contentVi! : row.content!;
+        const blocks = readingBlocks(renderFinanceLab(lab.id, source, lang));
+        assert.deepEqual(blocks.map((block) => block.kind), ["directive", "text", "answer"], lab.id);
+        const starter = companionPath(lab.plan, lang);
+        const answer = companionPath(lab.plan, lang, true);
+        assert.deepEqual(notebookLinks(blocks[1]!.content), [starter]);
+        assert.deepEqual(notebookLinks(blocks[2]!.content), [answer]);
+        assert.equal(renderFinanceLab(lab.id, source + "\n\nInstructor notes", lang), undefined);
+        assets.push([lab.key, publicFile(starter), false], [lab.key, publicFile(answer), true]);
+      }
+    }
+    const run = spawnSync(process.env.PYTHON_BIN ?? "python", ["-c", [
+      "import contextlib, io, json, sys",
+      "from pathlib import Path",
+      "from tempfile import TemporaryDirectory",
+      "import os",
+      "import matplotlib.pyplot as plt",
+      "for key, name, solution in json.load(sys.stdin.buffer):",
+      "    with TemporaryDirectory() as directory:",
+      "        os.chdir(directory)",
+      "        output, scope = io.StringIO(), {}",
+      "        book = json.loads(Path(name).read_text(encoding='utf-8'))",
+      "        with contextlib.redirect_stdout(output):",
+      "            for cell in book['cells']:",
+      "                if cell['cell_type'] == 'code':",
+      "                    exec(compile(cell['source'], name, 'exec'), scope)",
+      "        text = output.getvalue()",
+      "        if not solution:",
+      "            assert not text, name",
+      "        if solution:",
+      "            assert text, name",
+      "            if key == 'table-lab':",
+      "                assert 'Duplicate asset code rejected' in text and '012' in text, text",
+      "            if key == 'rolling-regression':",
+      "                assert 'holdout MAE, model:' in text and 'holdout MAE, naive:' in text, text",
+      "            if key == 'visual-lab':",
+      "                assert 'Independent count axes:' in text, text",
+      "        plt.close('all')",
+      "        os.chdir(Path(name).parent)",
+    ].join("\n")], {
+      input: JSON.stringify(assets),
+      encoding: "utf8",
+      timeout: 60000,
+      env: { ...process.env, MPLBACKEND: "Agg" },
     });
     assert.equal(run.status, 0, run.error?.message ?? run.stderr);
   } finally {

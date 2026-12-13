@@ -11,8 +11,8 @@ import { ledgerCases } from "./python-finance-lessons/remaster-cases";
 import { introCodeStructure } from "./python-finance-lessons/code-structure";
 import { localizeFirstNotebook } from "./python-finance-lessons/notebook-setup";
 import { localizeSavingsCapstone, savingsCapstoneId } from "./python-finance-lessons/savings-capstone";
-import { financePythonLabs } from "./uel/finance-python-labs";
-import { financeConsoleExercises, financeConsoleStarter, financeConsoleStructure } from "./uel/finance-console-companions";
+import { renderFinanceLab } from "./uel/finance-python-lab-structure";
+import { financeConsoleExercises, financeConsoleStarter, financeConsoleStructure, renderFinanceMetricPractice } from "./uel/finance-console-companions";
 import { mlCasework, modelProgram } from "./uel/machine-learning-remaster";
 import { courseFiles } from "./large-scale-data-analytics/contract";
 import { analyticsNotebookSupport } from "./large-scale-data-analytics/notebook-companions";
@@ -97,20 +97,10 @@ export function withCodingLessonSupport(
       );
     }
 
-    const lab = financePythonLabs[
-      section as keyof typeof financePythonLabs
-    ]?.find((item) => key === `${section}-${item.key}` || key === item.key);
-    if (lab && body.includes(lab.code) && body.includes(lab.task[lang])) {
-      const answerHeading = lang ? "## Kiểm tra kết quả" : "## Expected result";
-      const original = `${answerHeading}\n\n${lab.expected[lang]}`;
-      return [
-        companionLink(financeCompanion(section, lab.key), lang),
-        body.replace(
-          original,
-          `::reading-answer\n\n${lab.expected[lang]}\n\n::end-reading-answer`,
-        ),
-      ].join("\n\n");
-    }
+    const lab = renderFinanceLab(id, body, lang);
+    if (lab) return lab;
+    const guided = renderFinanceMetricPractice(id, body, lang);
+    if (guided) return guided;
   }
   if (courseId === "introduction-to-python-in-finance") {
     if (id === "python-finance-setup-desktop-setup")

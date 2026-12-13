@@ -161,12 +161,12 @@ print("stress, percent:", ((stress @ weights) * 100).round(4))`,
       ),
       "pandas",
       p(
-        "Use the asset reference file with an explicit many-to-one check. Compare row counts, observed fee counts and panel shapes; intentionally duplicate a reference entry to see validation catch it.",
-        "Dùng tệp tham chiếu với kiểm nhiều-một tường minh. So số dòng, số phí quan sát và dạng bảng; thử lặp một dòng tham chiếu để thấy kiểm tra bắt lỗi.",
+        "Join the supplied trades and asset reference tables by asset code. Keep every trade, require a unique reference row per code, and report the unmatched code. Compare the number of fee observations and the mean fee by branch. Then duplicate one reference row and verify that pandas rejects the join.",
+        "Nối hai bảng giao dịch và danh mục tài sản có sẵn theo mã tài sản. Giữ đủ các giao dịch, kiểm tra mỗi mã chỉ xuất hiện một lần trong bảng danh mục và ghi lại mã không khớp. So sánh số mức phí ghi nhận được và mức phí trung bình theo chi nhánh. Sau đó nhân đôi một dòng trong bảng danh mục để kiểm tra pandas có từ chối phép nối hay không.",
       ),
       p(
-        "A total of four rows remains. North's mean observed fee is 12 thousand VND and South's is 0, from two observed charges of zero. The unmatched code stays visible in the audit.",
-        "Tổng vẫn bốn dòng. Phí quan sát trung bình miền Bắc 12 nghìn đồng, miền Nam 0 từ hai phí 0 đã quan sát. Mã không khớp vẫn hiện trong kiểm nối.",
+        "All four trades remain; code 012 is unmatched. North has one observed fee and its mean is 12 thousand VND. South has two observed fees, both zero. Duplicating a reference row raises pandas.errors.MergeError.",
+        "Bảng sau khi nối vẫn đủ bốn giao dịch; mã 012 không khớp. Chi nhánh North chỉ ghi nhận một mức phí nên trung bình là 12 nghìn đồng. Hai mức phí ghi nhận ở South đều bằng 0. Khi nhân đôi một dòng trong danh mục, pandas báo lỗi MergeError.",
       ),
       `from io import StringIO
 import pandas as pd
@@ -188,7 +188,14 @@ summary = joined.groupby("branch")["fee_kvnd"].agg(
 assert summary.loc["North", "observed"] == 1
 assert summary.loc["South", "mean"] == 0
 print(summary)
-print(joined.pivot(index="date", columns="branch", values="fee_kvnd"))`,
+print(joined.pivot(index="date", columns="branch", values="fee_kvnd"))
+duplicate = pd.concat([reference, reference.iloc[[0]]], ignore_index=True)
+try:
+    trades.merge(duplicate, on="asset", how="left", validate="many_to_one")
+except pd.errors.MergeError:
+    print("Duplicate asset code rejected")
+else:
+    raise AssertionError("The duplicate reference key was not rejected")`,
     ),
   ],
   plots: [
@@ -224,6 +231,12 @@ grid = sns.displot(long, x="return_pct", col="fund",
                    facet_kws={"sharex": True, "sharey": True}, height=3)
 grid.set_axis_labels("Monthly return (%)", "Observations")
 print("Ending indices:", indexed.iloc[-1].round(2).to_dict())
+independent = sns.displot(long, x="return_pct", col="fund",
+                          bins=[-7, -4, -2, 0, 2, 4, 7],
+                          facet_kws={"sharex": False, "sharey": False}, height=3)
+independent.set_axis_labels("Monthly return (%)", "Observations")
+independent.set(xlim=(-7, 7))
+print("Independent count axes:", [ax.get_ylim() for ax in independent.axes.flat])
 plt.show()`,
     ),
   ],
@@ -406,6 +419,8 @@ for name, fit in [("ARCH",fit_arch),("GARCH",fit_garch)]:
     assert np.isfinite(variance) and variance > 0
     print(name, "convergence flag:", fit.convergence_flag,
           "variance:", round(variance,4), "volatility:", round(np.sqrt(variance),4))
+    standardized = fit.std_resid[np.isfinite(fit.std_resid)]
+    print("standardized residuals, mean and SD:", standardized.mean(), standardized.std())
 print("next squared shock, not exact variance:", round(eps[-1]**2,4))`,
     ),
     notebook(

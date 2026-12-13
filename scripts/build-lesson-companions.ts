@@ -45,7 +45,7 @@ import {
   pythonPractice,
   pythonPracticePackages,
 } from "../packages/db/prisma/learning-content/uel/python-finance-practice";
-import { financePythonLabs } from "../packages/db/prisma/learning-content/uel/finance-python-labs";
+import { financeLabPractices, financeLabSetup } from "../packages/db/prisma/learning-content/uel/finance-python-lab-structure";
 import { rFinanceSections } from "../packages/db/prisma/learning-content/uel/r-finance-remaster";
 import {
   kernelCode,
@@ -145,18 +145,18 @@ for (const folder of ["", "reference/"]) {
 for (const exercise of financeConsoleExercises) {
   for (const lang of [0, 1] as const) {
     for (const solution of [false, true]) {
-      const [reference, ...checks] = exercise.examples;
       notebook(companionPath(exercise.plan, lang, solution), [
         markdown(`# ${exercise.title[lang]}\n\n${financeConsoleStructure[lang]}`),
         markdown(exercise.inputs.map((name, i) => `- \`${"abc"[i]}\`: ${name[lang]}`).join("\n")),
-        code(`a, b, c = ${reference!.input.join(", ")}`),
+        markdown(lang ? "Chọn 1 để thử mẫu đầu hoặc 3 nếu bạn đang làm bài thực hành có hướng dẫn." : "Select 1 for the first sample or 3 for the guided practice case."),
+        code(`cases = ${JSON.stringify(exercise.examples.map(({ input }) => input))}\ncase_number = 1\na, b, c = cases[case_number - 1]`),
         markdown(exercise.rule[lang]),
         code(solution ? exercise.solution : "answer = None"),
-        markdown(lang ? "Chạy ô sau để xem kết quả và đối chiếu mẫu." : "Run the next cell to display the result and check the sample."),
-        code(`if answer is not None:\n    print(format(round(answer, 4), ".12g"))\n    assert round(answer, 4) == ${reference!.expected}\nelse:\n    print("TODO")`),
+        markdown(lang ? "Chạy ô sau để xem kết quả." : "Run the next cell to display the result."),
+        code(`if answer is not None:\n    print(format(round(answer, 4), ".12g"))\nelse:\n    print("TODO")`),
         ...(solution ? [
           markdown(exercise.interpretation[lang]),
-          code(`for (a, b, c), expected in ${JSON.stringify(checks.map(({ input, expected }) => [input, expected]))}:\n${exercise.solution.split("\n").map((s) => "    " + s).join("\n")}\n    assert round(answer, 4) == expected`),
+          code(`for (a, b, c), expected in zip(cases, ${JSON.stringify(exercise.examples.map(({ expected }) => expected))}):\n${exercise.solution.split("\n").map((s) => "    " + s).join("\n")}\n    assert round(answer, 4) == expected`),
         ] : []),
       ]);
     }
@@ -604,26 +604,16 @@ for (const lang of [0, 1] as const) {
       markdown(kernelCompare[lang]),
     ],
   );
-  for (const [section, items] of Object.entries(financePythonLabs)) {
-    for (const item of items) {
-      const split = item.code.indexOf("\n\n");
-      const cells =
-        split < 0
-          ? [code(item.code)]
-          : [
-              code(item.code.slice(0, split)),
-              markdown(
-                lang
-                  ? "## 2. Chạy phép tính và ghi kết quả\nĐọc giá trị đã in theo yêu cầu ở trên. Đối chiếu với lời giải trong bài học."
-                  : "## 2. Run the analysis and record the results\nRead the printed values in the order requested above. Compare them with the solution in the lesson.",
-              ),
-              code(item.code.slice(split + 2)),
-            ];
-      notebook(companionPath(financeCompanion(section, item.key), lang), [
-        markdown(
-          `# ${item.title[lang]}\n\n${item.setup[lang]}\n\n${item.task[lang]}\n\n${lang ? "## 1. Chuẩn bị thư viện và dữ liệu" : "## 1. Prepare the libraries and data"}`,
-        ),
-        ...cells,
+  for (const item of financeLabPractices) {
+    for (const solution of [false, true]) {
+      const setup = financeLabSetup(item.setup[lang], lang);
+      notebook(companionPath(item.plan, lang, solution), [
+        markdown(`# ${item.title[lang]}\n\n${item.flow[lang]}\n\n${setup}\n\n${item.task[lang]}`),
+        markdown(lang ? "## 1. Chuẩn bị thư viện và dữ liệu" : "## 1. Prepare the libraries and data"),
+        code(item.seed),
+        markdown(`## ${lang ? "2. Phân tích và kiểm tra" : "2. Analyze and check"}\n\n${item.checkpoint[lang]}`),
+        code(solution ? item.analysis : lang ? "# Viết mã ở đây. Chạy lại ô sau mỗi lần sửa." : "# Write your code here. Rerun this cell after each change."),
+        ...(solution ? [markdown(item.expected[lang])] : []),
       ]);
     }
   }
