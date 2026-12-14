@@ -14,6 +14,7 @@ import { taxDepthFigures } from "../packages/db/prisma/learning-content/taxation
 import { customsLabFigures } from "../packages/db/prisma/learning-content/taxation-in-vietnam/customs-lab-figures";
 import { exciseLabFigures } from "../packages/db/prisma/learning-content/taxation-in-vietnam/excise-lab-figures";
 import { vatLabFigures } from "../packages/db/prisma/learning-content/taxation-in-vietnam/vat-lab-figures";
+import { citLabFigures } from "../packages/db/prisma/learning-content/taxation-in-vietnam/cit-lab-figures";
 import {
   exciseCitation,
   taxRoadmap,
@@ -79,6 +80,7 @@ const figures: Record<string, ReadingFigure> = {
   ...customsLabFigures,
   ...exciseLabFigures,
   ...vatLabFigures,
+  ...citLabFigures,
 };
 const notes = [...taxUnits, otherTaxUnit].flatMap((unit, i) =>
   [0, 1].map((index) => {

@@ -26,6 +26,7 @@ import { taxDepthQuestions } from "../packages/db/prisma/learning-content/taxati
 import { customsLabQuestions } from "../packages/db/prisma/learning-content/taxation-in-vietnam/customs-lab-bank";
 import { exciseLabQuestions } from "../packages/db/prisma/learning-content/taxation-in-vietnam/excise-lab-bank";
 import { vatLabQuestions } from "../packages/db/prisma/learning-content/taxation-in-vietnam/vat-lab-bank";
+import { citLabQuestions } from "../packages/db/prisma/learning-content/taxation-in-vietnam/cit-lab-bank";
 import {
   customsClinicCurriculum,
   exciseClinicCurriculum,
@@ -33,6 +34,7 @@ import {
   expandedTaxCurriculum,
   otherTaxModule,
   previousDepthCurriculum,
+  vatClinicCurriculum,
 } from "../packages/db/prisma/learning-content/taxation-in-vietnam/expanded-curriculum";
 import {
   taxMockModuleId,
@@ -373,14 +375,25 @@ export async function provisionTaxationVatClinic(tx: Prisma.TransactionClient) {
     "vat",
     "vat-clinic-v7",
     exciseClinicCurriculum,
-    expandedTaxCurriculum,
+    vatClinicCurriculum,
     vatLabQuestions,
+  );
+}
+
+export async function provisionTaxationCitClinic(tx: Prisma.TransactionClient) {
+  await provisionTaxClinic(
+    tx,
+    "cit",
+    "cit-clinic-v8",
+    vatClinicCurriculum,
+    expandedTaxCurriculum,
+    citLabQuestions,
   );
 }
 
 async function provisionTaxClinic(
   tx: Prisma.TransactionClient,
-  section: "customs" | "excise" | "vat",
+  section: "customs" | "excise" | "vat" | "cit",
   version: string,
   before: readonly TaxSection[],
   after: readonly TaxSection[],

@@ -32,12 +32,15 @@ import { exciseLabQuestions } from "../packages/db/prisma/learning-content/taxat
 import { exciseLabFigures } from "../packages/db/prisma/learning-content/taxation-in-vietnam/excise-lab-figures";
 import { vatLabQuestions } from "../packages/db/prisma/learning-content/taxation-in-vietnam/vat-lab-bank";
 import { vatLabFigures } from "../packages/db/prisma/learning-content/taxation-in-vietnam/vat-lab-figures";
+import { citLabQuestions } from "../packages/db/prisma/learning-content/taxation-in-vietnam/cit-lab-bank";
+import { citLabFigures } from "../packages/db/prisma/learning-content/taxation-in-vietnam/cit-lab-figures";
 import {
   expandedTaxCurriculum,
   customsClinicCurriculum,
   exciseClinicCurriculum,
   otherTaxModule,
   previousDepthCurriculum,
+  vatClinicCurriculum,
 } from "../packages/db/prisma/learning-content/taxation-in-vietnam/expanded-curriculum";
 import {
   taxMockMinutes,
@@ -47,6 +50,114 @@ import {
 } from "../packages/db/prisma/learning-content/taxation-in-vietnam/mock-final";
 import { assessmentPlacement } from "../apps/web/sites/learn/lib/assessmentStructure";
 import { buildTaxationCourse } from "./provision-taxation-in-vietnam";
+
+test("CIT adds six optional bilingual lessons with figures, citations and checked solutions", () => {
+  const cit = (modules: typeof expandedTaxCurriculum) =>
+    modules.find(({ id }) => id === "taxation-in-vietnam-cit")!.sessions;
+  const before = cit(vatClinicCurriculum);
+  const after = cit(expandedTaxCurriculum);
+  const originalIds = new Set(before.map(({ id }) => id));
+  const added = after.filter(({ id }) => !originalIds.has(id));
+  assert.equal(added.length, 6);
+  assert.deepEqual(
+    after.filter(({ id }) => originalIds.has(id)).map(({ id }) => id),
+    [...originalIds],
+  );
+  assert.equal(
+    after.at(-2)?.id,
+    "taxation-in-vietnam-cit-cit-finalization-case",
+  );
+  assert.deepEqual(
+    assessmentPlacement(expandedTaxCurriculum),
+    assessmentPlacement(vatClinicCurriculum),
+  );
+  for (const [key, figure] of Object.entries(citLabFigures)) {
+    const item = added.find(({ id }) => figure.target.id === id)!;
+    assert.equal(item.type, "LESSON_EXPLORATION");
+    for (const [lang, content] of [item.content, item.contentVi].entries()) {
+      const concept = content.indexOf(lang ? "## Khái niệm" : "## Concept");
+      assert.ok(
+        concept >= 0 &&
+          content.indexOf(lang ? "## Ví dụ" : "## Worked example") > concept,
+      );
+      assert.ok(content.includes(`::reading-figure ${key}`));
+      assert.ok(content.includes("vanban.chinhphu.vn"));
+      assert.equal(
+        readingBlocks(content).filter(({ kind }) => kind === "answer").length,
+        1,
+      );
+      assert.ok(
+        after[0]![lang ? "contentVi" : "content"].includes(
+          lang ? item.titleVi : item.title,
+        ),
+      );
+    }
+  }
+  for (const [suffix, checks] of [
+    ["expenses-evidence-and-limits", ["483", "96.6"]],
+    ["rates-and-revenue-tests", ["85.4", "15.4", "52"]],
+    [
+      "investment-incentive-timeline",
+      ["2026–2040", "2029–2032", "2033–2041", "130"],
+    ],
+    ["loss-vintage-ledger", ["215", "140", "75", "40 / 8"]],
+    ["finalization-case", ["829", "709", "14.371", "50.53"]],
+  ] as const) {
+    const item = added.find(({ id }) => id.endsWith(suffix))!;
+    for (const [lang, content] of [item.content, item.contentVi].entries()) {
+      const answer = readingBlocks(content).find(
+        ({ kind }) => kind === "answer",
+      )!.content;
+      for (const amount of checks)
+        assert.ok(answer.includes(lang ? amount.replace(".", ",") : amount));
+    }
+  }
+});
+
+test("CIT applied scenarios are usable in the review, midterm and final", () => {
+  const ids = new Set<string>();
+  for (const [i, kind] of (
+    ["SECTION_REVIEW", "MIDTERM", "FINAL"] as const
+  ).entries()) {
+    const sessionId = `taxation-in-vietnam-${["cit-review", "midterm", "final"][i]}`;
+    const added = citLabQuestions(sessionId, ["cit"]);
+    const { blueprint, questions } = taxAssessment(sessionId, ["cit"], kind);
+    assert.equal(added.length, 10);
+    for (const row of added) {
+      assert.ok(row.promptVi && !ids.has(row.id));
+      ids.add(row.id);
+      assert.equal(questions.filter(({ id }) => id === row.id).length, 1);
+      assert.ok(
+        blueprint.some(
+          ({ poolKey, kind, difficulty }) =>
+            poolKey === row.poolKey &&
+            kind === row.kind &&
+            difficulty === row.difficulty,
+        ),
+      );
+      assert.deepEqual(row.definitionVi?.correct, row.definition.correct);
+      assert.deepEqual(row.definitionVi?.accepted, row.definition.accepted);
+    }
+    const numbers = added.filter(({ kind }) => kind === "SHORT_ANSWER");
+    assert.deepEqual(
+      numbers.map(({ definition }) => definition.accepted![0]),
+      [
+        ["422", "17.6", "65", "91"],
+        ["462", "45", "75", "101.5"],
+        ["502", "21.4", "85", "112"],
+      ][i],
+    );
+    assert.ok(
+      numbers[0]!.definition.accepted!.includes(
+        `${numbers[0]!.definition.accepted![0]},00`,
+      ),
+    );
+  }
+  assert.deepEqual(
+    citLabQuestions("taxation-in-vietnam-vat-review", ["vat"]),
+    [],
+  );
+});
 
 test("VAT adds six illustrated bilingual lessons without moving required checkpoints", () => {
   const vat = (modules: typeof expandedTaxCurriculum) =>

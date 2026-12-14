@@ -12,6 +12,7 @@ import { taxModuleId } from "./curriculum";
 import { p, type Text } from "./sources";
 import { vatDepthQuestions } from "./vat-assessment";
 import { vatLabQuestions } from "./vat-lab-bank";
+import { citLabQuestions } from "./cit-lab-bank";
 import { taxExamQuestions } from "./exam-bank";
 import { taxDepthQuestions } from "./depth-bank";
 import { customsLabQuestions } from "./customs-lab-bank";
@@ -153,6 +154,7 @@ export function taxAssessment(
       ...customsLabQuestions(sessionId, keys),
       ...exciseLabQuestions(sessionId, keys),
       ...vatLabQuestions(sessionId, keys),
+      ...citLabQuestions(sessionId, keys),
     );
   if (
     !validRules(blueprint) ||
