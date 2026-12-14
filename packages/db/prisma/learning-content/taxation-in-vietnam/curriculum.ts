@@ -1,15 +1,16 @@
 import { administration, reconciliation } from "./compliance";
 import { excise, vat } from "./consumption";
 import { cit, pit } from "./income";
-import { opening, theoryLesson, workshop } from "./lesson";
+import { opening, theoryLesson, workshop, type Unit } from "./lesson";
 import { p, taxCourseId } from "./sources";
 import { customs, foundations } from "./trade";
+import { vatDepth } from "./vat-depth";
 
 export const taxUnits = [
   foundations,
   customs,
   excise,
-  vat,
+  vatDepth,
   cit,
   pit,
   administration,
@@ -22,7 +23,7 @@ export const taxDescription = p(
   "Nắm cách vận hành của hệ thống thuế Việt Nam: thuế xuất nhập khẩu, thuế tiêu thụ đặc biệt, thuế GTGT, thuế TNDN, thuế TNCN và quản lý thuế. Qua tình huống có ngày cụ thể, bạn xác định căn cứ, thuế suất, hóa đơn và số quyết toán. Giáo trình chính là Giáo trình Thuế 1 (2023); mỗi phần có tài liệu do khóa học biên soạn bằng tiếng Việt và tiếng Anh.\n\nKhóa học phân biệt nguyên lý thuế với các thay đổi pháp lý. Bài thực hành cuối đối chiếu bốn bảng thuế của một doanh nghiệp giả định. Ví dụ chỉ áp dụng cho kỳ và giả định đã nêu, không thay cho tư vấn kê khai.",
 );
 
-export const taxCurriculum = taxUnits.map((unit) => ({
+const buildUnit = (unit: Unit) => ({
   id: taxModuleId(unit.key),
   title: unit.title[0],
   titleVi: unit.title[1],
@@ -43,7 +44,7 @@ export const taxCurriculum = taxUnits.map((unit) => ({
       titleVi: item.title[1],
       content: theoryLesson(unit, item, 0),
       contentVi: theoryLesson(unit, item, 1),
-      estimatedMinutes: 23,
+      estimatedMinutes: unit === vatDepth ? 40 : 23,
     })),
     {
       id: `${taxModuleId(unit.key)}-practice`,
@@ -52,7 +53,10 @@ export const taxCurriculum = taxUnits.map((unit) => ({
       titleVi: "Thực hành: " + unit.title[1],
       content: workshop(unit, 0),
       contentVi: workshop(unit, 1),
-      estimatedMinutes: 27,
+      estimatedMinutes: unit === vatDepth ? 32 : 27,
     },
   ],
-}));
+});
+
+export const taxCurriculum = taxUnits.map(buildUnit);
+export const legacyVatSessions = buildUnit(vat).sessions;

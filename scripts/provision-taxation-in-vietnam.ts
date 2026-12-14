@@ -10,6 +10,7 @@ import { taxAssessment } from "../packages/db/prisma/learning-content/taxation-i
 import {
   taxCurriculum,
   taxDescription,
+  legacyVatSessions,
   taxModuleId,
   taxTitle,
   taxUnits,
@@ -17,6 +18,7 @@ import {
 import { administration } from "../packages/db/prisma/learning-content/taxation-in-vietnam/compliance";
 import { opening } from "../packages/db/prisma/learning-content/taxation-in-vietnam/lesson";
 import { taxCourseId as id } from "../packages/db/prisma/learning-content/taxation-in-vietnam/sources";
+import { vatDepthQuestions } from "../packages/db/prisma/learning-content/taxation-in-vietnam/vat-assessment";
 
 type ModuleLabel = { id: string; title: string; titleVi: string };
 
@@ -174,4 +176,65 @@ export async function alignTaxationTextbookMap(tx: Prisma.TransactionClient) {
     },
   });
   await tx.learnProvisioning.create({ data: { key } });
+}
+
+export async function reviseVietnamVat(tx: Prisma.TransactionClient) {
+  const key = `${id}:vat-depth-v2`;
+  if (
+    !(await tx.learnProvisioning.findUnique({
+      where: { key: `${id}:release-v1` },
+    })) ||
+    (await tx.learnProvisioning.findUnique({ where: { key } }))
+  )
+    return;
+
+  const moduleId = taxModuleId("vat");
+  const revised = taxCurriculum.find((unit) => unit.id === moduleId)!.sessions;
+  let updated = 0;
+  for (const baseline of legacyVatSessions) {
+    const lesson = revised.find((session) => session.id === baseline.id)!;
+    const { count } = await tx.session.updateMany({
+      where: {
+        id: baseline.id,
+        content: baseline.content,
+        contentVi: baseline.contentVi,
+      },
+      data: {
+        content: lesson.content,
+        contentVi: lesson.contentVi,
+        estimatedMinutes: lesson.estimatedMinutes,
+        ...(baseline.title !== lesson.title
+          ? { title: lesson.title, titleVi: lesson.titleVi }
+          : {}),
+      },
+    });
+    updated += count;
+  }
+
+  let added = 0;
+  for (const sessionId of [
+    `${moduleId}-review`,
+    `${id}-midterm`,
+    `${id}-final`,
+  ]) {
+    const bank = await tx.learnTestBank.findUniqueOrThrow({
+      where: { sessionId },
+      select: { id: true },
+    });
+    const { count } = await tx.learnBankQuestion.createMany({
+      skipDuplicates: true,
+      data: vatDepthQuestions(sessionId).map((row) => ({
+        ...row,
+        bankId: bank.id,
+        definition: row.definition as Prisma.InputJsonValue,
+        definitionVi: row.definitionVi as Prisma.InputJsonValue,
+      })),
+    });
+    added += count;
+  }
+  await validateCourseAssessments(tx, id);
+  await tx.learnProvisioning.create({ data: { key } });
+  console.info(
+    `[learn] VAT depth: updated ${updated} existing lessons, added ${added} bank questions`,
+  );
 }

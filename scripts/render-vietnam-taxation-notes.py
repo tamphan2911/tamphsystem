@@ -23,6 +23,8 @@ h2 { font-size: 12pt; margin: 13pt 0 5pt; color: #135d56; break-after: avoid; }
 h3 { font-size: 11pt; margin: 10pt 0 4pt; color: #135d56; break-after: avoid; }
 section > h2 { font-size: 16pt; padding-bottom: 5pt; border-bottom: 1px solid #c4d3d6; }
 section + section { break-before: page; }
+body.flow { line-height: 1.4; }
+body.flow section + section { break-before: auto; margin-top: 14pt; }
 p { margin: 0 0 7pt; orphans: 3; widows: 3; }
 ul { padding-left: 17pt; margin: 0 0 8pt; }
 li { margin: 0 0 3pt; }
@@ -56,8 +58,9 @@ def main():
             parts = "".join(f'<section><h2>{escape(part["title"])}</h2>{markdown.render(part["body"])}</section>' for part in item["parts"])
             page.set_content(f'''<!doctype html><html lang="{item["lang"]}"><meta charset="utf-8">
             <title>{course} | {title}</title><style>{STYLE}</style>
+            <body{" class='flow'" if item["file"].startswith("vn-tax-vat-") else ""}>
             <header><p class="brand">{escape(item["note"])}</p><h1>{item["number"]:02d}. {title}</h1>
-            <p>{course} · {escape(item["reviewed"])}</p></header>{parts}</html>''')
+            <p>{course} · {escape(item["reviewed"])}</p></header>{parts}</body></html>''')
             page.pdf(path=DEST / item["file"], prefer_css_page_size=True, print_background=True,
                      display_header_footer=True, header_template="<span></span>",
                      footer_template=f'<div style="width:100%;margin:0 17mm;font:8pt Arial;color:#45596b">{course}<span style="float:right" class="pageNumber"></span></div>')

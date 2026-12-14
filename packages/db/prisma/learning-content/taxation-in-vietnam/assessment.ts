@@ -10,6 +10,7 @@ import { scenario, type Case } from "./assessment-cases";
 import { concepts } from "./assessment-concepts";
 import { taxModuleId } from "./curriculum";
 import { p, type Text } from "./sources";
+import { vatDepthQuestions } from "./vat-assessment";
 
 type Kind = "SECTION_REVIEW" | "MIDTERM" | "FINAL";
 const join = (a: Text, b: Text) =>
@@ -108,6 +109,7 @@ export function taxAssessment(
       }).flat(),
     ];
   });
+  if (keys.includes("vat")) questions.push(...vatDepthQuestions(sessionId));
   if (
     !validRules(blueprint) ||
     !isProgressive(blueprint) ||

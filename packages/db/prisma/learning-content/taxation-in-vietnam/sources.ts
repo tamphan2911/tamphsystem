@@ -116,6 +116,14 @@ export const taxSources = {
     212476,
     p("VAT law", "Luật Thuế giá trị gia tăng"),
   ),
+  vatConsolidated: {
+    number: "114/VBHN-VPQH",
+    topic: p(
+      "Consolidated VAT law (20 May 2026)",
+      "Luật Thuế giá trị gia tăng hợp nhất (20/05/2026)",
+    ),
+    url: "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-114-vbhn-vpqh-469597.htm",
+  },
   vatAmendment: official(
     "149/2025/QH15",
     216588,
@@ -308,7 +316,7 @@ export const taxReadingGroups = [
         "administrationConsolidated",
         "customs",
         "excise",
-        "vat",
+        "vatConsolidated",
         "amendment2026",
         "vatDecrees",
         "vatReliefDecree",

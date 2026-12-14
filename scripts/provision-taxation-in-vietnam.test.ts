@@ -9,6 +9,7 @@ import { readingBlocks } from "../apps/web/sites/learn/lib/readingBlocks";
 import { taxAssessment } from "../packages/db/prisma/learning-content/taxation-in-vietnam/assessment";
 import { scenario } from "../packages/db/prisma/learning-content/taxation-in-vietnam/assessment-cases";
 import {
+  legacyVatSessions,
   taxCurriculum,
   taxUnits,
 } from "../packages/db/prisma/learning-content/taxation-in-vietnam/curriculum";
@@ -16,6 +17,7 @@ import {
   taxNote,
   taxReadingGroups,
 } from "../packages/db/prisma/learning-content/taxation-in-vietnam/sources";
+import { vatDepthQuestions } from "../packages/db/prisma/learning-content/taxation-in-vietnam/vat-assessment";
 import { buildTaxationCourse } from "./provision-taxation-in-vietnam";
 
 test("all sections start with a reading map; theory precedes worked examples and practice solutions collapse", () => {
@@ -109,6 +111,62 @@ test("known scenario results check statutory bases, relief, payroll and outstand
     "0,1725 triệu đồng",
   ]);
   assert.deepEqual(scenario.reconciliation!(0).hard[1], ["47 / 10", "47 / 10"]);
+});
+
+test("the VAT revision preserves IDs and connects each decision to a precise reference and bilingual solution", () => {
+  const vat = taxCurriculum.find(({ id }) => id === "taxation-in-vietnam-vat")!;
+  assert.deepEqual(
+    vat.sessions.map(({ id }) => id),
+    legacyVatSessions.map(({ id }) => id),
+  );
+  const [, rates, input, workshop] = vat.sessions;
+  assert.match(rates!.content, /Annex I, code 241006/);
+  assert.match(rates!.contentVi, /các mục b\.1 và b\.2/);
+  assert.match(input!.content, /Art\. 26\(2\)\(g\)/);
+  assert.match(input!.contentVi, /khoản 2 Điều 23/);
+  for (const [text, figure] of [
+    [workshop!.content, "10.08"],
+    [workshop!.contentVi, "10,08"],
+  ]) {
+    assert.ok(
+      readingBlocks(text)
+        .find(({ kind }) => kind === "answer")
+        ?.content.includes(figure),
+    );
+  }
+});
+
+test("the VAT bank covers invoice correction, advances, allocation and deferred payment in every applicable assessment", () => {
+  for (const [suffix, kind] of [
+    ["vat-review", "SECTION_REVIEW"],
+    ["midterm", "MIDTERM"],
+    ["final", "FINAL"],
+  ] as const) {
+    const id = `taxation-in-vietnam-${suffix}`;
+    const questions = vatDepthQuestions(id);
+    const { questions: bank } = taxAssessment(id, ["vat"], kind);
+    assert.equal(new Set(bank.map(({ id }) => id)).size, bank.length);
+    assert.equal(questions.length, 22);
+    for (const row of questions) {
+      assert.ok(bank.some(({ id }) => id === row.id));
+      assert.ok(row.promptVi);
+      assert.deepEqual(row.definition.correct, row.definitionVi?.correct);
+      for (const variant of [row.definition, row.definitionVi!]) {
+        assert.equal(new Set(variant.options).size, variant.options!.length);
+        assert.equal(variant.correct?.length, 1);
+        assert.ok(variant.options![variant.correct![0]!]);
+      }
+    }
+    const correct = (prompt: RegExp) => {
+      const row = questions.find((row) => prompt.test(row.prompt))!;
+      return row.definition.options![row.definition.correct![0]!]!;
+    };
+    assert.match(correct(/coded December/), /adjustment or replacement/);
+    assert.match(correct(/usual percentage|standard percentage/), /0\.8%/);
+    assert.equal(correct(/pre-tax fee of 24 /), "0.40 / 1.52");
+    assert.equal(correct(/80 million VND taxable rental/), "3.20");
+    assert.match(correct(/due in December/), /reduce in December/);
+  }
 });
 
 test("release prepares eight reviews, the midterm after PIT and the final after the integrated workshop", () => {
