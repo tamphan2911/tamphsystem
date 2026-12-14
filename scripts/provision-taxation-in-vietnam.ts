@@ -186,10 +186,29 @@ export async function expandTaxationDepth(tx: Prisma.TransactionClient) {
   if (
     !(await tx.learnProvisioning.findUnique({
       where: { key: `${id}:release-v1` },
-    })) ||
-    (await tx.learnProvisioning.findUnique({ where: { key } }))
+    }))
   )
     return;
+  if (await tx.learnProvisioning.findUnique({ where: { key } })) {
+    const corrected = otherTaxModule.sessions.find(({ id }) =>
+      id.endsWith("-environmental-protection-tax"),
+    )!;
+    await tx.session.updateMany({
+      where: {
+        id: corrected.id,
+        content: corrected.content.replace(
+          "Circular 159/2012/TT-BTC",
+          "Decree 159/2012/NĐ-CP",
+        ),
+        contentVi: corrected.contentVi.replace(
+          "Thông tư 159/2012/TT-BTC",
+          "Nghị định 159/2012/NĐ-CP",
+        ),
+      },
+      data: { content: corrected.content, contentVi: corrected.contentVi },
+    });
+    return;
+  }
 
   for (const [i, expanded] of expandedTaxCurriculum.entries()) {
     const original = taxCurriculum[i]!;

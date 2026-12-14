@@ -38,8 +38,8 @@ const environment = topic(
     env,
     link(
       "https://vanban.chinhphu.vn/default.aspx?docid=165501&pageid=27160",
-      "Decree 159/2012/NĐ-CP, Art. 1: bag definition and qualifying exclusions",
-      "Nghị định 159/2012/NĐ-CP, Điều 1: phạm vi túi chịu thuế và trường hợp loại trừ",
+      "Circular 159/2012/TT-BTC, Art. 1: bag definition and qualifying exclusions",
+      "Thông tư 159/2012/TT-BTC, Điều 1: phạm vi túi chịu thuế và trường hợp loại trừ",
     ),
   ),
   ps(
