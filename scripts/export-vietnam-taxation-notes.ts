@@ -11,7 +11,11 @@ import {
 } from "../packages/db/prisma/learning-content/taxation-in-vietnam/sources";
 import { taxExamFigures } from "../packages/db/prisma/learning-content/taxation-in-vietnam/exam-figures";
 import { taxDepthFigures } from "../packages/db/prisma/learning-content/taxation-in-vietnam/depth-figures";
-import { taxTopicSequence } from "../packages/db/prisma/learning-content/taxation-in-vietnam/expanded-curriculum";
+import { customsLabFigures } from "../packages/db/prisma/learning-content/taxation-in-vietnam/customs-lab-figures";
+import {
+  taxRoadmap,
+  taxTopicSequence,
+} from "../packages/db/prisma/learning-content/taxation-in-vietnam/expanded-curriculum";
 import { otherTaxUnit } from "../packages/db/prisma/learning-content/taxation-in-vietnam/other-tax-depth";
 import { table } from "../packages/db/prisma/learning-content/taxation-in-vietnam/lesson";
 import type { ReadingFigure } from "../packages/db/prisma/learning-content/lesson-figures/model";
@@ -69,6 +73,7 @@ function printableFigure(figure: ReadingFigure, lang: 0 | 1) {
 const figures: Record<string, ReadingFigure> = {
   ...taxExamFigures,
   ...taxDepthFigures,
+  ...customsLabFigures,
 };
 const notes = [...taxUnits, otherTaxUnit].flatMap((unit, i) =>
   [0, 1].map((index) => {
@@ -110,7 +115,7 @@ const notes = [...taxUnits, otherTaxUnit].flatMap((unit, i) =>
         {
           title: p("Section roadmap", "Mở đầu phần học")[lang],
           body: opening(
-            unit,
+            taxRoadmap(unit),
             lang,
             false,
             unit === otherTaxUnit || unit.key === "reconciliation",

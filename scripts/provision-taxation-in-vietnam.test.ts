@@ -26,9 +26,12 @@ import { taxExamFigures } from "../packages/db/prisma/learning-content/taxation-
 import { taxExamQuestions } from "../packages/db/prisma/learning-content/taxation-in-vietnam/exam-bank";
 import { taxDepthQuestions } from "../packages/db/prisma/learning-content/taxation-in-vietnam/depth-bank";
 import { taxDepthFigures } from "../packages/db/prisma/learning-content/taxation-in-vietnam/depth-figures";
+import { customsLabFigures } from "../packages/db/prisma/learning-content/taxation-in-vietnam/customs-lab-figures";
+import { customsLabQuestions } from "../packages/db/prisma/learning-content/taxation-in-vietnam/customs-lab-bank";
 import {
   expandedTaxCurriculum,
   otherTaxModule,
+  previousDepthCurriculum,
 } from "../packages/db/prisma/learning-content/taxation-in-vietnam/expanded-curriculum";
 import {
   taxMockMinutes,
@@ -43,12 +46,12 @@ test("tax depth adds 20 bilingual sessions before assessment or in the optional 
   const original = new Set(
     taxCurriculum.flatMap(({ sessions }) => sessions.map(({ id }) => id)),
   );
-  const added = expandedTaxCurriculum
+  const added = previousDepthCurriculum
     .flatMap(({ sessions }) => sessions)
     .filter(({ id }) => !original.has(id));
   assert.equal(added.length, 15);
   assert.equal(otherTaxModule.sessions.length, 5);
-  for (const [i, { sessions }] of expandedTaxCurriculum.entries()) {
+  for (const [i, { sessions }] of previousDepthCurriculum.entries()) {
     const ordered = sessions.filter(({ id }) => original.has(id));
     assert.deepEqual(
       ordered.map(({ id }) => id),
@@ -92,6 +95,99 @@ test("tax depth adds 20 bilingual sessions before assessment or in the optional 
       ),
     );
     assert.equal(pdf.subarray(0, 5).toString(), "%PDF-");
+  }
+});
+
+test("customs clinic adds six ordered bilingual lessons without replacing prior lessons", () => {
+  const baseline = previousDepthCurriculum[1]!.sessions;
+  const revised = expandedTaxCurriculum[1]!.sessions;
+  const oldIds = new Set(baseline.map(({ id }) => id));
+  const added = revised.filter(({ id }) => !oldIds.has(id));
+  assert.equal(added.length, 6);
+  assert.deepEqual(
+    revised.filter(({ id }) => oldIds.has(id)).slice(1),
+    baseline.slice(1),
+  );
+  assert.equal(
+    revised.at(-2)?.id,
+    "taxation-in-vietnam-customs-customs-declaration-capstone",
+  );
+  assert.deepEqual(
+    assessmentPlacement(expandedTaxCurriculum),
+    assessmentPlacement(previousDepthCurriculum),
+  );
+  for (const session of added) {
+    assert.equal(session.type, "LESSON_EXPLORATION");
+    for (const [locale, content] of [
+      session.content,
+      session.contentVi,
+    ].entries()) {
+      const blocks = readingBlocks(content);
+      assert.equal(blocks.filter(({ kind }) => kind === "answer").length, 1);
+      assert.ok(
+        content.indexOf(locale ? "## Khái niệm" : "## Concept") <
+          content.indexOf(locale ? "## Ví dụ" : "## Worked example"),
+      );
+      assert.ok(
+        revised[0]![locale ? "contentVi" : "content"].includes(
+          locale ? session.titleVi : session.title,
+        ),
+      );
+    }
+  }
+  for (const [key, figure] of Object.entries(customsLabFigures)) {
+    const session = added.find(({ id }) => id === figure.target.id);
+    assert.ok(session?.content.includes(`::reading-figure ${key}`));
+    assert.ok(session?.contentVi.includes(`::reading-figure ${key}`));
+  }
+  const capstone = added.at(-1)!;
+  const answer = (body: string) =>
+    readingBlocks(body).find(({ kind }) => kind === "answer")!.content;
+  for (const value of ["12.4", "7.6", "520"]) {
+    assert.ok(answer(capstone.content).includes(value));
+    assert.ok(answer(capstone.contentVi).includes(value.replace(".", ",")));
+  }
+});
+
+test("customs bank expands each graded pool with translated choices and accurate calculation variants", () => {
+  for (const [i, kind] of (
+    ["SECTION_REVIEW", "MIDTERM", "FINAL"] as const
+  ).entries()) {
+    const suffix = ["customs-review", "midterm", "final"][i];
+    const id = `taxation-in-vietnam-${suffix}`;
+    const pool = customsLabQuestions(id, ["customs"]);
+    const { questions } = taxAssessment(id, ["customs"], kind);
+    assert.equal(pool.length, 10);
+    assert.deepEqual(
+      new Set(pool.map(({ kind }) => kind)),
+      new Set([
+        "TRUE_FALSE",
+        "SINGLE_CHOICE",
+        "MULTIPLE_CHOICE",
+        "SHORT_ANSWER",
+      ]),
+    );
+    assert.ok(
+      pool.every(
+        (row) => questions.filter(({ id }) => id === row.id).length === 1,
+      ),
+    );
+    for (const row of pool)
+      assert.deepEqual(row.definition, {
+        ...row.definitionVi,
+        ...(row.definition.options ? { options: row.definition.options } : {}),
+      });
+    assert.deepEqual(
+      pool
+        .filter(({ kind }) => kind === "SHORT_ANSWER")
+        .map(({ definition }) => definition.accepted![0]!),
+      [
+        ["20", "24", "14.4"],
+        ["25", "28", "16.8"],
+        ["30", "32", "19.2"],
+      ][i],
+    );
+    assert.deepEqual(customsLabQuestions(id, ["vat"]), []);
   }
 });
 

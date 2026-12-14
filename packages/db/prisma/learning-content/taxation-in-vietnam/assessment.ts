@@ -13,6 +13,7 @@ import { p, type Text } from "./sources";
 import { vatDepthQuestions } from "./vat-assessment";
 import { taxExamQuestions } from "./exam-bank";
 import { taxDepthQuestions } from "./depth-bank";
+import { customsLabQuestions } from "./customs-lab-bank";
 
 type Kind = "SECTION_REVIEW" | "MIDTERM" | "FINAL";
 const join = (a: Text, b: Text) =>
@@ -147,6 +148,7 @@ export function taxAssessment(
     questions.push(
       ...taxExamQuestions(sessionId, keys),
       ...taxDepthQuestions(sessionId, keys),
+      ...customsLabQuestions(sessionId, keys),
     );
   if (
     !validRules(blueprint) ||
