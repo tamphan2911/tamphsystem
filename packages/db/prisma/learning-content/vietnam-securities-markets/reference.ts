@@ -1,6 +1,10 @@
 import { p } from "../textbook-path/model";
 
 export const vietnamMarketCourseId = "vietnam-securities-markets";
+export const securitiesLaw2026 =
+  "https://congbao.chinhphu.vn/van-ban/van-ban-hop-nhat-so-102-vbhn-vpqh-469444.htm";
+export const securitiesAmendment =
+  "https://xaydungchinhsach.chinhphu.vn/cong-bo-lenh-cua-chu-tich-nuoc-ve-10-luat-linh-vuc-kinh-te-tai-chinh-dau-tu-119261212055150687.htm";
 export const oecdVietnamBook = {
   title: "OECD Capital Market Review of Viet Nam 2026",
   author: "OECD",
@@ -14,7 +18,7 @@ export const vietnamMarketSources = {
   hnx: "https://hnx.vn/en-gb/gioi-thieu-hnx-lspt.html",
   equityTransfer: "https://vnx.vn/vi/thong-tin-tu-sgdck/VNX_QLHD/10005701",
   launch: "https://hnx.vn/en-gb/chi-tiet-su-kien-60000956-0-hnx.html",
-  law: "https://ssc.gov.vn/webcenter/portal/ssc/pages_r/l/chitit?dDocName=APPSSCGOVVN1620160384",
+  law: securitiesLaw2026,
   decree:
     "https://ssc.gov.vn/webcenter/portal/ubck/pages_r/l/chitit?dDocName=APPSSCGOVVN1620162774",
   trading:

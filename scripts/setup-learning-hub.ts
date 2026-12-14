@@ -203,6 +203,7 @@ import { completeSecuritiesAnalysisDraft, provisionSecuritiesAnalysisDraft, prov
 import { provisionSecuritiesVietnam } from "./provision-securities-vietnam";
 import { provisionVietnamMarketOrderBook, provisionVietnamMarketTradingBank, provisionVietnamMarketTradingDetail, provisionVietnamSecuritiesMarkets } from "./provision-vietnam-securities-markets";
 import { provisionLearnQualityPass } from "./provision-learn-quality-pass";
+import { provisionVietnamMarketDepth } from "./provision-vietnam-market-depth";
 import { provisionDerivativesVietnam, reviseMarketFamilyBanks } from "./provision-market-family";
 import { completeFinancialInvestmentDraft, provisionFinancialInvestmentDraft, provisionInvestmentBondCurrency, provisionInvestmentDiversification, provisionInvestmentFactors, provisionInvestmentGovernance, provisionInvestmentPerformance, provisionInvestmentRebalancing, provisionInvestmentReturns, releaseFinancialInvestmentCourse } from "./provision-financial-investment";
 import { completeDerivativesAnalysisDraft, provisionDerivativeBinomial, provisionDerivativeBsm, provisionDerivativeControls, provisionDerivativeForward, provisionDerivativeHedging, provisionDerivativeOptions, provisionDerivativeSwaps, provisionDerivativesAnalysisDraft, releaseDerivativesAnalysis } from "./provision-derivatives-analysis";
@@ -1013,6 +1014,8 @@ async function main() {
       if (miningAssessments) console.info("Data Mining assessment evidence:", miningAssessments);
       const lessonQualityChanges = await provisionLearnQualityPass(tx);
       if (Object.keys(lessonQualityChanges).length) console.info("Learn lesson quality updates:", lessonQualityChanges);
+      const marketDepthChanges = await provisionVietnamMarketDepth(tx);
+      if (marketDepthChanges) console.info("Securities Markets lesson depth:", marketDepthChanges);
       for (const courseId of [
         ...(macroCreated ? [macroeconomics.id] : []),
         ...(researchCreated ? [researchMethods.id] : []),

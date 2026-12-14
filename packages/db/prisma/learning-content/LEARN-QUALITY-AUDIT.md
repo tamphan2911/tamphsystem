@@ -21,9 +21,14 @@ Review date: 15 December 2026 (Vietnam). Baseline: the current **Taxation in Vie
 | Finding downloads | Expose existing original PDFs for 14 courses in their course-detail sidebars. Expose the eight Statistics textbook excerpts in their own group. Files stay in their assigned lessons; originals are not relabeled as textbook excerpts. |
 | Python for Data Science Masterclass | The public outline had no reading library. Its course page now has VanderPlas's author-hosted textbook and exact readings for IPython, NumPy, pandas, charts and validation. The protected lessons have not been individually reviewed. |
 
-## Still to review
+## Securities Markets follow-up
 
-- Continue the Securities Markets concept lessons in exchanges, issuance, regulation and products; inspect the training value of their remaining visuals and use dated official sources for rules.
+All 35 teaching sessions have now been reviewed across the two releases: seven section openings, 21 theory lessons, and seven workshops. The follow-up adds case-based explanation, comparison tables and independent checks to the 16 remaining theory lessons, plus a second problem with a separate solution in each workshop. Seven OECD extracts are available from the relevant section openings and the course sidebar; pinpoint official documents supplement them where needed. The trading simulator and original worked orders remain in place. The nine assessment slots, their banks and their timing are unchanged.
+
+The regulations reading now uses the official 2026 consolidation and explains how to handle the announced March 2027 amendment. Historical exchange-transition and ACB12501 examples retain the dates on their notices.
+
+## Remaining courses
+
 - Check SQL openings after query foundations; then check Machine Learning walkthroughs, Data Visualization gallery introductions, and the remaining Web Design / Big Data roadmaps. Short roadmaps that serve their purpose need not be expanded.
 - Check illustration choices and the alignment of the main textbook, downloads, and assessed objectives for FinTech Entrepreneurship, Business Information Systems, Data Mining, and the other seeded courses flagged by the audit. Some already have original PDFs or complete online textbook sections but do not have licensed local extracts of the main book.
 - Review the live-only Masterclass in an authorized preview/export before making claims about completeness, reading quality, or existing instructor material. Check online references, prose continuity, translations and exercises separately from the structural scan.

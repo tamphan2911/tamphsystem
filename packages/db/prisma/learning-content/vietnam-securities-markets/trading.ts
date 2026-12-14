@@ -127,8 +127,8 @@ export const marketTrading = [
           "Bắt đầu từ Luật Chứng khoán đã sửa đổi, rồi tới nghị định của Chính phủ, thông tư của Bộ Tài chính và quy chế nghiệp vụ của sở hoặc VSDC. Văn bản hợp nhất giúp đọc các lần sửa cùng nhau, nhưng ngày ban hành văn bản không chứng minh mọi điều có hiệu lực cùng lúc. Xem hiệu lực, điều khoản chuyển tiếp, thị trường và công cụ.",
         ),
         p(
-          "The course uses consolidated Law text 24, Decree consolidation 48, and the cited 2026 trading and disclosure references as teaching sources. An exchange circular, a broker help page, and a consultation draft do not have the same authority. Bookmark the official source and record which version applies to your factual question.",
-          "Khóa sử dụng Văn bản hợp nhất Luật số 24, bản hợp nhất nghị định số 48 và các tài liệu giao dịch, công bố năm 2026 đã dẫn. Thông báo của sở, trang hỗ trợ của công ty chứng khoán và dự thảo lấy ý kiến không có giá trị như nhau. Lưu nguồn chính thức và ghi phiên bản áp dụng cho câu hỏi cụ thể.",
+          "The course uses consolidated Securities Law 102/VBHN-VPQH, Decree consolidation 48, and the cited 2026 trading and disclosure references as teaching sources. An exchange circular, a broker help page, and a consultation draft do not have the same authority. Bookmark the official source and record which version applies to your factual question.",
+          "Khóa sử dụng Luật Chứng khoán hợp nhất số 102/VBHN-VPQH, bản hợp nhất nghị định số 48 và các tài liệu giao dịch, công bố năm 2026 đã dẫn. Thông báo của sở, trang hỗ trợ của công ty chứng khoán và dự thảo lấy ý kiến không có giá trị như nhau. Lưu nguồn chính thức và ghi phiên bản áp dụng cho câu hỏi cụ thể.",
         ),
       ],
       [
@@ -185,7 +185,7 @@ export const marketTrading = [
       ),
     ],
     sources: [
-      ["SSC: consolidated Securities Law", s.law],
+      ["Official Gazette: consolidated Securities Law", s.law],
       ["SSC: consolidated Decree 155/245", s.decree],
       ["SSC: consolidated trading circular", s.circular],
       ["Government: Decree 200/2026/NĐ-CP", s.privateBonds],
