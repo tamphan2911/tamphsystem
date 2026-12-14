@@ -48,11 +48,14 @@ pre { background: #f0f4f5; border: 1px solid #c4d3d6; padding: 7pt 9pt;
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--chromium", help="Path to a compatible Chromium executable")
-    parser.add_argument("--course", choices=["taxation", "sql"], default="taxation")
+    parser.add_argument("--course", choices=["taxation", "sql", "web"], default="taxation")
     parser.add_argument("--section", action="append", help="Render only these section keys (repeatable)")
     args = parser.parse_args()
-    export = "scripts/export-sql-study-notes.ts" if args.course == "sql" else "scripts/export-vietnam-taxation-notes.ts"
-    prefix = "sql-study-" if args.course == "sql" else "vn-tax-"
+    export, prefix = {
+        "taxation": ("scripts/export-vietnam-taxation-notes.ts", "vn-tax-"),
+        "sql": ("scripts/export-sql-study-notes.ts", "sql-study-"),
+        "web": ("scripts/export-web-study-notes.ts", "web-study-"),
+    }[args.course]
     records = loads(check_output(["node", "--import", "tsx", export], cwd=ROOT))
     if args.section:
         records = [item for item in records if item["file"].rsplit("-", 1)[0].removeprefix(prefix) in args.section]
