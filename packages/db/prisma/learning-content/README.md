@@ -26,6 +26,7 @@ Public course introductions describe what the course covers, what learners will 
 ## Theory before application
 
 See the [current theory-first audit](THEORY-FIRST-AUDIT.md) for reviewed lessons and unresolved work.
+Use the [Learn catalog quality audit](LEARN-QUALITY-AUDIT.md) for the site-wide triage, textbook/download checks, and remaining learner-path reviews.
 
 ### Textbook-led theory courses
 

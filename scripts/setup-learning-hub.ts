@@ -202,6 +202,7 @@ import { completeCorporateFinanceDraft, provisionCorporateFinanceBudget, provisi
 import { completeSecuritiesAnalysisDraft, provisionSecuritiesAnalysisDraft, provisionSecuritiesBondPricing, provisionSecuritiesBondRisk, provisionSecuritiesCashFlows, provisionSecuritiesComparatives, provisionSecuritiesDividends, provisionSecuritiesIssuer, provisionSecuritiesValuationFoundations, releaseSecuritiesAnalysisCourse } from "./provision-securities-analysis";
 import { provisionSecuritiesVietnam } from "./provision-securities-vietnam";
 import { provisionVietnamMarketOrderBook, provisionVietnamMarketTradingBank, provisionVietnamMarketTradingDetail, provisionVietnamSecuritiesMarkets } from "./provision-vietnam-securities-markets";
+import { provisionLearnQualityPass } from "./provision-learn-quality-pass";
 import { provisionDerivativesVietnam, reviseMarketFamilyBanks } from "./provision-market-family";
 import { completeFinancialInvestmentDraft, provisionFinancialInvestmentDraft, provisionInvestmentBondCurrency, provisionInvestmentDiversification, provisionInvestmentFactors, provisionInvestmentGovernance, provisionInvestmentPerformance, provisionInvestmentRebalancing, provisionInvestmentReturns, releaseFinancialInvestmentCourse } from "./provision-financial-investment";
 import { completeDerivativesAnalysisDraft, provisionDerivativeBinomial, provisionDerivativeBsm, provisionDerivativeControls, provisionDerivativeForward, provisionDerivativeHedging, provisionDerivativeOptions, provisionDerivativeSwaps, provisionDerivativesAnalysisDraft, releaseDerivativesAnalysis } from "./provision-derivatives-analysis";
@@ -1010,6 +1011,8 @@ async function main() {
       if (miningContinuity) console.info("Data Mining cases and applications:", miningContinuity);
       const miningAssessments = await provisionMiningAssessments(tx);
       if (miningAssessments) console.info("Data Mining assessment evidence:", miningAssessments);
+      const lessonQualityChanges = await provisionLearnQualityPass(tx);
+      if (Object.keys(lessonQualityChanges).length) console.info("Learn lesson quality updates:", lessonQualityChanges);
       for (const courseId of [
         ...(macroCreated ? [macroeconomics.id] : []),
         ...(researchCreated ? [researchMethods.id] : []),

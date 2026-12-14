@@ -19,7 +19,7 @@ import { CourseArtwork } from "@/sites/learn/components/CourseArtwork";
 import { CourseProgress } from "@/sites/learn/components/CourseProgress";
 import { CourseReadingSidebar } from "@/sites/learn/components/CourseReadingSidebar";
 import { courseAssessmentFinishes } from "@/sites/learn/lib/courseEnrollmentTime";
-import { courseReadings } from "@/sites/learn/lib/courseReadings";
+import { courseReadingsWithNotes } from "@/sites/learn/lib/courseReadings";
 import { auth } from "../../../../../auth";
 import { prisma } from "@repo/db";
 import { sessionTypes } from "@/sites/learn/lib/sessionTypes";
@@ -133,9 +133,10 @@ export default async function CourseDetailPage({
   const { summary, overview } = splitCourseDescription(
     localized(language, course.description, course.descriptionVi),
   );
-  const readings = courseReadings(
+  const readings = courseReadingsWithNotes(
     course.id,
     course.modules.map(({ id }) => id),
+    course.title,
   );
   const hasReadings = !!readings.book || readings.groups.length > 0;
 

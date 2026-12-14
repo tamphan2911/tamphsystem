@@ -1,0 +1,31 @@
+# Learn catalog quality audit
+
+Review date: 15 December 2026 (Vietnam). Baseline: the current **Taxation in Vietnam** lessons and workshops. Use their sequence of concepts, conditions, worked steps, meaningful visuals, related practice and separate solutions. Use the corresponding subject's textbook and teaching needs; not every lesson needs a calculation or chart.
+
+## Scope and method
+
+- Reconciled the 29 published course links with the 28-course local seeded snapshot. It contains 3,702 session rows, including 2,210 written lessons, introductions or explorations. Assessments, coding runners and media are not scored as short prose. The live-only **Python for Data Science Masterclass** (`bc783908-9b23-4c03-af46-46f6af2c7d4a`) has a public outline but is not in this fixture; its protected lessons are not included in the counts.
+- Run `node --import tsx scripts/audit-learn-lesson-quality.ts` against a local seeded database. Add `--course=<id> --sessions` to locate individual lessons. The script counts short prose, structure, visible figures/tables, inline PDFs and solution disclosures separately, and verifies local course-material paths in the reading body and sidebar. It includes the same inline transformations used by Learn, but not every figure or panel injected separately by the UI. A visual count is a clue, not a requirement or a sign-off.
+- Use output as a queue for reading and corrections, not as a quality grade. For each candidate, inspect both languages, exact chapter/page and access, theory and prerequisite order, value of the visual, correctness of worked steps, and whether practice can be completed without opening the solution. Count publisher PDFs, local textbook excerpts, original notes, and articles separately. Check external access and license for the specific edition before copying or assigning a passage. Do not add a link just to make a session look supported.
+- After this pass, no missing local files were found among the paths scanned; 46 English and 21 Vietnamese short-prose flags remain. The flags can overlap on one lesson and include concise roadmaps and gallery indexes that need interpretation. Neither a missing flag nor the absence of broken local links establishes course quality.
+
+## Changes verified
+
+| Area | Fix |
+| --- | --- |
+| Research Methods in Finance and Banking | Main textbook: Bhattacherjee, 2nd edition. Five attributed, searchable excerpts cover the research process, design, measurement, sampling and descriptive statistics. The book and all five downloads are in the sidebar and linked from the relevant lessons; four revised lessons include original practice and solutions. Applied units use their own primary references where the book does not cover the software, journal indexing or finance context. |
+| Securities Markets in Vietnam | Seven section study sequences and five theory expansions: issuance versus resale, capitalization, spread and depth, index contributions, and post-trade steps. Each theory expansion gives comparable values and a checkable worked case with a hidden solution. Reuses the dated OECD figures and official source links; the order-book and assessments stay intact. |
+| SQL | The first section opening and three theory lessons use one fixture with runnable queries and row traces for projection, null-aware filtering and deterministic ordering. The final trace includes an independent rewrite and solution; the reference is the publisher's Chapter 3 sample, not a locally copied book. |
+| Introduction to Python | Expanded eight section-opening readings in English and Vietnamese. Added links to the existing `Python for Everybody` chapter excerpts in the seven relevant openings. The Tkinter opening uses the course's existing help, not an unrelated excerpt. |
+| Data Visualization | Expanded the evidence-and-handoff reading with a matched denominator example, a captioned chart, and a missing-data practice problem. Wilke's exact author chapter remains the reference. No third-party print edition is rehosted. |
+| Finding downloads | Expose existing original PDFs for 14 courses in their course-detail sidebars. Expose the eight Statistics textbook excerpts in their own group. Files stay in their assigned lessons; originals are not relabeled as textbook excerpts. |
+| Python for Data Science Masterclass | The public outline had no reading library. Its course page now has VanderPlas's author-hosted textbook and exact readings for IPython, NumPy, pandas, charts and validation. The protected lessons have not been individually reviewed. |
+
+## Still to review
+
+- Continue the Securities Markets concept lessons in exchanges, issuance, regulation and products; inspect the training value of their remaining visuals and use dated official sources for rules.
+- Check SQL openings after query foundations; then check Machine Learning walkthroughs, Data Visualization gallery introductions, and the remaining Web Design / Big Data roadmaps. Short roadmaps that serve their purpose need not be expanded.
+- Check illustration choices and the alignment of the main textbook, downloads, and assessed objectives for FinTech Entrepreneurship, Business Information Systems, Data Mining, and the other seeded courses flagged by the audit. Some already have original PDFs or complete online textbook sections but do not have licensed local extracts of the main book.
+- Review the live-only Masterclass in an authorized preview/export before making claims about completeness, reading quality, or existing instructor material. Check online references, prose continuity, translations and exercises separately from the structural scan.
+
+This report tracks the first correction release. It does not sign off the 29 courses against the full rubric.

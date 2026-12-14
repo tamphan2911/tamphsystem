@@ -1,0 +1,124 @@
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { test } from "node:test";
+import { courseReadings } from "../apps/web/sites/learn/lib/courseReadings";
+import { readingBlocks } from "../apps/web/sites/learn/lib/readingBlocks";
+import { handoffFigures } from "../packages/db/prisma/learning-content/data-visualization/handoff-depth";
+import { readingFigure } from "../packages/db/prisma/learning-content/lesson-figures";
+import {
+  researchExcerptPdf,
+  researchExcerpts,
+  researchMethodsId,
+  type ResearchExcerpt,
+} from "../packages/db/prisma/learning-content/research-methods/textbook";
+import { queryTrace } from "../packages/db/prisma/learning-content/sql/query-depth";
+import { lessonQuality, localResource } from "./learn-quality-metrics";
+import {
+  applyQualityAddition,
+  qualityPass,
+} from "./provision-learn-quality-pass";
+
+test("the quality pass keeps prior content and does not duplicate additions on retry", () => {
+  for (const [course, lessons] of Object.entries(qualityPass)) {
+    for (const [key, addition] of Object.entries(lessons)) {
+      const old =
+        "Instructor wording.\n\n::reading-answer\n\nOriginal response.\n\n::end-reading-answer";
+      const count = (body: string) =>
+        readingBlocks(body).filter((block) => block.kind === "answer").length;
+      const body = [0, 1].map((n) => {
+        const lang = n as 0 | 1;
+        const updated = applyQualityAddition(old, addition, lang);
+        assert.ok(updated.includes(old), course + " " + key);
+        assert.equal(applyQualityAddition(updated, addition, lang), updated);
+        return updated;
+      });
+      assert.equal(count(body[0]!), count(body[1]!), course + " " + key);
+    }
+  }
+});
+
+test("each research textbook excerpt is in the course sidebar and linked at a specific lesson", () => {
+  const library = courseReadings(researchMethodsId, []);
+  const excerpts = library.groups.find(
+    (group) => group.id === "textbook-excerpts",
+  );
+  assert.ok(library.book?.author.includes("Bhattacherjee"));
+  for (const key of Object.keys(researchExcerpts) as ResearchExcerpt[]) {
+    const href = researchExcerptPdf(key);
+    assert.ok(existsSync("apps/web/public" + href), href);
+    assert.ok(
+      excerpts?.items.some(({ pdf }) => pdf === href),
+      href,
+    );
+    assert.ok(
+      Object.values(qualityPass[researchMethodsId]).some(({ before }) =>
+        before.every((text) => text.includes(href)),
+      ),
+      href,
+    );
+  }
+});
+
+test("the chart resolves to a registered figure and the SQL solution stays collapsed", () => {
+  assert.equal(
+    readingFigure("viz-handoff-matched-rate"),
+    handoffFigures["viz-handoff-matched-rate"],
+  );
+  const added =
+    qualityPass.sql["query-foundations-textbook-sort-and-distinct-v1"];
+  for (const lang of [0, 1] as const) {
+    const body = applyQualityAddition("Existing SQL theory", added, lang);
+    const blocks = readingBlocks(body);
+    assert.ok(
+      blocks.some(
+        (block) =>
+          block.kind === "text" && block.content.includes(queryTrace.sort),
+      ),
+    );
+    assert.ok(
+      blocks.some(
+        (block) =>
+          block.kind === "answer" &&
+          block.content.includes(queryTrace.practice),
+      ),
+    );
+    assert.ok(
+      !blocks.some(
+        (block) =>
+          block.kind === "text" && block.content.includes(queryTrace.practice),
+      ),
+    );
+  }
+});
+
+test("triage keeps locales separate and doesn't flag a short executable lesson as thin", () => {
+  const short = { words: 100, headings: 2, answers: 0, runnableBlocks: 0 };
+  const row = {
+    counted: true,
+    isIntro: false,
+    hasEnTitle: true,
+    hasViTitle: true,
+    hasEnContent: true,
+    hasViContent: true,
+    en: short,
+    vi: { ...short, runnableBlocks: 1 },
+  };
+  assert.deepEqual(lessonQuality(row), ["short-en"]);
+  assert.deepEqual(lessonQuality({ ...row, counted: false }), []);
+  assert.deepEqual(lessonQuality({ ...row, hasViContent: false }), [
+    "short-en",
+    "missing-vi",
+  ]);
+  assert.equal(
+    localResource("/course-materials/unit/note.pdf#page=2"),
+    "/course-materials/unit/note.pdf",
+  );
+  assert.equal(
+    localResource("/course-materials/%2e%2e/private.pdf"),
+    undefined,
+  );
+  assert.equal(
+    localResource("https://example.org/course-materials/note.pdf"),
+    undefined,
+  );
+});

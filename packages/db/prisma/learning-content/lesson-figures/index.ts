@@ -8,6 +8,7 @@ import { distributionFigures } from "../data-visualization/distributions-figures
 import { relationshipFigures } from "../data-visualization/relationships-figures";
 import { timeSeriesFigures } from "../data-visualization/time-series-figures";
 import { readabilityFigures } from "../data-visualization/readability-figures";
+import { handoffFigures } from "../data-visualization/handoff-depth";
 import { randomizationFigures } from "../econometrics-2/randomization-figures";
 import { graphFigures } from "../econometrics-2/graphs-figures";
 import { overlapFigures } from "../econometrics-2/overlap-figures";
@@ -83,6 +84,7 @@ const ordered = (values: readonly number[], tone = 0) => ({
 });
 
 export const readingFigureCatalog = {
+  ...handoffFigures,
   ...taxExamFigures,
   ...taxDepthFigures,
   ...customsLabFigures,

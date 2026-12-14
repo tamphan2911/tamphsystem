@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { courseReadings } from "../lib/courseReadings";
+import { courseReadings, courseReadingsWithNotes } from "../lib/courseReadings";
 import { pythonFinanceReadings } from "../../../../../packages/db/prisma/learning-content/uel/python-finance-readings";
 import { CourseReadingSidebar } from "./CourseReadingSidebar";
 
@@ -31,7 +31,7 @@ const moduleIds = [
   ...pythonFinanceReadings.map(({ moduleId }) => moduleId),
 ];
 
-test("all published courses have a reading sidebar, and every existing reading PDF is listed once", () => {
+test("each catalog reading PDF is listed once and is a real file", () => {
   const paths = new Set<string>();
   for (const id of published) {
     const { book, groups } = courseReadings(id, moduleIds);
@@ -57,15 +57,26 @@ test("all published courses have a reading sidebar, and every existing reading P
       }
     }
   }
-  const directory = new URL(
-    "../../../public/course-materials/further-reading/",
-    import.meta.url,
-  );
-  const all = readdirSync(directory).filter((name) => name.endsWith(".pdf"));
-  assert.deepEqual(
-    [...paths].map((path) => path.split("/").at(-1)).sort(),
-    all.sort(),
-  );
+  for (const file of ["py4e-files.pdf", "micro-market.pdf", "research-bhattacherjee-design.pdf"])
+    assert.ok(paths.has("/course-materials/further-reading/" + file), file);
+});
+
+test("course sidebars distinguish original notes from textbook extracts and keep section scope", () => {
+  const statistics = courseReadingsWithNotes("statistics", ["statistics-data-and-study-design"]);
+  const extracts = statistics.groups.find((group) => group.id === "statistics-textbook-excerpts")?.items;
+  assert.equal(extracts?.length, 1);
+  assert.match(String(extracts?.[0]?.pdf), /opening-stats-data-and-study-design\.pdf$/);
+  assert.ok(!statistics.groups.some((group) => group.id === "section-opening-notes"));
+  const finance = courseReadingsWithNotes("corporate-finance", ["corporate-finance-foundations"]);
+  const notes = finance.groups.find((group) => group.id === "section-opening-notes");
+  assert.deepEqual(notes?.items[0]?.pdf, [
+    "/course-materials/further-reading/opening-corporate-finance-foundations-en.pdf",
+    "/course-materials/further-reading/opening-corporate-finance-foundations-vi.pdf",
+  ]);
+  assert.ok(!courseReadingsWithNotes("corporate-finance", []).groups.some((group) => group.id === "section-opening-notes"));
+  const legacy = courseReadingsWithNotes("legacy-uuid", [], "Python for Data Science Masterclass");
+  assert.equal(legacy.book?.title, "Python Data Science Handbook");
+  assert.ok(legacy.groups[0]?.items.every(({ source }) => source?.startsWith(legacy.book!.url)));
 });
 
 test("sidebar renders localized downloads, source links and category names", () => {

@@ -62,6 +62,9 @@ import {
   securityValuationReadings,
 } from "@repo/db/prisma/learning-content/securities-analysis/textbook";
 import { pgDocs, sqlBook } from "@repo/db/prisma/learning-content/sql/model";
+import { sectionOpenings } from "@repo/db/prisma/learning-content/section-openings";
+import { originalCourseNotes } from "./courseStudyNotes";
+import { researchExcerptPdf, researchExcerpts, researchMethodsId, researchTextbook, type ResearchExcerpt } from "@repo/db/prisma/learning-content/research-methods/textbook";
 import {
   openIntroStatistics,
   statisticsBookPage,
@@ -187,6 +190,25 @@ const download = ({
 const onlineGroup = (
   items: CourseReadingGroup["items"],
 ): CourseReadingGroup => ({ id: "selected-readings", title: sections, items });
+const scienceBook = "https://jakevdp.github.io/PythonDataScienceHandbook/";
+const scienceReadings: CourseReadings = {
+  book: {
+    author: "Jake VanderPlas",
+    title: "Python Data Science Handbook",
+    edition: pair("First edition · author’s online text", "Ấn bản thứ nhất · bản trực tuyến của tác giả"),
+    url: scienceBook,
+  },
+  groups: [
+    onlineGroup([
+      online(pair("Chapter 1: Help and documentation in IPython", "Chương 1: Tra cứu trợ giúp trong IPython"), scienceBook + "01.01-help-and-documentation.html"),
+      online(pair("Chapter 2: NumPy arrays, shape and indexing", "Chương 2: Mảng NumPy, kích thước và chỉ số"), scienceBook + "02.02-the-basics-of-numpy-arrays.html"),
+      online(pair("Chapter 3: Handling missing data", "Chương 3: Xử lý dữ liệu thiếu"), scienceBook + "03.04-missing-values.html"),
+      online(pair("Chapter 3: Merge and join", "Chương 3: Ghép và nối bảng"), scienceBook + "03.07-merge-and-join.html"),
+      online(pair("Chapter 4: Histograms, bins and density", "Chương 4: Histogram, khoảng chia và mật độ"), scienceBook + "04.05-histograms-and-binnings.html"),
+      online(pair("Chapter 5: Hyperparameters and validation", "Chương 5: Siêu tham số và kiểm định mô hình"), scienceBook + "05.03-hyperparameters-and-model-validation.html"),
+    ]),
+  ],
+};
 const sparkChapter =
   "https://livebook.manning.com/book/spark-in-action-with-examples-in-java/chapter-";
 const crowdChapter =
@@ -999,8 +1021,22 @@ const catalog: Record<string, CourseReadings> = {
       ]),
     ],
   },
-  "research-methods-finance-banking": {
+  [researchMethodsId]: {
+    book: researchTextbook,
     groups: [
+      {
+        id: "textbook-excerpts",
+        title: excerpts,
+        detail: "CC BY-NC-SA 3.0",
+        items: (Object.keys(researchExcerpts) as ResearchExcerpt[]).map((key) => {
+          const { chapter, label } = researchExcerpts[key];
+          return {
+            label: pair(`Chapter ${chapter}: ${label[0]} (English PDF)`, `Chương ${chapter}: ${label[1]} (PDF tiếng Anh)`),
+            pdf: researchExcerptPdf(key),
+            source: researchTextbook.url,
+          };
+        }),
+      },
       {
         id: "research-articles",
         title: pair("Research articles", "Bài báo nghiên cứu"),
@@ -1028,9 +1064,36 @@ const catalog: Record<string, CourseReadings> = {
   },
 };
 
-export function courseReadings(
+export function courseReadingsWithNotes(
   courseId: string,
   moduleIds: readonly string[],
+  courseTitle?: string,
+): CourseReadings {
+  const entry = courseReadings(courseId, moduleIds, courseTitle);
+  const notes = originalCourseNotes(courseId, moduleIds);
+  const groups = [...entry.groups];
+  if (notes.length)
+    groups.unshift({
+      id: "section-opening-notes",
+      title: pair("Original section study notes", "Tài liệu nhập đề do khóa học biên soạn"),
+      items: notes,
+    });
+  if (courseId === statisticsCourseId) {
+    const items = Object.entries(sectionOpenings[courseId] ?? {})
+      .filter(([key]) => moduleIds.includes(courseId + "-" + key))
+      .flatMap(([, plan]) => (plan.readings ?? []).flatMap((reading) =>
+        typeof reading === "string" ? [] : [{ label: reading.label, pdf: reading.path, source: openIntroStatistics.url }],
+      ));
+    if (items.length)
+      groups.unshift({ id: "statistics-textbook-excerpts", title: excerpts, items });
+  }
+  return { ...entry, groups };
+}
+
+export function courseReadings(
+  courseId: string,
+  moduleIds: readonly string[] = [],
+  courseTitle?: string,
 ): CourseReadings {
   if (courseId === financialInvestmentId)
     return {
@@ -1040,7 +1103,8 @@ export function courseReadings(
         items: read.map((key) => download(offlineInvestmentReading(key))),
       })),
     };
-  if (!Object.hasOwn(catalog, courseId)) return { groups: [] };
+  if (!Object.hasOwn(catalog, courseId))
+    return courseTitle === "Python for Data Science Masterclass" ? scienceReadings : { groups: [] };
   const entry = catalog[courseId]!;
   if (courseId === derivativesAnalysisId)
     return {
