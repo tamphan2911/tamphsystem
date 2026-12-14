@@ -30,9 +30,12 @@ import { customsLabFigures } from "../packages/db/prisma/learning-content/taxati
 import { customsLabQuestions } from "../packages/db/prisma/learning-content/taxation-in-vietnam/customs-lab-bank";
 import { exciseLabQuestions } from "../packages/db/prisma/learning-content/taxation-in-vietnam/excise-lab-bank";
 import { exciseLabFigures } from "../packages/db/prisma/learning-content/taxation-in-vietnam/excise-lab-figures";
+import { vatLabQuestions } from "../packages/db/prisma/learning-content/taxation-in-vietnam/vat-lab-bank";
+import { vatLabFigures } from "../packages/db/prisma/learning-content/taxation-in-vietnam/vat-lab-figures";
 import {
   expandedTaxCurriculum,
   customsClinicCurriculum,
+  exciseClinicCurriculum,
   otherTaxModule,
   previousDepthCurriculum,
 } from "../packages/db/prisma/learning-content/taxation-in-vietnam/expanded-curriculum";
@@ -44,6 +47,102 @@ import {
 } from "../packages/db/prisma/learning-content/taxation-in-vietnam/mock-final";
 import { assessmentPlacement } from "../apps/web/sites/learn/lib/assessmentStructure";
 import { buildTaxationCourse } from "./provision-taxation-in-vietnam";
+
+test("VAT adds six illustrated bilingual lessons without moving required checkpoints", () => {
+  const vat = (modules: typeof expandedTaxCurriculum) =>
+    modules.find(({ id }) => id === "taxation-in-vietnam-vat")!.sessions;
+  const before = vat(exciseClinicCurriculum);
+  const after = vat(expandedTaxCurriculum);
+  const originalIds = new Set(before.map(({ id }) => id));
+  const added = after.filter(({ id }) => !originalIds.has(id));
+  assert.equal(added.length, 6);
+  assert.deepEqual(
+    after.filter(({ id }) => originalIds.has(id)).map(({ id }) => id),
+    [...originalIds],
+  );
+  assert.equal(
+    after.at(-2)?.id,
+    "taxation-in-vietnam-vat-vat-return-reconciliation",
+  );
+  assert.deepEqual(
+    assessmentPlacement(expandedTaxCurriculum),
+    assessmentPlacement(exciseClinicCurriculum),
+  );
+  for (const [key, figure] of Object.entries(vatLabFigures)) {
+    const item = added.find(({ id }) => id === figure.target.id)!;
+    assert.equal(item.type, "LESSON_EXPLORATION");
+    for (const [lang, content] of [item.content, item.contentVi].entries()) {
+      const concept = content.indexOf(lang ? "## Khái niệm" : "## Concept");
+      assert.ok(
+        concept >= 0 &&
+          content.indexOf(lang ? "## Ví dụ" : "## Worked example") > concept,
+      );
+      assert.ok(content.includes(`::reading-figure ${key}`));
+      assert.ok(content.includes("vanban.chinhphu.vn"));
+      assert.equal(
+        readingBlocks(content).filter(({ kind }) => kind === "answer").length,
+        1,
+      );
+      assert.ok(
+        after[0]![lang ? "contentVi" : "content"].includes(
+          lang ? item.titleVi : item.title,
+        ),
+      );
+    }
+  }
+  for (const [suffix, checks] of [
+    ["export-refund-ledger", ["450", "410", "300", "110"]],
+    ["input-deduction-ledger", ["60%", "45"]],
+    ["return-reconciliation", ["138", "170", "125"]],
+  ] as const) {
+    const item = added.find(({ id }) => id.endsWith(suffix))!;
+    for (const content of [item.content, item.contentVi]) {
+      const answer = readingBlocks(content).find(
+        ({ kind }) => kind === "answer",
+      )!.content;
+      for (const amount of checks) assert.ok(answer.includes(amount));
+    }
+  }
+});
+
+test("VAT review, midterm and final can draw every new VAT scenario type", () => {
+  const ids = new Set<string>();
+  for (const [i, kind] of (
+    ["SECTION_REVIEW", "MIDTERM", "FINAL"] as const
+  ).entries()) {
+    const id = `taxation-in-vietnam-${["vat-review", "midterm", "final"][i]}`;
+    const items = vatLabQuestions(id, ["vat"]);
+    const { blueprint, questions } = taxAssessment(id, ["vat"], kind);
+    assert.equal(items.length, 10);
+    for (const row of items) {
+      assert.ok(row.promptVi && !ids.has(row.id));
+      ids.add(row.id);
+      assert.equal(questions.filter((q) => q.id === row.id).length, 1);
+      assert.ok(
+        blueprint.some(
+          (rule) =>
+            rule.kind === row.kind && rule.difficulty === row.difficulty,
+        ),
+      );
+      assert.deepEqual(row.definitionVi?.correct, row.definition.correct);
+      assert.deepEqual(row.definitionVi?.accepted, row.definition.accepted);
+    }
+    assert.deepEqual(
+      items
+        .filter(({ kind }) => kind === "SHORT_ANSWER")
+        .map(({ definition }) => definition.accepted![0]),
+      [
+        ["27", "3", "260", "300"],
+        ["29", "4.5", "0", "310"],
+        ["31", "6", "300", "320"],
+      ][i],
+    );
+  }
+  assert.deepEqual(
+    vatLabQuestions("taxation-in-vietnam-customs-review", ["customs"]),
+    [],
+  );
+});
 
 test("excise clinic adds six bilingual sessions and preserves required assessment placement", () => {
   const before = customsClinicCurriculum[2]!.sessions;

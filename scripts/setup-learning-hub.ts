@@ -207,7 +207,7 @@ import { completeFinancialInvestmentDraft, provisionFinancialInvestmentDraft, pr
 import { completeDerivativesAnalysisDraft, provisionDerivativeBinomial, provisionDerivativeBsm, provisionDerivativeControls, provisionDerivativeForward, provisionDerivativeHedging, provisionDerivativeOptions, provisionDerivativeSwaps, provisionDerivativesAnalysisDraft, releaseDerivativesAnalysis } from "./provision-derivatives-analysis";
 import { completeDataVisualizationDraft, provisionDataVisualizationComparisons, provisionDataVisualizationDistributions, provisionDataVisualizationDraft, provisionDataVisualizationRelationships, provisionDataVisualizationTimeSeries, releaseDataVisualization } from "./provision-data-visualization";
 import { provisionDatavizPythonGallery } from "./provision-dataviz-python-gallery";
-import { alignTaxationTextbookMap, expandTaxationDepth, provisionTaxationCustomsClinic, provisionTaxationExciseClinic, provisionTaxationInVietnam, provisionTaxationMockFinal, reviseTaxationExamPrep, reviseVietnamVat } from "./provision-taxation-in-vietnam";
+import { alignTaxationTextbookMap, expandTaxationDepth, provisionTaxationCustomsClinic, provisionTaxationExciseClinic, provisionTaxationInVietnam, provisionTaxationMockFinal, provisionTaxationVatClinic, reviseTaxationExamPrep, reviseVietnamVat } from "./provision-taxation-in-vietnam";
 import {
   provisionSqlAggregateUnit,
   provisionSqlDraft,
@@ -954,6 +954,7 @@ async function main() {
       await expandTaxationDepth(tx);
       await provisionTaxationCustomsClinic(tx);
       await provisionTaxationExciseClinic(tx);
+      await provisionTaxationVatClinic(tx);
       await provisionPythonWorkspace(tx);
       await provisionPythonKernelLesson(tx);
       await provisionDesktopSetup(tx);

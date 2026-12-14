@@ -19,6 +19,8 @@ import {
 } from "./lesson";
 import { otherTaxUnit, propertyTopic } from "./other-tax-depth";
 import { p } from "./sources";
+import { vatLabTopics } from "./vat-lab";
+import { vatRefundTopics } from "./vat-lab-refunds";
 
 const additions: Record<string, readonly Topic[]> = {
   foundations: foundationTopics,
@@ -46,9 +48,16 @@ const clinics = {
       "Học sáu buổi thực hành TTĐB theo thứ tự: phân loại hàng hóa, dịch vụ và tra mức có hiệu lực; tách thuế khỏi giá nội địa; tính thuế ở khâu nhập và bán lại; rồi phân biệt khấu trừ nguyên liệu với hoàn thuế. Bài tổng hợp đối chiếu hai dòng sản phẩm và tính riêng GTGT đầu ra. Tải tài liệu bên dưới để đọc cả sáu tình huống trong một tệp. Các buổi này không thay đổi điều kiện hoàn thành khóa.",
     ),
   },
+  vat: {
+    topics: [...vatLabTopics, ...vatRefundTopics],
+    guidance: p(
+      "Work through six sessions in order: classify the sale, trace the e-invoice, validate input VAT, test export refunds, compare the investment and 5% routes, then close a mixed return. Use the original notes below for the cases and legal references, all dated to the rules in effect for the transaction. These sessions do not change completion requirements.",
+      "Học sáu buổi theo thứ tự: phân loại giao dịch bán ra, đối chiếu hóa đơn điện tử, kiểm tra thuế đầu vào, tính số hoàn xuất khẩu, phân biệt diện đầu tư với diện 5%, rồi khóa sổ tờ khai có nhiều loại doanh thu. Tải tài liệu bên dưới để xem toàn bộ tình huống và tra điều khoản áp dụng theo ngày giao dịch. Các buổi này không thay đổi điều kiện hoàn thành khóa.",
+    ),
+  },
 };
 type ClinicKey = keyof typeof clinics;
-const currentClinics: readonly ClinicKey[] = ["customs", "excise"];
+const currentClinics: readonly ClinicKey[] = ["customs", "excise", "vat"];
 const clinicFor = (unit: Unit, enabled: readonly ClinicKey[]) =>
   enabled.find((key) => key === unit.key);
 
@@ -140,6 +149,7 @@ const expand = (enabled: readonly ClinicKey[]) =>
     };
   });
 export const expandedTaxCurriculum = expand(currentClinics);
+export const exciseClinicCurriculum = expand(["customs", "excise"]);
 export const customsClinicCurriculum = expand(["customs"]);
 export const previousDepthCurriculum = expand([]);
 
