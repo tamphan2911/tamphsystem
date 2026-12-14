@@ -20,6 +20,14 @@ type ModuleSequence = {
   }[];
 };
 
+function assessedModules<T extends ModuleSequence>(modules: readonly T[]) {
+  return modules.filter(({ sessions }) =>
+    !sessions.length || sessions.some(({ type, assessmentKind }) =>
+      type !== "LESSON_EXPLORATION" || assessmentKind,
+    ),
+  );
+}
+
 function isInstructional(session: ModuleSequence["sessions"][number]) {
   return (
     !session.assessmentKind &&
@@ -30,7 +38,8 @@ function isInstructional(session: ModuleSequence["sessions"][number]) {
   );
 }
 
-export function assessmentPlacement(modules: readonly ModuleSequence[]) {
+export function assessmentPlacement(sequence: readonly ModuleSequence[]) {
+  const modules = assessedModules(sequence);
   if (!modules.length) return null;
   const weights = modules.map(
     (module) => module.sessions.filter(isInstructional).length,
@@ -104,8 +113,9 @@ export async function validateCourseAssessments(
   tx: Prisma.TransactionClient,
   courseId: string,
 ) {
-  const modules = await courseSequence(tx, courseId);
-  const placement = assessmentPlacement(modules);
+  const sequence = await courseSequence(tx, courseId);
+  const modules = assessedModules(sequence);
+  const placement = assessmentPlacement(sequence);
   if (!placement) throw new Error(courseAssessmentMessage);
   const lookups = [
     ...modules.map(({ id }) => ({ id, kind: "SECTION_REVIEW" as const })),
@@ -239,8 +249,9 @@ export async function prepareAssessmentSessions(
     where: { id: courseId },
     select: { isPublished: true },
   });
-  const modules = await courseSequence(tx, courseId);
-  const placement = assessmentPlacement(modules);
+  const sequence = await courseSequence(tx, courseId);
+  const modules = assessedModules(sequence);
+  const placement = assessmentPlacement(sequence);
   if (!placement)
     throw new Error(
       "Add at least two instructional sessions before preparing assessments.",

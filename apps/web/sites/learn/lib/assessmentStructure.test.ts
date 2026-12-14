@@ -35,3 +35,12 @@ test("a single-section course can place its midterm within the section", () => {
   assert.equal(plan.midtermPercent, 70);
   assert.equal(assessmentPlacement([{ id: "draft", sessions: [] }]), null);
 });
+
+test("exploration-only modules do not move the midterm or final", () => {
+  const core = ["a", "b", "c"].map((id) => ({
+    id,
+    sessions: [{ type: "LESSON_TEXT" as const }],
+  }));
+  const gallery = { id: "gallery", sessions: [{ type: "LESSON_EXPLORATION" as const }] };
+  assert.deepEqual(assessmentPlacement([core[0]!, gallery, ...core.slice(1), gallery]), assessmentPlacement(core));
+});

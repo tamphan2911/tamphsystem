@@ -206,6 +206,7 @@ import { provisionDerivativesVietnam, reviseMarketFamilyBanks } from "./provisio
 import { completeFinancialInvestmentDraft, provisionFinancialInvestmentDraft, provisionInvestmentBondCurrency, provisionInvestmentDiversification, provisionInvestmentFactors, provisionInvestmentGovernance, provisionInvestmentPerformance, provisionInvestmentRebalancing, provisionInvestmentReturns, releaseFinancialInvestmentCourse } from "./provision-financial-investment";
 import { completeDerivativesAnalysisDraft, provisionDerivativeBinomial, provisionDerivativeBsm, provisionDerivativeControls, provisionDerivativeForward, provisionDerivativeHedging, provisionDerivativeOptions, provisionDerivativeSwaps, provisionDerivativesAnalysisDraft, releaseDerivativesAnalysis } from "./provision-derivatives-analysis";
 import { completeDataVisualizationDraft, provisionDataVisualizationComparisons, provisionDataVisualizationDistributions, provisionDataVisualizationDraft, provisionDataVisualizationRelationships, provisionDataVisualizationTimeSeries, releaseDataVisualization } from "./provision-data-visualization";
+import { provisionDatavizPythonGallery } from "./provision-dataviz-python-gallery";
 import {
   provisionSqlAggregateUnit,
   provisionSqlDraft,
@@ -942,6 +943,8 @@ async function main() {
       await provisionDataVisualizationTimeSeries(tx);
       await completeDataVisualizationDraft(tx);
       await releaseDataVisualization(tx);
+      const pythonGallery = await provisionDatavizPythonGallery(tx);
+      if (pythonGallery) console.info("Data Visualization Python gallery:", pythonGallery);
       await provisionPythonWorkspace(tx);
       await provisionPythonKernelLesson(tx);
       await provisionDesktopSetup(tx);

@@ -32,6 +32,9 @@ import { securitiesPartIndex, securitiesParts, securitiesTechnicalOpeningId } fr
 import { securitiesAnalysisId } from "@repo/db/prisma/learning-content/securities-analysis/textbook";
 import { derivativePartIndex, derivativesParts } from "@repo/db/prisma/learning-content/derivatives-analysis/curriculum";
 import { derivativesAnalysisId } from "@repo/db/prisma/learning-content/derivatives-analysis/textbook";
+import { dataVisualizationId, galleryPrefix } from "@repo/db/prisma/learning-content/data-visualization/model";
+
+const isPythonGallery = (moduleId: string) => moduleId.startsWith(galleryPrefix);
 
 export const dynamic = "force-dynamic";
 
@@ -315,6 +318,15 @@ export default async function CourseDetailPage({
 
           {course.modules.map((module, index) => (
             <Fragment key={module.id}>
+            {course.id === dataVisualizationId && course.modules.some(({ id }) => isPythonGallery(id)) &&
+              (index === 0 || (isPythonGallery(module.id) && !isPythonGallery(course.modules[index - 1]!.id))) && (
+              <h3 className="border-b border-learn-border pb-2 pt-4 text-[17px] font-semibold text-learn-text">
+                <span className="mr-2 text-learn-accent">{isPythonGallery(module.id) ? "II." : "I."}</span>
+                {isPythonGallery(module.id)
+                  ? localized<string>(language, "Python Plot Gallery (optional)", "Thư viện biểu đồ Python (tự chọn)")
+                  : localized<string>(language, "Wilke’s textbook and workshops", "Giáo trình Wilke và các buổi thực hành")}
+              </h3>
+            )}
             {course.id === securitiesAnalysisId && (index === 0 || securitiesPartIndex(course.modules[index - 1]!.id) !== securitiesPartIndex(module.id)) && (
               <h3 className="border-b border-learn-border pb-2 pt-4 text-[17px] font-semibold text-learn-text">
                 <span className="mr-2 text-learn-accent">{securitiesPartIndex(module.id) + 1}.</span>

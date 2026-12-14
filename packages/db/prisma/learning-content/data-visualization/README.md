@@ -1,6 +1,6 @@
 # Data Visualization (Intermediate)
 
-Primary text: Claus O. Wilke, [Fundamentals of Data Visualization](https://clauswilke.com/dataviz/), O'Reilly, 2019. The first edition was verified in the synced `UEL/Ebook/Print` copy by its title and copyright pages. The assignments link to the author's accessible web edition. The PDF and its graphics are not redistributed. All Learn datasets, chart examples, and review questions are original.
+Primary text: Claus O. Wilke, [Fundamentals of Data Visualization](https://clauswilke.com/dataviz/), O'Reilly, 2019. The first edition was verified in the synced `UEL/Ebook/Print` copy by its title and copyright pages. The assignments link to the author's accessible web edition. The PDF and its graphics are not redistributed. Learn examples and review questions are original; public data used in examples are credited.
 
 ## Learning sequence
 
@@ -14,6 +14,12 @@ Primary text: Claus O. Wilke, [Fundamentals of Data Visualization](https://claus
 | 18–20, 22–23, 28–29 | Readability and a chart audit capstone | Rebuild potentially misleading charts using a new audit dataset, supply exact values and accessible alternatives, and explain what the corrected figures do not establish. |
 
 The [course](https://learn.tamph.com/courses/data-visualization) uses Jupyter Notebook with the Python kernel and Matplotlib for local chart work. Starter and solution notebooks have matching English and Vietnamese versions with local-language labels and explanations. Every data file supports the task where it is linked. Lessons and attempts require enrollment.
+
+## Python Plot Gallery
+
+Part II contains 24 optional chart recipes and four chart indexes: amounts and scales; distributions; composition, relationships and uncertainty; and time-series reporting. Each starts with Wilke's chart-selection principles, then uses a gallery-style preview, complete runnable code, a modification to try, and a collapsed explanation and solution. The [Python Graph Gallery](https://python-graph-gallery.com/) is an additional reference, not the source of the code or figures. Example data are embedded. The Viet Nam urbanization snapshot credits [World Bank WDI](https://data.worldbank.org/indicator/SP.URB.TOTL.IN.ZS?locations=VN); the candlestick data are explicitly simulated. The gallery does not count toward grades or course completion.
+
+Regenerate notebooks with `node --import tsx scripts/generate-dataviz-python-gallery.ts` and preview images with `python scripts/render-dataviz-gallery.py`. The Python check requires nbformat, NumPy, Matplotlib 3.10+, pandas, Seaborn 0.13.2+, SciPy and Pillow. It executes each localized solution and verifies that the starter draws its examples but does not pass the final check until edited.
 
 ## Opening unit audit
 

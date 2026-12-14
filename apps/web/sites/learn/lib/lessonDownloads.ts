@@ -10,6 +10,8 @@ const savingsProjectFile =
   /^\/course-materials\/python-finance\/savings-capstone\/(?:(?:vi\/)?(?:reference\/)?savings_(?:app|core)\.py|test_savings\.py|acceptance_cases\.csv)$/;
 const rFinanceFigure =
   /^\/course-materials\/practice\/r-finance\/(?:series|viz)-[a-z0-9-]+\.png$/;
+const dataVizGalleryFigure =
+  /^\/course-materials\/practice\/data-visualization\/gallery-[a-z0-9-]+-(?:en|vi)\.webp$/;
 const desktopSetupFigure =
   /^\/course-materials\/desktop-setup\/[a-z0-9-]+\.webp$/;
 
@@ -25,5 +27,9 @@ export function isLessonPracticeFile(path?: string) {
 }
 
 export function isLessonPracticeFigure(path: string) {
-  return rFinanceFigure.test(path) || desktopSetupFigure.test(path);
+  return (
+    rFinanceFigure.test(path) ||
+    dataVizGalleryFigure.test(path) ||
+    desktopSetupFigure.test(path)
+  );
 }

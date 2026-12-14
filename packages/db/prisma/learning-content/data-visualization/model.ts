@@ -8,6 +8,7 @@ import {
 
 type Text = ReturnType<typeof p>;
 export const dataVisualizationId = "data-visualization";
+export const galleryPrefix = dataVisualizationId + "-python-";
 export const visualBook = {
   author: "Claus O. Wilke",
   title: "Fundamentals of Data Visualization",
