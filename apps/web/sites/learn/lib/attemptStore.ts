@@ -366,12 +366,11 @@ export async function accessExercise(
     return {
       serverNow: Date.now(),
       seconds: exercise.seconds,
-      hasWrittenQuestions: (attempt
-        ? questionsOf(attempt)
-        : validRules(exercise.blueprint)
-          ? exercise.blueprint
-          : []
-      ).some(({ kind }) => kind === "ESSAY" || kind === "SHORT_ANSWER"),
+      hasWrittenQuestions: attempt
+        ? questionsOf(attempt).some(({ kind, definition }) =>
+            kind === "ESSAY" || (kind === "SHORT_ANSWER" && definition.grading !== "exact"))
+        : validRules(exercise.blueprint) && exercise.blueprint.some(({ kind, grading }) =>
+            kind === "ESSAY" || (kind === "SHORT_ANSWER" && grading !== "exact")),
       questionCount: validRules(exercise.blueprint)
         ? exercise.blueprint.reduce((sum, row) => sum + row.count, 0)
         : 0,

@@ -73,6 +73,8 @@ export function writtenQuestions(
   return questions.flatMap((question, index) => {
     if (question.kind !== "ESSAY" && question.kind !== "SHORT_ANSWER")
       return [];
+    if (question.kind === "SHORT_ANSWER" && question.definition.grading === "exact")
+      return [];
     const answer = answers[question.id];
     return typeof answer === "string" &&
       answer.trim() &&

@@ -5,8 +5,16 @@ import { opening, theoryLesson, workshop, type Unit } from "./lesson";
 import { p, taxCourseId } from "./sources";
 import { customs, foundations } from "./trade";
 import { vatDepth } from "./vat-depth";
+import { customsExam } from "./exam-customs";
+import { foundationsExam, pitExam } from "./exam-household";
+import {
+  administrationExam,
+  citExam,
+  exciseExam,
+  reconciliationExam,
+} from "./exam-business";
 
-export const taxUnits = [
+const previousUnits = [
   foundations,
   customs,
   excise,
@@ -15,6 +23,16 @@ export const taxUnits = [
   pit,
   administration,
   reconciliation,
+];
+export const taxUnits = [
+  foundationsExam,
+  customsExam,
+  exciseExam,
+  vatDepth,
+  citExam,
+  pitExam,
+  administrationExam,
+  reconciliationExam,
 ];
 export const taxModuleId = (key: string) => `${taxCourseId}-${key}`;
 export const taxTitle = p("Taxation in Vietnam", "Thuế tại Việt Nam");
@@ -44,7 +62,15 @@ const buildUnit = (unit: Unit) => ({
       titleVi: item.title[1],
       content: theoryLesson(unit, item, 0),
       contentVi: theoryLesson(unit, item, 1),
-      estimatedMinutes: unit === vatDepth ? 40 : 23,
+      estimatedMinutes:
+        unit === vatDepth || unit === customsExam
+          ? 40
+          : unit === pitExam ||
+              unit === citExam ||
+              unit === exciseExam ||
+              unit === foundationsExam
+            ? 32
+            : 23,
     })),
     {
       id: `${taxModuleId(unit.key)}-practice`,
@@ -53,10 +79,16 @@ const buildUnit = (unit: Unit) => ({
       titleVi: "Thực hành: " + unit.title[1],
       content: workshop(unit, 0),
       contentVi: workshop(unit, 1),
-      estimatedMinutes: unit === vatDepth ? 32 : 27,
+      estimatedMinutes:
+        unit === reconciliationExam
+          ? 45
+          : unit === vatDepth || unit === customsExam || unit === pitExam
+            ? 32
+            : 27,
     },
   ],
 });
 
 export const taxCurriculum = taxUnits.map(buildUnit);
 export const legacyVatSessions = buildUnit(vat).sessions;
+export const previousTaxCurriculum = previousUnits.map(buildUnit);

@@ -11,6 +11,7 @@ import { concepts } from "./assessment-concepts";
 import { taxModuleId } from "./curriculum";
 import { p, type Text } from "./sources";
 import { vatDepthQuestions } from "./vat-assessment";
+import { taxExamQuestions } from "./exam-bank";
 
 type Kind = "SECTION_REVIEW" | "MIDTERM" | "FINAL";
 const join = (a: Text, b: Text) =>
@@ -20,8 +21,14 @@ export function taxAssessment(
   sessionId: string,
   keys: readonly string[],
   kind: Kind,
+  revision: "original" | "mixed" = "mixed",
 ) {
   const review = kind === "SECTION_REVIEW";
+  const mixed = revision === "mixed";
+  const appliedPool = (key: string) =>
+    !["foundations", "administration"].includes(key);
+  const multiplePool = (key: string) =>
+    ["foundations", "customs", "pit", "reconciliation"].includes(key);
   const blueprint: Rule[] = [
     ...keys.map((key): Rule => ({
       poolKey: taxModuleId(key),
@@ -34,16 +41,41 @@ export function taxAssessment(
       poolKey: taxModuleId(key),
       kind: "SINGLE_CHOICE",
       difficulty: "MEDIUM",
-      count: review ? 4 : 1,
+      count: review ? (mixed ? 3 : 4) : 1,
       points: 2,
     })),
-    ...keys.map((key): Rule => ({
-      poolKey: taxModuleId(key),
-      kind: "SINGLE_CHOICE",
-      difficulty: "HARD",
-      count: review ? 3 : 1,
-      points: 3,
-    })),
+    ...(mixed
+      ? keys
+          .filter((key) => review || multiplePool(key))
+          .map((key): Rule => ({
+            poolKey: taxModuleId(key),
+            kind: "MULTIPLE_CHOICE",
+            difficulty: "MEDIUM",
+            count: 1,
+            points: 2,
+          }))
+      : []),
+    ...keys
+      .filter((key) => !mixed || review || !appliedPool(key))
+      .map((key): Rule => ({
+        poolKey: taxModuleId(key),
+        kind: "SINGLE_CHOICE",
+        difficulty: "HARD",
+        count: review ? (mixed ? 2 : 3) : 1,
+        points: 3,
+      })),
+    ...(mixed
+      ? keys
+          .filter((key) => review || appliedPool(key))
+          .map((key): Rule => ({
+            poolKey: taxModuleId(key),
+            kind: "SHORT_ANSWER",
+          grading: "exact",
+            difficulty: "HARD",
+            count: 1,
+            points: review ? 4 : 5,
+          }))
+      : []),
   ];
   const questions = keys.flatMap((key): BankQuestion[] => {
     const poolKey = taxModuleId(key);
@@ -110,6 +142,7 @@ export function taxAssessment(
     ];
   });
   if (keys.includes("vat")) questions.push(...vatDepthQuestions(sessionId));
+  if (mixed) questions.push(...taxExamQuestions(sessionId, keys));
   if (
     !validRules(blueprint) ||
     !isProgressive(blueprint) ||
@@ -120,6 +153,16 @@ export function taxAssessment(
   return {
     blueprint,
     questions,
-    seconds: 60 * (review ? 24 : kind === "MIDTERM" ? 54 : 75),
+    seconds:
+      60 *
+      (review
+        ? mixed
+          ? 28
+          : 24
+        : kind === "MIDTERM"
+          ? mixed
+            ? 65
+            : 54
+          : 75),
   };
 }

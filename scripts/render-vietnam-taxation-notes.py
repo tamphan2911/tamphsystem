@@ -25,6 +25,11 @@ section > h2 { font-size: 16pt; padding-bottom: 5pt; border-bottom: 1px solid #c
 section + section { break-before: page; }
 body.flow { line-height: 1.4; }
 body.flow section + section { break-before: auto; margin-top: 14pt; }
+body.compact { line-height: 1.33; }
+body.compact th, body.compact td { padding: 4pt 7pt; }
+body.compact p { margin-bottom: 6pt; }
+body.compact section + section { margin-top: 12pt; }
+body.compact h2, body.compact h3 { margin-top: 9pt; }
 p { margin: 0 0 7pt; orphans: 3; widows: 3; }
 ul { padding-left: 17pt; margin: 0 0 8pt; }
 li { margin: 0 0 3pt; }
@@ -41,11 +46,11 @@ tr { break-inside: avoid; }
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--chromium", help="Path to a compatible Chromium executable")
-    parser.add_argument("--section", help="Render only this section key")
+    parser.add_argument("--section", action="append", help="Render only these section keys (repeatable)")
     args = parser.parse_args()
     records = loads(check_output(["node", "--import", "tsx", "scripts/export-vietnam-taxation-notes.ts"], cwd=ROOT))
     if args.section:
-        records = [item for item in records if item["file"].rsplit("-", 1)[0] == f"vn-tax-{args.section}"]
+        records = [item for item in records if item["file"].rsplit("-", 1)[0].removeprefix("vn-tax-") in args.section]
         if not records:
             parser.error("unknown section")
     markdown = MarkdownIt("commonmark").enable("table")
@@ -55,10 +60,11 @@ def main():
         for item in records:
             title = escape(item["title"])
             course = escape(item["course"])
+            layout = "flow compact" if item["file"].startswith(("vn-tax-administration-", "vn-tax-excise-")) else "flow"
             parts = "".join(f'<section><h2>{escape(part["title"])}</h2>{markdown.render(part["body"])}</section>' for part in item["parts"])
             page.set_content(f'''<!doctype html><html lang="{item["lang"]}"><meta charset="utf-8">
             <title>{course} | {title}</title><style>{STYLE}</style>
-            <body{" class='flow'" if item["file"].startswith("vn-tax-vat-") else ""}>
+            <body class="{layout}">
             <header><p class="brand">{escape(item["note"])}</p><h1>{item["number"]:02d}. {title}</h1>
             <p>{course} · {escape(item["reviewed"])}</p></header>{parts}</body></html>''')
             page.pdf(path=DEST / item["file"], prefer_css_page_size=True, print_background=True,

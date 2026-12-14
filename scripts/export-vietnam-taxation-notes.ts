@@ -9,6 +9,54 @@ import {
   taxNote,
   taxReviewDate,
 } from "../packages/db/prisma/learning-content/taxation-in-vietnam/sources";
+import { taxExamFigures } from "../packages/db/prisma/learning-content/taxation-in-vietnam/exam-figures";
+import { table } from "../packages/db/prisma/learning-content/taxation-in-vietnam/lesson";
+import type { ReadingFigure } from "../packages/db/prisma/learning-content/lesson-figures/model";
+
+function printableFigure(figure: ReadingFigure, lang: 0 | 1) {
+  const title = `### ${figure.title[lang]}`;
+  const headings = lang ? ["Mốc", "Ý nghĩa"] : ["Stage", "Interpretation"];
+  let body: string;
+  switch (figure.kind) {
+    case "matrix":
+      body = table(
+        [figure.corner[lang], ...figure.columns.map((col) => col[lang])],
+        figure.rows.map(({ label, cells }) => [
+          label[lang],
+          ...cells.map((cell) => cell[lang]),
+        ]),
+      );
+      break;
+    case "flow":
+    case "branches": {
+      const nodes =
+        figure.kind === "flow"
+          ? figure.steps
+          : [figure.source, ...figure.branches];
+      body = table(
+        headings,
+        nodes.map(({ label, body }) => [label[lang], body[lang]]),
+      );
+      break;
+    }
+    case "plots": {
+      const plot = figure.panels[0]!.plot;
+      const points = plot.frames[0]!.lines![0]!.points;
+      body = table(
+        plot.axes.map((axis) => axis[lang]),
+        points.map((pair) =>
+          pair.map((n) =>
+            new Intl.NumberFormat(lang ? "vi-VN" : "en").format(n),
+          ),
+        ),
+      );
+      break;
+    }
+    default:
+      throw new Error(`Unsupported tax handout figure: ${figure.kind}`);
+  }
+  return [title, body, figure.caption[lang]].join("\n\n");
+}
 
 const notes = taxUnits.flatMap((unit, i) =>
   [0, 1].map((index) => {
@@ -26,7 +74,11 @@ const notes = taxUnits.flatMap((unit, i) =>
         .split(`\n\n## ${references[lang]}\n`)[0]!
         .split(`\n\n## ${workshopReferences[lang]}\n`)[0]!
         .replaceAll("::reading-answer", answer)
-        .replaceAll("::end-reading-answer", "");
+        .replaceAll("::end-reading-answer", "")
+        .replace(/^::reading-figure ([a-z0-9-]+)$/gm, (line, key: string) => {
+          const figure = taxExamFigures[key as keyof typeof taxExamFigures];
+          return figure ? printableFigure(figure, lang) : line;
+        });
     };
     return {
       file: taxNote(unit.key, lang).split("/").at(-1),

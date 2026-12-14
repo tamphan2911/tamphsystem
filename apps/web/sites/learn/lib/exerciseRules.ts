@@ -27,12 +27,14 @@ export type Rule = {
   difficulty: LearnDifficulty;
   count: number;
   points: number;
+  grading?: "exact";
   poolKey?: string | null;
 };
 export type Definition = {
   options?: string[];
   correct?: number[];
   accepted?: string[];
+  grading?: "exact";
   rubric?: string[][];
   pairs?: { left: string; right: string }[];
 };
@@ -164,6 +166,8 @@ export function validRules(value: unknown): value is Rule[] {
         row &&
         questionKinds.includes(row.kind) &&
         difficulties.includes(row.difficulty) &&
+        (row.grading === undefined ||
+          (row.kind === "SHORT_ANSWER" && row.grading === "exact")) &&
         (row.poolKey == null || validPoolKey(row.poolKey)) &&
         Number.isInteger(row.count) &&
         row.count >= 1 &&
@@ -239,7 +243,7 @@ export function drawQuestions(
               kind,
               difficulty,
               prompt,
-              definition,
+              definition: rule.grading === "exact" ? { ...definition, grading: "exact" } : definition,
               points: rule.points,
               options: definition.options ?? [],
               left: pairs.map(({ left }) => left),

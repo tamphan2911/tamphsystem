@@ -3,13 +3,17 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
   drawQuestions,
+  exactShortAnswer,
   publicQuestions,
+  scoreAttempt,
 } from "../apps/web/sites/learn/lib/exerciseRules";
+import { writtenQuestions } from "../apps/web/sites/learn/lib/gradingRules";
 import { readingBlocks } from "../apps/web/sites/learn/lib/readingBlocks";
 import { taxAssessment } from "../packages/db/prisma/learning-content/taxation-in-vietnam/assessment";
 import { scenario } from "../packages/db/prisma/learning-content/taxation-in-vietnam/assessment-cases";
 import {
   legacyVatSessions,
+  previousTaxCurriculum,
   taxCurriculum,
   taxUnits,
 } from "../packages/db/prisma/learning-content/taxation-in-vietnam/curriculum";
@@ -18,6 +22,8 @@ import {
   taxReadingGroups,
 } from "../packages/db/prisma/learning-content/taxation-in-vietnam/sources";
 import { vatDepthQuestions } from "../packages/db/prisma/learning-content/taxation-in-vietnam/vat-assessment";
+import { taxExamFigures } from "../packages/db/prisma/learning-content/taxation-in-vietnam/exam-figures";
+import { taxExamQuestions } from "../packages/db/prisma/learning-content/taxation-in-vietnam/exam-bank";
 import { buildTaxationCourse } from "./provision-taxation-in-vietnam";
 
 test("all sections start with a reading map; theory precedes worked examples and practice solutions collapse", () => {
@@ -48,12 +54,16 @@ test("all sections start with a reading map; theory precedes worked examples and
         assert.equal(blocks.filter(({ kind }) => kind === "answer").length, 1);
         assert.ok(blocks.at(-1)!.content.includes("https://"));
         if (session.type !== "LESSON_TEXT") continue;
-        const concept = blocks[0]!.content.indexOf(
-          locale ? "## Khái niệm" : "## Concept",
-        );
-        const worked = blocks[0]!.content.indexOf(
-          locale ? "## Ví dụ" : "## Worked example",
-        );
+        const core = blocks
+          .slice(
+            0,
+            blocks.findIndex(({ kind }) => kind === "answer"),
+          )
+          .filter(({ kind }) => kind === "text")
+          .map(({ content }) => content)
+          .join("\n");
+        const concept = core.indexOf(locale ? "## Khái niệm" : "## Concept");
+        const worked = core.indexOf(locale ? "## Ví dụ" : "## Worked example");
         assert.ok(concept >= 0 && worked > concept);
       }
     }
@@ -64,11 +74,12 @@ test("each review and exam draws ten non-repeating translated forms without send
   const keys = taxUnits.map(({ key }) => key);
   const assessments = [
     ...keys.map((key) => [key, [key], "SECTION_REVIEW", 8] as const),
-    ["midterm", keys.slice(0, 6), "MIDTERM", 18] as const,
-    ["final", keys, "FINAL", 24] as const,
+    ["midterm", keys.slice(0, 6), "MIDTERM", 21] as const,
+    ["final", keys, "FINAL", 28] as const,
   ];
   for (const [id, scope, kind, count] of assessments) {
     const { blueprint, questions } = taxAssessment(id, scope, kind);
+    assert.equal(new Set(questions.map(({ id }) => id)).size, questions.length);
     const used = new Set<string>();
     assert.ok(
       questions.every(
@@ -80,6 +91,14 @@ test("each review and exam draws ten non-repeating translated forms without send
     for (let attempt = 0; attempt < 10; attempt++) {
       const drawn = drawQuestions(blueprint, questions, used, (items) => items);
       assert.equal(drawn.length, count);
+      for (const kind of [
+        "TRUE_FALSE",
+        "SINGLE_CHOICE",
+        "MULTIPLE_CHOICE",
+        "SHORT_ANSWER",
+      ] as const) {
+        assert.ok(drawn.some((q) => q.kind === kind));
+      }
       const visible = publicQuestions(drawn);
       for (const [i, q] of drawn.entries()) {
         assert.ok(!used.has(q.id));
@@ -89,6 +108,80 @@ test("each review and exam draws ten non-repeating translated forms without send
       }
     }
   }
+});
+
+test("remastered exam practice preserves lesson keys, resolves every original figure and has the same arithmetic in both languages", () => {
+  const ids = (units: typeof taxCurriculum) =>
+    units.flatMap(({ sessions }) => sessions.map(({ id }) => id));
+  assert.deepEqual(ids(taxCurriculum), ids(previousTaxCurriculum));
+  for (const [key, figure] of Object.entries(taxExamFigures)) {
+    assert.ok("id" in figure.target);
+    const row = taxCurriculum
+      .flatMap(({ sessions }) => sessions)
+      .find(({ id }) => id === figure.target.id)!;
+    for (const lang of ["content", "contentVi"] as const) {
+      assert.ok(
+        readingBlocks(row[lang]).some(
+          ({ kind, content }) =>
+            kind === "directive" && content === `::reading-figure ${key}`,
+        ),
+      );
+    }
+  }
+  const practice = (key: string) =>
+    taxCurriculum.find(({ id }) => id.endsWith(key))!.sessions[3]!;
+  assert.match(practice("pit").content, /324\.96.*350\.46/);
+  assert.match(practice("pit").contentVi, /324,96.*350,46/);
+  assert.match(practice("reconciliation").content, /77\.956.*17\.956/);
+  assert.match(practice("reconciliation").contentVi, /77,956.*17,956/);
+});
+
+test("calculation and short-text responses accept localized forms and score deterministically", () => {
+  const keys = taxUnits.map(({ key }) => key);
+  const questions = taxExamQuestions("test-calculation", keys);
+  for (const key of keys)
+    for (const kind of ["SHORT_ANSWER", "MULTIPLE_CHOICE"]) {
+      const rows = questions.filter(
+        (q) => q.poolKey?.endsWith(key) && q.kind === kind,
+      );
+      assert.equal(rows.length, 12);
+      assert.equal(new Set(rows.map((q) => q.prompt)).size, 12);
+      assert.ok(
+        rows.every((q) =>
+          q.definition.options
+            ? new Set(q.definition.options).size === 4
+            : q.definition.accepted!.length > 0,
+        ),
+      );
+    }
+  const vat = questions.find(
+    (q) => q.kind === "SHORT_ANSWER" && q.poolKey?.endsWith("-vat"),
+  )!;
+  const [drawn] = drawQuestions(
+    [
+      {
+        kind: vat.kind,
+        difficulty: vat.difficulty,
+        poolKey: vat.poolKey,
+        count: 1,
+        points: 5,
+      },
+    ],
+    [vat],
+    new Set(),
+    (items) => items,
+  );
+  assert.ok(exactShortAnswer(drawn!, "9.2"));
+  assert.ok(exactShortAnswer(drawn!, "9,20"));
+  assert.equal(scoreAttempt([drawn!], { [vat.id]: "9,20" }), 10);
+  assert.equal(scoreAttempt([drawn!], { [vat.id]: "99" }), 0);
+  assert.equal(writtenQuestions([drawn!], { [vat.id]: "99" }).length, 0);
+  assert.equal(
+    writtenQuestions([{ ...drawn!, definition: { accepted: ["9.2"] } }], {
+      [vat.id]: "99",
+    }).length,
+    1,
+  );
 });
 
 test("known scenario results check statutory bases, relief, payroll and outstanding amounts", () => {

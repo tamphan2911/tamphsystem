@@ -60,6 +60,7 @@ import { vizFigures } from "../mining-depth/visualization";
 import { methodFigures } from "../mining-depth/methods";
 import { revisionFigures } from "../mining-depth/revision/figures";
 import { continuityFigures } from "../mining-depth/continuity/figures";
+import { taxExamFigures } from "../taxation-in-vietnam/exam-figures";
 
 const periods = [1, 2, 3, 4, 5, 6, 7, 8];
 const trend = [100, 104, 108, 112, 116, 120, 124, 128];
@@ -76,6 +77,7 @@ const ordered = (values: readonly number[], tone = 0) => ({
 });
 
 export const readingFigureCatalog = {
+  ...taxExamFigures,
   ...modelClinicFigures,
   ...vizFigures,
   ...methodFigures,

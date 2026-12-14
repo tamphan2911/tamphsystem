@@ -6,11 +6,13 @@ import {
   validateCourseAssessments,
 } from "../apps/web/sites/learn/lib/assessmentStructure";
 import { createEnrollmentCode } from "../apps/web/sites/learn/lib/enrollmentCodes";
+import { isDeepStrictEqual } from "node:util";
 import { taxAssessment } from "../packages/db/prisma/learning-content/taxation-in-vietnam/assessment";
 import {
   taxCurriculum,
   taxDescription,
   legacyVatSessions,
+  previousTaxCurriculum,
   taxModuleId,
   taxTitle,
   taxUnits,
@@ -19,8 +21,26 @@ import { administration } from "../packages/db/prisma/learning-content/taxation-
 import { opening } from "../packages/db/prisma/learning-content/taxation-in-vietnam/lesson";
 import { taxCourseId as id } from "../packages/db/prisma/learning-content/taxation-in-vietnam/sources";
 import { vatDepthQuestions } from "../packages/db/prisma/learning-content/taxation-in-vietnam/vat-assessment";
+import { taxExamQuestions } from "../packages/db/prisma/learning-content/taxation-in-vietnam/exam-bank";
 
 type ModuleLabel = { id: string; title: string; titleVi: string };
+const typedDirections = {
+  content:
+    "For calculation items, show your work separately, then enter only the requested number in the stated unit and precision. Decimal points and commas are accepted; do not insert thousands separators. For short text, enter the requested term. Select every correct option where instructed.",
+  contentVi:
+    "Với bài tính, làm các bước ra nháp rồi chỉ nhập số được hỏi, đúng đơn vị và số chữ số thập phân. Chấp nhận dấu chấm hoặc dấu phẩy thập phân; không nhập dấu phân cách hàng nghìn. Với câu trả lời ngắn bằng chữ, nhập đúng tên khái niệm được hỏi. Câu chọn nhiều đáp án yêu cầu chọn đầy đủ phương án đúng.",
+};
+const examContent = (
+  scope: ModuleLabel[],
+  kind: LearnAssessmentKind,
+  percent?: number,
+) => {
+  const content = assessmentContent(scope, kind, percent);
+  return {
+    content: `${content.content}\n\n${typedDirections.content}`,
+    contentVi: `${content.contentVi}\n\n${typedDirections.contentVi}`,
+  };
+};
 
 const createAssessment = (
   sessionId: string,
@@ -38,7 +58,7 @@ const createAssessment = (
   const title = assessmentTitle(kind, scope.at(-1)!);
   return {
     ...title,
-    ...assessmentContent(scope, kind, percent),
+    ...examContent(scope, kind, percent),
     id: sessionId,
     order,
     type: "EXERCISE_QUIZ",
@@ -236,5 +256,119 @@ export async function reviseVietnamVat(tx: Prisma.TransactionClient) {
   await tx.learnProvisioning.create({ data: { key } });
   console.info(
     `[learn] VAT depth: updated ${updated} existing lessons, added ${added} bank questions`,
+  );
+}
+
+export async function reviseTaxationExamPrep(tx: Prisma.TransactionClient) {
+  const key = `${id}:exam-prep-v3`;
+  if (
+    !(await tx.learnProvisioning.findUnique({
+      where: { key: `${id}:release-v1` },
+    })) ||
+    (await tx.learnProvisioning.findUnique({ where: { key } }))
+  )
+    return;
+
+  let lessons = 0;
+  for (const [index, unit] of taxCurriculum.entries()) {
+    for (const [position, next] of unit.sessions.entries()) {
+      const before = previousTaxCurriculum[index]!.sessions[position]!;
+      if (
+        next.content === before.content &&
+        next.contentVi === before.contentVi
+      )
+        continue;
+      const { count } = await tx.session.updateMany({
+        where: {
+          id: before.id,
+          content: before.content,
+          contentVi: before.contentVi,
+        },
+        data: {
+          content: next.content,
+          contentVi: next.contentVi,
+          title: next.title,
+          titleVi: next.titleVi,
+          estimatedMinutes: next.estimatedMinutes,
+        },
+      });
+      lessons += count;
+    }
+  }
+
+  const keys = taxUnits.map((unit) => unit.key);
+  const placement = assessmentPlacement(taxCurriculum)!;
+  const checkpoints = [
+    ...taxCurriculum.map((module, i) => ({
+      sessionId: `${module.id}-review`,
+      kind: "SECTION_REVIEW" as const,
+      keys: [keys[i]!],
+      scope: [module],
+      percent: undefined,
+    })),
+    {
+      sessionId: `${id}-midterm`,
+      kind: "MIDTERM" as const,
+      keys: keys.slice(0, placement.midtermScope.length),
+      scope: taxCurriculum.slice(0, placement.midtermScope.length),
+      percent: placement.midtermPercent,
+    },
+    {
+      sessionId: `${id}-final`,
+      kind: "FINAL" as const,
+      keys,
+      scope: taxCurriculum,
+      percent: undefined,
+    },
+  ];
+  let questions = 0;
+  let assessments = 0;
+  for (const checkpoint of checkpoints) {
+    const { sessionId, kind, scope, percent } = checkpoint;
+    const current = await tx.session.findUniqueOrThrow({
+      where: { id: sessionId },
+      select: {
+        learnExercise: { select: { blueprint: true, seconds: true } },
+        learnBank: { select: { id: true } },
+      },
+    });
+    const before = taxAssessment(sessionId, checkpoint.keys, kind, "original");
+    const next = taxAssessment(sessionId, checkpoint.keys, kind);
+    const stored = current.learnExercise;
+    if (!current.learnBank || !stored)
+      throw new Error(`Missing tax assessment: ${sessionId}`);
+    const { count } = await tx.learnBankQuestion.createMany({
+      skipDuplicates: true,
+      data: taxExamQuestions(sessionId, checkpoint.keys).map((row) => ({
+        ...row,
+        bankId: current.learnBank!.id,
+        definition: row.definition as Prisma.InputJsonValue,
+        definitionVi: row.definitionVi as Prisma.InputJsonValue,
+      })),
+    });
+    questions += count;
+    if (
+      !isDeepStrictEqual(stored.blueprint, before.blueprint) ||
+      stored.seconds !== before.seconds
+    )
+      continue;
+    await tx.learnExercise.update({
+      where: { sessionId },
+      data: {
+        blueprint: next.blueprint as Prisma.InputJsonValue,
+        seconds: next.seconds,
+      },
+    });
+    const originalText = assessmentContent(scope, kind, percent);
+    await tx.session.updateMany({
+      where: { id: sessionId, ...originalText },
+      data: examContent(scope, kind, percent),
+    });
+    assessments++;
+  }
+  await validateCourseAssessments(tx, id);
+  await tx.learnProvisioning.create({ data: { key } });
+  console.info(
+    `[learn] Tax exam preparation: ${lessons} lessons, ${assessments} assessment formats and ${questions} questions updated`,
   );
 }
