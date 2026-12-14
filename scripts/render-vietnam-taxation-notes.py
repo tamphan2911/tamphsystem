@@ -40,17 +40,22 @@ table { width: 100%; border-collapse: collapse; margin: 6pt 0 9pt; }
 th, td { text-align: left; vertical-align: top; padding: 5pt 7pt; border: 1px solid #bfced1; }
 th { background: #e7f2ef; }
 tr { break-inside: avoid; }
+pre { background: #f0f4f5; border: 1px solid #c4d3d6; padding: 7pt 9pt;
+      font: 9pt/1.35 Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; break-inside: avoid; }
 """
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--chromium", help="Path to a compatible Chromium executable")
+    parser.add_argument("--course", choices=["taxation", "sql"], default="taxation")
     parser.add_argument("--section", action="append", help="Render only these section keys (repeatable)")
     args = parser.parse_args()
-    records = loads(check_output(["node", "--import", "tsx", "scripts/export-vietnam-taxation-notes.ts"], cwd=ROOT))
+    export = "scripts/export-sql-study-notes.ts" if args.course == "sql" else "scripts/export-vietnam-taxation-notes.ts"
+    prefix = "sql-study-" if args.course == "sql" else "vn-tax-"
+    records = loads(check_output(["node", "--import", "tsx", export], cwd=ROOT))
     if args.section:
-        records = [item for item in records if item["file"].rsplit("-", 1)[0].removeprefix("vn-tax-") in args.section]
+        records = [item for item in records if item["file"].rsplit("-", 1)[0].removeprefix(prefix) in args.section]
         if not records:
             parser.error("unknown section")
     markdown = MarkdownIt("commonmark").enable("table")

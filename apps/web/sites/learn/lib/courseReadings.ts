@@ -62,6 +62,7 @@ import {
   securityValuationReadings,
 } from "@repo/db/prisma/learning-content/securities-analysis/textbook";
 import { pgDocs, sqlBook } from "@repo/db/prisma/learning-content/sql/model";
+import { sqlSectionWorkshops, sqlWorkshopPdf, type SqlSectionWorkshop } from "@repo/db/prisma/learning-content/sql/section-workshops";
 import { sectionOpenings } from "@repo/db/prisma/learning-content/section-openings";
 import { originalCourseNotes } from "./courseStudyNotes";
 import { researchExcerptPdf, researchExcerpts, researchMethodsId, researchTextbook, type ResearchExcerpt } from "@repo/db/prisma/learning-content/research-methods/textbook";
@@ -1086,6 +1087,19 @@ export function courseReadingsWithNotes(
       ));
     if (items.length)
       groups.unshift({ id: "statistics-textbook-excerpts", title: excerpts, items });
+  }
+  if (courseId === "sql") {
+    const items = (Object.keys(sqlSectionWorkshops) as SqlSectionWorkshop[])
+      .filter((unit) => moduleIds.includes("sql-" + unit))
+      .map((unit) => ({
+        label: sqlSectionWorkshops[unit].title,
+        pdf: pair(sqlWorkshopPdf(unit, 0), sqlWorkshopPdf(unit, 1)),
+      }));
+    if (items.length) groups.unshift({
+      id: "sql-original-study-notes",
+      title: pair("Original SQL study notes", "Tài liệu SQL do khóa học biên soạn"),
+      items,
+    });
   }
   return { ...entry, groups };
 }
