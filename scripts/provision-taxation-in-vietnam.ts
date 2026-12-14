@@ -35,6 +35,7 @@ import {
   exciseCitation,
   expandedTaxCurriculum,
   otherTaxModule,
+  pitClinicCurriculum,
   previousDepthCurriculum,
   vatClinicCurriculum,
 } from "../packages/db/prisma/learning-content/taxation-in-vietnam/expanded-curriculum";
@@ -399,9 +400,27 @@ export async function provisionTaxationPitClinic(tx: Prisma.TransactionClient) {
     "pit",
     "pit-clinic-v9",
     citClinicCurriculum,
-    expandedTaxCurriculum,
+    pitClinicCurriculum,
     pitLabQuestions,
   );
+}
+
+export async function provisionTaxCalculationWorkshops(tx: Prisma.TransactionClient) {
+  const key = `${id}:calculation-workshops-v10`;
+  await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${"learn-provision:" + id}))`;
+  if (
+    !(await tx.learnProvisioning.findUnique({ where: { key: `${id}:pit-clinic-v9` } })) ||
+    (await tx.learnProvisioning.findUnique({ where: { key } }))
+  )
+    return;
+  for (const [i, before] of pitClinicCurriculum.entries()) {
+    const after = expandedTaxCurriculum[i]!;
+    if (after.sessions.length > before.sessions.length)
+      await extendTaxSection(tx, before, after);
+  }
+  await validateCourseAssessments(tx, id);
+  await tx.learnProvisioning.create({ data: { key } });
+  console.info("[learn] Added five bilingual tax calculation workshops");
 }
 
 async function provisionTaxClinic(

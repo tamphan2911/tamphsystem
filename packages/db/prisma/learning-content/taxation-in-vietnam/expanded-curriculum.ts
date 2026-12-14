@@ -25,6 +25,7 @@ import { citLabTopics } from "./cit-lab";
 import { citApplicationTopics } from "./cit-lab-application";
 import { pitLabTopics } from "./pit-lab";
 import { pitApplicationTopics } from "./pit-lab-application";
+import { calculationWorkshops } from "./calculation-workshops";
 
 const additions: Record<string, readonly Topic[]> = {
   foundations: foundationTopics,
@@ -75,7 +76,13 @@ const clinics = {
   },
 };
 type ClinicKey = keyof typeof clinics;
-const currentClinics: readonly ClinicKey[] = ["customs", "excise", "vat", "cit", "pit"];
+const currentClinics: readonly ClinicKey[] = [
+  "customs",
+  "excise",
+  "vat",
+  "cit",
+  "pit",
+];
 const clinicFor = (unit: Unit, enabled: readonly ClinicKey[]) =>
   enabled.find((key) => key === unit.key);
 
@@ -89,14 +96,25 @@ export const exciseCitation = (content: string) =>
     .replaceAll("Art. 4(1)(d) and Art. 8", "Art. 5(1)(d) and Art. 8")
     .replaceAll("điểm d khoản 1 Điều 4 và", "điểm d khoản 1 Điều 5 và");
 
-export function taxRoadmap(unit: Unit, enabled = currentClinics): Unit {
+export function taxRoadmap(
+  unit: Unit,
+  enabled = currentClinics,
+  withCalculations = true,
+): Unit {
   const key = clinicFor(unit, enabled);
   if (!key) return unit;
+  const calculation =
+    withCalculations && calculationWorkshops[key]
+      ? p(
+          "\n\nThe calculation workshop adds two worked examples and three practice problems with separate solutions.",
+          "\n\nBuổi luyện tính có hai ví dụ đã giải và ba bài tự luyện; mỗi bài có phần lời giải riêng để đối chiếu.",
+        )
+      : p("", "");
   return {
     ...unit,
     map: p(
-      unit.map[0] + "\n\n" + clinics[key].guidance[0],
-      unit.map[1] + "\n\n" + clinics[key].guidance[1],
+      unit.map[0] + "\n\n" + clinics[key].guidance[0] + calculation[0],
+      unit.map[1] + "\n\n" + clinics[key].guidance[1] + calculation[1],
     ),
   };
 }
@@ -104,6 +122,7 @@ export function taxRoadmap(unit: Unit, enabled = currentClinics): Unit {
 export function taxTopicSequence(
   unit: Unit,
   enabled = currentClinics,
+  withCalculations = true,
 ): readonly Topic[] {
   const extra = additions[unit.key];
   if (!extra)
@@ -113,11 +132,14 @@ export function taxTopicSequence(
   if (unit.key === "foundations") return [...extra, ...unit.topics];
   // Introduce scope first; put the second deep dive after the existing calculations.
   const key = clinicFor(unit, enabled);
+  const calculation =
+    key && withCalculations ? calculationWorkshops[key] : undefined;
   return [
     extra[0]!,
     ...unit.topics,
     ...extra.slice(1),
     ...(key ? clinics[key].topics : []),
+    ...(calculation ? [calculation] : []),
   ];
 }
 
@@ -131,14 +153,14 @@ const lesson = (unit: Unit, topic: Topic) => ({
   estimatedMinutes: unit.key === "foundations" ? 20 : 25,
 });
 
-const expand = (enabled: readonly ClinicKey[]) =>
+const expand = (enabled: readonly ClinicKey[], withCalculations = false) =>
   taxCurriculum.map((module, index) => {
     const unit = taxUnits[index]!;
     if (!hasTaxDepth(unit)) return module;
     const [intro, ...existing] = module.sessions;
     const practice = existing.pop()!;
-    const topics = taxTopicSequence(unit, enabled);
-    const roadmap = taxRoadmap(unit, enabled);
+    const topics = taxTopicSequence(unit, enabled, withCalculations);
+    const roadmap = taxRoadmap(unit, enabled, withCalculations);
     const corrected =
       enabled.includes("excise") && unit.key === "excise"
         ? (session: typeof intro) =>
@@ -166,7 +188,8 @@ const expand = (enabled: readonly ClinicKey[]) =>
       ],
     };
   });
-export const expandedTaxCurriculum = expand(currentClinics);
+export const expandedTaxCurriculum = expand(currentClinics, true);
+export const pitClinicCurriculum = expand(currentClinics);
 export const citClinicCurriculum = expand(["customs", "excise", "vat", "cit"]);
 export const vatClinicCurriculum = expand(["customs", "excise", "vat"]);
 export const exciseClinicCurriculum = expand(["customs", "excise"]);

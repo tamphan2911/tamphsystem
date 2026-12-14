@@ -6,7 +6,11 @@ export type ReadingPractice = readonly [
   solution: Bilingual,
 ];
 
-export function readingSection(heading: Bilingual, text: string, lang: Locale) {
+export function readingSection(
+  heading: Readonly<Bilingual>,
+  text: string,
+  lang: Locale,
+) {
   return `## ${heading[lang]}\n\n${text}`;
 }
 
@@ -33,9 +37,13 @@ export const readingComparisonPrefix: Bilingual = [
   "So sánh tình huống: ",
 ];
 
-export function independentPractice(attempt: ReadingPractice, lang: Locale) {
+export function independentPractice(
+  attempt: ReadingPractice,
+  lang: Locale,
+  heading: Readonly<Bilingual> = readingHeadings.practice,
+) {
   return [
-    readingSection(readingHeadings.practice, attempt[0][lang], lang),
+    readingSection(heading, attempt[0][lang], lang),
     "::reading-answer",
     attempt[1][lang],
     "::end-reading-answer",

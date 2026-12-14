@@ -17,6 +17,7 @@ export type Topic = {
   example: Text;
   task: Text;
   answer: Text;
+  morePractice?: readonly { title: Text; task: Text; answer: Text }[];
 };
 export type Unit = {
   key: string;
@@ -138,6 +139,9 @@ export function theoryLesson(unit: Unit, item: Topic, lang: Locale) {
     h("How it works", "Cơ chế và cách áp dụng", item.method[lang], lang),
     h("Worked example", "Ví dụ có lời giải", item.example[lang], lang),
     independentPractice([item.task, item.answer], lang),
+    ...(item.morePractice ?? []).map(({ title, task, answer }) =>
+      independentPractice([task, answer], lang, title),
+    ),
     ...(unit.sources.length
       ? [
           h(

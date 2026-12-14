@@ -41,7 +41,9 @@ import {
   expandedTaxCurriculum,
   customsClinicCurriculum,
   exciseClinicCurriculum,
+  exciseClinicCurriculum,
   otherTaxModule,
+  pitClinicCurriculum,
   previousDepthCurriculum,
   vatClinicCurriculum,
 } from "../packages/db/prisma/learning-content/taxation-in-vietnam/expanded-curriculum";
@@ -54,11 +56,66 @@ import {
 import { assessmentPlacement } from "../apps/web/sites/learn/lib/assessmentStructure";
 import { buildTaxationCourse } from "./provision-taxation-in-vietnam";
 
+test("five optional calculation workshops have two worked examples and three independent bilingual solutions", () => {
+  const checks: Record<string, readonly string[]> = {
+    customs: ["65.52", "34.8", "39.6"],
+    excise: ["23.4", "27.3", "36"],
+    vat: ["15.5", "15", "295"],
+    cit: ["9.97", "10", "7.2"],
+    pit: ["11.24", "1.3", "12.25"],
+  };
+  const seen: string[] = [];
+  for (const [i, module] of expandedTaxCurriculum.entries()) {
+    const prior = pitClinicCurriculum[i]!;
+    const old = new Set(prior.sessions.map(({ id }) => id));
+    const added = module.sessions.filter(({ id }) => !old.has(id));
+    const key = module.id.split("-").at(-1)!;
+    if (!checks[key]) {
+      assert.deepEqual(module, prior);
+      continue;
+    }
+    seen.push(key);
+    assert.equal(added.length, 1);
+    const [lesson] = added;
+    assert.equal(lesson!.type, "LESSON_EXPLORATION");
+    assert.equal(module.sessions.at(-2)?.id, lesson!.id);
+    assert.deepEqual(
+      module.sessions.filter(({ id }) => old.has(id)).slice(1),
+      prior.sessions.slice(1),
+    );
+    for (const [lang, body] of [lesson!.content, lesson!.contentVi].entries()) {
+      assert.ok(
+        module.sessions[0]![lang ? "contentVi" : "content"].includes(
+          lang ? lesson!.titleVi : lesson!.title,
+        ),
+      );
+      const blocks = readingBlocks(body);
+      const solutions = blocks.filter(({ kind }) => kind === "answer");
+      assert.equal(solutions.length, 3);
+      assert.match(blocks[0]!.content, /\*\*A\./);
+      assert.match(blocks[0]!.content, /\*\*B\./);
+      assert.ok(blocks[0]!.content.includes("https://"));
+      for (const [j, expected] of checks[key]!.entries()) {
+        const result = lang ? expected.replace(".", ",") : expected;
+        assert.ok(
+          solutions[j]!.content.includes(result),
+          `${key} / ${lang} / ${j}: ${result}`,
+        );
+      }
+    }
+  }
+  assert.deepEqual(seen, Object.keys(checks));
+  assert.deepEqual(
+    assessmentPlacement(expandedTaxCurriculum),
+    assessmentPlacement(pitClinicCurriculum),
+  );
+});
+
 test("PIT clinic adds six paired lessons and leaves required assessment placement unchanged", () => {
   const pit = (modules: typeof expandedTaxCurriculum) =>
     modules.find(({ id }) => id === "taxation-in-vietnam-pit")!.sessions;
   const before = pit(citClinicCurriculum);
-  const after = pit(expandedTaxCurriculum);
+  const after = pit(pitClinicCurriculum);
   const originalIds = new Set(before.map(({ id }) => id));
   const added = after.filter(({ id }) => !originalIds.has(id));
   assert.equal(added.length, 6);
@@ -165,7 +222,7 @@ test("CIT adds six optional bilingual lessons with figures, citations and checke
   const cit = (modules: typeof expandedTaxCurriculum) =>
     modules.find(({ id }) => id === "taxation-in-vietnam-cit")!.sessions;
   const before = cit(vatClinicCurriculum);
-  const after = cit(expandedTaxCurriculum);
+  const after = cit(citClinicCurriculum);
   const originalIds = new Set(before.map(({ id }) => id));
   const added = after.filter(({ id }) => !originalIds.has(id));
   assert.equal(added.length, 6);
@@ -273,7 +330,7 @@ test("VAT adds six illustrated bilingual lessons without moving required checkpo
   const vat = (modules: typeof expandedTaxCurriculum) =>
     modules.find(({ id }) => id === "taxation-in-vietnam-vat")!.sessions;
   const before = vat(exciseClinicCurriculum);
-  const after = vat(expandedTaxCurriculum);
+  const after = vat(vatClinicCurriculum);
   const originalIds = new Set(before.map(({ id }) => id));
   const added = after.filter(({ id }) => !originalIds.has(id));
   assert.equal(added.length, 6);
@@ -367,7 +424,7 @@ test("VAT review, midterm and final can draw every new VAT scenario type", () =>
 
 test("excise clinic adds six bilingual sessions and preserves required assessment placement", () => {
   const before = customsClinicCurriculum[2]!.sessions;
-  const after = expandedTaxCurriculum[2]!.sessions;
+  const after = exciseClinicCurriculum[2]!.sessions;
   const old = new Set(before.map(({ id }) => id));
   const added = after.filter(({ id }) => !old.has(id));
   assert.equal(added.length, 6);
@@ -524,7 +581,7 @@ test("tax depth adds 20 bilingual sessions before assessment or in the optional 
 
 test("customs clinic adds six ordered bilingual lessons without replacing prior lessons", () => {
   const baseline = previousDepthCurriculum[1]!.sessions;
-  const revised = expandedTaxCurriculum[1]!.sessions;
+  const revised = customsClinicCurriculum[1]!.sessions;
   const oldIds = new Set(baseline.map(({ id }) => id));
   const added = revised.filter(({ id }) => !oldIds.has(id));
   assert.equal(added.length, 6);
