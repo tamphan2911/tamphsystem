@@ -70,7 +70,7 @@ export function taxAssessment(
           .map((key): Rule => ({
             poolKey: taxModuleId(key),
             kind: "SHORT_ANSWER",
-          grading: "exact",
+            grading: "exact",
             difficulty: "HARD",
             count: 1,
             points: review ? 4 : 5,

@@ -243,7 +243,10 @@ export function drawQuestions(
               kind,
               difficulty,
               prompt,
-              definition: rule.grading === "exact" ? { ...definition, grading: "exact" } : definition,
+              definition:
+                rule.grading === "exact"
+                  ? { ...definition, grading: "exact" }
+                  : definition,
               points: rule.points,
               options: definition.options ?? [],
               left: pairs.map(({ left }) => left),
