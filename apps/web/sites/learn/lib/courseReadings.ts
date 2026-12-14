@@ -73,6 +73,7 @@ import { machineLearningTextbook } from "@repo/db/prisma/learning-content/uel/ma
 import { mlTeachingFirst } from "@repo/db/prisma/learning-content/uel/ml-teaching-first";
 import { mlTeachingSecond } from "@repo/db/prisma/learning-content/uel/ml-teaching-second";
 import { webTextbook } from "@repo/db/prisma/learning-content/web-design-and-security/model";
+import { taxBook, taxCourseId, taxReadingGroups } from "@repo/db/prisma/learning-content/taxation-in-vietnam/sources";
 import {
   pythonFinanceCourseId,
   pythonFinanceExcerpts,
@@ -113,6 +114,8 @@ export type CourseReadings = {
     title: string;
     url: string;
     edition?: Bilingual;
+    accessNote?: Bilingual;
+    listingLabel?: Bilingual;
     directPdf?: true;
     optionalPublisherAccess?: true;
   };
@@ -192,6 +195,7 @@ const statsChapter =
   "https://openstax.org/books/introductory-statistics-2e/pages/";
 
 const catalog: Record<string, CourseReadings> = {
+  [taxCourseId]: { book: taxBook, groups: taxReadingGroups },
   [vietnamMarketCourseId]: {
     book: oecdVietnamBook,
     groups: [{

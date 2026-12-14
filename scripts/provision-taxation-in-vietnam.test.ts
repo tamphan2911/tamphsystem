@@ -1,0 +1,128 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import {
+  drawQuestions,
+  publicQuestions,
+} from "../apps/web/sites/learn/lib/exerciseRules";
+import { readingBlocks } from "../apps/web/sites/learn/lib/readingBlocks";
+import { taxAssessment } from "../packages/db/prisma/learning-content/taxation-in-vietnam/assessment";
+import { scenario } from "../packages/db/prisma/learning-content/taxation-in-vietnam/assessment-cases";
+import {
+  taxCurriculum,
+  taxUnits,
+} from "../packages/db/prisma/learning-content/taxation-in-vietnam/curriculum";
+import {
+  taxNote,
+  taxReadingGroups,
+} from "../packages/db/prisma/learning-content/taxation-in-vietnam/sources";
+import { buildTaxationCourse } from "./provision-taxation-in-vietnam";
+
+test("all sections start with a reading map; theory precedes worked examples and practice solutions collapse", () => {
+  assert.equal(taxCurriculum.length, 8);
+  for (const [i, unit] of taxCurriculum.entries()) {
+    assert.deepEqual(
+      unit.sessions.map(({ type }) => type),
+      ["LESSON_INTRODUCTION", "LESSON_TEXT", "LESSON_TEXT", "LESSON_WORKSHOP"],
+    );
+    for (const [lang, field] of ["content", "contentVi"].entries()) {
+      const locale = lang as 0 | 1;
+      const label = field as "content" | "contentVi";
+      const note = taxNote(taxUnits[i]!.key, locale);
+      assert.ok(unit.sessions[0]![label].includes(note));
+      assert.ok(
+        taxReadingGroups[0]!.items.some(
+          (item) => "pdf" in item && item.pdf[locale] === note,
+        ),
+      );
+      const pdf = readFileSync(
+        new URL("../apps/web/public" + note, import.meta.url),
+      );
+      assert.equal(pdf.subarray(0, 5).toString(), "%PDF-");
+      for (const session of unit.sessions.slice(1)) {
+        const blocks = readingBlocks(session[label]);
+        assert.equal(blocks.filter(({ kind }) => kind === "answer").length, 1);
+        assert.ok(blocks.at(-1)!.content.includes("https://"));
+        if (session.type !== "LESSON_TEXT") continue;
+        const concept = blocks[0]!.content.indexOf(
+          locale ? "## Khái niệm" : "## Concept",
+        );
+        const worked = blocks[0]!.content.indexOf(
+          locale ? "## Ví dụ" : "## Worked example",
+        );
+        assert.ok(concept >= 0 && worked > concept);
+      }
+    }
+  }
+});
+
+test("each review and exam draws ten non-repeating translated forms without sending answer keys", () => {
+  const keys = taxUnits.map(({ key }) => key);
+  const assessments = [
+    ...keys.map((key) => [key, [key], "SECTION_REVIEW", 8] as const),
+    ["midterm", keys.slice(0, 6), "MIDTERM", 18] as const,
+    ["final", keys, "FINAL", 24] as const,
+  ];
+  for (const [id, scope, kind, count] of assessments) {
+    const { blueprint, questions } = taxAssessment(id, scope, kind);
+    const used = new Set<string>();
+    assert.ok(
+      questions.every(
+        (item) =>
+          item.definitionVi?.correct?.join() ===
+          item.definition.correct?.join(),
+      ),
+    );
+    for (let attempt = 0; attempt < 10; attempt++) {
+      const drawn = drawQuestions(blueprint, questions, used, (items) => items);
+      assert.equal(drawn.length, count);
+      const visible = publicQuestions(drawn);
+      for (const [i, q] of drawn.entries()) {
+        assert.ok(!used.has(q.id));
+        used.add(q.id);
+        assert.ok(q.vi?.prompt && q.vi.options.length === q.options.length);
+        assert.ok(!("definition" in visible[i]!));
+      }
+    }
+  }
+});
+
+test("known scenario results check statutory bases, relief, payroll and outstanding amounts", () => {
+  assert.deepEqual(scenario.customs!(0).medium[1], [
+    "10.5 million VND",
+    "10,5 triệu đồng",
+  ]);
+  assert.deepEqual(scenario.excise!(0).hard[1], ["21 / 9.1", "21 / 9,1"]);
+  assert.deepEqual(scenario.vat!(0).hard[1], ["16 / 15.4", "16 / 15,4"]);
+  assert.deepEqual(scenario.cit!(0).hard[1], [
+    "49.135 million VND",
+    "49,135 triệu đồng",
+  ]);
+  assert.deepEqual(scenario.pit!(0).hard[1], [
+    "1.33 million VND",
+    "1,33 triệu đồng",
+  ]);
+  assert.deepEqual(scenario.administration!(0).hard[1], [
+    "0.1725 million VND",
+    "0,1725 triệu đồng",
+  ]);
+  assert.deepEqual(scenario.reconciliation!(0).hard[1], ["47 / 10", "47 / 10"]);
+});
+
+test("release prepares eight reviews, the midterm after PIT and the final after the integrated workshop", () => {
+  const modules = buildTaxationCourse();
+  const assessments = modules.flatMap((mod) => {
+    assert.ok(Array.isArray(mod.sessions?.create));
+    return mod.sessions.create
+      .filter((session) => session.assessmentKind)
+      .map((session) => [mod.id, session.assessmentKind]);
+  });
+  assert.equal(assessments.filter(([, k]) => k === "SECTION_REVIEW").length, 8);
+  assert.deepEqual(
+    assessments.filter(([, k]) => k !== "SECTION_REVIEW"),
+    [
+      ["taxation-in-vietnam-pit", "MIDTERM"],
+      ["taxation-in-vietnam-reconciliation", "FINAL"],
+    ],
+  );
+});

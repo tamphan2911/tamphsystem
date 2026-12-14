@@ -37,11 +37,11 @@ export function CourseReadingSidebar({
             {book.author}
             {book.edition && ` · ${book.edition[index]}`}
           </p>
-          {book.optionalPublisherAccess && (
+          {(book.accessNote || book.optionalPublisherAccess) && (
             <p className="mt-1">
-              {vi
+              {book.accessNote?.[index] ?? (vi
                 ? "Giáo trình dùng để đọc thêm. Trang sách có thể yêu cầu đăng nhập hoặc mua quyền truy cập."
-                : "Optional reading. The publisher may require sign-in or paid access."}
+                : "Optional reading. The publisher may require sign-in or paid access.")}
             </p>
           )}
           <a
@@ -50,9 +50,9 @@ export function CourseReadingSidebar({
             rel="noreferrer"
             className="learn-action inline-flex min-h-9 items-center gap-1 rounded-sm font-medium text-learn-accent hover:underline"
           >
-            {book.directPdf
+            {book.listingLabel?.[index] ?? (book.directPdf
               ? vi ? "Tải giáo trình từ nhà xuất bản (PDF tiếng Anh)" : "Download the publisher's textbook (English PDF)"
-              : vi ? "Xem giáo trình (tiếng Anh)" : "View textbook (English)"}
+              : vi ? "Xem giáo trình (tiếng Anh)" : "View textbook (English)")}
             {book.directPdf
               ? <Download aria-hidden="true" className="size-3.5 shrink-0" />
               : <ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0" />}

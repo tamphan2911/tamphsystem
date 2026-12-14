@@ -207,6 +207,7 @@ import { completeFinancialInvestmentDraft, provisionFinancialInvestmentDraft, pr
 import { completeDerivativesAnalysisDraft, provisionDerivativeBinomial, provisionDerivativeBsm, provisionDerivativeControls, provisionDerivativeForward, provisionDerivativeHedging, provisionDerivativeOptions, provisionDerivativeSwaps, provisionDerivativesAnalysisDraft, releaseDerivativesAnalysis } from "./provision-derivatives-analysis";
 import { completeDataVisualizationDraft, provisionDataVisualizationComparisons, provisionDataVisualizationDistributions, provisionDataVisualizationDraft, provisionDataVisualizationRelationships, provisionDataVisualizationTimeSeries, releaseDataVisualization } from "./provision-data-visualization";
 import { provisionDatavizPythonGallery } from "./provision-dataviz-python-gallery";
+import { provisionTaxationInVietnam } from "./provision-taxation-in-vietnam";
 import {
   provisionSqlAggregateUnit,
   provisionSqlDraft,
@@ -945,6 +946,7 @@ async function main() {
       await releaseDataVisualization(tx);
       const pythonGallery = await provisionDatavizPythonGallery(tx);
       if (pythonGallery) console.info("Data Visualization Python gallery:", pythonGallery);
+      if (await provisionTaxationInVietnam(tx, author?.id)) console.info("Published bilingual Taxation in Vietnam course.");
       await provisionPythonWorkspace(tx);
       await provisionPythonKernelLesson(tx);
       await provisionDesktopSetup(tx);
