@@ -30,7 +30,8 @@ The regulations reading now uses the official 2026 consolidation and explains ho
 ## Remaining courses
 
 - SQL follow-up: added 16 original EN/VI notes scoped to the eight units, filled the seven remaining openings with runnable examples and independently solvable checks, and verified they do not duplicate or expose graded answers. The publisher's Chapter 3 PDF remains a direct download; paid chapters are not copied.
-- Next: review Machine Learning walkthroughs, Data Visualization gallery introductions, and the remaining Web Design / Big Data roadmaps. Short roadmaps that serve their purpose need not be expanded.
+- Machine Learning follow-up: eight orientations now explain what the model does and how the unit builds on it. Each links a pinpoint ISLP reading and its existing localized PDF worksheet, traces one small synthetic example in a table, and includes runnable starter and solution notebooks in both languages. ISLP is author-distributed; the course links to the relevant passages rather than republishing copied textbook pages. The existing teaching workshops, tests and exams are unchanged.
+- Next: review Data Visualization gallery introductions and the remaining Web Design / Big Data roadmaps. Short roadmaps that serve their purpose need not be expanded.
 - Check illustration choices and the alignment of the main textbook, downloads, and assessed objectives for FinTech Entrepreneurship, Business Information Systems, Data Mining, and the other seeded courses flagged by the audit. Some already have original PDFs or complete online textbook sections but do not have licensed local extracts of the main book.
 - Review the live-only Masterclass in an authorized preview/export before making claims about completeness, reading quality, or existing instructor material. Check online references, prose continuity, translations and exercises separately from the structural scan.
 
