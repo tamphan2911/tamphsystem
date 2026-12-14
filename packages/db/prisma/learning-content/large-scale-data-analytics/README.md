@@ -4,6 +4,8 @@ Primary textbook: Jean-Georges Perrin, [Spark in Action, second edition](https:/
 
 The course follows the existing UEL outline for coverage. Python, basic joins and grouping in SQL, and exploratory analysis are prerequisites. An optional SQL diagnostic lets learners check their preparation without taking a separate course.
 
+The six opening readings now explain the contracts and evidence for the chapter before presenting a worked example. Each includes a comparison or reconciliation table, a separate practice and solution, corresponding book sections and an official Spark reference. The course sidebar and openings link 12 original PDFs; the paid textbook is not copied. Existing labs supply the datasets and starter code. Regenerate with `python scripts/render-vietnam-taxation-notes.py --course big-data`.
+
 | Sequence                                | Textbook and required practice                                                                                                                                                                                                                                       |
 | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | A trustworthy local baseline            | Begin with CSV ingestion (ch. 7) and the table model (ch. 3). Use pandas string and nullable integer types, explicit grain and null counts; use a seaborn summary to show missing scans separately from lateness.                                                    |

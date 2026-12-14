@@ -78,6 +78,7 @@ import { mlTeachingFirst } from "@repo/db/prisma/learning-content/uel/ml-teachin
 import { mlTeachingSecond } from "@repo/db/prisma/learning-content/uel/ml-teaching-second";
 import { webCourseId, webTextbook } from "@repo/db/prisma/learning-content/web-design-and-security/model";
 import { webOpeningDepth, webOpeningPdf, type WebOpeningKey } from "@repo/db/prisma/learning-content/web-design-and-security/opening-depth";
+import { bigDataCourseId, bigDataOpeningPdf, bigDataOpenings, type BigDataOpeningKey } from "@repo/db/prisma/learning-content/large-scale-data-analytics/opening-depth";
 import { taxBook, taxCourseId, taxReadingGroups } from "@repo/db/prisma/learning-content/taxation-in-vietnam/sources";
 import {
   pythonFinanceCourseId,
@@ -1112,6 +1113,19 @@ export function courseReadingsWithNotes(
     if (items.length) groups.unshift({
       id: "web-original-study-notes",
       title: pair("Original web study notes", "Tài liệu Web do khóa học biên soạn"),
+      items,
+    });
+  }
+  if (courseId === bigDataCourseId) {
+    const items = (Object.keys(bigDataOpenings) as BigDataOpeningKey[])
+      .filter((unit) => moduleIds.includes(bigDataCourseId + "-" + unit))
+      .map((unit) => ({
+        label: bigDataOpenings[unit].title,
+        pdf: pair(bigDataOpeningPdf(unit, 0), bigDataOpeningPdf(unit, 1)),
+      }));
+    if (items.length) groups.unshift({
+      id: "big-data-original-study-notes",
+      title: pair("Original Big Data study notes", "Tài liệu Big Data do khóa học biên soạn"),
       items,
     });
   }
