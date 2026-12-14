@@ -1,7 +1,7 @@
 type ReadingBlock = { kind: "text" | "answer" | "directive"; content: string };
 
 const directive =
-  /^::(?:economics-lab [a-z-]+|research-mix|study-lab [a-z0-9-]+|reading-figure [a-z0-9-]+|model-clinic-lab [a-z-]+|mining-viz (?:histogram|scatter)|r-market-example [a-z-]+|vietnam-order-book|securities-market-lab (?:candles|trend|volatility|momentum|bond|valuation))$/;
+  /^::(?:economics-lab [a-z-]+|research-mix|study-lab [a-z0-9-]+|reading-figure [a-z0-9-]+|model-clinic-lab [a-z-]+|mining-viz (?:histogram|scatter)|r-market-example [a-z-]+|vietnam-order-book|tax-mock-workspace|securities-market-lab (?:candles|trend|volatility|momentum|bond|valuation))$/;
 
 export function readingBlocks(markdown: string | null | undefined) {
   const blocks: ReadingBlock[] = [];

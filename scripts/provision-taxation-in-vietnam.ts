@@ -22,6 +22,17 @@ import { opening } from "../packages/db/prisma/learning-content/taxation-in-viet
 import { taxCourseId as id } from "../packages/db/prisma/learning-content/taxation-in-vietnam/sources";
 import { vatDepthQuestions } from "../packages/db/prisma/learning-content/taxation-in-vietnam/vat-assessment";
 import { taxExamQuestions } from "../packages/db/prisma/learning-content/taxation-in-vietnam/exam-bank";
+import {
+  taxMockModuleId,
+  taxMockSession,
+} from "../packages/db/prisma/learning-content/taxation-in-vietnam/mock-final";
+
+const mockModule = {
+  id: taxMockModuleId,
+  title: "Mock final practice",
+  titleVi: "Luyện đề thi thử cuối kỳ",
+  sessions: { create: [taxMockSession] },
+};
 
 type ModuleLabel = { id: string; title: string; titleVi: string };
 const typedDirections = {
@@ -86,7 +97,7 @@ export function buildTaxationCourse() {
   if (!placement || placement.midtermScope.length !== 6)
     throw new Error("Unexpected tax exam scope");
   const moduleKeys = taxUnits.map(({ key }) => key);
-  return taxCurriculum.map(
+  const modules = taxCurriculum.map(
     (
       { sessions, ...module },
       index,
@@ -130,6 +141,25 @@ export function buildTaxationCourse() {
       },
     }),
   );
+  return [...modules, { ...mockModule, order: modules.length + 1 }];
+}
+
+export async function provisionTaxationMockFinal(tx: Prisma.TransactionClient) {
+  if (
+    !(await tx.learnProvisioning.findUnique({
+      where: { key: `${id}:release-v1` },
+    }))
+  )
+    return;
+  if (await tx.module.findUnique({ where: { id: taxMockModuleId } })) return;
+  const last = await tx.module.aggregate({
+    where: { courseId: id },
+    _max: { order: true },
+  });
+  await tx.module.create({
+    data: { ...mockModule, courseId: id, order: (last._max.order ?? 0) + 1 },
+  });
+  await validateCourseAssessments(tx, id);
 }
 
 export async function provisionTaxationInVietnam(

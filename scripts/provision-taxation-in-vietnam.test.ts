@@ -24,6 +24,13 @@ import {
 import { vatDepthQuestions } from "../packages/db/prisma/learning-content/taxation-in-vietnam/vat-assessment";
 import { taxExamFigures } from "../packages/db/prisma/learning-content/taxation-in-vietnam/exam-figures";
 import { taxExamQuestions } from "../packages/db/prisma/learning-content/taxation-in-vietnam/exam-bank";
+import {
+  taxMockMinutes,
+  taxMockModuleId,
+  taxMockQuestions,
+  taxMockSession,
+} from "../packages/db/prisma/learning-content/taxation-in-vietnam/mock-final";
+import { assessmentPlacement } from "../apps/web/sites/learn/lib/assessmentStructure";
 import { buildTaxationCourse } from "./provision-taxation-in-vietnam";
 
 test("all sections start with a reading map; theory precedes worked examples and practice solutions collapse", () => {
@@ -278,4 +285,83 @@ test("release prepares eight reviews, the midterm after PIT and the final after 
       ["taxation-in-vietnam-reconciliation", "FINAL"],
     ],
   );
+});
+
+test("the mock is optional and preserves the assessed course placement", () => {
+  const built = buildTaxationCourse();
+  const mock = built.at(-1)!;
+  assert.equal(mock.id, taxMockModuleId);
+  assert.deepEqual(mock.sessions?.create, [taxMockSession]);
+  const placements = built.map(({ id, sessions }) => ({
+    id,
+    sessions: sessions?.create as {
+      id: string;
+      type: (typeof taxMockSession)["type"];
+    }[],
+  }));
+  assert.deepEqual(
+    assessmentPlacement(placements),
+    assessmentPlacement(placements.slice(0, -1)),
+  );
+  assert.equal(
+    taxMockQuestions.reduce((sum, item) => sum + item.minutes, 0),
+    taxMockMinutes,
+  );
+  assert.equal(
+    taxMockQuestions.reduce((sum, item) => sum + item.points, 0),
+    10,
+  );
+});
+
+test("the mock has three separate, hidden bilingual solutions with rubrics matching the paper", () => {
+  for (const [lang, content] of [
+    taxMockSession.content,
+    taxMockSession.contentVi,
+  ].entries()) {
+    const blocks = readingBlocks(content);
+    assert.deepEqual(
+      blocks.map(({ kind }) => kind),
+      ["text", "directive", "text", "answer", "answer", "answer"],
+    );
+    assert.equal(blocks[1]?.content, "::tax-mock-workspace");
+    const prompts = blocks[2]!.content;
+    const answers = blocks.slice(3);
+    for (const [i, item] of taxMockQuestions.entries()) {
+      assert.ok(prompts.includes(item.title[lang as 0 | 1]));
+      const body = answers[i]!.content;
+      assert.ok(body.includes(lang ? "### Thang điểm" : "### Marking rubric"));
+      assert.ok(
+        body.includes(
+          lang ? `| Tổng | ${item.points} |` : `| Total | ${item.points} |`,
+        ),
+      );
+    }
+    assert.ok(!prompts.includes(lang ? "301,88" : "301.88"));
+    assert.ok(!prompts.includes(lang ? "27,385" : "27.385"));
+  }
+});
+
+test("the mock solution reconciles boundary taxes, net VAT, income and final payments", () => {
+  const importValue = ((12000 + 800 + 200) * 25000) / 1e6;
+  const duty = importValue * 0.08;
+  const borderSct = (importValue + duty) * 0.65;
+  const borderVat = (importValue + duty + borderSct) * 0.1;
+  const turnover = (1500 * 0.605) / 1.1;
+  const sctNet = (turnover / 1.65) * 0.65 - borderSct * (1500 / 2000);
+  const netVat =
+    turnover * 0.1 + 90 * 0.08 + (22 / 1.1) * 0.1 - borderVat - 6.4;
+  const wageTax = 246 + (1584 - 48 - 186 - 6.2 * 6 - 1200) * 0.35;
+  const totalPit = wageTax + (1240 - 1000) * 0.05 * 0.7 + (64 + 96) * 0.05;
+  const citRemaining = (900 + 15 + 600 * (0.22 - 0.2) - 50) * 0.2 - 145;
+  const correct = [
+    borderVat.toFixed(3),
+    sctNet.toFixed(3),
+    netVat.toFixed(3),
+    totalPit.toFixed(2),
+    citRemaining.toFixed(2),
+  ];
+  for (const number of correct) {
+    assert.ok(taxMockSession.content.includes(number));
+    assert.ok(taxMockSession.contentVi.includes(number.replace(".", ",")));
+  }
 });

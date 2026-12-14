@@ -53,6 +53,8 @@ import {
 import { economicsModelKey } from "@/sites/learn/lib/economicsModels";
 import { TimedExercise } from "@/sites/learn/components/TimedExercise";
 import { StudentProject } from "@/sites/learn/components/StudentProject";
+import { TaxMockWorkspace } from "@/sites/learn/components/TaxMockWorkspace";
+import { taxMockMinutes, taxMockQuestions, taxMockSessionId } from "@repo/db/prisma/learning-content/taxation-in-vietnam/mock-final";
 import { accessExercise } from "@/sites/learn/lib/attemptStore";
 import { sessionTypes } from "@/sites/learn/lib/sessionTypes";
 import { assessmentLabels } from "@/sites/learn/lib/assessmentStructure";
@@ -349,27 +351,36 @@ export default async function SessionPage({
 
       {readingBlocks(orientation?.body ?? content).map(({ kind, content: part }, i) => {
         if (kind === "answer") {
+          const mockHeading = sessionId === taxMockSessionId
+            ? /^## (.+)\n\n/.exec(part.trimStart())
+            : null;
           return (
             <details
               key={i}
               className="group rounded-lg border border-learn-border bg-learn-panel"
             >
               <summary className="learn-action flex cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-4 py-3 text-[15px] font-semibold text-learn-accent hover:bg-learn-hover sm:px-6 [&::-webkit-details-marker]:hidden">
-                {t("Practice solution")}
+                {mockHeading
+                  ? mockHeading[1] + (lang ? " và thang điểm" : " and marking rubric")
+                  : t("Practice solution")}
                 <ChevronDown className="size-4 shrink-0 group-open:rotate-180" aria-hidden="true" />
               </summary>
               <div
                 className={`${readingClass} border-t border-learn-border py-5`}
               >
-                <p className="mb-3 text-[14px] text-learn-muted">
-                  {t("Try the task first. Open this solution only if you get stuck or want to check your work.")}
-                </p>
-                <LessonMarkdown language={language} scrollWideTables={courseId === "data-mining"}>{part}</LessonMarkdown>
+                {!mockHeading && (
+                  <p className="mb-3 text-[14px] text-learn-muted">
+                    {t("Try the task first. Open this solution only if you get stuck or want to check your work.")}
+                  </p>
+                )}
+                <LessonMarkdown language={language} scrollWideTables={courseId === "data-mining"}>{mockHeading ? part.trimStart().slice(mockHeading[0].length) : part}</LessonMarkdown>
               </div>
             </details>
           );
         }
         if (kind === "directive") {
+          if (part === "::tax-mock-workspace" && sessionId === taxMockSessionId)
+            return <TaxMockWorkspace key={i} storageKey={`learn:${sessionId}:${userId}:v1`} minutes={taxMockMinutes} questions={taxMockQuestions.map(({ id, title }) => ({ id, title: title[lang] }))} vi={lang === 1} />;
           const miningViz = /^::mining-viz (histogram|scatter)$/.exec(part)?.[1];
           if (miningViz === "histogram" || miningViz === "scatter")
             return <MiningVizLab key={i} mode={miningViz} lang={lang} />;
