@@ -63,6 +63,7 @@ import { continuityFigures } from "../mining-depth/continuity/figures";
 import { taxExamFigures } from "../taxation-in-vietnam/exam-figures";
 import { taxDepthFigures } from "../taxation-in-vietnam/depth-figures";
 import { customsLabFigures } from "../taxation-in-vietnam/customs-lab-figures";
+import { exciseLabFigures } from "../taxation-in-vietnam/excise-lab-figures";
 
 const periods = [1, 2, 3, 4, 5, 6, 7, 8];
 const trend = [100, 104, 108, 112, 116, 120, 124, 128];
@@ -82,6 +83,7 @@ export const readingFigureCatalog = {
   ...taxExamFigures,
   ...taxDepthFigures,
   ...customsLabFigures,
+  ...exciseLabFigures,
   ...modelClinicFigures,
   ...vizFigures,
   ...methodFigures,

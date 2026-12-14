@@ -14,6 +14,7 @@ import { vatDepthQuestions } from "./vat-assessment";
 import { taxExamQuestions } from "./exam-bank";
 import { taxDepthQuestions } from "./depth-bank";
 import { customsLabQuestions } from "./customs-lab-bank";
+import { exciseLabQuestions } from "./excise-lab-bank";
 
 type Kind = "SECTION_REVIEW" | "MIDTERM" | "FINAL";
 const join = (a: Text, b: Text) =>
@@ -149,6 +150,7 @@ export function taxAssessment(
       ...taxExamQuestions(sessionId, keys),
       ...taxDepthQuestions(sessionId, keys),
       ...customsLabQuestions(sessionId, keys),
+      ...exciseLabQuestions(sessionId, keys),
     );
   if (
     !validRules(blueprint) ||

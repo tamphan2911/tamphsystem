@@ -12,7 +12,9 @@ import {
 import { taxExamFigures } from "../packages/db/prisma/learning-content/taxation-in-vietnam/exam-figures";
 import { taxDepthFigures } from "../packages/db/prisma/learning-content/taxation-in-vietnam/depth-figures";
 import { customsLabFigures } from "../packages/db/prisma/learning-content/taxation-in-vietnam/customs-lab-figures";
+import { exciseLabFigures } from "../packages/db/prisma/learning-content/taxation-in-vietnam/excise-lab-figures";
 import {
+  exciseCitation,
   taxRoadmap,
   taxTopicSequence,
 } from "../packages/db/prisma/learning-content/taxation-in-vietnam/expanded-curriculum";
@@ -74,6 +76,7 @@ const figures: Record<string, ReadingFigure> = {
   ...taxExamFigures,
   ...taxDepthFigures,
   ...customsLabFigures,
+  ...exciseLabFigures,
 };
 const notes = [...taxUnits, otherTaxUnit].flatMap((unit, i) =>
   [0, 1].map((index) => {
@@ -87,7 +90,7 @@ const notes = [...taxUnits, otherTaxUnit].flatMap((unit, i) =>
         "References for this case",
         "Nguồn đối chiếu cho tình huống",
       );
-      return body
+      return (unit.key === "excise" ? exciseCitation(body) : body)
         .split(`\n\n## ${references[lang]}\n`)[0]!
         .split(`\n\n## ${workshopReferences[lang]}\n`)[0]!
         .replaceAll("::reading-answer", answer)

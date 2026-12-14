@@ -28,8 +28,11 @@ import { taxDepthQuestions } from "../packages/db/prisma/learning-content/taxati
 import { taxDepthFigures } from "../packages/db/prisma/learning-content/taxation-in-vietnam/depth-figures";
 import { customsLabFigures } from "../packages/db/prisma/learning-content/taxation-in-vietnam/customs-lab-figures";
 import { customsLabQuestions } from "../packages/db/prisma/learning-content/taxation-in-vietnam/customs-lab-bank";
+import { exciseLabQuestions } from "../packages/db/prisma/learning-content/taxation-in-vietnam/excise-lab-bank";
+import { exciseLabFigures } from "../packages/db/prisma/learning-content/taxation-in-vietnam/excise-lab-figures";
 import {
   expandedTaxCurriculum,
+  customsClinicCurriculum,
   otherTaxModule,
   previousDepthCurriculum,
 } from "../packages/db/prisma/learning-content/taxation-in-vietnam/expanded-curriculum";
@@ -41,6 +44,107 @@ import {
 } from "../packages/db/prisma/learning-content/taxation-in-vietnam/mock-final";
 import { assessmentPlacement } from "../apps/web/sites/learn/lib/assessmentStructure";
 import { buildTaxationCourse } from "./provision-taxation-in-vietnam";
+
+test("excise clinic adds six bilingual sessions and preserves required assessment placement", () => {
+  const before = customsClinicCurriculum[2]!.sessions;
+  const after = expandedTaxCurriculum[2]!.sessions;
+  const old = new Set(before.map(({ id }) => id));
+  const added = after.filter(({ id }) => !old.has(id));
+  assert.equal(added.length, 6);
+  assert.deepEqual(
+    after.filter(({ id }) => old.has(id)).map(({ id }) => id),
+    [...old],
+  );
+  assert.equal(
+    after.at(-2)?.id,
+    "taxation-in-vietnam-excise-sct-reconciliation-capstone",
+  );
+  assert.deepEqual(
+    assessmentPlacement(expandedTaxCurriculum),
+    assessmentPlacement(customsClinicCurriculum),
+  );
+  for (const item of added) {
+    assert.equal(item.type, "LESSON_EXPLORATION");
+    for (const [lang, body] of [item.content, item.contentVi].entries()) {
+      assert.equal(
+        readingBlocks(body).filter(({ kind }) => kind === "answer").length,
+        1,
+      );
+      const concept = body.indexOf(lang ? "## Khái niệm" : "## Concept");
+      assert.ok(
+        concept >= 0 &&
+          body.indexOf(lang ? "## Ví dụ" : "## Worked example") > concept,
+      );
+      assert.ok(
+        after[0]![lang ? "contentVi" : "content"].includes(
+          lang ? item.titleVi : item.title,
+        ),
+      );
+    }
+  }
+  for (const [key, figure] of Object.entries(exciseLabFigures)) {
+    const item = added.find(({ id }) => id === figure.target.id);
+    assert.ok(item?.content.includes(`::reading-figure ${key}`));
+    assert.ok(item?.contentVi.includes(`::reading-figure ${key}`));
+  }
+  for (const [lang, content] of [
+    added.at(-1)!.content,
+    added.at(-1)!.contentVi,
+  ].entries()) {
+    const answer = readingBlocks(content).find(
+      ({ kind }) => kind === "answer",
+    )!.content;
+    for (const expected of ["163.8", "41.58", "98.28", "65.52", "50.1"]) {
+      assert.ok(answer.includes(lang ? expected.replace(".", ",") : expected));
+    }
+  }
+  assert.ok(
+    after
+      .find(({ id }) => id.endsWith("included-tax"))!
+      .content.includes("Art. 5(1)(d)"),
+  );
+});
+
+test("excise review, midterm and final draw bilingual applied questions with checked amounts", () => {
+  for (const [i, kind] of (
+    ["SECTION_REVIEW", "MIDTERM", "FINAL"] as const
+  ).entries()) {
+    const suffix = ["excise-review", "midterm", "final"][i];
+    const id = `taxation-in-vietnam-${suffix}`;
+    const items = exciseLabQuestions(id, ["excise"]);
+    const { questions } = taxAssessment(id, ["excise"], kind);
+    assert.equal(items.length, 10);
+    assert.equal(
+      items.filter(({ kind }) => kind === "MULTIPLE_CHOICE").length,
+      2,
+    );
+    assert.ok(
+      items.every(
+        (item) =>
+          item.promptVi &&
+          questions.filter(({ id }) => item.id === id).length === 1,
+      ),
+    );
+    assert.deepEqual(
+      items
+        .filter(({ kind }) => kind === "SHORT_ANSWER")
+        .map(({ definition }) => definition.accepted![0]),
+      [
+        ["149.5", "50", "20"],
+        ["182", "62.5", "24"],
+        ["214.5", "75", "28"],
+      ][i],
+    );
+    for (const row of items) {
+      assert.deepEqual(row.definitionVi?.correct, row.definition.correct);
+      assert.deepEqual(row.definitionVi?.accepted, row.definition.accepted);
+    }
+  }
+  assert.deepEqual(
+    exciseLabQuestions("taxation-in-vietnam-customs-review", ["customs"]),
+    [],
+  );
+});
 
 test("tax depth adds 20 bilingual sessions before assessment or in the optional module", () => {
   const original = new Set(

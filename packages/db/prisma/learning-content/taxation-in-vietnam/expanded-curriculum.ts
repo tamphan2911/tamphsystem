@@ -6,6 +6,8 @@ import {
 import { taxCurriculum, taxModuleId, taxUnits } from "./curriculum";
 import { customsLabTopics } from "./customs-lab";
 import { customsReliefTopics } from "./customs-lab-relief";
+import { exciseLabTopics } from "./excise-lab";
+import { exciseReliefTopics } from "./excise-lab-relief";
 import { foundationTopics } from "./foundation-depth";
 import { citTopics, pitTopics } from "./income-depth";
 import {
@@ -29,24 +31,52 @@ const additions: Record<string, readonly Topic[]> = {
 
 export const hasTaxDepth = (unit: Unit) => Boolean(additions[unit.key]);
 
-export function taxRoadmap(unit: Unit, customsClinic = true): Unit {
-  if (unit.key !== "customs" || !customsClinic) return unit;
+const clinics = {
+  customs: {
+    topics: [...customsLabTopics, ...customsReliefTopics],
+    guidance: p(
+      "Work through the six clinic sessions in order: identify the contract's delivery point, reconstruct value, justify origin, track exempt stock, choose a recovery route, then reconcile a shipment in the capstone. Download the notes below for the same cases in one file. The clinic is part of the recommended sequence and does not change completion requirements.",
+      "Học sáu buổi thực hành theo thứ tự: xác định điểm giao theo hợp đồng, lập bảng trị giá, chứng minh xuất xứ, theo dõi hàng miễn thuế, chọn cách xử lý thuế đã nộp, rồi đối chiếu một lô hàng trong bài tổng hợp. Tải tài liệu bên dưới để đọc toàn bộ tình huống trong một tệp. Đây là trình tự học đề xuất, không thay đổi điều kiện hoàn thành khóa.",
+    ),
+  },
+  excise: {
+    topics: [...exciseLabTopics, ...exciseReliefTopics],
+    guidance: p(
+      "Work through the six excise clinic sessions in order: classify goods and services and check the dated rate, reverse a domestic price, build the import and resale assessments, then distinguish input deductions from refunds. The capstone reconciles two product lines and keeps output VAT separate. Download the notes below for the same cases in one file. These sessions do not change the course completion requirements.",
+      "Học sáu buổi thực hành TTĐB theo thứ tự: phân loại hàng hóa, dịch vụ và tra mức có hiệu lực; tách thuế khỏi giá nội địa; tính thuế ở khâu nhập và bán lại; rồi phân biệt khấu trừ nguyên liệu với hoàn thuế. Bài tổng hợp đối chiếu hai dòng sản phẩm và tính riêng GTGT đầu ra. Tải tài liệu bên dưới để đọc cả sáu tình huống trong một tệp. Các buổi này không thay đổi điều kiện hoàn thành khóa.",
+    ),
+  },
+};
+type ClinicKey = keyof typeof clinics;
+const currentClinics: readonly ClinicKey[] = ["customs", "excise"];
+const clinicFor = (unit: Unit, enabled: readonly ClinicKey[]) =>
+  enabled.find((key) => key === unit.key);
+
+export const exciseCitation = (content: string) =>
+  content
+    .replaceAll("Article 4 of Decree 360", "Article 5 of Decree 360")
+    .replaceAll(
+      "Điều 4 Nghị định 360. Xác định giá",
+      "Điều 5 Nghị định 360. Xác định giá",
+    )
+    .replaceAll("Art. 4(1)(d) and Art. 8", "Art. 5(1)(d) and Art. 8")
+    .replaceAll("điểm d khoản 1 Điều 4 và", "điểm d khoản 1 Điều 5 và");
+
+export function taxRoadmap(unit: Unit, enabled = currentClinics): Unit {
+  const key = clinicFor(unit, enabled);
+  if (!key) return unit;
   return {
     ...unit,
     map: p(
-      unit.map[0] +
-        "\n\n" +
-        "Work through the six clinic sessions in order: identify the contract's delivery point, reconstruct value, justify origin, track exempt stock, choose a recovery route, then reconcile a shipment in the capstone. Download the notes below for the same cases in one file. The clinic is part of the recommended sequence and does not change completion requirements.",
-      unit.map[1] +
-        "\n\n" +
-        "Học sáu buổi thực hành theo thứ tự: xác định điểm giao theo hợp đồng, lập bảng trị giá, chứng minh xuất xứ, theo dõi hàng miễn thuế, chọn cách xử lý thuế đã nộp, rồi đối chiếu một lô hàng trong bài tổng hợp. Tải tài liệu bên dưới để đọc toàn bộ tình huống trong một tệp. Đây là trình tự học đề xuất, không thay đổi điều kiện hoàn thành khóa.",
+      unit.map[0] + "\n\n" + clinics[key].guidance[0],
+      unit.map[1] + "\n\n" + clinics[key].guidance[1],
     ),
   };
 }
 
 export function taxTopicSequence(
   unit: Unit,
-  customsClinic = true,
+  enabled = currentClinics,
 ): readonly Topic[] {
   const extra = additions[unit.key];
   if (!extra)
@@ -55,13 +85,12 @@ export function taxTopicSequence(
       : unit.topics;
   if (unit.key === "foundations") return [...extra, ...unit.topics];
   // Introduce scope first; put the second deep dive after the existing calculations.
+  const key = clinicFor(unit, enabled);
   return [
     extra[0]!,
     ...unit.topics,
     ...extra.slice(1),
-    ...(unit.key === "customs" && customsClinic
-      ? [...customsLabTopics, ...customsReliefTopics]
-      : []),
+    ...(key ? clinics[key].topics : []),
   ];
 }
 
@@ -75,14 +104,23 @@ const lesson = (unit: Unit, topic: Topic) => ({
   estimatedMinutes: unit.key === "foundations" ? 20 : 25,
 });
 
-const expand = (customsClinic: boolean) =>
+const expand = (enabled: readonly ClinicKey[]) =>
   taxCurriculum.map((module, index) => {
     const unit = taxUnits[index]!;
     if (!hasTaxDepth(unit)) return module;
     const [intro, ...existing] = module.sessions;
     const practice = existing.pop()!;
-    const topics = taxTopicSequence(unit, customsClinic);
-    const roadmap = taxRoadmap(unit, customsClinic);
+    const topics = taxTopicSequence(unit, enabled);
+    const roadmap = taxRoadmap(unit, enabled);
+    const corrected =
+      enabled.includes("excise") && unit.key === "excise"
+        ? (session: typeof intro) =>
+            session && {
+              ...session,
+              content: exciseCitation(session.content),
+              contentVi: exciseCitation(session.contentVi),
+            }
+        : (session: typeof intro) => session;
     return {
       ...module,
       sessions: [
@@ -93,15 +131,17 @@ const expand = (customsClinic: boolean) =>
         },
         ...topics.map(
           (topic) =>
-            existing.find(({ id }) => id === `${module.id}-${topic.key}`) ??
-            lesson(unit, topic),
+            corrected(
+              existing.find(({ id }) => id === `${module.id}-${topic.key}`),
+            ) ?? lesson(unit, topic),
         ),
-        practice,
+        corrected(practice)!,
       ],
     };
   });
-export const expandedTaxCurriculum = expand(true);
-export const previousDepthCurriculum = expand(false);
+export const expandedTaxCurriculum = expand(currentClinics);
+export const customsClinicCurriculum = expand(["customs"]);
+export const previousDepthCurriculum = expand([]);
 
 const otherUnitTopics = taxTopicSequence(otherTaxUnit);
 export const otherTaxModule = {

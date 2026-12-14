@@ -24,7 +24,10 @@ import { vatDepthQuestions } from "../packages/db/prisma/learning-content/taxati
 import { taxExamQuestions } from "../packages/db/prisma/learning-content/taxation-in-vietnam/exam-bank";
 import { taxDepthQuestions } from "../packages/db/prisma/learning-content/taxation-in-vietnam/depth-bank";
 import { customsLabQuestions } from "../packages/db/prisma/learning-content/taxation-in-vietnam/customs-lab-bank";
+import { exciseLabQuestions } from "../packages/db/prisma/learning-content/taxation-in-vietnam/excise-lab-bank";
 import {
+  customsClinicCurriculum,
+  exciseCitation,
   expandedTaxCurriculum,
   otherTaxModule,
   previousDepthCurriculum,
@@ -339,7 +342,38 @@ export async function expandTaxationDepth(tx: Prisma.TransactionClient) {
 export async function provisionTaxationCustomsClinic(
   tx: Prisma.TransactionClient,
 ) {
-  const key = `${id}:customs-clinic-v5`;
+  await provisionTaxClinic(
+    tx,
+    "customs",
+    "customs-clinic-v5",
+    previousDepthCurriculum,
+    customsClinicCurriculum,
+    customsLabQuestions,
+  );
+}
+
+export async function provisionTaxationExciseClinic(
+  tx: Prisma.TransactionClient,
+) {
+  await provisionTaxClinic(
+    tx,
+    "excise",
+    "excise-clinic-v6",
+    customsClinicCurriculum,
+    expandedTaxCurriculum,
+    exciseLabQuestions,
+  );
+}
+
+async function provisionTaxClinic(
+  tx: Prisma.TransactionClient,
+  section: "customs" | "excise",
+  version: string,
+  before: readonly TaxSection[],
+  after: readonly TaxSection[],
+  questionBank: typeof customsLabQuestions,
+) {
+  const key = `${id}:${version}`;
   await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${"learn-provision:" + id}))`;
   if (
     !(await tx.learnProvisioning.findUnique({
@@ -349,12 +383,39 @@ export async function provisionTaxationCustomsClinic(
   )
     return;
 
-  const moduleId = taxModuleId("customs");
-  await extendTaxSection(
-    tx,
-    previousDepthCurriculum.find((module) => module.id === moduleId)!,
-    expandedTaxCurriculum.find((module) => module.id === moduleId)!,
-  );
+  const moduleId = taxModuleId(section);
+  const original = before.find((module) => module.id === moduleId)!;
+  const expanded = after.find((module) => module.id === moduleId)!;
+  await extendTaxSection(tx, original, expanded);
+  for (const baseline of original.sessions.slice(1)) {
+    const next = expanded.sessions.find(({ id }) => id === baseline.id)!;
+    if (
+      next.content === baseline.content &&
+      next.contentVi === baseline.contentVi
+    )
+      continue;
+    await tx.session.updateMany({
+      where: {
+        id: baseline.id,
+        content: baseline.content,
+        contentVi: baseline.contentVi,
+      },
+      data: { content: next.content, contentVi: next.contentVi },
+    });
+  }
+  if (section === "excise") {
+    await tx.session.updateMany({
+      where: {
+        id: taxMockSession.id,
+        content: taxMockSession.content,
+        contentVi: taxMockSession.contentVi,
+      },
+      data: {
+        content: exciseCitation(taxMockSession.content),
+        contentVi: exciseCitation(taxMockSession.contentVi),
+      },
+    });
+  }
   let added = 0;
   for (const sessionId of [
     `${moduleId}-review`,
@@ -367,7 +428,7 @@ export async function provisionTaxationCustomsClinic(
     });
     const { count } = await tx.learnBankQuestion.createMany({
       skipDuplicates: true,
-      data: customsLabQuestions(sessionId, ["customs"]).map((question) => ({
+      data: questionBank(sessionId, [section]).map((question) => ({
         ...question,
         bankId,
         definition: question.definition as Prisma.InputJsonValue,
@@ -379,7 +440,7 @@ export async function provisionTaxationCustomsClinic(
   await validateCourseAssessments(tx, id);
   await tx.learnProvisioning.create({ data: { key } });
   console.info(
-    `[learn] Added customs clinic lessons and ${added} bilingual bank entries`,
+    `[learn] Added ${section} clinic lessons and ${added} bilingual bank entries`,
   );
 }
 
