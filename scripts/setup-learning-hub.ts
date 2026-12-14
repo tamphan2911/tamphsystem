@@ -122,6 +122,7 @@ import { provisionLegacyAlignment } from "./provision-legacy-alignment";
 import { provisionMiningDepth } from "./provision-mining-depth";
 import { provisionMiningRevision } from "./provision-mining-revision";
 import { provisionMiningAssessments } from "./provision-mining-assessments";
+import { provisionMiningWeightingDepth } from "./provision-mining-weighting-depth";
 import { provisionMiningContinuity } from "./provision-mining-continuity";
 import { provisionDataMiningRemaster } from "./provision-data-mining-remaster";
 import { provisionDataMiningTheory } from "./provision-data-mining-theory";
@@ -1017,6 +1018,8 @@ async function main() {
       if (miningContinuity) console.info("Data Mining cases and applications:", miningContinuity);
       const miningAssessments = await provisionMiningAssessments(tx);
       if (miningAssessments) console.info("Data Mining assessment evidence:", miningAssessments);
+      const miningWeighting = await provisionMiningWeightingDepth(tx);
+      if (miningWeighting) console.info("Data Mining text weighting lessons:", miningWeighting);
       const lessonQualityChanges = await provisionLearnQualityPass(tx);
       if (Object.keys(lessonQualityChanges).length) console.info("Learn lesson quality updates:", lessonQualityChanges);
       const marketDepthChanges = await provisionVietnamMarketDepth(tx);

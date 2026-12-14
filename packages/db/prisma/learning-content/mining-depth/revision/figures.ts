@@ -109,8 +109,8 @@ export const revisionFigures: Record<string, ReadingFigure> = {
       "Khoảng không đều: diện tích biểu thị tỷ trọng",
     ),
     caption: p(
-      "The first two bars are both 0.04 high, but the second is twice as wide and contains twice the share. The last two bars represent 40% each, even though the third is half as high. Simulated transfers.",
-      "Hai cột đầu cùng cao 0,04, nhưng cột thứ hai rộng gấp đôi nên có tỷ trọng gấp đôi. Hai cột cuối cùng biểu thị 40% dù cột cuối chỉ cao bằng một nửa. Dữ liệu giao dịch mô phỏng.",
+      "Read the share from area: 5 × 0.04 = 20%, 10 × 0.04 = 40%, and 20 × 0.02 = 40%. The second and third intervals contain the same share even though the third bar is half as high. Simulated transfers.",
+      "Đọc tỷ trọng qua diện tích: 5 × 0,04 = 20%, 10 × 0,04 = 40%, và 20 × 0,02 = 40%. Khoảng thứ hai và thứ ba có cùng tỷ trọng dù cột thứ ba chỉ cao bằng một nửa. Dữ liệu giao dịch mô phỏng.",
     ),
     panels: [
       panel(
