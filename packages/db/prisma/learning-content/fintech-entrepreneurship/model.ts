@@ -20,6 +20,8 @@ export const fintechTextbook = {
 export const sources = {
   alternatives: book + "ch02.html",
   canvas: book + "ch01.html",
+  introductionPdf:
+    "https://s3.amazonaws.com/leancanvas_production/cms/RL3E_INTRODUCTION.pdf",
   validation: book + "ch06.html",
   viability: book + "ch03.html",
   interview: book + "ch08.html",

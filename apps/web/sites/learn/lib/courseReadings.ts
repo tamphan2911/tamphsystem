@@ -934,6 +934,14 @@ const catalog: Record<string, CourseReadings> = {
   "fintech-entrepreneurship": {
     book: { ...fintechTextbook, optionalPublisherAccess: true },
     groups: [
+      {
+        id: "fintech-textbook-sample",
+        title: pair("Textbook sample", "Bản đọc mẫu của giáo trình"),
+        items: [online(
+          pair("Running Lean, 3e: Introduction (English PDF)", "Running Lean, ấn bản 3: Phần giới thiệu (PDF tiếng Anh)"),
+          fintechSources.introductionPdf,
+        )],
+      },
       onlineGroup([
         online(
           pair("Running Lean: existing alternatives", "Running Lean: cách làm hiện tại của khách"),

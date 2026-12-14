@@ -4,6 +4,8 @@ import { test } from "node:test";
 import { courseReadings } from "../apps/web/sites/learn/lib/courseReadings";
 import { readingBlocks } from "../apps/web/sites/learn/lib/readingBlocks";
 import { handoffFigures } from "../packages/db/prisma/learning-content/data-visualization/handoff-depth";
+import { fintechCanvasOpeningDepth } from "../packages/db/prisma/learning-content/fintech-entrepreneurship/canvas-opening-depth";
+import { fintechCourseId, sources } from "../packages/db/prisma/learning-content/fintech-entrepreneurship/model";
 import { readingFigure } from "../packages/db/prisma/learning-content/lesson-figures";
 import {
   researchExcerptPdf,
@@ -88,6 +90,19 @@ test("the chart resolves to a registered figure and the SQL solution stays colla
           block.kind === "text" && block.content.includes(queryTrace.practice),
       ),
     );
+  }
+});
+
+test("the Canvas opening and sidebar point to the same textbook PDF and keep practice unspoiled", () => {
+  const group = courseReadings(fintechCourseId, []).groups.find(({ id }) => id === "fintech-textbook-sample");
+  assert.equal(group?.items[0]?.source, sources.introductionPdf);
+  for (const lang of [0, 1] as const) {
+    const body = fintechCanvasOpeningDepth(lang);
+    assert.ok(body.includes(sources.introductionPdf + "#page=8"));
+    const blocks = readingBlocks(body);
+    assert.ok(blocks.some(({ kind, content }) => kind === "text" && content.includes("14/20") && content.includes("2/14")));
+    assert.ok(blocks.some(({ kind, content }) => kind === "answer" && content.includes("15/24") && content.includes("1/15")));
+    assert.ok(!blocks.some(({ kind, content }) => kind === "text" && content.includes("15/24")));
   }
 });
 
