@@ -16,6 +16,7 @@ The first seven sections follow the textbook topics in the library record, cross
 | Personal income tax | Resident payroll, deductions, marginal bands and annual reconciliation | PIT slides and the holding/settlement sequence in the 2022 UEL filing deck |
 | Tax administration | E-invoice timing, return corrections and late-payment amounts | Filing workflow from the 2022 deck and the legal pack; current authority from 2026 instruments |
 | Integrated reconciliation | Work from source records to four separate tax schedules | UEL integrated case and tax-administration materials for design; all transaction data here are fictional |
+| Environmental, resource and land-use taxes (extension) | Compare the production/import, extraction, and recurring land-use bases; contrast with the UK, Queensland, and Singapore | UEL legal pack's other-tax section and environmental-tax references |
 
 Drive sources are under `UEL/Tax`. Older slides, the 2020 manuscript and archived English translations are supporting teaching material, not law. No instructor material, grade records, archived exams, or copyrighted book files are deployed.
 
@@ -35,4 +36,8 @@ The exam-preparation pass uses the skills from a prior instructor-provided asses
 
 The optional 75-minute mock is a separate exploration module, excluded from required progress and exam placement. The timer and drafts stay in the learner's browser, and each question has a collapsed worked solution and marking rubric. The mock never submits, auto-grades, or records a grade.
 
-Run `node --import tsx --test scripts/provision-taxation-in-vietnam.test.ts`. Regenerate the 16 original study PDFs with `python scripts/render-vietnam-taxation-notes.py` (markdown-it-py and Playwright Chromium; `--chromium` accepts a locally installed binary). Recheck the source date, the bilingual lesson, the assessment scenarios and the exported PDF when a legal rule changes.
+The theory-depth pass adds five foundations lessons (definition and characteristics, purposes and design, incidence, history, and comparative legal reading), two lessons each for customs, SCT, VAT, CIT and PIT, and five sessions in an extension on other taxes. New lessons stay in the teaching sequence without affecting completion or moving exams. Core assessment pools get new applied questions on skills already within scope. The other-tax extension uses embedded formative practice rather than adding a required quiz. Updates are additive and do not replace previous attempts or progress.
+
+For each tax, teach its purpose and definition, taxable event and party, treatment outside scope versus exemptions, valuation and rate rules, calculation, evidence and payment, then exceptions and a comparison that controls for date and legal base. Introduce theory before a case, stipulate assumptions needed for a unique result, and include a separately expandable solution. Label foreign rules by jurisdiction; never infer the burden from two headline rates.
+
+Run `node --import tsx --test scripts/provision-taxation-in-vietnam.test.ts`. Regenerate the 18 original study PDFs with `python scripts/render-vietnam-taxation-notes.py` (markdown-it-py and Playwright Chromium; `--chromium` accepts a locally installed binary). Recheck the source date, the bilingual lesson, the assessment scenarios and the exported PDF when a legal rule changes.

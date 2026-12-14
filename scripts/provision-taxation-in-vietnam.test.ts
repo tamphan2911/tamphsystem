@@ -24,6 +24,12 @@ import {
 import { vatDepthQuestions } from "../packages/db/prisma/learning-content/taxation-in-vietnam/vat-assessment";
 import { taxExamFigures } from "../packages/db/prisma/learning-content/taxation-in-vietnam/exam-figures";
 import { taxExamQuestions } from "../packages/db/prisma/learning-content/taxation-in-vietnam/exam-bank";
+import { taxDepthQuestions } from "../packages/db/prisma/learning-content/taxation-in-vietnam/depth-bank";
+import { taxDepthFigures } from "../packages/db/prisma/learning-content/taxation-in-vietnam/depth-figures";
+import {
+  expandedTaxCurriculum,
+  otherTaxModule,
+} from "../packages/db/prisma/learning-content/taxation-in-vietnam/expanded-curriculum";
 import {
   taxMockMinutes,
   taxMockModuleId,
@@ -32,6 +38,81 @@ import {
 } from "../packages/db/prisma/learning-content/taxation-in-vietnam/mock-final";
 import { assessmentPlacement } from "../apps/web/sites/learn/lib/assessmentStructure";
 import { buildTaxationCourse } from "./provision-taxation-in-vietnam";
+
+test("tax depth adds 20 bilingual sessions before assessment or in the optional module", () => {
+  const original = new Set(
+    taxCurriculum.flatMap(({ sessions }) => sessions.map(({ id }) => id)),
+  );
+  const added = expandedTaxCurriculum
+    .flatMap(({ sessions }) => sessions)
+    .filter(({ id }) => !original.has(id));
+  assert.equal(added.length, 15);
+  assert.equal(otherTaxModule.sessions.length, 5);
+  for (const [i, { sessions }] of expandedTaxCurriculum.entries()) {
+    const ordered = sessions.filter(({ id }) => original.has(id));
+    assert.deepEqual(
+      ordered.map(({ id }) => id),
+      taxCurriculum[i]!.sessions.map(({ id }) => id),
+    );
+    for (const session of sessions.filter(({ id }) => !original.has(id))) {
+      assert.ok(sessions[0]!.content.includes(session.title));
+      assert.ok(sessions[0]!.contentVi.includes(session.titleVi));
+    }
+  }
+  for (const session of [...added, ...otherTaxModule.sessions]) {
+    assert.equal(session.type, "LESSON_EXPLORATION");
+    if (session.id.endsWith("-overview")) continue;
+    for (const [locale, content] of [
+      session.content,
+      session.contentVi,
+    ].entries()) {
+      assert.equal(
+        readingBlocks(content).filter(({ kind }) => kind === "answer").length,
+        1,
+      );
+      if (session.id.endsWith("-practice")) continue;
+      const theory = content.indexOf(locale ? "## Khái niệm" : "## Concept");
+      const example = content.indexOf(
+        locale ? "## Ví dụ" : "## Worked example",
+      );
+      assert.ok(theory >= 0 && example > theory);
+      assert.ok(content.includes("https://"));
+    }
+  }
+  for (const [key, figure] of Object.entries(taxDepthFigures)) {
+    const session = added.find(({ id }) => id === figure.target.id);
+    assert.ok(session?.content.includes(`::reading-figure ${key}`));
+    assert.ok(session?.contentVi.includes(`::reading-figure ${key}`));
+  }
+  for (const locale of [0, 1] as const) {
+    const pdf = readFileSync(
+      new URL(
+        "../apps/web/public" + taxNote("other-taxes", locale),
+        import.meta.url,
+      ),
+    );
+    assert.equal(pdf.subarray(0, 5).toString(), "%PDF-");
+  }
+});
+
+test("the depth update adds translated, distinct questions in each relevant graded scope", () => {
+  const keys = taxUnits.map(({ key }) => key);
+  for (const [id, scope, kind] of [
+    ...keys.slice(0, 6).map((key) => [key, [key], "SECTION_REVIEW"] as const),
+    ["midterm", keys.slice(0, 6), "MIDTERM"] as const,
+    ["final", keys, "FINAL"] as const,
+  ]) {
+    const added = taxDepthQuestions(id, scope);
+    assert.equal(added.length, kind === "SECTION_REVIEW" ? 2 : 12);
+    const all = taxAssessment(id, scope, kind).questions;
+    for (const q of added) {
+      assert.equal(all.filter(({ id }) => id === q.id).length, 1);
+      assert.deepEqual(q.definition.correct, q.definitionVi?.correct);
+      assert.equal(new Set(q.definition.options).size, 4);
+      assert.equal(new Set(q.definitionVi?.options).size, 4);
+    }
+  }
+});
 
 test("all sections start with a reading map; theory precedes worked examples and practice solutions collapse", () => {
   assert.equal(taxCurriculum.length, 8);

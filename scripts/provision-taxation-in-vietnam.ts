@@ -22,6 +22,11 @@ import { opening } from "../packages/db/prisma/learning-content/taxation-in-viet
 import { taxCourseId as id } from "../packages/db/prisma/learning-content/taxation-in-vietnam/sources";
 import { vatDepthQuestions } from "../packages/db/prisma/learning-content/taxation-in-vietnam/vat-assessment";
 import { taxExamQuestions } from "../packages/db/prisma/learning-content/taxation-in-vietnam/exam-bank";
+import { taxDepthQuestions } from "../packages/db/prisma/learning-content/taxation-in-vietnam/depth-bank";
+import {
+  expandedTaxCurriculum,
+  otherTaxModule,
+} from "../packages/db/prisma/learning-content/taxation-in-vietnam/expanded-curriculum";
 import {
   taxMockModuleId,
   taxMockSession,
@@ -97,7 +102,7 @@ export function buildTaxationCourse() {
   if (!placement || placement.midtermScope.length !== 6)
     throw new Error("Unexpected tax exam scope");
   const moduleKeys = taxUnits.map(({ key }) => key);
-  const modules = taxCurriculum.map(
+  const modules = expandedTaxCurriculum.map(
     (
       { sessions, ...module },
       index,
@@ -141,7 +146,20 @@ export function buildTaxationCourse() {
       },
     }),
   );
-  return [...modules, { ...mockModule, order: modules.length + 1 }];
+  return [
+    ...modules,
+    {
+      ...otherTaxModule,
+      order: modules.length + 1,
+      sessions: {
+        create: otherTaxModule.sessions.map((session, i) => ({
+          ...session,
+          order: i + 1,
+        })),
+      },
+    },
+    { ...mockModule, order: modules.length + 2 },
+  ];
 }
 
 export async function provisionTaxationMockFinal(tx: Prisma.TransactionClient) {
@@ -160,6 +178,137 @@ export async function provisionTaxationMockFinal(tx: Prisma.TransactionClient) {
     data: { ...mockModule, courseId: id, order: (last._max.order ?? 0) + 1 },
   });
   await validateCourseAssessments(tx, id);
+}
+
+export async function expandTaxationDepth(tx: Prisma.TransactionClient) {
+  const key = `${id}:theory-depth-v4`;
+  await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${"learn-provision:" + id}))`;
+  if (
+    !(await tx.learnProvisioning.findUnique({
+      where: { key: `${id}:release-v1` },
+    })) ||
+    (await tx.learnProvisioning.findUnique({ where: { key } }))
+  )
+    return;
+
+  for (const [i, expanded] of expandedTaxCurriculum.entries()) {
+    const original = taxCurriculum[i]!;
+    if (expanded === original) continue;
+    const before = original.sessions[0]!;
+    const after = expanded.sessions[0]!;
+    await tx.session.updateMany({
+      where: {
+        id: before.id,
+        content: before.content,
+        contentVi: before.contentVi,
+      },
+      data: { content: after.content, contentVi: after.contentVi },
+    });
+    const current = await tx.session.findMany({
+      where: { moduleId: expanded.id },
+      orderBy: [{ order: "asc" }, { id: "asc" }],
+      select: { id: true, order: true },
+    });
+    const present = new Set(current.map((row) => row.id));
+    const insertions = new Map<string, typeof expanded.sessions>();
+    let next: string | undefined;
+    for (const lesson of expanded.sessions.slice().reverse()) {
+      if (present.has(lesson.id)) {
+        next = lesson.id;
+      } else if (next && lesson.type === "LESSON_EXPLORATION") {
+        const pending = insertions.get(next) ?? [];
+        pending.unshift(lesson);
+        insertions.set(next, pending);
+      }
+    }
+    if (insertions.size) {
+      // Keep the order of any manually added sessions and insert before the next seeded lesson.
+      let shift = 0;
+      for (const row of current) {
+        const insertion = insertions.get(row.id) ?? [];
+        for (const lesson of insertion) {
+          await tx.session.create({
+            data: {
+              ...lesson,
+              moduleId: expanded.id,
+              order: row.order + shift++,
+            },
+          });
+        }
+        if (shift)
+          await tx.session.update({
+            where: { id: row.id },
+            data: { order: row.order + shift },
+          });
+      }
+    }
+  }
+
+  if (
+    !(await tx.module.findUnique({
+      where: { id: otherTaxModule.id },
+      select: { id: true },
+    }))
+  ) {
+    const mock = await tx.module.findUniqueOrThrow({
+      where: { id: taxMockModuleId },
+      select: { order: true },
+    });
+    await tx.module.updateMany({
+      where: { courseId: id, order: { gte: mock.order } },
+      data: { order: { increment: 1 } },
+    });
+    await tx.module.create({
+      data: {
+        id: otherTaxModule.id,
+        title: otherTaxModule.title,
+        titleVi: otherTaxModule.titleVi,
+        courseId: id,
+        order: mock.order,
+        sessions: {
+          create: otherTaxModule.sessions.map((session, i) => ({
+            ...session,
+            order: i + 1,
+          })),
+        },
+      },
+    });
+  }
+
+  const keys = taxUnits.map((unit) => unit.key);
+  const midterm = assessmentPlacement(taxCurriculum)!.midtermScope.length;
+  const checkpoints = [
+    ...keys.map((unit) => ({
+      sessionId: `${taxModuleId(unit)}-review`,
+      scope: [unit],
+    })),
+    { sessionId: `${id}-midterm`, scope: keys.slice(0, midterm) },
+    { sessionId: `${id}-final`, scope: keys },
+  ];
+  let added = 0;
+  for (const { sessionId, scope } of checkpoints) {
+    const questions = taxDepthQuestions(sessionId, scope);
+    if (!questions.length) continue;
+    const { id: bankId } = await tx.learnTestBank.findUniqueOrThrow({
+      where: { sessionId },
+      select: { id: true },
+    });
+    const { count } = await tx.learnBankQuestion.createMany({
+      skipDuplicates: true,
+      data: questions.map((row) => ({
+        ...row,
+        bankId,
+        definition: row.definition as Prisma.InputJsonValue,
+        definitionVi: row.definitionVi as Prisma.InputJsonValue,
+      })),
+    });
+    added += count;
+  }
+  await validateCourseAssessments(tx, id);
+  await tx.learnProvisioning.create({ data: { key } });
+  console.info(
+    `[learn] Expanded taxation theory and added ${added} bilingual bank entries`,
+  );
 }
 
 export async function provisionTaxationInVietnam(

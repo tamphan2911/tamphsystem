@@ -88,6 +88,7 @@ export function opening(
   lang: Locale,
   downloads = true,
   supplement = unit.key === "reconciliation",
+  sequence: readonly Topic[] = unit.topics,
 ) {
   return [
     h(
@@ -102,9 +103,7 @@ export function opening(
       "Trình tự học và thực hành",
       unit.map[lang] +
         "\n\n" +
-        unit.topics
-          .map((item, i) => `- ${i + 1}. ${item.title[lang]}`)
-          .join("\n"),
+        sequence.map((item, i) => `- ${i + 1}. ${item.title[lang]}`).join("\n"),
       lang,
     ),
     h(
@@ -139,7 +138,16 @@ export function theoryLesson(unit: Unit, item: Topic, lang: Locale) {
     h("How it works", "Cơ chế và cách áp dụng", item.method[lang], lang),
     h("Worked example", "Ví dụ có lời giải", item.example[lang], lang),
     independentPractice([item.task, item.answer], lang),
-    h("Rules to verify", "Văn bản cần đối chiếu", official(unit, lang), lang),
+    ...(unit.sources.length
+      ? [
+          h(
+            "Rules to verify",
+            "Văn bản cần đối chiếu",
+            official(unit, lang),
+            lang,
+          ),
+        ]
+      : []),
   ].join("\n\n");
 }
 
@@ -152,11 +160,15 @@ export function workshop(unit: Unit, lang: Locale) {
       lang,
     ),
     independentPractice([unit.workshop.task, unit.workshop.answer], lang),
-    h(
-      "References for this case",
-      "Nguồn đối chiếu cho tình huống",
-      official(unit, lang),
-      lang,
-    ),
+    ...(unit.sources.length
+      ? [
+          h(
+            "References for this case",
+            "Nguồn đối chiếu cho tình huống",
+            official(unit, lang),
+            lang,
+          ),
+        ]
+      : []),
   ].join("\n\n");
 }

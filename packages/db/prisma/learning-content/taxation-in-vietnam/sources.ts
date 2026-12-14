@@ -292,6 +292,13 @@ export const taxReadingGroups = [
         ["cit", p("Corporate income tax", "Thuế thu nhập doanh nghiệp")],
         ["pit", p("Personal income tax", "Thuế thu nhập cá nhân")],
         [
+          "other-taxes",
+          p(
+            "Environmental, resource and land-use taxes",
+            "Thuế bảo vệ môi trường, tài nguyên và sử dụng đất",
+          ),
+        ],
+        [
           "administration",
           p("E-invoices and administration", "Hóa đơn điện tử và quản lý thuế"),
         ],

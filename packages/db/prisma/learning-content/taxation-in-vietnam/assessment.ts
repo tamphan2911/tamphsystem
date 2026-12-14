@@ -12,6 +12,7 @@ import { taxModuleId } from "./curriculum";
 import { p, type Text } from "./sources";
 import { vatDepthQuestions } from "./vat-assessment";
 import { taxExamQuestions } from "./exam-bank";
+import { taxDepthQuestions } from "./depth-bank";
 
 type Kind = "SECTION_REVIEW" | "MIDTERM" | "FINAL";
 const join = (a: Text, b: Text) =>
@@ -142,7 +143,11 @@ export function taxAssessment(
     ];
   });
   if (keys.includes("vat")) questions.push(...vatDepthQuestions(sessionId));
-  if (mixed) questions.push(...taxExamQuestions(sessionId, keys));
+  if (mixed)
+    questions.push(
+      ...taxExamQuestions(sessionId, keys),
+      ...taxDepthQuestions(sessionId, keys),
+    );
   if (
     !validRules(blueprint) ||
     !isProgressive(blueprint) ||

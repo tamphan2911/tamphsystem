@@ -10,6 +10,9 @@ import {
   taxReviewDate,
 } from "../packages/db/prisma/learning-content/taxation-in-vietnam/sources";
 import { taxExamFigures } from "../packages/db/prisma/learning-content/taxation-in-vietnam/exam-figures";
+import { taxDepthFigures } from "../packages/db/prisma/learning-content/taxation-in-vietnam/depth-figures";
+import { taxTopicSequence } from "../packages/db/prisma/learning-content/taxation-in-vietnam/expanded-curriculum";
+import { otherTaxUnit } from "../packages/db/prisma/learning-content/taxation-in-vietnam/other-tax-depth";
 import { table } from "../packages/db/prisma/learning-content/taxation-in-vietnam/lesson";
 import type { ReadingFigure } from "../packages/db/prisma/learning-content/lesson-figures/model";
 
@@ -41,14 +44,19 @@ function printableFigure(figure: ReadingFigure, lang: 0 | 1) {
     }
     case "plots": {
       const plot = figure.panels[0]!.plot;
-      const points = plot.frames[0]!.lines![0]!.points;
+      const frame = plot.frames[0]!;
+      const format = (n: number) =>
+        new Intl.NumberFormat(lang ? "vi-VN" : "en").format(n);
       body = table(
         plot.axes.map((axis) => axis[lang]),
-        points.map((pair) =>
-          pair.map((n) =>
-            new Intl.NumberFormat(lang ? "vi-VN" : "en").format(n),
-          ),
-        ),
+        frame.rects
+          ? frame.rects.map(([left, right, , top]) => [
+              plot.xTicks?.find(
+                ([x]) => Math.abs((left + right) / 2 - x) < 0.001,
+              )?.[1][lang] ?? format((left + right) / 2),
+              format(top),
+            ])
+          : frame.lines![0]!.points.map((pair) => pair.map(format)),
       );
       break;
     }
@@ -58,7 +66,11 @@ function printableFigure(figure: ReadingFigure, lang: 0 | 1) {
   return [title, body, figure.caption[lang]].join("\n\n");
 }
 
-const notes = taxUnits.flatMap((unit, i) =>
+const figures: Record<string, ReadingFigure> = {
+  ...taxExamFigures,
+  ...taxDepthFigures,
+};
+const notes = [...taxUnits, otherTaxUnit].flatMap((unit, i) =>
   [0, 1].map((index) => {
     const lang = index as 0 | 1;
     const answer = p("### Solution for review", "### Lời giải để đối chiếu")[
@@ -76,7 +88,7 @@ const notes = taxUnits.flatMap((unit, i) =>
         .replaceAll("::reading-answer", answer)
         .replaceAll("::end-reading-answer", "")
         .replace(/^::reading-figure ([a-z0-9-]+)$/gm, (line, key: string) => {
-          const figure = taxExamFigures[key as keyof typeof taxExamFigures];
+          const figure = figures[key];
           return figure ? printableFigure(figure, lang) : line;
         });
     };
@@ -97,9 +109,15 @@ const notes = taxUnits.flatMap((unit, i) =>
       parts: [
         {
           title: p("Section roadmap", "Mở đầu phần học")[lang],
-          body: opening(unit, lang, false),
+          body: opening(
+            unit,
+            lang,
+            false,
+            unit === otherTaxUnit || unit.key === "reconciliation",
+            taxTopicSequence(unit),
+          ),
         },
-        ...unit.topics.map((item) => ({
+        ...taxTopicSequence(unit).map((item) => ({
           title: item.title[lang],
           body: print(theoryLesson(unit, item, lang)),
         })),
