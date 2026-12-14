@@ -23,6 +23,8 @@ import { vatLabTopics } from "./vat-lab";
 import { vatRefundTopics } from "./vat-lab-refunds";
 import { citLabTopics } from "./cit-lab";
 import { citApplicationTopics } from "./cit-lab-application";
+import { pitLabTopics } from "./pit-lab";
+import { pitApplicationTopics } from "./pit-lab-application";
 
 const additions: Record<string, readonly Topic[]> = {
   foundations: foundationTopics,
@@ -64,9 +66,16 @@ const clinics = {
       "Sáu buổi chuyên sâu hướng dẫn lập bảng điều chỉnh lợi nhuận, kiểm tra chi phí được trừ, phân biệt các ngưỡng doanh thu, xác định hai thời hạn ưu đãi, theo dõi chuyển lỗ và tính số còn nộp khi quyết toán. Tài liệu bên dưới tổng hợp tình huống và điều khoản đối chiếu. Các buổi này không thay đổi điều kiện hoàn thành khóa.",
     ),
   },
+  pit: {
+    topics: [...pitLabTopics, ...pitApplicationTopics],
+    guidance: p(
+      "Work through residence and income scope, the wage deduction ledger, withholding and filing, investment and transfer taxes, and business and rental income. Finish with the multi-source settlement. The notes below collect the worked cases and the legal provisions that govern them. These lessons do not change course completion requirements.",
+      "Học lần lượt về cư trú và phạm vi thu nhập, giảm trừ trên lương, khấu trừ và quyết toán, thuế đầu tư và chuyển nhượng, rồi thuế kinh doanh và cho thuê. Kết thúc bằng bài đối chiếu nhiều nguồn thu. Tài liệu bên dưới tổng hợp tình huống và điều khoản áp dụng. Các buổi này không thay đổi điều kiện hoàn thành khóa.",
+    ),
+  },
 };
 type ClinicKey = keyof typeof clinics;
-const currentClinics: readonly ClinicKey[] = ["customs", "excise", "vat", "cit"];
+const currentClinics: readonly ClinicKey[] = ["customs", "excise", "vat", "cit", "pit"];
 const clinicFor = (unit: Unit, enabled: readonly ClinicKey[]) =>
   enabled.find((key) => key === unit.key);
 
@@ -158,6 +167,7 @@ const expand = (enabled: readonly ClinicKey[]) =>
     };
   });
 export const expandedTaxCurriculum = expand(currentClinics);
+export const citClinicCurriculum = expand(["customs", "excise", "vat", "cit"]);
 export const vatClinicCurriculum = expand(["customs", "excise", "vat"]);
 export const exciseClinicCurriculum = expand(["customs", "excise"]);
 export const customsClinicCurriculum = expand(["customs"]);

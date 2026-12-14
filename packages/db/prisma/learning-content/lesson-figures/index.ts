@@ -66,6 +66,7 @@ import { customsLabFigures } from "../taxation-in-vietnam/customs-lab-figures";
 import { exciseLabFigures } from "../taxation-in-vietnam/excise-lab-figures";
 import { vatLabFigures } from "../taxation-in-vietnam/vat-lab-figures";
 import { citLabFigures } from "../taxation-in-vietnam/cit-lab-figures";
+import { pitLabFigures } from "../taxation-in-vietnam/pit-lab-figures";
 
 const periods = [1, 2, 3, 4, 5, 6, 7, 8];
 const trend = [100, 104, 108, 112, 116, 120, 124, 128];
@@ -88,6 +89,7 @@ export const readingFigureCatalog = {
   ...exciseLabFigures,
   ...vatLabFigures,
   ...citLabFigures,
+  ...pitLabFigures,
   ...modelClinicFigures,
   ...vizFigures,
   ...methodFigures,
