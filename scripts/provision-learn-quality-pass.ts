@@ -1,4 +1,6 @@
 import type { Prisma } from "@prisma/client";
+import { bisFulfillmentOpeningDepth } from "../packages/db/prisma/learning-content/business-information-systems/fulfillment-opening-depth";
+import { bisCourseId } from "../packages/db/prisma/learning-content/business-information-systems/model";
 import { fintechCanvasOpeningDepth } from "../packages/db/prisma/learning-content/fintech-entrepreneurship/canvas-opening-depth";
 import { fintechCourseId } from "../packages/db/prisma/learning-content/fintech-entrepreneurship/model";
 import { financeOrientationDepth, financeOrientationId } from "../packages/db/prisma/learning-content/uel/python-finance-orientation-depth";
@@ -85,10 +87,12 @@ export async function provisionLearnQualityPass(tx: Prisma.TransactionClient) {
   const changes: Record<string, number> = {};
   const finance = { [financeOrientationId.slice(pythonFinanceCourseId.length + 1)]: { after: [financeOrientationDepth(0), financeOrientationDepth(1)] as const } };
   const fintech = { "canvas-introduction": { after: [fintechCanvasOpeningDepth(0), fintechCanvasOpeningDepth(1)] as const } };
+  const bis = { "fulfillment-introduction": { after: [bisFulfillmentOpeningDepth(0), bisFulfillmentOpeningDepth(1)] as const } };
   const passes = Object.entries(qualityPass).map(([courseId, additions]) => [courseId, additions, "quality-foundations-v1"] as const);
   const followUps = [
     [pythonFinanceCourseId, finance, "workflow-orientation-v1"],
     [fintechCourseId, fintech, "canvas-evidence-v1"],
+    [bisCourseId, bis, "fulfillment-evidence-v1"],
   ] as const;
   for (const [courseId, additions, release] of [...passes, ...followUps]) {
     const key = "learn-content:" + courseId + ":" + release;

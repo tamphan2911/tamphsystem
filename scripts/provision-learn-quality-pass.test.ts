@@ -3,6 +3,8 @@ import { existsSync } from "node:fs";
 import { test } from "node:test";
 import { courseReadings } from "../apps/web/sites/learn/lib/courseReadings";
 import { readingBlocks } from "../apps/web/sites/learn/lib/readingBlocks";
+import { bisFulfillmentOpeningDepth } from "../packages/db/prisma/learning-content/business-information-systems/fulfillment-opening-depth";
+import { bisOpen, bookChapter } from "../packages/db/prisma/learning-content/business-information-systems/model";
 import { handoffFigures } from "../packages/db/prisma/learning-content/data-visualization/handoff-depth";
 import { fintechCanvasOpeningDepth } from "../packages/db/prisma/learning-content/fintech-entrepreneurship/canvas-opening-depth";
 import { fintechCourseId, sources } from "../packages/db/prisma/learning-content/fintech-entrepreneurship/model";
@@ -103,6 +105,22 @@ test("the Canvas opening and sidebar point to the same textbook PDF and keep pra
     assert.ok(blocks.some(({ kind, content }) => kind === "text" && content.includes("14/20") && content.includes("2/14")));
     assert.ok(blocks.some(({ kind, content }) => kind === "answer" && content.includes("15/24") && content.includes("1/15")));
     assert.ok(!blocks.some(({ kind, content }) => kind === "text" && content.includes("15/24")));
+  }
+});
+
+test("the ERP fulfillment case keeps remaining units distinct from invoice balances", () => {
+  for (const lang of [0, 1] as const) {
+    const lesson = bisFulfillmentOpeningDepth(lang);
+    assert.ok(lesson.includes(bisOpen.fulfillment[1]));
+    assert.ok(lesson.includes(bookChapter(5, "The Fulfillment Process")[1]));
+    const pdf = lesson.match(/\/course-materials\/[^)]+\.pdf/)?.[0];
+    assert.ok(pdf && existsSync("apps/web/public" + pdf));
+    const blocks = readingBlocks(lesson);
+    assert.ok(blocks.some(({ kind, content }) =>
+      kind === "answer" &&
+      content.includes(lang ? "7,5 triệu" : "VND 7.5m") &&
+      content.includes(lang ? "tổng còn phải thu 6 triệu đồng" : "total receivables are VND 6m"),
+    ));
   }
 });
 
