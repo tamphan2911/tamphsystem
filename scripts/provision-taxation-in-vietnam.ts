@@ -10,9 +10,12 @@ import { taxAssessment } from "../packages/db/prisma/learning-content/taxation-i
 import {
   taxCurriculum,
   taxDescription,
+  taxModuleId,
   taxTitle,
   taxUnits,
 } from "../packages/db/prisma/learning-content/taxation-in-vietnam/curriculum";
+import { administration } from "../packages/db/prisma/learning-content/taxation-in-vietnam/compliance";
+import { opening } from "../packages/db/prisma/learning-content/taxation-in-vietnam/lesson";
 import { taxCourseId as id } from "../packages/db/prisma/learning-content/taxation-in-vietnam/sources";
 
 type ModuleLabel = { id: string; title: string; titleVi: string };
@@ -148,4 +151,27 @@ export async function provisionTaxationInVietnam(
   });
   await tx.learnProvisioning.create({ data: { key: `${id}:release-v1` } });
   return true;
+}
+
+export async function alignTaxationTextbookMap(tx: Prisma.TransactionClient) {
+  const key = `${id}:textbook-map-v2`;
+  if (
+    !(await tx.learnProvisioning.findUnique({
+      where: { key: `${id}:release-v1` },
+    })) ||
+    (await tx.learnProvisioning.findUnique({ where: { key } }))
+  )
+    return;
+  await tx.session.updateMany({
+    where: {
+      id: `${taxModuleId(administration.key)}-overview`,
+      content: opening(administration, 0, true, true),
+      contentVi: opening(administration, 1, true, true),
+    },
+    data: {
+      content: opening(administration, 0),
+      contentVi: opening(administration, 1),
+    },
+  });
+  await tx.learnProvisioning.create({ data: { key } });
 }

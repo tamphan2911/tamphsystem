@@ -31,8 +31,10 @@ test("all sections start with a reading map; theory precedes worked examples and
       const note = taxNote(taxUnits[i]!.key, locale);
       assert.ok(unit.sessions[0]![label].includes(note));
       assert.ok(
-        taxReadingGroups[0]!.items.some(
-          (item) => "pdf" in item && item.pdf[locale] === note,
+        taxReadingGroups.some((group) =>
+          group.items.some(
+            (item) => "pdf" in item && item.pdf[locale] === note,
+          ),
         ),
       );
       const pdf = readFileSync(

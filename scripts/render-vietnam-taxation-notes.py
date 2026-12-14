@@ -39,8 +39,13 @@ tr { break-inside: avoid; }
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--chromium", help="Path to a compatible Chromium executable")
+    parser.add_argument("--section", help="Render only this section key")
     args = parser.parse_args()
     records = loads(check_output(["node", "--import", "tsx", "scripts/export-vietnam-taxation-notes.ts"], cwd=ROOT))
+    if args.section:
+        records = [item for item in records if item["file"].rsplit("-", 1)[0] == f"vn-tax-{args.section}"]
+        if not records:
+            parser.error("unknown section")
     markdown = MarkdownIt("commonmark").enable("table")
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=args.chromium)

@@ -1,7 +1,7 @@
 export const taxCourseId = "taxation-in-vietnam";
 export const taxReviewDate = "2026-12-14";
 export const taxBook = {
-  author: "Lê Quang Cường (chủ biên)",
+  author: "Lê Quang Cường, Nguyễn Kim Quyến",
   title: "Giáo trình Thuế 1",
   edition: [
     "2023 edition · Nhà xuất bản Kinh tế TP.HCM",
@@ -17,6 +17,8 @@ export const taxBook = {
     "Giáo trình chính. Không có PDF toàn văn tại đây; có thể tải tài liệu của khóa học ở bên dưới.",
   ] as const,
 };
+export const taxDigitalLibrary =
+  "https://lib.qnu.edu.vn/TraCuuTaiLieuSo2XemChiTiet.aspx?id=78656";
 
 export const p = (en: string, vi: string) => [en, vi] as const;
 export type Text = ReturnType<typeof p>;
@@ -248,6 +250,19 @@ export const taxNote = (unit: string, lang: Locale) =>
   `/course-materials/further-reading/vn-tax-${unit}-${lang ? "vi" : "en"}.pdf`;
 
 export const taxReadingGroups = [
+  {
+    id: "tax-library",
+    title: p("Textbook access", "Tra cứu giáo trình"),
+    items: [
+      {
+        label: p(
+          "Quy Nhơn University digital library (sign-in and access request)",
+          "Thư viện số Đại học Quy Nhơn (đăng nhập và yêu cầu quyền xem)",
+        ),
+        source: taxDigitalLibrary,
+      },
+    ],
+  },
   {
     id: "tax-original-notes",
     title: p("Downloadable course notes", "Tài liệu khóa học tải về"),

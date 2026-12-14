@@ -83,8 +83,12 @@ const reviewed = p(
   "Văn bản được đối chiếu đến ngày 14/12/2026. Ví dụ chỉ áp dụng cho ngày và giả định đã nêu, không thay cho tư vấn kê khai. Khi đối chiếu, dùng văn bản tiếng Việt; ngày công bố văn bản hợp nhất không phải ngày có hiệu lực của mọi quy định trong đó.",
 );
 
-export function opening(unit: Unit, lang: Locale, downloads = true) {
-  const supplement = ["administration", "reconciliation"].includes(unit.key);
+export function opening(
+  unit: Unit,
+  lang: Locale,
+  downloads = true,
+  supplement = unit.key === "reconciliation",
+) {
   return [
     h(
       "What you will learn",

@@ -1,10 +1,10 @@
 # Taxation in Vietnam (Intermediate)
 
-The main text is Lê Quang Cường (ed.), [Giáo trình Thuế 1](https://shop.ueh.edu.vn/ueh-book/san-pham/giao-trinh-thue-1/), Nhà xuất bản Kinh tế TP.HCM, 2023. UEH confirms the edition. No authorized full PDF of this edition or exact chapter pagination was verified. Use topic labels rather than invented chapter/page assignments. The course is self-contained and its downloadable PDFs are original, not scans or excerpts.
+The main text is Lê Quang Cường and Nguyễn Kim Quyến, [Giáo trình Thuế 1](https://shop.ueh.edu.vn/ueh-book/san-pham/giao-trinh-thue-1/), Nhà xuất bản Kinh tế TP.HCM, 2023. UEH confirms the edition. [Quy Nhơn University's digital record](https://lib.qnu.edu.vn/TraCuuTaiLieuSo2XemChiTiet.aspx?id=78656) lists the topics in order but requires institutional sign-in and an access request for the full text. No authorized public PDF or exact chapter pagination was verified. The course is self-contained and its downloadable PDFs are original, not scans or excerpts.
 
 ## Scope and sources
 
-The main sequence follows the selected book by topic, cross-checked with the UEL teaching materials. The last two units are explicitly identified as course supplements.
+The first seven sections follow the textbook topics in the library record, cross-checked with the UEL materials. The integrated reconciliation is an original course supplement.
 
 | Section | Teaching progression | Drive support reviewed |
 | --- | --- | --- |
