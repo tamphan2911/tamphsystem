@@ -73,6 +73,7 @@ export function SessionAdvance({
   qualified,
   completed,
   optional = false,
+  selfPaced = false,
   playbackAlternative = false,
 }: {
   children: ReactNode;
@@ -86,11 +87,12 @@ export function SessionAdvance({
   qualified: boolean;
   completed: boolean;
   optional?: boolean;
+  selfPaced?: boolean;
   playbackAlternative?: boolean;
 }) {
   const t = translator(language);
   const router = useRouter();
-  const running = mode === "timer" && !qualified && !completed;
+  const running = !selfPaced && mode === "timer" && !qualified && !completed;
   const [elapsed, setElapsed] = useState(0);
   const [ready, setReady] = useState(false);
   const [message, setMessage] = useState("");
@@ -211,7 +213,7 @@ export function SessionAdvance({
     <Clock.Provider
       value={{
         elapsed: canAdvance ? required : elapsed,
-        required: mode === "timer" && !completed ? required : 0,
+        required: !selfPaced && mode === "timer" && !completed ? required : 0,
         ready: canAdvance,
       }}
     >
@@ -219,7 +221,7 @@ export function SessionAdvance({
       <footer className="border-t border-learn-border pt-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           {back}
-          {optional && href && !completed && (
+          {!selfPaced && optional && href && !completed && (
             <Link
               href={href}
               className="learn-action ml-auto text-[14px] font-semibold text-learn-muted hover:text-learn-accent"
@@ -227,7 +229,7 @@ export function SessionAdvance({
               {t("Skip optional session")}
             </Link>
           )}
-          {(href || !completed) && (
+          {!selfPaced && (href || !completed) && (
             <button
               type="button"
               disabled={pending}

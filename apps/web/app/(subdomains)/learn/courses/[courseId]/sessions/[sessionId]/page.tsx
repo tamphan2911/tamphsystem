@@ -174,6 +174,7 @@ export default async function SessionPage({
     course.modules.find(({ id }) => id === session.moduleId)?.sessions ?? [], session.id,
   );
   const exploration = session.type === "LESSON_EXPLORATION";
+  const isTaxMock = sessionId === taxMockSessionId;
   const check = readCompletionCheck(session.completionCheck);
   const lessonNotes = hasMediaLessonNotes(session, check);
   const localizedCheck = check && {
@@ -242,9 +243,9 @@ export default async function SessionPage({
     <article className="min-w-0 space-y-5 pb-8">
       <SessionAdvance key={sessionId} sessionId={sessionId} mode={mode} language={language}
         required={required} qualified={(progress?.readingSeconds ?? 0) >= required}
-        completed={!!completion} optional={exploration} playbackAlternative={!!media && mode === "check"} href={nextHref} courseHref={courseHref}
+        completed={!!completion} optional={exploration} selfPaced={isTaxMock} playbackAlternative={!!media && mode === "check"} href={nextHref} courseHref={courseHref}
         back={<Link href={courseHref} className="learn-action text-[14px] font-semibold text-learn-muted hover:text-learn-accent">{t("Back to course")}</Link>}>
-      {!timed && mode !== "timer" && !progress && !completion && (
+      {!isTaxMock && !timed && mode !== "timer" && !progress && !completion && (
         <SessionStart sessionId={sessionId} />
       )}
       <header className="border-b border-learn-border pb-5">
@@ -276,7 +277,7 @@ export default async function SessionPage({
             </time>
             <ActiveSessionTime language={language} />
           </div>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-learn-muted">
+          {!isTaxMock && <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-learn-muted">
             <SessionStatus
               started={!!progress}
               completed={!!completion}
@@ -294,7 +295,7 @@ export default async function SessionPage({
                 </time>
               </span>
             )}
-          </div>
+          </div>}
         </div>
       </header>
 
@@ -351,7 +352,7 @@ export default async function SessionPage({
 
       {readingBlocks(orientation?.body ?? content).map(({ kind, content: part }, i) => {
         if (kind === "answer") {
-          const mockHeading = sessionId === taxMockSessionId
+          const mockHeading = isTaxMock
             ? /^## (.+)\n\n/.exec(part.trimStart())
             : null;
           return (
@@ -379,7 +380,7 @@ export default async function SessionPage({
           );
         }
         if (kind === "directive") {
-          if (part === "::tax-mock-workspace" && sessionId === taxMockSessionId)
+          if (part === "::tax-mock-workspace" && isTaxMock)
             return <TaxMockWorkspace key={i} storageKey={`learn:${sessionId}:${userId}:v1`} minutes={taxMockMinutes} questions={taxMockQuestions.map(({ id, title }) => ({ id, title: title[lang] }))} vi={lang === 1} />;
           const miningViz = /^::mining-viz (histogram|scatter)$/.exec(part)?.[1];
           if (miningViz === "histogram" || miningViz === "scatter")
