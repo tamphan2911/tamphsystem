@@ -21,6 +21,8 @@ Part II contains 24 optional chart recipes and four chart indexes: amounts and s
 
 Regenerate notebooks with `node --import tsx scripts/generate-dataviz-python-gallery.ts` and preview images with `python scripts/render-dataviz-gallery.py`. The Python check requires nbformat, NumPy, Matplotlib 3.10+, pandas, Seaborn 0.13.2+, SciPy and Pillow. It executes each localized solution and verifies that the starter draws its examples but does not pass the final check until edited.
 
+The four bilingual gallery indexes now explain how to choose a chart for a stated question, before opening a specific recipe. Each includes a comparison matrix, a preview from an existing recipe, a link to its localized starter, a pinpoint Wilke passage and a short chart-choice practice with a hidden solution. The 24 recipe notebooks, core graded work and completion rules are unchanged.
+
 ## Opening unit audit
 
 The opening unit teaches variable types, marks and visual channels before linear and log scales, chart baselines, and accessible color. The fictional service dataset has one row per branch for the same week. The two native chart panels preserve rates of 88%, 92%, and 90%; they differ only in the visible baseline. The accessible table includes both counts, and each chart offers its exact values. The notebooks inspect both versions, repair bar and dot axes, then test B at 89% on a copy without altering the CSV. The unchanged starter fails the chart assertions, and the completed notebook and edited starter both pass.

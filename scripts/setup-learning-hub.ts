@@ -206,6 +206,7 @@ import { provisionLearnQualityPass } from "./provision-learn-quality-pass";
 import { provisionVietnamMarketDepth } from "./provision-vietnam-market-depth";
 import { provisionSqlSectionWorkshops } from "./provision-sql-section-workshops";
 import { provisionMlOpeningDepth } from "./provision-ml-opening-depth";
+import { provisionDatavizGalleryIndexDepth } from "./provision-dataviz-gallery-index-depth";
 import { provisionDerivativesVietnam, reviseMarketFamilyBanks } from "./provision-market-family";
 import { completeFinancialInvestmentDraft, provisionFinancialInvestmentDraft, provisionInvestmentBondCurrency, provisionInvestmentDiversification, provisionInvestmentFactors, provisionInvestmentGovernance, provisionInvestmentPerformance, provisionInvestmentRebalancing, provisionInvestmentReturns, releaseFinancialInvestmentCourse } from "./provision-financial-investment";
 import { completeDerivativesAnalysisDraft, provisionDerivativeBinomial, provisionDerivativeBsm, provisionDerivativeControls, provisionDerivativeForward, provisionDerivativeHedging, provisionDerivativeOptions, provisionDerivativeSwaps, provisionDerivativesAnalysisDraft, releaseDerivativesAnalysis } from "./provision-derivatives-analysis";
@@ -1022,6 +1023,8 @@ async function main() {
       if (sqlWorkshops) console.info("SQL section workshop readings:", sqlWorkshops);
       const mlOpeningChanges = await provisionMlOpeningDepth(tx);
       if (mlOpeningChanges) console.info("Machine Learning opening depth:", mlOpeningChanges);
+      const galleryIndexChanges = await provisionDatavizGalleryIndexDepth(tx);
+      if (galleryIndexChanges) console.info("Data Visualization gallery index depth:", galleryIndexChanges);
       for (const courseId of [
         ...(macroCreated ? [macroeconomics.id] : []),
         ...(researchCreated ? [researchMethods.id] : []),
