@@ -1,4 +1,6 @@
 import type { Prisma } from "@prisma/client";
+import { financeOrientationDepth, financeOrientationId } from "../packages/db/prisma/learning-content/uel/python-finance-orientation-depth";
+import { pythonFinanceCourseId } from "../packages/db/prisma/learning-content/uel/python-finance-readings";
 import { visualizationDepth } from "../packages/db/prisma/learning-content/data-visualization/handoff-depth";
 import { dataVisualizationId } from "../packages/db/prisma/learning-content/data-visualization/model";
 import {
@@ -79,8 +81,10 @@ export function applyQualityAddition(
 
 export async function provisionLearnQualityPass(tx: Prisma.TransactionClient) {
   const changes: Record<string, number> = {};
-  for (const [courseId, additions] of Object.entries(qualityPass)) {
-    const key = "learn-content:" + courseId + ":quality-foundations-v1";
+  const finance = { [financeOrientationId.slice(pythonFinanceCourseId.length + 1)]: { after: [financeOrientationDepth(0), financeOrientationDepth(1)] as const } };
+  const passes = Object.entries(qualityPass).map(([courseId, additions]) => [courseId, additions, "quality-foundations-v1"] as const);
+  for (const [courseId, additions, release] of [...passes, [pythonFinanceCourseId, finance, "workflow-orientation-v1"] as const]) {
+    const key = "learn-content:" + courseId + ":" + release;
     await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${"learn-provision:" + courseId}))`;
     if (await tx.learnProvisioning.findUnique({ where: { key } })) continue;
     const where = { module: { courseId }, assessmentKind: null };

@@ -7,7 +7,7 @@ Review date: 15 December 2026 (Vietnam). Baseline: the current **Taxation in Vie
 - Reconciled the 29 published course links with the 28-course local seeded snapshot. It contains 3,702 session rows, including 2,210 written lessons, introductions or explorations. Assessments, coding runners and media are not scored as short prose. The live-only **Python for Data Science Masterclass** (`bc783908-9b23-4c03-af46-46f6af2c7d4a`) has a public outline but is not in this fixture; its protected lessons are not included in the counts.
 - Run `node --import tsx scripts/audit-learn-lesson-quality.ts` against a local seeded database. Add `--course=<id> --sessions` to locate individual lessons. The script counts short prose, structure, visible figures/tables, inline PDFs and solution disclosures separately, and verifies local course-material paths in the reading body and sidebar. It includes the same inline transformations used by Learn, but not every figure or panel injected separately by the UI. A visual count is a clue, not a requirement or a sign-off.
 - Use output as a queue for reading and corrections, not as a quality grade. For each candidate, inspect both languages, exact chapter/page and access, theory and prerequisite order, value of the visual, correctness of worked steps, and whether practice can be completed without opening the solution. Count publisher PDFs, local textbook excerpts, original notes, and articles separately. Check external access and license for the specific edition before copying or assigning a passage. Do not add a link just to make a session look supported.
-- After this pass, no missing local files were found among the paths scanned; 46 English and 21 Vietnamese short-prose flags remain. The flags can overlap on one lesson and include concise roadmaps and gallery indexes that need interpretation. Neither a missing flag nor the absence of broken local links establishes course quality.
+- The baseline yielded 46 English and 21 Vietnamese short-prose flags. After the follow-up fixes, there are five English flags and none in Vietnamese, with no missing local course-material paths among those scanned. The five flags are intentionally compact Securities Markets roadmaps (foundations, exchanges, scale, issuance and products). Each gives a study sequence and assigned reading; substantial explanations and practice are in the lessons and workshops that follow. Neither a missing flag nor the absence of broken local links establishes course quality.
 
 ## Changes verified
 
@@ -27,14 +27,18 @@ All 35 teaching sessions have now been reviewed across the two releases: seven s
 
 The regulations reading now uses the official 2026 consolidation and explains how to handle the announced March 2027 amendment. Historical exchange-transition and ACB12501 examples retain the dates on their notices.
 
-## Remaining courses
+## Course follow-ups
 
 - SQL follow-up: added 16 original EN/VI notes scoped to the eight units, filled the seven remaining openings with runnable examples and independently solvable checks, and verified they do not duplicate or expose graded answers. The publisher's Chapter 3 PDF remains a direct download; paid chapters are not copied.
 - Machine Learning follow-up: eight orientations now explain what the model does and how the unit builds on it. Each links a pinpoint ISLP reading and its existing localized PDF worksheet, traces one small synthetic example in a table, and includes runnable starter and solution notebooks in both languages. ISLP is author-distributed; the course links to the relevant passages rather than republishing copied textbook pages. The existing teaching workshops, tests and exams are unchanged.
 - Data Visualization follow-up: all four gallery introductions now teach chart selection using comparison tables, existing chart previews with relevant Jupyter starters, exact Wilke readings and a question with a separate solution. The 24 existing recipes and graded path are unchanged.
 - Web Design and Defensive Security follow-up: all eight openings now include a local worked trace, relevant theory, a supported independent practice and its collapsed answer. There are 16 original notes in the openings and sidebar, mapped to the book or defensive supplement. No lesson uses an external target or adds offensive work.
 - Big Data follow-up: all six openings now give concept-first roadmaps, realistic evidence tables, worked example variations and independent checks. Twelve original PDFs are linked from the opening lessons and sidebar.
+- Python for Finance follow-up: the Python opening now distinguishes interpreter, environment and kernel, then sets the units and fee convention before working through one trade. Its independent fee calculation has matching starter and solution notebooks in both languages. The reading points to the author's IPython chapter and identifies the existing course PDF as an original guide.
+
+## Still to review
+
 - Check illustration choices and the alignment of the main textbook, downloads, and assessed objectives for FinTech Entrepreneurship, Business Information Systems, Data Mining, and the other seeded courses flagged by the audit. Some already have original PDFs or complete online textbook sections but do not have licensed local extracts of the main book.
 - Review the live-only Masterclass in an authorized preview/export before making claims about completeness, reading quality, or existing instructor material. Check online references, prose continuity, translations and exercises separately from the structural scan.
 
-This report tracks the first correction release. It does not sign off the 29 courses against the full rubric.
+This report tracks the correction releases. It does not sign off the 29 courses against the full rubric.
