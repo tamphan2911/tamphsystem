@@ -8,6 +8,9 @@ import {
   TaxMarket,
 } from "@/sites/learn/components/CaseLabs";
 import { ReadingCodeBlock } from "@/sites/learn/components/ReadingCodeBlock";
+import { reports } from "@/sites/learn/lib/researchGallery/theses/report-labs/studies";
+import { observationsFor } from "@/sites/learn/lib/researchGallery/theses/report-labs/data";
+import { ReportLab } from "@/sites/learn/components/ReportLab";
 import { CreditLab } from "@/sites/learn/components/CreditLab";
 import { creditStudies } from "@/sites/learn/lib/researchGallery/theses/credit-labs/studies";
 import { auth } from "../../../../../auth";
@@ -47,6 +50,8 @@ function findRoute(slug: string[] = []) {
     if (field === "fintech" && slug.length === 4 && topic === "theses" && slug[2] && slug[3] === "lab") {
       const thesis = getThesis(slug[2], field);
       const study = detailedFintech[slug[2]];
+      const report=thesis && reports[thesis.topic.id];
+      if(thesis && report)return {kind:"report-lab", topic:thesis.topic, report} as const;
       const credit=thesis && creditStudies[thesis.topic.id];
       if (thesis && credit) return {kind:"credit-lab", topic:thesis.topic,credit} as const;
       if (thesis && study) return { kind: "thesis-lab", topic: thesis.topic, study } as const;
@@ -114,6 +119,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const route = findRoute((await params).slug);
   const language = await getLearnLanguage();
   const lang = language === "vi" ? 1 : 0;
+  if (route.kind === "report-lab") return {title:route.report.title[lang]+" | Learning Hub",description:route.topic.question[lang]};
   if (route.kind === "credit-lab") return {title:route.credit.title[lang]+" | Learning Hub", description:route.topic.question[lang]};
   if (route.kind === "thesis-lab") return { title: `${route.study.demo.title[lang]} | Learning Hub`, description: route.study.demo.status[lang] };
   if (route.kind === "theses" || route.kind === "thesis") {
@@ -145,6 +151,12 @@ export default async function UseCasesPage({ params, searchParams }: Props) {
   const language = await getLearnLanguage();
   if (route.kind === "thesis-lab") return <ThesisLab topic={route.topic} study={route.study} language={language} />;
   const lang = language === "vi" ? 1 : 0;
+  if(route.kind==="report-lab")return <article lang={language} className="mx-auto min-w-0 max-w-6xl py-8" data-thesis-lab={route.topic.id}>
+    <Link className="inline-flex items-center gap-2 text-[14px] text-learn-accent" href={thesisRootFor("fintech")+"/"+route.topic.slug}><ArrowLeft size={15}/>{lang?"Về đề tài":"Back to topic"}</Link>
+    <h1 className="mb-3 mt-2 text-balance text-[30px] font-semibold leading-tight sm:text-[38px]">{route.report.title[lang]}</h1>
+    <p className="mb-5 max-w-4xl text-[15px] leading-7 text-learn-muted">{route.report.procedure[lang]}</p>
+    <ReportLab key={route.topic.id} id={route.topic.id} l={lang} table={observationsFor(route.topic.id)} modes={route.report.modes[lang]}/>
+  </article>;
   if(route.kind==="credit-lab")return <article lang={language} className="mx-auto min-w-0 max-w-6xl py-8" data-thesis-lab={route.topic.id}>
     <Link className="inline-flex items-center gap-2 text-[14px] text-learn-accent" href={thesisRootFor("fintech")+"/"+route.topic.slug}><ArrowLeft size={15}/>{lang?"Về đề tài":"Back to topic"}</Link>
     <h1 className="mb-4 mt-2 text-balance text-[30px] font-semibold leading-tight sm:text-[38px]">{route.credit.title[lang]}</h1>
@@ -154,7 +166,7 @@ export default async function UseCasesPage({ params, searchParams }: Props) {
     const session = await auth();
     if (!(session?.user as { id?: string } | undefined)?.id) {
       if (route.kind === "thesis") return <ThesisPreview topic={route.topic} field={route.field} l={lang}
-        hasLab={route.field === "fintech" && Boolean(detailedFintech[route.topic.slug]||creditStudies[route.topic.id])}/>;
+        hasLab={route.field === "fintech" && Boolean(detailedFintech[route.topic.slug]||creditStudies[route.topic.id]||reports[route.topic.id])}/>;
       if (route.kind === "research") {
         const topic = route.study;
         return <CasePreview l={lang} title={topic.title} question={topic.question} summary={topic.idea}

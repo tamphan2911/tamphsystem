@@ -28,6 +28,11 @@ const business = {
   rank:"https://journalindexes.com/cogent-business-and-management-23311975/",
   access:"https://www.tandfonline.com/journals/oabm20/about-this-journal",
 };
+const jrfm = {
+  subject: business.subject, score: "5.5",
+  rank: "https://www.mdpi.com/journal/jrfm/stats",
+  access: "https://www.mdpi.com/journal/jrfm",
+};
 type Primary = { paper: Paper; journal: typeof finance; license: "by" | "by-nc-nd"; analysis?: LocalText };
 const cogent = (title: string, year: number, doi: string, analysis?: LocalText): Primary => ({
   paper: [title, "Cogent Economics & Finance · " + year, "10.1080/23322039." + doi], journal: finance, license: "by", analysis,
@@ -159,6 +164,101 @@ export const primaryStudies: Partial<Record<number, Primary>> = {
   75: cogent("Oil and non-energy commodity markets: An empirical analysis of volatility spillovers and hedging effectiveness", 2017, "2017.1324555",
     bi("Bivariate VAR–GARCH models distinguish spillovers across commodity markets. The authors report transmission from oil to metals and the non-energy aggregate but not the same evidence for agriculture. Compare oil pairs against preselected metal and agricultural benchmarks. Estimate conditional covariance on past observations and test variance reduction out of sample. A Brent–WTI chart alone measures a price difference, not hedge effectiveness.",
       "Mô hình VAR–GARCH hai biến giúp phân biệt lan truyền biến động giữa các thị trường hàng hóa. Bài báo ghi nhận ảnh hưởng từ dầu sang kim loại và chỉ số phi năng lượng, nhưng không thấy bằng chứng tương tự với nông sản. So các cặp dầu với nhóm kim loại và nông sản đã chọn trước. Ước lượng hiệp phương sai có điều kiện từ dữ liệu quá khứ rồi kiểm tra mức giảm phương sai ngoài mẫu. Đồ thị Brent–WTI chỉ đo chênh lệch giá.")),
+  17: {
+    paper: ["Clarity in Crisis: How UK Firms Communicated Risks during COVID-19","Journal of Risk and Financial Management · 2024","10.3390/jrfm17100449"], journal: jrfm, license: "by",
+    analysis: bi("UK non-financial firms in the FTSE All-Share, 2019–21: content analysis links risk disclosure to readability, especially where COVID-19 is discussed. That association does not label a Vietnamese paragraph. A long risk section can be readable and still say little about liquidity.",
+      "Nghiên cứu các doanh nghiệp phi tài chính thuộc FTSE All-Share giai đoạn 2019–2021 cho thấy mối liên hệ giữa công bố rủi ro và mức độ dễ đọc rõ hơn khi có thông tin về COVID-19. Đoạn văn dễ đọc chưa chắc đã nói về thanh khoản. Cần tự xây bộ nhãn tiếng Việt."),
+  },
+  18: {
+    paper: ["Textual attributes on integrated reporting quality: Evidence in Asia and Europe","Cogent Business & Management · 2022","10.1080/23311975.2022.2111848"], journal: business, license: "by",
+    analysis: bi("The Asian and European study measures the style of integrated reports with multiple readability indices. Style can change when a template changes. Compare corresponding risk passages across years before treating a drop in word overlap as new economic information.",
+      "Nghiên cứu tại châu Á và châu Âu dùng nhiều chỉ số đo độ dễ đọc của báo cáo tích hợp. Đổi mẫu trình bày cũng làm thay đổi văn phong. Phải đối chiếu từng đoạn về cùng một rủi ro qua các năm trước khi xem việc thay đổi từ ngữ là thông tin kinh tế mới."),
+  },
+  19: {
+    paper: ["Analysis of the Financial Information Contained in the Texts of Current Reports: A Deep Learning Approach","Journal of Risk and Financial Management · 2021","10.3390/jrfm14120582"], journal: jrfm, license: "by",
+    analysis: bi("The authors use neural networks and cumulative abnormal returns to learn sentiment without hand labelling. Returns mix the news with market expectations. Predicting later profitability instead asks whether wording adds information after current profitability is known.",
+      "Nhóm tác giả dùng mạng nơ-ron và lợi suất bất thường tích lũy để xác định sắc thái thông tin mà không cần gán nhãn thủ công. Lợi suất còn phụ thuộc vào kỳ vọng. Ở đây cần kiểm tra xem ngôn từ có giúp dự báo khả năng sinh lời sau khi đã biết kết quả hiện tại hay không."),
+  },
+  20: {
+    paper: ["Comparative environmental disclosure practices: evidence from the UK and the USA","Cogent Business & Management · 2025","10.1080/23311975.2025.2534093"], journal: business, license: "by",
+    analysis: bi("The UK–US comparison examines how measures of environmental disclosure volume relate to one another. Counting sentences is reproducible but cannot tell a flood loss from a pledge to cut emissions. Relevance here requires a link to the firm’s activities or assets.",
+      "Bài báo đối chiếu các thước đo dung lượng thông tin môi trường ở Anh và Mỹ. Đếm câu dễ kiểm tra nhưng không phân biệt thiệt hại do ngập với cam kết giảm phát thải. Chỉ coi đoạn văn là bằng chứng khi xác định được hoạt động hoặc tài sản chịu tác động."),
+  },
+  21: {
+    paper: ["Using Machine Learning to Detect Financial Statement Fraud: A Cross-Country Analysis Applied to Wirecard AG","Journal of Risk and Financial Management · 2025","10.3390/jrfm18110605"], journal: jrfm, license: "by",
+    analysis: bi("The cross-country paper combines Altman, Beneish, Montier and Dechow scores and examines Wirecard. It uses commercial accounts. A screen using public receivables and inventory changes is a narrower queue for review, neither the fitted F-score nor a fraud finding.",
+      "Nghiên cứu kết hợp bốn thang điểm Altman, Beneish, Montier và Dechow trên dữ liệu thương mại rồi xem xét trường hợp Wirecard. Sàng lọc biến động phải thu và hàng tồn kho từ báo cáo công khai chỉ để xếp thứ tự kiểm tra, không phải F-score hay kết luận gian lận."),
+  },
+  22: {
+    paper: ["Machine-Readable Accountability: eXtensible Business Reporting Language, Artificial Intelligence, and the Institutional Rewriting of Accounting Judgement","Journal of Risk and Financial Management · 2026","10.3390/jrfm19070547"], journal: jrfm, license: "by",
+    analysis: bi("The paper analyses who is responsible when software reads structured XBRL facts embedded in a report. Its contribution is conceptual, not a benchmark for question answering. Preserve the filing, period, unit and operands so an analyst can reject even a fluent answer.",
+      "Bài báo bàn về trách nhiệm khi phần mềm đọc các chỉ tiêu XBRL gắn trong báo cáo. Đây là khung phân tích, không phải kết quả đo độ chính xác của hệ hỏi đáp. Người kiểm tra phải truy được hồ sơ, kỳ, đơn vị và từng số dùng trong phép tính."),
+  },
+  23: {
+    paper: ["Authentic SEC Data and Regime-Aware Ensemble Learning for Corporate Cash Flow Forecasting","Journal of Risk and Financial Management · 2026","10.3390/jrfm19050333"], journal: jrfm, license: "by",
+    analysis: bi("The authors compare estimated cash flows with reported SEC observations for five technology companies. Restated data improve historical coverage but may not have been public at forecast time. Rebuild single quarters from one fiscal year and timestamp each input.",
+      "Nhóm tác giả so sánh dòng tiền ước tính với số liệu nộp cho SEC của năm công ty công nghệ. Số điều chỉnh giúp hoàn thiện chuỗi quá khứ nhưng có thể chưa được công bố lúc dự báo. Tách dòng tiền từng quý trong cùng năm tài chính và ghi ngày có từng số liệu."),
+  },
+  115: {
+    paper: ["A Machine Learning Approach to Audit Modification Risk Prediction in Financial Reporting: Methods, Data, and Human-Centered Challenges","Journal of Risk and Financial Management · 2026","10.3390/jrfm19030221"], journal: jrfm, license: "by",
+    analysis: bi("Logistic regression and tree ensembles predict audit modification from financial features. The outcome is not proof of fraud. This project first extracts the actual signed opinion, a necessary label for that later prediction problem, and keeps emphasis separate.",
+      "Bài báo dùng hồi quy logistic và các mô hình cây để dự báo khả năng kiểm toán viên đưa ra ý kiến không phải chấp nhận toàn phần. Đây không phải bằng chứng gian lận. Muốn dự báo, trước hết phải trích đúng ý kiến đã ký và không gộp đoạn nhấn mạnh vào nhãn này."),
+  },
+  116: {
+    paper: ["The association between related party transactions and financial distress: the moderating role of advance pricing agreements, earnings management and ownership concentration","Cogent Business & Management · 2026","10.1080/23311975.2026.2702779"], journal: business, license: "by",
+    analysis: bi("The authors examine related-party transactions and distress with ownership concentration and earnings management as moderators. An incorrect company link changes the exposure before any regression is run. Test false mergers of sister companies separately from spelling variants.",
+      "Bài báo xem xét giao dịch bên liên quan và khó khăn tài chính, có xét vai trò điều tiết của mức độ tập trung sở hữu và quản trị lợi nhuận. Ghép sai pháp nhân làm sai biến ngay trước khi hồi quy. Cần phân biệt hai công ty cùng tập đoàn với hai cách viết của một tên."),
+  },
+  117: {
+    paper: ["How difficult is to understand the extended audit report?","Cogent Business & Management · 2022","10.1080/23311975.2022.2113494"], journal: business, license: "by",
+    analysis: bi("Research on extended audit reports studies language and readability rather than extracting accounting subjects. A paragraph may be hard to read because it combines several matters. Label the heading and note references before splitting it into financial subjects.",
+      "Nghiên cứu về báo cáo kiểm toán mở rộng phân tích ngôn ngữ và độ dễ đọc, không trực tiếp trích đối tượng kế toán. Một đoạn có thể khó hiểu vì đề cập nhiều vấn đề. Xác định tiêu đề và số thuyết minh trước khi tách từng nội dung tài chính."),
+  },
+  118: {
+    paper: ["Corporate governance disclosure and annual reports quality: An investigation in Vietnam context","Cogent Economics & Finance · 2023","10.1080/23322039.2023.2173125"], journal: finance, license: "by",
+    analysis: bi("The Vietnamese study relates governance disclosure to annual-report quality. A well-governed issuer can still have a table misread by a parser. Measure transcription accuracy separately, comparing extracted totals with components from the same consolidation perimeter.",
+      "Bài báo nghiên cứu công bố thông tin quản trị và chất lượng báo cáo thường niên tại Việt Nam. Báo cáo tốt vẫn có thể bị phần mềm đọc sai. Đo riêng sai số nhập liệu, đối chiếu tổng số và các thành phần trong cùng phạm vi hợp nhất."),
+  },
+  119: {
+    paper: ["Factors affecting the quality of financial statements from an audit point of view: A machine learning approach","Cogent Business & Management · 2023","10.1080/23311975.2023.2184225"], journal: business, license: "by",
+    analysis: bi("The study compares pre- and post-audit accounts across nine Vietnamese industries in 2014–20. That design motivates pairing two versions, but a comparative in a later annual report is a different event. Record the reason for each change before labelling a restatement.",
+      "Bài báo đối chiếu báo cáo trước và sau kiểm toán tại chín ngành ở Việt Nam giai đoạn 2014–2020. Có thể học cách ghép hai phiên bản, nhưng thay đổi số so sánh năm sau là sự kiện khác. Phải đọc lý do trước khi kết luận doanh nghiệp đã điều chỉnh hồi tố."),
+  },
+  120: {
+    paper: ["Religiosity, accounting expertise, and audit report lag: Empirical evidence from the individual level","Cogent Business & Management · 2020","10.1080/23311975.2020.1823587"], journal: business, license: "by",
+    analysis: bi("The study relates individual characteristics and accounting expertise to audit report lag. Signing and exchange publication are separate events. With SEC records the observable interval ends on filing day, so a long interval cannot be attributed to the auditor alone.",
+      "Bài báo liên hệ đặc điểm cá nhân và chuyên môn kế toán với thời gian hoàn tất báo cáo kiểm toán. Ngày ký khác ngày công bố trên sàn. Dữ liệu SEC chỉ cho biết ngày nộp nên không thể quy toàn bộ khoảng thời gian chờ cho kiểm toán viên."),
+  },
+  121: {
+    paper: ["How Do Firms Manage Their Foreign Exchange Exposure?","Journal of Risk and Financial Management · 2023","10.3390/jrfm16080359"], journal: jrfm, license: "by",
+    analysis: bi("The authors construct currency-specific hedge ratios using public exposures before and after hedging. A table of original currency balances recovers only one input. Distinguish an amount denominated in USD from a VND translation, a rate and a derivative notional.",
+      "Nhóm tác giả tính tỷ lệ phòng ngừa theo từng đồng tiền từ trạng thái trước và sau phòng ngừa. Bảng nguyên tệ chỉ cung cấp một phần dữ liệu. Cần phân biệt số dư USD với giá trị quy đổi ra đồng, tỷ giá và giá trị danh nghĩa của hợp đồng phái sinh."),
+  },
+  122: {
+    paper: ["Moral Hazard and Management of Debt Collateral in SME Financing: A Focus on Lease Contracts","Journal of Risk and Financial Management · 2026","10.3390/jrfm19050301"], journal: jrfm, license: "by",
+    analysis: bi("The Italian credit study links enforcement of collateral to screening and credit rationing. Its leasing evidence explains why contract terms matter but does not establish priority for a Vietnamese bond. Extract security wording for a specific issue, not an investment policy.",
+      "Nghiên cứu tại Ý giải thích vì sao khả năng xử lý tài sản ảnh hưởng đến sàng lọc khoản vay và hạn chế tín dụng. Bằng chứng từ hợp đồng thuê không xác lập thứ tự ưu tiên của trái phiếu Việt Nam. Phải tìm điều khoản của từng đợt phát hành, không dùng chính sách đầu tư chung."),
+  },
+  123: {
+    paper: ["How Do Segment Disclosure and Cost of Capital Impact the Investment Efficiency of Listed Firms in Nigeria?","Journal of Risk and Financial Management · 2025","10.3390/jrfm18050258"], journal: jrfm, license: "by",
+    analysis: bi("The Nigerian study connects segment disclosure and the cost of capital to investment efficiency. Interpreting a change in revenue mix first requires comparable segment boundaries. Compare a stable reporting axis with a reclassification before explaining economic growth.",
+      "Nghiên cứu ở Nigeria xem xét công bố thông tin bộ phận, chi phí vốn và hiệu quả đầu tư. Muốn giải thích thay đổi cơ cấu doanh thu, phải biết phạm vi từng bộ phận có giữ nguyên không. Phân biệt đổi cách phân loại với tăng trưởng thực của hoạt động."),
+  },
+  124: {
+    paper: ["The Different Dividend Signaling Effect under Tax Deduction around Ex-Right Day: Evidence from Taiwan Stock Exchange","Journal of Risk and Financial Management · 2022","10.3390/jrfm15110509"], journal: jrfm, license: "by",
+    analysis: bi("The Taiwan event study examines prices around ex-rights dates across changes in dividend taxation. Using a payment date instead shifts the event window. A Vietnamese replication must distinguish cash, shares and other rights and preserve notice revisions.",
+      "Nghiên cứu sự kiện tại Đài Loan xem xét giá quanh ngày giao dịch không hưởng quyền qua các đợt đổi chính sách thuế cổ tức. Dùng nhầm ngày thanh toán sẽ làm lệch cửa sổ sự kiện. Tại Việt Nam, cần tách cổ tức tiền mặt, cổ phiếu và quyền khác, đồng thời lưu các thông báo sửa đổi."),
+  },
+  125: {
+    paper: ["Systematic Characterizations of Text Similarity in Full Text Biomedical Publications","PLoS ONE · 2010","10.1371/journal.pone.0012704"], journal: plos, license: "by",
+    analysis: bi("The study compares similarity in over 72,000 biomedical articles at document, section and paragraph level. The transferable insight is to choose the comparison unit carefully. Two annual reports may share an entire accounting policy without being duplicate filings.",
+      "Nghiên cứu so sánh hơn 72.000 bài báo y sinh ở cấp toàn văn, mục và đoạn. Bài học có thể áp dụng là chọn đúng đơn vị đối chiếu. Hai báo cáo có thể lặp nguyên phần chính sách kế toán nhưng vẫn là hai hồ sơ công bố khác nhau."),
+  },
+  126: {
+    paper: ["Exploring the association of green banking disclosure and corporate sustainable growth: the moderating role of firm size and firm age","Cogent Business & Management · 2024","10.1080/23311975.2024.2312967"], journal: business, license: "by",
+    analysis: bi("The authors examine green banking disclosure and sustainable growth in a panel of 45 Indonesian banks. A disclosure index need not identify a dated lending target. Separate past balances, programme ceilings and forward commitments before comparing Vietnamese banks.",
+      "Nghiên cứu dùng dữ liệu bảng của 45 ngân hàng Indonesia để xem xét công bố thông tin ngân hàng xanh và tăng trưởng bền vững. Chỉ số công bố chưa cho biết cam kết cho vay có thời hạn. Phải tách dư nợ đã có, hạn mức chương trình và mục tiêu tương lai khi so sánh các ngân hàng."),
+  },
   189: cogent("Financial development, inclusion, credit supply and economic growth: an empirical study of East Africa", 2026, "2025.2609348",
     bi("The paper uses annual observations for seven countries over 1990–2023, principal components and dynamic panels with heterogeneous responses. Credit supply matters in the short run; long-run patterns also involve development and inclusion. Compare Vietnam with eligible ASEAN and income peers, estimating index weights in training years only. Distinguish a drop in GDP from a surge in credit before labelling a divergence. The Vietnam chart is descriptive and does not establish the paper’s long-run relationships.",
       "Bài báo dùng dữ liệu năm của bảy nước giai đoạn 1990–2023, phân tích thành phần chính và mô hình bảng động cho phép phản ứng khác nhau. Trong ngắn hạn, cung tín dụng có vai trò nổi bật; dài hạn còn liên quan đến phát triển và bao trùm tài chính. Đối chiếu Việt Nam với các nước ASEAN và nhóm thu nhập tương đồng đủ dữ liệu. Chỉ ước lượng trọng số chỉ số trên các năm huấn luyện. Tách GDP giảm khỏi tín dụng tăng trước khi gắn nhãn lệch nhịp. Đồ thị Việt Nam không xác nhận quan hệ dài hạn của bài báo.")),

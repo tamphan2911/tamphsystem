@@ -1,0 +1,13 @@
+import observations from "./observations.json";
+export type ReportTable = (string|number|null)[][];
+export function observationsFor(id:number):ReportTable {
+  const table=(observations as Record<number,ReportTable>)[id];
+  if(!table)throw new RangeError("Unknown filing exercise");
+  return table;
+}
+export function reportCsv(id:number) {
+  return observationsFor(id).map(row=>row.map(value=>{
+    const s=String(value??"");
+    return /[",\r\n]/.test(s)?'"'+s.replaceAll('"','""')+'"':s;
+  }).join(",")).join("\r\n")+"\r\n";
+}
