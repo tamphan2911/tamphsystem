@@ -8,6 +8,10 @@ import {
   TaxMarket,
 } from "@/sites/learn/components/CaseLabs";
 import { ReadingCodeBlock } from "@/sites/learn/components/ReadingCodeBlock";
+import { CreditLab } from "@/sites/learn/components/CreditLab";
+import { creditStudies } from "@/sites/learn/lib/researchGallery/theses/credit-labs/studies";
+import { auth } from "../../../../../auth";
+import { CasePreview, ThesisPreview } from "@/sites/learn/components/CasePreview";
 import { ResearchGallery, ResearchStudy } from "@/sites/learn/components/ResearchGallery";
 import { ResearchPapers } from "@/sites/learn/components/ResearchPapers";
 import { ThesisBrief, ThesisCatalog } from "@/sites/learn/components/FintechTheses";
@@ -17,7 +21,7 @@ import { translator, type LearnLanguage } from "@/sites/learn/lib/language";
 import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 import { learnCaseItems } from "@/sites/learn/lib/navigation";
 import { rehypeLearnCode } from "@/sites/learn/lib/rehypeLearnCode";
-import { getResearchTopic } from "@/sites/learn/lib/researchGallery";
+import { getResearchTopic, researchTopicHref } from "@/sites/learn/lib/researchGallery";
 import { isResearchField, researchFields } from "@/sites/learn/lib/researchGallery/fields";
 import { countTheses, getThesis, relocatedThesis, relocatedThesisGroups, thesisCatalogs, thesisRootFor } from "@/sites/learn/lib/researchGallery/theses";
 import { accessLabels, type Access } from "@/sites/learn/lib/researchGallery/theses/model";
@@ -43,6 +47,8 @@ function findRoute(slug: string[] = []) {
     if (field === "fintech" && slug.length === 4 && topic === "theses" && slug[2] && slug[3] === "lab") {
       const thesis = getThesis(slug[2], field);
       const study = detailedFintech[slug[2]];
+      const credit=thesis && creditStudies[thesis.topic.id];
+      if (thesis && credit) return {kind:"credit-lab", topic:thesis.topic,credit} as const;
       if (thesis && study) return { kind: "thesis-lab", topic: thesis.topic, study } as const;
     }
     if (slug.length === 3 && topic === "theses" && slug[2]) {
@@ -108,6 +114,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const route = findRoute((await params).slug);
   const language = await getLearnLanguage();
   const lang = language === "vi" ? 1 : 0;
+  if (route.kind === "credit-lab") return {title:route.credit.title[lang]+" | Learning Hub", description:route.topic.question[lang]};
   if (route.kind === "thesis-lab") return { title: `${route.study.demo.title[lang]} | Learning Hub`, description: route.study.demo.status[lang] };
   if (route.kind === "theses" || route.kind === "thesis") {
     const field = researchFields[route.field].title[lang];
@@ -137,6 +144,38 @@ export default async function UseCasesPage({ params, searchParams }: Props) {
   const route = findRoute((await params).slug);
   const language = await getLearnLanguage();
   if (route.kind === "thesis-lab") return <ThesisLab topic={route.topic} study={route.study} language={language} />;
+  const lang = language === "vi" ? 1 : 0;
+  if(route.kind==="credit-lab")return <article lang={language} className="mx-auto min-w-0 max-w-6xl py-8" data-thesis-lab={route.topic.id}>
+    <Link className="inline-flex items-center gap-2 text-[14px] text-learn-accent" href={thesisRootFor("fintech")+"/"+route.topic.slug}><ArrowLeft size={15}/>{lang?"Về đề tài":"Back to topic"}</Link>
+    <h1 className="mb-4 mt-2 text-balance text-[30px] font-semibold leading-tight sm:text-[38px]">{route.credit.title[lang]}</h1>
+    <CreditLab key={route.topic.id} id={route.topic.id} l={lang}/>
+  </article>;
+  if (route.kind === "thesis" || route.kind === "research" || route.kind === "practice") {
+    const session = await auth();
+    if (!(session?.user as { id?: string } | undefined)?.id) {
+      if (route.kind === "thesis") return <ThesisPreview topic={route.topic} field={route.field} l={lang}
+        hasLab={route.field === "fintech" && Boolean(detailedFintech[route.topic.slug]||creditStudies[route.topic.id])}/>;
+      if (route.kind === "research") {
+        const topic = route.study;
+        return <CasePreview l={lang} title={topic.title} question={topic.question} summary={topic.idea}
+          path={researchTopicHref(topic)} back={`/use-cases/${topic.field}/examples`}
+          contents={["Sign in for the sources, research design, analysis steps, results or proposed deliverables, limitations and references.",
+            "Đăng nhập để xem nguồn dữ liệu, thiết kế nghiên cứu, từng bước phân tích, kết quả hoặc sản phẩm dự kiến, giới hạn và tài liệu tham khảo."]}>
+          <p>{topic.scope[lang]}</p>
+        </CasePreview>;
+      }
+      const slug=route.item.slug;
+      const study=getStudyCase(slug);
+      const Workspace=caseWorkspaces[slug];
+      return <>
+        <CasePreview l={lang} title={study.headline} question={study.question} summary={study.brief}
+          path={`/use-cases/${slug}`} back="/use-cases#practice" lab="#workspace"
+          contents={["Sign in to check your reasoning, see the conclusion and explore further applications and related courses.",
+            "Đăng nhập để đối chiếu cách lập luận, xem kết luận và tìm hiểu cách áp dụng vào các tình huống khác cùng học phần liên quan."]}/>
+        <div id="workspace" className="scroll-mt-24 pb-12"><Workspace language={language}/></div>
+      </>;
+    }
+  }
   if (route.kind === "thesis") return <ThesisBrief topic={route.topic} group={route.group} field={route.field} language={language} />;
   if (route.kind === "theses") {
     const { q, group, access, novelty } = await searchParams;
@@ -162,7 +201,6 @@ export default async function UseCasesPage({ params, searchParams }: Props) {
   if (route.kind === "research") return <ResearchStudy topic={route.study} language={language} />;
 
   const { item } = route;
-  const lang = language === "vi" ? 1 : 0;
   const t = translator(language);
   const l = (en: string, vi: string) => (language === "vi" ? vi : en);
 

@@ -6,6 +6,8 @@ import { countTheses, filterTheses, paperHref, regions, thesisCatalogs, thesisRo
 import { fieldIds, researchFields, type ResearchField } from "../lib/researchGallery/fields";
 import { accessLabels, topicAccess, type Access, type Group, type Topic } from "../lib/researchGallery/theses/model";
 import { noveltyLevels, type NoveltyLevel } from "../lib/researchGallery/theses/novelty";
+import { CreditGuide } from "./CreditGuide";
+import { creditStudies } from "../lib/researchGallery/theses/credit-labs/studies";
 import { detailedFintech } from "../lib/researchGallery/theses/deep-fintech";
 import { ThesisDeepStudy } from "./ThesisDeepStudy";
 import { studyFrame } from "../lib/researchGallery/theses/fintech-scope";
@@ -90,7 +92,7 @@ export function ThesisCatalog({ field, language, query, group, access, novelty }
                     {field === "fintech" && <div className="mt-1 flex flex-wrap gap-x-3 text-[12px] font-medium text-learn-accent">
                       <span>{studyFrame(topic.id)?.label[l]}</span>
                       {primaryStudies[topic.id] && <span>CiteScore Q1 · {l ? "Truy cập mở" : "Open access"}</span>}
-                      {detailedFintech[topic.slug] && <span>{l ? "Hướng dẫn và ứng dụng thực hành" : "Research guide and working app"}</span>}
+                      {(detailedFintech[topic.slug] || creditStudies[topic.id]) && <span>{l ? "Hướng dẫn và ứng dụng thực hành" : "Research guide and working app"}</span>}
                     </div>}
                   </div>
                   <div className="col-start-2 row-start-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-[12px] leading-5 text-learn-muted sm:col-start-3 sm:row-start-1 sm:pt-0"><span>{regions[topic.region]?.[l]}</span><AccessTag access={topicAccess(topic)} l={l} /><NoveltyTag level={topic.novelty.level} l={l} /></div>
@@ -126,7 +128,7 @@ export function ThesisBrief({ field, group, language, topic }: { field: Research
         </div>}
       </header>
       <div className={study?.demo.kind === "deposit-forecast" ? "w-full" : "max-w-4xl"}>
-        {study ? <ThesisDeepStudy topic={topic} study={study} language={language} /> : <>
+        {field==="fintech" && creditStudies[topic.id] ? <CreditGuide topic={topic} l={l}/> : study ? <ThesisDeepStudy topic={topic} study={study} language={language} /> : <>
         <Section title={l ? "Mức độ mới của đề tài" : "Proposed novelty"}>
           <NoveltyTag level={topic.novelty.level} l={l} />
           <p>{topic.novelty.rationale[l]}</p>

@@ -1,0 +1,66 @@
+import { bi as b, type LocalText } from "../../fields";
+import { panelSpec, pooled, splitYear } from "./data";
+const cells:Partial<Record<number,[string,LocalText,LocalText]>>={
+  1:["UCI · Taiwan, 2005",b("Five folds from ID mod 5. Delay is PAY_0 clipped to −1…3. Utilization is floor(4 × BILL_AMT1 / LIMIT_BAL), clipped to 0…4. Counts cover 30,000 accounts.", "Năm nhóm theo phần dư mã khách khi chia 5. Giới hạn PAY_0 từ −1 đến 3. Lấy phần nguyên của bốn lần tỷ lệ dư nợ trên hạn mức, chặn ở 0 và 4. Tổng cộng 30.000 tài khoản."),
+    b("Train folds 0–3; test fold 4. Baseline groups by delay. The richer model subdivides by utilization. Pool errors over customers, not cell averages.", "Học nhóm 0–3, thử nhóm 4. Mốc chỉ dùng độ trễ. Mô hình thêm nhóm sử dụng hạn mức. Tính sai số theo khách hàng, không lấy trung bình đơn giản các ô.")],
+  4:["HMDA · ME, NH, VT · 2021–2024",b("Home purchases, principal residences, action 1 or 3, positive income and loan amount. Loan/income bands are integer parts capped at 6. Audit codes: 0 male, 1 female, 2 joint, 3 other or unavailable.", "Mua nhà ở chính, kết quả 1 hoặc 3, thu nhập và khoản vay dương. Lấy phần nguyên khoản vay trên thu nhập, tối đa 6. Mã kiểm định: 0 nam, 1 nữ, 2 đồng đứng tên, 3 khác hoặc thiếu."),
+    b("Fit 2021–23 and test 2024. Neither model uses sex: compare the overall denial frequency with the smoothed rate by loan/income. Compare groups only where both have support.", "Học năm 2021–2023, thử năm 2024. Cả hai cách đều không dùng giới tính. So tỷ lệ từ chối chung với tỷ lệ đã làm trơn theo mức vay trên thu nhập. Chỉ đối chiếu nhóm có cùng phạm vi quan sát.")],
+  5:["SBA 7(a) · FY2010–19 · 2026-09-30",b("Positive principal and term, disbursed, 36 months of follow-up. Event: charge-off by month 36. Sector 0 other, 1 retail, 2 hospitality, 3 construction. Size ≥ $150,000; long term >120 months.", "Khoản vay và kỳ hạn dương, đã giải ngân và đủ 36 tháng theo dõi. Biến cố là ghi giảm nợ trong 36 tháng. Mã ngành 0 khác, 1 bán lẻ, 2 lưu trú ăn uống, 3 xây dựng. Ngưỡng quy mô 150.000 USD, kỳ hạn dài trên 120 tháng."),
+    b("Test FY2018–19 on earlier approvals. Split size × maturity cells by sector. This is retrospective: vintages may not have matured at deployment. In a real-time rerun impose a 36-month label embargo.", "Thử năm tài khóa 2018–2019 trên hồ sơ phê duyệt trước đó. Tách các ô quy mô và kỳ hạn theo ngành. Đây là đối chiếu hồi cứu. Khi dự báo theo thời gian thực phải chờ đủ 36 tháng mới dùng nhãn.")],
+  6:["FDIC · 2007–2022",b("Each observation is a December balance sheet. Group by loss (ROA < 0), thin equity (<8% of assets) and noncurrent loans (≥2% of assets). These cutoffs are study choices, not supervisory classifications.", "Mỗi quan sát là bảng cân đối tháng 12. Phân theo lỗ (ROA âm), vốn chủ dưới 8% tài sản và dư nợ không còn đúng hạn từ 2% tài sản. Đây là ngưỡng nghiên cứu, không phải xếp hạng giám sát."),
+    b("Allow three months to April, remove failures within that lag, then flag registered failures over twelve months. Estimate before 2015 and score later reports. Compare the equity band to all three signals. Verify filing dates and merger exits for a prospective test.", "Chờ ba tháng đến tháng 4, loại ngân hàng đổ vỡ trong khoảng đó rồi ghi nhận đổ vỡ trong 12 tháng. Học các năm trước 2015. So nhóm vốn với cả ba tín hiệu. Kiểm tra ngày công bố và sáp nhập trước khi dự báo thực tế.")],
+  113:["Private · lender approval",b("Only aggregate renewal counts are accepted. Use split 0 for training lenders and 1 for independent lenders, integer score bands and a binary turnover disruption flag. Keep ≥10 eligible cases per cell and apply stricter lender disclosure rules where required.", "Chỉ dùng số đếm gộp. Mã 0 cho bên cho vay huấn luyện, 1 cho bên kiểm định độc lập. Dùng nhóm điểm nguyên và cờ gián đoạn doanh số nhị phân. Mỗi ô tối thiểu 10 hồ sơ và phải tuân thủ ngưỡng cao hơn của bên cho vay."),
+    b("Define distress and the observation horizon before grouping. Compare score bands alone to bands split by turnover disruption. Never count unavailable outcomes as successes. The empty template is not a sample.", "Thống nhất tiêu chí khó khăn và thời hạn theo dõi trước khi gộp. So nhóm điểm ban đầu với nhóm tách theo gián đoạn doanh số. Không coi thiếu kết quả là thành công. Mẫu trống không phải dữ liệu thật.")],
+};
+
+export function design(id:number){
+  const spec=panelSpec[id];
+  const source="Vietnam · Harvard Dataverse v4 · 2002–2022 · CC0";
+  const sample=b("Annual archive of 44 commercial bank codes. Match exact adjacent years by code. Use the unbalanced panel; do not bridge missing years. Amounts share a common unit within each ratio. Audit the MB 2022 thousands separators and document the exclusion of the policy bank.",
+    "Dữ liệu năm của 44 mã ngân hàng thương mại. Nối đúng các năm liền nhau theo mã. Giữ bảng không cân bằng, không nối qua năm thiếu. Dùng cùng đơn vị cho tử và mẫu. Kiểm tra dấu phân cách hàng nghìn của MB năm 2022 và giải thích việc loại ngân hàng chính sách.");
+  if(pooled(id)){
+    const [title,coverage,recipe]=cells[id]!;
+    return {source:title,sample:coverage,recipe,method:b("Smoothed binomial rates","Ước lượng tỷ lệ nhị thức có làm trơn"),
+      formula:String.raw`\hat p_g=\frac{d_g+\alpha\bar p}{n_g+\alpha},\qquad BS=\frac{\sum_g[d_g(1-\hat p_g)^2+(n_g-d_g)\hat p_g^2]}{\sum_g n_g}`,
+      read:b("Fit with training counts only. Each cell contributes its event count d and total n. The prior is the training rate; α adds equivalent observations at that rate. Empty training cells fall back to the prior. Evaluate Brier loss on test counts only; lower is better.",
+        "Chỉ dùng số đếm tập học khi ước lượng. Mỗi ô có d biến cố trong n quan sát. Tỷ lệ chung của tập học là mốc; α là số quan sát tương đương thêm vào theo tỷ lệ đó. Ô chưa có dữ liệu dùng mốc chung. Điểm Brier trên tập thử càng thấp càng tốt."),
+      settings:"α = 50 · split ≥ "+splitYear[id]};
+  }
+  if(id===2||id===3)return {source:"Freddie Mac · "+(id===2?"90+ DPD":"prepayment"),method:b("Competing risks · cumulative incidence","Biến cố cạnh tranh · xác suất tích lũy"),
+    sample:b("Account required. Build one closed cohort from authorized monthly files. Store the count at risk at the start of each month, first 90-day delinquencies, voluntary prepayments, and other exits or censoring at month end. Never upload loan identifiers.",
+      "Cần tài khoản. Dùng tệp tháng được cấp quyền để lập một nhóm cố định. Ghi số khoản còn rủi ro đầu tháng, số lần đầu trễ từ 90 ngày, số tất toán tự nguyện và số ngừng theo dõi khác cuối tháng. Không nhập mã khoản vay."),
+    formula:String.raw`S_t=S_{t-1}\left(1-\frac{d_t+p_t}{n_t}\right),\quad F_{k,t}=F_{k,t-1}+S_{t-1}\frac{e_{k,t}}{n_t}`,
+    recipe:b("Initialize survival at one and cumulative incidence at zero. Classify each loan by its first exit only; resolve same-month ties using documented dates. Remove censoring after the month’s events. The next risk set must reconcile exactly.",
+      "Ban đầu xác suất còn trong nhóm bằng một, xác suất tích lũy bằng không. Mỗi khoản chỉ ghi biến cố đầu tiên. Dùng ngày thực tế nếu cùng tháng. Trừ số bị kiểm duyệt sau khi ghi biến cố. Số đầu kỳ sau phải khớp tuyệt đối."),
+    read:b("Compare the cumulative incidence to a single-event survival complement ignoring competing exits. The gap is not model error. Recalculate by origination year, verify the risk-set definition and discuss informative censoring.",
+      "So xác suất tích lũy với cách chỉ tính một biến cố và bỏ qua cạnh tranh. Chênh lệch không phải sai số mô hình. Tính lại theo năm giải ngân, kiểm tra tập còn rủi ro và thảo luận việc mất dấu có chọn lọc."), settings:id===2?"k = delinquent":"k = prepaid"};
+  if(id===104||id===114)return {source:"FDIC · 2022–2023 · CERT mod 10 = 0",method:b("Concentration and effective breadth","Mức tập trung và số nhóm tương đương"),
+    sample:b("434 reporting banks in a deterministic US subset. Use commercial and industrial, consumer, real estate, agricultural and residual balances. Reject negative residuals. For a forward comparison require a matching 2023 certificate (418 banks).",
+      "Mẫu Mỹ gồm 434 ngân hàng chọn theo chữ số cuối mã. Tách dư nợ công thương, tiêu dùng, bất động sản, nông nghiệp và phần còn lại. Loại phần dư âm. Đối chiếu năm sau yêu cầu có cùng mã năm 2023 (418 ngân hàng)."),
+    formula:String.raw`s_j=L_j/\sum_k L_k,\qquad H=\sum_j s_j^2,\qquad N_{\mathrm{eff}}=1/H`,
+    recipe:b("Square the shares and add them. One category gives H = 1; equal weights in five give H = 0.2. Remove real estate, then renormalize the remaining shares. A smaller H need not imply less risk if the remaining categories co-move.",
+      "Bình phương từng tỷ trọng rồi cộng. Một nhóm cho H bằng 1, năm nhóm bằng nhau cho H bằng 0,2. Tách bất động sản rồi tính lại tỷ trọng. H thấp hơn chưa chắc ít rủi ro hơn nếu các ngành còn lại cùng biến động."),
+    read:id===104?b("Compare contemporaneous ROA above and below H = 0.5. Separate concentration and profitability by size and show sensitivity to the industry crosswalk before extending to Vietnam.",
+      "So ROA cùng năm hai phía ngưỡng H = 0,5. Phân tầng theo quy mô và kiểm tra độ nhạy với cách quy đổi ngành trước khi áp dụng tại Việt Nam."):
+      b("Compare next-year changes in noncurrent loan shares across the two groups. Check which certificates become unmatched and compare starting risk. The denominator includes gross loans, not pledged assets.",
+        "So thay đổi tỷ lệ nợ không còn đúng hạn năm sau giữa hai nhóm. Kiểm tra mã không ghép được và rủi ro ban đầu. Mẫu số là tổng dư nợ, không phải tài sản cầm cố."),settings:"H ≥ 0.5"};
+  if(id===106)return {source,sample,method:b("Single-output DEA · constant returns","DEA một đầu ra · lợi suất không đổi"),
+    formula:String.raw`E_i=100\frac{(L_i-B_i)/C_i}{\max_j((L_j-B_j)/C_j)}`,
+    recipe:b("Within one year require positive operating costs C, positive loans L and observed nonperforming balances B smaller than L. Compute output per unit cost relative to the highest ratio, first with gross loans, then after deducting B.",
+      "Trong cùng năm, chi phí hoạt động C và dư nợ L phải dương. Nợ xấu B phải quan sát được và nhỏ hơn L. So đầu ra trên một đơn vị chi phí với tỷ số cao nhất, lần lượt cho dư nợ gộp và dư nợ trừ B."),
+    read:b("A score of 80 means four fifths of the benchmark productivity, not a 20% profit shortfall. Recompute both frontiers after dropping the net leader. Compare only on the common sample.",
+      "Điểm 80 nghĩa là năng suất bằng bốn phần năm mốc, không phải lợi nhuận thấp hơn 20%. Bỏ ngân hàng dẫn đầu theo dư nợ thuần rồi tính lại cả hai biên. Chỉ so trên cùng mẫu."),settings:"2021"};
+  if(id===108)return {source,sample,method:b("Empirical Markov transition matrix","Ma trận chuyển trạng thái thực nghiệm"),
+    formula:String.raw`c=100E/A,\quad P_{ij}=\frac{\#\{c_t\in i,c_{t+1}\in j\}}{\#\{c_t\in i\}}`,
+    recipe:b("Label the book equity share below the first cutoff low, the next three percentage points middle, and the rest high. Count adjacent-year transitions and divide by source-state totals. Missing source states have no estimable row.",
+      "Tỷ lệ vốn chủ trên tài sản dưới ngưỡng đầu là thấp, ba điểm phần trăm kế là trung bình, còn lại là cao. Đếm các cặp năm liền nhau và chia theo tổng trạng thái đầu. Hàng không có quan sát không thể ước lượng."),
+    read:b("Inspect the diagonal for persistence. Restricting to rising assets uses future information and describes a subgroup; it is not a predictive filter. Re-estimate on non-overlapping years before claiming a stable transition law.",
+      "Xem đường chéo để đo khả năng duy trì trạng thái. Lọc tăng tài sản dùng thông tin tương lai, chỉ mô tả nhóm chứ không dự báo. Ước lượng lại trên các giai đoạn không chồng lấn trước khi kết luận ổn định."),settings:"8% / 11% · 2015+"};
+  if(!spec)throw Error("No credit study "+id);
+  return {source,sample,method:b("Rolling panel ridge","Hồi quy Ridge theo thời gian"),
+    formula:String.raw`\hat\beta=(Z^{\mathsf T}Z+\lambda I)^{-1}Z^{\mathsf T}(y-\bar y),\qquad \hat y_{i,t+1}=\bar y+z_{it}^{\mathsf T}\hat\beta`,
+    recipe:b("Forecast "+spec.label[0]+" one year ahead. Use its current value and "+spec.predictors.join(", ")+". For each target year fit on earlier targets only, with ≥40 complete examples. Standardize with training means and population deviations. A constant feature contributes zero.",
+      "Dự báo trước một năm: "+spec.label[1]+". Dùng giá trị hiện tại và "+spec.predictors.join(", ")+". Mỗi năm chỉ học từ kết quả các năm trước, cần ít nhất 40 quan sát đủ biến. Chuẩn hóa theo trung bình và độ lệch chuẩn tổng thể trong tập học. Biến không đổi không đóng góp."),
+    read:b("Compare MAE against carrying the current outcome forward on the very same bank-years. Exclude the target bank from every training window to test transfer. Use publication dates, not calendar year alone, for deployment. The supplied exercise is retrospective.",
+      "So MAE với cách giữ nguyên giá trị hiện tại trên đúng các cặp ngân hàng và năm. Loại toàn bộ lịch sử ngân hàng cần dự báo khỏi tập học để thử khả năng áp dụng. Bài tập mang tính hồi cứu. Khi triển khai phải dùng ngày công bố thực tế."),settings:"λ = 10 · 2015+"};
+}
