@@ -1,6 +1,7 @@
 import { node, p, panel, value, type ReadingFigure } from "./model";
 import { readingSampleFigures } from "./reading-sample-figures";
 import { scienceAuditFigures } from "../data-science-audit-figures";
+import { ethicsFigures } from "../professional-ethics/figures";
 import { structuredReadingFigures } from "./structured-reading-figures";
 import { chartCosts } from "../uel/r-foundations-explorations";
 import { dataVisualizationFigures } from "../data-visualization/encodings-figures";
@@ -159,6 +160,7 @@ export const readingFigureCatalog = {
   ...readingSampleFigures,
   ...structuredReadingFigures,
   ...scienceAuditFigures,
+  ...ethicsFigures,
   "crowd-risk-calibration": {
     kind: "plots",
     title: p("Predicted and observed late-payment rates", "Tỷ lệ trả trễ: dự báo và quan sát"),

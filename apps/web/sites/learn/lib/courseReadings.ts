@@ -9,6 +9,8 @@ import { bisExcerpts } from "@repo/db/prisma/learning-content/business-informati
 import { crowdTextbook } from "@repo/db/prisma/learning-content/crowdfunding/textbook";
 import { crowdAuditReadings } from "@repo/db/prisma/learning-content/crowdfunding/audit-practice";
 import { masterclassBook, scienceDownloads, scienceOnline, scienceTextbookFor } from "@repo/db/prisma/learning-content/data-science-audit-readings";
+import { ethicsBook, ethicsId, ethicsReadHref, refs as ethicsRefs } from "@repo/db/prisma/learning-content/professional-ethics/model";
+import { ethicsSections } from "@repo/db/prisma/learning-content/professional-ethics/curriculum";
 import { corporateFinanceBook, corporateFinanceId, financeBudgetReadings, financeFoundationsReadings, financeLiquidityReadings, financeRiskReadings, financeStructureReadings, financeTimeValueReadings, financeValuationReadings } from "@repo/db/prisma/learning-content/corporate-finance/textbook";
 import { corporateAuditUnits, corporateExcerpt } from "@repo/db/prisma/learning-content/corporate-finance/audit-readings";
 import { financialInvestmentId } from "@repo/db/prisma/learning-content/financial-investment/textbook";
@@ -238,6 +240,16 @@ const statsChapter =
   "https://openstax.org/books/introductory-statistics-2e/pages/";
 
 const catalog: Record<string, CourseReadings> = {
+  [ethicsId]: {
+    book: ethicsBook,
+    groups: [{ id: "ethics-textbook-excerpts", title: excerpts, detail: "Byars & Stanberry · OpenStax 2018 · CC BY 4.0", items: ethicsSections.map(({ key, reading }) => ({ label: reading.label, pdf: ethicsReadHref(key), source: reading.source })) },
+      onlineGroup([
+        online(pair("VNBA: Banking professional standards (2019, Vietnamese)", "Hiệp hội Ngân hàng Việt Nam: Bộ chuẩn mực nghề nghiệp (2019)"), ethicsRefs.vnba),
+        online(pair("CFA Institute: Code and current handbook (English)", "CFA Institute: Quy tắc và sổ tay hiện hành (tiếng Anh)"), ethicsRefs.cfa),
+        online(pair("World Bank: Consumer Risks in Fintech, e-money overview (English)", "Ngân hàng Thế giới: Consumer Risks in Fintech, tổng quan tiền điện tử (tiếng Anh)"), ethicsRefs.wb + "#page=140"),
+      ]),
+    ],
+  },
   [taxCourseId]: { book: taxBook, groups: taxReadingGroups },
   [vietnamMarketCourseId]: {
     book: oecdVietnamBook,

@@ -197,6 +197,7 @@ import { provisionFinancePythonManualAudit } from "./provision-finance-python-ma
 import { provisionRManualAudit } from "./provision-r-manual-audit";
 import { provisionScienceManualAudit } from "./provision-science-manual-audit";
 import { provisionFintechDraft, releaseFintechCourse } from "./provision-fintech-entrepreneurship";
+import { provisionProfessionalEthics } from "./provision-professional-ethics";
 import { provisionFintechExitReading } from "./provision-fintech-exit-reading";
 import { provisionWebDesignDraft, releaseWebDesignCourse } from "./provision-web-design";
 import { provisionEconometricsDraft, releaseEconometricsCourse } from "./provision-econometrics";
@@ -888,6 +889,7 @@ async function main() {
       await provisionBusinessAnalysisFeedback(tx);
       await provisionFintechDraft(tx, author?.id);
       await releaseFintechCourse(tx);
+      await provisionProfessionalEthics(tx, author?.id);
       await provisionFintechExitReading(tx);
       await provisionWebDesignDraft(tx, author?.id);
       await releaseWebDesignCourse(tx);

@@ -10,6 +10,7 @@ import { financeCapstoneId } from "@repo/db/prisma/learning-content/corporate-fi
 import { securitiesCapstoneId } from "@repo/db/prisma/learning-content/securities-analysis/capstone";
 import { investmentCapstoneId } from "@repo/db/prisma/learning-content/financial-investment/capstone";
 import { derivativesCapstoneId } from "@repo/db/prisma/learning-content/derivatives-analysis/capstone";
+import { ethicsCapstoneId } from "@repo/db/prisma/learning-content/professional-ethics/model";
 
 export const projectPassScore = PASS_SCORE;
 
@@ -90,6 +91,17 @@ export const businessAnalysisCapstoneId =
   "business-analysis-requirements-capstone";
 export const fintechCapstoneId = "fintech-entrepreneurship-capstone";
 export const webDesignCapstoneId = "web-design-and-security-directory-capstone";
+const ethicsSlots = [
+  { kind: "PROPOSAL", label: "Code of conduct and decision memo", extension: "pdf", maxMB: 8 },
+  { kind: "LITERATURE_REVIEW", label: "Control, incident and redress appendix", extension: "pdf", maxMB: 4 },
+] as const;
+const ethicsRubric = [
+  { key: "question", label: "Scope and professional standards", detail: "Distinguish applicable law, professional codes and internal rules with exact sources and roles." },
+  { key: "literature", label: "Code of conduct clauses", detail: "Give all six clauses clear actions, exceptions and reporting routes." },
+  { key: "methods", label: "Control design and testing", detail: "Assign an owner, trigger, evidence and an independent test for each key risk." },
+  { key: "search", label: "Incident decisions and customer redress", detail: "Reconcile verified charges and refunds; separate evidence gaps, reporting and restart decisions." },
+  { key: "references", label: "Evidence and communication", detail: "Write a usable customer update and decision memo with relevant evidence and source locators." },
+] as const;
 const policyMemoSlots = [
   { kind: "PROPOSAL", label: "Policy memo", extension: "pdf", maxMB: 8 },
   {
@@ -647,6 +659,12 @@ function instructorProject(sessionId: string) {
           "Upload the release handoff and code and verification appendix as PDFs within the listed limits.",
         instructions:
           "An instructor grades this project. Submit a release handoff and a separate appendix with selectable code, fixtures and verification results.",
+      };
+    case ethicsCapstoneId:
+      return {
+        slots: ethicsSlots, rubric: ethicsRubric, filenames: ["code-and-decision-memo", "controls-and-redress"],
+        uploadError: "Upload the code and decision memo and the control appendix as separate PDFs within their limits.",
+        instructions: "An instructor grades this project. Submit the code and decision memo and the control appendix as separate PDFs.",
       };
     case fintechCapstoneId:
       return {
