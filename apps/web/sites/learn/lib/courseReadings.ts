@@ -52,6 +52,7 @@ import {
   py4eRoot,
 } from "@repo/db/prisma/learning-content/python-finance-lessons/remaster-cases";
 import introPythonExcerpts from "@repo/db/prisma/learning-content/python-finance-lessons/textbook-excerpts.json";
+import { tkinterAuditPdf } from "@repo/db/prisma/learning-content/python-finance-lessons/intro-audit-reading";
 import manifest from "@repo/db/prisma/learning-content/reading-materials.json";
 import { readingRoot } from "@repo/db/prisma/learning-content/reading-guides";
 import {
@@ -313,11 +314,16 @@ const catalog: Record<string, CourseReadings> = {
             online(label, new URL(path, py4eRoot).href),
           )
           .filter(({ source }) => !introPythonExcerptSources.has(source)),
-        online(
-          pair("Tkinter: widgets and the event loop", "Tkinter: Thành phần giao diện và vòng lặp sự kiện"),
-          "https://docs.python.org/3.12/library/tkinter.html#a-hello-world-program",
-        ),
       ]),
+      {
+        id: "intro-python-tkinter-reference",
+        title: pair("Python standard library", "Thư viện chuẩn Python"),
+        items: [{
+          label: pair("Tkinter: widgets and the event loop", "Tkinter: Thành phần giao diện và vòng lặp sự kiện"),
+          pdf: tkinterAuditPdf,
+          source: "https://docs.python.org/3.12/library/tkinter.html#a-hello-world-program",
+        }],
+      },
     ],
   },
   "machine-learning": {
