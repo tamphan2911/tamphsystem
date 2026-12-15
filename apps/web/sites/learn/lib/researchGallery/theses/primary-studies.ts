@@ -20,7 +20,7 @@ const innovation = {
   access:"https://link.springer.com/journal/40854",
 };
 const plos = {
-  subject: bi("Multidisciplinary","Đa ngành"), score:"", rank:"https://scholar.pusan.ac.kr/journals/20178",
+  subject: bi("Multidisciplinary","Đa ngành"), score:"", rank:"https://journalcompass.com/en/journals/plos-one-19326203.html",
   access:"https://journals.plos.org/plosone/s/licenses-and-copyright",
 };
 const business = {
@@ -283,6 +283,81 @@ export const primaryStudies: Partial<Record<number, Primary>> = {
     paper: ["Exploring the association of green banking disclosure and corporate sustainable growth: the moderating role of firm size and firm age","Cogent Business & Management · 2024","10.1080/23311975.2024.2312967"], journal: business, license: "by",
     analysis: bi("The authors examine green banking disclosure and sustainable growth in a panel of 45 Indonesian banks. A disclosure index need not identify a dated lending target. Separate past balances, programme ceilings and forward commitments before comparing Vietnamese banks.",
       "Nghiên cứu dùng dữ liệu bảng của 45 ngân hàng Indonesia để xem xét công bố thông tin ngân hàng xanh và tăng trưởng bền vững. Chỉ số công bố chưa cho biết cam kết cho vay có thời hạn. Phải tách dư nợ đã có, hạn mức chương trình và mục tiêu tương lai khi so sánh các ngân hàng."),
+  },
+  29: {
+    paper: ["Systemic risk from investment similarities","PLOS ONE · 2019","10.1371/journal.pone.0217141"], journal: plos, license: "by",
+    analysis: bi("Delpini and colleagues link US funds through common investments around the financial crisis. The portfolio network exposes shared risk that a fund count misses. Similar weights alone do not show simultaneous selling or transmission of losses.",
+      "Nhóm Delpini nối các quỹ Mỹ qua những tài sản cùng nắm giữ trong giai đoạn khủng hoảng. Đếm số quỹ không cho biết mức độ trùng danh mục. Tuy nhiên, cùng nắm giữ chưa đủ để kết luận các quỹ bán cùng lúc hay gây lỗ cho nhau."),
+  },
+  127: {
+    paper: ["Rational Inattention in Government Bond Auctions: Evidence from Yield Spreads in Armenian Treasury Auctions","Journal of Risk and Financial Management · 2026","10.3390/jrfm19070532"], journal: jrfm, license: "by",
+    analysis: bi("The Armenian Treasury study relates primary versus secondary yield spreads to the cost of acquiring information. Conditioning on financing needs is instructive, but the spread alone cannot separate limited attention from a liquidity premium in Vietnam.",
+      "Nghiên cứu tại Armenia giải thích chênh lệch lợi suất sơ cấp và thứ cấp qua chi phí thu thập thông tin. Cần kiểm soát nhu cầu huy động vốn. Riêng chênh lệch này chưa tách được sự thiếu chú ý khỏi phần bù thanh khoản ở Việt Nam."),
+  },
+  128: {
+    paper: ["The Use of Principal Component Analysis (PCA) in Building Yield Curve Scenarios and Identifying Relative-Value Trading Opportunities on the Romanian Government Bond Market","Journal of Risk and Financial Management · 2022","10.3390/jrfm15060247"], journal: jrfm, license: "by",
+    analysis: bi("Romanian sovereign yield changes are decomposed into principal components, then stressed against pandemic observations. A plausible curve shape need not capture an extreme amplitude. Removing the parallel shift first changes the interpretation of component one.",
+      "Bài báo tách biến động lợi suất trái phiếu Chính phủ Romania thành các thành phần chính rồi đối chiếu với cú sốc dịch bệnh. Mô hình có thể mô tả đúng hình dạng nhưng đánh giá thấp biên độ. Sau khi loại dịch chuyển song song, trục thứ nhất mang ý nghĩa khác."),
+  },
+  129: {
+    paper: ["Debt maturity of different types of debt","Cogent Economics & Finance · 2024","10.1080/23322039.2024.2318158"], journal: finance, license: "by",
+    analysis: bi("The study separates maturity choices by debt instrument rather than pooling all financing. This protects differences in contractual horizons. Term alone hides reset dates and call rights; the Vietnamese exercise groups contracts rather than estimating a firm’s financing choice.",
+      "Tác giả phân biệt kỳ hạn theo từng loại nợ thay vì gộp mọi nguồn vốn. Cách làm này giữ được khác biệt về thời hạn nhưng chưa cho biết ngày điều chỉnh lãi hay quyền mua lại. Bài thực hành phân nhóm hợp đồng, không suy ra quyết định vay của doanh nghiệp."),
+  },
+  130: {
+    paper: ["Holding Companies and Debt Financing: A Comparative Analysis Using Option-Adjusted Spreads","Journal of Risk and Financial Management · 2022","10.3390/jrfm15120569"], journal: jrfm, license: "by",
+    analysis: bi("The authors compare option-adjusted spreads across holding and operating companies. Accounting for embedded options makes prices more comparable, but prices do not identify exercise dates. Here the outcome is a documented redemption, not a spread or an inferred issuer call.",
+      "Nghiên cứu so sánh chênh lệch lợi suất đã điều chỉnh quyền chọn giữa công ty mẹ và công ty trực tiếp kinh doanh. Điều chỉnh này giúp so giá nhưng không xác định ngày thực hiện quyền. Bài thực hành chỉ ghi nhận mua lại toàn bộ có chứng từ."),
+  },
+  131: {
+    paper: ["Does Corporate Social Responsibility Affect the Timeliness of Audited Financial Information? Evidence from “100 Best Corporate Citizens”","Journal of Risk and Financial Management · 2023","10.3390/jrfm16020060"], journal: jrfm, license: "by",
+    analysis: bi("The paper measures audit reporting lag in a selected group of US corporate citizens and relates it to CSR complexity. It gives a measurable start and end for a delay. The audit mechanism and legal deadlines cannot be transferred to Vietnamese bond notices.",
+      "Bài báo đo thời gian hoàn tất báo cáo kiểm toán ở nhóm doanh nghiệp Mỹ được chọn và xem xét độ phức tạp của hoạt động trách nhiệm xã hội. Có thể học cách xác định hai mốc thời gian, nhưng không thể áp thời hạn kiểm toán cho việc công bố trái phiếu."),
+  },
+  132: {
+    paper: ["Effects of IPO Offer Price Ranges on Initial Subscription, Initial Turnover and Ownership Structure—Evidence from Indian IPO Market","Journal of Risk and Financial Management · 2020","10.3390/jrfm13110279"], journal: jrfm, license: "by",
+    analysis: bi("The Indian IPO study links offer ranges with subscriptions, initial turnover and ownership. It separates demand at issue from later trading. Missing offer prices in this extract rule out measuring IPO discounts, even for securities that are genuinely new.",
+      "Nghiên cứu IPO Ấn Độ xét quan hệ giữa khoảng giá chào bán, lượng đăng ký mua, giao dịch ban đầu và cơ cấu sở hữu. Phải phân biệt cầu lúc phát hành với giao dịch sau đó. Không có giá chào bán thì không thể đo mức định giá thấp khi IPO."),
+  },
+  133: {
+    paper: ["Effectiveness of price limits: Evidence from China’s ChiNext market","PLOS ONE · 2023","10.1371/journal.pone.0287548"], journal: plos, license: "by",
+    analysis: bi("ChiNext widened its band from 10% to 20% in 2020. Comparing large moves around the reform allows tests of delayed discovery and trading interference. A predictive test on two Vietnamese exchanges lacks that policy counterfactual.",
+      "ChiNext mở rộng biên độ từ 10% lên 20% năm 2020. So sánh biến động lớn quanh lần thay đổi này giúp kiểm tra độ trễ phản ánh thông tin vào giá. Dự báo trên hai sàn Việt Nam không có đối chứng tương tự để đo tác động chính sách."),
+  },
+  134: {
+    paper: ["Bayesian analysis of time-varying interactions between stock returns and foreign equity flows","Financial Innovation · 2021","10.1186/s40854-021-00267-9"], journal: innovation, license: "by",
+    analysis: bi("A time-varying Bayesian system for Korea models feedback between returns and foreign equity flows. Responses change with market conditions. The local spline estimates conditional associations at a one-session horizon, not structurally identified flow shocks.",
+      "Mô hình Bayes với hệ số thay đổi theo thời gian cho phép dòng vốn ngoại và lợi suất tại Hàn Quốc tác động qua lại. Phản ứng tùy trạng thái thị trường. Hàm ghép đoạn ở đây đo liên hệ sau một phiên, không nhận diện cú sốc ngoại sinh."),
+  },
+  135: {
+    paper: ["Volatility Integration in Spot, Futures and Options Markets: A Regulatory Perspective","Journal of Risk and Financial Management · 2019","10.3390/jrfm12020098"], journal: jrfm, license: "by",
+    analysis: bi("The paper studies how volatility is integrated across cash, futures and options markets using moment restrictions. Different contracts need not convey identical information. The two Vietnamese maturities isolate a calendar spread, not a spot hedge or a settlement return.",
+      "Bài báo dùng điều kiện mômen để xem biến động liên kết ra sao giữa thị trường cơ sở, hợp đồng tương lai và quyền chọn. Các hợp đồng không nhất thiết phản ánh thông tin giống nhau. Hai kỳ hạn VN30 chỉ cho chênh lệch giá đóng cửa, không cho lợi suất tất toán."),
+  },
+  136: {
+    paper: ["Volatility and Depth in Commodity and FX Futures Markets","Journal of Risk and Financial Management · 2021","10.3390/jrfm14110545"], journal: jrfm, license: "by",
+    analysis: bi("The study links price volatility to quoted depth in commodity and currency futures. Orders available now differ from positions still open after clearing. It motivates a liquidity control, but an open-interest break is not proof that order-book depth fell.",
+      "Bài báo xem xét biến động giá và độ sâu sổ lệnh hợp đồng tương lai hàng hóa và ngoại tệ. Lệnh chờ giao dịch khác với hợp đồng còn mở sau bù trừ. Điểm gãy của số hợp đồng mở chưa chứng minh thanh khoản sổ lệnh giảm."),
+  },
+  137: {
+    paper: ["Positive Liquidity Spillovers from Sovereign Bond-Backed Securities","Journal of Risk and Financial Management · 2019","10.3390/jrfm12020058"], journal: jrfm, license: "by",
+    analysis: bi("The European study evaluates hedging individual sovereign positions with tranches of bond-backed securities. Its liquidity channel motivates comparing similar exposures. A matched turnover comparison does not measure hedge effectiveness or establish spillovers.",
+      "Bài báo châu Âu xem xét khả năng phòng ngừa rủi ro trái phiếu chính phủ bằng các lớp chứng khoán có tài sản bảo đảm. Gợi ý phù hợp là so các vị thế tương đồng. Đối chiếu doanh số chưa đo được hiệu quả phòng ngừa hay hiệu ứng lan truyền."),
+  },
+  138: {
+    paper: ["Corporate Green Bond Issuances: An International Evidence","Journal of Risk and Financial Management · 2020","10.3390/jrfm13020025"], journal: jrfm, license: "by",
+    analysis: bi("The international study relates green issuance to firm performance and investor reactions. An issue label is observable, but it does not establish how proceeds were spent. Reconciling allocations creates a separate, auditable measure of disclosure quality.",
+      "Bài báo quốc tế phân tích kết quả doanh nghiệp và phản ứng của nhà đầu tư khi phát hành trái phiếu xanh. Nhãn xanh không chứng minh vốn được dùng vào việc gì. Đối chiếu số vốn phân bổ tạo ra một thước đo riêng có thể kiểm tra lại."),
+  },
+  139: {
+    paper: ["The Unusual Trading Volume and Earnings Surprises in China’s Market","Journal of Risk and Financial Management · 2020","10.3390/jrfm13100244"], journal: jrfm, license: "by",
+    analysis: bi("The paper tests how unusual volume relates to earnings surprises in China under short-sale constraints. Normalising by trading history is portable; dividend and meeting notices carry different information and must not be labelled earnings surprises.",
+      "Bài báo kiểm tra quan hệ giữa khối lượng bất thường và bất ngờ lợi nhuận ở Trung Quốc khi bán khống bị hạn chế. Có thể kế thừa cách chuẩn hóa theo lịch sử giao dịch, nhưng thông báo cổ tức hay đại hội không phải là tin bất ngờ về lợi nhuận."),
+  },
+  140: {
+    paper: ["Does Chinese-style margin trading promote the high-quality development of listed companies?","PLOS ONE · 2023","10.1371/journal.pone.0284947"], journal: plos, license: "by",
+    analysis: bi("The Chinese study uses changes in margin eligibility and a difference-in-differences design to examine listed firms. Eligibility concerns the borrower’s security. Here the unit is a broker balance sheet, so a filtered lending ratio does not identify a reform effect.",
+      "Bài báo dùng phương pháp khác biệt kép khi danh sách cổ phiếu được giao dịch ký quỹ ở Trung Quốc thay đổi. Đơn vị ở đây lại là công ty chứng khoán cho vay. Xu hướng tỷ trọng cho vay trên bảng cân đối không đo tác động của cải cách."),
   },
   189: cogent("Financial development, inclusion, credit supply and economic growth: an empirical study of East Africa", 2026, "2025.2609348",
     bi("The paper uses annual observations for seven countries over 1990–2023, principal components and dynamic panels with heterogeneous responses. Credit supply matters in the short run; long-run patterns also involve development and inclusion. Compare Vietnam with eligible ASEAN and income peers, estimating index weights in training years only. Distinguish a drop in GDP from a surge in credit before labelling a divergence. The Vietnam chart is descriptive and does not establish the paper’s long-run relationships.",

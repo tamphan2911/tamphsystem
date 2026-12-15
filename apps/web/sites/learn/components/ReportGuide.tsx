@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { marketStudies } from "../lib/researchGallery/theses/market-labs/studies";
 import katex from "katex";
 import { ArrowRight, Download } from "lucide-react";
 import { paperHref, topicHref, type Topic } from "../lib/researchGallery/theses/model";
@@ -19,6 +20,7 @@ export function ReportGuide({topic,l}:{topic:Topic;l:0|1}){
   const id=topic.id,p=reports[id]!,paper=primaryStudies[id]!,table=observationsFor(id);
   const tr=(a:string,b:string)=>l?b:a;
   const path="/api/learn/theses/"+topic.slug+"/";
+  const study=marketStudies[id];
   const sec=[18,19,21,22,23,118,119,120].includes(id);
   const forecast=[19,23,120].includes(id);
   const market=id===24||id===25;
@@ -47,6 +49,7 @@ export function ReportGuide({topic,l}:{topic:Topic;l:0|1}){
     <section className={section}>
       <h2 className={heading}>3. {tr("Replication data","Dữ liệu thực hành")}</h2>
       <p>{p.dataNote?.[l]??source}</p>
+      {study&&<div className="flex flex-wrap gap-x-4">{study.sources.map(([name,url])=><a className={link} key={url} href={url}>{name}</a>)}</div>}
       {sec&&<a className={link} href="https://www.sec.gov/search-filings/edgar-application-programming-interfaces">SEC · Company Facts / EDGAR</a>}
       {[18,19].includes(id)&&<div className="flex flex-wrap gap-3">
         {[["2020-09-26","0000320193-20-000096"],["2021-09-25","0000320193-21-000105"],["2022-09-24","0000320193-22-000108"],["2023-09-30","0000320193-23-000106"],["2024-09-28","0000320193-24-000123"],["2025-09-27","0000320193-25-000079"]].map(([end,acc])=>
@@ -66,18 +69,23 @@ export function ReportGuide({topic,l}:{topic:Topic;l:0|1}){
       <div className="flex flex-wrap gap-x-4 text-[14px]">{topic.sources.map(s=><a key={s.href} className={link} href={s.href}>{s.name}</a>)}</div>
     </section>
     <section className={section}>
-      <h2 className={heading}>4. {tr("Reproduce the benchmark","Tái lập phương pháp đối chứng")}</h2>
-      <p>{tr("Keep the CSV and notebook together. Run the cells in order. Match the first output to the app before changing mode. This implements the teaching benchmark, not every model from the article.",
+      <h2 className={heading}>4. {study?tr("Estimate the model","Ước lượng mô hình"):tr("Reproduce the benchmark","Tái lập phương pháp đối chứng")}</h2>
+      <p>{study?tr("Run the CSV and notebook together, then compare the first row with the app in the same mode. The model tests the local question, not every specification in the paper.","Đặt tệp CSV cùng thư mục với sổ tay. Chạy lần lượt rồi so dòng đầu với ứng dụng ở cùng chế độ. Mô hình kiểm tra câu hỏi tại Việt Nam, không tái lập mọi ước lượng trong bài báo."):tr("Keep the CSV and notebook together. Run the cells in order. Match the first output to the app before changing mode. This implements the teaching benchmark, not every model from the article.",
        "Đặt CSV và sổ tay trong cùng thư mục. Chạy lần lượt các ô lệnh. Đối chiếu kết quả đầu với ứng dụng trước khi đổi chế độ. Bài thực hành triển khai phương pháp đối chứng, không phải toàn bộ mô hình của bài báo.")}</p>
       <div className="overflow-x-auto bg-learn-raised px-3 text-learn-text" dangerouslySetInnerHTML={{__html:katex.renderToString(p.equation,{displayMode:true})}}/>
       <p>{p.procedure[l]}</p>
-      <p>{topic.design[l]}</p>
+      {study&&<div className="border-l-2 border-learn-accent pl-4">
+        <h3 className="font-semibold text-learn-text">{tr("Reading the results","Cách đọc kết quả")}</h3>
+        <p>{study.columns[l].join(" · ")}</p>
+        <p>{study.interpret[l]}</p>
+      </div>}
+      {!study&&<p>{topic.design[l]}</p>}
     </section>
     <section className={section}>
       <h2 className={heading}>5. {tr("Extend the study","Mở rộng nghiên cứu")}</h2>
       <p className="text-learn-text">{topic.method}</p>
       <p>{p.extension[l]}</p>
-      <p>{p.dataNote?tr("Record the first and last test date, units and number of usable windows. Plot the benchmark and held-out values, then compare losses against an alternative using exactly those dates.","Ghi ngày đầu và cuối tập thử, đơn vị và số cửa sổ đủ dữ liệu. Vẽ kết quả đối chứng cùng số thực tế, sau đó so sai số với phương pháp khác trên đúng các ngày đó."):market?tr("Include a table of weekly coverage and a separate test for shortened weeks. Show how the conclusion changes if the least liquid securities are missing. Label return-based results as descriptive until corporate actions have been reconciled.",
+      <p>{study?topic.design[l]:p.dataNote?tr("Record the first and last test date, units and number of usable windows. Plot the benchmark and held-out values, then compare losses against an alternative using exactly those dates.","Ghi ngày đầu và cuối tập thử, đơn vị và số cửa sổ đủ dữ liệu. Vẽ kết quả đối chứng cùng số thực tế, sau đó so sai số với phương pháp khác trên đúng các ngày đó."):market?tr("Include a table of weekly coverage and a separate test for shortened weeks. Show how the conclusion changes if the least liquid securities are missing. Label return-based results as descriptive until corporate actions have been reconciled.",
         "Lập bảng độ phủ từng tuần và kiểm tra riêng tuần ít phiên. Nêu ảnh hưởng của việc thiếu mã kém thanh khoản nhất. Chỉ mô tả kết quả theo lợi suất khi chưa đối chiếu các sự kiện doanh nghiệp."):forecast?tr("Tabulate forecasts by cutoff date, showing the observation window, baseline, estimate and realised value. Plot paired errors. Report when the more complex model loses and avoid explanations that rely on future information.",
         "Lập bảng theo ngày dự báo với cửa sổ quan sát, dự báo đối chứng, dự báo mới và giá trị thực. Vẽ sai số từng cặp. Nêu trường hợp mô hình phức tạp kém hơn và không giải thích bằng thông tin chưa có lúc dự báo."):
         tr("Build a result table with issuer, period, evidence location, output and independent review. Present one false alert and one missed item. Separate errors caused by source coverage from those caused by the model before recommending a deployment threshold.",
@@ -85,7 +93,7 @@ export function ReportGuide({topic,l}:{topic:Topic;l:0|1}){
     </section>
     <section id="study-application" className={section+" scroll-mt-24"}>
       <h2 className={heading}>6. {p.title[l]}</h2>
-      <Link className={button} href={topicHref(topic)+"/lab"}>{tr("Open the benchmark","Mở ứng dụng thực hành")}<ArrowRight size={16}/></Link>
+      <Link className={button} href={topicHref(topic)+"/lab"}>{study?tr("Run the model","Chạy mô hình"):tr("Open the benchmark","Mở ứng dụng thực hành")}<ArrowRight size={16}/></Link>
       <p>{tr("Proposed full product","Sản phẩm đầy đủ đề xuất")}: {topic.product[l]}</p>
     </section>
   </div>;

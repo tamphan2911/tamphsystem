@@ -1,3 +1,4 @@
+import { marketNotebook, marketPrograms } from "../market-labs/programs";
 import type { Topic } from "../model";
 import { primaryStudies } from "../primary-studies";
 import { reports } from "./studies";
@@ -167,6 +168,7 @@ out = df[(df.number>0)&(df.score>0)].sort_values('score',ascending=False,kind='s
 };
 
 export function reportNotebook(t:Topic,l:0|1){
+  if(marketPrograms[t.id])return marketNotebook(t,l);
   const id=t.id,p=reports[id]!,paper=primaryStudies[id]!,table=observationsFor(id);
   const tr=(a:string,b:string)=>l?b:a;
   const cells:object[]=[];

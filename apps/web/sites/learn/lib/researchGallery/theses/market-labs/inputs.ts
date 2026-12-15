@@ -1,0 +1,19 @@
+import { observationsFor, reportCsv } from "../report-labs/data";
+import { marketPrograms, prepare, sklearnIds } from "./programs";
+import { marketStudies } from "./studies";
+import fits from "./fits.json";
+
+export function marketInputs(id:number,l:0|1) {
+  const study=marketStudies[id],program=marketPrograms[id];
+  if(!study||!program)return null;
+  const initial=fits[String(id) as keyof typeof fits].map(mode=>mode.map((row):[string,number,number,number]=>{
+    const [label,value,reference,extra]=row;
+    if(typeof label!=="string"||typeof value!=="number"||typeof reference!=="number"||typeof extra!=="number")
+      throw new Error("Invalid saved fit for topic "+id);
+    return [label,value,reference,extra];
+  }));
+  const data=JSON.stringify(reportCsv(id));
+  return {id,l,initial,code:["import io","stream = io.StringIO("+data+")",prepare,...program].join("\n"),
+    sklearn:sklearnIds.includes(id), count:observationsFor(id).length-1,
+    columns:study.columns[l],modes:study.modes[l],chart:study.chart,interpret:study.interpret[l]};
+}

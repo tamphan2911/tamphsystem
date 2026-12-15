@@ -1,0 +1,407 @@
+import type { Topic } from "../model";
+import { primaryStudies } from "../primary-studies";
+import { marketStudies } from "./studies";
+
+export const prepare = `import csv, io, json, math, itertools
+from datetime import date
+from collections import defaultdict
+import numpy as np
+
+def day(value):
+    return date.fromisoformat(value).toordinal()
+
+def column(name):
+    a = np.array([float(r[name]) for r in rows])
+    assert np.isfinite(a).all(), name
+    return a
+
+def partition(dates):
+    dates = np.array(dates)
+    levels = np.unique(dates)
+    cut = levels[int(.7 * len(levels))]
+    return dates < cut, dates >= cut
+
+def ridge(x, y, penalty=1.0, weights=None):
+    weights = np.ones(len(y)) if weights is None else weights
+    p = np.eye(x.shape[1]) * penalty
+    p[0, 0] = 0
+    return np.linalg.solve((x.T*weights) @ x+p, (x.T*weights) @ y)
+
+def groups(key):
+    parts = defaultdict(list)
+    for r in rows:
+        parts[r[key]].append(r)
+    return parts
+
+rows = list(csv.DictReader(stream))
+assert rows and all(None not in r and all(r.values()) for r in rows)
+out = []
+def emit(label, estimate, reference, extra):
+    out.append([str(label)] + [round(float(v), 6) for v in (estimate, reference, extra)])`;
+
+// Splitting preparation and estimation keeps the notebook cells identical to the lab.
+export const marketPrograms: Partial<Record<number,[string,string]>> = {
+  29: [`funds = groups("fund")
+tickers = sorted({r["ticker"] for r in rows})
+weights = {f:{r["ticker"]:float(r["weightPct"]) for r in block} for f,block in funds.items()}
+assert all(len(weights[f]) == len(funds[f]) and 0 < sum(weights[f].values()) <= 100 for f in funds)
+vectors = {f:np.array([w.get(t, 0) for t in tickers]) for f,w in weights.items()}
+pairs = {}
+for a,b in itertools.combinations(vectors, 2):
+    u,v = vectors[a],vectors[b]
+    shared = np.minimum(u,v).sum()
+    pairs[a,b] = (shared / np.maximum(u,v).sum(), shared)`,
+`threshold = [.25, .40, .55][mode]
+# Single-link communities: merge every connected pair, including indirect links.
+component = {f:{f} for f in funds}
+for (a,b),(similarity,_) in pairs.items():
+    if similarity >= threshold:
+        union = component[a] | component[b]
+        for f in union:
+            component[f] = union
+for (a,b),(score,mass) in sorted(pairs.items(),key=lambda p:-p[1][0]):
+    emit(a+" / "+b, score, mass, int(b in component[a]))`],
+  127: [`from sklearn.ensemble import RandomForestRegressor
+assert all(day(r["priorDate"]) < day(r["date"]) for r in rows)
+train, test = partition([r["date"] for r in rows])
+tenor = column("years")
+x = np.c_[tenor, np.log(column("offerBn")), column("initial"), column("priorPct")]
+y = 100*(column("awardPct")-column("priorPct"))
+forest = RandomForestRegressor(n_estimators=80, min_samples_leaf=5, max_features=.75, random_state=41)
+forest.fit(x[train], y[train])
+leaves = forest.apply(x[train])
+order = y[train].argsort()`,
+`q = [.5,.1,.9][mode]
+for i in np.flatnonzero(test):
+    matches = leaves == forest.apply(x[i:i+1])
+    weights = (matches/matches.sum(axis=0)).mean(axis=1)
+    j = np.searchsorted(weights[order].cumsum(),q)
+    peer = y[train & (tenor==tenor[i])]
+    if len(peer):
+        emit(rows[i]["date"]+" "+rows[i]["bond"], y[train][order[j]], y[i], np.median(peer))`],
+  128: [`x = np.array([column(k) for k in rows[0] if k!="date"]).T
+dates = [r["date"] for r in rows]
+mask = np.diff([day(d) for d in dates]) <= 10
+changes = 100*np.diff(x,axis=0)[mask]
+shape = changes-changes.mean(axis=1,keepdims=True)
+center = np.median(shape,axis=0)
+mad = 1.4826*np.median(abs(shape-center),axis=0)
+z = np.clip(shape-center,-3*np.maximum(mad,.1),3*np.maximum(mad,.1))
+z -= z.mean(axis=0)
+u,s,v = np.linalg.svd(z,full_matrices=False)`,
+`loading = v[mode]
+if loading[abs(loading).argmax()] < 0:
+    loading = -loading
+factor = z @ loading
+# Two-sided CUSUM, restarted on crossing four standard deviations.
+pos = neg = 0
+for label,f,shift in zip(np.array(dates[1:])[mask],factor,changes.mean(axis=1)):
+    standardized = f/max(factor.std(),1e-8)
+    pos,neg = max(0,pos+standardized-.5),min(0,neg+standardized+.5)
+    alarm = int(pos >= 4)-int(neg <= -4)
+    emit(label, f, shift, alarm)
+    if alarm:
+        pos = neg = 0`],
+  129: [`x = np.c_[column("years"), np.log(column("faceBn")), column("couponPct")]
+kind = np.array([r["floating"] for r in rows])
+delta = abs(x[:,None]-x[None,:])/np.maximum(np.ptp(x,axis=0),1e-8)
+distance = (delta.sum(axis=2)+(kind[:,None]!=kind[None,:]))/4`,
+`k = [2,3,4][mode]
+# Exact search over the small pilot, not a random initialisation.
+choices = itertools.combinations(range(len(rows)),k)
+medoids = list(min(choices,key=lambda c:distance[:,c].min(axis=1).sum()))
+membership = distance[:,medoids].argmin(axis=1)
+for i,g in enumerate(membership):
+    a = distance[i,medoids[g]]
+    b = np.partition(distance[i,medoids],1)[1]
+    emit(rows[i]["bond"]+" / "+rows[medoids[g]]["bond"], a, b, g+1)`],
+  130: [`time = np.array([day(r["observedThrough"])-day(r["start"]) for r in rows])
+status = column("event")==1
+x = np.c_[np.log(column("faceBn")),column("years")]
+assert (time>0).all() and status.any()
+grid = np.unique(np.r_[0,time])
+def km(indices):
+    t,e = time[indices],status[indices]
+    return np.cumprod([1-((t==d)&e).sum()/max(1,(t>=d).sum()) for d in grid])
+
+def logrank(indices,left):
+    score = variance = 0.
+    t,e = time[indices],status[indices]
+    for d in np.unique(t[e]):
+        risk = t>=d
+        hits = (t==d)&e
+        n,m = risk.sum(),hits.sum()
+        p = left[risk].mean()
+        score += left[hits].sum()-m*p
+        variance += m*p*(1-p)*(n-m)/max(n-1,1)
+    return score**2/max(variance,1e-9)`,
+`def grow(indices,query,depth=0):
+    best,split = 0,None
+    if depth<3 and status[indices].any():
+        for j in rng.choice(2,1):
+            for cut in np.unique(x[indices,j]):
+                left = x[indices,j]<=cut
+                if min(left.sum(),(~left).sum())<3:
+                    continue
+                gain = logrank(indices,left)
+                if gain>best:
+                    best,split = gain,indices[left if query[j]<=cut else ~left]
+    return km(indices) if split is None else grow(split,query,depth+1)
+
+rng = np.random.default_rng(17)
+query = x[[0,3,8][mode]]
+pred = np.mean([grow(rng.integers(len(x),size=len(x)),query) for _ in range(100)],axis=0)
+for d,p,b in zip(grid,pred,km(np.arange(len(x)))):
+    emit(d,100*p,100*b,(time>=d).sum())`],
+  131: [`from sklearn.ensemble import GradientBoostingRegressor
+lag = np.array([day(r["posted"])-day(r["eventDate"]) for r in rows])
+event = np.array([r["event"]=="issue" for r in rows])
+x = np.c_[event, np.log(column("faceBn"))]
+assert (lag>=0).all()`,
+`q = [.5,.8,.9][mode]
+fit = GradientBoostingRegressor(loss="quantile",alpha=q,n_estimators=60,
+    max_depth=2,min_samples_leaf=3,random_state=18).fit(x,lag)
+for r,y,p,key in zip(rows,lag,fit.predict(x),event):
+    emit(r["bond"],p,y,np.median(lag[event==key]))`],
+  132: [`y = column("changePct")
+year = np.array([r["first"][:4] for r in rows])
+sector = np.array([r["sector"] for r in rows])
+hnx = np.array([r["venue"]=="HNX" for r in rows])
+vol = np.log(column("volume"))
+def effects(g):
+    return (g[:,None]==np.unique(g)).astype(float)
+x = np.c_[np.ones(len(y)),hnx,vol-vol.mean(),effects(year),effects(sector)]`,
+`# Huber IRLS with Gaussian shrinkage of sector and year intercepts.
+penalty = [3.,.5,12.][mode]
+prior = np.diag([0.,0.,0.]+[penalty]*(x.shape[1]-3))
+beta = np.zeros(x.shape[1])
+for step in range(40):
+    residual = y-x@beta
+    scale = max(1e-6,1.4826*np.median(abs(residual-np.median(residual))))
+    w = np.minimum(1,1.345*scale/np.maximum(1e-8,abs(residual)))
+    beta = np.linalg.solve((x.T*w)@x+prior,(x.T*w)@y)
+for r,g,value,p in zip(rows,year,y,x@beta):
+    emit(g+" "+r["venue"]+" "+r["issuer"],p,value,np.median(y[year==g]))`],
+  133: [`def hit(r):
+    ref,close = [round(1000*float(r[key])) for key in ("reference","close")]
+    hnx = r["exchange"]=="HNX"
+    band = 10 if hnx else 7
+    tick = 100 if hnx or ref>=50000 else 50 if ref>=10000 else 10
+    high = max(ref+tick, (ref*(100+band)//(100*tick))*tick)
+    low = min(ref-tick, -(-ref*(100-band)//(100*tick))*tick)
+    return None if close>high or close<low else int(close==high)-int(close==low)
+
+panel = []
+for symbol, block in groups("ticker").items():
+    block.sort(key=lambda r:r["date"])
+    volume = np.array([float(r["volume"]) for r in block])
+    for i in range(10,len(block)-1):
+        r,n = block[i:i+2]
+        now,later = hit(r),hit(n)
+        if None in (now,later) or day(n["date"])-day(r["date"])>7:
+            continue
+        move = 100*(float(r["close"])/float(r["reference"])-1)
+        panel.append((n["date"],symbol,abs(later),abs(now),abs(move),
+            np.log(volume[i]/np.median(volume[i-10:i])),int(r["exchange"]=="HNX")))
+panel.sort()
+train,test = partition([p[0] for p in panel])
+y = np.array([p[2] for p in panel])
+x = np.c_[np.ones(len(panel)),np.array([p[3:] for p in panel])]
+assert 0<y[train].sum()<train.sum()`,
+`from sklearn.linear_model import LogisticRegression
+model = LogisticRegression(class_weight={0:1,1:[15,5,30][mode]},max_iter=500)
+model.fit(x[train,1:],y[train])
+alerts = model.predict(x[test,1:])
+for symbol in sorted(groups("ticker")):
+    m = np.array([p[1]==symbol for p in panel])[test]
+    actual = y[test][m]
+    pred = alerts[m]
+    base = x[test,1][m]
+    emit(symbol+" TP",pred@actual,base@actual,actual.sum())
+    emit(symbol+" FP",pred@(1-actual),base@(1-actual),(1-actual).sum())
+    emit(symbol+" FN",(1-pred)@actual,(1-base)@actual,actual.sum())`],
+  134: [`panel = []
+for ticker,block in groups("ticker").items():
+    block.sort(key=lambda r:r["date"])
+    for r,n in zip(block,block[1:]):
+        if day(n["date"])-day(r["date"])>7:
+            continue
+        flow = (float(r["bought"])-float(r["sold"]))/float(r["volume"])
+        move = abs(float(r["close"])/float(r["reference"])-1)
+        cost = 100*abs(float(n["close"])/float(n["reference"])-1)/(float(n["volume"])/1e6)
+        panel.append((n["date"],ticker,flow,move,cost))
+panel.sort()
+train,test = partition([p[0] for p in panel])
+flow,move,y = np.array([p[2:] for p in panel]).T
+stress = move>np.quantile(move[train],[.75,.5,.9][mode])`,
+`def splines(f):
+    return np.c_[f,np.maximum(0,f-.05),np.maximum(0,f-.15)]
+base = np.c_[np.ones(len(y)),stress,splines(abs(flow))]
+sales = splines(np.maximum(0,-flow))
+x = np.c_[base,sales,sales*stress[:,None]]
+def estimate(a):
+    return a[test]@ridge(a[train],np.log1p(y[train]),.1)
+full,null = estimate(x),estimate(base)
+for ticker in sorted(groups("ticker")):
+    for neg in (False,True):
+        pick = (np.array([p[1]==ticker for p in panel]) & ((flow<0)==neg) & (flow!=0))[test]
+        if pick.any():
+            emit(ticker+(" −" if neg else " +"),full[pick].mean(),np.log1p(y[test][pick]).mean(),null[pick].mean())`],
+  135: [`cycles = np.array([r["expiry"] for r in rows])
+train,test = partition(cycles)
+days = np.array([day(r["expiry"])-day(r["date"]) for r in rows])
+share = column("nextVolume")/(column("nearVolume")+column("nextVolume"))
+spread = column("near")-column("next")
+def basis(a,knots):
+    return np.c_[a,np.maximum(a[:,None]-np.array(knots),0)]`,
+`time = basis(days/30,[.1,.25,.5])
+liquidity = basis(share,[.01,.1,.5])
+x = np.c_[np.ones(len(days)),time,liquidity]
+if mode==1:
+    x = np.c_[np.ones(len(days)),time]
+pred = x@ridge(x[train],spread[train],[.2,.2,2][mode])
+for i in np.flatnonzero(test):
+    matched = spread[train & (days==days[i])]
+    if len(matched):
+        emit(rows[i]["date"],pred[i],spread[i],np.median(matched))`],
+  136: [`total = sum(column(k) for k in ("nearOI","nextOI","quarterOI","farOI"))
+bucket = np.array([(day(r["expiry"])-day(r["date"]))//7 for r in rows])
+z = np.log(total)
+z -= np.array([np.median(z[bucket==b]) for b in bucket])
+z = (z-z.mean())/max(z.std(),1e-9)
+# Integrated normal likelihood relative to a zero mean; variance fixed at one.
+def evidence(block):
+    v = [1.,.25,4.][mode]
+    return .5*(v*block.sum()**2/(1+len(block)*v)-np.log1p(len(block)*v))`,
+`cuts = np.arange(10,len(z)-9)
+log_weights = [evidence(z)]
+for i in cuts:
+    log_weights.append(evidence(z[:i])+evidence(z[i:])-np.log(len(cuts)))
+posterior = np.exp(log_weights-np.max(log_weights))
+posterior /= posterior.sum()
+for i,p in zip(cuts,posterior[1:]):
+    emit(rows[i]["date"],100*p,100*posterior[0],z[i])`],
+  137: [`from sklearn.tree import DecisionTreeRegressor
+matches = []
+for week,block in sorted(groups("date").items()):
+    def remaining(r):
+        return float(r["leftYears"])
+    def age(r):
+        return float(r["originalYears"])-remaining(r)
+    candidates = []
+    for a,b in itertools.combinations(sorted(block,key=age),2):
+        gap = abs(remaining(a)-remaining(b))
+        if gap<=[.5,.25,1.][mode] and age(b)-age(a)>=1:
+            candidates.append((gap,a,b))
+    used = set()
+    for gap,a,b in sorted(candidates,key=lambda t:t[0]):
+        if used.intersection([a["bond"],b["bond"]]):
+            continue
+        used.update([a["bond"],b["bond"]])
+        matches.append((week,a["bond"]+"/"+b["bond"],remaining(a),age(b)-age(a),gap,
+            np.log(float(a["turnoverBn"])/float(b["turnoverBn"]))))`,
+`train,test = partition([m[0] for m in matches])
+x = np.array([m[2:5] for m in matches])
+y = np.array([m[-1] for m in matches])
+tree = DecisionTreeRegressor(max_depth=3,min_samples_leaf=6,random_state=1)
+tree.fit(x[train],y[train])
+for i,p in zip(np.flatnonzero(test),tree.predict(x[test])):
+    emit(matches[i][0]+" "+matches[i][1],p,y[i],np.median(y[train]))`],
+  138: [`query = ["allocated wind power","allocated electric vehicles","allocated financing refinancing"][mode].split()
+docs = [r["evidence"].lower().split() for r in rows if r["stage"]=="allocation"]
+average = np.mean(list(map(len,docs)))
+total = sum(float(r["amountBn"]) for r in rows if r["stage"]=="issue")
+def bm25(doc):
+    value = 0
+    for word in query:
+        df = sum(word in d for d in docs)
+        tf = doc.count(word)
+        value += math.log(1+(len(docs)-df+.5)/(df+.5))*tf*2.2/(tf+1.2*(.25+.75*len(doc)/average))
+    return value`,
+`for r,doc in zip([r for r in rows if r["stage"]=="allocation"],docs):
+    topic = "wind" if "wind" in doc else "transport" if "vehicles" in doc else "?"
+    eligible = "allocated" in doc and topic==r["category"]
+    amount = float(r["amountBn"])
+    emit(str(r["page"])+" · "+" ".join(doc),bm25(doc),amount,100*eligible*amount/total)
+out.sort(key=lambda r:-r[1])`],
+  139: [`rows.sort(key=lambda r:r["announcement"])
+train,test = partition([r["announcement"] for r in rows])
+volume = column("priorMedianVolume")
+y = np.log(column("eventMeanVolume")/volume)
+div = np.array([int(r["type"]=="dividend") for r in rows])
+venue = np.array([int(r["venue"]=="HNX") for r in rows])
+v = np.log(volume)-np.log(volume[train]).mean()
+x = np.c_[np.ones(len(rows)),div,venue,v]
+if mode==1:
+    x = np.c_[x,div*v]
+elif mode==2:
+    x = x[:,[0,2,3]]`,
+`beta = np.linalg.lstsq(x[train],y[train],rcond=None)[0]
+for i in np.flatnonzero(test):
+    r = rows[i]
+    peers = y[train & (venue==venue[i])]
+    emit(r["announcement"]+" "+r["issuer"]+" "+r["type"],x[i]@beta,y[i],100*np.mean(peers<=y[i]))`],
+  140: [`ratios = {(r["issuer"],r["year"]):100*float(r["loansBn"])/float(r["assetsBn"]) for r in rows}
+assert len(ratios)==len(rows) and all(0<=x<=100 for x in ratios.values())
+def update(mean,var,value,elapsed):
+    variance = var+elapsed*[9,1,36][mode]
+    residual = value-mean
+    noise = 16*max(1,abs(residual)/(1.5*np.sqrt(variance+16)))
+    gain = variance/(variance+noise)
+    return mean+gain*residual,(1-gain)*variance`,
+`for name,block in groups("issuer").items():
+    mean,var,last = None,16,0
+    for r in sorted(block,key=lambda r:r["year"]):
+        year = r["year"]
+        value = ratios[name,year]
+        peers = [x for (f,t),x in ratios.items() if f!=name and t==year]
+        if mean is None:
+            mean = value
+        else:
+            mean,var = update(mean,var,value,int(year)-last)
+        last = int(year)
+        if peers:
+            emit(name+" "+year,mean,value,np.median(peers))`],
+};
+
+export const sklearnIds = [127,131,133,137];
+
+export function marketNotebook(topic:Topic,l:0|1){
+  const id=topic.id, guide=marketStudies[id]!, paper=primaryStudies[id]!;
+  const [features,model]=marketPrograms[id]!;
+  const cells:object[]=[];
+  const md=(source:string)=>cells.push({id:"step-"+cells.length,cell_type:"markdown",metadata:{},source});
+  const code=(source:string)=>cells.push({id:"code-"+cells.length,cell_type:"code",metadata:{},execution_count:null,outputs:[],source});
+  const tr=(en:string,vi:string)=>l?vi:en;
+  const filename=topic.slug+".csv";
+  md("# "+guide.title[l]+"\n\n"+topic.question[l]+"\n\n["+paper.paper[0]+"](https://doi.org/"+paper.paper[2]+")\n\n"+paper.analysis![l]);
+  md(tr("## 1. Audit the sample\nPut the downloaded CSV beside this notebook. Use a Python 3 kernel with numpy, pandas, matplotlib and scikit-learn. Run from the top when you change inputs; never fill a missing observation with zero.",
+    "## 1. Kiểm tra dữ liệu\nĐặt tệp CSV đã tải cùng thư mục với sổ tay. Chọn môi trường Python 3 có numpy, pandas, matplotlib và scikit-learn. Mỗi lần thay dữ liệu, chạy lại từ đầu. Không tự thay giá trị thiếu bằng số 0.")+"\n\n"+guide.dataNote![l]);
+  code(`from pathlib import Path
+import pandas as pd
+import matplotlib.pyplot as plt
+import io
+stream = io.StringIO(Path("${filename}").read_text(encoding="utf-8-sig"))
+${prepare}
+data = pd.DataFrame(rows)
+display(data.head())
+display(data.nunique())
+assert not data.duplicated().any()`);
+  md(tr("## 2. Define the observation and construct inputs","## 2. Xác định đơn vị quan sát và lập biến")+"\n\n"+guide.procedure[l]+"\n\n"+guide.modes[l].map((name,i)=>"- mode = "+i+": "+name).join("\n"));
+  code(`mode = 0
+assert mode in range(${guide.modes[l].length})
+out = []
+${features}`);
+  md(tr("## 3. Estimate and compare","## 3. Ước lượng và đối chiếu")+"\n\n$$"+guide.equation+"$$\n\n"+guide.interpret[l]);
+  code(model+"\nresult = pd.DataFrame(out, columns="+JSON.stringify(guide.columns[l])+")\nassert len(result) and np.isfinite(result.iloc[:,1:].values).all()\ndisplay(result.head(10))");
+  md(tr("## 4. Inspect the output\nMatch the first rows and the units against the app. The figure follows the row order; labels are in the table. Change mode in step 2 and rerun from there before comparing.",
+    "## 4. Đọc kết quả\nĐối chiếu các dòng đầu và đơn vị với ứng dụng. Trục ngang theo thứ tự dòng, nhãn nằm ở cột đầu của bảng. Đổi chế độ ở bước 2 rồi chạy lại từ đó để so sánh."));
+  code(`ax = result.iloc[:,1:${guide.chart==="bars"?2:3}].plot(kind="${guide.chart==="line"?"line":"bar"}",figsize=(11,4),rot=45)
+ax.set_title(${JSON.stringify(guide.title[l])})
+ax.set_xlabel("${tr("Result row","Dòng kết quả")}")
+plt.tight_layout()
+plt.show()`);
+  md(tr("## 5. Report limits and plan a robustness check","## 5. Nêu giới hạn và kiểm tra độ bền")+"\n\n"+guide.extension[l]+"\n\n"+topic.design[l]);
+  code('result.to_csv("'+topic.slug+'-results-"+str(mode)+".csv",index=False,encoding="utf-8-sig")');
+  return {nbformat:4,nbformat_minor:5,metadata:{kernelspec:{name:"python3",language:"python",display_name:"Python 3"}},cells};
+}

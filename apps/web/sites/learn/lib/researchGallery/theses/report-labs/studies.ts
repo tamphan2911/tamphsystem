@@ -1,5 +1,6 @@
 import type { LocalText } from "../../fields";
-type Exercise = {
+import { marketStudies } from "../market-labs/studies";
+export type Exercise = {
   title: LocalText;
   modes: [string[],string[]];
   equation: string;
@@ -9,6 +10,7 @@ type Exercise = {
 };
 
 export const reports: Partial<Record<number, Exercise>> = {
+  ...marketStudies,
   17: {
     title: ["Risk atlas", "Bản đồ rủi ro"],
     modes: [["Liquidity","Operations","Market"],["Thanh khoản","Vận hành","Thị trường"]],
