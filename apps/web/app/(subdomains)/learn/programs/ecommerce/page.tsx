@@ -17,7 +17,7 @@ export default async function EcommerceRoadmapPage() {
   });
   const courses = new Map(published.map((course) => [course.id, course]));
   return (
-    <main className="mx-auto max-w-[72rem] pb-14 pt-6 sm:pt-10">
+    <div className="mx-auto max-w-[72rem] pb-14 pt-6 sm:pt-10">
       <Link href={catalogHref("all", "", undefined, "grid", { program: "ECOMMERCE" })} className="learn-action inline-flex items-center gap-2 rounded-md py-1 text-[14px] text-learn-accent"><ArrowLeft aria-hidden="true" size={16} />{vi ? "Khóa học theo chương trình" : "Program courses"}</Link>
       <header className="max-w-3xl pb-6 pt-5">
         <p className="mb-2 text-[14px] font-semibold text-learn-accent">{vi ? "Chương trình đào tạo" : "Training program"}</p>
@@ -52,6 +52,6 @@ export default async function EcommerceRoadmapPage() {
           ))}
         </ul>
       </section>
-    </main>
+    </div>
   );
 }
