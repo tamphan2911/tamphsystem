@@ -31,7 +31,7 @@ function Chart({ rows, format, label }: { rows: DemoResult[]; format: (n: number
       <text x="1" y={y(0) - 4} className="fill-learn-muted text-[10px]">0</text>
       {max > 0 && <text x="1" y="19" className="fill-learn-muted text-[10px]">{format(max)}</text>}
       <path d={lines.join(" ")} fill="none" className="stroke-learn-accent" strokeWidth="2" />
-      {points.map(({ value, i }) => <circle key={i} cx={x(i)} cy={y(value)} r={points.length > 90 ? 1 : 3} className={rows[i]?.flag ? "fill-learn-text" : "fill-learn-accent"}><title>{rows[i]?.key}: {format(value)}</title></circle>)}
+      {points.map(({ value, i }) => <circle key={i} cx={x(i)} cy={y(value)} r={points.length > 90 ? 1 : 3} className={rows[i]?.flag ? "fill-learn-text" : "fill-learn-accent"}><title>{`${rows[i]?.key}: ${format(value)}`}</title></circle>)}
     </svg>
   </figure>;
 }
