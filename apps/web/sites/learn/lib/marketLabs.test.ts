@@ -9,10 +9,10 @@ import { observationsFor } from "./researchGallery/theses/report-labs/data";
 import { reports } from "./researchGallery/theses/report-labs/studies";
 import { reportNotebook } from "./researchGallery/theses/report-labs/notebook";
 
-test("Each new capital study uses the same estimator in the browser and both notebooks",()=>{
-  const topics=thesisCatalogs.fintech.find(g=>g.slug==="markets")!.topics.filter(t=>t.id>=127||t.id===29);
-  assert.equal(topics.length,15);
-  assert.equal(new Set(topics.map(t=>t.paper[2])).size,15);
+test("Each new market study uses the same estimator in the browser and both notebooks",()=>{
+  const topics=thesisCatalogs.fintech.filter(g=>["markets","digital-assets"].includes(g.slug)).flatMap(g=>g.topics).filter(t=>(t.id>=127&&t.id<=148)||(t.id>=32&&t.id<=36)||t.id===29);
+  assert.equal(topics.length,28);
+  assert.equal(new Set(topics.map(t=>t.paper[2])).size,28);
   for(const t of topics){
     const source=primaryStudies[t.id]!;
     assert.equal(source.license,"by");
@@ -51,4 +51,17 @@ test("Estimated survival, allocation and break probabilities respect their denom
   for(const rows of marketInputs(138,0)!.initial)
     assert.equal(rows.reduce((s,r)=>s+r[3],0),100);
   assert.deepEqual(marketInputs(29,0)!.initial[0]![0],["VESAF / VMEEF",.517094,24.2,1]);
+});
+
+test("Digital asset studies preserve censoring and distinguish observed from inferred gaps",()=>{
+  for(const mode of marketInputs(32,0)!.initial)
+    mode.forEach((r,i)=>assert(!i||r[3]<=mode[i-1]![3]));
+  for(const mode of marketInputs(143,0)!.initial){
+    assert.equal(mode[0]![3],28);
+    assert.equal(mode.at(-1)![3],25);
+  }
+  const [stamp,coinbase]=marketInputs(148,0)!.initial;
+  assert(stamp!.some(r=>r[2]===100));
+  assert(coinbase!.every(r=>r[2]===0));
+  assert(observationsFor(144).slice(1).every(row=>![0,6].includes(new Date(String(row[0])+"Z").getUTCDay())));
 });

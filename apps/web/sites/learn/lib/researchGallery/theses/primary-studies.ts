@@ -359,6 +359,71 @@ export const primaryStudies: Partial<Record<number, Primary>> = {
     analysis: bi("The Chinese study uses changes in margin eligibility and a difference-in-differences design to examine listed firms. Eligibility concerns the borrower’s security. Here the unit is a broker balance sheet, so a filtered lending ratio does not identify a reform effect.",
       "Bài báo dùng phương pháp khác biệt kép khi danh sách cổ phiếu được giao dịch ký quỹ ở Trung Quốc thay đổi. Đơn vị ở đây lại là công ty chứng khoán cho vay. Xu hướng tỷ trọng cho vay trên bảng cân đối không đo tác động của cải cách."),
   },
+  32: {
+    paper: ["Intelligent design: stablecoins (in)stability and collateral during market turbulence","Financial Innovation · 2023","10.1186/s40854-023-00492-4"], journal: innovation, license: "by",
+    analysis: ["The paper studies collateral design around TerraUSD’s collapse and models cross-coin volatility. It motivates measuring persistence separately from depth. The March 2023 sample below covers different issuers and a different shock.",
+      "Bài báo nghiên cứu cơ chế bảo đảm quanh sự sụp đổ của TerraUSD và mô hình hóa biến động giữa các đồng tiền. Cần phân biệt mức lệch với thời gian lệch. Mẫu tháng 3/2023 bên dưới thuộc một cú sốc và nhóm phát hành khác."],
+  },
+  33: {
+    paper: ["Heterogeneity in the volatility spillover of cryptocurrencies and exchanges","Financial Innovation · 2024","10.1186/s40854-023-00585-0"], journal: innovation, license: "by",
+    analysis: ["Using four exchanges and six cryptocurrencies, the authors trace spillovers in time and frequency. The same token can have different roles by venue. Short-lived price disagreement therefore merits investigation, not an automatic arbitrage label.",
+      "Tác giả theo dõi lan truyền biến động trên bốn sàn và sáu đồng tiền theo thời gian và tần số. Cùng một tài sản có thể đóng vai trò khác nhau tùy sàn. Chênh giá ngắn chưa đủ để khẳng định có cơ hội kinh doanh chênh lệch."],
+  },
+  34: {
+    paper: ["Relations among Bitcoin Futures, Bitcoin Spot, Investor Attention, and Sentiment","Journal of Risk and Financial Management · 2023","10.3390/jrfm16110474"], journal: jrfm, license: "by",
+    analysis: ["Cointegration, error correction and asymmetric lag tests examine price discovery across futures and spot markets. Attention can be informative, but those tests do not identify a warning threshold for perpetual contracts.",
+      "Nghiên cứu dùng đồng liên kết, hiệu chỉnh sai số và độ trễ bất đối xứng để xem thị trường cơ sở và tương lai phản ánh thông tin ra sao. Sự chú ý có thể hữu ích nhưng không xác định ngưỡng cảnh báo hợp đồng vĩnh cửu."],
+  },
+  35: {
+    paper: ["Network Activity and Ethereum Gas Prices","Journal of Risk and Financial Management · 2023","10.3390/jrfm16100431"], journal: jrfm, license: "by",
+    analysis: ["The Ethereum study relates activity and gas prices with bootstrapped quantile regression. Conditional tails are useful for fee planning. Bitcoin has different block and fee economics, so neither gas units nor coefficients transfer.",
+      "Bài báo Ethereum dùng hồi quy phân vị với lấy mẫu lại để liên hệ hoạt động mạng và giá gas. Phân vị cao hữu ích khi dự trù phí. Bitcoin có cơ chế khối và phí khác, không thể chuyển nguyên đơn vị gas hay hệ số ước lượng."],
+  },
+  36: {
+    paper: ["Digital Asset Analytics for DeFi Protocol Valuation: An Explainable Optuna-Tuned Super Learner Ensemble Framework","Journal of Risk and Financial Management · 2026","10.3390/jrfm19010063"], journal: jrfm, license: "by",
+    analysis: ["The valuation paper stacks several nonlinear predictors for DeFi protocols. This addresses interactions but makes the source of a fall harder to isolate. The exercise asks whether a simple ETH adjustment removes the apparent shock.",
+      "Bài báo kết hợp nhiều mô hình phi tuyến để định giá giao thức DeFi. Cách đó mô tả tương tác nhưng khó truy nguồn một lần giảm. Bài thực hành kiểm tra mức giảm còn lại sau khi điều chỉnh theo ETH."],
+  },
+  141: {
+    paper: ["Portfolio diversification benefits of alternative currency investment in Bitcoin and foreign exchange markets","Financial Innovation · 2021","10.1186/s40854-021-00233-5"], journal: innovation, license: "by",
+    analysis: ["The article investigates diversification between Bitcoin and FX through spillovers, asymmetry and frequency connectedness. It highlights horizon dependence. A Vietnamese reporting currency adds a translation component that is distinct from diversification.",
+      "Nghiên cứu xét đa dạng hóa giữa Bitcoin và ngoại tệ qua lan truyền, bất đối xứng và liên kết theo tần số. Kết quả phụ thuộc thời hạn. Quy đổi sang đồng Việt Nam tạo thêm tác động tỷ giá khác với lợi ích đa dạng hóa."],
+  },
+  142: {
+    paper: ["Does the Design of Stablecoins Impact Their Volatility?","Journal of Risk and Financial Management · 2021","10.3390/jrfm14020042"], journal: jrfm, license: "by",
+    analysis: ["The authors compare volatility across stablecoin designs rather than assuming a common risk profile. A relative premium can arise even with small individual deviations. This comparison holds the quote currency fixed and varies the venue.",
+      "Tác giả so biến động giữa cơ chế stablecoin thay vì giả định rủi ro giống nhau. Chênh giá tương đối vẫn có thể xuất hiện khi từng đồng chỉ lệch ít. Bài thực hành cố định đồng tiền yết giá và thay đổi sàn."],
+  },
+  143: {
+    paper: ["Regime-Dependent Predictability of Cryptocurrency Distress: Cross-Sectional Evidence from Two Exchanges","Journal of Risk and Financial Management · 2026","10.3390/jrfm19080599"], journal: jrfm, license: "by",
+    analysis: ["A survivorship-inclusive study follows 609 Kraken coins and models persistent price distress across market regimes. It distinguishes predictive conditions from realised drawdowns. End of archive coverage is a different outcome and needs independent confirmation.",
+      "Nghiên cứu theo dõi 609 đồng trên Kraken, giữ cả mã rời mẫu để dự báo giảm giá kéo dài qua các trạng thái thị trường. Cần phân biệt điều kiện dự báo với mức giảm thực tế. Kết thúc chuỗi dữ liệu là biến khác, cần xác minh riêng."],
+  },
+  144: {
+    paper: ["On the factors of Bitcoin’s value at risk","Financial Innovation · 2021","10.1186/s40854-021-00297-3"], journal: innovation, license: "by",
+    analysis: ["The study extends autoregressive conditional VaR with candidate drivers at two tail levels. Estimates weaken when the evaluation period changes. A Vietnamese study must distinguish variable calendar gaps from a single trading day.",
+      "Nghiên cứu mở rộng VaR tự hồi quy có điều kiện với nhiều biến giải thích ở hai mức đuôi. Một số tác động yếu đi khi đổi giai đoạn. Khi định giá bằng VND phải phân biệt khoảng cách nhiều ngày với một phiên."],
+  },
+  145: {
+    paper: ["On the role of stablecoins in cryptoasset pricing dynamics","Financial Innovation · 2022","10.1186/s40854-022-00343-8"], journal: innovation, license: "by",
+    analysis: ["Cointegration and nonlinear tests examine whether stablecoins respond to demand or boost crypto rallies. The direction can differ by regime. Pair-level turnover here measures trading activity and does not identify the creation of new stablecoins.",
+      "Kiểm định đồng liên kết và phi tuyến xem stablecoin phản ứng với cầu hay thúc đẩy đợt tăng giá. Chiều liên hệ có thể đổi theo trạng thái. Doanh số từng cặp ở đây đo giao dịch, không xác định lượng phát hành mới."],
+  },
+  146: {
+    paper: ["Mega-whale driven decentralized lending protocols","Financial Innovation · 2026","10.1186/s40854-026-00956-3"], journal: innovation, license: "by",
+    analysis: ["The lending study identifies very large users from transaction histories across protocols and examines liquidity concentration. Aggregated inventory can reveal recovery shapes, but it does not identify wallet ownership or the behaviour of individual depositors.",
+      "Bài báo nhận diện người dùng lớn từ giao dịch trên nhiều giao thức cho vay và xem mức tập trung thanh khoản. Số dư tổng hợp cho thấy quỹ đạo phục hồi nhưng không nhận diện chủ ví hay hành vi từng người gửi."],
+  },
+  147: {
+    paper: ["Segmenting Bitcoin Transactions for Price Movement Prediction","Journal of Risk and Financial Management · 2024","10.3390/jrfm17030128"], journal: jrfm, license: "by",
+    analysis: ["The paper segments public Bitcoin transactions to predict price direction with machine learning. Disaggregation preserves information lost in total counts. Our alternative asks whether common network activity tracks volatility, not whether a token will rise.",
+      "Bài báo phân đoạn giao dịch Bitcoin công khai để dự báo chiều giá bằng học máy. Phân đoạn giữ thông tin mà tổng số giao dịch bỏ qua. Bài này hỏi hoạt động chung có đi cùng độ biến động hay không, không dự báo chiều tăng."],
+  },
+  148: {
+    paper: ["On the robust drivers of cryptocurrency liquidity: the case of Bitcoin","Financial Innovation · 2024","10.1186/s40854-023-00598-9"], journal: innovation, license: "by",
+    analysis: ["The paper builds liquidity measures from hourly Bitcoin highs, lows and opening and closing prices. Robust determinant selection needs comparable observations. Here the first question is whether a bar with positive volume is present at all.",
+      "Bài báo xây dựng thước đo thanh khoản từ giá cao, thấp, mở và đóng cửa theo giờ của Bitcoin. Muốn chọn yếu tố giải thích đáng tin cậy cần dữ liệu so sánh được. Bước đầu là kiểm tra có nến với khối lượng dương hay không."],
+  },
   189: cogent("Financial development, inclusion, credit supply and economic growth: an empirical study of East Africa", 2026, "2025.2609348",
     bi("The paper uses annual observations for seven countries over 1990–2023, principal components and dynamic panels with heterogeneous responses. Credit supply matters in the short run; long-run patterns also involve development and inclusion. Compare Vietnam with eligible ASEAN and income peers, estimating index weights in training years only. Distinguish a drop in GDP from a surge in credit before labelling a divergence. The Vietnam chart is descriptive and does not establish the paper’s long-run relationships.",
       "Bài báo dùng dữ liệu năm của bảy nước giai đoạn 1990–2023, phân tích thành phần chính và mô hình bảng động cho phép phản ứng khác nhau. Trong ngắn hạn, cung tín dụng có vai trò nổi bật; dài hạn còn liên quan đến phát triển và bao trùm tài chính. Đối chiếu Việt Nam với các nước ASEAN và nhóm thu nhập tương đồng đủ dữ liệu. Chỉ ước lượng trọng số chỉ số trên các năm huấn luyện. Tách GDP giảm khỏi tín dụng tăng trước khi gắn nhãn lệch nhịp. Đồ thị Việt Nam không xác nhận quan hệ dài hạn của bài báo.")),

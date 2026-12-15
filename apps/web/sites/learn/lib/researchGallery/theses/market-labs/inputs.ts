@@ -1,7 +1,10 @@
 import { observationsFor, reportCsv } from "../report-labs/data";
 import { marketPrograms, prepare, sklearnIds } from "./programs";
 import { marketStudies } from "./studies";
-import fits from "./fits.json";
+import capital from "./fits.json";
+import digital from "../digital-labs/fits.json";
+
+const fits={...capital,...digital};
 
 export function marketInputs(id:number,l:0|1) {
   const study=marketStudies[id],program=marketPrograms[id];

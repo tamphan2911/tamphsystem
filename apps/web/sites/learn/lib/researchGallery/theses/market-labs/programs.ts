@@ -1,3 +1,5 @@
+import { digitalPrograms } from "../digital-labs/programs";
+import { survivalRisk, survivalTree } from "./survival";
 import type { Topic } from "../model";
 import { primaryStudies } from "../primary-studies";
 import { marketStudies } from "./studies";
@@ -41,6 +43,7 @@ def emit(label, estimate, reference, extra):
 
 // Splitting preparation and estimation keeps the notebook cells identical to the lab.
 export const marketPrograms: Partial<Record<number,[string,string]>> = {
+  ...digitalPrograms,
   29: [`funds = groups("fund")
 tickers = sorted({r["ticker"] for r in rows})
 weights = {f:{r["ticker"]:float(r["weightPct"]) for r in block} for f,block in funds.items()}
@@ -119,34 +122,8 @@ for i,g in enumerate(membership):
 status = column("event")==1
 x = np.c_[np.log(column("faceBn")),column("years")]
 assert (time>0).all() and status.any()
-grid = np.unique(np.r_[0,time])
-def km(indices):
-    t,e = time[indices],status[indices]
-    return np.cumprod([1-((t==d)&e).sum()/max(1,(t>=d).sum()) for d in grid])
-
-def logrank(indices,left):
-    score = variance = 0.
-    t,e = time[indices],status[indices]
-    for d in np.unique(t[e]):
-        risk = t>=d
-        hits = (t==d)&e
-        n,m = risk.sum(),hits.sum()
-        p = left[risk].mean()
-        score += left[hits].sum()-m*p
-        variance += m*p*(1-p)*(n-m)/max(n-1,1)
-    return score**2/max(variance,1e-9)`,
-`def grow(indices,query,depth=0):
-    best,split = 0,None
-    if depth<3 and status[indices].any():
-        for j in rng.choice(2,1):
-            for cut in np.unique(x[indices,j]):
-                left = x[indices,j]<=cut
-                if min(left.sum(),(~left).sum())<3:
-                    continue
-                gain = logrank(indices,left)
-                if gain>best:
-                    best,split = gain,indices[left if query[j]<=cut else ~left]
-    return km(indices) if split is None else grow(split,query,depth+1)
+`+survivalRisk,
+survivalTree+`
 
 rng = np.random.default_rng(17)
 query = x[[0,3,8][mode]]
@@ -364,7 +341,7 @@ def update(mean,var,value,elapsed):
             emit(name+" "+year,mean,value,np.median(peers))`],
 };
 
-export const sklearnIds = [127,131,133,137];
+export const sklearnIds = [32,33,34,35,127,131,133,137,142,144,146];
 
 export function marketNotebook(topic:Topic,l:0|1){
   const id=topic.id, guide=marketStudies[id]!, paper=primaryStudies[id]!;
