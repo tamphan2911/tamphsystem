@@ -10,7 +10,7 @@ import { ethicsSections } from "../packages/db/prisma/learning-content/professio
 import { ethicsCases } from "../packages/db/prisma/learning-content/professional-ethics/case-files";
 import { ethicsFigures } from "../packages/db/prisma/learning-content/professional-ethics/figures";
 import { ethicsCapstoneId, ethicsId, ethicsReadHref, ethicsSessionId } from "../packages/db/prisma/learning-content/professional-ethics/model";
-import { buildEthicsModules, provisionProfessionalEthics, remasterProfessionalEthics } from "./provision-professional-ethics";
+import { buildEthicsModules, ethicsRevision, provisionProfessionalEthics, remasterProfessionalEthics } from "./provision-professional-ethics";
 
 test("BFFH066 publishes a theory-first bilingual learning path with real assigned files", () => {
   const modules = buildEthicsModules();
@@ -117,7 +117,7 @@ test("BFFH066 installs within one PostgreSQL transaction and reruns without dupl
       assert.equal(sequence.flatMap(({ sessions }) => sessions).length, 55);
       assert.equal(await tx.learnBankQuestion.count({ where: { bank: { session: { module: { courseId: ethicsId } } } } }), 960);
       // Simulate an existing v1 install and verify only the course prose is updated.
-      await tx.learnProvisioning.delete({ where: { key: `learn-content:${ethicsId}:bffh066-remaster-v2` } });
+      await tx.learnProvisioning.delete({ where: { key: ethicsRevision } });
       const sampleId = ethicsSessionId("integrity", "standards");
       await tx.session.update({ where: { id: sampleId }, data: { content: "v1 English", contentVi: "v1 Vietnamese" } });
       const bankIds = () => tx.learnTestBank.findMany({ where: { session: { module: { courseId: ethicsId } } }, select: { id: true }, orderBy: { id: "asc" } });

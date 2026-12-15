@@ -29,7 +29,7 @@ export const ethicsCases = {
       "Tạm dừng thuê, tách người chấm có quan hệ khỏi quyết định và giao người độc lập kiểm chủ sở hữu, việc thực hiện, sản phẩm bàn giao hợp lệ và căn cứ tính phí. Ghi quan hệ và thời điểm, không chi khoản thiếu chứng cứ, xin duyệt lại nếu tiếp tục. Phí theo kết quả và mối quan hệ là dữ kiện cần rà, tự chúng chưa chứng minh hối lộ.")),
   privacy: record(
     p("GoodRx: a new use of sensitive data (FTC, 2023)", "GoodRx: sử dụng dữ liệu nhạy cảm cho mục đích khác (FTC, 2023)"),
-    "https://search.ftc.gov/news-events/news/press-releases/2023/02/ftc-enforcement-action-bar-goodrx-sharing-consumers-sensitive-health-info-advertising",
+    "https://www.govinfo.gov/content/pkg/USCOURTS-cand-4_23-cv-00460/pdf/USCOURTS-cand-4_23-cv-00460-0.pdf",
     p("The US FTC alleged that GoodRx shared sensitive health information with advertising companies despite its privacy promises and failed to notify as required under a US health-data rule. The enforcement action addressed both conduct and notification. This was not a Vietnamese fintech case.",
       "FTC của Mỹ cáo buộc GoodRx chia sẻ thông tin sức khỏe nhạy cảm với các công ty quảng cáo trái cam kết về quyền riêng tư và không thông báo theo một quy định của Mỹ về dữ liệu sức khỏe. Vụ xử lý xem xét cả hành vi và việc thông báo. Đây không phải vụ fintech tại Việt Nam."),
     p("The transferable question is whether each use and each recipient is authorized for that purpose. Tools embedded in a product can receive data even when nobody manually exports a file. Map the event, the fields it carries, the provider’s role and what the recipient may do next. Separately determine any Vietnamese reporting obligations.",

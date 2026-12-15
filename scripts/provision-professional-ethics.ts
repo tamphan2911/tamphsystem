@@ -7,7 +7,7 @@ import { ethicsCapstoneId, ethicsId, ethicsLessonHref, ethicsModuleId, ethicsSes
 import type { Text } from "../packages/db/prisma/learning-content/coding-companions";
 
 const release = `learn-content:${ethicsId}:bffh066-v1`;
-const revision = `learn-content:${ethicsId}:bffh066-remaster-v2`;
+export const ethicsRevision = `learn-content:${ethicsId}:bffh066-remaster-v3`;
 const json = (value: unknown) => value as Prisma.InputJsonValue;
 export const ethicsDescription = p(
   "Make defensible professional decisions in banking, finance and fintech. Learn the theory, examine documented cases and work through separate teaching scenarios with step-by-step solutions. Cover integrity, conflicts, privacy, AI, consumer conduct, market integrity, e-money and incident response, then design your own code of conduct and compliance program. No coding is required.",
@@ -75,15 +75,15 @@ export async function provisionProfessionalEthics(tx: Prisma.TransactionClient, 
   } });
   await validateCourseAssessments(tx, ethicsId);
   await tx.course.update({ where: { id: ethicsId }, data: { isPublished: true } });
-  await tx.learnProvisioning.createMany({ data: [{ key: release }, { key: revision }] });
+  await tx.learnProvisioning.createMany({ data: [{ key: release }, { key: ethicsRevision }] });
   return true;
 }
 
 export async function remasterProfessionalEthics(tx: Prisma.TransactionClient) {
-  if (await tx.learnProvisioning.findUnique({ where: { key: revision } })) return false;
+  if (await tx.learnProvisioning.findUnique({ where: { key: ethicsRevision } })) return false;
   if (!(await tx.learnProvisioning.findUnique({ where: { key: release } }))) return false;
   await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${"learn-provision:" + ethicsId}))`;
-  if (await tx.learnProvisioning.findUnique({ where: { key: revision } })) return false;
+  if (await tx.learnProvisioning.findUnique({ where: { key: ethicsRevision } })) return false;
   if (!(await tx.course.findUnique({ where: { id: ethicsId }, select: { id: true } }))) return false;
 
   for (const module of buildEthicsModules()) {
@@ -93,6 +93,6 @@ export async function remasterProfessionalEthics(tx: Prisma.TransactionClient) {
     }
   }
   await tx.course.update({ where: { id: ethicsId }, data: { description: ethicsDescription[0], descriptionVi: ethicsDescription[1] } });
-  await tx.learnProvisioning.create({ data: { key: revision } });
+  await tx.learnProvisioning.create({ data: { key: ethicsRevision } });
   return true;
 }

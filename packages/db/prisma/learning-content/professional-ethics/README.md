@@ -23,4 +23,4 @@ Assessments use the platform’s 7/10 rule, not university course-credit weights
 
 Verify with `node --import tsx --test scripts/provision-professional-ethics.test.ts` using a disposable migrated local database in `ETHICS_TEST_DATABASE_URL` for the transactional test. Verify the saved course path in both languages, all eight PDFs, the workshop charts and disclosure, and the instructor-only project form before release.
 
-The v2 remaster refreshes the bilingual session bodies and course description in place. It does not recreate sessions, exercises, test banks, enrollments or progress. Keep graded assessment keys and the assigned capstone separate from learner-visible practice solutions.
+The remaster refreshes the bilingual session bodies and course description in place. It does not recreate sessions, exercises, test banks, enrollments or progress. Keep graded assessment keys and the assigned capstone separate from learner-visible practice solutions.
