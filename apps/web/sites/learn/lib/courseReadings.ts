@@ -6,6 +6,7 @@ import {
 } from "@repo/db/prisma/learning-content/business-information-systems/model";
 import { bisExcerpts } from "@repo/db/prisma/learning-content/business-information-systems/open-excerpts";
 import { crowdTextbook } from "@repo/db/prisma/learning-content/crowdfunding/textbook";
+import { crowdAuditReadings } from "@repo/db/prisma/learning-content/crowdfunding/audit-practice";
 import { corporateFinanceBook, corporateFinanceId, financeBudgetReadings, financeFoundationsReadings, financeLiquidityReadings, financeRiskReadings, financeStructureReadings, financeTimeValueReadings, financeValuationReadings } from "@repo/db/prisma/learning-content/corporate-finance/textbook";
 import { corporateAuditUnits, corporateExcerpt } from "@repo/db/prisma/learning-content/corporate-finance/audit-readings";
 import { financialInvestmentId } from "@repo/db/prisma/learning-content/financial-investment/textbook";
@@ -781,6 +782,11 @@ const catalog: Record<string, CourseReadings> = {
   "crowdfunding-and-crowd-markets": {
     book: crowdTextbook,
     groups: [
+      {
+        id: "crowdfunding-textbook-excerpts",
+        title: pair("Selected textbook PDFs", "Các phần trích giáo trình (PDF)"),
+        items: Object.values(crowdAuditReadings).map(download),
+      },
       onlineGroup([
         online(
           pair(

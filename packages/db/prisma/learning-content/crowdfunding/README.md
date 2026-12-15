@@ -8,7 +8,7 @@ Primary text: Rotem Shneor, Liang Zhao, and Bjørn-Tore Flåten (eds.), [Advance
 
 Drive discovery: the synced UEL Ebook collection contains `Print/5/01. The Fintech Book The Financial Technology Handbook.pdf`. Wiley's table of contents confirms that _The FINTECH Book_ includes a crowdfunding and marketplace lending reading (pp. 144–146). Keep it as an optional comparison rather than the primary text. The publisher's open crowdfunding volume is more focused and accessible.
 
-The Drive course folder `UEL/Gọi vốn cộng đồng` also contains syllabus 59 and a PDF copy of the adopted Springer volume under `Cô Trúc`. The site links to the publisher's open chapters; students do not need access to the private Drive copy.
+The Drive course folder `UEL/Gọi vốn cộng đồng` also contains syllabus 59 and a PDF copy of the adopted Springer volume under `Cô Trúc`. The site links to the publisher's open chapters and five assigned CC BY 4.0 excerpts from the [published copy at the University of Strathclyde](https://strathprints.strath.ac.uk/90595/). Students do not need access to the private Drive copy.
 
 | Teaching sequence             | Primary reading and applied work                                                                                                                                                                                                               |
 | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

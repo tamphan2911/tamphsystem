@@ -202,6 +202,7 @@ import { provisionInvestmentManualAudit } from "./provision-investment-manual-au
 import { provisionTaxationManualAudit } from "./provision-taxation-manual-audit";
 import { provisionDerivativesManualAudit } from "./provision-derivatives-manual-audit";
 import { provisionSecuritiesManualAudit } from "./provision-securities-manual-audit";
+import { provisionCrowdManualAudit } from "./provision-crowdfunding-manual-audit";
 import { completeEconometricsTwoDraft, provisionEconometricsTwoDid, provisionEconometricsTwoDiscontinuity, provisionEconometricsTwoDraft, provisionEconometricsTwoGraphs, provisionEconometricsTwoInstruments, provisionEconometricsTwoOverlap, provisionEconometricsTwoPanel, provisionEconometricsTwoStaggered, provisionEconometricsTwoSynthetic, provisionEconometricsTwoTimeSeries, releaseEconometricsTwo } from "./provision-econometrics-two";
 import { provisionBusinessInformationSystems } from "./provision-business-information-systems";
 import { provisionBusinessInformationWorkshopDownloads } from "./provision-business-information-workshop-downloads";
@@ -1078,6 +1079,8 @@ async function main() {
       if (derivativesManualAudit) console.info("Derivatives Analysis manual review updates:", derivativesManualAudit);
       const securitiesManualAudit = await provisionSecuritiesManualAudit(tx);
       if (securitiesManualAudit) console.info("Securities Analysis manual review updates:", securitiesManualAudit);
+      const crowdManualAudit = await provisionCrowdManualAudit(tx);
+      if (crowdManualAudit) console.info("Crowdfunding manual review updates:", crowdManualAudit);
       const webOpeningChanges = await provisionWebOpeningDepth(tx);
       if (webOpeningChanges) console.info("Web Design opening depth:", webOpeningChanges);
       const bigDataOpeningChanges = await provisionBigDataOpeningDepth(tx);
