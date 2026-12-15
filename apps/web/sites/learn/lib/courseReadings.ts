@@ -7,6 +7,7 @@ import {
 import { bisExcerpts } from "@repo/db/prisma/learning-content/business-information-systems/open-excerpts";
 import { crowdTextbook } from "@repo/db/prisma/learning-content/crowdfunding/textbook";
 import { corporateFinanceBook, corporateFinanceId, financeBudgetReadings, financeFoundationsReadings, financeLiquidityReadings, financeRiskReadings, financeStructureReadings, financeTimeValueReadings, financeValuationReadings } from "@repo/db/prisma/learning-content/corporate-finance/textbook";
+import { corporateAuditUnits, corporateExcerpt } from "@repo/db/prisma/learning-content/corporate-finance/audit-readings";
 import { financialInvestmentId } from "@repo/db/prisma/learning-content/financial-investment/textbook";
 import { offlineInvestmentBook, offlineInvestmentReading, offlineInvestmentUnits } from "@repo/db/prisma/learning-content/financial-investment/offline-reading";
 import { dataVisualizationId, visualBook } from "@repo/db/prisma/learning-content/data-visualization/model";
@@ -1113,6 +1114,17 @@ export function courseReadingsWithNotes(
       id: "accounting-textbook-excerpts",
       title: excerpts,
       detail: "OpenStax · CC BY-NC-SA 4.0",
+      items,
+    });
+  }
+  if (courseId === corporateFinanceId) {
+    const items = corporateAuditUnits
+      .filter((unit) => moduleIds.includes(corporateFinanceId + "-" + unit))
+      .map((unit) => { const { label, pdf, source } = corporateExcerpt(unit); return { label, pdf, source }; });
+    if (items.length) groups.unshift({
+      id: "corporate-finance-textbook-excerpts",
+      title: pair("Open companion textbook excerpts", "Trích đoạn giáo trình bổ sung mở"),
+      detail: "Dahlquist & Knight · OpenStax 2022 · CC BY 4.0",
       items,
     });
   }

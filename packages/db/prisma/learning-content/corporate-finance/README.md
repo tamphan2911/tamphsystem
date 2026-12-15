@@ -104,3 +104,20 @@ saved attempt and recorded progress. The publication check requires the complete
 ordered course and valid assessment banks, preserves an existing enrollment code,
 and does not override a later manual unpublish. Production keeps the normal
 enrollment-code requirement for lesson access.
+
+## Manual Quality Review
+
+Reviewed all 76 session records in EN/VI. Each unit opens with a study sequence,
+a prediction with an expandable answer, and an assigned English excerpt from
+the [original CC BY 4.0 OpenStax edition](https://www.loc.gov/item/2021387744/).
+Ross remains the source of the chapter sequence. The 39 concept lessons now
+each have an independent check: 32 added worked cases and seven retained clinics.
+The nine timed assessments link to scoped ungraded practice, not their own
+answers. The 13 workshops, seven chapter practices, and instructor-graded
+capstone retain their distinct inputs and grading boundaries.
+
+Verified all routes in both languages and passed 40 focused tests, including
+reproduced workshop calculations and populated PostgreSQL checks. The audit
+changes 48 EN/VI lesson pairs once; all 1,087 stored question rows, assessment
+timing, and the capstone remain unchanged. The single-section PDFs can be
+rebuilt with `python scripts/prepare-corporate-finance-excerpts.py <source-pdf>`.
