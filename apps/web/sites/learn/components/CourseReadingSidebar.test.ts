@@ -76,7 +76,8 @@ test("course sidebars distinguish original notes from textbook extracts and keep
   assert.ok(!courseReadingsWithNotes("corporate-finance", []).groups.some((group) => group.id === "section-opening-notes"));
   const legacy = courseReadingsWithNotes("legacy-uuid", [], "Python for Data Science Masterclass");
   assert.equal(legacy.book?.title, "Python Data Science Handbook");
-  assert.ok(legacy.groups[0]?.items.every(({ source }) => source?.startsWith(legacy.book!.url)));
+  assert.ok(legacy.groups.find(({ id }) => id === "selected-readings")?.items.every(({ source }) => source?.startsWith(legacy.book!.url)));
+  assert.ok(legacy.groups.find(({ id }) => id === "masterclass-companion-excerpts")?.items.every(({ pdf, source }) => typeof pdf === "string" && !!source));
 });
 
 test("sidebar renders localized downloads, source links and category names", () => {
@@ -107,7 +108,7 @@ test("sidebar renders localized downloads, source links and category names", () 
     intro,
     /https:\/\/docs\.python\.org\/3\.12\/library\/tkinter\.html#a-hello-world-program/,
   );
-  assert.equal(intro.match(/\.pdf" download=/g)?.length, 8);
+  assert.equal(intro.match(/\/py4e-[a-z]+\.pdf" download=/g)?.length, 8);
   assert.match(intro, /Tải PDF \(tiếng Anh\)/);
   assert.doesNotMatch(intro, /Tải PDF \(tiếng Việt\)/);
   const ml = render("machine-learning", "vi");
@@ -119,7 +120,8 @@ test("sidebar renders localized downloads, source links and category names", () 
   const links = render("business-analysis", "en");
   assert.match(links, /Selected readings/);
   assert.match(links, /IIBA: The Business Analysis Standard/);
-  assert.doesNotMatch(links, /\bdownload=|Textbook excerpts/);
+  assert.match(links, /Companion textbook excerpts/);
+  assert.match(links, /ba-bourgeois-profession\.pdf" download=/);
   assert.match(links, /Optional reading.*paid access/);
   const fintech = render("fintech-entrepreneurship", "vi");
   assert.match(fintech, /Giáo trình dùng để đọc thêm/);

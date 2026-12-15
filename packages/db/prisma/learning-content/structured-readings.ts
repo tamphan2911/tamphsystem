@@ -372,7 +372,7 @@ const welcomePractice = practice(
   "Có **5 đơn** và **3 khách đã biết khác nhau** (4, 8, 9). Đơn thiếu mã chưa chứng minh có khách thứ tư.",
 );
 
-const welcome: Bilingual = [
+export const originalScienceWelcome: Bilingual = [
   readingBody(
     {
       concept:
@@ -418,7 +418,7 @@ export function structuredReading(
     key.endsWith("-workshop") &&
     proseLines(lesson.content).some((line) => answerHeading.test(line));
   if (!editor && !studio && !drill && !clinic) {
-    if (key === "python-data-science-welcome") return welcome;
+    if (key === "python-data-science-welcome") return originalScienceWelcome;
     return null;
   }
   const figure = newFigures.get(key);

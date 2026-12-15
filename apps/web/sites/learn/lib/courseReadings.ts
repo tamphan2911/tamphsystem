@@ -8,6 +8,7 @@ import {
 import { bisExcerpts } from "@repo/db/prisma/learning-content/business-information-systems/open-excerpts";
 import { crowdTextbook } from "@repo/db/prisma/learning-content/crowdfunding/textbook";
 import { crowdAuditReadings } from "@repo/db/prisma/learning-content/crowdfunding/audit-practice";
+import { masterclassBook, scienceDownloads, scienceOnline, scienceTextbookFor } from "@repo/db/prisma/learning-content/data-science-audit-readings";
 import { corporateFinanceBook, corporateFinanceId, financeBudgetReadings, financeFoundationsReadings, financeLiquidityReadings, financeRiskReadings, financeStructureReadings, financeTimeValueReadings, financeValuationReadings } from "@repo/db/prisma/learning-content/corporate-finance/textbook";
 import { corporateAuditUnits, corporateExcerpt } from "@repo/db/prisma/learning-content/corporate-finance/audit-readings";
 import { financialInvestmentId } from "@repo/db/prisma/learning-content/financial-investment/textbook";
@@ -212,23 +213,21 @@ const download = ({
 const onlineGroup = (
   items: CourseReadingGroup["items"],
 ): CourseReadingGroup => ({ id: "selected-readings", title: sections, items });
-const scienceBook = "https://jakevdp.github.io/PythonDataScienceHandbook/";
 const scienceReadings: CourseReadings = {
   book: {
     author: "Jake VanderPlas",
     title: "Python Data Science Handbook",
     edition: pair("First edition · author’s online text", "Ấn bản thứ nhất · bản trực tuyến của tác giả"),
-    url: scienceBook,
+    url: masterclassBook,
   },
   groups: [
-    onlineGroup([
-      online(pair("Chapter 1: Help and documentation in IPython", "Chương 1: Tra cứu trợ giúp trong IPython"), scienceBook + "01.01-help-and-documentation.html"),
-      online(pair("Chapter 2: NumPy arrays, shape and indexing", "Chương 2: Mảng NumPy, kích thước và chỉ số"), scienceBook + "02.02-the-basics-of-numpy-arrays.html"),
-      online(pair("Chapter 3: Handling missing data", "Chương 3: Xử lý dữ liệu thiếu"), scienceBook + "03.04-missing-values.html"),
-      online(pair("Chapter 3: Merge and join", "Chương 3: Ghép và nối bảng"), scienceBook + "03.07-merge-and-join.html"),
-      online(pair("Chapter 4: Histograms, bins and density", "Chương 4: Histogram, khoảng chia và mật độ"), scienceBook + "04.05-histograms-and-binnings.html"),
-      online(pair("Chapter 5: Hyperparameters and validation", "Chương 5: Siêu tham số và kiểm định mô hình"), scienceBook + "05.03-hyperparameters-and-model-validation.html"),
-    ]),
+    {
+      id: "masterclass-companion-excerpts",
+      title: pair("Companion excerpts and references (PDF)", "Trích đoạn giáo trình bổ trợ và tài liệu kỹ thuật (PDF)"),
+      detail: "Severance · North · NumPy · pandas · Matplotlib",
+      items: Object.values(scienceDownloads).map(download),
+    },
+    onlineGroup(Object.values(scienceOnline).map(([path, label]) => online(label, scienceTextbookFor(path)))),
   ],
 };
 const sparkChapter =

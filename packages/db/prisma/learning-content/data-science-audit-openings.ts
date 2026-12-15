@@ -1,0 +1,73 @@
+import { independentPractice } from "./reading-structure";
+import { pair as p } from "./studios/model";
+import { masterclassId, scienceDownloads, scienceOpeningReadings, scienceOnline, scienceTextbookFor, type ScienceSection } from "./data-science-audit-readings";
+import type { Text } from "./coding-companions";
+import { companionLink } from "./coding-companions";
+import { scienceLibraryPlan } from "./data-science-library-labs";
+
+type L = 0 | 1;
+const lines = (...parts: string[]) => parts.filter(Boolean).join("\n\n");
+export const scienceLink = (id: string) => `/courses/${masterclassId}/sessions/${id}`;
+export const sciencePdf = (key: keyof typeof scienceDownloads, l: L) => {
+  const { label, href } = scienceDownloads[key];
+  return `[${label[l]} (${l ? "tải PDF tiếng Anh" : "download English PDF"})](${href})`;
+};
+export const scienceChapter = (key: keyof typeof scienceOnline, l: L) => {
+  const [path, label] = scienceOnline[key];
+  return `[VanderPlas, ${label[l]}](${scienceTextbookFor(path)})`;
+};
+
+export const scienceSectionText = {
+  profile: {
+    definition: p("A profile is a first inspection of data before a statistic is used in a decision. Record what each row represents, its identifying key, what the fields mean and which values are missing or impossible. Keep row count, distinct units and usable measurements separate. These measures answer different questions and each can change independently.", "Khảo sát dữ liệu là bước kiểm tra trước khi dùng một chỉ tiêu để ra quyết định. Ghi rõ mỗi dòng đại diện cho điều gì, khóa nào nhận diện dòng, các cột có ý nghĩa gì và giá trị nào bị thiếu hoặc không hợp lệ. Tách số dòng, số đối tượng khác nhau và số quan sát dùng được. Ba chỉ tiêu trả lời ba câu hỏi khác nhau và có thể thay đổi độc lập."),
+    method: p("Use Jupyter Notebook from Anaconda Navigator. Select the Python kernel for your course environment. Put raw records in the first code cell, transformations in the next, and assertions in the last. Markdown cells describe the grain, units and missing-value convention. Restart the kernel and run all cells in order: otherwise a result may depend on a variable left in memory from a previous run.", "Mở Jupyter Notebook từ Anaconda Navigator và chọn kernel Python của môi trường dùng cho khóa học. Đặt dữ liệu gốc ở ô mã thứ nhất, phần xử lý ở ô tiếp theo và các lệnh kiểm tra ở ô cuối. Dùng ô Markdown để ghi đơn vị quan sát, đơn vị đo và cách nhận biết dữ liệu thiếu. Khởi động lại kernel rồi chạy toàn bộ ô theo thứ tự để phát hiện kết quả đang phụ thuộc vào biến còn sót lại từ lần chạy trước."),
+    route: p("Start with order grain and parsing, then test valid bounds and compare signed versus absolute differences. Finish with coverage and robust summaries. Be able to explain why an unidentified order still belongs in order volume, and why a zero reading belongs in a valid-value count. The section coding lab asks for a spread; report its evidence count separately when interpreting it.", "Bắt đầu với đơn vị quan sát và đọc dữ liệu. Sau đó thử hai đầu mút của khoảng hợp lệ, phân biệt chênh lệch có dấu với trị tuyệt đối, rồi học tỷ lệ bao phủ và các chỉ tiêu ít bị chi phối bởi giá trị cực đoan. Hãy giải thích vì sao đơn hàng chưa rõ khách vẫn tính vào tổng số đơn và số đo bằng 0 vẫn tính vào số quan sát hợp lệ. Bài lập trình tính khoảng biến thiên; khi diễn giải, cần kiểm tra có bao nhiêu quan sát làm căn cứ."),
+    readingUse: p("Read Chapter 1 for the notebook workflow. Severance explains running a Python program; North shows why source data must be checked before summarizing. Neither download substitutes for the kernel instructions above.", "Đọc Chương 1 để biết cách làm việc trong notebook. Severance giải thích cách chạy chương trình Python; North trình bày vì sao cần kiểm tra dữ liệu nguồn trước khi tổng hợp. Hai đoạn trích không thay cho hướng dẫn chọn kernel ở trên."),
+  },
+  numpy: {
+    definition: p("A NumPy array stores elements of a common dtype along ordered axes. Shape describes the length of each axis, and `size` is the number of elements. For a table of branches by day, axis 0 is the branch dimension and axis 1 is the day dimension; reducing one axis leaves the other. A mask describes one keep or drop decision at each position before any sum or count is computed.", "Mảng NumPy lưu các phần tử cùng kiểu dữ liệu theo những trục có thứ tự. `shape` cho biết độ dài từng trục, còn `size` cho biết tổng số phần tử. Với bảng chi nhánh theo ngày, trục 0 là chi nhánh, trục 1 là ngày. Tổng hợp theo một trục thì giữ lại trục kia. Mặt nạ cho biết giữ hay loại từng vị trí trước khi đếm hoặc tính tổng."),
+    method: p("In a local Jupyter notebook, create the array and check `shape` first. Compute or print the mask separately, then inspect the selected values before aggregating them. For example, when two thresholds define a band, combine elementwise comparisons with `&` and parenthesize each comparison. The browser editor uses the equivalent Python logic; run NumPy examples locally in the selected kernel.", "Trong Jupyter Notebook, tạo mảng rồi kiểm tra `shape`. Tính hoặc in mặt nạ riêng, sau đó xem các giá trị được chọn trước khi tổng hợp. Chẳng hạn, khi lọc theo hai cận, đặt mỗi phép so sánh trong ngoặc và ghép từng phần tử bằng `&`. Trình chấm trên web dùng mã Python tương đương; hãy chạy các ví dụ dùng NumPy trong kernel cục bộ đã chọn."),
+    route: p("Work from shape and axes to masks; then compare broadcasting, clipping and missing-value means. Treat the upper bound carefully: the half-open workshop excludes it, whereas the applied lab includes both endpoints. A valid computation can still answer the wrong question if it reduces the wrong axis or changes a missing value into a zero.", "Học hình dạng và trục trước khi tạo mặt nạ; sau đó đối chiếu broadcasting, chặn ở hai cận và tính trung bình khi thiếu dữ liệu. Chú ý cận trên: bài minh họa khoảng nửa kín loại cận này nhưng bài lập trình cuối phần lấy cả hai cận. Mã chạy đúng cú pháp vẫn có thể trả lời sai câu hỏi nếu chọn nhầm trục hoặc biến dữ liệu thiếu thành số 0."),
+    readingUse: p("Start with VanderPlas on array shape. Use the downloadable NumPy excerpt when comparing a scalar, a row vector and a column vector; it covers shape compatibility, not how to choose a business threshold.", "Đọc VanderPlas về hình dạng mảng trước. Dùng đoạn trích NumPy khi so phép tính với một số, một vectơ hàng và một vectơ cột. Tài liệu giải thích khi nào hình dạng tương thích, không quy định cách đặt ngưỡng nghiệp vụ."),
+  },
+  pandas: {
+    definition: p("A DataFrame holds labeled rows and columns. A grouping key divides those rows into sets; an aggregation reduces each set to a result such as a count or sum. A join is a separate operation: it combines rows by matching keys and can change the number of rows. Thus a perfectly valid sum can be wrong for the intended population when a join multiplies records.", "DataFrame là bảng có nhãn dòng và cột. Khóa nhóm chia các dòng thành từng nhóm; phép tổng hợp thu gọn mỗi nhóm thành chỉ tiêu như số dòng hoặc tổng giá trị. Ghép bảng là thao tác khác: nó kết hợp các dòng theo khóa và có thể làm đổi số dòng. Vì vậy, phép cộng đúng vẫn có thể cho tổng sai đối tượng cần báo cáo nếu thao tác ghép làm nhân bản ghi."),
+    method: p("State what one source row represents and check keys before joining. In Jupyter, inspect the matched and unmatched rows, validate the intended relationship, and compare row counts and totals before and after. When grouping, distinguish `size()` from `count()` on a selected column. For a pivot, specify both the keys and the aggregation rule.", "Nêu rõ một dòng nguồn đại diện cho gì rồi kiểm tra khóa trước khi ghép. Trong Jupyter, xem dòng khớp và chưa khớp, xác nhận quan hệ giữa hai phía, rồi đối chiếu số dòng và tổng trước và sau khi ghép. Khi nhóm, phân biệt `size()` với `count()` của một cột cụ thể. Khi lập bảng xoay, ghi rõ cả nhóm khóa lẫn phép tổng hợp."),
+    route: p("Start with group size and usable values. Check join multiplicity and excess keys, then compare weighted summaries, repeated pivot cells and derived margins. End by reconciling a North–South report. Do not average group averages unless you intentionally give each group equal weight.", "Bắt đầu bằng số dòng và số giá trị sử dụng được trong nhóm. Kiểm tra số cặp khi ghép và số dòng dư theo khóa, rồi học tổng hợp có trọng số, các ô bảng xoay có nhiều dòng và cách tính biên lợi nhuận. Kết thúc bằng đối chiếu báo cáo giữa nhóm Bắc và Nam. Không lấy trung bình các trung bình nhóm trừ khi chủ đích coi các nhóm có trọng số bằng nhau."),
+    readingUse: p("Read VanderPlas on grouping before the first example. Use the pandas excerpt to check key uniqueness before the join workshop; it is not a reading on statistical weighting.", "Đọc VanderPlas về chia nhóm và tổng hợp trước ví dụ đầu. Dùng đoạn trích pandas để kiểm tra khóa có duy nhất không trước buổi ghép bảng; đoạn đó không hướng dẫn cách chọn trọng số thống kê."),
+  },
+  audit: {
+    definition: p("An auditable report lets a second analyst reproduce a result from the same extract, definitions and code. Reproducibility does not establish correctness: the same code can repeat a wrong denominator. Keep the data snapshot, the inclusion rule, a count and an independent check. Show the numerator and denominator next to any reported rate.", "Xét một báo cáo có thể kiểm tra lại: người khác phải dùng cùng tệp trích, định nghĩa và mã để tính lại được kết quả. Tái lập được chưa có nghĩa là đúng: cùng một đoạn mã có thể lặp lại một mẫu số sai. Lưu bản dữ liệu, quy tắc đưa vào mẫu, số đếm và ít nhất một phép đối chiếu độc lập. Khi công bố tỷ lệ, ghi kèm cả tử số và mẫu số."),
+    method: p("Begin by reconciling the opening and ending counts and by identifying which records are counted once. Then test whether missing outcomes, reclassifications or an influential value could change the conclusion. Use a chart only after confirming that periods and definitions are comparable. Draw attention to changes in evidence, not merely changes in the displayed decimals.", "Trước hết đối chiếu số đầu kỳ với số cuối kỳ và xác định hồ sơ nào chỉ được tính một lần. Tiếp theo, kiểm tra liệu kết quả thiếu, việc phân loại lại hay một giá trị có ảnh hưởng lớn có làm đổi kết luận không. Chỉ vẽ biểu đồ sau khi xác nhận các kỳ và định nghĩa có thể so sánh. Nêu rõ bằng chứng thay đổi ở đâu, không chỉ nhìn số chữ số hiển thị."),
+    route: p("Work through rate changes, units and flows before studying precision, missing-outcome bounds and unusual observations. Finish with version reconciliation, materiality and safe tabulation. The applied exercise uses a fictional output policy; a cutoff of two cases is not a rule for statistical validity or for protecting real data.", "Học chênh lệch tỷ lệ, đơn vị quan sát và biến động số lượng trước khi xét độ phân giải, cận khi thiếu kết quả và ảnh hưởng của số đo bất thường. Kết thúc bằng đối chiếu phiên bản, ngưỡng đáng kể và kiểm tra bảng trước khi công bố. Bài lập trình dùng quy ước giả định; ngưỡng hai quan sát không bảo đảm giá trị thống kê hay bảo mật dữ liệu thật."),
+    readingUse: p("Read the plotting chapter and download the Matplotlib excerpt for labeled comparisons. Neither source establishes that a change is meaningful; the course tables and notebooks test that separately.", "Đọc chương vẽ biểu đồ và tải đoạn trích Matplotlib để biết cách trình bày biểu đồ có nhãn. Hai tài liệu không kết luận một chênh lệch có ý nghĩa hay không; bảng và notebook của khóa kiểm tra việc đó riêng."),
+  },
+} satisfies Record<ScienceSection, Record<string, Text>>;
+
+export function scienceOpening(key: ScienceSection, l: L) {
+  const unit = scienceSectionText[key];
+  const sources = scienceOpeningReadings[key];
+  const figure = { profile: "profile-pipeline", numpy: "numpy-axes", pandas: "pandas-join", audit: "audit-denominator" }[key];
+  return lines(
+    l ? "## Lộ trình của phần" : "## Section roadmap", unit.definition[l],
+    l ? "### Trình tự xử lý và kiểm tra" : "### What to do and what to verify", unit.method[l],
+    l ? "### Đọc, chạy thử và tự kiểm tra" : "### Study sequence", unit.route[l],
+    l ? "### Tài liệu cần đọc: bản trực tuyến và PDF" : "### Assigned reading: online and PDF",
+    [scienceChapter(sources.online, l), ...sources.downloads.map((id) => sciencePdf(id, l))].map((link) => "- " + link).join("\n"),
+    unit.readingUse[l], `::reading-figure masterclass-${figure}`,
+  );
+}
+
+export function welcomeCase(l: L) {
+  return lines(
+    l ? "## Ví dụ: đếm đơn và đếm khách" : "## Worked example: orders and buyers",
+    l ? "Bảng dưới đây giả định mỗi dòng là một đơn hàng. Hai đơn đầu có cùng người mua, không phải cùng mã đơn." : "This synthetic extract has one row per order. The first two orders share a buyer, not an order key.",
+    [l ? "| Mã đơn | Mã người mua |" : "| Order ID | Buyer ID |", "| --- | ---: |", "| A01 | 21 |", "| A02 | 21 |", "| A03 | 35 |", "| A04 | — |"].join("\n"),
+    "```python\nbuyers = [21, 21, 35, None]\nknown = {buyer for buyer in buyers if buyer is not None}\nassert len(buyers) == 4\nassert len(known) == 2\n```",
+    l ? "`len(buyers)` trong danh sách này đếm số vị trí, kể cả vị trí chưa có mã. Tập hợp trong `known` loại mã thiếu và gộp mã 21 lặp lại, nên chỉ xác nhận được hai người mua." : "Here `len(buyers)` counts order positions, including the missing one. The set excludes missing IDs and collapses repeated 21, so it confirms only two buyers.",
+    independentPractice([
+      p(`In a fresh code cell, use the list \`[4, 8, 4, 9, None]\`. Update the two assertions, restart the kernel and run both cells. Record which count is unchanged by a missing buyer ID and what it would take to confirm one more buyer.\n\n${companionLink(scienceLibraryPlan("welcome"), 0)}`, `Trong ô mã mới, dùng danh sách \`[4, 8, 4, 9, None]\`. Sửa hai lệnh kiểm tra, khởi động lại kernel và chạy các ô. Ghi rõ số đếm nào vẫn tính đơn thiếu mã khách và cần biết thêm điều gì để xác nhận có thêm một khách.\n\n${companionLink(scienceLibraryPlan("welcome"), 1)}`),
+      p(`Assert \`len(buyers) == 5\` and \`len(known) == 3\`. A missing ID leaves the order count intact. To confirm a fourth distinct buyer, recover that ID and check that it is not 4, 8 or 9.\n\n${companionLink(scienceLibraryPlan("welcome"), 0, true)}`, `Kiểm tra \`len(buyers) == 5\` và \`len(known) == 3\`. Mã khách bị thiếu không làm mất đơn. Muốn xác nhận khách thứ tư, cần tìm lại mã và kiểm tra mã đó không phải 4, 8 hay 9.\n\n${companionLink(scienceLibraryPlan("welcome"), 1, true)}`),
+    ], l),
+  );
+}
