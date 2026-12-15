@@ -17,7 +17,7 @@ import { learnCaseItems } from "@/sites/learn/lib/navigation";
 import { rehypeLearnCode } from "@/sites/learn/lib/rehypeLearnCode";
 import { getResearchTopic } from "@/sites/learn/lib/researchGallery";
 import { isResearchField, researchFields } from "@/sites/learn/lib/researchGallery/fields";
-import { getThesis, thesisGroups } from "@/sites/learn/lib/researchGallery/theses";
+import { getThesis, thesisCount, thesisGroups } from "@/sites/learn/lib/researchGallery/theses";
 import { getStudyCase, type CaseSlug } from "@/sites/learn/lib/useCases";
 import { paymentCode } from "@/sites/learn/lib/useCaseModels";
 import { ArrowLeft, ArrowRight, BookOpen, ExternalLink } from "lucide-react";
@@ -28,7 +28,7 @@ import Markdown from "react-markdown";
 
 type Props = {
   params: Promise<{ slug?: string[] }>;
-  searchParams: Promise<{ q?: string | string[]; group?: string | string[]; market?: string | string[] }>;
+  searchParams: Promise<{ q?: string | string[]; group?: string | string[]; market?: string | string[]; focus?: string | string[]; method?: string | string[] }>;
 };
 
 function findRoute(slug: string[] = []) {
@@ -101,7 +101,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const language = await getLearnLanguage();
   const lang = language === "vi" ? 1 : 0;
   if (route.kind === "theses" || route.kind === "thesis") {
-    const title = route.kind === "thesis" ? route.thesis.title[lang] : lang ? "50 đề tài khóa luận FinTech" : "50 FinTech thesis topics";
+    const title = route.kind === "thesis" ? route.thesis.title[lang] : lang ? `${thesisCount} đề tài khóa luận FinTech` : `${thesisCount} FinTech thesis topics`;
     return { title: `${title} | Learning Hub`, description: route.kind === "thesis" ? route.thesis.question[lang] : lang ? "Dữ liệu thật, bài báo đã công bố, phương pháp và sản phẩm web." : "Real data, published research, study designs and web app proposals." };
   }
   if (route.kind === "papers") {
@@ -127,8 +127,8 @@ export default async function UseCasesPage({ params, searchParams }: Props) {
   const language = await getLearnLanguage();
   if (route.kind === "thesis") return <FintechThesisBrief topic={route.thesis} language={language} />;
   if (route.kind === "theses") {
-    const { q, group, market } = await searchParams;
-    return <FintechThesisCatalog language={language} query={typeof q === "string" ? q.slice(0, 120).trim() : ""} group={typeof group === "string" && thesisGroups.some((item) => item.slug === group) ? group : undefined} vietnamOnly={market === "vn"} />;
+    const { q, group, market, focus, method } = await searchParams;
+    return <FintechThesisCatalog language={language} query={typeof q === "string" ? q.slice(0, 120).trim() : ""} group={typeof group === "string" && thesisGroups.some((item) => item.slug === group) ? group : undefined} vietnamOnly={market === "vn"} financeOnly={focus === "finance"} unsupervisedOnly={method === "unsupervised"} />;
   }
   if (route.kind === "papers") return <ResearchPapers field={route.field} language={language} />;
   if (route.kind === "index" || route.kind === "field") {

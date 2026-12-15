@@ -2,7 +2,7 @@ import { ArrowLeft, ArrowRight, ExternalLink, Search } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { LearnLanguage } from "../lib/language";
-import { filterTheses, paperHref, regions, thesisGroups, thesisRoot, topicHref } from "../lib/researchGallery/theses";
+import { financeThesisCount, financeThesisGroups, filterTheses, paperHref, regions, thesisCount, thesisGroups, thesisRoot, topicHref } from "../lib/researchGallery/theses";
 import type { Access, Topic } from "../lib/researchGallery/theses/model";
 
 const accessLabels: Record<Access, readonly [string, string]> = {
@@ -18,17 +18,27 @@ export function FintechThesisLink({ language }: { language: LearnLanguage }) {
   return (
     <div className="mt-5 border-l-2 border-learn-accent pl-4">
       <Link href={thesisRoot} className={`${linkStyle} min-h-9 text-[16px]`}>
-        {vi ? "50 đề tài khóa luận dùng dữ liệu thật" : "50 thesis topics using real data"}<ArrowRight size={16} aria-hidden="true" />
+        {vi ? `${thesisCount} đề tài khóa luận dùng dữ liệu thật` : `${thesisCount} thesis topics using real data`}<ArrowRight size={16} aria-hidden="true" />
       </Link>
       <p className="max-w-2xl text-[14px] leading-6 text-learn-muted">{vi ? "Dành cho khóa luận tài chính, ngân hàng và kinh doanh có mô hình dữ liệu và sản phẩm web." : "For finance, banking and business theses with an applied model and a web product."}</p>
     </div>
   );
 }
 
-export function FintechThesisCatalog({ language, query, group, vietnamOnly }: { language: LearnLanguage; query: string; group?: string; vietnamOnly: boolean }) {
+export function FintechThesisCatalog({ language, query, group, vietnamOnly, financeOnly, unsupervisedOnly }: { language: LearnLanguage; query: string; group?: string; vietnamOnly: boolean; financeOnly: boolean; unsupervisedOnly: boolean }) {
   const l = language === "vi" ? 1 : 0;
-  const groups = filterTheses(query, group, vietnamOnly);
+  const groups = filterTheses(query, group, vietnamOnly, { financeOnly, unsupervisedOnly });
   const total = groups.reduce((sum, item) => sum + item.topics.length, 0);
+  const availableGroups = financeOnly ? financeThesisGroups : thesisGroups;
+  const collection = (finance: boolean) => {
+    const p = new URLSearchParams();
+    if (finance) p.set("focus", "finance");
+    if (query) p.set("q", query);
+    if (group && (!finance || financeThesisGroups.some((item) => item.slug === group))) p.set("group", group);
+    if (vietnamOnly) p.set("market", "vn");
+    if (unsupervisedOnly) p.set("method", "unsupervised");
+    return p.size ? `${thesisRoot}?${p}` : thesisRoot;
+  };
   return (
     <div className={maxWidth} lang={language}>
       <nav aria-label={l ? "Điều hướng FinTech" : "FinTech navigation"} className="flex flex-wrap gap-x-5 gap-y-1 text-[14px]">
@@ -38,17 +48,23 @@ export function FintechThesisCatalog({ language, query, group, vietnamOnly }: { 
       </nav>
       <header className="border-b border-learn-border pb-5 pt-3">
         <h1 className="text-[32px] font-semibold leading-tight sm:text-[43px]">{l ? "Đề tài khóa luận FinTech" : "FinTech thesis topics"}</h1>
-        <p className="mt-3 max-w-3xl text-[15px] leading-7 text-learn-muted">{l ? "50 đề tài tài chính, ngân hàng và kinh doanh dùng hồ sơ hoặc giao dịch thật. Mỗi đề tài có bài báo đã công bố, cách lấy dữ liệu, thiết kế kiểm định và đề xuất sản phẩm web. Không dùng Kaggle, khảo sát hoặc dữ liệu mô phỏng." : "50 finance, banking and business proposals using real records or transactions. Each includes a published paper, a data access route, an evaluation design and a web app specification. No Kaggle, survey responses or simulated data."}</p>
+        <p className="mt-3 max-w-3xl text-[15px] leading-7 text-learn-muted">{l ? `${thesisCount} đề tài tài chính, ngân hàng và kinh doanh dùng dữ liệu thật. Mỗi đề tài có bài báo đã công bố, cách lấy dữ liệu, thiết kế kiểm định và đề xuất sản phẩm web. Không dùng Kaggle, khảo sát hoặc dữ liệu mô phỏng.` : `${thesisCount} finance, banking and business proposals using real data. Each includes a published paper, a data access route, an evaluation design and a web app specification. No Kaggle, survey responses or simulated data.`}</p>
       </header>
-      <form action={thesisRoot} method="get" role="search" className="grid items-end gap-3 border-b border-learn-border py-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto_auto]">
+      <nav aria-label={l ? "Bộ đề tài" : "Thesis collections"} className="flex flex-wrap gap-2 border-b border-learn-border py-3 text-[14px]">
+        <Link href={collection(false)} aria-current={!financeOnly ? "page" : undefined} className="learn-action rounded-md border border-learn-border px-3 py-2 font-medium hover:bg-learn-hover aria-[current=page]:bg-learn-raised aria-[current=page]:text-learn-accent">{l ? "Tất cả đề tài" : "All topics"}</Link>
+        <Link href={collection(true)} aria-current={financeOnly ? "page" : undefined} className="learn-action rounded-md border border-learn-border px-3 py-2 font-medium hover:bg-learn-hover aria-[current=page]:bg-learn-raised aria-[current=page]:text-learn-accent">{l ? `Tài chính và ngân hàng: ${financeThesisCount} đề tài mới` : `Finance and banking: ${financeThesisCount} new topics`}</Link>
+      </nav>
+      <form action={thesisRoot} method="get" role="search" className="grid items-end gap-3 border-b border-learn-border py-4 sm:grid-cols-2 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_auto_auto_auto]">
+        {financeOnly && <input name="focus" value="finance" type="hidden" />}
         <label className="grid min-w-0 gap-1 text-[13px] font-medium">{l ? "Từ khóa" : "Keywords"}<input name="q" type="search" maxLength={120} defaultValue={query} placeholder={l ? "Ví dụ: dự báo, NLP, tín dụng" : "e.g. forecasting, NLP, credit"} className="learn-input min-h-10 w-full min-w-0 rounded-md px-3 text-[14px]" /></label>
-        <label className="grid min-w-0 gap-1 text-[13px] font-medium">{l ? "Nhóm đề tài" : "Topic group"}<select name="group" defaultValue={group ?? ""} className="learn-input min-h-10 w-full min-w-0 rounded-md px-3 text-[14px]"><option value="">{l ? "Tất cả nhóm" : "All groups"}</option>{thesisGroups.map((item) => <option key={item.slug} value={item.slug}>{item.label[l]}</option>)}</select></label>
+        <label className="grid min-w-0 gap-1 text-[13px] font-medium">{l ? "Nhóm đề tài" : "Topic group"}<select name="group" defaultValue={group ?? ""} className="learn-input min-h-10 w-full min-w-0 rounded-md px-3 text-[14px]"><option value="">{l ? "Tất cả nhóm" : "All groups"}</option>{availableGroups.map((item) => <option key={item.slug} value={item.slug}>{item.label[l]}</option>)}</select></label>
         <label className="flex min-h-10 items-center gap-2 px-1 text-[14px]"><input name="market" value="vn" type="checkbox" defaultChecked={vietnamOnly} className="accent-learn-accent" />{l ? "Có dữ liệu Việt Nam" : "Includes Vietnam data"}</label>
+        <label className="flex min-h-10 items-center gap-2 px-1 text-[14px]"><input name="method" value="unsupervised" type="checkbox" defaultChecked={unsupervisedOnly} className="accent-learn-accent" />{l ? "Học không giám sát" : "Unsupervised learning"}</label>
         <button type="submit" className="learn-action inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-learn-border bg-learn-raised px-3 text-[14px] font-medium hover:bg-learn-hover"><Search size={16} aria-hidden="true" />{l ? "Tìm đề tài" : "Find topics"}</button>
       </form>
       <div className="flex flex-wrap items-baseline gap-x-4 border-b border-learn-border py-3 text-[14px] text-learn-muted">
         <p>{total} {l ? "đề tài" : total === 1 ? "topic" : "topics"}</p>
-        {(query || group || vietnamOnly) && <Link href={thesisRoot} className={linkStyle}>{l ? "Xóa bộ lọc" : "Clear filters"}</Link>}
+        {(query || group || vietnamOnly || unsupervisedOnly) && <Link href={financeOnly ? `${thesisRoot}?focus=finance` : thesisRoot} className={linkStyle}>{l ? "Xóa bộ lọc" : "Clear filters"}</Link>}
       </div>
       {total === 0 && <p className="py-8 text-learn-muted">{l ? "Không tìm thấy đề tài phù hợp." : "No topics match these filters."}</p>}
       {groups.map((item) => (
@@ -81,7 +97,7 @@ export function FintechThesisBrief({ language, topic }: { language: LearnLanguag
   const group = thesisGroups.find((item) => item.topics.includes(topic))!;
   return (
     <article className={maxWidth} lang={language} data-thesis-brief={topic.id}>
-      <Link href={`${thesisRoot}?group=${group.slug}`} className={`${linkStyle} min-h-9 text-[14px]`}><ArrowLeft size={16} aria-hidden="true" />{l ? "Về nhóm đề tài" : "Back to topic group"}</Link>
+      <Link href={`${thesisRoot}?group=${group.slug}${financeThesisGroups.some((item) => item.slug === group.slug) ? "&focus=finance" : ""}`} className={`${linkStyle} min-h-9 text-[14px]`}><ArrowLeft size={16} aria-hidden="true" />{l ? "Về nhóm đề tài" : "Back to topic group"}</Link>
       <header className="max-w-4xl pb-6 pt-3">
         <p className="text-[14px] font-medium text-learn-accent">{group.label[l]} · {regions[topic.region]?.[l]} · {l ? "Đề tài" : "Topic"} {topic.id}</p>
         <h1 className="mt-2 break-words text-[30px] font-semibold leading-tight sm:text-[40px]">{topic.title[l]}</h1>
