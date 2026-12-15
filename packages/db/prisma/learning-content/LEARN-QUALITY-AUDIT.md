@@ -45,3 +45,15 @@ The regulations reading now uses the official 2026 consolidation and explains ho
 - Review the live-only Masterclass in an authorized preview/export before making claims about completeness, reading quality, or existing instructor material. Check online references, prose continuity, translations and exercises separately from the structural scan.
 
 This report tracks the correction releases. It does not sign off the 29 courses against the full rubric.
+
+## Session-by-session review ledger
+
+Count all session types. Read theory and instructions in both languages, inspect what the figures actually show, and reproduce material worked results. Graded slots are checked for scope, runnable questions and correct answer presentation; do not publish their solutions or replace their banks merely to match an ungraded lesson template. For a graded project, supply a different worked rehearsal, not a solution to the assignment.
+
+| Course | Session coverage | Status |
+| --- | --- | --- |
+| Business Information Systems | 8 openings; 28 concept lessons; 8 workshops; 8 ungraded chapter practices; 8 timed section reviews; midterm, final, and capstone (63 session records). | Reviewed. Added a worked case and independent solution to each concept, study sequences in all eight openings, three licensed companion excerpts, eight evidence tables, and an ungraded cutover rehearsal. The original 16 study PDFs and eight workshop CSVs remain; no change to the 1,507 bank questions, timers, graded capstone, or saved IDs. |
+| Securities Markets in Vietnam | 35 teaching sessions reviewed in the prior releases; nine assessment records retained. | Teaching reviewed. Include the nine assessment routes in the full-route verification under this ledger. |
+| Python for Data Science Masterclass | Public reading library reviewed; protected content unavailable in the seeded database. | Awaiting authorized content. |
+
+The entries above record actual manual work, not an inference from word counts. All other courses are pending full sign-off, including courses that already received targeted fixes.

@@ -4,6 +4,7 @@ import {
   bisOpen,
   bisTextbook,
 } from "@repo/db/prisma/learning-content/business-information-systems/model";
+import { bisExcerpts } from "@repo/db/prisma/learning-content/business-information-systems/open-excerpts";
 import { crowdTextbook } from "@repo/db/prisma/learning-content/crowdfunding/textbook";
 import { corporateFinanceBook, corporateFinanceId, financeBudgetReadings, financeFoundationsReadings, financeLiquidityReadings, financeRiskReadings, financeStructureReadings, financeTimeValueReadings, financeValuationReadings } from "@repo/db/prisma/learning-content/corporate-finance/textbook";
 import { financialInvestmentId } from "@repo/db/prisma/learning-content/financial-investment/textbook";
@@ -809,6 +810,12 @@ const catalog: Record<string, CourseReadings> = {
   [bisCourseId]: {
     book: bisTextbook,
     groups: [
+      {
+        id: "bis-open-textbook-excerpts",
+        title: pair("Open companion textbook excerpts", "Trích đoạn giáo trình bổ sung mở"),
+        detail: "David T. Bourgeois, Information Systems for Business and Beyond (Saylor, 2014; CC BY 3.0).",
+        items: Object.values(bisExcerpts),
+      },
       onlineGroup([
         online(
           pair("SAP Learning: Business process integration", "SAP Learning: Tích hợp quy trình nghiệp vụ"),
