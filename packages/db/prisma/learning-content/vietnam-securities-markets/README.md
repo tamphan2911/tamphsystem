@@ -44,3 +44,10 @@ The midterm and final each draw one trading scenario from the four order
 types. New questions use single or multiple choice and test price, fill
 quantity and the remainder; the existing true/false questions remain.
 The review and exam lengths, point totals, and timers are unchanged.
+
+The completed audit covers all 44 session routes: the 35 instructional
+sessions previously revised and the nine timed assessments. The new
+assessment preparation lists direct learners to the ungraded workshops in
+their test scope; the workshops have expandable solutions, while timed
+answers stay private. Checked both display languages and confirmed that all
+nine banks still build ten valid forms with the same timers and scoring.

@@ -206,6 +206,7 @@ import { provisionVietnamMarketOrderBook, provisionVietnamMarketTradingBank, pro
 import { provisionLearnQualityPass } from "./provision-learn-quality-pass";
 import { provisionBisManualAudit } from "./provision-bis-manual-audit";
 import { provisionVietnamMarketDepth } from "./provision-vietnam-market-depth";
+import { provisionVietnamMarketAssessmentPreparation } from "./provision-vietnam-market-assessment-preparation";
 import { provisionSqlSectionWorkshops } from "./provision-sql-section-workshops";
 import { provisionMlOpeningDepth } from "./provision-ml-opening-depth";
 import { provisionDatavizGalleryIndexDepth } from "./provision-dataviz-gallery-index-depth";
@@ -1027,6 +1028,8 @@ async function main() {
       if (bisManualAudit) console.info("Business Information Systems manual audit:", bisManualAudit);
       const marketDepthChanges = await provisionVietnamMarketDepth(tx);
       if (marketDepthChanges) console.info("Securities Markets lesson depth:", marketDepthChanges);
+      const marketAssessmentPrep = await provisionVietnamMarketAssessmentPreparation(tx);
+      if (marketAssessmentPrep) console.info("Securities Markets assessment preparation:", marketAssessmentPrep);
       const sqlWorkshops = await provisionSqlSectionWorkshops(tx);
       if (sqlWorkshops) console.info("SQL section workshop readings:", sqlWorkshops);
       const mlOpeningChanges = await provisionMlOpeningDepth(tx);
