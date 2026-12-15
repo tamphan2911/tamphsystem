@@ -1,0 +1,15 @@
+import { p } from "./module-kit";
+
+export const mlAuditReadings = {
+  learning: [p("Time-ordered validation", "Kiểm định theo thứ tự thời gian"), p("Follow which observations enter validation as the window advances. The availability of the outcome is separate from the feature date.", "Theo dõi quan sát nào được đưa vào tập kiểm định khi cửa sổ dịch sang kỳ sau. Thời điểm biết kết quả khác với thời điểm biết đặc trưng.")],
+  linear: [p("Ordinary least squares", "Bình phương tối thiểu thông thường"), p("Match the fitting objective to the loss in the example, then compare test errors on the same held-out rows.", "Đối chiếu hàm mục tiêu khi khớp với hàm mất mát trong ví dụ, rồi so sai số kiểm tra trên cùng các dòng để riêng.")],
+  logistic: [p("Logistic regression", "Hồi quy logistic"), p("Separate estimated probabilities from the institution's decision threshold. The reference describes the estimator, not a required operating cutoff.", "Tách xác suất ước lượng khỏi ngưỡng ra quyết định của đơn vị. Tài liệu mô tả bộ ước lượng, không quy định phải dùng một ngưỡng vận hành cụ thể.")],
+  neighbors: [p("Nearest-neighbor classification", "Phân lớp bằng láng giềng gần nhất"), p("Compare equal and distance-based voting. Check that distances were computed after fitting any scaling on training data only.", "So cách bỏ phiếu ngang nhau và theo khoảng cách. Nếu chuẩn hóa, chỉ ước lượng thông số chuẩn hóa từ tập huấn luyện trước khi tính khoảng cách.")],
+  bayes: [p("Gaussian naive Bayes", "Naive Bayes với phân phối chuẩn"), p("Locate the distribution assumption for a continuous feature. Do not use it as a count or binary-event model without checking the feature representation.", "Tìm giả định phân phối của đặc trưng liên tục. Không dùng mô hình này cho số lượt hoặc biến có/không nếu chưa kiểm tra cách biểu diễn đặc trưng.")],
+  svm: [p("Support vector classification", "Phân lớp bằng máy vectơ hỗ trợ"), p("Identify expected input shapes and distinguish classifier variants. In the course lab, compare margins on the same scaled inputs.", "Xác định kiểu và kích thước dữ liệu đầu vào, rồi phân biệt các bộ phân lớp. Trong bài thực hành, so biên trên cùng dữ liệu đã chuẩn hóa.")],
+  trees: [p("Decision tree classification", "Phân lớp bằng cây quyết định"), p("Connect inputs, leaf class proportions and the predicted class. The course's small examples show how counts change when a split moves.", "Nối dữ liệu đầu vào, tỷ lệ lớp tại nút lá và lớp dự báo. Ví dụ nhỏ trong bài cho thấy số đếm đổi thế nào khi đổi điểm chia.")],
+  ensembles: [p("Random forests", "Rừng ngẫu nhiên"), p("Separate sampling observations for each tree from sampling candidate features at a split; they address different sources of similarity between trees.", "Tách việc lấy mẫu quan sát cho từng cây khỏi việc chọn ngẫu nhiên nhóm đặc trưng để xét ở mỗi lần chia. Đây là hai cách tạo khác biệt giữa các cây.")],
+} as const;
+
+export type MlAuditUnit = keyof typeof mlAuditReadings;
+export const mlAuditPdf = (unit: MlAuditUnit) => `/course-materials/further-reading/ml-sklearn-reference-${unit}.pdf`;

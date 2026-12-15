@@ -88,6 +88,7 @@ import { miningReadings } from "@repo/db/prisma/learning-content/uel/data-mining
 import { miningAuditExcerpt, miningAuditUnits } from "@repo/db/prisma/learning-content/mining-depth/manual-readings";
 import { dataMiningTextbook } from "@repo/db/prisma/learning-content/uel/data-mining-workshops";
 import { machineLearningTextbook } from "@repo/db/prisma/learning-content/uel/machine-learning-remaster-types";
+import { mlAuditPdf, mlAuditReadings, type MlAuditUnit } from "@repo/db/prisma/learning-content/uel/ml-audit-readings";
 import { mlTeachingFirst } from "@repo/db/prisma/learning-content/uel/ml-teaching-first";
 import { mlTeachingSecond } from "@repo/db/prisma/learning-content/uel/ml-teaching-second";
 import { webCourseId, webTextbook } from "@repo/db/prisma/learning-content/web-design-and-security/model";
@@ -321,6 +322,15 @@ const catalog: Record<string, CourseReadings> = {
   "machine-learning": {
     book: machineLearningTextbook,
     groups: [
+      {
+        id: "ml-sklearn-reference",
+        title: pair("Offline scikit-learn reference", "Tài liệu scikit-learn tải về"),
+        detail: "scikit-learn 1.7.2 User Guide (BSD 3-Clause).",
+        items: (Object.keys(mlAuditReadings) as MlAuditUnit[]).map((unit) => ({
+          label: mlAuditReadings[unit][0],
+          pdf: mlAuditPdf(unit),
+        })),
+      },
       {
         id: "practice-worksheets",
         title: pair("Practice worksheets", "Phiếu thực hành"),

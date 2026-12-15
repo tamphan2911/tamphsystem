@@ -229,6 +229,7 @@ import { provisionSqlManualAudit } from "./provision-sql-manual-audit";
 import { provisionStatisticsManualAudit } from "./provision-statistics-manual-audit";
 import { provisionFintechManualAudit } from "./provision-fintech-manual-audit";
 import { provisionMlOpeningDepth } from "./provision-ml-opening-depth";
+import { provisionMlManualAudit } from "./provision-ml-manual-audit";
 import { provisionDatavizGalleryIndexDepth } from "./provision-dataviz-gallery-index-depth";
 import { provisionDatavizManualAudit } from "./provision-dataviz-manual-audit";
 import { provisionWebOpeningDepth } from "./provision-web-opening-depth";
@@ -1067,6 +1068,8 @@ async function main() {
       if (fintechManualAudit) console.info("FinTech Entrepreneurship manual review updates:", fintechManualAudit);
       const mlOpeningChanges = await provisionMlOpeningDepth(tx);
       if (mlOpeningChanges) console.info("Machine Learning opening depth:", mlOpeningChanges);
+      const mlManualAudit = await provisionMlManualAudit(tx);
+      if (mlManualAudit) console.info("Machine Learning manual review updates:", mlManualAudit);
       const galleryIndexChanges = await provisionDatavizGalleryIndexDepth(tx);
       if (galleryIndexChanges) console.info("Data Visualization gallery index depth:", galleryIndexChanges);
       const datavizManualAudit = await provisionDatavizManualAudit(tx);
