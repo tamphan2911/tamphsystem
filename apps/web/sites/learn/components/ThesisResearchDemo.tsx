@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { CountryMatrix, VolatilityDesk } from "./RegionalMarketLabs";
+import { AuctionPanel, FilingPanel, HedgePanel } from "./MarketCheckPanels";
 import { ExternalLink, Play, RotateCcw, Upload } from "lucide-react";
 import type { LearnLanguage } from "../lib/language";
 import type { Demo } from "../lib/researchGallery/theses/deep-model";
@@ -45,8 +47,11 @@ export function ThesisResearchDemo({ demo, language }: { demo: Demo; language: L
   const [threshold, setThreshold] = useState(initialThreshold);
   const [fileError, setFileError] = useState(false);
   const [visible, setVisible] = useState(20);
-  const parsed = applied ? parseDemoTable(applied, demo.columns.length) : undefined;
-  const run = parsed && ("rows" in parsed ? runDemo(demo.kind, parsed.rows, threshold) : parsed);
+  const run = useMemo(() => {
+    if (!applied) return;
+    const parsed = parseDemoTable(applied, demo.columns.length);
+    return "rows" in parsed ? runDemo(demo.kind, parsed.rows, threshold) : parsed;
+  }, [applied, demo.columns.length, demo.kind, threshold]);
   const rows = run && "results" in run ? run.results : [];
   const format = new Intl.NumberFormat(l ? "vi-VN" : "en", { maximumFractionDigits: 4 }).format;
   const thresholdMode = ["ratio", "reconcile", "spread"].includes(demo.kind);
@@ -64,7 +69,9 @@ export function ThesisResearchDemo({ demo, language }: { demo: Demo; language: L
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-  return <div className="space-y-4">
+  return <div className="min-w-0 space-y-4">
+    {demo.kind === "divergence" && <CountryMatrix l={l}/>}
+    {demo.kind === "variance" && <VolatilityDesk l={l}/>}
     <div className="space-y-1 border-b border-learn-border pb-4 text-[14px] leading-6">
       <a href={demo.source.href} className="inline-flex items-center gap-2 font-medium text-learn-accent hover:underline">{demo.source.title[l]}<ExternalLink aria-hidden="true" size={14} /></a>
       <p className="text-learn-muted">{demo.status[l]}</p>
@@ -97,7 +104,10 @@ export function ThesisResearchDemo({ demo, language }: { demo: Demo; language: L
     {rows.length > 0 && <>
       <p role="status" className="text-[14px] text-learn-muted">{rows.length} {tr("rows checked.", "dòng đã kiểm tra.")}{demo.kind === "variance" && rows.length !== 288 ? ` ${tr("Partial day: not a complete daily variance.", "Thiếu nến: chưa phải phương sai trọn ngày.")}` : ""}</p>
       <button type="button" className={action} onClick={exportResults}>{tr("Export results CSV", "Tải CSV kết quả")}</button>
-      <Chart rows={rows} format={format} label={`${demo.result[l]} (${demo.unit[l]})`} />
+      {demo.kind === "ratio" && <AuctionPanel rows={rows} l={l}/>}
+      {demo.kind === "reconcile" && <FilingPanel rows={rows} l={l} tolerance={threshold}/>}
+      {demo.kind === "spread" && <HedgePanel rows={rows} l={l}/>}
+      {demo.kind !== "reconcile" && demo.kind !== "ratio" && <Chart rows={rows} format={format} label={`${demo.result[l]} (${demo.unit[l]})`} />}
       <div className="max-w-full overflow-x-auto">
         <table className="w-full text-left text-[13px] tabular-nums">
           <thead><tr className="border-b border-learn-border">{demo.columns.map((column) => <th key={column[0]} scope="col" className="px-2 py-2">{column[l]}</th>)}<th scope="col" className="px-2 py-2">{demo.result[l]}</th>{["dupont", "divergence"].includes(demo.kind) && <th scope="col" className="px-2 py-2">{secondaryLabel}</th>}{(thresholdMode || demo.kind === "divergence") && <th scope="col" className="px-2 py-2">{tr("Review", "Rà soát")}</th>}</tr></thead>

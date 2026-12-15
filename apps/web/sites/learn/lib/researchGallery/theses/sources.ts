@@ -2,6 +2,7 @@ import type { Source } from "./model";
 
 const src = (name: string, href: string, access: Source["access"] = "download"): Source => ({ name, href, access });
 export const data = {
+  bankPanel: src("Le et al. · Vietnam banks v4 · CC0", "https://doi.org/10.7910/DVN/RIWA3B"),
   uciCredit: src("UCI · Default of Credit Card Clients", "https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients"),
   freddie: src("Freddie Mac · Single-Family Loan-Level Dataset", "https://www.freddiemac.com/research/datasets/sf-loanlevel-dataset", "account"),
   hmda: src("FFIEC/CFPB · HMDA Data Browser", "https://ffiec.cfpb.gov/data-browser/data/"),

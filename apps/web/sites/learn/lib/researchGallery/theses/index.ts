@@ -12,6 +12,8 @@ import { bi, type ResearchField } from "../fields";
 import { accessLabels, topicAccess, type Access, type Group } from "./model";
 import { fintechExpansion, majorExpansion } from "./expansion";
 import { noveltyLevels, type NoveltyLevel } from "./novelty";
+import { studyFrame } from "./fintech-scope";
+import { primaryStudies } from "./primary-studies";
 
 const legacyFintech = [credit, reporting, markets, digitalAssets, listedFirms, marketSeries, countryFinance];
 const businessTrade: Group = { ...vietnam, label: bi("Trade and business planning", "Thương mại và kế hoạch kinh doanh"), topics: vietnam.topics.filter(({ id }) => [44, 45, 47, 50].includes(id)) };
@@ -22,7 +24,15 @@ const extend = (legacy: readonly Group[], extra: readonly Group[]): Group[] => [
 ];
 
 export const thesisCatalogs: Record<ResearchField, Group[]> = {
-  fintech: extend(legacyFintech, fintechExpansion),
+  fintech: extend(legacyFintech, fintechExpansion).map(group => ({
+    ...group,
+    topics: group.topics.map(topic => {
+      const primary = primaryStudies[topic.id];
+      if (!primary) return topic;
+      const backgroundPaper = primary.paper[2] === topic.paper[2] ? undefined : topic.paper;
+      return { ...topic, paper: primary.paper, backgroundPaper, evidence: primary.analysis };
+    }),
+  })),
   "finance-banking": majorExpansion["finance-banking"],
   business: extend([businessApps, payments, businessTrade], majorExpansion.business),
   economics: extend([economicDevelopment], majorExpansion.economics),
@@ -56,7 +66,10 @@ export function filterTheses(field: ResearchField, query: string, group?: string
     const availability = topicAccess(topic);
     if (access && availability !== access) return false;
     if (novelty && topic.novelty.level !== novelty) return false;
-    const content = normalize([topic.id, ...(regions[topic.region] ?? []), ...topic.title, ...topic.question, ...topic.sample, ...item.label, topic.method, ...topic.paper, ...accessLabels[availability], ...noveltyLevels[topic.novelty.level].label, ...topic.sources.map(({ name }) => name)].join(" "));
+    const scope = field === "fintech" ? studyFrame(topic.id)?.label : undefined;
+    const review = field === "fintech" && primaryStudies[topic.id] ? "Scopus CiteScore Q1 open access truy cập mở" : "";
+    const content = normalize([topic.id, review, ...(scope ?? []), ...(regions[topic.region] ?? []), ...topic.title, ...topic.question, ...topic.sample, ...item.label, topic.method, ...topic.paper, ...accessLabels[availability], ...noveltyLevels[topic.novelty.level].label, ...topic.sources.map(({ name }) => name)].join(" "));
     return words.every((term) => content.includes(term));
-  }).sort((a, b) => marketPriority(a.region) - marketPriority(b.region)) })).filter((item) => item.topics.length);
+  }).sort((a, b) => marketPriority(a.region) - marketPriority(b.region)
+    || (field === "fintech" ? Number(!!primaryStudies[b.id]) - Number(!!primaryStudies[a.id]) : 0)) })).filter((item) => item.topics.length);
 }

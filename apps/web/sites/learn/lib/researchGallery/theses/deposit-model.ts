@@ -48,7 +48,7 @@ function solve(matrix: number[][], rhs: number[]) {
   return b;
 }
 
-function ridge(training: Example[], test: Example, size: number, penalty: number) {
+export function ridge(training: { actual: number; x: number[] }[], test: { x: number[] }, size: number, penalty: number) {
   const intercept = mean(training.map(r => r.actual));
   const centered = training.map(r => r.actual - intercept);
   const columns = test.x.slice(0, size).map((value, j) => {

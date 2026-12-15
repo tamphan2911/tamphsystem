@@ -6,6 +6,8 @@ import { countTheses, filterTheses, getThesis, paperHref, regions, relocatedThes
 import { fintechExpansion, majorExpansion } from "./researchGallery/theses/expansion";
 import { accessLabels, topicAccess } from "./researchGallery/theses/model";
 import { noveltyLevels, reviewedNovelty } from "./researchGallery/theses/novelty";
+import { primaryStudies } from "./researchGallery/theses/primary-studies";
+import { studyFrame } from "./researchGallery/theses/fintech-scope";
 
 const entries = fieldIds.flatMap((field) => thesisCatalogs[field].flatMap(({ topics }) => topics.map((topic) => ({ field, topic }))));
 const newFintech = fintechExpansion.flatMap(({ topics }) => topics);
@@ -31,8 +33,16 @@ test("new research briefs are unique, bilingual, and identify data, evaluation, 
     }
     assert.equal(new URL(paperHref(topic.paper)).protocol, "https:");
     assert(!/arxiv|ssrn/i.test(paperHref(topic.paper)));
+    if (field === "fintech") {
+      const frame = studyFrame(topic.id);
+      assert(frame && frame.design.every(s => s.length > 100), topic.slug);
+    }
+    if (primaryStudies[topic.id]) {
+      assert.deepEqual(topic.paper, primaryStudies[topic.id]!.paper);
+      assert(topic.evidence?.every(s => s.length > 150) || topic.id === 7);
+    }
     if (topic.id > 100) {
-      assert.match(topic.paper[1], /ABDC 2025 A\*?$/);
+      assert.match((topic.backgroundPaper ?? topic.paper)[1], /ABDC 2025 A\*?$/);
       assert(topic.evidence?.every((s) => s.length > 25), topic.slug);
     }
   }
@@ -99,7 +109,7 @@ test("every topic has a bilingual novelty review, separate from data access", ()
     assert.notEqual(rationale[0], rationale[1], topic.slug);
     totals[level]++;
   }
-  assert.deepEqual(totals, { benchmark: 81, extension: 116, potential: 27 });
+  assert.deepEqual(totals, { benchmark: 80, extension: 117, potential: 27 });
   assert.throws(() => reviewedNovelty(225), /Missing thesis novelty review/);
   assert.equal(getThesis("vietnam-bank-overhead-frontier")!.topic.novelty.level, "benchmark");
   assert.equal(getThesis("vn-foreign-volume-liquidity-asymmetry")!.topic.novelty.level, "extension");

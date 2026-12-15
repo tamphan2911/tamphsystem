@@ -17,6 +17,7 @@ export type Topic = {
   id: number; slug: string; region: string; title: LocalText; question: LocalText;
   sources: readonly Source[]; sample: LocalText; method: string;
   design: LocalText; product: LocalText; paper: Paper; approach?: ThesisApproach;
+  backgroundPaper?: Paper;
   evidence?: LocalText;
   novelty: Novelty;
 };

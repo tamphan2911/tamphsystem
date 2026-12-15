@@ -8,6 +8,8 @@ import { accessLabels, topicAccess, type Access, type Group, type Topic } from "
 import { noveltyLevels, type NoveltyLevel } from "../lib/researchGallery/theses/novelty";
 import { detailedFintech } from "../lib/researchGallery/theses/deep-fintech";
 import { ThesisDeepStudy } from "./ThesisDeepStudy";
+import { studyFrame } from "../lib/researchGallery/theses/fintech-scope";
+import { primaryStudies } from "../lib/researchGallery/theses/primary-studies";
 const maxWidth = "mx-auto w-full max-w-6xl pb-14 pt-5 sm:pt-8";
 const linkStyle = "learn-action inline-flex items-center gap-2 rounded-md font-medium text-learn-accent hover:underline";
 
@@ -53,6 +55,10 @@ export function ThesisCatalog({ field, language, query, group, access, novelty }
       <header className="border-b border-learn-border pb-5 pt-3">
         <h1 className="text-[32px] font-semibold leading-tight sm:text-[43px]">{l ? `Đề tài khóa luận: ${title}` : `${title} thesis topics`}</h1>
         <p className="mt-3 max-w-3xl text-[15px] leading-7 text-learn-muted">{l ? `${count} đề tài dùng dữ liệu thật, ưu tiên ứng dụng tại Việt Nam. Mỗi đề tài có bài báo tham khảo, nguồn dữ liệu, cách đánh giá và đề xuất ứng dụng web.` : `${count} real-data proposals, with Vietnam applications prioritized. Each brief includes a published reference, a data route, an evaluation design, and a web app.`}</p>
+        {field === "fintech" && <p className="mt-3 text-[14px] text-learn-muted">
+          <Link href={root + "?q=Q1"} className={linkStyle}>{l ? "Nghiên cứu có bài báo Q1 truy cập mở" : "Studies with Q1 open-access papers"} <ArrowRight size={14}/></Link>
+          {" · "}{l ? "Theo ngành trong Scopus CiteScore 2025. Các đề xuất còn lại chỉ có tài liệu nền." : "By subject in Scopus CiteScore 2025. Other proposals have background reading only."}
+        </p>}
       </header>
       <form action={root} method="get" role="search" className="grid items-end gap-3 border-b border-learn-border py-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.2fr)_repeat(3,minmax(0,1fr))_auto]">
         <label className="grid min-w-0 gap-1 text-[13px] font-medium">{l ? "Từ khóa" : "Keywords"}<input name="q" type="search" maxLength={120} defaultValue={query} placeholder={l ? "Ví dụ: dự báo, NLP, tín dụng" : "e.g. forecasting, NLP, credit"} className="learn-input min-h-10 w-full min-w-0 rounded-md px-3 text-[14px]" /></label>
@@ -79,7 +85,14 @@ export function ThesisCatalog({ field, language, query, group, access, novelty }
               <li key={topic.slug}>
                 <Link data-thesis-topic={topic.id} href={topicHref(topic, field)} className="learn-action grid min-w-0 grid-cols-[3ch_minmax(0,1fr)_1rem] items-start gap-x-3 rounded-md px-1 py-2.5 hover:bg-learn-hover sm:grid-cols-[3ch_minmax(0,1fr)_11rem_1rem] sm:items-center">
                   <span className="text-[13px] tabular-nums text-learn-muted">{topic.id}</span>
-                  <div className="min-w-0"><h3 className="break-words text-[15px] font-semibold">{topic.title[l]}</h3><p className="mt-0.5 break-words text-[13px] leading-5 text-learn-muted">{topic.method}</p>{field === "fintech" && detailedFintech[topic.slug] && <span className="mt-1 text-[12px] font-medium text-learn-accent">{l ? "Hướng dẫn và ứng dụng thực hành" : "Research guide and working app"}</span>}</div>
+                  <div className="min-w-0"><h3 className="break-words text-[15px] font-semibold">{topic.title[l]}</h3>
+                    <p className="mt-0.5 break-words text-[13px] leading-5 text-learn-muted">{topic.method}</p>
+                    {field === "fintech" && <div className="mt-1 flex flex-wrap gap-x-3 text-[12px] font-medium text-learn-accent">
+                      <span>{studyFrame(topic.id)?.label[l]}</span>
+                      {primaryStudies[topic.id] && <span>CiteScore Q1 · {l ? "Truy cập mở" : "Open access"}</span>}
+                      {detailedFintech[topic.slug] && <span>{l ? "Hướng dẫn và ứng dụng thực hành" : "Research guide and working app"}</span>}
+                    </div>}
+                  </div>
                   <div className="col-start-2 row-start-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-[12px] leading-5 text-learn-muted sm:col-start-3 sm:row-start-1 sm:pt-0"><span>{regions[topic.region]?.[l]}</span><AccessTag access={topicAccess(topic)} l={l} /><NoveltyTag level={topic.novelty.level} l={l} /></div>
                   <ArrowRight size={16} aria-hidden="true" className="col-start-3 row-start-1 mt-0.5 text-learn-accent sm:col-start-4" />
                 </Link>
@@ -99,6 +112,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 export function ThesisBrief({ field, group, language, topic }: { field: ResearchField; group: Group; language: LearnLanguage; topic: Topic }) {
   const l = language === "vi" ? 1 : 0;
   const study = field === "fintech" ? detailedFintech[topic.slug] : undefined;
+  const scope = field === "fintech" ? studyFrame(topic.id) : undefined;
   return (
     <article className={maxWidth} lang={language} data-thesis-brief={topic.id}>
       <Link href={`${thesisRootFor(field)}?group=${group.slug}`} className={`${linkStyle} min-h-9 text-[14px]`}><ArrowLeft size={16} aria-hidden="true" />{l ? "Về nhóm đề tài" : "Back to topic group"}</Link>
@@ -106,6 +120,10 @@ export function ThesisBrief({ field, group, language, topic }: { field: Research
         <p className="text-[14px] font-medium text-learn-accent">{group.label[l]} · {regions[topic.region]?.[l]} · {l ? "Đề tài" : "Topic"} {topic.id}</p>
         <h1 className="mt-2 break-words text-[30px] font-semibold leading-tight sm:text-[40px]">{topic.title[l]}</h1>
         <p className="mt-3 text-[16px] leading-7 text-learn-muted">{topic.question[l]}</p>
+        {scope && <div className="mt-4 border-l-2 border-learn-accent pl-4 text-[14px] leading-6">
+          <strong>{l ? "Tổng thể nghiên cứu đề xuất" : "Proposed research population"} · {scope.label[l]}</strong>
+          <p className="mt-1 text-learn-muted">{scope.design[l]}</p>
+        </div>}
       </header>
       <div className={study?.demo.kind === "deposit-forecast" ? "w-full" : "max-w-4xl"}>
         {study ? <ThesisDeepStudy topic={topic} study={study} language={language} /> : <>
@@ -123,7 +141,9 @@ export function ThesisBrief({ field, group, language, topic }: { field: Research
         </Section>
         <Section title={l ? "Mô hình và kiểm định" : "Method and evaluation"}><p className="font-medium text-learn-text">{topic.method}</p><p>{topic.design[l]}</p></Section>
         <Section title={l ? "Sản phẩm web đề xuất" : "Proposed web product"}><p>{topic.product[l]}</p></Section>
-        <Section title={l ? "Bài báo đã công bố" : "Published research"}><p><a href={paperHref(topic.paper)} className={`${linkStyle} break-words`}><span lang="en">{topic.paper[0]}</span><ExternalLink size={14} aria-hidden="true" className="shrink-0" /></a></p><p className="text-[13px]">{topic.paper[1]}</p>{topic.evidence && <p>{topic.evidence[l]}</p>}</Section>
+        <Section title={field === "fintech" && !primaryStudies[topic.id]
+          ? (l ? "Tài liệu nền · chưa xác minh Q1 và truy cập mở" : "Background reading · Q1 and open access not verified")
+          : (l ? "Bài báo đã công bố" : "Published research")}><p><a href={paperHref(topic.paper)} className={`${linkStyle} break-words`}><span lang="en">{topic.paper[0]}</span><ExternalLink size={14} aria-hidden="true" className="shrink-0" /></a></p><p className="text-[13px]">{topic.paper[1]}</p>{topic.evidence && <p>{topic.evidence[l]}</p>}</Section>
         </>}
         <Section title={l ? "Trước khi đăng ký đề tài" : "Before committing to the topic"}>
           <p>{l ? "Tải một mẫu thật và kiểm tra nhãn, giai đoạn, quy mô mẫu, quyền sử dụng và điều kiện công bố sản phẩm. Báo cáo kết quả ngoài mẫu cùng sai số mô hình mốc. Ứng dụng phải dùng đầu ra của mô hình và hiện thời điểm dữ liệu; không công khai hồ sơ cá nhân hoặc dữ liệu không được phép phân phối." : "Obtain a real sample and verify the target labels, coverage, sample size, usage terms and app publication rights. Report held-out results alongside baseline errors. The app must use the fitted model’s output and display the data vintage; do not disclose personal records or redistribute restricted source data."}</p>

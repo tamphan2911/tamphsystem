@@ -61,8 +61,9 @@ export const journals = {
 
 const s = (name: string, href: string, access: Source["access"] = "download"): Source => ({ name, href, access });
 const wdi = (name: string, code: string): Source => s(`World Bank · ${name} (${code})`, `https://api.worldbank.org/v2/country/VNM/indicator/${code}?format=json&per_page=100`);
-const banks = [data.vcb, data.acb];
-const firms = [financeData.listing, financeData.hpg, data.fpt];
+const banks = [data.bankPanel, data.vcb, data.acb];
+const hose = s("HOSE · Exchange and issuer disclosures", "https://www.hsx.vn/", "assemble");
+const firms = [financeData.listing, hose, financeData.hpg, data.fpt];
 const nsdp = s("Vietnam NSDP · Download tables in SDMX", "https://nsdp.nso.gov.vn/index.htm");
 const adb = s("ADB AsianBondsOnline · Vietnam", "https://asianbondsonline.adb.org/vietnam/", "assemble");
 const bonds = s("VBMA · Vietnam Bond Market Report (example historical PDF)", "https://vbma.org.vn/storage/reports/March2025/VBMA_BOND%20MARKET%20REPORT%202024.pdf", "assemble");
@@ -73,13 +74,13 @@ const gso = data.nso;
 const ppi = s("Vietnam NSDP · Producer Price Index", "https://nsdp.nso.gov.vn/index.htm");
 const climate = s("Copernicus · ERA5 monthly single-level data", "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels-monthly-means", "account");
 export const feeds = {
-  banks, firms, quotes: [hnxHistory, rights], ownership: [financeData.listing, rights],
+  banks, firms, quotes: [hnxHistory, hose, rights], ownership: [financeData.listing, rights],
   bankMacro: [...banks, nsdp], bankText: banks, document: firms, actions: [rights, financeData.listing],
-  pricedFiles: [financeData.listing, hnxHistory], auctions: [data.hnxAuctions, adb], bonds: [adb, bonds],
+  pricedFiles: [financeData.listing, hose, hnxHistory], auctions: [data.hnxAuctions, adb], bonds: [adb, bonds],
   corpBond: [s("HNX · Corporate bond disclosure portal", "https://cbonds.hnx.vn/", "assemble")],
   fut: [hnxHistory],
   macro: [nsdp], fx: [fx], fxGlobal: [fx, financeData.broadUsd], fxOil: [fx, financeData.brent], fxLocal: [data.fx, ppi],
-  localToGlobal: [hnxHistory, financeData.spx, data.vix], quotesFx: [hnxHistory, fx], macroFed: [nsdp, financeData.dgs2],
+  localToGlobal: [hnxHistory, hose, financeData.spx, data.vix], quotesFx: [hnxHistory, hose, fx], macroFed: [nsdp, financeData.dgs2],
   creditMacro: [wdi("Credit to private sector", "FS.AST.PRVT.GD.ZS"), wdi("Real GDP growth", "NY.GDP.MKTP.KD.ZG")],
   creditFdi: [wdi("Credit to private sector", "FS.AST.PRVT.GD.ZS"), wdi("Net FDI inflows (% of GDP)", "BX.KLT.DINV.WD.GD.ZS")],
   bop: [nsdp, financeData.bop], positions: [financeData.bop, financeData.iip], debt: [nsdp, financeData.ids], soundness: [financeData.fsi],
@@ -99,15 +100,15 @@ export const feeds = {
 
 type Row = readonly [
   slug: string, title: LocalText, sample: LocalText, method: string, design: LocalText, product: LocalText,
-  data: keyof typeof feeds, paper: Paper, evidence: LocalText, region?: "VN" | "VN + Global" | "Global",
+  data: keyof typeof feeds, paper: Paper, evidence: LocalText, region?: "VN" | "VN + Global" | "Global", question?: LocalText,
 ];
 
 export function expansionGroup(start: number, slug: string, label: LocalText, rows: readonly Row[]): Group {
-  return { slug, label, topics: rows.map(([key, title, sample, method, design, product, data, paper, evidence, region = "VN"], i) => ({
-    ...topic(start + i, key, region, title, title[0].endsWith("?") ? title : bi(
+  return { slug, label, topics: rows.map(([key, title, sample, method, design, product, data, paper, evidence, region = "VN", question], i) => ({
+    ...topic(start + i, key, region, title, question ?? (title[0].endsWith("?") ? title : bi(
       `How reliably can the proposed model ${title[0][0]?.toLowerCase()}${title[0].slice(1)} relative to the stated benchmark?`,
       `So với phương án đối chứng, mô hình đề xuất thực hiện được mục tiêu “${title[1]}” đến mức nào?`,
-    ), feeds[data], sample, method, design, product, paper),
+    )), feeds[data], sample, method, design, product, paper),
     evidence,
   })) };
 }
