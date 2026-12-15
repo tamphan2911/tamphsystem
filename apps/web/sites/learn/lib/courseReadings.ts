@@ -76,6 +76,7 @@ import {
   statisticsCourseId,
 } from "@repo/db/prisma/learning-content/statistics/model";
 import { miningReadings } from "@repo/db/prisma/learning-content/uel/data-mining-readings";
+import { miningAuditExcerpt, miningAuditUnits } from "@repo/db/prisma/learning-content/mining-depth/manual-readings";
 import { dataMiningTextbook } from "@repo/db/prisma/learning-content/uel/data-mining-workshops";
 import { machineLearningTextbook } from "@repo/db/prisma/learning-content/uel/machine-learning-remaster-types";
 import { mlTeachingFirst } from "@repo/db/prisma/learning-content/uel/ml-teaching-first";
@@ -1108,6 +1109,19 @@ export function courseReadingsWithNotes(
       ));
     if (items.length)
       groups.unshift({ id: "statistics-textbook-excerpts", title: excerpts, items });
+  }
+  if (courseId === "data-mining") {
+    const items = miningAuditUnits.filter((unit) => moduleIds.includes("data-mining-" + unit))
+      .map((unit) => {
+        const { label, pdf, source } = miningAuditExcerpt(unit);
+        return { label, pdf, source };
+      });
+    if (items.length) groups.unshift({
+      id: "data-mining-textbook-excerpts",
+      title: pair("Open companion textbook excerpts", "Trích đoạn giáo trình bổ sung mở"),
+      detail: "Matthew A. North · CC BY 3.0",
+      items,
+    });
   }
   if (courseId === accountingId) {
     const items = accountingAuditUnits.filter((unit) => moduleIds.includes(accountingId + "-" + unit)).map(accountingExcerpt);

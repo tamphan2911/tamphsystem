@@ -121,6 +121,7 @@ import { provisionModelClinics } from "./provision-model-clinics";
 import { provisionLegacyAlignment } from "./provision-legacy-alignment";
 import { provisionMiningDepth } from "./provision-mining-depth";
 import { provisionMiningRevision } from "./provision-mining-revision";
+import { provisionDataMiningManualAudit } from "./provision-data-mining-manual-audit";
 import { provisionMiningAssessments } from "./provision-mining-assessments";
 import { provisionMiningWeightingDepth } from "./provision-mining-weighting-depth";
 import { provisionMiningContinuity } from "./provision-mining-continuity";
@@ -1027,6 +1028,8 @@ async function main() {
       if (miningWeighting) console.info("Data Mining text weighting lessons:", miningWeighting);
       const lessonQualityChanges = await provisionLearnQualityPass(tx);
       if (Object.keys(lessonQualityChanges).length) console.info("Learn lesson quality updates:", lessonQualityChanges);
+      const miningManualAudit = await provisionDataMiningManualAudit(tx);
+      if (miningManualAudit) console.info("Data Mining manual review updates:", miningManualAudit);
       const bisManualAudit = await provisionBisManualAudit(tx);
       if (bisManualAudit) console.info("Business Information Systems manual audit:", bisManualAudit);
       const accountingManualAudit = await provisionAccountingManualAudit(tx);
