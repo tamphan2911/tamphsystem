@@ -20,19 +20,17 @@ export const directoryCapstoneFigures: Record<string, ReadingFigure> = {
 
 export function renderDirectoryCapstone(id: string, body: string, lang: 0 | 1) {
   if (id !== webDesignCapstoneId || !body.includes("quiet-study") || body.includes("directory-capstone-starter-")) return body;
-  const file = (type: string) => directoryKitRoot + "/directory-capstone-" + type + "-" + (lang ? "vi" : "en") + ".zip";
+  const starter = directoryKitRoot + "/directory-capstone-starter-" + (lang ? "vi" : "en") + ".zip";
+  const rehearsal = "/courses/web-design-and-security/sessions/web-design-and-security-defense-verify-a-local-directory-restore";
   return [
     "::reading-figure " + figure,
     lang
-      ? "[Tải bộ tệp khởi đầu](" + file("starter") + "). Giải nén vào thư mục riêng và làm theo README. Chỉ chạy trên máy; không dùng dữ liệu thật."
-      : "[Download the starter bundle](" + file("starter") + "). Extract it into a separate folder and follow the README. Use only local files and synthetic data.",
+      ? "[Tải bộ tệp khởi đầu](" + starter + "). Giải nén vào thư mục riêng và làm theo README. Chỉ chạy trên máy; không dùng dữ liệu thật."
+      : "[Download the starter bundle](" + starter + "). Extract it into a separate folder and follow the README. Use only local files and synthetic data.",
     body,
-    "::reading-answer",
     lang
-      ? "Phòng C4 phải có cùng nội dung ở bảng, biểu mẫu và hai tệp thông báo. Lúc 09:00 đóng, 10:00 mở, 14:00 đóng. Bản C5 phải bị giữ lại; bản phục hồi C4 có thể đạt kiểm tra nội dung nhưng không thay cho quyết định phát hành. Xem các bước tái kiểm tra trong README."
-      : "The table, form and both notice formats should agree on room C4. The service is closed at 09:00, open at 10:00 and closed at 14:00. The C5 candidate must be held; a restored C4 copy can pass content checks without authorizing publication. See the verification steps in the README.",
-    (lang ? "[Tải bộ tệp lời giải]" : "[Download the reference bundle]") + "(" + file("solution") + ")",
-    "::end-reading-answer",
+      ? `[Diễn tập kiểm tra bản phục hồi với hồ sơ khác và lời giải mẫu](${rehearsal}).`
+      : `[Rehearse release verification on a separate case with a worked solution](${rehearsal}).`,
   ].join("\n\n");
 }
 

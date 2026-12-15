@@ -90,6 +90,7 @@ import { machineLearningTextbook } from "@repo/db/prisma/learning-content/uel/ma
 import { mlTeachingFirst } from "@repo/db/prisma/learning-content/uel/ml-teaching-first";
 import { mlTeachingSecond } from "@repo/db/prisma/learning-content/uel/ml-teaching-second";
 import { webCourseId, webTextbook } from "@repo/db/prisma/learning-content/web-design-and-security/model";
+import { webAuditReadings } from "@repo/db/prisma/learning-content/web-design-and-security/audit-readings";
 import { webOpeningDepth, webOpeningPdf, type WebOpeningKey } from "@repo/db/prisma/learning-content/web-design-and-security/opening-depth";
 import { bigDataCourseId, bigDataOpeningPdf, bigDataOpenings, type BigDataOpeningKey } from "@repo/db/prisma/learning-content/large-scale-data-analytics/opening-depth";
 import { bigDataAuditReadings } from "@repo/db/prisma/learning-content/large-scale-data-analytics/audit-readings";
@@ -1012,6 +1013,11 @@ const catalog: Record<string, CourseReadings> = {
   "web-design-and-security": {
     book: { ...webTextbook, optionalPublisherAccess: true },
     groups: [
+      {
+        id: "web-mdn-reference-excerpts",
+        title: pair("Downloadable MDN companion readings", "Tài liệu bổ trợ MDN tải về"),
+        items: Object.values(webAuditReadings).map(download),
+      },
       onlineGroup([
         online(
           pair(

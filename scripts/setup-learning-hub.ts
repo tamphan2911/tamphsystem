@@ -205,6 +205,7 @@ import { provisionSecuritiesManualAudit } from "./provision-securities-manual-au
 import { provisionCrowdManualAudit } from "./provision-crowdfunding-manual-audit";
 import { provisionResearchManualAudit } from "./provision-research-manual-audit";
 import { provisionBigDataManualAudit } from "./provision-big-data-manual-audit";
+import { provisionWebManualAudit } from "./provision-web-manual-audit";
 import { completeEconometricsTwoDraft, provisionEconometricsTwoDid, provisionEconometricsTwoDiscontinuity, provisionEconometricsTwoDraft, provisionEconometricsTwoGraphs, provisionEconometricsTwoInstruments, provisionEconometricsTwoOverlap, provisionEconometricsTwoPanel, provisionEconometricsTwoStaggered, provisionEconometricsTwoSynthetic, provisionEconometricsTwoTimeSeries, releaseEconometricsTwo } from "./provision-econometrics-two";
 import { provisionBusinessInformationSystems } from "./provision-business-information-systems";
 import { provisionBusinessInformationWorkshopDownloads } from "./provision-business-information-workshop-downloads";
@@ -1087,6 +1088,8 @@ async function main() {
       if (researchManualAudit) console.info("Learn Research Methods manual review updates:", researchManualAudit);
       const webOpeningChanges = await provisionWebOpeningDepth(tx);
       if (webOpeningChanges) console.info("Web Design opening depth:", webOpeningChanges);
+      const webManualAudit = await provisionWebManualAudit(tx);
+      if (webManualAudit) console.info("Web Design manual review updates:", webManualAudit);
       const bigDataOpeningChanges = await provisionBigDataOpeningDepth(tx);
       if (bigDataOpeningChanges) console.info("Big Data opening depth:", bigDataOpeningChanges);
       const bigDataManualAudit = await provisionBigDataManualAudit(tx);

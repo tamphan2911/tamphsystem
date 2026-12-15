@@ -129,34 +129,19 @@ for (const task of sqlLocalPlans) for (const lang of [0, 1] as const) for (const
   write(sqlLocalPath(task.stem, lang, solution), [notes, "-- " + task.flow[lang], "BEGIN;", solution ? task.solution : task.starter, "ROLLBACK;"].join("\n\n"));
 }
 
-for (const lang of [0, 1] as const) for (const solution of [false, true]) {
+for (const lang of [0, 1] as const) {
   const root = "apps/web/public" + directoryKitRoot;
   const locale = lang ? "vi" : "en";
   const suffix = lang ? "-vi" : "";
   const read = (file: string) => readFileSync(root + "/" + file, "utf8").replaceAll("\r\n", "\n");
-  let html = read("behavior-directory" + suffix + ".html.txt");
-  let hours = read("directory-hours" + suffix + ".mjs.txt");
-  let notices = read("async-directory" + suffix + ".html.txt");
-  let noticesXml = read("directory-notices.xml.txt");
+  const html = read("behavior-directory" + suffix + ".html.txt");
+  const hours = read("directory-hours" + suffix + ".mjs.txt");
+  const notices = read("async-directory" + suffix + ".html.txt");
+  const noticesXml = read("directory-notices.xml.txt");
   const noticesJson = JSON.parse(read("directory-notices.json"));
   const approval = JSON.parse(read("directory-restore-evidence.json"));
   const snapshot = JSON.parse(read("directory-snapshot.json"));
-  let candidate = JSON.parse(read("directory-candidate.json"));
-  if (solution) {
-    const name = lang ? "Phòng học yên tĩnh" : "Quiet study";
-    html = html.replace("</tbody>", "  <tr><th scope=\"row\">" + name + "</th><td>C4</td><td>10:00 " + (lang ? "đến" : "to") + " 14:00</td></tr>\n          </tbody>")
-      .replace("</select>", '  <option value="quiet-study">' + name + "</option>\n              </select>");
-    hours = hours.replace("]);", '  Object.freeze({ id: "quiet-study", opens: 10, closes: 14 }),\n]);');
-    notices = notices.replace("</p>", " " + name + ": C4.</p>");
-    const label = { en: "Quiet study: use the east stairs", vi: "Phòng học yên tĩnh: đi cầu thang phía đông" };
-    noticesJson.push({ label, room: "C4" });
-    noticesXml = noticesXml.replace("</notices>", '  <notice room="C4">\n    <en>' + label.en + "</en>\n    <vi>" + label.vi + "</vi>\n  </notice>\n</notices>");
-    const service = { id: "quiet-study", room: "C4", opens: 10, closes: 14 };
-    approval.expectedRevision = snapshot.revision = "approved-016";
-    approval.approvedServices.push(service);
-    snapshot.services.push(service);
-    candidate = { revision: snapshot.revision, services: snapshot.services.map((row: typeof service) => row.id === service.id ? { ...row, room: "C5" } : row) };
-  }
+  const candidate = JSON.parse(read("directory-candidate.json"));
   const formatted = (raw: unknown) => JSON.stringify(raw, null, 2) + "\n";
   const files = {
     "README.md": directoryKitReadme[lang],
@@ -183,7 +168,7 @@ for (const lang of [0, 1] as const) for (const solution of [false, true]) {
     "    for name, content in json.load(sys.stdin.buffer).items():",
     "        item = zipfile.ZipInfo(name, date_time=(2025, 1, 1, 0, 0, 0))",
     "        archive.writestr(item, content.encode('utf-8'), compress_type=zipfile.ZIP_DEFLATED)",
-  ].join("\n"), root + "/directory-capstone-" + (solution ? "solution-" : "starter-") + locale + ".zip"], {
+  ].join("\n"), root + "/directory-capstone-starter-" + locale + ".zip"], {
     input: JSON.stringify(files), encoding: "utf8", timeout: 15000,
   });
   if (zipped.status !== 0) throw new Error(zipped.error?.message ?? zipped.stderr);

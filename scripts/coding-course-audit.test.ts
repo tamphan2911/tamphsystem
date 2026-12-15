@@ -155,33 +155,30 @@ test("PostgreSQL workshop downloads match their bilingual tasks and execute in P
   }
 });
 
-test("Defensive web capstone opens locally and distinguishes the wrong room from a valid restore", () => {
+test("Defensive web capstone keeps its local starter and links separate restore practice", () => {
   for (const lang of locales) {
     const task = webDesignCapstone;
     const blocks = readingBlocks(withCodingLessonSupport("web-design-and-security", "", task.id, null, lang ? task.contentVi : task.content, lang));
-    assert.deepEqual(blocks.map(({ kind }) => kind), ["directive", "text", "answer"]);
-    for (const answer of [false, true]) {
-      const file = directoryKitRoot + "/directory-capstone-" + (answer ? "solution-" : "starter-") + (lang ? "vi" : "en") + ".zip";
-      assert(isLessonPracticeFile(file));
-      assert(blocks[answer ? 2 : 1]!.content.includes(file));
-      const dir = mkdtempSync(resolve(tmpdir(), "learn-directory-"));
-      try {
-        const extracted = spawnSync(process.env.PYTHON_BIN ?? "python", ["-m", "zipfile", "-e", publicFile(file), dir], {
-          encoding: "utf8", timeout: 10000,
-        });
-        assert.equal(extracted.status, 0, extracted.error?.message ?? extracted.stderr);
-        const verifying = spawnSync(process.execPath, ["verify-capstone.mjs"], {
-          cwd: dir, encoding: "utf8", timeout: 15000,
-        });
-        assert.equal(verifying.status, answer ? 0 : 1, verifying.error?.message ?? verifying.stderr);
-        if (answer) {
-          assert.equal(verifying.stdout.match(/^PASS/gm)?.length, 4);
-        } else {
-          assert.match(verifying.stderr, /weekday opening-hour boundaries/);
-        }
-      } finally {
-        rmSync(dir, { recursive: true, force: true });
-      }
+    assert.deepEqual(blocks.map(({ kind }) => kind), ["directive", "text"]);
+    const locale = lang ? "vi" : "en";
+    const file = `${directoryKitRoot}/directory-capstone-starter-${locale}.zip`;
+    assert(isLessonPracticeFile(file));
+    assert(blocks[1]!.content.includes(file));
+    assert.match(blocks[1]!.content, /verify-a-local-directory-restore/);
+    assert.equal(existsSync(publicFile(`${directoryKitRoot}/directory-capstone-solution-${locale}.zip`)), false);
+    const dir = mkdtempSync(resolve(tmpdir(), "learn-directory-"));
+    try {
+      const extracted = spawnSync(process.env.PYTHON_BIN ?? "python", ["-m", "zipfile", "-e", publicFile(file), dir], {
+        encoding: "utf8", timeout: 10000,
+      });
+      assert.equal(extracted.status, 0, extracted.error?.message ?? extracted.stderr);
+      const verifying = spawnSync(process.execPath, ["verify-capstone.mjs"], {
+        cwd: dir, encoding: "utf8", timeout: 15000,
+      });
+      assert.equal(verifying.status, 1, verifying.error?.message ?? verifying.stderr);
+      assert.match(verifying.stderr, /weekday opening-hour boundaries/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
     }
   }
 });
