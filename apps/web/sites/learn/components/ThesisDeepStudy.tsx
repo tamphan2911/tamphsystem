@@ -1,0 +1,53 @@
+import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
+import Link from "next/link";
+import type { LearnLanguage } from "../lib/language";
+import type { LocalText } from "../lib/researchGallery/fields";
+import { paperHref, topicHref, type Topic } from "../lib/researchGallery/theses/model";
+import type { DetailedThesis, ReportPart } from "../lib/researchGallery/theses/deep-model";
+import { ThesisResearchDemo } from "./ThesisResearchDemo";
+import { noveltyLevels } from "../lib/researchGallery/theses/novelty";
+
+const guide = [
+  ["proxy", ["Proxy paper: evidence and limits", "Bài báo tham chiếu: bằng chứng và giới hạn"]],
+  ["novelty", ["Novelty and contribution", "Mức độ mới và đóng góp"]],
+  ["vietnam", ["Vietnam data and feasibility", "Dữ liệu Việt Nam và tính khả thi"]],
+  ["replication", ["Replication workflow", "Quy trình tái lập"]],
+  ["extension", ["Research extension", "Mở rộng nghiên cứu"]],
+  ["application", ["Web application", "Ứng dụng web"]],
+] as const satisfies readonly [Exclude<keyof DetailedThesis, "demo">, LocalText][];
+const link = "learn-action inline-flex max-w-full items-center gap-2 font-medium text-learn-accent hover:underline";
+
+function Parts({ parts, l }: { parts: readonly ReportPart[]; l: 0 | 1 }) {
+  return <div className="space-y-4">{parts.map(({ title, body }) => <div key={title[0]}>
+    <h3 className="text-[16px] font-semibold">{title[l]}</h3>
+    <p className="mt-1 text-[15px] leading-7 text-learn-muted">{body[l]}</p>
+  </div>)}</div>;
+}
+
+export function ThesisDeepStudy({ topic, study, language }: { topic: Topic; study: DetailedThesis; language: LearnLanguage }) {
+  const l = language === "vi" ? 1 : 0;
+  return <>
+    <nav aria-label={l ? "Nội dung đề tài" : "Thesis contents"} className="mb-5 flex flex-wrap gap-x-4 gap-y-1 border-y border-learn-border py-3 text-[13px]">
+      {guide.map(([key, label]) => <a key={key} href={`#study-${key}`} className={`${link} min-h-8`}>{label[l]}</a>)}
+    </nav>
+    {guide.map(([key, label], i) => <section key={key} id={`study-${key}`} aria-labelledby={`study-${key}-heading`} className="scroll-mt-24 border-b border-learn-border py-5">
+      <h2 id={`study-${key}-heading`} className="mb-3 text-[20px] font-semibold">{i + 1}. {label[l]}</h2>
+      {key === "proxy" && <p className="mb-3 break-words text-[14px]"><a href={paperHref(topic.paper)} className={link}><span lang="en">{topic.paper[0]}</span><ExternalLink aria-hidden="true" size={14} className="shrink-0" /></a> <span className="text-learn-muted">· {topic.paper[1]}</span></p>}
+      <Parts parts={study[key]} l={l} />
+      {key === "novelty" && <p data-novelty={topic.novelty.level} className="mt-3 text-[14px] font-medium text-learn-accent">{noveltyLevels[topic.novelty.level].label[l]}</p>}
+      {key === "vietnam" && <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-[14px]">
+        {[study.demo.source, ...topic.sources.map((source) => ({ title: [source.name, source.name] as const, href: source.href }))].map(({ title, href }) => <li key={href}><a href={href} className={link}>{title[l]}<ExternalLink aria-hidden="true" size={14} className="shrink-0" /></a></li>)}
+      </ul>}
+      {key === "application" && <Link href={`${topicHref(topic)}/lab`} className={`${link} mt-4 min-h-10 rounded-md border border-learn-border px-3 text-[14px]`}>{l ? "Mở ứng dụng thực hành" : "Open the working app"}<ArrowRight aria-hidden="true" size={16} /></Link>}
+    </section>)}
+  </>;
+}
+
+export function ThesisLab({ topic, study, language }: { topic: Topic; study: DetailedThesis; language: LearnLanguage }) {
+  const l = language === "vi" ? 1 : 0;
+  return <article lang={language} data-thesis-lab={topic.id} className="mx-auto w-full max-w-5xl pb-14 pt-6 sm:pt-8">
+    <Link href={`${topicHref(topic)}#study-application`} className={`${link} min-h-9 text-[14px]`}><ArrowLeft aria-hidden="true" size={16} />{l ? "Về hướng dẫn đề tài" : "Back to the study guide"}</Link>
+    <header className="pb-4 pt-2"><h1 className="text-[30px] font-semibold leading-tight sm:text-[38px]">{study.demo.title[l]}</h1></header>
+    <ThesisResearchDemo demo={study.demo} language={language} />
+  </article>;
+}

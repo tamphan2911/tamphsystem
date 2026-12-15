@@ -11,6 +11,8 @@ import { ReadingCodeBlock } from "@/sites/learn/components/ReadingCodeBlock";
 import { ResearchGallery, ResearchStudy } from "@/sites/learn/components/ResearchGallery";
 import { ResearchPapers } from "@/sites/learn/components/ResearchPapers";
 import { ThesisBrief, ThesisCatalog } from "@/sites/learn/components/FintechTheses";
+import { ThesisLab } from "@/sites/learn/components/ThesisDeepStudy";
+import { detailedFintech } from "@/sites/learn/lib/researchGallery/theses/deep-fintech";
 import { translator, type LearnLanguage } from "@/sites/learn/lib/language";
 import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 import { learnCaseItems } from "@/sites/learn/lib/navigation";
@@ -38,6 +40,11 @@ function findRoute(slug: string[] = []) {
   if (!slug.length) return { kind: "index" } as const;
   if (field && isResearchField(field)) {
     if (slug.length === 1 || (slug.length === 2 && topic === "theses")) return { kind: "theses", field } as const;
+    if (field === "fintech" && slug.length === 4 && topic === "theses" && slug[2] && slug[3] === "lab") {
+      const thesis = getThesis(slug[2], field);
+      const study = detailedFintech[slug[2]];
+      if (thesis && study) return { kind: "thesis-lab", topic: thesis.topic, study } as const;
+    }
     if (slug.length === 3 && topic === "theses" && slug[2]) {
       const thesis = getThesis(slug[2], field);
       if (thesis) return { kind: "thesis", field, ...thesis } as const;
@@ -101,6 +108,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const route = findRoute((await params).slug);
   const language = await getLearnLanguage();
   const lang = language === "vi" ? 1 : 0;
+  if (route.kind === "thesis-lab") return { title: `${route.study.demo.title[lang]} | Learning Hub`, description: route.study.demo.status[lang] };
   if (route.kind === "theses" || route.kind === "thesis") {
     const field = researchFields[route.field].title[lang];
     const count = countTheses(route.field);
@@ -128,6 +136,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function UseCasesPage({ params, searchParams }: Props) {
   const route = findRoute((await params).slug);
   const language = await getLearnLanguage();
+  if (route.kind === "thesis-lab") return <ThesisLab topic={route.topic} study={route.study} language={language} />;
   if (route.kind === "thesis") return <ThesisBrief topic={route.topic} group={route.group} field={route.field} language={language} />;
   if (route.kind === "theses") {
     const { q, group, access, novelty } = await searchParams;

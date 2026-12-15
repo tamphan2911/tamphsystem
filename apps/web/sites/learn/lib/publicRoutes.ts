@@ -8,6 +8,7 @@ export function isPublicLearnPath(path: string) {
     path === "/courses" ||
     path === "/programs/ecommerce" ||
     (thesis !== null && isResearchField(thesis[1]!)) ||
+    /^\/use-cases\/fintech\/theses\/[a-z0-9-]+\/lab$/.test(path) ||
     /^\/courses\/[^/]+$/.test(path) ||
     /^\/coming-soon\/[a-z0-9-]+$/.test(path) ||
     /^\/(?:docs|use-cases)(?:\/[a-z0-9-]+)?$/.test(path) ||
