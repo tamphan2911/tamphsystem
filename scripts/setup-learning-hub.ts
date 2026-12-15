@@ -204,6 +204,7 @@ import { provisionDerivativesManualAudit } from "./provision-derivatives-manual-
 import { provisionSecuritiesManualAudit } from "./provision-securities-manual-audit";
 import { provisionCrowdManualAudit } from "./provision-crowdfunding-manual-audit";
 import { provisionResearchManualAudit } from "./provision-research-manual-audit";
+import { provisionBigDataManualAudit } from "./provision-big-data-manual-audit";
 import { completeEconometricsTwoDraft, provisionEconometricsTwoDid, provisionEconometricsTwoDiscontinuity, provisionEconometricsTwoDraft, provisionEconometricsTwoGraphs, provisionEconometricsTwoInstruments, provisionEconometricsTwoOverlap, provisionEconometricsTwoPanel, provisionEconometricsTwoStaggered, provisionEconometricsTwoSynthetic, provisionEconometricsTwoTimeSeries, releaseEconometricsTwo } from "./provision-econometrics-two";
 import { provisionBusinessInformationSystems } from "./provision-business-information-systems";
 import { provisionBusinessInformationWorkshopDownloads } from "./provision-business-information-workshop-downloads";
@@ -1088,6 +1089,8 @@ async function main() {
       if (webOpeningChanges) console.info("Web Design opening depth:", webOpeningChanges);
       const bigDataOpeningChanges = await provisionBigDataOpeningDepth(tx);
       if (bigDataOpeningChanges) console.info("Big Data opening depth:", bigDataOpeningChanges);
+      const bigDataManualAudit = await provisionBigDataManualAudit(tx);
+      if (bigDataManualAudit) console.info("Big Data manual review updates:", bigDataManualAudit);
       for (const courseId of [
         ...(macroCreated ? [macroeconomics.id] : []),
         ...(researchCreated ? [researchMethods.id] : []),

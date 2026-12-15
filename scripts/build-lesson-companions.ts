@@ -50,7 +50,7 @@ import { financeLabPractices, financeLabSetup } from "../packages/db/prisma/lear
 import { rFinanceSections } from "../packages/db/prisma/learning-content/uel/r-finance-remaster";
 import { appliedRCompanions, appliedRScript } from "../packages/db/prisma/learning-content/uel/r-applied/companions";
 import { legacyScienceHelloPlan, legacyScienceHelloTask, scienceCodingPlans, scienceStudioCoding } from "../packages/db/prisma/learning-content/data-science-coding-companions";
-import { dispatchProjectCheck, dispatchProjectCode, dispatchProjectPlan, dispatchProjectSetup } from "../packages/db/prisma/learning-content/large-scale-data-analytics/capstone-companion";
+import { dispatchProjectPlan, dispatchProjectSetup } from "../packages/db/prisma/learning-content/large-scale-data-analytics/capstone-companion";
 import { sqlProjectCheck } from "../packages/db/prisma/learning-content/sql/project-companion";
 import { sqlLocalPath, sqlLocalPlans } from "../packages/db/prisma/learning-content/sql/local-companions";
 import { directoryKitCheck, directoryKitReadme, directoryKitRoot } from "../packages/db/prisma/learning-content/web-design-and-security/capstone-kit";
@@ -213,16 +213,15 @@ const dispatchProjectNotes: Text[] = [
   ["## 3. Summarize by hub\nReport the state counts, coverage and on-time share among measured deliveries. Use a missing result rather than zero when the denominator is zero.", "## 3. Tổng hợp theo điểm trung chuyển\nBáo số đếm theo trạng thái, tỷ lệ có số đo và tỷ lệ đúng hẹn trong số đơn có số đo. Khi mẫu số bằng 0, để kết quả thiếu thay vì ghi 0."],
   ["## 4. Rerun with one correction\nChange scan 0907 to COAST in memory. Check unchanged counts and input hashes. Run again on unchanged copies in another folder and compare the outputs.", "## 4. Chạy lại sau một điều chỉnh\nĐổi lượt quét 0907 sang COAST trong bộ nhớ. Kiểm tra số đếm không đổi và mã băm của tệp gốc. Chạy lại trên bản sao không chỉnh sửa trong thư mục khác rồi so kết quả."],
 ];
-for (const lang of [0, 1] as const) for (const solution of [false, true]) {
-  notebook(companionPath(dispatchProjectPlan, lang, solution), [
+for (const lang of [0, 1] as const) {
+  notebook(companionPath(dispatchProjectPlan, lang), [
     markdown(lang ? "# Bài tổng hợp Big Data: đối chiếu vận đơn\nĐặt ba tệp dữ liệu cạnh notebook. Dùng Python 3.12, Java 17 và PySpark 3.5.10. Chạy các ô theo thứ tự."
       : "# Big Data capstone: dispatch audit\nKeep the three data files beside the notebook. Use Python 3.12, Java 17, and PySpark 3.5.10. Run cells in order."),
     code(dispatchProjectSetup),
-    ...dispatchProjectNotes.flatMap((note, i) => [
+    ...dispatchProjectNotes.flatMap((note) => [
       markdown(note[lang]),
-      code(solution ? dispatchProjectCode[i]! : lang ? "# Viết mã ở đây." : "# Write your code here."),
+      code(lang ? "# Viết mã ở đây." : "# Write your code here."),
     ]),
-    ...(solution ? [markdown(dispatchProjectCheck[lang])] : []),
     code("spark.stop()"),
   ]);
 }

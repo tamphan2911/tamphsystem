@@ -217,46 +217,43 @@ test("Econometrics capstones run localized starters without exposing graded solu
   }
 });
 
-test("Big Data capstone runs from clean folders and produces matching Spark reports", {
+test("Big Data capstone starters run from clean folders without exposing a graded answer", {
   skip: !process.env.LEARN_CODING_SPARK_PYTHON,
 }, () => {
-  const reports: string[] = [];
   for (const lang of locales) {
     const project = analyticsCapstone;
     const blocks = readingBlocks(withCodingLessonSupport(
       dispatchProjectPlan.course, "", project.id, null, lang ? project.contentVi : project.content, lang,
     ));
-    assert.deepEqual(blocks.map(({ kind }) => kind), ["directive", "text", "answer"]);
-    for (const solution of [false, true]) {
-      const path = companionPath(dispatchProjectPlan, lang, solution);
-      assert.deepEqual(notebookLinks(blocks[solution ? 2 : 1]!.content), [path]);
-      const dir = mkdtempSync(resolve(tmpdir(), "learn-dispatch-"));
-      try {
-        for (const file of dispatchProjectFiles) copyFileSync(publicFile(courseFiles + "/" + file), resolve(dir, file));
-        const python = process.env.LEARN_CODING_SPARK_PYTHON!;
-        const run = spawnSync(python, ["-c", [
-          "import json, sys",
-          "from pathlib import Path",
-          "book = Path(sys.argv[1])",
-          "for cell in json.loads(book.read_text(encoding='utf-8'))['cells']:",
-          "    if cell['cell_type'] == 'code':",
-          "        exec(compile(cell['source'], str(book), 'exec'))",
-        ].join("\n"), publicFile(path)], {
-          cwd: dir,
-          env: { ...process.env, SPARK_LOCAL_IP: "127.0.0.1", PYSPARK_PYTHON: python, PYTHONUTF8: "1" },
-          encoding: "utf8",
-          timeout: 90000,
-        });
-        assert.equal(run.status, 0, run.error?.message ?? run.stderr);
-        const output = resolve(dir, "dispatch-project-result.json");
-        assert.equal(existsSync(output), solution);
-        if (solution) reports.push(readFileSync(output, "utf8"));
-      } finally {
-        rmSync(dir, { recursive: true, force: true });
-      }
+    assert.deepEqual(blocks.map(({ kind }) => kind), ["directive", "text"]);
+    const path = companionPath(dispatchProjectPlan, lang);
+    assert.deepEqual(notebookLinks(blocks[1]!.content), [path]);
+    assert.match(blocks[1]!.content, /rehearse-the-dispatch-brief-and-reproducibility-appendix/);
+    assert.equal(existsSync(publicFile(companionPath(dispatchProjectPlan, lang, true))), false);
+    const dir = mkdtempSync(resolve(tmpdir(), "learn-dispatch-"));
+    try {
+      for (const file of dispatchProjectFiles) copyFileSync(publicFile(courseFiles + "/" + file), resolve(dir, file));
+      const python = process.env.LEARN_CODING_SPARK_PYTHON!;
+      const run = spawnSync(python, ["-c", [
+        "import json, sys",
+        "from pathlib import Path",
+        "book = Path(sys.argv[1])",
+        "for cell in json.loads(book.read_text(encoding='utf-8'))['cells']:",
+        "    if cell['cell_type'] == 'code':",
+        "        exec(compile(cell['source'], str(book), 'exec'))",
+      ].join("\n"), publicFile(path)], {
+        cwd: dir,
+        env: { ...process.env, SPARK_LOCAL_IP: "127.0.0.1", PYSPARK_PYTHON: python, PYTHONUTF8: "1" },
+        encoding: "utf8",
+        timeout: 90000,
+      });
+      assert.equal(run.status, 0, run.error?.message ?? run.stderr);
+      const output = resolve(dir, "dispatch-project-result.json");
+      assert.equal(existsSync(output), false);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
     }
   }
-  assert.equal(reports[0], reports[1]);
 });
 
 test("Data Visualization capstone starter loads the CSV without exposing a finished submission", {

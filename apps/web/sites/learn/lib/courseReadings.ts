@@ -92,6 +92,7 @@ import { mlTeachingSecond } from "@repo/db/prisma/learning-content/uel/ml-teachi
 import { webCourseId, webTextbook } from "@repo/db/prisma/learning-content/web-design-and-security/model";
 import { webOpeningDepth, webOpeningPdf, type WebOpeningKey } from "@repo/db/prisma/learning-content/web-design-and-security/opening-depth";
 import { bigDataCourseId, bigDataOpeningPdf, bigDataOpenings, type BigDataOpeningKey } from "@repo/db/prisma/learning-content/large-scale-data-analytics/opening-depth";
+import { bigDataAuditReadings } from "@repo/db/prisma/learning-content/large-scale-data-analytics/audit-readings";
 import { taxBook, taxCourseId, taxReadingGroups } from "@repo/db/prisma/learning-content/taxation-in-vietnam/sources";
 import {
   pythonFinanceCourseId,
@@ -760,6 +761,11 @@ const catalog: Record<string, CourseReadings> = {
       optionalPublisherAccess: true,
     },
     groups: [
+      {
+        id: "big-data-spark-reference-excerpts",
+        title: pair("Downloadable Spark 3.5.10 references", "Tài liệu Spark 3.5.10 tải về"),
+        items: Object.values(bigDataAuditReadings).map(download),
+      },
       onlineGroup([
         online(
           pair(
