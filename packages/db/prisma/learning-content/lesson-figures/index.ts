@@ -55,6 +55,7 @@ import { dispatchProjectFigures } from "../large-scale-data-analytics/capstone-c
 import { econometricsCapstoneFigures } from "../econometrics/capstone-companions";
 import { sqlProjectFigures } from "../sql/project-companion";
 import { sqlLocalFigures } from "../sql/local-companions";
+import { statisticsAuditFigures } from "../statistics/audit-figures";
 import { directoryCapstoneFigures } from "../web-design-and-security/capstone-kit";
 import { modelClinicFigures } from "../model-clinics";
 import { vizFigures } from "../mining-depth/visualization";
@@ -84,6 +85,7 @@ const ordered = (values: readonly number[], tone = 0) => ({
 });
 
 export const readingFigureCatalog = {
+  ...statisticsAuditFigures,
   ...handoffFigures,
   ...taxExamFigures,
   ...taxDepthFigures,

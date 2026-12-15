@@ -13,10 +13,20 @@ David M. Diez, Mine Çetinkaya-Rundel, and Christopher D. Barr,
 [publisher's accessible PDF](https://www.openintro.org/go/?id=os4_for_screen_reader_orig)
 matches the page numbers used here. Chapters 1–6 have optional publisher-hosted
 draft Vietnamese translations; course explanations and exercises are original
-in both languages. No textbook pages or restricted instructor solutions are
-hosted. A title and author search in the synced UEL Drive found an applied
+in both languages. The course provides eight attributed English excerpts under
+CC BY-SA 3.0; it does not host restricted instructor solutions. A title and
+author search in the synced UEL Drive found an applied
 statistics syllabus and related R/time-series books, but no copy of this text.
 The supplied expansion request does not require following the syllabus.
+
+The manual quality review checked all 92 sessions in English and Vietnamese.
+Each of the 57 theory lessons now has an original worked application and a
+separate expandable solution. Eight figures let students verify the quantities
+being compared, including a Bayes table, unequal-width histogram and a vertical
+regression residual. Each of the ten timed assessments links to the ungraded
+practice for its actual scope. The update preserves the eight textbook
+downloads, 1,623 stored bank rows, and existing timings. All 92 enrolled
+routes passed on English desktop and Vietnamese mobile.
 
 | OpenIntro 4e | LMS Foundations | Planned independent evidence |
 | --- | --- | --- |

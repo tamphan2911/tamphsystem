@@ -1,0 +1,70 @@
+import { p } from "../textbook-path/model";
+import { c } from "./audit-model";
+
+export const statisticsCategoricalCases = {
+  "inference-for-categorical-data/one-proportion-method-and-conditions": c(
+    "A random audit observes 4 failures among 80 independent cases. An ordinary normal interval centered at 5% has only four observed failures, below the chapter's count check. Its symmetric lower limit is nearly zero; that shape is not a reason to trust it. Consider an exact or score interval under a binomial model.",
+    "Rà soát ngẫu nhiên thấy bốn lỗi trong 80 ca độc lập. Khoảng chuẩn thông thường có tâm 5% nhưng chỉ có bốn ca lỗi, không đạt điều kiện số đếm. Cận dưới đối xứng gần 0 không làm khoảng này đáng tin hơn. Cân nhắc khoảng chính xác hoặc khoảng score theo mô hình nhị thức.",
+    "For a test against 20%, what are the two null expected counts? Does failure of the interval's count check automatically rule out the normal test at this null?",
+    "Nếu kiểm định so với 20%, hai số kỳ vọng theo giả thuyết không là bao nhiêu? Khoảng tin cậy không đạt điều kiện số đếm có tự động loại kiểm định chuẩn tại mốc này không?",
+    "Counts are 16 and 64 under the null, enough for this chapter's normal test count check. The interval uses the sample proportion while the test check uses the null proportion. Still verify the design.",
+    "Theo giả thuyết không, có 16 và 64 ca kỳ vọng, đủ điều kiện số đếm cho kiểm định chuẩn của phần này. Khoảng dùng tỷ lệ mẫu, kiểm định kiểm tra số đếm theo tỷ lệ giả thuyết. Vẫn phải xét thiết kế lấy mẫu.",
+  ),
+  "inference-for-categorical-data/sample-size-for-a-proportion": c(
+    "For a 95% margin of 5 percentage points with independent observations and no prior estimate, use p*=0.5, which maximizes p*(1−p*). The calculation (1.96/0.05)²×0.25=384.16 calls for at least 385 usable observations.",
+    "Muốn biên sai số 5 điểm phần trăm ở mức 95% với quan sát độc lập và chưa có ước lượng trước, dùng p*=0,5 để p*(1−p*) lớn nhất. Tính (1,96/0,05)²×0,25=384,16 nên cần ít nhất 385 quan sát dùng được.",
+    "Keep the assumptions and halve the margin to 2.5 points. What is the new minimum and how should you treat incomplete responses?",
+    "Giữ giả định, giảm biên xuống 2,5 điểm phần trăm. Tối thiểu cần bao nhiêu và xử lý phản hồi không đầy đủ thế nào?",
+    "Before rounding the requirement quadruples to 1,536.64, so target at least 1,537 usable observations. Invite more if some responses will be unusable, and examine nonresponse bias separately.",
+    "Trước làm tròn, số cần gấp bốn, thành 1.536,64; lấy ít nhất 1.537 quan sát dùng được. Mời thêm nếu có phản hồi không dùng được, và đánh giá riêng sai lệch không phản hồi.",
+  ),
+  "inference-for-categorical-data/estimating-two-proportion-differences": c(
+    "Two independent cohorts produce 48/80 and 35/70. The estimated first-minus-second difference is 0.10, or 10 percentage points. Its unpooled SE is √[0.60×0.40/80 + 0.50×0.50/70]≈0.0811. A normal 95% interval is roughly −5.9 to +25.9 points.",
+    "Hai nhóm độc lập cho 48/80 và 35/70. Chênh lệch nhóm một trừ nhóm hai là 0,10, tức 10 điểm phần trăm. Sai số chuẩn không gộp là √[0,60×0,40/80 + 0,50×0,50/70]≈0,0811. Khoảng chuẩn 95% xấp xỉ từ −5,9 đến +25,9 điểm.",
+    "Report the same comparison as group two minus group one. How do the estimate and interval change?",
+    "Đổi thứ tự thành nhóm hai trừ nhóm một. Ước lượng và khoảng đổi thế nào?",
+    "The estimate becomes −10 points and the endpoints reverse and change signs: approximately −25.9 to +5.9 points. The interval still includes zero.",
+    "Ước lượng thành −10 điểm; đổi dấu và đảo thứ tự hai cận: khoảng −25,9 đến +5,9 điểm. Khoảng vẫn chứa 0.",
+  ),
+  "inference-for-categorical-data/testing-two-proportion-equality": c(
+    "With 30 successes in 100 from one group and 20 in 100 from another, the equality null supplies a common estimated proportion of 50/200=0.25. Use it in SE₀=√[0.25×0.75×(1/100+1/100)]≈0.0612. The difference 0.10 gives z≈1.63.",
+    "Một nhóm có 30 thành công trên 100, nhóm kia 20 trên 100. Giả thuyết hai tỷ lệ bằng nhau cho ước lượng chung 50/200=0,25. Dùng nó trong SE₀=√[0,25×0,75×(1/100+1/100)]≈0,0612. Chênh lệch 0,10 cho z≈1,63.",
+    "For a two-sided 5% test with critical values ±1.96, state the decision. Would you use the pooled rate for an ordinary confidence interval for the difference?",
+    "Kiểm định hai phía mức 5% có ngưỡng ±1,96. Nêu quyết định. Có dùng tỷ lệ gộp cho khoảng tin cậy thông thường của chênh lệch không?",
+    "Do not reject equality; |1.63| falls below the cutoff. An ordinary interval estimates each group's variability separately because it does not impose equality.",
+    "Không bác bỏ giả thuyết bằng nhau vì |1,63| nhỏ hơn ngưỡng. Khoảng tin cậy thông thường dùng độ biến thiên riêng của từng nhóm vì không giả định bằng nhau.",
+  ),
+  "inference-for-categorical-data/goodness-of-fit-expected-counts": c(
+    "A fixed reference classifies 50%, 30%, and 20% of cases into A, B, and C. For 60 independent cases, expected counts are 30, 18 and 12. Expectations use the reference proportions, not observed proportions from those same 60 cases.",
+    "Cơ cấu tham chiếu cố định chia 50%, 30%, 20% vào A, B, C. Trong 60 ca độc lập, số kỳ vọng lần lượt là 30, 18, 12. Các số này theo tỷ lệ tham chiếu, không lấy tỷ lệ quan sát của chính 60 ca.",
+    "New observations are 34, 14 and 12. Which categories have nonzero chi-square contributions, and how many degrees of freedom does this fixed three-category reference give?",
+    "Số mới quan sát là 34, 14, 12. Nhóm nào đóng góp khác 0 vào chi-square? Cơ cấu cố định ba nhóm cho bao nhiêu bậc tự do?",
+    "A and B contribute because their counts differ from expectation. C contributes zero. With no parameters estimated from these observations the degrees of freedom are three minus one, or two.",
+    "A và B có đóng góp vì số quan sát khác kỳ vọng. C đóng góp 0. Không ước lượng thêm tham số từ mẫu này, nên bậc tự do là ba trừ một, bằng hai.",
+  ),
+  "inference-for-categorical-data/chi-square-contributions-and-tail": c(
+    "For expected counts (40, 30, 30) and observed counts (48, 26, 26), contributions are 64/40, 16/30, and 16/30. Their sum is about 2.67. Squaring removes direction, so an upper-tail test measures overall discrepancy rather than excess in one category.",
+    "Với số kỳ vọng (40, 30, 30) và số quan sát (48, 26, 26), đóng góp là 64/40, 16/30 và 16/30. Tổng khoảng 2,67. Bình phương làm mất dấu; kiểm định đuôi trên đo mức sai khác chung, không chỉ mức vượt ở một nhóm.",
+    "A new table with the same expected counts gives (32, 34, 34). Compare the chi-square result and the direction of A's discrepancy.",
+    "Bảng mới có cùng số kỳ vọng nhưng quan sát (32, 34, 34). So kết quả chi-square và hướng sai khác của A.",
+    "The statistic remains about 2.67 because the absolute deviations are unchanged. A is now below rather than above expectation. Report observed versus expected for direction.",
+    "Thống kê vẫn khoảng 2,67 vì độ lớn các độ lệch không đổi. A nay thấp hơn thay vì cao hơn kỳ vọng. Muốn nêu hướng, báo số quan sát cạnh số kỳ vọng.",
+  ),
+  "inference-for-categorical-data/independence-and-expected-table": c(
+    "A table has 100 cases, 40 in channel A and 60 in B. Total successes are 30 and failures 70. Under independence the A-success cell expects (40×30)/100=12, even if the observed cell contains 16. The row and column totals constrain the other cells.",
+    "Bảng có 100 hồ sơ, kênh A có 40 và B có 60. Có tổng 30 thành công và 70 thất bại. Theo giả thuyết độc lập, ô A-thành công kỳ vọng (40×30)/100=12 dù thực tế quan sát 16. Tổng hàng và tổng cột ràng buộc các ô khác.",
+    "Finish the expected table and verify that both expected margins match the original margins.",
+    "Điền hết bảng kỳ vọng và kiểm tra tổng hàng lẫn tổng cột có khớp bảng gốc không.",
+    "A: 12 success, 28 failure; B: 18 success, 42 failure. Rows sum to 40 and 60; columns sum to 30 and 70.",
+    "A: 12 thành công, 28 thất bại; B: 18 thành công, 42 thất bại. Tổng hàng 40 và 60; tổng cột 30 và 70.",
+    p("::reading-figure stats-audit-expected-table", "::reading-figure stats-audit-expected-table"),
+  ),
+  "inference-for-categorical-data/interpreting-two-way-chi-square": c(
+    "In a 3×4 table, degrees of freedom are (3−1)(4−1)=6 under the usual two-way test. A small p-value says some part of the joint pattern departs from the null. Cell diagnostics and a named exploratory or prespecified follow-up are needed before identifying particular categories.",
+    "Trong bảng 3×4, bậc tự do là (3−1)(4−1)=6 theo kiểm định hai chiều thông thường của bảng chéo. p-value nhỏ cho thấy có phần của cấu trúc chung không phù hợp giả thuyết không. Muốn nêu nhóm cụ thể, xem từng ô và nói rõ phép so tiếp theo là khám phá hay đã định trước.",
+    "If a cell has observed 22 and expected 16, what contribution does it make? Does that alone prove a difference between the two most visible rows?",
+    "Một ô có số quan sát 22 và kỳ vọng 16, đóng góp bao nhiêu? Riêng ô đó có chứng minh hai hàng dễ thấy nhất khác nhau không?",
+    "The cell contributes (22−16)²/16=2.25. It does not test the contrast between specific rows or correct for having inspected many cells.",
+    "Ô đóng góp (22−16)²/16=2,25. Chỉ số đó không kiểm định trực tiếp hai hàng cụ thể, cũng không điều chỉnh việc đã xem nhiều ô.",
+  ),
+} as const;

@@ -212,6 +212,7 @@ import { provisionVietnamMarketDepth } from "./provision-vietnam-market-depth";
 import { provisionVietnamMarketAssessmentPreparation } from "./provision-vietnam-market-assessment-preparation";
 import { provisionSqlSectionWorkshops } from "./provision-sql-section-workshops";
 import { provisionSqlManualAudit } from "./provision-sql-manual-audit";
+import { provisionStatisticsManualAudit } from "./provision-statistics-manual-audit";
 import { provisionMlOpeningDepth } from "./provision-ml-opening-depth";
 import { provisionDatavizGalleryIndexDepth } from "./provision-dataviz-gallery-index-depth";
 import { provisionWebOpeningDepth } from "./provision-web-opening-depth";
@@ -1044,6 +1045,8 @@ async function main() {
       if (sqlWorkshops) console.info("SQL section workshop readings:", sqlWorkshops);
       const sqlManualAudit = await provisionSqlManualAudit(tx);
       if (sqlManualAudit) console.info("SQL manual review updates:", sqlManualAudit);
+      const statisticsManualAudit = await provisionStatisticsManualAudit(tx);
+      if (statisticsManualAudit) console.info("Statistics manual review updates:", statisticsManualAudit);
       const mlOpeningChanges = await provisionMlOpeningDepth(tx);
       if (mlOpeningChanges) console.info("Machine Learning opening depth:", mlOpeningChanges);
       const galleryIndexChanges = await provisionDatavizGalleryIndexDepth(tx);
