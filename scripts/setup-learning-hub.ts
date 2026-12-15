@@ -198,6 +198,7 @@ import { provisionEconometricsLabSolutions } from "./provision-econometrics-lab-
 import { provisionEconometricsManualAudit } from "./provision-econometrics-manual-audit";
 import { provisionEconometricsTwoManualAudit } from "./provision-econometrics-two-manual-audit";
 import { provisionMacroTwoManualAudit } from "./provision-macro-two-manual-audit";
+import { provisionMacroOneManualAudit } from "./provision-macro-one-manual-audit";
 import { provisionInvestmentManualAudit } from "./provision-investment-manual-audit";
 import { provisionTaxationManualAudit } from "./provision-taxation-manual-audit";
 import { provisionDerivativesManualAudit } from "./provision-derivatives-manual-audit";
@@ -1074,6 +1075,8 @@ async function main() {
       if (econometricsTwoManualAudit) console.info("Econometrics II manual review updates:", econometricsTwoManualAudit);
       const macroTwoManualAudit = await provisionMacroTwoManualAudit(tx);
       if (macroTwoManualAudit) console.info("Macroeconomics II manual review updates:", macroTwoManualAudit);
+      const macroOneManualAudit = await provisionMacroOneManualAudit(tx);
+      if (macroOneManualAudit) console.info("Macroeconomics I manual review updates:", macroOneManualAudit);
       const investmentManualAudit = await provisionInvestmentManualAudit(tx);
       if (investmentManualAudit) console.info("Financial Investment manual review updates:", investmentManualAudit);
       const taxationManualAudit = await provisionTaxationManualAudit(tx);
