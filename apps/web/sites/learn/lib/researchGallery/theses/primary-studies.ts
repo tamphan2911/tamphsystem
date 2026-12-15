@@ -4,16 +4,16 @@ import type { Paper } from "./model";
 const finance = {
   subject: bi("Finance", "Tài chính"), score: "5.9",
   rank: "https://journalindexes.com/cogent-economics-and-finance-23322039/",
-  access: "https://www.tandfonline.com/journals/refr20/about-this-journal",
+  access: "https://www.tandfonline.com/journals/oaef20/about-this-journal",
 };
 const computing = {
   subject: bi("Computer science", "Khoa học máy tính"), score: "9.3",
   rank: "https://journalindexes.com/ieee-access-21693536/",
   access: "https://ieeeaccess.ieee.org/about/bibliometrics/",
 };
-type Primary = { paper: Paper; journal: typeof finance; analysis?: LocalText };
+type Primary = { paper: Paper; journal: typeof finance; license: "by" | "by-nc-nd"; analysis?: LocalText };
 const cogent = (title: string, year: number, doi: string, analysis?: LocalText): Primary => ({
-  paper: [title, "Cogent Economics & Finance · " + year, "10.1080/23322039." + doi], journal: finance, analysis,
+  paper: [title, "Cogent Economics & Finance · " + year, "10.1080/23322039." + doi], journal: finance, license: "by", analysis,
 });
 
 // Screening is per study. An author manuscript, an ABDC grade or an SJR quartile is not enough.
@@ -21,7 +21,7 @@ export const primaryStudies: Partial<Record<number, Primary>> = {
   7: cogent("Determinants of deposits in an emerging banking system: evidence from Mongolia", 2026, "2026.2653330"),
   16: {
     paper: ["Computer Vision-Based Framework for Data Extraction From Heterogeneous Financial Tables: A Comprehensive Approach to Unlocking Financial Insights", "IEEE Access · 2025", "10.1109/ACCESS.2024.3522141"],
-    journal: computing,
+    journal: computing, license: "by-nc-nd",
     analysis: bi("This four-module image pipeline preserves row and column relationships rather than stopping at table detection. The authors used augmentation and report 85% extraction accuracy on invoices, not bank statements. Use only real Vietnam filings. Compare structure-aware extraction with text rules on banks excluded from training, stratifying errors by scan quality, changes in reporting templates and unit. The invoice result is not a local accuracy target.",
       "Quy trình bốn mô-đun giữ quan hệ giữa dòng và cột thay vì chỉ khoanh vùng bảng. Tác giả tăng cường dữ liệu và báo độ chính xác trích xuất 85% trên hóa đơn, không phải báo cáo ngân hàng. Đề tài Việt Nam chỉ dùng hồ sơ thật. So cách đọc cấu trúc với quy tắc văn bản ở ngân hàng chưa dùng để học, phân lỗi theo chất lượng quét, thay đổi biểu mẫu và đơn vị. Không lấy 85% làm chuẩn cho báo cáo Việt Nam."),
   },

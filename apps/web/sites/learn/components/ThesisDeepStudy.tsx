@@ -49,6 +49,7 @@ export function ThesisDeepStudy({ topic, study, language }: { topic: Topic; stud
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
           <a className={link} href={primary.journal.rank}>Scopus CiteScore 2025 · {primary.journal.score} · Q1 · {primary.journal.subject[l]} <ExternalLink size={13}/></a>
           <a className={link} href={primary.journal.access}>{l ? "Tạp chí truy cập mở toàn phần" : "Fully open-access journal"} <ExternalLink size={13}/></a>
+          <a className={link} href={`https://creativecommons.org/licenses/${primary.license}/4.0/`}>{l ? "Bài báo" : "Article"} · CC {primary.license.toUpperCase()} 4.0 <ExternalLink size={13}/></a>
         </div>
         {primary.analysis && <p className="text-[15px] leading-7 text-learn-muted">{primary.analysis[l]}</p>}
         {topic.backgroundPaper && <>
