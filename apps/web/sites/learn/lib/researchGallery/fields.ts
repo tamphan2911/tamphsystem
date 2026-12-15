@@ -12,8 +12,8 @@ export const researchFields = {
   fintech: {
     title: bi("FinTech", "Công nghệ tài chính"),
     description: bi(
-      "Applied thesis proposals in finance, banking and business: real data, machine learning and a web product.",
-      "Đề tài khóa luận tài chính, ngân hàng và kinh doanh: dữ liệu thật, học máy và sản phẩm web.",
+      "Applied thesis proposals that use machine learning and real data to answer finance and banking questions.",
+      "Đề tài khóa luận dùng học máy và dữ liệu thật để giải quyết câu hỏi tài chính, ngân hàng.",
     ),
   },
   business: {

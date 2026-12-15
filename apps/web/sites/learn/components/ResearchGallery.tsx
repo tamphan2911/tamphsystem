@@ -23,7 +23,7 @@ import {
 } from "../lib/researchGallery/fields";
 import type { Access, ResearchTopic } from "../lib/researchGallery/model";
 import { rankedPapersHref } from "../lib/researchGallery/rankedPapers";
-import { FintechThesisLink } from "./FintechTheses";
+import { ThesisLinks } from "./FintechTheses";
 import type { LearnLanguage } from "../lib/language";
 
 const l = (lang: number, en: string, vi: string) => (lang ? vi : en);
@@ -167,7 +167,7 @@ export function ResearchGallery({
             <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
           </a>
         )}
-        {(!field || field === "fintech") && <FintechThesisLink language={language} />}
+        <ThesisLinks language={language} field={field} />
       </header>
       {!field && (
         <section id="ranked-papers" aria-labelledby="ranked-papers-heading" className="scroll-mt-24 border-b border-learn-border py-5">
@@ -202,7 +202,7 @@ export function ResearchGallery({
               <Link
                 key={id ?? "all"}
                 href={
-                  (id ? researchFieldHref(id) : catalog) + querySuffix(query)
+                  (id ? `${researchFieldHref(id)}/examples` : catalog) + querySuffix(query)
                 }
                 aria-current={id === field ? "page" : undefined}
                 className={`learn-action inline-flex min-h-10 items-center rounded-md border px-3 text-[14px] font-medium ${id === field ? "border-learn-accent bg-learn-raised text-learn-accent" : "border-learn-border text-learn-muted hover:bg-learn-hover hover:text-learn-text"}`}
@@ -215,7 +215,7 @@ export function ResearchGallery({
           </nav>
           <form
             method="get"
-            action={field === "fintech" ? "/use-cases/fintech/examples" : field ? researchFieldHref(field) : catalog}
+            action={field ? `/use-cases/${field}/examples` : catalog}
             role="search"
             className="flex w-full gap-2 sm:w-auto"
           >
@@ -259,7 +259,7 @@ export function ResearchGallery({
             )}
           </p>
           <Link
-            href={field ? researchFieldHref(field) : catalog}
+            href={field ? `${researchFieldHref(field)}/examples` : catalog}
             className="learn-action rounded-sm text-learn-accent hover:underline"
           >
             {l(lang, "Clear search", "Xóa tìm kiếm")}
@@ -298,7 +298,7 @@ export function ResearchGallery({
               </h2>
               {!field && (
                 <Link
-                  href={researchFieldHref(id) + querySuffix(query)}
+                  href={`${researchFieldHref(id)}/examples` + querySuffix(query)}
                   className="learn-action inline-flex items-center gap-1.5 rounded-sm text-[13px] font-medium text-learn-accent hover:underline"
                 >
                   {l(lang, "Browse field", "Xem lĩnh vực")}

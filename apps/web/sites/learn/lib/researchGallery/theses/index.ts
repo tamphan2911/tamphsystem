@@ -8,13 +8,36 @@ import { vietnam } from "./vietnam";
 import { listedFirms } from "./listed-firms";
 import { marketSeries } from "./market-series";
 import { countryFinance } from "./country-finance";
+import { bi, type ResearchField } from "../fields";
+import { accessLabels, topicAccess, type Access, type Group } from "./model";
+import { fintechExpansion, majorExpansion } from "./expansion";
 
-export const financeThesisGroups = [listedFirms, marketSeries, countryFinance];
-export const thesisGroups = [credit, payments, reporting, markets, digitalAssets, businessApps, vietnam, ...financeThesisGroups];
-export const thesisCount = thesisGroups.reduce((sum, { topics }) => sum + topics.length, 0);
-export const financeThesisCount = financeThesisGroups.reduce((sum, { topics }) => sum + topics.length, 0);
-export { paperHref, thesisRoot, topicHref } from "./model";
-export const getThesis = (slug: string) => thesisGroups.flatMap((group) => group.topics).find((topic) => topic.slug === slug);
+const legacyFintech = [credit, reporting, markets, digitalAssets, listedFirms, marketSeries, countryFinance];
+const businessTrade: Group = { ...vietnam, label: bi("Trade and business planning", "Thương mại và kế hoạch kinh doanh"), topics: vietnam.topics.filter(({ id }) => [44, 45, 47, 50].includes(id)) };
+const economicDevelopment: Group = { ...vietnam, slug: "economic-development", label: bi("Prices and development", "Giá cả và phát triển"), topics: vietnam.topics.filter(({ id }) => [46, 48, 49].includes(id)) };
+const extend = (legacy: readonly Group[], extra: readonly Group[]): Group[] => [
+  ...legacy.map((group) => ({ ...group, topics: [...group.topics, ...(extra.find(({ slug }) => slug === group.slug)?.topics ?? [])] })),
+  ...extra.filter((group) => !legacy.some(({ slug }) => slug === group.slug)),
+];
+
+export const thesisCatalogs: Record<ResearchField, Group[]> = {
+  fintech: extend(legacyFintech, fintechExpansion),
+  "finance-banking": majorExpansion["finance-banking"],
+  business: extend([businessApps, payments, businessTrade], majorExpansion.business),
+  economics: extend([economicDevelopment], majorExpansion.economics),
+};
+export const countTheses = (field: ResearchField) => thesisCatalogs[field].reduce((sum, { topics }) => sum + topics.length, 0);
+export { paperHref, thesisRoot, thesisRootFor, topicHref } from "./model";
+export function getThesis(slug: string, field: ResearchField = "fintech") {
+  for (const group of thesisCatalogs[field]) {
+    const topic = group.topics.find((topic) => topic.slug === slug);
+    if (topic) return { topic, group };
+  }
+}
+export function relocatedThesis(slug: string) {
+  return (["business", "economics"] as const).find((field) => (getThesis(slug, field)?.topic.id ?? Infinity) <= 100);
+}
+export const relocatedThesisGroups = ["business-apps", "payments", "vietnam-business"] as const;
 
 export const regions: Record<string, readonly [string, string]> = {
   VN: ["Vietnam", "Việt Nam"], "VN + Global": ["Vietnam + international", "Việt Nam và quốc tế"],
@@ -24,14 +47,14 @@ export const regions: Record<string, readonly [string, string]> = {
 };
 
 const normalize = (value: string) => value.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d");
+const marketPriority = (region: string) => region === "VN" ? 0 : region === "VN + Global" ? 1 : 2;
 
-export function filterTheses(query: string, group?: string, vietnamOnly = false, options: { financeOnly?: boolean; unsupervisedOnly?: boolean } = {}) {
+export function filterTheses(field: ResearchField, query: string, group?: string, access?: Access) {
   const words = normalize(query).split(/\s+/).filter(Boolean);
-  const groups = options.financeOnly ? financeThesisGroups : thesisGroups;
-  return groups.filter((item) => !group || group === item.slug).map((item) => ({ ...item, topics: item.topics.filter((topic) => {
-    if (vietnamOnly && !topic.region.startsWith("VN")) return false;
-    if (options.unsupervisedOnly && topic.approach !== "unsupervised") return false;
-    const content = normalize([topic.id, ...(regions[topic.region] ?? []), ...topic.title, ...topic.question, ...item.label, topic.method, ...topic.paper, ...topic.sources.map(({ name }) => name)].join(" "));
+  return thesisCatalogs[field].filter((item) => !group || group === item.slug).map((item) => ({ ...item, topics: item.topics.filter((topic) => {
+    const availability = topicAccess(topic);
+    if (access && availability !== access) return false;
+    const content = normalize([topic.id, ...(regions[topic.region] ?? []), ...topic.title, ...topic.question, ...topic.sample, ...item.label, topic.method, ...topic.paper, ...accessLabels[availability], ...topic.sources.map(({ name }) => name)].join(" "));
     return words.every((term) => content.includes(term));
-  }) })).filter((item) => item.topics.length);
+  }).sort((a, b) => marketPriority(a.region) - marketPriority(b.region)) })).filter((item) => item.topics.length);
 }

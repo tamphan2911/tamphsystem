@@ -9,7 +9,7 @@ export const financeData = {
   eightK: source("SEC · Form 8-K event definitions", "https://www.sec.gov/rules-regulations/staff-guidance/corporation-finance-interpretations-cfis/exchange-act-form-8-k", "assemble"),
   form4: source("SEC · Insider Transactions Data Sets", "https://www.sec.gov/data-research/sec-markets-data/insider-transactions-data-sets"),
   hpg: source("Hòa Phát · Annual reports", "https://www.hoaphat.com.vn/quan-he-co-dong/bao-cao-thuong-nien", "assemble"),
-  listing: source("HNX · Listed company disclosures", "https://www.hnx.vn/vi-vn/m-niem-yet/tin-tuc.html", "assemble"),
+  listing: source("HNX · Listed company disclosures", "https://www.gov.hnx.vn/vi-vn/thong-tin-cong-bo-ny-hnx.html", "assemble"),
   eba: source("EBA · Historical EU-wide Transparency Exercise", "https://www.eba.europa.eu/risk-and-data-analysis/risk-analysis/eu-wide-transparency-exercise"),
   spx: fred("SP500", "S&P 500 price index"),
   nasdaq: fred("NASDAQCOM", "Nasdaq Composite price index"),

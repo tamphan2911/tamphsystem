@@ -10,41 +10,41 @@ import {
 import { ReadingCodeBlock } from "@/sites/learn/components/ReadingCodeBlock";
 import { ResearchGallery, ResearchStudy } from "@/sites/learn/components/ResearchGallery";
 import { ResearchPapers } from "@/sites/learn/components/ResearchPapers";
-import { FintechThesisBrief, FintechThesisCatalog } from "@/sites/learn/components/FintechTheses";
+import { ThesisBrief, ThesisCatalog } from "@/sites/learn/components/FintechTheses";
 import { translator, type LearnLanguage } from "@/sites/learn/lib/language";
 import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 import { learnCaseItems } from "@/sites/learn/lib/navigation";
 import { rehypeLearnCode } from "@/sites/learn/lib/rehypeLearnCode";
 import { getResearchTopic } from "@/sites/learn/lib/researchGallery";
 import { isResearchField, researchFields } from "@/sites/learn/lib/researchGallery/fields";
-import { getThesis, thesisCount, thesisGroups } from "@/sites/learn/lib/researchGallery/theses";
+import { countTheses, getThesis, relocatedThesis, relocatedThesisGroups, thesisCatalogs, thesisRootFor } from "@/sites/learn/lib/researchGallery/theses";
+import { accessLabels, type Access } from "@/sites/learn/lib/researchGallery/theses/model";
 import { getStudyCase, type CaseSlug } from "@/sites/learn/lib/useCases";
 import { paymentCode } from "@/sites/learn/lib/useCaseModels";
 import { ArrowLeft, ArrowRight, BookOpen, ExternalLink } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import Markdown from "react-markdown";
 
 type Props = {
   params: Promise<{ slug?: string[] }>;
-  searchParams: Promise<{ q?: string | string[]; group?: string | string[]; market?: string | string[]; focus?: string | string[]; method?: string | string[] }>;
+  searchParams: Promise<{ q?: string | string[]; group?: string | string[]; access?: string | string[] }>;
 };
 
 function findRoute(slug: string[] = []) {
   const [field, topic] = slug;
   if (!slug.length) return { kind: "index" } as const;
-  if (field === "fintech") {
-    if (slug.length === 1 || (slug.length === 2 && topic === "theses")) return { kind: "theses" } as const;
-    if (slug.length === 2 && topic === "examples") return { kind: "field", field } as const;
-    if (slug.length === 3 && topic === "theses" && slug[2]) {
-      const thesis = getThesis(slug[2]);
-      if (thesis) return { kind: "thesis", thesis } as const;
-    }
-  }
   if (field && isResearchField(field)) {
-    if (slug.length === 1) return { kind: "field", field } as const;
+    if (slug.length === 1 || (slug.length === 2 && topic === "theses")) return { kind: "theses", field } as const;
+    if (slug.length === 3 && topic === "theses" && slug[2]) {
+      const thesis = getThesis(slug[2], field);
+      if (thesis) return { kind: "thesis", field, ...thesis } as const;
+      const moved = field === "fintech" ? relocatedThesis(slug[2]) : undefined;
+      if (moved) permanentRedirect(`${thesisRootFor(moved)}/${slug[2]}`);
+    }
     if (slug.length === 2 && topic) {
+      if (topic === "examples") return { kind: "field", field } as const;
       if (topic === "papers") return { kind: "papers", field } as const;
       const study = getResearchTopic(field, topic);
       if (study) return { kind: "research", study } as const;
@@ -101,8 +101,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const language = await getLearnLanguage();
   const lang = language === "vi" ? 1 : 0;
   if (route.kind === "theses" || route.kind === "thesis") {
-    const title = route.kind === "thesis" ? route.thesis.title[lang] : lang ? `${thesisCount} đề tài khóa luận FinTech` : `${thesisCount} FinTech thesis topics`;
-    return { title: `${title} | Learning Hub`, description: route.kind === "thesis" ? route.thesis.question[lang] : lang ? "Dữ liệu thật, bài báo đã công bố, phương pháp và sản phẩm web." : "Real data, published research, study designs and web app proposals." };
+    const field = researchFields[route.field].title[lang];
+    const count = countTheses(route.field);
+    const title = route.kind === "thesis" ? route.topic.title[lang] : lang ? `${count} đề tài khóa luận: ${field}` : `${count} ${field} thesis topics`;
+    return { title: `${title} | Learning Hub`, description: route.kind === "thesis" ? route.topic.question[lang] : lang ? "Dữ liệu thật, bài báo đã công bố, phương pháp và sản phẩm web." : "Real data, published research, study designs and web app proposals." };
   }
   if (route.kind === "papers") {
     const title = researchFields[route.field].title[lang];
@@ -125,10 +127,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function UseCasesPage({ params, searchParams }: Props) {
   const route = findRoute((await params).slug);
   const language = await getLearnLanguage();
-  if (route.kind === "thesis") return <FintechThesisBrief topic={route.thesis} language={language} />;
+  if (route.kind === "thesis") return <ThesisBrief topic={route.topic} group={route.group} field={route.field} language={language} />;
   if (route.kind === "theses") {
-    const { q, group, market, focus, method } = await searchParams;
-    return <FintechThesisCatalog language={language} query={typeof q === "string" ? q.slice(0, 120).trim() : ""} group={typeof group === "string" && thesisGroups.some((item) => item.slug === group) ? group : undefined} vietnamOnly={market === "vn"} financeOnly={focus === "finance"} unsupervisedOnly={method === "unsupervised"} />;
+    const { q, group, access } = await searchParams;
+    const query = typeof q === "string" ? q.slice(0, 120).trim() : "";
+    const filter = typeof access === "string" && Object.hasOwn(accessLabels, access) ? access as Access : undefined;
+    const selectedGroup = typeof group === "string" ? group : undefined;
+    if (route.field === "fintech" && selectedGroup && relocatedThesisGroups.some((slug) => slug === selectedGroup)) {
+      const params = new URLSearchParams({ group: selectedGroup });
+      if (query) params.set("q", query);
+      if (filter) params.set("access", filter);
+      permanentRedirect(`${thesisRootFor("business")}?${params}`);
+    }
+    return <ThesisCatalog field={route.field} language={language} query={query} group={thesisCatalogs[route.field].some((item) => item.slug === selectedGroup) ? selectedGroup : undefined} access={filter} />;
   }
   if (route.kind === "papers") return <ResearchPapers field={route.field} language={language} />;
   if (route.kind === "index" || route.kind === "field") {
