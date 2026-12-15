@@ -38,6 +38,11 @@ return, liability matching, active risk and implementation costs. They use
 original problems and do not require outside access or textbook solutions.
 
 The eight section introductions link to the relevant textbook downloads.
+The session audit adds 33 individual worked interpretations and independent
+EN/VI checks to the existing theory, charts and applied worksheets. The eight
+reviews and the two exams link only to ungraded chapter preparation. The
+investment committee capstone retains its dataset and grading and points to
+other cases for practice.
 The public CSV and bilingual starter/solution workbooks cover 90 matched
 Vietnamese trading dates, 4 February–13 June 2025. Stock observations are
 CafeF adjusted closes, in thousands of VND per share; the VN-Index series is

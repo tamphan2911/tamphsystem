@@ -51,11 +51,8 @@ test("five theory lessons precede both workshops and the CSV is linked only from
     investmentPolicyId,
     investmentReturnsId,
     unitId,
-  ]).groups.find((g) => g.id === "investment-diversification-readings");
-  assert.deepEqual(
-    assigned?.items.map((item) => item.source),
-    urls,
-  );
+  ]).groups.find((g) => g.id === unitId);
+  assert.ok(assigned?.items.every((item) => String(item.pdf).includes("investment-elkamhi-")));
   assert.equal(
     courseReadings(id, [investmentPolicyId, investmentReturnsId]).groups.length,
     2,

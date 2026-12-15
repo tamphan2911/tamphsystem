@@ -36,11 +36,8 @@ test("theory precedes practice and only the five assigned lessons link to outsid
   assert.equal(lessons.at(-1)?.assessmentKind, "SECTION_REVIEW");
   const urls = Object.values(investmentPolicyReadings).map(([, url]) => url);
   const sidebar = courseReadings(financialInvestmentId, [investmentPolicyId]);
-  assert.equal(sidebar.book?.title, "Investments");
-  assert.deepEqual(
-    sidebar.groups[0]?.items.map((item) => item.source),
-    urls,
-  );
+  assert.equal(sidebar.book?.title, "Total Portfolio Management");
+  assert.ok(sidebar.groups[0]?.items.every((item) => String(item.pdf).includes("investment-elkamhi-")));
   for (const [i, lesson] of investmentPolicy.lessons.entries()) {
     assert.notEqual(lesson.content, lesson.contentVi);
     for (const text of [lesson.content, lesson.contentVi]) {

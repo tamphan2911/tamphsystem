@@ -249,7 +249,12 @@ export function investmentOfflineBody(
       )
     ) {
       const assignment = concepts[key];
-      if (!assignment) return [part];
+      if (!assignment) {
+        if (key === "chapter-practice" || !/https:\/\/(?:www\.)?(?:cfainstitute\.org|openstax\.org|openlibrary\.org|ocw\.mit\.edu)\//.test(part)) return [part];
+        return [section("Original course extension", "Nội dung bổ sung do khóa học biên soạn", lang
+          ? "Phần này dùng phần giải thích và bài tập ngay trong bài. Không có trích đoạn giáo trình tương ứng trực tiếp cần tải."
+          : "Use the explanation and practice in this lesson. No separate textbook excerpt is required for this extension.", lang) + "\n\n"];
+      }
       if (
         /^## (Open companion reading|Tài liệu đọc bổ sung miễn phí)/.test(part)
       )

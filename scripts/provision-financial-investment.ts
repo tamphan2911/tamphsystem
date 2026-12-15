@@ -176,9 +176,9 @@ export async function provisionFinancialInvestmentDraft(
       title: "Financial Investment",
       titleVi: "Đầu tư tài chính",
       description:
-        "Set investment policy, build a portfolio under risk and cash constraints, and explain what drives its results. The course follows the eleventh edition of Bodie, Kane, and Marcus's Investments. Securities Analysis and basic statistics are recommended. No brokerage account or programming is required.",
+        "Set investment policy, build a portfolio under risk and cash constraints, and explain what drives its results. The primary textbook is Total Portfolio Management by Redouane Elkamhi and Jacky S. H. Lee. Securities Analysis and basic statistics are recommended. No brokerage account or programming is required.",
       descriptionVi:
-        "Lập chính sách đầu tư, xây dựng danh mục phù hợp với giới hạn rủi ro và nhu cầu chi tiền, rồi giải thích điều gì tạo ra kết quả. Khóa học theo giáo trình Investments của Bodie, Kane và Marcus, ấn bản thứ 11. Nên học Phân tích chứng khoán và nắm thống kê cơ bản. Không cần tài khoản giao dịch hay lập trình.",
+        "Lập chính sách đầu tư, xây dựng danh mục phù hợp với giới hạn rủi ro và nhu cầu chi tiền, rồi giải thích điều gì tạo ra kết quả. Giáo trình chính là Total Portfolio Management của Redouane Elkamhi và Jacky S. H. Lee. Nên học Phân tích chứng khoán và nắm thống kê cơ bản. Không cần tài khoản giao dịch hay lập trình.",
       modules: { create: buildInvestmentPolicy() },
     },
   });
