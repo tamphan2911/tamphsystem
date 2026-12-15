@@ -11,6 +11,7 @@ import { countryFinance } from "./country-finance";
 import { bi, type ResearchField } from "../fields";
 import { accessLabels, topicAccess, type Access, type Group } from "./model";
 import { fintechExpansion, majorExpansion } from "./expansion";
+import { noveltyLevels, type NoveltyLevel } from "./novelty";
 
 const legacyFintech = [credit, reporting, markets, digitalAssets, listedFirms, marketSeries, countryFinance];
 const businessTrade: Group = { ...vietnam, label: bi("Trade and business planning", "Thương mại và kế hoạch kinh doanh"), topics: vietnam.topics.filter(({ id }) => [44, 45, 47, 50].includes(id)) };
@@ -49,12 +50,13 @@ export const regions: Record<string, readonly [string, string]> = {
 const normalize = (value: string) => value.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d");
 const marketPriority = (region: string) => region === "VN" ? 0 : region === "VN + Global" ? 1 : 2;
 
-export function filterTheses(field: ResearchField, query: string, group?: string, access?: Access) {
+export function filterTheses(field: ResearchField, query: string, group?: string, access?: Access, novelty?: NoveltyLevel) {
   const words = normalize(query).split(/\s+/).filter(Boolean);
   return thesisCatalogs[field].filter((item) => !group || group === item.slug).map((item) => ({ ...item, topics: item.topics.filter((topic) => {
     const availability = topicAccess(topic);
     if (access && availability !== access) return false;
-    const content = normalize([topic.id, ...(regions[topic.region] ?? []), ...topic.title, ...topic.question, ...topic.sample, ...item.label, topic.method, ...topic.paper, ...accessLabels[availability], ...topic.sources.map(({ name }) => name)].join(" "));
+    if (novelty && topic.novelty.level !== novelty) return false;
+    const content = normalize([topic.id, ...(regions[topic.region] ?? []), ...topic.title, ...topic.question, ...topic.sample, ...item.label, topic.method, ...topic.paper, ...accessLabels[availability], ...noveltyLevels[topic.novelty.level].label, ...topic.sources.map(({ name }) => name)].join(" "));
     return words.every((term) => content.includes(term));
   }).sort((a, b) => marketPriority(a.region) - marketPriority(b.region)) })).filter((item) => item.topics.length);
 }

@@ -5,6 +5,7 @@ import { fieldIds } from "./researchGallery/fields";
 import { countTheses, filterTheses, getThesis, paperHref, regions, relocatedThesis, thesisCatalogs, thesisRootFor, topicHref } from "./researchGallery/theses";
 import { fintechExpansion, majorExpansion } from "./researchGallery/theses/expansion";
 import { accessLabels, topicAccess } from "./researchGallery/theses/model";
+import { noveltyLevels, reviewedNovelty } from "./researchGallery/theses/novelty";
 
 const entries = fieldIds.flatMap((field) => thesisCatalogs[field].flatMap(({ topics }) => topics.map((topic) => ({ field, topic }))));
 const newFintech = fintechExpansion.flatMap(({ topics }) => topics);
@@ -87,4 +88,23 @@ test("data access tags match required sources and compose with keyword and group
   assert.equal(topicAccess(getThesis("vn-country-credit-output-decoupling")!.topic), "download");
   assert.equal(topicAccess(getThesis("vietnam-bank-nim-repricing")!.topic), "assemble");
   assert(accessLabels.restricted[1].includes("quyền"));
+});
+
+test("every topic has a bilingual novelty review, separate from data access", () => {
+  const totals = { benchmark: 0, extension: 0, potential: 0 };
+  for (const { topic } of entries) {
+    const { level, rationale } = topic.novelty;
+    assert(Object.hasOwn(noveltyLevels, level), topic.slug);
+    assert(rationale.every((text) => text.trim().length > 30), topic.slug);
+    assert.notEqual(rationale[0], rationale[1], topic.slug);
+    totals[level]++;
+  }
+  assert.deepEqual(totals, { benchmark: 81, extension: 116, potential: 27 });
+  assert.throws(() => reviewedNovelty(225), /Missing thesis novelty review/);
+  assert.equal(getThesis("vietnam-bank-overhead-frontier")!.topic.novelty.level, "benchmark");
+  assert.equal(getThesis("vn-foreign-volume-liquidity-asymmetry")!.topic.novelty.level, "extension");
+  assert.equal(getThesis("vn-country-qoq-government-debt-revision")!.topic.novelty.level, "potential");
+  assert.deepEqual(filterTheses("fintech", "gia han tin dung", "credit", "restricted", "potential").flatMap(({ topics }) => topics.map(({ id }) => id)), [113]);
+  assert.equal(filterTheses("fintech", "", "credit", "restricted", "benchmark").length, 0);
+  assert(filterTheses("fintech", "mo rong nghien cuu", "credit").flatMap(({ topics }) => topics).every(({ novelty }) => novelty.level === "extension"));
 });

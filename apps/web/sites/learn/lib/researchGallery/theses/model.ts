@@ -1,4 +1,5 @@
 import type { LocalText, ResearchField } from "../fields";
+import { reviewedNovelty, type Novelty } from "./novelty";
 
 export const thesisRoot = "/use-cases/fintech/theses";
 export const thesisRootFor = (field: ResearchField) => `/use-cases/${field}/theses`;
@@ -17,11 +18,12 @@ export type Topic = {
   sources: readonly Source[]; sample: LocalText; method: string;
   design: LocalText; product: LocalText; paper: Paper; approach?: ThesisApproach;
   evidence?: LocalText;
+  novelty: Novelty;
 };
 export type Group = { slug: string; label: LocalText; topics: readonly Topic[] };
 
 export function topic(id: number, slug: string, region: string, title: LocalText, question: LocalText, sources: readonly Source[], sample: LocalText, method: string, design: LocalText, product: LocalText, paper: Paper, approach?: ThesisApproach): Topic {
-  return { id, slug, region, title, question, sources, sample, method, design, product, paper, approach };
+  return { id, slug, region, title, question, sources, sample, method, design, product, paper, approach, novelty: reviewedNovelty(id) };
 }
 export const paperHref = (paper: Paper) => paper[2].startsWith("https://") ? paper[2] : `https://doi.org/${paper[2]}`;
 export const topicHref = (topic: Topic, field: ResearchField = "fintech") => `${thesisRootFor(field)}/${topic.slug}`;

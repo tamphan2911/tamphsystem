@@ -19,6 +19,7 @@ import { getResearchTopic } from "@/sites/learn/lib/researchGallery";
 import { isResearchField, researchFields } from "@/sites/learn/lib/researchGallery/fields";
 import { countTheses, getThesis, relocatedThesis, relocatedThesisGroups, thesisCatalogs, thesisRootFor } from "@/sites/learn/lib/researchGallery/theses";
 import { accessLabels, type Access } from "@/sites/learn/lib/researchGallery/theses/model";
+import { noveltyLevels, type NoveltyLevel } from "@/sites/learn/lib/researchGallery/theses/novelty";
 import { getStudyCase, type CaseSlug } from "@/sites/learn/lib/useCases";
 import { paymentCode } from "@/sites/learn/lib/useCaseModels";
 import { ArrowLeft, ArrowRight, BookOpen, ExternalLink } from "lucide-react";
@@ -29,7 +30,7 @@ import Markdown from "react-markdown";
 
 type Props = {
   params: Promise<{ slug?: string[] }>;
-  searchParams: Promise<{ q?: string | string[]; group?: string | string[]; access?: string | string[] }>;
+  searchParams: Promise<{ q?: string | string[]; group?: string | string[]; access?: string | string[]; novelty?: string | string[] }>;
 };
 
 function findRoute(slug: string[] = []) {
@@ -129,17 +130,19 @@ export default async function UseCasesPage({ params, searchParams }: Props) {
   const language = await getLearnLanguage();
   if (route.kind === "thesis") return <ThesisBrief topic={route.topic} group={route.group} field={route.field} language={language} />;
   if (route.kind === "theses") {
-    const { q, group, access } = await searchParams;
+    const { q, group, access, novelty } = await searchParams;
     const query = typeof q === "string" ? q.slice(0, 120).trim() : "";
     const filter = typeof access === "string" && Object.hasOwn(accessLabels, access) ? access as Access : undefined;
+    const noveltyFilter = typeof novelty === "string" && Object.hasOwn(noveltyLevels, novelty) ? novelty as NoveltyLevel : undefined;
     const selectedGroup = typeof group === "string" ? group : undefined;
     if (route.field === "fintech" && selectedGroup && relocatedThesisGroups.some((slug) => slug === selectedGroup)) {
       const params = new URLSearchParams({ group: selectedGroup });
       if (query) params.set("q", query);
       if (filter) params.set("access", filter);
+      if (noveltyFilter) params.set("novelty", noveltyFilter);
       permanentRedirect(`${thesisRootFor("business")}?${params}`);
     }
-    return <ThesisCatalog field={route.field} language={language} query={query} group={thesisCatalogs[route.field].some((item) => item.slug === selectedGroup) ? selectedGroup : undefined} access={filter} />;
+    return <ThesisCatalog field={route.field} language={language} query={query} group={thesisCatalogs[route.field].some((item) => item.slug === selectedGroup) ? selectedGroup : undefined} access={filter} novelty={noveltyFilter} />;
   }
   if (route.kind === "papers") return <ResearchPapers field={route.field} language={language} />;
   if (route.kind === "index" || route.kind === "field") {

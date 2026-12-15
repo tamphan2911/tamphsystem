@@ -5,6 +5,7 @@ import type { LearnLanguage } from "../lib/language";
 import { countTheses, filterTheses, paperHref, regions, thesisCatalogs, thesisRootFor, topicHref } from "../lib/researchGallery/theses";
 import { fieldIds, researchFields, type ResearchField } from "../lib/researchGallery/fields";
 import { accessLabels, topicAccess, type Access, type Group, type Topic } from "../lib/researchGallery/theses/model";
+import { noveltyLevels, type NoveltyLevel } from "../lib/researchGallery/theses/novelty";
 const maxWidth = "mx-auto w-full max-w-6xl pb-14 pt-5 sm:pt-8";
 const linkStyle = "learn-action inline-flex items-center gap-2 rounded-md font-medium text-learn-accent hover:underline";
 
@@ -21,14 +22,25 @@ function AccessTag({ access, l }: { access: Access; l: 0 | 1 }) {
   return <span data-data-access={access} className="inline-block max-w-full rounded border border-learn-border bg-learn-raised px-1.5 py-0.5 text-[12px] font-medium leading-4 text-learn-text">{accessLabels[access][l]}</span>;
 }
 
-export function ThesisCatalog({ field, language, query, group, access }: { field: ResearchField; language: LearnLanguage; query: string; group?: string; access?: Access }) {
+function NoveltyTag({ level, l }: { level: NoveltyLevel; l: 0 | 1 }) {
+  return <span data-novelty={level} className="inline-block max-w-full rounded border border-learn-border px-1.5 py-0.5 text-[12px] font-medium leading-4 text-learn-accent">{noveltyLevels[level].label[l]}</span>;
+}
+
+const noveltyNotice = [
+  "These are provisional assessments of the proposal, not claims of originality. Check recent studies before settling on a topic.",
+  "Mức này đánh giá hướng đề xuất, chưa khẳng định đề tài là mới. Cần đọc các nghiên cứu gần đây trước khi chốt đề tài.",
+] as const;
+
+export function ThesisCatalog({ field, language, query, group, access, novelty }: { field: ResearchField; language: LearnLanguage; query: string; group?: string; access?: Access; novelty?: NoveltyLevel }) {
   const l = language === "vi" ? 1 : 0;
-  const groups = filterTheses(field, query, group, access);
+  const groups = filterTheses(field, query, group, access, novelty);
   const total = groups.reduce((sum, item) => sum + item.topics.length, 0);
   const root = thesisRootFor(field);
   const title = researchFields[field].title[l];
   const count = countTheses(field);
-  const availableAccess = new Set(thesisCatalogs[field].flatMap(({ topics }) => topics.map(topicAccess)));
+  const topics = thesisCatalogs[field].flatMap(({ topics }) => topics);
+  const availableAccess = new Set(topics.map(topicAccess));
+  const availableNovelty = new Set(topics.map((topic) => topic.novelty.level));
   return (
     <div className={maxWidth} lang={language}>
       <nav aria-label={l ? "Điều hướng đề tài" : "Thesis navigation"} className="flex flex-wrap gap-x-5 gap-y-1 text-[14px]">
@@ -40,15 +52,21 @@ export function ThesisCatalog({ field, language, query, group, access }: { field
         <h1 className="text-[32px] font-semibold leading-tight sm:text-[43px]">{l ? `Đề tài khóa luận: ${title}` : `${title} thesis topics`}</h1>
         <p className="mt-3 max-w-3xl text-[15px] leading-7 text-learn-muted">{l ? `${count} đề tài dùng dữ liệu thật, ưu tiên ứng dụng tại Việt Nam. Mỗi đề tài có bài báo tham khảo, nguồn dữ liệu, cách đánh giá và đề xuất ứng dụng web.` : `${count} real-data proposals, with Vietnam applications prioritized. Each brief includes a published reference, a data route, an evaluation design, and a web app.`}</p>
       </header>
-      <form action={root} method="get" role="search" className="grid items-end gap-3 border-b border-learn-border py-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
+      <form action={root} method="get" role="search" className="grid items-end gap-3 border-b border-learn-border py-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.2fr)_repeat(3,minmax(0,1fr))_auto]">
         <label className="grid min-w-0 gap-1 text-[13px] font-medium">{l ? "Từ khóa" : "Keywords"}<input name="q" type="search" maxLength={120} defaultValue={query} placeholder={l ? "Ví dụ: dự báo, NLP, tín dụng" : "e.g. forecasting, NLP, credit"} className="learn-input min-h-10 w-full min-w-0 rounded-md px-3 text-[14px]" /></label>
         <label className="grid min-w-0 gap-1 text-[13px] font-medium">{l ? "Nhóm đề tài" : "Topic group"}<select name="group" defaultValue={group ?? ""} className="learn-input min-h-10 w-full min-w-0 rounded-md px-3 text-[14px]"><option value="">{l ? "Tất cả nhóm" : "All groups"}</option>{thesisCatalogs[field].map((item) => <option key={item.slug} value={item.slug}>{item.label[l]}</option>)}</select></label>
         <label className="grid min-w-0 gap-1 text-[13px] font-medium">{l ? "Khả năng tiếp cận dữ liệu" : "Data availability"}<select name="access" defaultValue={access ?? ""} className="learn-input min-h-10 w-full min-w-0 rounded-md px-3 text-[14px]"><option value="">{l ? "Mọi hình thức" : "Any access type"}</option>{(Object.keys(accessLabels) as Access[]).filter((key) => availableAccess.has(key)).map((key) => <option key={key} value={key}>{accessLabels[key][l]}</option>)}</select></label>
+        <label className="grid min-w-0 gap-1 text-[13px] font-medium">{l ? "Mức độ mới" : "Novelty level"}<select name="novelty" defaultValue={novelty ?? ""} className="learn-input min-h-10 w-full min-w-0 rounded-md px-3 text-[14px]"><option value="">{l ? "Mọi mức" : "Any novelty level"}</option>{(Object.keys(noveltyLevels) as NoveltyLevel[]).filter((key) => availableNovelty.has(key)).map((key) => <option key={key} value={key}>{noveltyLevels[key].label[l]}</option>)}</select></label>
         <button type="submit" className="learn-action inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-learn-border bg-learn-raised px-3 text-[14px] font-medium hover:bg-learn-hover"><Search size={16} aria-hidden="true" />{l ? "Tìm đề tài" : "Find topics"}</button>
       </form>
       <div className="flex flex-wrap items-baseline gap-x-4 border-b border-learn-border py-3 text-[14px] text-learn-muted">
         <p>{total} {l ? "đề tài" : total === 1 ? "topic" : "topics"}</p>
-        {(query || group || access) && <Link href={root} className={linkStyle}>{l ? "Xóa bộ lọc" : "Clear filters"}</Link>}
+        {(query || group || access || novelty) && <Link href={root} className={linkStyle}>{l ? "Xóa bộ lọc" : "Clear filters"}</Link>}
+        <details className="min-w-0 sm:ml-auto">
+          <summary className="learn-action cursor-pointer rounded-sm font-medium text-learn-accent">{l ? "Cách đánh giá mức độ mới" : "How novelty is rated"}</summary>
+          <dl className="mt-2 max-w-2xl space-y-2 leading-6">{Object.values(noveltyLevels).map(({ label, definition }) => <div key={label[0]}><dt className="font-semibold text-learn-text">{label[l]}</dt><dd>{definition[l]}</dd></div>)}</dl>
+          <p className="mt-2 max-w-2xl leading-6">{noveltyNotice[l]}</p>
+        </details>
       </div>
       {total === 0 && <p className="py-8 text-learn-muted">{l ? "Không tìm thấy đề tài phù hợp." : "No topics match these filters."}</p>}
       {groups.map((item) => (
@@ -60,7 +78,7 @@ export function ThesisCatalog({ field, language, query, group, access }: { field
                 <Link data-thesis-topic={topic.id} href={topicHref(topic, field)} className="learn-action grid min-w-0 grid-cols-[3ch_minmax(0,1fr)_1rem] items-start gap-x-3 rounded-md px-1 py-2.5 hover:bg-learn-hover sm:grid-cols-[3ch_minmax(0,1fr)_11rem_1rem] sm:items-center">
                   <span className="text-[13px] tabular-nums text-learn-muted">{topic.id}</span>
                   <div className="min-w-0"><h3 className="break-words text-[15px] font-semibold">{topic.title[l]}</h3><p className="mt-0.5 break-words text-[13px] leading-5 text-learn-muted">{topic.method}</p></div>
-                  <div className="col-start-2 row-start-2 flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-[12px] leading-5 text-learn-muted sm:col-start-3 sm:row-start-1 sm:pt-0"><span>{regions[topic.region]?.[l]}</span><AccessTag access={topicAccess(topic)} l={l} /></div>
+                  <div className="col-start-2 row-start-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-[12px] leading-5 text-learn-muted sm:col-start-3 sm:row-start-1 sm:pt-0"><span>{regions[topic.region]?.[l]}</span><AccessTag access={topicAccess(topic)} l={l} /><NoveltyTag level={topic.novelty.level} l={l} /></div>
                   <ArrowRight size={16} aria-hidden="true" className="col-start-3 row-start-1 mt-0.5 text-learn-accent sm:col-start-4" />
                 </Link>
               </li>
@@ -87,6 +105,11 @@ export function ThesisBrief({ field, group, language, topic }: { field: Research
         <p className="mt-3 text-[16px] leading-7 text-learn-muted">{topic.question[l]}</p>
       </header>
       <div className="max-w-4xl">
+        <Section title={l ? "Mức độ mới của đề tài" : "Proposed novelty"}>
+          <NoveltyTag level={topic.novelty.level} l={l} />
+          <p>{topic.novelty.rationale[l]}</p>
+          <p className="text-[13px] leading-6">{noveltyNotice[l]}</p>
+        </Section>
         <Section title={l ? "Dữ liệu thật và cách tiếp cận" : "Real data and access"}>
           <AccessTag access={topicAccess(topic)} l={l} />
           <p>{topic.sample[l]}</p>
