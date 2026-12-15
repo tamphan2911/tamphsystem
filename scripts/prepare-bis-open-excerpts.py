@@ -21,7 +21,7 @@ SELECTIONS = {
 }
 
 
-def append_selection(output, source, index, start, end):
+def append_selection(output, source, index, start, end, min_chars=500):
     original = source[index - 1]
     top = original.search_for(start)[0].y0 - 5 if start else 0
     bottom = original.search_for(end)[0].y0 - 5 if end else original.rect.height
@@ -36,7 +36,7 @@ def append_selection(output, source, index, start, end):
                 page.add_redact_annot(outside, fill=False, cross_out=False)
         page.apply_redactions()
         page.set_cropbox(fitz.Rect(0, max(0, top - 24), page.rect.width, min(bottom + 20, original.rect.height)))
-    assert len(page.get_text().strip()) > 500
+    assert len(page.get_text().strip()) > min_chars
 
 
 def main():

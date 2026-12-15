@@ -1,4 +1,5 @@
 import { baTextbook } from "@repo/db/prisma/learning-content/business-analysis/model";
+import { baAudit, baAuditDownload, type BAAuditUnit } from "@repo/db/prisma/learning-content/business-analysis/manual-audit";
 import {
   bisCourseId,
   bisOpen,
@@ -829,6 +830,15 @@ const catalog: Record<string, CourseReadings> = {
   "business-analysis": {
     book: { ...baTextbook, optionalPublisherAccess: true },
     groups: [
+      {
+        id: "ba-open-textbook-excerpts",
+        title: pair("Companion textbook excerpts", "Trích đoạn giáo trình bổ sung"),
+        detail: "David T. Bourgeois, Information Systems for Business and Beyond (Saylor, 2014; CC BY 3.0).",
+        items: (Object.keys(baAudit) as BAAuditUnit[]).map((unit) => ({
+          label: baAudit[unit].reading,
+          pdf: baAuditDownload(unit),
+        })),
+      },
       onlineGroup([
         online(
           pair(
