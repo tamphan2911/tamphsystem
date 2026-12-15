@@ -3,8 +3,68 @@ import { ecommerceIds } from "../programs";
 import { moduleId, p } from "./model";
 
 const target = (unit: string, session: string) => ({ id: `${moduleId(ecommerceIds.foundations, unit)}-${session}` });
+const specialistTarget = (course: keyof typeof ecommerceIds, unit: string) => ({ id: `${moduleId(ecommerceIds[course], unit)}-concepts` });
 
 export const commerceFigures = {
+  "commerce-attribution-comparison": {
+    kind: "matrix", inline: true, target: specialistTarget("marketing", "marketing-incrementality"),
+    title: p("An attribution report and a holdout answer different questions", "Báo cáo ghi nhận kênh và nhóm giữ lại trả lời hai câu hỏi khác nhau"),
+    caption: p("Neither a reported click nor a high attributed return proves that the ad caused a purchase.", "Lượt nhấp hay lợi tức được ghi nhận cao đều không tự chứng minh quảng cáo làm phát sinh lượt mua."),
+    corner: p("Method", "Phương pháp"), columns: [p("What it reports", "Cho biết gì?"), p("What to check", "Cần kiểm gì?")],
+    rows: [
+      { label: p("Attribution rule", "Quy tắc ghi nhận"), cells: [p("Which recorded contact gets credit", "Lượt tiếp xúc nào được tính công"), p("Tracking coverage and lookback window", "Độ đầy đủ của ghi nhận và kỳ truy ngược")] },
+      { label: p("Randomized holdout", "Giữ lại ngẫu nhiên"), cells: [p("Difference after assignment to show or withhold the ad", "Chênh lệch giữa nhóm được phân hiển thị và nhóm không hiển thị"), p("Assignment, outcome window and uncertainty", "Phân nhóm, kỳ đo và độ bất định")] },
+    ],
+  },
+  "commerce-payment-evidence": {
+    kind: "flow", inline: true, target: specialistTarget("systems", "storefront-payments"),
+    title: p("Card authorization to payout: where the evidence changes", "Từ giữ hạn mức đến chuyển tiền: chứng từ thay đổi ở đâu?"),
+    caption: p("One illustrative two-step card flow; a failed capture does not create a paid order. Other payment rails can use different states.", "Ví dụ luồng thẻ hai bước; thu tiền không thành công thì không đánh dấu đơn đã trả. Phương thức khác có thể dùng trạng thái khác."),
+    steps: [
+      node(p("Authorize", "Giữ hạn mức"), p("Check provider authorization and expiry.", "Kiểm mã giữ hạn mức và thời gian hết hạn của bên xử lý.")),
+      node(p("Capture", "Ghi nhận thu"), p("Record the confirmed amount and payment ID.", "Ghi số tiền xác nhận thu và mã giao dịch.")),
+      node(p("Payout", "Chuyển về ngân hàng"), p("Reconcile the provider batch to a bank entry.", "Đối soát lô chi trả với một bút toán ngân hàng.")),
+    ],
+  },
+  "commerce-inventory-position": {
+    kind: "matrix", inline: true, target: specialistTarget("operations", "operations-inventory"),
+    title: p("The same stock can give different answers to two questions", "Cùng một kho nhưng có hai số liệu cho hai quyết định"),
+    caption: p("80 physically usable, 20 committed, 50 in transit, no backorders beyond those commitments. Inventory position here nets commitments once.", "Có 80 sản phẩm dùng được trong kho, 20 đã cam kết, 50 đang về, không có đơn chờ ngoài số đã cam kết. Chỉ trừ cam kết một lần."),
+    corner: p("Decision", "Quyết định"), columns: [p("Calculation", "Cách tính"), p("Units", "Sản phẩm")],
+    rows: [
+      { label: p("What can I promise today?", "Hôm nay còn bao nhiêu để nhận đơn?"), cells: [p("Usable on hand minus commitments: 80 − 20", "Tồn dùng được trừ đã cam kết: 80 − 20"), p("60", "60")] },
+      { label: p("Should I replenish?", "Có cần đặt thêm hàng?"), cells: [p("Usable now plus confirmed inbound minus commitments: 80 + 50 − 20", "Tồn dùng được cộng hàng đang về đã xác nhận, trừ cam kết: 80 + 50 − 20"), p("110", "110")] },
+    ],
+  },
+  "commerce-fulfillment-flow": {
+    kind: "flow", inline: true, target: specialistTarget("operations", "operations-fulfillment"),
+    title: p("Compare fulfillment checkpoints against the customer promise", "So các mốc hoàn tất đơn với thời hạn đã hẹn khách"),
+    caption: p("A recorded carrier handoff can meet the dispatch deadline without meeting the delivery deadline.", "Bàn giao đúng hạn cho hãng vận chuyển không có nghĩa là giao đúng hạn cho khách."),
+    steps: [
+      node(p("Reserve and pick", "Giữ hàng và lấy hàng"), p("Allocate the correct SKU and compare the scan to the order.", "Giữ đúng mã hàng và so kết quả quét với đơn.")),
+      node(p("Pack and dispatch", "Đóng gói và gửi đi"), p("Record the carrier scan and time of handoff.", "Ghi mã quét và giờ bàn giao cho hãng vận chuyển.")),
+      node(p("Confirm delivery", "Xác nhận giao hàng"), p("Compare the confirmed delivery time to the promised deadline.", "So giờ xác nhận giao với hạn đã hẹn khách.")),
+    ],
+  },
+  "commerce-analytics-grain": {
+    kind: "flow", inline: true, target: specialistTarget("analytics", "analytics-grain"),
+    title: p("Reduce events before computing a buyer-level rate", "Gộp sự kiện trước khi tính tỷ lệ theo người mua"),
+    caption: p("This is the structure of the first Python lab. A shopper with zero qualifying purchases remains in the denominator.", "Đây là cấu trúc bài Python đầu tiên. Người không có lượt mua hợp lệ vẫn nằm trong mẫu số."),
+    steps: [
+      node(p("Define eligibility", "Xác định người đủ điều kiện"), p("Start with unique IDs in the assignment list.", "Bắt đầu từ danh sách mã không trùng đã phân nhóm.")),
+      node(p("Filter events", "Lọc sự kiện"), p("Keep purchase rows inside the observation window.", "Chỉ lấy dòng mua trong kỳ quan sát.")),
+      node(p("Collapse and count", "Gộp rồi đếm"), p("Count the distinct matching IDs, not matching event rows.", "Đếm mã khớp không trùng, không đếm số dòng.")),
+    ],
+  },
+  "commerce-lift-interval": {
+    kind: "plots", inline: true, target: specialistTarget("analytics", "analytics-inference"),
+    title: p("A positive lift estimate can still leave rollout undecided", "Ước tính mức tăng dương nhưng có thể chưa đủ để triển khai"),
+    caption: p("Worked case: +5 percentage points with an approximate interval from −0.17 to +10.17. The vertical line marks no effect; the interval includes it.", "Ví dụ trong phần này: tăng 5 điểm phần trăm, khoảng xấp xỉ từ −0,17 đến +10,17. Đường dọc là không có chênh lệch; khoảng chứa mốc này."),
+    panels: [panel([p("Lift (percentage points)", "Chênh lệch (điểm phần trăm)"), p("95% interval", "Khoảng 95%")], {
+      lines: [{ points: [[0, 0], [0, 2]], tone: 1 }, { points: [[-.17, 1], [10.17, 1]], tone: 0 }],
+      points: [{ at: [5, 1], tone: 0 }],
+    }, { xDomain: [-2, 12], yDomain: [0, 2] })],
+  },
   "commerce-scope-matrix": {
     kind: "matrix", inline: true, target: target("foundations-scope", "order-boundary"),
     title: p("Same payment technology, different order boundaries", "Cùng công nghệ thanh toán, khác cách xác định đơn"),

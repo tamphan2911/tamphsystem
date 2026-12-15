@@ -11,6 +11,7 @@ import { securitiesCapstoneId } from "@repo/db/prisma/learning-content/securitie
 import { investmentCapstoneId } from "@repo/db/prisma/learning-content/financial-investment/capstone";
 import { derivativesCapstoneId } from "@repo/db/prisma/learning-content/derivatives-analysis/capstone";
 import { ethicsCapstoneId } from "@repo/db/prisma/learning-content/professional-ethics/model";
+import { ecommerceProjectId } from "@repo/db/prisma/learning-content/programs";
 
 export const projectPassScore = PASS_SCORE;
 
@@ -659,6 +660,20 @@ function instructorProject(sessionId: string) {
           "Upload the release handoff and code and verification appendix as PDFs within the listed limits.",
         instructions:
           "An instructor grades this project. Submit a release handoff and a separate appendix with selectable code, fixtures and verification results.",
+      };
+    case ecommerceProjectId:
+      return {
+        slots: [{ kind: "PROPOSAL", label: "Checkout decision and notebook appendix", extension: "pdf", maxMB: 8 }] as const,
+        rubric: [
+          { key: "question", label: "Measurement design", detail: "Define the eligible shoppers, randomized unit, outcome and observation window." },
+          { key: "literature", label: "Data checks", detail: "Audit assignment and explain how duplicate, unassigned and out-of-window rows were handled." },
+          { key: "methods", label: "Estimation and interpretation", detail: "Report arm denominators, absolute lift and appropriate uncertainty without overclaiming." },
+          { key: "search", label: "Decision and guardrails", detail: "Defend the decision against the primary criterion and two guardrails." },
+          { key: "references", label: "Reproducibility", detail: "Provide selectable notebook code, inputs and outputs that reproduce the report." },
+        ] as const,
+        filenames: ["checkout-release-review"],
+        uploadError: "Upload one checkout decision PDF with the notebook appendix (up to 8 MB).",
+        instructions: "An instructor grades this project. Submit the checkout decision and notebook appendix together in one PDF.",
       };
     case ethicsCapstoneId:
       return {

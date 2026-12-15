@@ -5,10 +5,16 @@ import { createEnrollmentCode } from "../apps/web/sites/learn/lib/enrollmentCode
 import { hasRotationCapacity, isProgressive, slotKey, type BankQuestion, type Rule } from "../apps/web/sites/learn/lib/exerciseRules";
 import { independentPractice } from "../packages/db/prisma/learning-content/reading-structure";
 import { commerceFoundations } from "../packages/db/prisma/learning-content/ecommerce/foundations";
+import { commerceMarketing } from "../packages/db/prisma/learning-content/ecommerce/marketing";
+import { commerceSystems } from "../packages/db/prisma/learning-content/ecommerce/storefront";
+import { commerceOperations } from "../packages/db/prisma/learning-content/ecommerce/operations";
+import { commerceAnalytics } from "../packages/db/prisma/learning-content/ecommerce/analytics";
+import { commerceLabs, commerceNotebook } from "../packages/db/prisma/learning-content/ecommerce/labs";
+import { formatMetric } from "../packages/db/prisma/learning-content/ecommerce/specialist";
 import { bilingual, commerceHref, commercePdf, moduleId, p, type CommerceCourse, type CommerceUnit } from "../packages/db/prisma/learning-content/ecommerce/model";
 import type { Text } from "../packages/db/prisma/learning-content/coding-companions";
 
-export const releasedCommerceCourses = [commerceFoundations] as const;
+export const releasedCommerceCourses = [commerceFoundations, commerceMarketing, commerceSystems, commerceOperations, commerceAnalytics] as const;
 const json = (value: unknown) => value as Prisma.InputJsonValue;
 const body = (...pieces: Array<string | undefined>) => pieces.filter(Boolean).join("\n\n");
 
@@ -21,6 +27,25 @@ export function commerceBank(course: CommerceCourse, units: CommerceUnit[], kind
   const blueprint = (["EASY", "MEDIUM", "HARD"] as const).flatMap((difficulty) => units.map((unit) => group(unit, difficulty)));
   const questions = blueprint.flatMap((rule): BankQuestion[] => {
     const unit = units.find(({ key }) => moduleId(course.id, key) === rule.poolKey)!;
+    if (unit.assessment) {
+      const { compute, parameters, prompt, limitation } = unit.assessment;
+      return Array.from({ length: 30 }, (_, i): BankQuestion => {
+        const { inputs, value, distractors, audit } = compute(i);
+        const extra = rule.difficulty === "HARD" ? limitation : audit;
+        const single = rule.kind === "SINGLE_CHOICE";
+        const title = (l: 0 | 1) => body(
+          parameters[l].split("|").map((label, n) => `${label.trim()}: ${formatMetric(inputs[n]!, l)}`).join("; ") + ".",
+          prompt[l], single ? undefined : l ? "Chọn một kết quả và một nhận định." : "Select one result and one statement.",
+        );
+        const definition = (l: 0 | 1) => {
+          const values = [value, ...distractors].map((n) => formatMetric(n, l));
+          const opts = single ? values : [...values, extra.right[l], extra.wrong[l]];
+          const shift = i % opts.length;
+          return { options: [...opts.slice(shift), ...opts.slice(0, shift)], correct: (single ? [0] : [0, 4]).map((x) => (x + opts.length - shift) % opts.length).sort((a, b) => a - b) };
+        };
+        return { id: createHash("sha256").update(`${sessionId}:${slotKey(rule)}:${i}`).digest("hex").slice(0, 32), kind: rule.kind, difficulty: rule.difficulty, poolKey: rule.poolKey, prompt: title(0), promptVi: title(1), definition: definition(0), definitionVi: definition(1) };
+      });
+    }
     if (unit.decisions.length < 2) throw new Error(`Add independent assessment contexts for ${unit.key}.`);
     return unit.decisions.flatMap((item, i) => {
       const combinations = rule.difficulty === "EASY"
@@ -61,8 +86,9 @@ export function buildCommerceModules(course: CommerceCourse) {
     };
     add("introduction", "LESSON_INTRODUCTION", p(`Section introduction: ${unit.title[0]}`, `Giới thiệu phần: ${unit.title[1]}`), 8, (l) => body(
       l ? "## Sau phần này, bạn có thể" : "## Learning outcomes", unit.outcome[l],
+      unit.orientation?.[l],
       l ? "## Trình tự học" : "## Study sequence",
-      [...unit.concepts.map((lesson) => [lesson.title[l], href(lesson.key)]), [l ? "Ví dụ và bài luyện" : "Worked example and practice", href("workshop")], [l ? "Bài luyện vận dụng" : "Transfer practice", href("practice")], [l ? "Ôn tập tính điểm" : "Section review", href("review")]].map(([name, link], index) => `${index + 1}. [${name}](${link})`).join("\n"),
+      [...unit.concepts.map((lesson) => [lesson.title[l], href(lesson.key)]), [l ? "Ví dụ và bài luyện" : "Worked example and practice", href("workshop")], ...(unit.lab ? [[l ? "Bài lập trình có chấm" : "Graded coding lab", href("lab")]] : []), [l ? "Bài luyện vận dụng" : "Transfer practice", href("practice")], [l ? "Ôn tập tính điểm" : "Section review", href("review")]].map(([name, link], index) => `${index + 1}. [${name}](${link})`).join("\n"),
       l ? "## Giáo trình: đọc trước khi làm bài" : "## Assigned textbook reading",
       `[${unit.reading[0][l]} (${l ? "tải PDF tiếng Anh" : "download English PDF"})](${commercePdf(unit.key)}) · [${l ? "Nguồn" : "Source"}](${unit.reading[1]}). ${unit.readingFocus[l]}`,
       l ? "## Chuẩn bị" : "## Preparation",
@@ -77,6 +103,19 @@ export function buildCommerceModules(course: CommerceCourse) {
       l ? "## Phân tích ví dụ" : "## Worked example", unit.example[l],
       independentPractice(unit.practice, l, p("Practice before opening the solution", "Tự làm trước khi mở lời giải")),
     ));
+    if (unit.lab) {
+      const lab = commerceLabs[unit.lab];
+      if (!lab) throw new Error(`Unknown commerce lab ${unit.lab}`);
+      add("lab", "EXERCISE_CODING", lab.title, 30, (l) => body(
+        lab.instructions[l],
+        `[${l ? "Tải notebook bài tập" : "Download the Jupyter starter"}](${commerceNotebook(unit.lab!, l, false)})`,
+        independentPractice([lab.task, p(
+          `${lab.explain[0]}\n\n[Download the solved notebook](${commerceNotebook(unit.lab!, 0, true)})`,
+          `${lab.explain[1]}\n\n[Tải notebook có lời giải](${commerceNotebook(unit.lab!, 1, true)})`,
+        )], l),
+      ));
+      Object.assign(sessions.at(-1)!, { codingLanguage: "python", initialCode: lab.starter, completionTests: json(lab.tests) });
+    }
     add("practice", "LESSON_EXPLORATION", p("Apply and check your work", "Vận dụng và tự kiểm tra"), 18, (l) => body(
       independentPractice(unit.transfer, l, p("Try a different case", "Thử một tình huống khác")),
       `[${l ? "Về phần đọc giáo trình và ghi chú" : "Return to the reading assignment and notes"}](${href("introduction")})`,
@@ -95,7 +134,10 @@ export function buildCommerceModules(course: CommerceCourse) {
     }
     add("SECTION_REVIEW", `${module.id}-review`, [course.units[i]!]);
     if (module.id === placement.midtermModuleId) add("MIDTERM", `${course.id}-midterm`, course.units.slice(0, i + 1));
-    if (module.id === placement.finalModuleId) add("FINAL", `${course.id}-final`, course.units);
+    if (module.id === placement.finalModuleId) {
+      add("FINAL", `${course.id}-final`, course.units);
+      if (course.project) sessions.push({ id: `${course.id}-project`, order: sessions.length + 1, type: "PROJECT", title: "Applied course project", titleVi: "Đồ án ứng dụng cuối khóa", content: course.project[0], contentVi: course.project[1], estimatedMinutes: 90 });
+    }
     return { ...module, sessions: { create: sessions } };
   });
 }

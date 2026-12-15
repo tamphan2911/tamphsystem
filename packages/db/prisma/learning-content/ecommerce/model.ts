@@ -11,12 +11,23 @@ export type CommerceUnit = {
   reading: Ref;
   readingFocus: Text;
   concepts: readonly { key: string; title: Text; theory: Text; figure?: string }[];
+  orientation?: Text;
   example: Text;
   practice: ReadingPractice;
   transfer: ReadingPractice;
   sources?: readonly Ref[];
   lab?: string;
   decisions: readonly Decision[];
+  assessment?: MetricAssessment;
+};
+export type MetricAssessment = {
+  parameters: Text;
+  prompt: Text;
+  limitation: { right: Text; wrong: Text };
+  compute: (scenario: number) => {
+    inputs: readonly number[]; value: number; distractors: readonly [number, number, number];
+    audit: { right: Text; wrong: Text };
+  };
 };
 export type Decision = {
   case: Text;
@@ -33,6 +44,7 @@ export type CommerceCourse = {
   programs: LearnProgram[];
   textbook: { title: string; author: string; edition: Text; url: string };
   units: CommerceUnit[];
+  project?: Text;
 };
 
 export const publisher = "https://openstax.org/books/introduction-business/pages/";

@@ -1,42 +1,39 @@
-import { ecommerceIds } from "../programs";
+import { ecommerceIds, ecommercePreparationIds } from "../programs";
 
-type RoadmapCourse = { id: string; en: string; vi: string; new?: true };
+type RoadmapCourse = { id: string; en: string; vi: string };
 
 export const ecommerceRoadmap = [
   {
     en: "Foundations", vi: "Kiến thức nền",
     goal: { en: "Explain how online transactions create value, who is accountable, and how channel choice changes costs and control.", vi: "Giải thích giao dịch trực tuyến tạo giá trị ra sao, ai chịu trách nhiệm và cách chọn kênh ảnh hưởng đến chi phí, quyền kiểm soát." },
     courses: [
-      { id: ecommerceIds.foundations, en: "E-commerce Foundations", vi: "Nhập môn Thương mại điện tử", new: true },
-      { id: "microeconomics", en: "Microeconomics", vi: "Kinh tế vi mô" },
-      { id: "principles-of-accounting", en: "Principles of Accounting", vi: "Nguyên lý kế toán" },
-      { id: "business-information-systems", en: "Business Information Systems", vi: "Hệ thống thông tin doanh nghiệp" },
+      { id: ecommerceIds.foundations, en: "E-commerce Foundations", vi: "Nhập môn Thương mại điện tử" },
     ] satisfies RoadmapCourse[],
   },
   {
     en: "Customer, storefront and fulfillment", vi: "Khách hàng, gian hàng và vận hành",
     goal: { en: "Plan customer acquisition and retention, reconcile checkout and settlement, and make a defensible inventory and cross-border fulfillment decision.", vi: "Lập kế hoạch thu hút và giữ khách, đối soát giao dịch từ đặt hàng đến nhận tiền, và chọn phương án tồn kho, giao nhận xuyên biên giới có căn cứ." },
     courses: [
-      { id: ecommerceIds.marketing, en: "Digital Marketing and CRM", vi: "Tiếp thị số và quản trị quan hệ khách hàng", new: true },
-      { id: ecommerceIds.systems, en: "Storefront Systems and Digital Payments", vi: "Hệ thống gian hàng và thanh toán số", new: true },
-      { id: ecommerceIds.operations, en: "E-commerce Operations and Cross-Border Trade", vi: "Vận hành thương mại điện tử và kinh doanh xuyên biên giới", new: true },
-      { id: "web-design-and-security", en: "Web Design and Defensive Security", vi: "Thiết kế web và bảo mật phòng thủ" },
-      { id: "professional-ethics-in-the-enterprise", en: "Code of Professional Ethics in the Enterprise", vi: "Quy chuẩn đạo đức nghề nghiệp tại doanh nghiệp" },
-      { id: "taxation-in-vietnam", en: "Taxation in Vietnam", vi: "Thuế tại Việt Nam" },
+      { id: ecommerceIds.marketing, en: "Digital Marketing and CRM", vi: "Tiếp thị số và quản trị quan hệ khách hàng" },
+      { id: ecommerceIds.systems, en: "Storefront Systems and Digital Payments", vi: "Hệ thống gian hàng và thanh toán số" },
+      { id: ecommerceIds.operations, en: "E-commerce Operations and Cross-Border Trade", vi: "Vận hành thương mại điện tử và kinh doanh xuyên biên giới" },
     ] satisfies RoadmapCourse[],
   },
   {
     en: "Measurement and applied project", vi: "Đo lường và dự án ứng dụng",
     goal: { en: "Build reliable funnel and cohort metrics, evaluate an experiment, and defend a launch or improvement plan using a reproducible notebook.", vi: "Xây dựng chỉ số phễu và nhóm khách có thể kiểm chứng, đánh giá thử nghiệm và bảo vệ đề xuất mở bán hoặc cải tiến bằng notebook chạy lại được." },
     courses: [
-      { id: "statistics", en: "Statistics", vi: "Thống kê" },
-      { id: "introduction-to-python-in-finance", en: "Introduction to Python", vi: "Nhập môn Python" },
-      { id: "sql", en: "SQL", vi: "SQL" },
-      { id: "data-visualization", en: "Data Visualization", vi: "Trực quan hóa dữ liệu" },
-      { id: ecommerceIds.analytics, en: "Commerce Analytics and Experimentation", vi: "Phân tích dữ liệu và thử nghiệm trong thương mại điện tử", new: true },
+      { id: ecommerceIds.analytics, en: "Commerce Analytics and Experimentation", vi: "Phân tích dữ liệu và thử nghiệm trong thương mại điện tử" },
     ] satisfies RoadmapCourse[],
   },
 ] as const;
+
+export const ecommercePreparation = {
+  "business-information-systems": { en: "How business systems share records and responsibilities.", vi: "Cách các hệ thống nghiệp vụ chia sẻ dữ liệu và phân công trách nhiệm." },
+  statistics: { en: "Sampling, uncertainty and confidence intervals.", vi: "Lấy mẫu, độ bất định và khoảng tin cậy." },
+  "introduction-to-python-in-finance": { en: "Run and edit Python in Jupyter Notebook before the analytics labs.", vi: "Tập chạy và chỉnh sửa mã Python trong Jupyter Notebook trước khi làm bài phân tích." },
+  sql: { en: "Query transaction data and join tables without inflating totals.", vi: "Truy vấn dữ liệu giao dịch và nối bảng mà không đếm trùng." },
+} satisfies Record<(typeof ecommercePreparationIds)[number], { en: string; vi: string }>;
 
 export const curriculumReferences = [
   { en: "Vietnam · UEL", vi: "Việt Nam · UEL", url: "https://is.uel.edu.vn/thuong-mai-dien-tu3/chuong-trinh-dao-tao-thuong-mai-dien-tu-3", use: { en: "Business knowledge, applied IT, and data-led decision making.", vi: "Kết hợp kiến thức kinh doanh, công nghệ ứng dụng và quyết định dựa trên dữ liệu." } },

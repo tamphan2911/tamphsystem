@@ -18,7 +18,7 @@ export const ecommerceIds = {
   analytics: "ecommerce-analytics-and-experimentation",
 } as const;
 
-export const initialPrograms: Readonly<Record<string, readonly LearnProgram[]>> = {
+const previousPrograms: Readonly<Record<string, readonly LearnProgram[]>> = {
   "basic-data-analysis": all,
   "bc783908-9b23-4c03-af46-46f6af2c7d4a": [t, e],
   "python-data-science": [t, e],
@@ -51,3 +51,11 @@ export const initialPrograms: Readonly<Record<string, readonly LearnProgram[]>> 
   "vietnam-securities-markets": [f, t],
   "web-design-and-security": [t, e],
 };
+
+export const ecommercePreparationIds = ["business-information-systems", "statistics", "introduction-to-python-in-finance", "sql"] as const;
+export const ecommerceProjectId = `${ecommerceIds.analytics}-project`;
+const preparationIds = new Set<string>(ecommercePreparationIds);
+export const retiredEcommerceDefaults = Object.entries(previousPrograms).filter(([id, tags]) => tags.includes(e) && !preparationIds.has(id));
+export const initialPrograms: Readonly<Record<string, readonly LearnProgram[]>> = Object.fromEntries(
+  Object.entries(previousPrograms).map(([id, tags]) => [id, preparationIds.has(id) ? tags : tags.filter((tag) => tag !== e)]),
+);
