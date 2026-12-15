@@ -6,6 +6,7 @@ export function isPublicLearnPath(path: string) {
     path === "/" ||
     path === "/courses" ||
     path === "/programs/ecommerce" ||
+    /^\/use-cases\/fintech\/theses\/[a-z0-9-]+$/.test(path) ||
     /^\/courses\/[^/]+$/.test(path) ||
     /^\/coming-soon\/[a-z0-9-]+$/.test(path) ||
     /^\/(?:docs|use-cases)(?:\/[a-z0-9-]+)?$/.test(path) ||

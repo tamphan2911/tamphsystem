@@ -23,6 +23,7 @@ import {
 } from "../lib/researchGallery/fields";
 import type { Access, ResearchTopic } from "../lib/researchGallery/model";
 import { rankedPapersHref } from "../lib/researchGallery/rankedPapers";
+import { FintechThesisLink } from "./FintechTheses";
 import type { LearnLanguage } from "../lib/language";
 
 const l = (lang: number, en: string, vi: string) => (lang ? vi : en);
@@ -166,6 +167,7 @@ export function ResearchGallery({
             <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
           </a>
         )}
+        {(!field || field === "fintech") && <FintechThesisLink language={language} />}
       </header>
       {!field && (
         <section id="ranked-papers" aria-labelledby="ranked-papers-heading" className="scroll-mt-24 border-b border-learn-border py-5">
@@ -213,7 +215,7 @@ export function ResearchGallery({
           </nav>
           <form
             method="get"
-            action={field ? researchFieldHref(field) : catalog}
+            action={field === "fintech" ? "/use-cases/fintech/examples" : field ? researchFieldHref(field) : catalog}
             role="search"
             className="flex w-full gap-2 sm:w-auto"
           >

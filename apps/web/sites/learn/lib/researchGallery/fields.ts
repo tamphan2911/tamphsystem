@@ -12,8 +12,8 @@ export const researchFields = {
   fintech: {
     title: bi("FinTech", "Công nghệ tài chính"),
     description: bi(
-      "Digital payments, financial inclusion and alternative credit data.",
-      "Thanh toán số, tài chính toàn diện và dữ liệu tín dụng thay thế.",
+      "Applied thesis proposals in finance, banking and business: real data, machine learning and a web product.",
+      "Đề tài khóa luận tài chính, ngân hàng và kinh doanh: dữ liệu thật, học máy và sản phẩm web.",
     ),
   },
   business: {
