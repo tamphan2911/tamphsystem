@@ -54,6 +54,21 @@ test("Financial records respect scale, locale, missing dates, context and negati
   assert(run(125,2).every(r=>r.score>=0&&r.score<=1));
   assert.equal(run(115,1).length,2);
 });
+test("Monthly forecasts and regime thresholds use complete calendars without future observations",()=>{
+  for(const [id,count] of [[26,323],[28,252],[30,191]] as const){
+    const data=structuredClone(observationsFor(id));
+    const rows=run(id);
+    assert.equal(rows.length,count);
+    const dates=data.slice(1).map(row=>Date.parse(String(row[0])));
+    assert(dates.every((d,i)=>!i||(d-dates[i-1]!)/86400000<36));
+    for(const mode of [0,1,2])assert(run(id,mode).every(r=>Number.isFinite(r.reference)));
+  }
+  const data=structuredClone(observationsFor(30));
+  data[62]![1]=20000;
+  assert.equal(analyse(30,data,0)[0]!.score,run(30)[0]!.score);
+  assert.notEqual(analyse(30,data,0)[0]!.reference,run(30)[0]!.reference);
+  assert.equal(run(26)[0]!.score,4.606102);
+});
 test("Market alerts use only previous data and clusters include every symbol exactly once",()=>{
   const weekly=observationsFor(24);
   assert.equal(weekly.length,1001);

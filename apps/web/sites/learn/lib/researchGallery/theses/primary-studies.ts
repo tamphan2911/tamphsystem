@@ -209,6 +209,21 @@ export const primaryStudies: Partial<Record<number, Primary>> = {
     analysis: bi("The authors cluster wavelet-based partial correlations across equity sector indices and commodity futures. Groupings depend on horizon. The lab uses simpler weekly correlations; repeating the analysis in two windows is a stability check, not a reproduction of the wavelet decomposition.",
       "Nhóm tác giả phân cụm chỉ số ngành và hợp đồng tương lai hàng hóa theo tương quan riêng phần ở nhiều thang thời gian bằng phép biến đổi sóng con. Nhóm thay đổi theo kỳ hạn. Ứng dụng dùng tương quan tuần; so sánh hai cửa sổ chỉ để kiểm tra độ ổn định, không thay thế phân rã sóng con."),
   },
+  26: {
+    paper: ["Forecasting the Term Structure of Interest Rates with Dynamic Constrained Smoothing B-Splines","Journal of Risk and Financial Management · 2020","10.3390/jrfm13040065"], journal: jrfm, license: "by",
+    analysis: bi("The paper fits constrained dynamic splines on a decade of US Treasury yields and compares them with Nelson–Siegel alternatives. A better in-sample curve need not give a better monthly forecast. The exercise fixes the dates and maturity before any alternative is fitted.",
+      "Bài báo dùng đường spline động có ràng buộc trên mười năm lợi suất Kho bạc Mỹ và đối chiếu với họ mô hình Nelson–Siegel. Khớp đường cong tốt hơn trong mẫu chưa chắc dự báo tháng sau tốt hơn. Cần chốt ngày và kỳ hạn trước khi chọn mô hình."),
+  },
+  28: {
+    paper: ["Regime-Switching Factor Investing with Hidden Markov Models","Journal of Risk and Financial Management · 2020","10.3390/jrfm13120311"], journal: jrfm, license: "by",
+    analysis: bi("The authors infer US regimes with a hidden Markov model and test switching between factor strategies. That backtest motivates state detection, not a trading promise. Compare a transparent threshold with filtered probabilities before evaluating any changes in factor exposure.",
+      "Nhóm tác giả ước lượng trạng thái thị trường Mỹ bằng Markov ẩn và kiểm thử chiến lược luân chuyển nhân tố. Kết quả gợi ý cách nhận diện trạng thái, không bảo đảm lợi nhuận. So sánh ngưỡng đơn giản với xác suất lọc trước khi xem xét thay đổi tỷ trọng nhân tố."),
+  },
+  30: {
+    paper: ["Estimating Value-at-Risk in the EURUSD Currency Cross from Implied Volatilities Using Machine Learning Methods and Quantile Regression","Journal of Risk and Financial Management · 2023","10.3390/jrfm16070312"], journal: jrfm, license: "by",
+    analysis: bi("The EUR/USD study uses option-implied volatility and quantile regression for value-at-risk. Public monthly USD/VND fixes do not reproduce that option market or directional loss. The transfer is the quantile objective, applied to absolute changes, with different inputs and horizon.",
+      "Nghiên cứu EUR/USD dùng biến động hàm ý từ quyền chọn và hồi quy phân vị để ước lượng giá trị chịu rủi ro. Tỷ giá USD/VND cuối tháng không tái hiện thị trường quyền chọn hay lỗ theo chiều vị thế. Ở đây chỉ kế thừa mục tiêu phân vị, áp dụng cho mức biến động tuyệt đối."),
+  },
   115: {
     paper: ["A Machine Learning Approach to Audit Modification Risk Prediction in Financial Reporting: Methods, Data, and Human-Centered Challenges","Journal of Risk and Financial Management · 2026","10.3390/jrfm19030221"], journal: jrfm, license: "by",
     analysis: bi("Logistic regression and tree ensembles predict audit modification from financial features. The outcome is not proof of fraud. This project first extracts the actual signed opinion, a necessary label for that later prediction problem, and keeps emphasis separate.",

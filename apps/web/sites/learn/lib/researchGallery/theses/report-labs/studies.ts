@@ -4,6 +4,7 @@ type Exercise = {
   modes: [string[],string[]];
   equation: string;
   procedure: LocalText;
+  dataNote?: LocalText;
   extension: LocalText;
 };
 
@@ -88,6 +89,39 @@ export const reports: Partial<Record<number, Exercise>> = {
       "Tính tương quan Pearson trên các tuần chung. Co hệ số ngoài đường chéo 10% về 0. Ban đầu mỗi mã là một nhóm. Lần lượt ghép hai nhóm có khoảng cách bình quân giữa các cặp mã nhỏ nhất cho đến khi còn bốn nhóm. Số thứ tự nhóm không phải thứ hạng."],
     extension: ["Compare co-membership instead of cluster numbers across windows. Remove VN-Index exposure using training data only; repeat on residual returns. Bootstrap blocks of weeks and compare agreement with industry labels. Test diversification on a later period, not the same returns used to choose clusters.",
       "So sánh cặp mã cùng nhóm thay vì số hiệu cụm giữa hai cửa sổ. Ước lượng mức nhạy với VN-Index trên tập huấn luyện rồi phân cụm lại phần dư. Lấy mẫu lại theo khối tuần, đối chiếu nhãn ngành và kiểm tra đa dạng hóa trên giai đoạn sau."],
+  },
+  26: {
+    title: ["Treasury curve monitor", "Theo dõi đường cong lợi suất"],
+    modes: [["2 years","5 years","10 years"],["2 năm","5 năm","10 năm"]],
+    equation: String.raw`\widehat y_{t+1}(\tau)=y_t(\tau),\quad e_{t+1}=100(\widehat y_{t+1}-y_{t+1})`,
+    procedure: ["Use the final available observation each month. The no-change forecast carries forward last month’s yield at the same maturity. The chart compares percentage levels, while the error is in basis points. Switch maturity to see whether errors concentrate at the short end.",
+      "Dùng quan sát cuối cùng có dữ liệu mỗi tháng. Dự báo không đổi lấy lợi suất tháng trước ở cùng kỳ hạn. Đồ thị so mức phần trăm, sai số tính theo điểm cơ bản. Đổi kỳ hạn để xem sai số có tập trung ở đầu ngắn không."],
+    extension: ["Fit level, slope and curvature to all six tenors using only past curves. Forecast factors with a VAR, then boosting, and reconstruct yields. Report a maturity-by-horizon RMSE heatmap and hold decay fixed in a sensitivity test. Compare spline gains near policy shifts without selecting events after seeing errors.",
+      "Ước lượng mức, độ dốc và độ cong từ sáu kỳ hạn bằng dữ liệu đến ngày dự báo. Dự báo nhân tố bằng VAR rồi mô hình tăng cường, sau đó dựng lại đường cong. Vẽ bản đồ RMSE theo kỳ hạn và chân trời dự báo, giữ cố định tốc độ suy giảm khi thử độ nhạy. Chọn trước mốc thay đổi chính sách."],
+    dataNote: ["Federal Reserve GSW · six fitted nominal zero-coupon yields, 1999–2025. Percent per year, last available business date of each month. These are model estimates, not transaction quotes. The downloadable vintage may include historical revisions.",
+      "GSW của Cục Dự trữ Liên bang Mỹ · sáu lợi suất danh nghĩa trái phiếu không trả lãi định kỳ, 1999–2025. Đơn vị %/năm, lấy ngày cuối có dữ liệu mỗi tháng. Đây là số ước lượng, không phải giá giao dịch. Dữ liệu quá khứ có thể đã được hiệu chỉnh."],
+  },
+  28: {
+    title: ["Factor regime ribbon", "Dải trạng thái rủi ro"],
+    modes: [["Market","Size","Value"],["Thị trường","Quy mô","Giá trị"]],
+    equation: String.raw`\sigma_t=\operatorname{sd}(r_{t-11:t}),\quad H_t=\mathbf1[\sigma_t>Q_{0.8}(\sigma_{t-60:t-1})]`,
+    procedure: ["Calculate the sample standard deviation of the last twelve monthly returns in percentage points. Flag high volatility above the 80th percentile of the preceding sixty estimates. Check next month’s factor return after assigning the state, never before.",
+      "Tính độ lệch chuẩn mẫu của lợi suất 12 tháng gần nhất, đơn vị điểm phần trăm. Đánh dấu biến động cao nếu vượt phân vị 80% của 60 ước lượng trước. Chỉ đối chiếu lợi suất tháng sau khi đã xác định trạng thái."],
+    extension: ["Use a two-state Gaussian HMM on the three standardized factors. Learn means and covariances inside each training window, order states by market variance and update probabilities by filtering. Compare spell length and out-of-sample downside frequency with the threshold rule. Repeat after adding lagged VIX.",
+      "Dùng mô hình Markov ẩn Gaussian hai trạng thái trên ba nhân tố chuẩn hóa. Ước lượng trung bình và hiệp phương sai trong từng cửa sổ huấn luyện, đặt tên trạng thái theo phương sai thị trường rồi cập nhật bằng bộ lọc. So độ dài chuỗi và tần suất giảm ngoài mẫu với quy tắc ngưỡng. Thử thêm VIX trễ."],
+    dataNote: ["Kenneth French Data Library · US monthly market excess return, size and value spreads, 1999–2025. Percent per month. The exercise uses monthly factors alone; daily observations and VIX belong to the extension.",
+      "Thư viện Kenneth French · lợi suất vượt trội thị trường Mỹ, chênh lệch theo quy mô và giá trị, 1999–2025. Đơn vị %/tháng. Bài thực hành chỉ dùng nhân tố tháng; chuỗi ngày và VIX thuộc phần mở rộng."],
+  },
+  30: {
+    title: ["USD/VND tail monitor", "Theo dõi biến động cực trị USD/VND"],
+    modes: [["90%","95%","99%"],["90%","95%","99%"]],
+    equation: String.raw`x_t=100\left\lvert\log(S_t/S_{t-1})\right\rvert,\quad \widehat q_t=Q_p(x_{t-60:t-1})`,
+    procedure: ["A higher quote means more đồng per US dollar. Use the absolute monthly log move so both directions count. Forecast its percentile from the previous sixty changes and record a breach only when the next observation strictly exceeds it. At 99%, sixty observations provide very little tail information.",
+      "Tỷ giá tăng nghĩa là cần nhiều đồng hơn để mua một USD. Dùng trị tuyệt đối của thay đổi log theo tháng để xét cả hai chiều. Ước lượng phân vị từ 60 biến động trước, chỉ ghi vượt ngưỡng khi quan sát mới lớn hơn dự báo. Ở phân vị 99%, 60 quan sát cung cấp rất ít thông tin về đuôi phân phối."],
+    extension: ["Fit penalized quantile regression with lagged absolute changes, trailing volatility and VIX known before the cutoff. Compare pinball losses on identical dates and show clusters of exceedances. Give coverage intervals with a block bootstrap. A well-calibrated average may conceal persistent undercoverage in stress periods.",
+      "Hồi quy phân vị có phạt với biến động tuyệt đối trễ, độ lệch chuẩn quá khứ và VIX đã biết trước ngày chốt. So hàm mất mát phân vị trên cùng tập ngày, đánh dấu các đợt vượt ngưỡng liên tiếp. Lấy mẫu lại theo khối để lập khoảng tin cậy. Tỷ lệ đúng chung có thể che khuất sai lệch khi thị trường căng thẳng."],
+    dataNote: ["BIS WS_XRU M.VN.VND.E · end-of-month VND per USD, January 2005–December 2025. A missing November 2004 observation is outside this continuous window. No forward filling, simulated shocks or intramonth trading assumptions.",
+      "BIS WS_XRU M.VN.VND.E · số đồng cho một USD cuối tháng, 01/2005–12/2025. Giai đoạn liên tục này không gồm tháng 11/2004 bị thiếu. Không điền bằng tỷ giá tháng trước, không mô phỏng cú sốc và không giả định giao dịch trong tháng."],
   },
   115: {
     title: ["Opinion reader", "Đọc ý kiến kiểm toán"],

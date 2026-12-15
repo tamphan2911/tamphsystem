@@ -93,6 +93,27 @@ fig.colorbar(ax.imshow(R,vmin=-1,vmax=1,cmap="RdBu_r"),ax=ax)
 ax.set_xticks(range(len(R)),x.columns,rotation=90)
 ax.set_yticks(range(len(R)),x.columns)
 plt.show()`,
+  26: `y = df[['y2','y5','y10'][mode]]
+df['score'] = y.shift()
+df['actual'] = y
+out = df.dropna().copy()
+out['errorBp'] = 100*(out.score-out.actual)
+print("RMSE (bp)",np.sqrt((out.errorBp**2).mean()))`,
+  28: `r = df[['market','smb','hml'][mode]]
+df['score'] = r.rolling(12).std(ddof=1)
+df['threshold'] = df.score.shift().rolling(60).quantile(.8)
+df['next'] = r.shift(-1)
+out = df.dropna().copy()
+out['high'] = out.score>out.threshold
+display(out.groupby('high').next.agg(['size','mean','std']))`,
+  30: `p = [0.90,0.95,0.99][mode]
+df['actual'] = 100*np.log(df.vndPerUsd/df.vndPerUsd.shift()).abs()
+df['score'] = df.actual.shift().rolling(60).quantile(p)
+out = df.dropna().copy()
+u = out.actual-out.score
+out['breach'] = u>0
+out['loss'] = np.maximum(p*u,(p-1)*u)
+print(out.breach.mean(),out.loss.mean())`,
   115: `df['score'] = df.cue.str.contains('ngoại trừ').astype(int)
 df['label'] = np.select([df.score.eq(1),df.cue.str.contains('trung thực và hợp lý')],['qualified','fair'],'check')
 out = df[df.score==1] if mode else df`,
@@ -163,12 +184,16 @@ path = Path("${t.slug}.csv")
 raw = pd.read_csv(path, encoding="utf-8-sig", dtype={"opening":str,"closing":str})
 display(raw.head())
 print(raw.shape)`);
+  if(p.dataNote)md(p.dataNote[l]);
   if(id===24||id===25)md(tr("VCI · 20 liquid Vietnamese stocks, 2025. For each Friday-ending week sum daily close × volume and rebase to 100 in the first observed week. This proxy is not official traded value. Returns in percent use the last available close against the previous observed week. The initial base week and incomplete final week are excluded.",
     "VCI · 20 cổ phiếu Việt Nam có giao dịch thường xuyên năm 2025. Cộng giá đóng cửa nhân khối lượng theo tuần kết thúc thứ Sáu, lấy tuần đầu làm gốc 100. Đây không phải giá trị khớp lệnh chính thức. Lợi suất tuần tính theo phần trăm từ hai giá đóng cửa cuối tuần quan sát được. Bỏ tuần gốc và tuần cuối chưa đủ dữ liệu."));
   md(tr("## 2. Check the unit of observation\nReview missing values and duplicate records. Keep the original order; do not fill gaps with zero. Compare your source with the document page or filing accession.",
     "## 2. Kiểm tra đơn vị quan sát\nXem cột thiếu và dòng trùng. Giữ thứ tự gốc, không thay ô thiếu bằng số 0. Đối chiếu với trang báo cáo hoặc mã hồ sơ công bố.")+"\n\n"+t.sample[l]);
   code(`assert list(raw.columns) == ${JSON.stringify(table[0])}
-assert not raw.empty and raw.issuer.notna().all()
+assert not raw.empty and raw.iloc[:,0].notna().all()
+if 'date' in raw:
+    period = pd.to_datetime(raw.date).dt.to_period('M')
+    assert list(period) == list(pd.period_range(period.iloc[0],period.iloc[-1],freq='M'))
 display(raw.isna().sum())
 print(raw.duplicated().sum())`);
   md(tr("## 3. Choose a specification","## 3. Chọn cách tính")+"\n\n"+p.procedure[l]+"\n\n$$"+p.equation+"$$\n\n"+p.modes[l].map((m,i)=>"- mode = "+i+": "+m).join("\n"));
@@ -183,7 +208,10 @@ ${programs[id===20?17:id]}`);
 display(out.head(10))
 view = out.reset_index(drop=True)
 fig, ax = plt.subplots(figsize=(10,4))
-if 'actual' in view:
+if 'threshold' in view:
+    ax.plot(view.score)
+    ax.plot(view.threshold,'--')
+elif 'actual' in view:
     ax.plot(view.score,label="${tr("Forecast","Dự báo")}")
     ax.plot(view.actual,'--',label="${tr("Observed","Thực tế")}")
     ax.legend()

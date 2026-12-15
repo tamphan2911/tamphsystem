@@ -1,3 +1,4 @@
+import { monthlyTest } from "./monthly";
 import { alerts, memberships } from "./weekly";
 import type { ReportTable } from "./data";
 
@@ -12,6 +13,7 @@ function overlap(a:string,b:string){
   return [...x].filter(w=>y.has(w)).length/new Set([...x,...y]).size;
 }
 export function analyse(id:number,table:ReportTable,mode:number){
+  if([26,28,30].includes(id))return monthlyTest(id,table,mode);
   if(id===24)return alerts(table,mode);
   if(id===25)return memberships(table,mode);
   const [head,...data]=table;

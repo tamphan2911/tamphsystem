@@ -46,7 +46,7 @@ export function ReportGuide({topic,l}:{topic:Topic;l:0|1}){
     </section>
     <section className={section}>
       <h2 className={heading}>3. {tr("Replication data","Dữ liệu thực hành")}</h2>
-      <p>{source}</p>
+      <p>{p.dataNote?.[l]??source}</p>
       {sec&&<a className={link} href="https://www.sec.gov/search-filings/edgar-application-programming-interfaces">SEC · Company Facts / EDGAR</a>}
       {[18,19].includes(id)&&<div className="flex flex-wrap gap-3">
         {[["2020-09-26","0000320193-20-000096"],["2021-09-25","0000320193-21-000105"],["2022-09-24","0000320193-22-000108"],["2023-09-30","0000320193-23-000106"],["2024-09-28","0000320193-24-000123"],["2025-09-27","0000320193-25-000079"]].map(([end,acc])=>
@@ -77,7 +77,7 @@ export function ReportGuide({topic,l}:{topic:Topic;l:0|1}){
       <h2 className={heading}>5. {tr("Extend the study","Mở rộng nghiên cứu")}</h2>
       <p className="text-learn-text">{topic.method}</p>
       <p>{p.extension[l]}</p>
-      <p>{market?tr("Include a table of weekly coverage and a separate test for shortened weeks. Show how the conclusion changes if the least liquid securities are missing. Label return-based results as descriptive until corporate actions have been reconciled.",
+      <p>{p.dataNote?tr("Record the first and last test date, units and number of usable windows. Plot the benchmark and held-out values, then compare losses against an alternative using exactly those dates.","Ghi ngày đầu và cuối tập thử, đơn vị và số cửa sổ đủ dữ liệu. Vẽ kết quả đối chứng cùng số thực tế, sau đó so sai số với phương pháp khác trên đúng các ngày đó."):market?tr("Include a table of weekly coverage and a separate test for shortened weeks. Show how the conclusion changes if the least liquid securities are missing. Label return-based results as descriptive until corporate actions have been reconciled.",
         "Lập bảng độ phủ từng tuần và kiểm tra riêng tuần ít phiên. Nêu ảnh hưởng của việc thiếu mã kém thanh khoản nhất. Chỉ mô tả kết quả theo lợi suất khi chưa đối chiếu các sự kiện doanh nghiệp."):forecast?tr("Tabulate forecasts by cutoff date, showing the observation window, baseline, estimate and realised value. Plot paired errors. Report when the more complex model loses and avoid explanations that rely on future information.",
         "Lập bảng theo ngày dự báo với cửa sổ quan sát, dự báo đối chứng, dự báo mới và giá trị thực. Vẽ sai số từng cặp. Nêu trường hợp mô hình phức tạp kém hơn và không giải thích bằng thông tin chưa có lúc dự báo."):
         tr("Build a result table with issuer, period, evidence location, output and independent review. Present one false alert and one missed item. Separate errors caused by source coverage from those caused by the model before recommending a deployment threshold.",
