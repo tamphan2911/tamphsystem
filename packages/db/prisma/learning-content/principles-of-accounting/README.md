@@ -89,3 +89,20 @@ manual unpublish. Signed-in browser rehearsal covered all 72 sessions in English
 desktop and Vietnamese mobile, including readings, hidden solutions, both exams
 and both capstone uploads and downloads. The capstone requires instructor
 grading and creates no automated grading job.
+
+## Manual Audit Follow-up
+
+The course now offers eight English excerpts from the 2019 OpenStax text,
+clearly separate from the original bilingual opening notes. Each opening links
+its excerpt and the complete publisher section; the eight excerpts are also in
+the sidebar. They retain page attribution and use the book's
+[CC BY-NC-SA 4.0 license](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+These are conceptual accounting readings, not Vietnamese tax or filing advice.
+
+Added worked examples and independent EN/VI solutions to 26 concept sessions.
+The other nine already had worked checkpoints or full practices. The journals,
+timing differences, inventory comparisons and funding schedules use VND in
+the new cases. The ten graded assessments now direct learners to the relevant
+ungraded practice without exposing their answers. Browser checks covered all
+72 routes in desktop English and mobile Vietnamese. The existing section
+workshops, capstone, session IDs, and 1,247 bank questions were preserved.

@@ -35,6 +35,7 @@ import { core } from "@repo/db/prisma/learning-content/macroeconomics-2/model";
 import { macroTextbook } from "@repo/db/prisma/learning-content/macroeconomics/policy-briefs";
 import { microeconomicsTextbook } from "@repo/db/prisma/learning-content/microeconomics/campus-cases";
 import { accountingAdjustmentReadings, accountingCapitalReadings, accountingCashFlowReadings, accountingCashReadings, accountingClosingReadings, accountingFoundationsReadings, accountingId, accountingInventoryReadings, accountingTextbook, accountingTransactionReadings } from "@repo/db/prisma/learning-content/principles-of-accounting/textbook";
+import { accountingAuditUnits, accountingExcerpt } from "@repo/db/prisma/learning-content/principles-of-accounting/audit-readings";
 import {
   beginnerPythonTextbook,
   ledgerCases,
@@ -573,6 +574,7 @@ const catalog: Record<string, CourseReadings> = {
   },
   [accountingId]: {
     book: accountingTextbook,
+    // The original English excerpts are separate from localized course notes.
     groups: [onlineGroup([
       online(pair("1.1: Financial and managerial accounting", "1.1: Kế toán tài chính và kế toán quản trị"), accountingFoundationsReadings.purpose[1]),
       online(pair("1.4: Who uses accounting information?", "1.4: Ai dùng thông tin kế toán?"), accountingFoundationsReadings.roles[1]),
@@ -1104,6 +1106,15 @@ export function courseReadingsWithNotes(
       ));
     if (items.length)
       groups.unshift({ id: "statistics-textbook-excerpts", title: excerpts, items });
+  }
+  if (courseId === accountingId) {
+    const items = accountingAuditUnits.filter((unit) => moduleIds.includes(accountingId + "-" + unit)).map(accountingExcerpt);
+    if (items.length) groups.unshift({
+      id: "accounting-textbook-excerpts",
+      title: excerpts,
+      detail: "OpenStax · CC BY-NC-SA 4.0",
+      items,
+    });
   }
   if (courseId === "sql") {
     const items = (Object.keys(sqlSectionWorkshops) as SqlSectionWorkshop[])
