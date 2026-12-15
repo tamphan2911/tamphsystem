@@ -216,6 +216,7 @@ import { provisionStatisticsManualAudit } from "./provision-statistics-manual-au
 import { provisionFintechManualAudit } from "./provision-fintech-manual-audit";
 import { provisionMlOpeningDepth } from "./provision-ml-opening-depth";
 import { provisionDatavizGalleryIndexDepth } from "./provision-dataviz-gallery-index-depth";
+import { provisionDatavizManualAudit } from "./provision-dataviz-manual-audit";
 import { provisionWebOpeningDepth } from "./provision-web-opening-depth";
 import { provisionBigDataOpeningDepth } from "./provision-big-data-opening-depth";
 import { provisionDerivativesVietnam, reviseMarketFamilyBanks } from "./provision-market-family";
@@ -1054,6 +1055,8 @@ async function main() {
       if (mlOpeningChanges) console.info("Machine Learning opening depth:", mlOpeningChanges);
       const galleryIndexChanges = await provisionDatavizGalleryIndexDepth(tx);
       if (galleryIndexChanges) console.info("Data Visualization gallery index depth:", galleryIndexChanges);
+      const datavizManualAudit = await provisionDatavizManualAudit(tx);
+      if (datavizManualAudit) console.info("Data Visualization manual review updates:", datavizManualAudit);
       const webOpeningChanges = await provisionWebOpeningDepth(tx);
       if (webOpeningChanges) console.info("Web Design opening depth:", webOpeningChanges);
       const bigDataOpeningChanges = await provisionBigDataOpeningDepth(tx);

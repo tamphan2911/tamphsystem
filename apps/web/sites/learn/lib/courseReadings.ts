@@ -11,6 +11,7 @@ import { corporateAuditUnits, corporateExcerpt } from "@repo/db/prisma/learning-
 import { financialInvestmentId } from "@repo/db/prisma/learning-content/financial-investment/textbook";
 import { offlineInvestmentBook, offlineInvestmentReading, offlineInvestmentUnits } from "@repo/db/prisma/learning-content/financial-investment/offline-reading";
 import { dataVisualizationId, visualBook } from "@repo/db/prisma/learning-content/data-visualization/model";
+import { visualizationAuditUnits, visualizationExcerpt } from "@repo/db/prisma/learning-content/data-visualization/audit-readings";
 import { derivativeBinomialId, derivativeBinomialReadings, derivativeBsmId, derivativeBsmReadings, derivativeControlsId, derivativeControlsReadings, derivativeForwardId, derivativeForwardReadings, derivativeHedgingId, derivativeHedgingReadings, derivativeMechanicsReadings, derivativeOptionsId, derivativeOptionsReadings, derivativeSwapsId, derivativeSwapsReadings, derivativesAnalysisId, derivativesBook } from "@repo/db/prisma/learning-content/derivatives-analysis/textbook";
 import { marketPdf, marketReadings, oecdVietnamBook, vietnamMarketCourseId, vietnamMarketSources } from "@repo/db/prisma/learning-content/vietnam-securities-markets/reference";
 import {
@@ -1119,6 +1120,10 @@ export function courseReadingsWithNotes(
       title: pair("Vietnam banking sandbox: official text", "Cơ chế thử nghiệm ngân hàng tại Việt Nam: văn bản chính thức"),
       items: [online(pair("Consolidated text 119/VBHN-NHNN (Vietnamese PDF)", "Văn bản hợp nhất 119/VBHN-NHNN (PDF tiếng Việt)"), sandboxText)],
     });
+  }
+  if (courseId === dataVisualizationId) {
+    const items = visualizationAuditUnits.filter((unit) => moduleIds.includes(courseId + "-" + unit)).map(visualizationExcerpt);
+    if (items.length) groups.unshift({ id: "data-visualization-textbook-excerpts", title: excerpts, detail: "Yi Chen and Long Huang · CC BY 4.0", items });
   }
   if (courseId === "data-mining") {
     const items = miningAuditUnits.filter((unit) => moduleIds.includes("data-mining-" + unit))

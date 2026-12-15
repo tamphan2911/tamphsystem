@@ -261,22 +261,23 @@ test("Big Data capstone runs from clean folders and produces matching Spark repo
   assert.equal(reports[0], reports[1]);
 });
 
-test("Data Visualization capstone recreates three charts without changing the CSV", {
+test("Data Visualization capstone starter loads the CSV without exposing a finished submission", {
   skip: process.env.LEARN_FINANCE_LAB_TEST !== "1",
 }, () => {
   for (const lang of locales) {
     const project = chartAuditCapstone;
     const blocks = readingBlocks(withCodingLessonSupport("data-visualization", "", project.id, null, lang ? project.contentVi : project.content, lang));
-    assert.deepEqual(blocks.map(({ kind }) => kind), ["directive", "text", "answer"]);
+    assert.deepEqual(blocks.map(({ kind }) => kind), ["directive", "text"]);
     assert.equal(notebookLinks(blocks[1]!.content)[0], companionPath(chartAuditPlan, lang));
-    assert.equal(notebookLinks(blocks[2]!.content)[0], companionPath(chartAuditPlan, lang, true));
+    assert.ok(blocks[1]!.content.includes("/sessions/data-visualization-readability-repair-rounded-waits"));
+    assert.ok(!existsSync(publicFile(companionPath(chartAuditPlan, lang, true))));
   }
-  const assets = locales.flatMap((lang) => [false, true].map((finish) => [publicFile(companionPath(chartAuditPlan, lang, finish)), finish]));
+  const assets = locales.map((lang) => publicFile(companionPath(chartAuditPlan, lang)));
   const run = spawnSync(process.env.PYTHON_BIN ?? "python", ["-c", [
     "import json, os, shutil, sys",
     "from pathlib import Path",
     "from tempfile import TemporaryDirectory",
-    "for name, finished in json.load(sys.stdin.buffer):",
+    "for name in json.load(sys.stdin.buffer):",
     "    book = Path(name)",
     "    with TemporaryDirectory() as directory:",
     "        try:",
@@ -289,7 +290,7 @@ test("Data Visualization capstone recreates three charts without changing the CS
     "                if cell['cell_type'] == 'code':",
     "                    exec(compile(cell['source'], name, 'exec'), scope)",
     "            assert data.read_bytes() == original",
-    "            assert len(list(Path('.').glob('*.png'))) == (3 if finished else 0)",
+    "            assert not list(Path('.').glob('*.png'))",
     "        finally:",
     "            os.chdir(book.parent)",
   ].join("\n")], {

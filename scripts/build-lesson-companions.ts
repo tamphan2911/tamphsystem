@@ -50,7 +50,6 @@ import { financeLabPractices, financeLabSetup } from "../packages/db/prisma/lear
 import { rFinanceSections } from "../packages/db/prisma/learning-content/uel/r-finance-remaster";
 import { appliedRCompanions, appliedRScript } from "../packages/db/prisma/learning-content/uel/r-applied/companions";
 import { legacyScienceHelloPlan, legacyScienceHelloTask, scienceCodingPlans, scienceStudioCoding } from "../packages/db/prisma/learning-content/data-science-coding-companions";
-import { chartAuditInterpretation, chartAuditPlan, chartAuditReference } from "../packages/db/prisma/learning-content/data-visualization/chart-audit-reference";
 import { dispatchProjectCheck, dispatchProjectCode, dispatchProjectPlan, dispatchProjectSetup } from "../packages/db/prisma/learning-content/large-scale-data-analytics/capstone-companion";
 import { econometricsReferences } from "../packages/db/prisma/learning-content/econometrics/capstone-companions";
 import { sqlProjectCheck } from "../packages/db/prisma/learning-content/sql/project-companion";
@@ -230,28 +229,6 @@ for (const lang of [0, 1] as const) for (const solution of [false, true]) {
     ]),
     ...(solution ? [markdown(dispatchProjectCheck[lang])] : []),
     code("spark.stop()"),
-  ]);
-}
-
-for (const lang of [0, 1] as const) {
-  const path = companionPath(chartAuditPlan, lang);
-  const { cells } = JSON.parse(readFileSync("apps/web/public" + path, "utf8")) as { cells: NotebookCell[] };
-  const lesson = lang
-    ? "Đây là mã tham khảo để đối chiếu sau khi tự làm. Các bảng in cùng ba ảnh PNG sẽ xuất hiện khi chạy từ đầu."
-    : "Use this reference after attempting the project. Run from the top to produce the tables and all three PNG files.";
-  const alternatives = lang
-    ? "Mô tả hình: tỷ lệ đúng hạn là 9/15 tại quầy và 6/14 trực tuyến; thời gian chờ không quá 8 phút là 9/12 và 4/10 trong số các lượt có ghi nhận; số lượt hoàn thành tại quầy là 3, 4, 5, còn trực tuyến là 4, thiếu báo cáo, 6 từ tháng 10 đến tháng 12. Nguồn: nhật ký giả lập, chốt ngày 31/12/2025."
-    : "Text alternatives: on-time shares are 9/15 for desk and 6/14 for online; waits at or below 8 minutes are 9/12 and 4/10 among recorded waits; monthly completions from October to December are 3, 4, 5 for desk and 4, unreported, 6 for online. Source: fictional request log, December 31, 2025 cutoff.";
-  notebook(companionPath(chartAuditPlan, lang, true), [
-    markdown(lesson),
-    ...cells.map((cell, i) => {
-      if (i === 3) return code(chartAuditReference[0]);
-      if (i === 5) return code(chartAuditReference[1]);
-      if (i === 7) return code(chartAuditReference[2]);
-      return cell.cell_type === "code" ? code(cell.source) : markdown(cell.source);
-    }),
-    code(chartAuditReference[3]),
-    markdown(alternatives + "\n\n" + chartAuditInterpretation[lang]),
   ]);
 }
 

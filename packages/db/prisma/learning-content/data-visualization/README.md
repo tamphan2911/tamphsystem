@@ -2,6 +2,8 @@
 
 Primary text: Claus O. Wilke, [Fundamentals of Data Visualization](https://clauswilke.com/dataviz/), O'Reilly, 2019. The first edition was verified in the synced `UEL/Ebook/Print` copy by its title and copyright pages. The assignments link to the author's accessible web edition. The PDF and its graphics are not redistributed. Learn examples and review questions are original; public data used in examples are credited.
 
+The six theory openings now include matching excerpts from Yi Chen and Long Huang's [Graphics and Data Visualisation](https://doi.org/10.1007/978-981-97-8788-3_8), CC BY 4.0. Read these excerpts for chart principles; use the course notebooks for Python. Every theory lesson has bilingual worked interpretation and a separate, ungraded check. The two exams and six reviews link to relevant ungraded practice. The capstone retains its starter and separate calibration workshop; the solved graded notebook is not published.
+
 ## Learning sequence
 
 | Book chapters | Unit | Evidence of learning |

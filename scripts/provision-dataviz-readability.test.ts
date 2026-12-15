@@ -83,9 +83,9 @@ test("lesson and capstone files are separate and the native chart preserves the 
     );
     const blocks = readingBlocks(renderChartAudit(capstoneId, capstone, locale === "vi" ? 1 : 0));
     const reference = `chart-audit-project-solution-${locale}.ipynb`;
-    assert.ok(existsSync(new URL(reference, root)));
-    assert.ok(blocks.every(({ kind, content }) => kind === "answer" || !content.includes(reference)));
-    assert.ok(blocks.some(({ kind, content }) => kind === "answer" && content.includes(reference)));
+    assert.ok(!existsSync(new URL(reference, root)));
+    assert.ok(blocks.every(({ kind, content }) => kind !== "answer" && !content.includes(reference)));
+    assert.ok(blocks.some(({ content }) => content.includes("/sessions/data-visualization-readability-repair-rounded-waits")));
   }
 });
 
