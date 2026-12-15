@@ -6,6 +6,7 @@ import { primaryStudies } from "./researchGallery/theses/primary-studies";
 import { reports } from "./researchGallery/theses/report-labs/studies";
 import { observationsFor, reportCsv } from "./researchGallery/theses/report-labs/data";
 import { analyse } from "./researchGallery/theses/report-labs/engine";
+import { coMovement } from "./researchGallery/theses/report-labs/weekly";
 import { reportNotebook } from "./researchGallery/theses/report-labs/notebook";
 
 const run=(id:number,mode=0)=>analyse(id,observationsFor(id),mode);
@@ -52,4 +53,21 @@ test("Financial records respect scale, locale, missing dates, context and negati
   assert(!run(124,2).some(r=>r.issuer==="CTG"));
   assert(run(125,2).every(r=>r.score>=0&&r.score<=1));
   assert.equal(run(115,1).length,2);
+});
+test("Market alerts use only previous data and clusters include every symbol exactly once",()=>{
+  const weekly=observationsFor(24);
+  assert.equal(weekly.length,1001);
+  const updated=structuredClone(weekly);
+  updated[14]![3]=1;
+  const a=analyse(24,weekly,0)[0]!,b=analyse(24,updated,0)[0]!;
+  assert.equal(a.score,b.score);
+  assert.notEqual(a.reference,b.reference);
+  for(const m of [0,1,2]){
+    const {symbols,matrix,groups}=coMovement(weekly,m);
+    assert.equal(symbols.length,20);
+    assert.equal(groups.length,4);
+    assert.equal(groups.flat().length,20);
+    assert.equal(new Set(groups.flat()).size,20);
+    assert(matrix.every((row,i)=>row[i]===1&&row.every((v,j)=>Math.abs(v)<=1&&matrix[j]![i]===v)));
+  }
 });

@@ -199,6 +199,16 @@ export const primaryStudies: Partial<Record<number, Primary>> = {
     analysis: bi("The authors compare estimated cash flows with reported SEC observations for five technology companies. Restated data improve historical coverage but may not have been public at forecast time. Rebuild single quarters from one fiscal year and timestamp each input.",
       "Nhóm tác giả so sánh dòng tiền ước tính với số liệu nộp cho SEC của năm công ty công nghệ. Số điều chỉnh giúp hoàn thiện chuỗi quá khứ nhưng có thể chưa được công bố lúc dự báo. Tách dòng tiền từng quý trong cùng năm tài chính và ghi ngày có từng số liệu."),
   },
+  24: {
+    paper: ["Flight-to-Liquidity and Excess Stock Return: Empirical Evidence from a Dynamic Panel Model","Journal of Risk and Financial Management · 2023","10.3390/jrfm16120515"], journal: jrfm, license: "by",
+    analysis: bi("The paper studies 122 Pakistan-listed firms over 2004–18 with dynamic panel GMM and six measures of illiquidity. It asks about excess returns, not a trading alert. Here, compare whether different definitions actually predict the same low-activity weeks before attributing performance to a model.",
+      "Bài báo nghiên cứu 122 doanh nghiệp niêm yết tại Pakistan giai đoạn 2004–2018 bằng GMM trên dữ liệu bảng động với sáu thước đo kém thanh khoản. Biến cần giải thích là lợi suất vượt trội. Khi chuyển sang cảnh báo, phải kiểm tra các định nghĩa có nhận diện cùng tuần giao dịch trầm lắng không."),
+  },
+  25: {
+    paper: ["Multiscale Partial Correlation Clustering of Stock Market Returns","Journal of Risk and Financial Management · 2022","10.3390/jrfm15010024"], journal: jrfm, license: "by",
+    analysis: bi("The authors cluster wavelet-based partial correlations across equity sector indices and commodity futures. Groupings depend on horizon. The lab uses simpler weekly correlations; repeating the analysis in two windows is a stability check, not a reproduction of the wavelet decomposition.",
+      "Nhóm tác giả phân cụm chỉ số ngành và hợp đồng tương lai hàng hóa theo tương quan riêng phần ở nhiều thang thời gian bằng phép biến đổi sóng con. Nhóm thay đổi theo kỳ hạn. Ứng dụng dùng tương quan tuần; so sánh hai cửa sổ chỉ để kiểm tra độ ổn định, không thay thế phân rã sóng con."),
+  },
   115: {
     paper: ["A Machine Learning Approach to Audit Modification Risk Prediction in Financial Reporting: Methods, Data, and Human-Centered Challenges","Journal of Risk and Financial Management · 2026","10.3390/jrfm19030221"], journal: jrfm, license: "by",
     analysis: bi("Logistic regression and tree ensembles predict audit modification from financial features. The outcome is not proof of fraud. This project first extracts the actual signed opinion, a necessary label for that later prediction problem, and keeps emphasis separate.",

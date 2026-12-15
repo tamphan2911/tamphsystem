@@ -21,7 +21,9 @@ export function ReportGuide({topic,l}:{topic:Topic;l:0|1}){
   const path="/api/learn/theses/"+topic.slug+"/";
   const sec=[18,19,21,22,23,118,119,120].includes(id);
   const forecast=[19,23,120].includes(id);
-  const source=sec?tr("SEC EDGAR filings · USD millions for financial facts. Match CIK, fiscal period, form and accession. The extract does not cover all issuers.",
+  const market=id===24||id===25;
+  const source=market?tr("VCI · 20 actively traded Vietnamese shares, 2025. All 249 observed sessions have positive prices and volumes for these symbols. This selection misses thinly traded shares. Sum daily close × volume in Friday-ending weeks and rebase the first week to 100. This is not official traded value. Weekly percentage changes use the last observed close. Omit the base and incomplete final week.",
+    "VCI · 20 cổ phiếu Việt Nam có giá và khối lượng dương trong 249 phiên quan sát năm 2025. Cách chọn này bỏ sót cổ phiếu ít giao dịch. Cộng giá đóng cửa nhân khối lượng theo tuần kết thúc thứ Sáu, lấy tuần đầu bằng 100. Không dùng chỉ số này thay giá trị giao dịch chính thức. Lợi suất phần trăm tính từ giá cuối tuần. Bỏ tuần gốc và tuần cuối chưa đủ dữ liệu."):sec?tr("SEC EDGAR filings · USD millions for financial facts. Match CIK, fiscal period, form and accession. The extract does not cover all issuers.",
     "Báo cáo nộp cho SEC EDGAR · chỉ tiêu tài chính tính bằng triệu USD. Ghép theo CIK, kỳ tài chính, loại và mã hồ sơ. Mẫu không bao gồm toàn thị trường."):
     tr("Vietnamese annual reports, 2023–24, with selected audit and historical records. Pages are PDF positions, not printed numbers. Only counts, signatures, short cues and figures are included. Verify wording in the original filing.",
       "Báo cáo thường niên Việt Nam 2023–2024 và một số hồ sơ kiểm toán, báo cáo kỳ trước. Số trang tính theo tệp PDF, không theo số in. Mẫu chỉ gồm tần suất, mã băm, cụm từ ngắn và số liệu. Cần đọc lại bản gốc.");
@@ -75,7 +77,8 @@ export function ReportGuide({topic,l}:{topic:Topic;l:0|1}){
       <h2 className={heading}>5. {tr("Extend the study","Mở rộng nghiên cứu")}</h2>
       <p className="text-learn-text">{topic.method}</p>
       <p>{p.extension[l]}</p>
-      <p>{forecast?tr("Tabulate forecasts by cutoff date, showing the observation window, baseline, estimate and realised value. Plot paired errors. Report when the more complex model loses and avoid explanations that rely on future information.",
+      <p>{market?tr("Include a table of weekly coverage and a separate test for shortened weeks. Show how the conclusion changes if the least liquid securities are missing. Label return-based results as descriptive until corporate actions have been reconciled.",
+        "Lập bảng độ phủ từng tuần và kiểm tra riêng tuần ít phiên. Nêu ảnh hưởng của việc thiếu mã kém thanh khoản nhất. Chỉ mô tả kết quả theo lợi suất khi chưa đối chiếu các sự kiện doanh nghiệp."):forecast?tr("Tabulate forecasts by cutoff date, showing the observation window, baseline, estimate and realised value. Plot paired errors. Report when the more complex model loses and avoid explanations that rely on future information.",
         "Lập bảng theo ngày dự báo với cửa sổ quan sát, dự báo đối chứng, dự báo mới và giá trị thực. Vẽ sai số từng cặp. Nêu trường hợp mô hình phức tạp kém hơn và không giải thích bằng thông tin chưa có lúc dự báo."):
         tr("Build a result table with issuer, period, evidence location, output and independent review. Present one false alert and one missed item. Separate errors caused by source coverage from those caused by the model before recommending a deployment threshold.",
           "Lập bảng gồm doanh nghiệp, kỳ, vị trí bằng chứng, kết quả và ý kiến kiểm tra độc lập. Trình bày một cảnh báo nhầm và một trường hợp bỏ sót. Tách lỗi thiếu dữ liệu nguồn khỏi lỗi mô hình trước khi đề xuất ngưỡng sử dụng.")}</p>

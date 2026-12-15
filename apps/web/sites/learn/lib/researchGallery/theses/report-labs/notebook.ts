@@ -67,6 +67,32 @@ for issuer, group in df.groupby('issuer',sort=False):
         estimate = baseline + 0.25*mode*(g.ytdProfit_q[i-1]-g.ytdCfo_q[i-1])
         records.append(dict(issuer=issuer,end=g.end[i],baseline=baseline,score=estimate,actual=g.ytdCfo_q[i]))
 out = pd.DataFrame(records)`,
+  24: `records = []
+for issuer,g in df.groupby('issuer',sort=False):
+    g = g.reset_index(drop=True)
+    q = g.valueIndex.shift().rolling(12).quantile((mode+1)/10)
+    dates = pd.to_datetime(g.week)
+    for i in range(12,len(g)-1):
+        if (dates[i+1]-dates[i]).days!=7: continue
+        records.append(dict(issuer=issuer,week=g.week[i+1],threshold=q[i],score=int(g.valueIndex[i]<q[i]),actual=int(g.valueIndex[i+1]<q[i])))
+out = pd.DataFrame(records)
+display(pd.crosstab(out.actual,out.score))`,
+  25: `x = df.pivot(index='week',columns='issuer',values='returnPercent')
+assert x.notna().all().all()
+if mode!=2: x=x.iloc[mode*25:mode*25+25]
+R = .9*x.corr().values + .1*np.eye(x.shape[1])
+np.fill_diagonal(R,1)
+D = np.sqrt(2*(1-R))
+groups = [[i] for i in range(len(R))]
+while len(groups)>4:
+    _,i,j=min((D[np.ix_(a,b)].mean(),i,j) for i,a in enumerate(groups) for j,b in enumerate(groups) if j>i)
+    groups[i].extend(groups.pop(j))
+out = pd.DataFrame({'issuer':x.columns,'score':[next(k+1 for k,g in enumerate(groups) if i in g) for i in range(len(R))]})
+fig, ax = plt.subplots(figsize=(8,8))
+fig.colorbar(ax.imshow(R,vmin=-1,vmax=1,cmap="RdBu_r"),ax=ax)
+ax.set_xticks(range(len(R)),x.columns,rotation=90)
+ax.set_yticks(range(len(R)),x.columns)
+plt.show()`,
   115: `df['score'] = df.cue.str.contains('ngoại trừ').astype(int)
 df['label'] = np.select([df.score.eq(1),df.cue.str.contains('trung thực và hợp lý')],['qualified','fair'],'check')
 out = df[df.score==1] if mode else df`,
@@ -137,6 +163,8 @@ path = Path("${t.slug}.csv")
 raw = pd.read_csv(path, encoding="utf-8-sig", dtype={"opening":str,"closing":str})
 display(raw.head())
 print(raw.shape)`);
+  if(id===24||id===25)md(tr("VCI · 20 liquid Vietnamese stocks, 2025. For each Friday-ending week sum daily close × volume and rebase to 100 in the first observed week. This proxy is not official traded value. Returns in percent use the last available close against the previous observed week. The initial base week and incomplete final week are excluded.",
+    "VCI · 20 cổ phiếu Việt Nam có giao dịch thường xuyên năm 2025. Cộng giá đóng cửa nhân khối lượng theo tuần kết thúc thứ Sáu, lấy tuần đầu làm gốc 100. Đây không phải giá trị khớp lệnh chính thức. Lợi suất tuần tính theo phần trăm từ hai giá đóng cửa cuối tuần quan sát được. Bỏ tuần gốc và tuần cuối chưa đủ dữ liệu."));
   md(tr("## 2. Check the unit of observation\nReview missing values and duplicate records. Keep the original order; do not fill gaps with zero. Compare your source with the document page or filing accession.",
     "## 2. Kiểm tra đơn vị quan sát\nXem cột thiếu và dòng trùng. Giữ thứ tự gốc, không thay ô thiếu bằng số 0. Đối chiếu với trang báo cáo hoặc mã hồ sơ công bố.")+"\n\n"+t.sample[l]);
   code(`assert list(raw.columns) == ${JSON.stringify(table[0])}

@@ -1,6 +1,8 @@
+import weekly from "./weekly.json";
 import observations from "./observations.json";
 export type ReportTable = (string|number|null)[][];
 export function observationsFor(id:number):ReportTable {
+  if(id===24||id===25)return [["issuer","week","sessions","valueIndex","returnPercent"],...weekly];
   const table=(observations as Record<number,ReportTable>)[id];
   if(!table)throw new RangeError("Unknown filing exercise");
   return table;

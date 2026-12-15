@@ -1,3 +1,4 @@
+import { alerts, memberships } from "./weekly";
 import type { ReportTable } from "./data";
 
 export type Result = { issuer:string; key:string; detail:string; score:number; reference?:number; code?:string };
@@ -11,6 +12,8 @@ function overlap(a:string,b:string){
   return [...x].filter(w=>y.has(w)).length/new Set([...x,...y]).size;
 }
 export function analyse(id:number,table:ReportTable,mode:number){
+  if(id===24)return alerts(table,mode);
+  if(id===25)return memberships(table,mode);
   const [head,...data]=table;
   const rows=data.map(cells=>{
     const col=(k:string)=>cells[head!.indexOf(k)];
