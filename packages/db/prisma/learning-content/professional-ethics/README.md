@@ -1,6 +1,6 @@
 # BFFH066: Code of Professional Ethics in the Enterprise
 
-This intermediate, theory-led course has eight sections. The 55-session path has eight roadmaps, 19 concept readings, eight workshops, eight ungraded practice sessions, a group-presentation rehearsal, ten assessments, and an instructor-graded project. The original university outline is a coverage reference, not a learner download. Do not publish partner, faculty, student or customer records. Use synthetic VND cases unless an official public source is identified; the CFPB's Wells Fargo action is a comparative case, not a Vietnamese precedent.
+This intermediate, theory-led course has eight sections. The 55-session path has eight roadmaps, 19 theory readings with worked examples and independent solutions, eight workshops, eight ungraded practice sessions, a group-presentation rehearsal, ten assessments, and an instructor-graded project with a separate solved rehearsal. The original university outline is a coverage reference, not a learner download. Do not publish partner, faculty, student or customer records. Each workshop pairs primary-source public records with a separate fictional teaching exercise. Distinguish the facts established by an agency or court from allegations, local legal standards and teaching examples.
 
 | Section | Main reading in Byars and Stanberry, *Business Ethics* | Standalone teaching and practice evidence |
 | --- | --- | --- |
@@ -22,3 +22,5 @@ The 2018 first-edition PDF identifies its exact license as CC BY 4.0; the curren
 Assessments use the platform’s 7/10 rule, not university course-credit weights. The eight section reviews use recognition and application; the 60-minute midterm and 60-minute final include written decisions. The midterm is after the nearest complete section to 70% (after markets). The 960 bilingual bank items derive from 32 independently authored decision scenarios with different evidence, action, principle and conclusion tasks. Question draws are independent of the practice solutions. The capstone uses two PDF uploads and an instructor rubric; it is separate from the timed final.
 
 Verify with `node --import tsx --test scripts/provision-professional-ethics.test.ts` using a disposable migrated local database in `ETHICS_TEST_DATABASE_URL` for the transactional test. Verify the saved course path in both languages, all eight PDFs, the workshop charts and disclosure, and the instructor-only project form before release.
+
+The v2 remaster refreshes the bilingual session bodies and course description in place. It does not recreate sessions, exercises, test banks, enrollments or progress. Keep graded assessment keys and the assigned capstone separate from learner-visible practice solutions.
