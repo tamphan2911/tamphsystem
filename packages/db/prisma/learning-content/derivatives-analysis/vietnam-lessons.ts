@@ -17,7 +17,7 @@ import {
 
 type Text = ReturnType<typeof p>;
 const hnxMonthlyReport =
-  "https://www.gov.hnx.vn/vi-vn/m-phai-sinh/tin-tuc-hdtl-tpcp/TTCK%20phai%20sinh%20thang%2092026%20giao%20dich%20hop%20dong%20tuong%20lai%20VN30%20giam%20427%20VN100%20tang%2039%20lan%20so%20voi%20thang%20truoc-60023564-0.html";
+  "https://www.gov.hnx.vn/vi-vn/trung-tam-truyen-thong/chi-tiet-tin-bc-60023563-0.html";
 const lesson = (
   moduleId: string,
   key: string,

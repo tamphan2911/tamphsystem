@@ -14,7 +14,8 @@ title searches did not find a matching copy. Confirm the Global Edition
 page numbers from the [distributed preview](https://api.pageplace.de/preview/DT0400.9781292410623_A42194213/preview-9781292410623_A42194213.pdf#page=6),
 not the U.S. edition. Lessons are original and self-contained, with open
 companion readings relevant to individual sessions. No publisher pages
-are hosted.
+are hosted. The openings and reading library link eight selected companion PDFs:
+seven extracts from Matthew Lorig's [open lecture notes v3.58](https://github.com/mattlorig/intro-financial-derivatives/releases/tag/v3.58) (CC BY-SA 4.0), and one from the original [OpenStax edition archived by the Library of Congress](https://www.loc.gov/item/2021387744/) (CC BY 4.0). The OpenStax example uses historical LIBOR; it is assigned for the fixed and floating cash-flow mechanics, not benchmark selection.
 
 ## Course Sequence
 

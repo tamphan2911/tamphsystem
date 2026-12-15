@@ -13,6 +13,7 @@ import { offlineInvestmentBook, offlineInvestmentReading, offlineInvestmentUnits
 import { dataVisualizationId, visualBook } from "@repo/db/prisma/learning-content/data-visualization/model";
 import { visualizationAuditUnits, visualizationExcerpt } from "@repo/db/prisma/learning-content/data-visualization/audit-readings";
 import { derivativeBinomialId, derivativeBinomialReadings, derivativeBsmId, derivativeBsmReadings, derivativeControlsId, derivativeControlsReadings, derivativeForwardId, derivativeForwardReadings, derivativeHedgingId, derivativeHedgingReadings, derivativeMechanicsReadings, derivativeOptionsId, derivativeOptionsReadings, derivativeSwapsId, derivativeSwapsReadings, derivativesAnalysisId, derivativesBook } from "@repo/db/prisma/learning-content/derivatives-analysis/textbook";
+import { derivativeAuditReadings } from "@repo/db/prisma/learning-content/derivatives-analysis/audit-readings";
 import { marketPdf, marketReadings, oecdVietnamBook, vietnamMarketCourseId, vietnamMarketSources } from "@repo/db/prisma/learning-content/vietnam-securities-markets/reference";
 import {
   econometricsCompanion,
@@ -349,6 +350,10 @@ const catalog: Record<string, CourseReadings> = {
   [derivativesAnalysisId]: {
     book: derivativesBook,
     groups: [{
+      id: "derivative-open-excerpts",
+      title: pair("Downloadable companion excerpts", "Tải các phần trích bổ trợ"),
+      items: Object.values(derivativeAuditReadings).map(download),
+    }, {
       id: "derivative-mechanics-readings",
       title: pair("Contract mechanics, clearing and settlement", "Điều khoản hợp đồng, bù trừ và thanh toán"),
       items: [

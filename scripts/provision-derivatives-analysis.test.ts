@@ -44,7 +44,7 @@ test("contract theory precedes the workshops and companion reading assignment is
   const catalog = courseReadings(id, [unit]);
   assert.equal(catalog.book?.title, "Options, Futures, and Other Derivatives");
   assert.deepEqual(
-    catalog.groups[0]?.items.map((x) => x.source),
+    catalog.groups.find(({ id }) => id === "derivative-mechanics-readings")?.items.map((x) => x.source),
     urls,
   );
   for (const [i, lesson] of derivativeMechanics.lessons.entries()) {
