@@ -193,6 +193,7 @@ import { provisionBusinessAnalysisFeedback } from "./provision-business-analysis
 import { provisionBAManualAudit } from "./provision-ba-manual-audit";
 import { provisionBasicDataManualAudit } from "./provision-basic-data-manual-audit";
 import { provisionIntroPythonManualAudit } from "./provision-intro-python-manual-audit";
+import { provisionFinancePythonManualAudit } from "./provision-finance-python-manual-audit";
 import { provisionFintechDraft, releaseFintechCourse } from "./provision-fintech-entrepreneurship";
 import { provisionFintechExitReading } from "./provision-fintech-exit-reading";
 import { provisionWebDesignDraft, releaseWebDesignCourse } from "./provision-web-design";
@@ -1108,6 +1109,8 @@ async function main() {
       if (basicDataManualAudit) console.info("Foundations of Data Analysis manual review updates:", basicDataManualAudit);
       const introPythonManualAudit = await provisionIntroPythonManualAudit(tx);
       if (introPythonManualAudit) console.info("Introduction to Python manual review updates:", introPythonManualAudit);
+      const financePythonManualAudit = await provisionFinancePythonManualAudit(tx);
+      if (financePythonManualAudit) console.info("Python for Finance manual review updates:", financePythonManualAudit);
       const bigDataOpeningChanges = await provisionBigDataOpeningDepth(tx);
       if (bigDataOpeningChanges) console.info("Big Data opening depth:", bigDataOpeningChanges);
       const bigDataManualAudit = await provisionBigDataManualAudit(tx);

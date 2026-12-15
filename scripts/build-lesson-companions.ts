@@ -65,6 +65,7 @@ import { analyticsNotebookPath, analyticsNotebookProgram } from "../packages/db/
 import { analyticsNotebookGroups } from "../packages/db/prisma/learning-content/large-scale-data-analytics/notebook-groups";
 import { mlLessonCompanion, mlLessonNotebooks, mlNotebookTask } from "../packages/db/prisma/learning-content/uel/ml-lesson-notebooks";
 import { mlAppliedCompanion, mlAppliedNotebooks, mlAppliedSetup } from "../packages/db/prisma/learning-content/uel/ml-applied-notebooks";
+import { financeAuditLabs } from "../packages/db/prisma/learning-content/uel/python-finance-audit-labs";
 import { mlArimaOrdersNotebook } from "../packages/db/prisma/learning-content/uel/ml-regression-coverage";
 import { firstNotebookCompanion } from "../packages/db/prisma/learning-content/python-finance-lessons/notebook-setup";
 import { savingsCapstoneDir } from "../packages/db/prisma/learning-content/python-finance-lessons/savings-capstone";
@@ -691,6 +692,19 @@ for (const [key, item] of Object.entries(mlCasework)) {
           : "# TODO: use fresh_data")),
       ]);
     }
+  }
+}
+
+for (const [unit, topic, focus, setup, worked] of financeAuditLabs) {
+  const plan = financeCompanion(unit, topic + "-audit");
+  for (const lang of [0, 1] as const) for (const solution of [false, true]) {
+    notebook(companionPath(plan, lang, solution), [
+      markdown(`# ${lang ? "Thực hành Python cho tài chính" : "Python for Finance practice"}: ${topic}\n\n${focus[lang]}`),
+      markdown(lang ? "## 1. Dữ liệu và thư viện\n\nMở bằng Jupyter Notebook, chọn kernel có các thư viện được nhập ở ô dưới." : "## 1. Data and imports\n\nOpen in Jupyter Notebook and select a kernel with the packages imported below."),
+      code(setup),
+      markdown(lang ? "## 2. Tính, kiểm tra và giải thích\n\nGiữ nguyên ví dụ trước, rồi đổi một đầu vào để xem kết quả hoặc điều kiện nào đổi." : "## 2. Compute, check, and interpret\n\nRun the original inputs first, then change one input and identify the affected result or condition."),
+      code(solution ? worked : "# TODO"),
+    ]);
   }
 }
 
