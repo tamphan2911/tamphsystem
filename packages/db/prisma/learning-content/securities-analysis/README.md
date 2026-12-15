@@ -22,7 +22,10 @@ The primary text is Jerald E. Pinto (ed.), [Equity Asset Valuation, 4e](https://
 for bond topics. The connected Drive title search and synced `UEL/Ebook`
 search did not confirm copies of these editions. Where possible use previews
 on the publisher's own site and assigned open readings; the required teaching
-and practice must be usable without buying or downloading either book.
+and practice must be usable without buying or downloading either book. Each
+section now links selected pages from the original 2022 [OpenStax companion](https://www.loc.gov/item/2021387744/)
+(CC BY 4.0). The locally hosted PDFs are labeled as OpenStax excerpts rather
+than pages from either of the two core titles.
 
 | Order | Main topics | Textbook sequence | State |
 | --- | --- | --- | --- |

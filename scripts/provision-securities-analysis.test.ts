@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { PrismaClient } from "@prisma/client";
 import { courseReadings } from "../apps/web/sites/learn/lib/courseReadings";
+import { securitiesAuditAdditions } from "./provision-securities-manual-audit";
 import {
   drawQuestions,
   QUESTION_ROTATION,
@@ -69,9 +70,30 @@ test("theory precedes application and each assigned passage is also in the sideb
   const sidebar = courseReadings(securitiesAnalysisId, [securityClaimsId]);
   assert.equal(sidebar.book?.title, "Equity Asset Valuation");
   assert.deepEqual(
-    sidebar.groups.flatMap(({ items }) => items.map(({ source }) => source)),
+    sidebar.groups.filter(({ id }) => id !== "securities-open-excerpts").flatMap(({ items }) => items.map(({ source }) => source)),
     links.flatMap((list) => list.map(([, url]) => url)),
   );
+});
+
+test("manual review maps all legacy concepts and six Vietnam lessons to bilingual solutions", () => {
+  const changes = securitiesAuditAdditions();
+  assert.equal(changes.size, 68);
+  const practice = [...changes].filter(([, { after }]) => after[0].includes("::reading-answer"));
+  assert.equal(practice.length, 49);
+  for (const [id, { after }] of practice) {
+    assert.notEqual(after[0], after[1], id);
+    for (const body of after) assert.equal(readingBlocks(body).filter(({ kind }) => kind === "answer").length, 1, id);
+  }
+  for (const [lang, expected] of ["675.83", "675,83"].entries()) {
+    const body = changes.get("securities-analysis-bond-risk-acb12501-disclosure")!.after[lang];
+    assert.ok(body?.includes(expected));
+  }
+  for (const [kind, count] of [["midterm", 6], ["final", 8]] as const) {
+    for (const body of changes.get(`securities-analysis-${kind}`)!.after) {
+      assert.equal([...body.matchAll(/-textbook-chapter-practice-v1\)/g)].length, count);
+      assert.ok(!body.includes("::reading-answer"));
+    }
+  }
 });
 
 test("the liquidation cases reconcile and test the exact common-share threshold", () => {

@@ -14,6 +14,7 @@ import { dataVisualizationId, visualBook } from "@repo/db/prisma/learning-conten
 import { visualizationAuditUnits, visualizationExcerpt } from "@repo/db/prisma/learning-content/data-visualization/audit-readings";
 import { derivativeBinomialId, derivativeBinomialReadings, derivativeBsmId, derivativeBsmReadings, derivativeControlsId, derivativeControlsReadings, derivativeForwardId, derivativeForwardReadings, derivativeHedgingId, derivativeHedgingReadings, derivativeMechanicsReadings, derivativeOptionsId, derivativeOptionsReadings, derivativeSwapsId, derivativeSwapsReadings, derivativesAnalysisId, derivativesBook } from "@repo/db/prisma/learning-content/derivatives-analysis/textbook";
 import { derivativeAuditReadings } from "@repo/db/prisma/learning-content/derivatives-analysis/audit-readings";
+import { securitiesAuditReadings } from "@repo/db/prisma/learning-content/securities-analysis/audit-readings";
 import { marketPdf, marketReadings, oecdVietnamBook, vietnamMarketCourseId, vietnamMarketSources } from "@repo/db/prisma/learning-content/vietnam-securities-markets/reference";
 import {
   econometricsCompanion,
@@ -442,7 +443,11 @@ const catalog: Record<string, CourseReadings> = {
   },
   [securitiesAnalysisId]: {
     book: securitiesBook,
-    groups: [onlineGroup([
+    groups: [{
+      id: "securities-open-excerpts",
+      title: pair("Downloadable companion excerpts", "Tải các phần trích bổ trợ"),
+      items: Object.values(securitiesAuditReadings).map(download),
+    }, onlineGroup([
       online(pair("Pinto 1.3.1: Common stock", "Pinto 1.3.1: Cổ phiếu phổ thông"), securityClaimsReadings.equity[1]),
       online(pair("Pinto 1.3.2: Preferred stock", "Pinto 1.3.2: Cổ phiếu ưu đãi"), securityClaimsReadings.preferred[1]),
       online(pair("Pinto Chapter 1, §§4–5: Private and cross-border equity", "Pinto chương 1, mục 4–5: Cổ phần không niêm yết và đầu tư qua biên giới"), securityClaimsReadings.access[1]),
