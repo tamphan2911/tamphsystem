@@ -32,6 +32,7 @@ import {
   fintechTextbook,
   sources as fintechSources,
 } from "@repo/db/prisma/learning-content/fintech-entrepreneurship/model";
+import { fintechExcerpt, fintechExcerptUnits, sandboxText } from "@repo/db/prisma/learning-content/fintech-entrepreneurship/audit-readings";
 import { core } from "@repo/db/prisma/learning-content/macroeconomics-2/model";
 import { macroTextbook } from "@repo/db/prisma/learning-content/macroeconomics/policy-briefs";
 import { microeconomicsTextbook } from "@repo/db/prisma/learning-content/microeconomics/campus-cases";
@@ -1109,6 +1110,15 @@ export function courseReadingsWithNotes(
       ));
     if (items.length)
       groups.unshift({ id: "statistics-textbook-excerpts", title: excerpts, items });
+  }
+  if (courseId === "fintech-entrepreneurship") {
+    const items = fintechExcerptUnits.filter((unit) => moduleIds.includes(courseId + "-" + unit)).map(fintechExcerpt);
+    if (items.length) groups.unshift({ id: "fintech-open-textbook-excerpts", title: excerpts, detail: "OpenStax · CC BY 4.0", items });
+    if (moduleIds.includes(courseId + "-competition")) groups.unshift({
+      id: "fintech-vietnam-sandbox",
+      title: pair("Vietnam banking sandbox: official text", "Cơ chế thử nghiệm ngân hàng tại Việt Nam: văn bản chính thức"),
+      items: [online(pair("Consolidated text 119/VBHN-NHNN (Vietnamese PDF)", "Văn bản hợp nhất 119/VBHN-NHNN (PDF tiếng Việt)"), sandboxText)],
+    });
   }
   if (courseId === "data-mining") {
     const items = miningAuditUnits.filter((unit) => moduleIds.includes("data-mining-" + unit))
