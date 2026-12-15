@@ -18,6 +18,7 @@ import {
   econometricsCompanion,
   econometricsTextbook,
 } from "@repo/db/prisma/learning-content/econometrics/textbook";
+import { econometricsAuditExcerpt, econometricsAuditUnits } from "@repo/db/prisma/learning-content/econometrics/audit-readings";
 import { advancedEconometricsBook, econometricsTwoId, potentialOutcomesChapter } from "@repo/db/prisma/learning-content/econometrics-2/model";
 import { graphsChapter } from "@repo/db/prisma/learning-content/econometrics-2/graphs-data";
 import { overlapChapter } from "@repo/db/prisma/learning-content/econometrics-2/overlap-data";
@@ -1124,6 +1125,10 @@ export function courseReadingsWithNotes(
   if (courseId === dataVisualizationId) {
     const items = visualizationAuditUnits.filter((unit) => moduleIds.includes(courseId + "-" + unit)).map(visualizationExcerpt);
     if (items.length) groups.unshift({ id: "data-visualization-textbook-excerpts", title: excerpts, detail: "Yi Chen and Long Huang · CC BY 4.0", items });
+  }
+  if (courseId === "econometrics") {
+    const items = econometricsAuditUnits.filter((unit) => moduleIds.includes(courseId + "-" + unit)).map(econometricsAuditExcerpt);
+    if (items.length) groups.unshift({ id: "econometrics-i-textbook-excerpts", title: excerpts, detail: "Hanck et al. · CC BY-NC-SA 4.0", items });
   }
   if (courseId === "data-mining") {
     const items = miningAuditUnits.filter((unit) => moduleIds.includes("data-mining-" + unit))

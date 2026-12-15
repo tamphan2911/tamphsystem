@@ -24,6 +24,8 @@ For each section author standalone bilingual theory lessons, then a lab with tes
 
 ## Teaching and release checks
 
+Each of the 43 theory sessions now pairs the assigned theory with a worked interpretation and a separate EN/VI self-check. The nine section openings link to exact pages from the [authors' English PDF companion](https://www.econometrics-with-r.org/ITER.pdf), alongside Wooldridge as the main text. The selected 2024 pages are available for noncommercial use under CC BY-NC-SA 4.0. The nine chapter reviews, midterm and final link to ungraded preparation. The capstone links to solved labs with different data, not the solved graded project.
+
 Each of the nine R labs now has a separate English and Vietnamese answer
 script beneath its collapsed solution. It runs against the matching
 localized starter in the same folder, using base R and the lesson's own

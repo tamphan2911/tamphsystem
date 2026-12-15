@@ -195,6 +195,7 @@ import { provisionFintechExitReading } from "./provision-fintech-exit-reading";
 import { provisionWebDesignDraft, releaseWebDesignCourse } from "./provision-web-design";
 import { provisionEconometricsDraft, releaseEconometricsCourse } from "./provision-econometrics";
 import { provisionEconometricsLabSolutions } from "./provision-econometrics-lab-solutions";
+import { provisionEconometricsManualAudit } from "./provision-econometrics-manual-audit";
 import { completeEconometricsTwoDraft, provisionEconometricsTwoDid, provisionEconometricsTwoDiscontinuity, provisionEconometricsTwoDraft, provisionEconometricsTwoGraphs, provisionEconometricsTwoInstruments, provisionEconometricsTwoOverlap, provisionEconometricsTwoPanel, provisionEconometricsTwoStaggered, provisionEconometricsTwoSynthetic, provisionEconometricsTwoTimeSeries, releaseEconometricsTwo } from "./provision-econometrics-two";
 import { provisionBusinessInformationSystems } from "./provision-business-information-systems";
 import { provisionBusinessInformationWorkshopDownloads } from "./provision-business-information-workshop-downloads";
@@ -1057,6 +1058,8 @@ async function main() {
       if (galleryIndexChanges) console.info("Data Visualization gallery index depth:", galleryIndexChanges);
       const datavizManualAudit = await provisionDatavizManualAudit(tx);
       if (datavizManualAudit) console.info("Data Visualization manual review updates:", datavizManualAudit);
+      const econometricsManualAudit = await provisionEconometricsManualAudit(tx);
+      if (econometricsManualAudit) console.info("Econometrics I manual review updates:", econometricsManualAudit);
       const webOpeningChanges = await provisionWebOpeningDepth(tx);
       if (webOpeningChanges) console.info("Web Design opening depth:", webOpeningChanges);
       const bigDataOpeningChanges = await provisionBigDataOpeningDepth(tx);

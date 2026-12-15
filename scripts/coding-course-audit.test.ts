@@ -187,29 +187,33 @@ test("Defensive web capstone opens locally and distinguishes the wrong room from
   }
 });
 
-test("Econometrics capstones run the localized reference scripts on their assigned data", {
+test("Econometrics capstones run localized files without exposing the Econometrics I graded solution", {
   skip: !process.env.LEARN_RSCRIPT_BIN,
 }, () => {
   for (const [i, project] of [econometricsCapstone, replicationCapstone].entries()) {
-    const { plan } = econometricsReferences[i]!;
+    const course = i === 0 ? "econometrics" : "econometrics-2";
     for (const lang of locales) {
       const files = i === 0
         ? [lang ? "branch-study-vi.r" : "branch-study.r"]
         : ["dispatch-replication-panel.csv", "replication-starter-" + (lang ? "vi" : "en") + ".r"];
-      const reference = companionPath(plan, lang, true);
-      const blocks = readingBlocks(withCodingLessonSupport(plan.course, "", project.id, null, lang ? project.contentVi : project.content, lang));
+      const reference = companionPath(i === 0 ? { course, stem: "branch-study", base: "r" } : econometricsReferences[0]!.plan, lang, true);
+      const blocks = readingBlocks(withCodingLessonSupport(course, "", project.id, null, lang ? project.contentVi : project.content, lang));
       assert.equal(blocks[0]?.kind, "directive");
-      assert(blocks.some((b) => b.kind === "answer" && b.content.includes(reference)));
+      if (i === 0) {
+        assert(!existsSync(publicFile(reference)));
+        assert(blocks.every((b) => b.kind !== "answer" && !b.content.includes(reference)));
+        assert(blocks.some((b) => b.content.includes("/sessions/econometrics-multiple-multiple-regression-r-lab")));
+      } else assert(blocks.some((b) => b.kind === "answer" && b.content.includes(reference)));
       const dir = mkdtempSync(resolve(tmpdir(), "learn-econometrics-"));
       try {
-        for (const file of files) copyFileSync(publicFile("/course-materials/practice/" + plan.course + "/" + file), resolve(dir, file));
-        const cases = [publicFile(reference), resolve(dir, files.at(-1)!)];
+        for (const file of files) copyFileSync(publicFile("/course-materials/practice/" + course + "/" + file), resolve(dir, file));
+        const cases = i === 0 ? [resolve(dir, files[0]!)] : [publicFile(reference), resolve(dir, files.at(-1)!)];
         for (const path of cases) {
           const run = spawnSync(process.env.LEARN_RSCRIPT_BIN!, ["--vanilla", path], {
             cwd: dir, encoding: "utf8", timeout: 20000,
           });
           assert.equal(run.status, 0, run.error?.message ?? run.stderr);
-          if (path === cases[0]) assert.match(run.stdout, i === 0 ? /pooled_MAE/ : /with_N1/);
+          if (i === 1 && path === cases[0]) assert.match(run.stdout, /with_N1/);
         }
         if (i === 1) assert(existsSync(resolve(dir, "replication-event-profiles.png")));
       } finally {
