@@ -172,6 +172,12 @@ enum CourseLevel {
   ADVANCED
 }
 
+enum LearnProgram {
+  FINANCE_BANKING
+  FINTECH
+  ECOMMERCE
+}
+
 model Course {
   id          String   @id @default(uuid())
   title       String
@@ -181,6 +187,7 @@ model Course {
   thumbnail   String?
   learnIcon   String?  @unique
   level       CourseLevel @default(BASIC)
+  programs    LearnProgram[] @default([])
   isPublished Boolean  @default(false)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt

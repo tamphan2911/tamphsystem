@@ -27,9 +27,19 @@ import {
   Terminal,
   Wallet,
   Workflow,
+  ShoppingBag,
+  Megaphone,
+  Store,
+  PackageCheck,
+  FlaskConical,
 } from "lucide-react";
 
 export const courseIcons = {
+  "commerce-foundations": ShoppingBag,
+  "commerce-marketing": Megaphone,
+  "commerce-storefront": Store,
+  "commerce-operations": PackageCheck,
+  "commerce-analytics": FlaskConical,
   "python-finance": LineChart,
   "data-science": Braces,
   microeconomics: ArrowLeftRight,

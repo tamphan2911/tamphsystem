@@ -1,4 +1,5 @@
 "use server";
+import { readCoursePrograms } from "@/sites/learn/lib/courseCatalog";
 
 import {
   Prisma,
@@ -326,6 +327,7 @@ export async function manageLearn(
           throw new Error("Select an available course icon.");
         const level = string(form, "level");
         if (!isCourseLevel(level)) throw new Error("Select a course level.");
+        const programs = readCoursePrograms(form);
         const data = {
           title,
           titleVi: optional(form, "titleVi"),
@@ -333,6 +335,7 @@ export async function manageLearn(
           descriptionVi: optional(form, "descriptionVi"),
           learnIcon,
           level,
+          ...(programs ? { programs } : {}),
           isPublished: form.has("published"),
         };
         if (id) {

@@ -18,6 +18,7 @@ import {
 import { CourseArtwork } from "@/sites/learn/components/CourseArtwork";
 import { CourseProgress } from "@/sites/learn/components/CourseProgress";
 import { CourseReadingSidebar } from "@/sites/learn/components/CourseReadingSidebar";
+import { CourseProgramTags } from "@/sites/learn/components/CourseProgramTags";
 import { courseAssessmentFinishes } from "@/sites/learn/lib/courseEnrollmentTime";
 import { courseReadingsWithNotes } from "@/sites/learn/lib/courseReadings";
 import { auth } from "../../../../../auth";
@@ -61,6 +62,7 @@ export default async function CourseDetailPage({
         description: true,
         descriptionVi: true,
         learnIcon: true,
+        programs: true,
         level: true,
         author: { select: { name: true } },
         enrollments: userId
@@ -187,6 +189,7 @@ export default async function CourseDetailPage({
               {t(sessions.length === 1 ? "session" : "sessions")}
             </span>
           </div>
+          {course.programs.length > 0 && <div className="mt-4"><CourseProgramTags ids={course.programs} language={language} /></div>}
           {(overview || hasReadings) && (
             <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1">
               <a

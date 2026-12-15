@@ -8,13 +8,15 @@ export async function HeroSearchBox({
   compact = false,
   view,
   level,
-  layout,
+  layout, program, sort,
 }: {
   query?: string;
   compact?: boolean;
   view?: "mine";
   level?: CourseLevel;
   layout?: "list";
+  program?: string;
+  sort?: string;
 }) {
   const t = translator(await getLearnLanguage());
   return (
@@ -22,12 +24,14 @@ export async function HeroSearchBox({
       {view && <input type="hidden" name="view" value={view} />}
       {level && <input type="hidden" name="level" value={level} />}
       {layout && <input type="hidden" name="layout" value={layout} />}
+      {program && <input type="hidden" name="program" value={program} />}
+      {sort && <input type="hidden" name="sort" value={sort} />}
       <input
         name="q"
         type="search"
         defaultValue={query}
-        aria-label={t("Search courses by title or topic")}
-        placeholder={t("Search courses or topics")}
+        aria-label={t("Search courses by title, topic or program")}
+        placeholder={t("Search courses or programs")}
         className={`learn-input block w-full rounded-lg pl-4 pr-16 text-[16px] ${compact ? "h-12" : "h-16 shadow-[var(--learn-shadow)] sm:h-[72px] sm:pl-6 sm:text-[20px]"}`}
       />
       <button

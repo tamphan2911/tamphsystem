@@ -11,12 +11,20 @@ import {
   Search,
 } from "lucide-react";
 import { CourseArtwork } from "@/sites/learn/components/CourseArtwork";
+import { CourseProgramTags } from "@/sites/learn/components/CourseProgramTags";
 import { HeroSearchBox } from "@/sites/learn/components/HeroSearchBox";
 import { auth } from "../../../../auth";
 import { prisma } from "@repo/db";
 import {
   catalogHref,
   catalogLayout,
+  catalogMatches,
+  catalogProgram,
+  catalogSort,
+  catalogSorts,
+  programOrder,
+  programs,
+  sortCatalog,
   splitCourseDescription,
 } from "@/sites/learn/lib/courseCatalog";
 import {
@@ -35,17 +43,22 @@ export default async function CoursesListingPage({
     view?: string;
     level?: string;
     layout?: string;
+    program?: string;
+    sort?: string;
   }>;
 }) {
   const language = await getLearnLanguage();
   const t = translator(language);
-  const [session, { q, view, level: requestedLevel, layout: requestedLayout }] =
+  const [session, { q, view, level: requestedLevel, layout: requestedLayout, program: requestedProgram, sort: requestedSort }] =
     await Promise.all([auth(), searchParams]);
   const level = isCourseLevel(requestedLevel) ? requestedLevel : undefined;
   const userId = (session?.user as { id?: string } | undefined)?.id;
   const query = typeof q === "string" ? q.trim() : "";
   const mine = view === "mine";
   const layout = catalogLayout(requestedLayout);
+  const program = catalogProgram(requestedProgram);
+  const sort = catalogSort(requestedSort);
+  const preferences = { program, sort };
   const list = layout === "list";
   const scope = mine ? "mine" : "all";
   const ToggleIcon = list ? LayoutGrid : List;
@@ -53,32 +66,16 @@ export default async function CoursesListingPage({
 
   if (mine && !userId) {
     redirect(
-      `/login?callbackUrl=${encodeURIComponent(catalogHref("mine", query, level, layout))}`,
+      `/login?callbackUrl=${encodeURIComponent(catalogHref("mine", query, level, layout, preferences))}`,
     );
   }
 
-  const courses = await prisma.course.findMany({
+  const published = await prisma.course.findMany({
     where: {
       isPublished: true,
       level,
+      ...(program ? { programs: { has: program } } : {}),
       ...(mine ? { enrollments: { some: { userId } } } : {}),
-      ...(query
-        ? {
-            OR: [
-              { title: { contains: query, mode: "insensitive" as const } },
-              { titleVi: { contains: query, mode: "insensitive" as const } },
-              {
-                descriptionVi: {
-                  contains: query,
-                  mode: "insensitive" as const,
-                },
-              },
-              {
-                description: { contains: query, mode: "insensitive" as const },
-              },
-            ],
-          }
-        : {}),
     },
     select: {
       id: true,
@@ -88,13 +85,16 @@ export default async function CoursesListingPage({
       descriptionVi: true,
       learnIcon: true,
       level: true,
+      programs: true,
       modules: { select: { _count: { select: { sessions: true } } } },
       enrollments: userId
         ? { where: { userId }, select: { id: true, progressPercentage: list } }
         : false,
     },
-    orderBy: { updatedAt: "desc" },
+    orderBy: [{ updatedAt: "desc" }, { id: "asc" }],
   });
+  const courses = sortCatalog(query ? published.filter((course) => catalogMatches(course, query)) : published, sort, language);
+  const filtered = Boolean(query || level || program);
   return (
     <div className="mx-auto max-w-[72rem] pb-12 pt-6 sm:pt-12">
       <header className="grid items-end gap-5 border-b border-learn-border pb-6 md:grid-cols-[minmax(0,1fr)_minmax(0,25rem)]">
@@ -114,16 +114,26 @@ export default async function CoursesListingPage({
           )}
         </div>
         <HeroSearchBox
-          key={`${view ?? "all"}:${query}:${level ?? ""}`}
+          key={`${view ?? "all"}:${query}:${level ?? ""}:${program ?? ""}:${sort}`}
           query={query}
           view={mine ? "mine" : undefined}
           level={level}
           layout={list ? "list" : undefined}
+          program={program ? programs[program].slug : undefined}
+          sort={sort === "recent" ? undefined : sort}
           compact
         />
       </header>
 
       <div className="flex flex-wrap items-center justify-between gap-3 py-5">
+        <nav aria-label={t("Training programs")} className="flex w-full flex-wrap items-center gap-1.5 border-b border-learn-border pb-3">
+          {[undefined, ...programOrder].map((id) => (
+            <Link key={id ?? "all"} href={catalogHref(scope, query, level, layout, { program: id, sort })} aria-current={program === id ? "page" : undefined} className={`learn-action rounded-md border px-2.5 py-1.5 text-[13px] ${program === id ? "border-learn-accent font-semibold text-learn-accent" : "border-learn-border text-learn-muted hover:text-learn-accent"}`}>
+              {id ? programs[id][language] : t("All programs")}
+            </Link>
+          ))}
+          <Link href="/programs/ecommerce" className="learn-action rounded-md px-2.5 py-1.5 text-[13px] font-semibold text-learn-accent hover:bg-learn-hover sm:ml-auto">{t("E-commerce roadmap")}</Link>
+        </nav>
         <nav
           aria-label={t("Course level")}
           className="flex flex-wrap gap-1 rounded-lg border border-learn-border bg-learn-raised p-1"
@@ -131,7 +141,7 @@ export default async function CoursesListingPage({
           {[undefined, ...courseLevels].map((item) => (
             <Link
               key={item ?? "all"}
-              href={catalogHref(scope, query, item, layout)}
+              href={catalogHref(scope, query, item, layout, preferences)}
               aria-current={level === item ? "page" : undefined}
               className={`learn-action rounded-md px-3 py-1.5 text-[13px] ${level === item ? "bg-learn-panel font-semibold text-learn-text" : "text-learn-muted hover:text-learn-accent"}`}
             >
@@ -140,6 +150,13 @@ export default async function CoursesListingPage({
           ))}
         </nav>
         <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2 sm:gap-3">
+          <nav aria-label={t("Sort courses")} className="flex flex-wrap gap-1 rounded-lg border border-learn-border bg-learn-raised p-1">
+            {(Object.keys(catalogSorts) as (keyof typeof catalogSorts)[]).map((id) => (
+              <Link key={id} href={catalogHref(scope, query, level, layout, { program, sort: id })} aria-current={sort === id ? "page" : undefined} className={`learn-action rounded-md px-2.5 py-1.5 text-[13px] ${sort === id ? "bg-learn-panel font-semibold text-learn-text" : "text-learn-muted hover:text-learn-accent"}`}>
+                {t(catalogSorts[id])}
+              </Link>
+            ))}
+          </nav>
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <p className="whitespace-nowrap text-[13px] text-learn-muted">
               {courses.length}{" "}
@@ -150,7 +167,7 @@ export default async function CoursesListingPage({
               )}
             </p>
             <Link
-              href={catalogHref(scope, query, level, list ? "grid" : "list")}
+              href={catalogHref(scope, query, level, list ? "grid" : "list", preferences)}
               scroll={false}
               aria-label={toggleLabel}
               title={toggleLabel}
@@ -169,7 +186,7 @@ export default async function CoursesListingPage({
                 return (
                   <Link
                     key={item}
-                    href={catalogHref(item, query, level, layout)}
+                    href={catalogHref(item, query, level, layout, preferences)}
                     aria-current={active ? "page" : undefined}
                     className={`learn-action rounded-md px-3 py-1.5 text-[13px] ${active ? "bg-learn-panel font-semibold text-learn-text" : "text-learn-muted hover:text-learn-accent"}`}
                   >
@@ -185,7 +202,7 @@ export default async function CoursesListingPage({
       <div
         className={
           list
-            ? "grid auto-rows-[11rem] grid-cols-1 border-t border-learn-border sm:auto-rows-[8rem] lg:auto-rows-[6.5rem]"
+            ? "grid auto-rows-[13rem] grid-cols-1 border-t border-learn-border sm:auto-rows-[10rem] lg:auto-rows-[8rem]"
             : "grid auto-rows-fr grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3"
         }
       >
@@ -208,7 +225,7 @@ export default async function CoursesListingPage({
               className={
                 list
                   ? "grid min-w-0 grid-cols-1 grid-rows-[minmax(0,1fr)_2.25rem_2.25rem] items-center gap-x-4 gap-y-1 border-b border-learn-border px-3 py-2 sm:grid-cols-[minmax(0,1fr)_13.5rem] sm:grid-rows-[minmax(0,1fr)_2.5rem] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_13.5rem] lg:grid-rows-1 lg:py-3"
-                  : "grid min-w-0 grid-rows-[minmax(7rem,1fr)_6.5rem_3.75rem] rounded-lg border border-learn-border bg-learn-panel"
+                  : "grid min-w-0 grid-rows-[minmax(7rem,1fr)_8.5rem_3.75rem] rounded-lg border border-learn-border bg-learn-panel"
               }
             >
               <div
@@ -268,14 +285,15 @@ export default async function CoursesListingPage({
                   </div>
                 </div>
               </div>
-              <div className={list ? "min-w-0" : "min-w-0 px-4 py-4"}>
+              <div className={list ? "min-w-0 space-y-1" : "min-w-0 space-y-2 px-4 py-3"}>
                 {summary && (
                   <p
-                    className={`${list ? "line-clamp-2 leading-[1.125rem]" : "line-clamp-3 leading-6"} break-words text-[14px] text-learn-muted`}
+                    className={`${list ? "hidden leading-[1.125rem] sm:line-clamp-2" : "line-clamp-2 leading-6"} break-words text-[14px] text-learn-muted`}
                   >
                     {summary}
                   </p>
                 )}
+                <CourseProgramTags ids={course.programs} language={language} href={(id) => catalogHref(scope, "", level, layout, { program: id, sort })} />
               </div>
               <div
                 className={
@@ -323,30 +341,31 @@ export default async function CoursesListingPage({
             className="mx-auto size-7 text-learn-muted"
           />
           <h2 className="mt-3 text-[18px] font-semibold">
-            {query
+            {filtered
               ? t("No matching courses")
               : mine
                 ? t("No courses yet")
                 : t("No published courses")}
           </h2>
           <p className="mt-2 text-[14px] text-learn-muted">
-            {query
-              ? t("Try another search term.")
+            {filtered
+              ? t("Try another search or change the filters.")
               : mine
                 ? t("Courses you enroll in will appear here.")
                 : t("Check back for new courses.")}
           </p>
-          {(mine || query) && (
+          {(mine || filtered) && (
             <Link
               href={catalogHref(
-                mine && query ? "mine" : "all",
+                mine && filtered ? "mine" : "all",
                 "",
                 undefined,
                 layout,
+                { sort },
               )}
               className="learn-action mt-4 inline-flex min-h-9 items-center rounded-md px-3 text-[14px] font-semibold text-learn-accent hover:bg-learn-hover"
             >
-              {mine && query ? t("Clear search") : t("View all courses")}
+              {filtered ? t("Clear filters") : t("View all courses")}
             </Link>
           )}
         </div>

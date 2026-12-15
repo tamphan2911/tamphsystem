@@ -87,7 +87,10 @@ const ordered = (values: readonly number[], tone = 0) => ({
   tone,
 });
 
+import { commerceFigures } from "../ecommerce/figures";
+
 export const readingFigureCatalog = {
+  ...commerceFigures,
   ...statisticsAuditFigures,
   ...fintechAuditFigures,
   ...handoffFigures,

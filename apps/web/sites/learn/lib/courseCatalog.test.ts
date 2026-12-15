@@ -8,6 +8,11 @@ import { completedUELCourses } from "../../../../../packages/db/prisma/learning-
 import {
   catalogHref,
   catalogLayout,
+  catalogMatches,
+  catalogProgram,
+  catalogSort,
+  readCoursePrograms,
+  sortCatalog,
   splitCourseDescription,
 } from "./courseCatalog";
 
@@ -26,6 +31,34 @@ test("catalog layouts preserve enrollment scope, filters, and search", () => {
     layout: "list",
   });
   assert.equal(catalogHref("all", "", undefined, "grid"), "/courses");
+});
+
+test("program filtering, Vietnamese aliases, ordering, and editable multi-track membership", () => {
+  const common = { description: null, descriptionVi: null };
+  const data = [
+    { ...common, title: "Alpha", titleVi: "Áp dụng", programs: ["ECOMMERCE" as const] },
+    { ...common, title: "Gamma", titleVi: "Định giá", programs: ["FINANCE_BANKING" as const, "FINTECH" as const] },
+    { ...common, title: "Beta", titleVi: "Chưa phân loại", programs: [] },
+  ];
+  assert(catalogMatches(data[0]!, "thuong mai dien tu"));
+  assert(catalogMatches(data[0]!, "TMĐT"));
+  assert(catalogMatches(data[1]!, "cong nghe tai chinh"));
+  assert(catalogMatches(data[1]!, "Dinh gia"));
+  assert(!catalogMatches(data[2]!, "fintech"));
+  assert.deepEqual(sortCatalog(data, "program", "en").map(({ title }) => title), ["Gamma", "Alpha", "Beta"]);
+  assert.deepEqual(sortCatalog(data, "title", "vi").map(({ title }) => title), ["Alpha", "Beta", "Gamma"]);
+  assert.equal(catalogProgram("ecommerce"), "ECOMMERCE");
+  assert.equal(catalogProgram(["ecommerce"]), undefined);
+  assert.equal(catalogSort("toString"), "recent");
+  assert.equal(catalogHref("mine", "CRM", undefined, "list", { program: "ECOMMERCE", sort: "title" }), "/courses?view=mine&q=CRM&layout=list&program=ecommerce&sort=title");
+  const form = new FormData();
+  assert.equal(readCoursePrograms(form), undefined);
+  form.set("programs-present", "1");
+  assert.deepEqual(readCoursePrograms(form), []);
+  for (const value of ["ecommerce", "fintech", "ecommerce"]) form.append("program", value);
+  assert.deepEqual(readCoursePrograms(form), ["FINTECH", "ECOMMERCE"]);
+  form.append("program", "unregistered");
+  assert.throws(() => readCoursePrograms(form));
 });
 
 test("every published course introduction separates a catalog summary and bilingual detail", () => {

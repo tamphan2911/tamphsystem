@@ -11,6 +11,8 @@ import { crowdAuditReadings } from "@repo/db/prisma/learning-content/crowdfundin
 import { masterclassBook, scienceDownloads, scienceOnline, scienceTextbookFor } from "@repo/db/prisma/learning-content/data-science-audit-readings";
 import { ethicsBook, ethicsId, ethicsReadHref, refs as ethicsRefs } from "@repo/db/prisma/learning-content/professional-ethics/model";
 import { ethicsSections } from "@repo/db/prisma/learning-content/professional-ethics/curriculum";
+import { commerceFoundations } from "@repo/db/prisma/learning-content/ecommerce/foundations";
+import { commercePdf } from "@repo/db/prisma/learning-content/ecommerce/model";
 import { corporateFinanceBook, corporateFinanceId, financeBudgetReadings, financeFoundationsReadings, financeLiquidityReadings, financeRiskReadings, financeStructureReadings, financeTimeValueReadings, financeValuationReadings } from "@repo/db/prisma/learning-content/corporate-finance/textbook";
 import { corporateAuditUnits, corporateExcerpt } from "@repo/db/prisma/learning-content/corporate-finance/audit-readings";
 import { financialInvestmentId } from "@repo/db/prisma/learning-content/financial-investment/textbook";
@@ -240,6 +242,7 @@ const statsChapter =
   "https://openstax.org/books/introductory-statistics-2e/pages/";
 
 const catalog: Record<string, CourseReadings> = {
+  [commerceFoundations.id]: { book: commerceFoundations.textbook, groups: [{ id: "commerce-foundations-excerpts", title: excerpts, items: commerceFoundations.units.map(({ key, reading }) => ({ label: reading[0], pdf: commercePdf(key), source: reading[1] })) }] },
   [ethicsId]: {
     book: ethicsBook,
     groups: [{ id: "ethics-textbook-excerpts", title: excerpts, detail: "Byars & Stanberry · OpenStax 2018 · CC BY 4.0", items: ethicsSections.map(({ key, reading }) => ({ label: reading.label, pdf: ethicsReadHref(key), source: reading.source })) },

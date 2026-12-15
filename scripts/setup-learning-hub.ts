@@ -198,6 +198,8 @@ import { provisionRManualAudit } from "./provision-r-manual-audit";
 import { provisionScienceManualAudit } from "./provision-science-manual-audit";
 import { provisionFintechDraft, releaseFintechCourse } from "./provision-fintech-entrepreneurship";
 import { provisionProfessionalEthics } from "./provision-professional-ethics";
+import { provisionCoursePrograms } from "./provision-course-programs";
+import { provisionEcommerce } from "./provision-ecommerce";
 import { provisionFintechExitReading } from "./provision-fintech-exit-reading";
 import { provisionWebDesignDraft, releaseWebDesignCourse } from "./provision-web-design";
 import { provisionEconometricsDraft, releaseEconometricsCourse } from "./provision-econometrics";
@@ -1133,6 +1135,8 @@ async function main() {
           data: { isPublished: true },
         });
       }
+      await provisionCoursePrograms(tx);
+      await provisionEcommerce(tx, author?.id);
       const courses = await tx.course.findMany({
         where: { id: { not: gradingTrialCourse } },
         orderBy: { createdAt: "asc" },

@@ -1,4 +1,5 @@
 import { localized, translator } from "@/sites/learn/lib/language";
+import { CourseProgramFields } from "@/sites/learn/components/CourseProgramTags";
 import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -566,6 +567,7 @@ export default async function ManageCoursePage({
                 ))}
               </select>
             </AdminField>
+            <CourseProgramFields language={language} ids={course.programs} />
             <label className="flex items-center gap-2 text-[14px]">
               <input
                 name="published"

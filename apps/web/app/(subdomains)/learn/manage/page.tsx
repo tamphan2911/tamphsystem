@@ -1,4 +1,5 @@
 import { localized, translator } from "@/sites/learn/lib/language";
+import { CourseProgramFields } from "@/sites/learn/components/CourseProgramTags";
 import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 import Link from "next/link";
 import { ArrowRight, Plus, Search, X } from "lucide-react";
@@ -153,6 +154,7 @@ export default async function ManageCoursesPage({
                 ))}
               </select>
             </AdminField>
+            <CourseProgramFields language={language} />
           </ManageForm>
         </section>
       )}
