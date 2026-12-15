@@ -57,10 +57,6 @@ export function runDemo(kind: Demo["kind"], rows: DemoInput[], threshold: number
     let secondary: number | null = null;
     let flag = false;
     switch (kind) {
-      case "growth":
-        if (a === null || a < 0) return { error: "domain", line: i + 2 };
-        if (prevA !== null && prevA > 0) value = 100 * (a / prevA - 1);
-        break;
       case "ratio":
         if (a === null || b === null || a <= 0 || b < 0 || b > a) return { error: "domain", line: i + 2 };
         value = 100 * b / a;

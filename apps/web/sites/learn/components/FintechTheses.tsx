@@ -107,7 +107,7 @@ export function ThesisBrief({ field, group, language, topic }: { field: Research
         <h1 className="mt-2 break-words text-[30px] font-semibold leading-tight sm:text-[40px]">{topic.title[l]}</h1>
         <p className="mt-3 text-[16px] leading-7 text-learn-muted">{topic.question[l]}</p>
       </header>
-      <div className="max-w-4xl">
+      <div className={study?.demo.kind === "deposit-forecast" ? "w-full" : "max-w-4xl"}>
         {study ? <ThesisDeepStudy topic={topic} study={study} language={language} /> : <>
         <Section title={l ? "Mức độ mới của đề tài" : "Proposed novelty"}>
           <NoveltyTag level={topic.novelty.level} l={l} />

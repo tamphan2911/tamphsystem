@@ -9,6 +9,7 @@ export const data = {
   fdic: src("FDIC · BankFind Financials and Failures", "https://banks.data.fdic.gov/bankfind-suite/bulkData/bulkDataDownload"),
   acb: src("ACB · Báo cáo tài chính", "https://acb.com.vn/nha-dau-tu/bao-cao-tai-chinh", "assemble"),
   vcb: src("Vietcombank · Investor Relations", "https://www.vietcombank.com.vn/en/Nha-dau-tu", "assemble"),
+  tcb: src("Techcombank · Financial highlights", "https://techcombank.com/en/investors/financial-information/highlights", "assemble"),
   upi: src("NPCI · UPI Product Statistics", "https://www.npci.org.in/product/upi/product-statistics"),
   remittance: src("World Bank · Remittance Prices Worldwide workbook", "https://remittanceprices.worldbank.org/data-download"),
   remittanceCatalog: src("World Bank Data Catalog · Remittance Prices Worldwide", "https://datacatalog.worldbank.org/search/dataset/0037898/remittance-prices-worldwide"),
