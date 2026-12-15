@@ -20,6 +20,7 @@ import {
 } from "@repo/db/prisma/learning-content/econometrics/textbook";
 import { econometricsAuditExcerpt, econometricsAuditUnits } from "@repo/db/prisma/learning-content/econometrics/audit-readings";
 import { advancedEconometricsBook, econometricsTwoId, potentialOutcomesChapter } from "@repo/db/prisma/learning-content/econometrics-2/model";
+import { mixtapeExcerpt, mixtapeExcerptUnits, staggeredGuide } from "@repo/db/prisma/learning-content/econometrics-2/audit-readings";
 import { graphsChapter } from "@repo/db/prisma/learning-content/econometrics-2/graphs-data";
 import { overlapChapter } from "@repo/db/prisma/learning-content/econometrics-2/overlap-data";
 import { discontinuityChapter } from "@repo/db/prisma/learning-content/econometrics-2/discontinuity-data";
@@ -1129,6 +1130,12 @@ export function courseReadingsWithNotes(
   if (courseId === "econometrics") {
     const items = econometricsAuditUnits.filter((unit) => moduleIds.includes(courseId + "-" + unit)).map(econometricsAuditExcerpt);
     if (items.length) groups.unshift({ id: "econometrics-i-textbook-excerpts", title: excerpts, detail: "Hanck et al. · CC BY-NC-SA 4.0", items });
+  }
+  if (courseId === econometricsTwoId) {
+    const items = mixtapeExcerptUnits.filter((unit) => moduleIds.includes(courseId + "-" + unit)).map(mixtapeExcerpt);
+    if (items.length) groups.unshift({ id: "econometrics-ii-textbook-excerpts", title: excerpts, detail: "Scott Cunningham, v1.7 (2018) · Apache-2.0", items });
+    if (moduleIds.includes(courseId + "-staggered-adoption")) groups.unshift({ id: "econometrics-ii-staggered-guide", title: pair("Staggered adoption reference", "Tài liệu về triển khai theo đợt"), items: [online(pair("Callaway and Sant’Anna: group-time treatment effects", "Callaway và Sant’Anna: tác động theo nhóm–kỳ"), staggeredGuide)] });
+    if (moduleIds.includes(courseId + "-applied-time-series")) groups.unshift({ id: "econometrics-ii-time-textbook-excerpt", title: excerpts, detail: "Hanck et al. · CC BY-NC-SA 4.0", items: [econometricsAuditExcerpt("time")] });
   }
   if (courseId === "data-mining") {
     const items = miningAuditUnits.filter((unit) => moduleIds.includes("data-mining-" + unit))

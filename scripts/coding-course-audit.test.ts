@@ -23,7 +23,6 @@ import { chartAuditCapstone } from "../packages/db/prisma/learning-content/data-
 import { analyticsCapstone } from "../packages/db/prisma/learning-content/large-scale-data-analytics/capstone";
 import { dispatchProjectFiles, dispatchProjectPlan } from "../packages/db/prisma/learning-content/large-scale-data-analytics/capstone-companion";
 import { courseFiles } from "../packages/db/prisma/learning-content/large-scale-data-analytics/contract";
-import { econometricsReferences } from "../packages/db/prisma/learning-content/econometrics/capstone-companions";
 import { econometricsCapstone } from "../packages/db/prisma/learning-content/econometrics/capstone";
 import { replicationCapstone } from "../packages/db/prisma/learning-content/econometrics-2/capstone";
 import { webDesignCapstone } from "../packages/db/prisma/learning-content/web-design-and-security/capstone";
@@ -187,7 +186,7 @@ test("Defensive web capstone opens locally and distinguishes the wrong room from
   }
 });
 
-test("Econometrics capstones run localized files without exposing the Econometrics I graded solution", {
+test("Econometrics capstones run localized starters without exposing graded solutions", {
   skip: !process.env.LEARN_RSCRIPT_BIN,
 }, () => {
   for (const [i, project] of [econometricsCapstone, replicationCapstone].entries()) {
@@ -196,26 +195,21 @@ test("Econometrics capstones run localized files without exposing the Econometri
       const files = i === 0
         ? [lang ? "branch-study-vi.r" : "branch-study.r"]
         : ["dispatch-replication-panel.csv", "replication-starter-" + (lang ? "vi" : "en") + ".r"];
-      const reference = companionPath(i === 0 ? { course, stem: "branch-study", base: "r" } : econometricsReferences[0]!.plan, lang, true);
+      const reference = companionPath({ course, stem: i === 0 ? "branch-study" : "replication", base: "r" }, lang, true);
       const blocks = readingBlocks(withCodingLessonSupport(course, "", project.id, null, lang ? project.contentVi : project.content, lang));
       assert.equal(blocks[0]?.kind, "directive");
-      if (i === 0) {
-        assert(!existsSync(publicFile(reference)));
-        assert(blocks.every((b) => b.kind !== "answer" && !b.content.includes(reference)));
-        assert(blocks.some((b) => b.content.includes("/sessions/econometrics-multiple-multiple-regression-r-lab")));
-      } else assert(blocks.some((b) => b.kind === "answer" && b.content.includes(reference)));
+      assert(!existsSync(publicFile(reference)));
+      assert(blocks.every((b) => b.kind !== "answer" && !b.content.includes(reference)));
+      const practice = i === 0 ? "econometrics-multiple-multiple-regression-r-lab" : "econometrics-2-staggered-adoption-audit-route-rollout";
+      assert(blocks.some((b) => b.content.includes("/sessions/" + practice)));
       const dir = mkdtempSync(resolve(tmpdir(), "learn-econometrics-"));
       try {
         for (const file of files) copyFileSync(publicFile("/course-materials/practice/" + course + "/" + file), resolve(dir, file));
-        const cases = i === 0 ? [resolve(dir, files[0]!)] : [publicFile(reference), resolve(dir, files.at(-1)!)];
-        for (const path of cases) {
-          const run = spawnSync(process.env.LEARN_RSCRIPT_BIN!, ["--vanilla", path], {
-            cwd: dir, encoding: "utf8", timeout: 20000,
-          });
-          assert.equal(run.status, 0, run.error?.message ?? run.stderr);
-          if (i === 1 && path === cases[0]) assert.match(run.stdout, /with_N1/);
-        }
-        if (i === 1) assert(existsSync(resolve(dir, "replication-event-profiles.png")));
+        const run = spawnSync(process.env.LEARN_RSCRIPT_BIN!, ["--vanilla", resolve(dir, files.at(-1)!)], {
+          cwd: dir, encoding: "utf8", timeout: 20000,
+        });
+        assert.equal(run.status, 0, run.error?.message ?? run.stderr);
+        assert(!existsSync(resolve(dir, "replication-event-profiles.png")));
       } finally {
         rmSync(dir, { recursive: true, force: true });
       }

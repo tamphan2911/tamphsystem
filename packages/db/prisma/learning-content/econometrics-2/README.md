@@ -7,8 +7,13 @@ The Remix](https://yalebooks.yale.edu/book/9780300272444/causal-inference/),
 the synced My Drive found no matching Cunningham or Wooldridge PDF.
 Required readings use the [author's web edition](https://mixtape.scunning.com/);
 it is still being edited, so confirm anchors before assigning them.
-Do not redistribute an external textbook PDF. Use original data and R scripts
-for labs. Econometrics I or equivalent regression and inference is expected.
+The primary 2026 text stays online. Eight opening readings also link to
+selected passages from Cunningham's Apache-2.0 Mixtape v1.7 (2018), clearly
+distinguished from the current edition. Staggered adoption uses the
+[Callaway and Sant’Anna guide](https://bcallaway11.github.io/did/articles/multi-period-did.html)
+instead, and the final opening includes the applied-time excerpt from Hanck et al.
+Labs use original data and R scripts. Econometrics I or equivalent regression and
+inference is expected.
 
 | Reading | Planned unit | Learning evidence |
 | --- | --- | --- |
@@ -145,4 +150,7 @@ the diagnostic and unsupported cases, tests grading through 100% progress,
 and checks that edited content, enrollment, history and frozen attempts survive.
 The course-wide audit checked 73 distinct reading links and 50 lab downloads
 across 83 bilingual teaching and practice sessions, before the project downloads.
+All 53 theory lessons now have bilingual worked interpretations followed by
+independent checks. The graded capstone uses ungraded workshops on separate
+data for preparation; template output and solved graded scripts are not public.
 Rehearse with `node --import tsx --test scripts/provision-econometrics-two-release.test.ts`.

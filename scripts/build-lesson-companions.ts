@@ -51,7 +51,6 @@ import { rFinanceSections } from "../packages/db/prisma/learning-content/uel/r-f
 import { appliedRCompanions, appliedRScript } from "../packages/db/prisma/learning-content/uel/r-applied/companions";
 import { legacyScienceHelloPlan, legacyScienceHelloTask, scienceCodingPlans, scienceStudioCoding } from "../packages/db/prisma/learning-content/data-science-coding-companions";
 import { dispatchProjectCheck, dispatchProjectCode, dispatchProjectPlan, dispatchProjectSetup } from "../packages/db/prisma/learning-content/large-scale-data-analytics/capstone-companion";
-import { econometricsReferences } from "../packages/db/prisma/learning-content/econometrics/capstone-companions";
 import { sqlProjectCheck } from "../packages/db/prisma/learning-content/sql/project-companion";
 import { sqlLocalPath, sqlLocalPlans } from "../packages/db/prisma/learning-content/sql/local-companions";
 import { directoryKitCheck, directoryKitReadme, directoryKitRoot } from "../packages/db/prisma/learning-content/web-design-and-security/capstone-kit";
@@ -206,10 +205,6 @@ for (const locale of ["en", "vi"] as const) {
       ? sqlProjectCheck.replace("-- Verify the report against independently counted source rows.", "-- So báo cáo với số dòng được đếm độc lập từ nguồn.")
       : sqlProjectCheck,
   ].join("\n\n"));
-}
-
-for (const item of econometricsReferences) for (const lang of [0, 1] as const) {
-  write(companionPath(item.plan, lang, true), item.program(lang));
 }
 
 const dispatchProjectNotes: Text[] = [
