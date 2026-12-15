@@ -66,6 +66,7 @@ import { analyticsNotebookGroups } from "../packages/db/prisma/learning-content/
 import { mlLessonCompanion, mlLessonNotebooks, mlNotebookTask } from "../packages/db/prisma/learning-content/uel/ml-lesson-notebooks";
 import { mlAppliedCompanion, mlAppliedNotebooks, mlAppliedSetup } from "../packages/db/prisma/learning-content/uel/ml-applied-notebooks";
 import { financeAuditLabs } from "../packages/db/prisma/learning-content/uel/python-finance-audit-labs";
+import { rAuditFile, rAuditPractice } from "../packages/db/prisma/learning-content/uel/r-manual-audit-practice";
 import { mlArimaOrdersNotebook } from "../packages/db/prisma/learning-content/uel/ml-regression-coverage";
 import { firstNotebookCompanion } from "../packages/db/prisma/learning-content/python-finance-lessons/notebook-setup";
 import { savingsCapstoneDir } from "../packages/db/prisma/learning-content/python-finance-lessons/savings-capstone";
@@ -705,6 +706,22 @@ for (const [unit, topic, focus, setup, worked] of financeAuditLabs) {
       markdown(lang ? "## 2. Tính, kiểm tra và giải thích\n\nGiữ nguyên ví dụ trước, rồi đổi một đầu vào để xem kết quả hoặc điều kiện nào đổi." : "## 2. Compute, check, and interpret\n\nRun the original inputs first, then change one input and identify the affected result or condition."),
       code(solution ? worked : "# TODO"),
     ]);
+  }
+}
+
+for (const [suffix, inputs, worked, expected, note] of rAuditPractice) {
+  for (const lang of [0, 1] as const) for (const solution of [false, true]) {
+    write(rAuditFile(suffix, lang, solution), [
+      lang ? "# R cho tài chính. Chạy trong RStudio." : "# R for Finance. Run in RStudio.",
+      "# " + note[lang],
+      "",
+      lang ? "# 1. Dữ liệu gốc của bài thực hành" : "# 1. Original practice inputs",
+      inputs,
+      "",
+      lang ? "# 2. Phép tính và kết quả" : "# 2. Calculation and result",
+      solution ? worked : lang ? "# Viết mã ở đây, rồi đối chiếu đơn vị và thứ tự đầu ra." : "# Write your code here, then check output order and units.",
+      ...(solution ? [(lang ? "# Kết quả dự kiến: " : "# Expected output: ") + expected] : []),
+    ].join("\n"));
   }
 }
 
