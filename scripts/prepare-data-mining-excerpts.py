@@ -18,15 +18,20 @@ PASSAGES = {
     "evaluation": (224, 227, "Reading cross-validated classification results"),
     "web": (231, 232, "Ethical judgment about data use"),
     "text": (198, 202, "Tokens, filtering and n-grams"),
+    "tree": (164, 165, "Reading branches and leaves of a decision tree"),
 }
 
 
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
-    with fitz.open(parser.parse_args().source) as source:
+    parser.add_argument("--unit", choices=PASSAGES)
+    args = parser.parse_args()
+    with fitz.open(args.source) as source:
         assert len(source) == 264 and "Creative Commons Attribution 3.0" in source[1].get_text()
         for unit, (first, last, title) in PASSAGES.items():
+            if args.unit and unit != args.unit:
+                continue
             with fitz.open() as output:
                 cover = output.new_page(width=612, height=792)
                 cover.draw_rect(fitz.Rect(54, 64, 558, 69), color=None, fill=(0.09, 0.37, 0.55))

@@ -87,6 +87,7 @@ import {
 import { miningReadings } from "@repo/db/prisma/learning-content/uel/data-mining-readings";
 import { miningAuditExcerpt, miningAuditUnits } from "@repo/db/prisma/learning-content/mining-depth/manual-readings";
 import { dataMiningTextbook } from "@repo/db/prisma/learning-content/uel/data-mining-workshops";
+import { dataAudit, dataAuditPdf, type DataAuditUnit } from "@repo/db/prisma/learning-content/uel/basic-data-manual-audit";
 import { machineLearningTextbook } from "@repo/db/prisma/learning-content/uel/machine-learning-remaster-types";
 import { mlAuditPdf, mlAuditReadings, type MlAuditUnit } from "@repo/db/prisma/learning-content/uel/ml-audit-readings";
 import { mlTeachingFirst } from "@repo/db/prisma/learning-content/uel/ml-teaching-first";
@@ -1067,6 +1068,15 @@ const catalog: Record<string, CourseReadings> = {
       ),
     },
     groups: [
+      {
+        id: "basic-data-selected-excerpts",
+        title: pair("Assigned textbook excerpts", "Trích đoạn giáo trình được giao"),
+        detail: "Illowsky and Dean (2023, CC BY 4.0) and Matthew A. North (2012, CC BY 3.0).",
+        items: (Object.keys(dataAudit) as DataAuditUnit[]).map((unit) => ({
+          label: dataAudit[unit].title,
+          pdf: dataAuditPdf(unit),
+        })),
+      },
       onlineGroup([
         online(
           pair(

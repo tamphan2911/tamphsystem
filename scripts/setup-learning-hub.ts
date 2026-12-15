@@ -191,6 +191,7 @@ import { provisionCrowdfundingPracticeClarity } from "./provision-crowdfunding-p
 import { provisionBusinessAnalysisDraft, releaseBusinessAnalysisCourse } from "./provision-business-analysis";
 import { provisionBusinessAnalysisFeedback } from "./provision-business-analysis-feedback";
 import { provisionBAManualAudit } from "./provision-ba-manual-audit";
+import { provisionBasicDataManualAudit } from "./provision-basic-data-manual-audit";
 import { provisionFintechDraft, releaseFintechCourse } from "./provision-fintech-entrepreneurship";
 import { provisionFintechExitReading } from "./provision-fintech-exit-reading";
 import { provisionWebDesignDraft, releaseWebDesignCourse } from "./provision-web-design";
@@ -1102,6 +1103,8 @@ async function main() {
       if (webManualAudit) console.info("Web Design manual review updates:", webManualAudit);
       const baManualAudit = await provisionBAManualAudit(tx);
       if (baManualAudit) console.info("Business Analysis manual review updates:", baManualAudit);
+      const basicDataManualAudit = await provisionBasicDataManualAudit(tx);
+      if (basicDataManualAudit) console.info("Foundations of Data Analysis manual review updates:", basicDataManualAudit);
       const bigDataOpeningChanges = await provisionBigDataOpeningDepth(tx);
       if (bigDataOpeningChanges) console.info("Big Data opening depth:", bigDataOpeningChanges);
       const bigDataManualAudit = await provisionBigDataManualAudit(tx);
