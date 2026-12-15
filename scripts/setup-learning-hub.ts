@@ -199,6 +199,7 @@ import { provisionEconometricsManualAudit } from "./provision-econometrics-manua
 import { provisionEconometricsTwoManualAudit } from "./provision-econometrics-two-manual-audit";
 import { provisionMacroTwoManualAudit } from "./provision-macro-two-manual-audit";
 import { provisionInvestmentManualAudit } from "./provision-investment-manual-audit";
+import { provisionTaxationManualAudit } from "./provision-taxation-manual-audit";
 import { completeEconometricsTwoDraft, provisionEconometricsTwoDid, provisionEconometricsTwoDiscontinuity, provisionEconometricsTwoDraft, provisionEconometricsTwoGraphs, provisionEconometricsTwoInstruments, provisionEconometricsTwoOverlap, provisionEconometricsTwoPanel, provisionEconometricsTwoStaggered, provisionEconometricsTwoSynthetic, provisionEconometricsTwoTimeSeries, releaseEconometricsTwo } from "./provision-econometrics-two";
 import { provisionBusinessInformationSystems } from "./provision-business-information-systems";
 import { provisionBusinessInformationWorkshopDownloads } from "./provision-business-information-workshop-downloads";
@@ -1069,6 +1070,8 @@ async function main() {
       if (macroTwoManualAudit) console.info("Macroeconomics II manual review updates:", macroTwoManualAudit);
       const investmentManualAudit = await provisionInvestmentManualAudit(tx);
       if (investmentManualAudit) console.info("Financial Investment manual review updates:", investmentManualAudit);
+      const taxationManualAudit = await provisionTaxationManualAudit(tx);
+      if (taxationManualAudit) console.info("Taxation in Vietnam manual review updates:", taxationManualAudit);
       const webOpeningChanges = await provisionWebOpeningDepth(tx);
       if (webOpeningChanges) console.info("Web Design opening depth:", webOpeningChanges);
       const bigDataOpeningChanges = await provisionBigDataOpeningDepth(tx);

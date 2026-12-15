@@ -1,4 +1,6 @@
 import { taxUnits } from "../packages/db/prisma/learning-content/taxation-in-vietnam/curriculum";
+import { independentPractice } from "../packages/db/prisma/learning-content/reading-structure";
+import { otherTaxCheck, otherTaxWorkshop, taxOpeningChecks } from "../packages/db/prisma/learning-content/taxation-in-vietnam/audit-practice";
 import {
   opening,
   theoryLesson,
@@ -87,6 +89,8 @@ const figures: Record<string, ReadingFigure> = {
 const notes = [...taxUnits, otherTaxUnit].flatMap((unit, i) =>
   [0, 1].map((index) => {
     const lang = index as 0 | 1;
+    const openingCheck = taxOpeningChecks[unit.key as keyof typeof taxOpeningChecks];
+    if (!openingCheck) throw new Error(`Missing opening check for ${unit.key}`);
     const answer = p("### Solution for review", "### Lời giải để đối chiếu")[
       lang
     ];
@@ -123,13 +127,10 @@ const notes = [...taxUnits, otherTaxUnit].flatMap((unit, i) =>
       parts: [
         {
           title: p("Section roadmap", "Mở đầu phần học")[lang],
-          body: opening(
-            taxRoadmap(unit),
-            lang,
-            false,
-            unit === otherTaxUnit || unit.key === "reconciliation",
-            taxTopicSequence(unit),
-          ),
+          body: [
+            opening(taxRoadmap(unit), lang, false, unit === otherTaxUnit || unit.key === "reconciliation", taxTopicSequence(unit)),
+            print(independentPractice(openingCheck, lang, ["Check your starting point", "Tự kiểm tra trước khi học"])),
+          ].join("\n\n"),
         },
         ...taxTopicSequence(unit).map((item) => ({
           title: item.title[lang],
@@ -137,7 +138,9 @@ const notes = [...taxUnits, otherTaxUnit].flatMap((unit, i) =>
         })),
         {
           title: p("Practice and solution", "Thực hành và lời giải")[lang],
-          body: print(workshop(unit, lang)),
+          body: unit === otherTaxUnit
+            ? print([workshop(unit, lang), otherTaxWorkshop(lang), independentPractice(otherTaxCheck, lang)].join("\n\n"))
+            : print(workshop(unit, lang)),
         },
       ],
     };

@@ -55,6 +55,29 @@ import {
 } from "../packages/db/prisma/learning-content/taxation-in-vietnam/mock-final";
 import { assessmentPlacement } from "../apps/web/sites/learn/lib/assessmentStructure";
 import { buildTaxationCourse } from "./provision-taxation-in-vietnam";
+import { taxAuditAdditions } from "./provision-taxation-manual-audit";
+
+test("manual review adds nine bilingual opening checks, a separate workshop and scoped assessment links", () => {
+  const additions = taxAuditAdditions();
+  assert.equal(additions.size, 20);
+  const opening = [...additions].filter(([id]) => id.endsWith("-overview"));
+  assert.equal(opening.length, 9);
+  for (const [id, { after }] of opening) {
+    for (const body of after) assert.equal(readingBlocks(body).filter(({ kind }) => kind === "answer").length, 1, id);
+  }
+  for (const lang of [0, 1] as const) {
+    const workshop = additions.get("taxation-in-vietnam-other-taxes-practice")!.after[lang];
+    const blocks = readingBlocks(workshop);
+    assert.match(blocks[0]!.content, /\| .* \| .* \| .* \|/);
+    assert.match(blocks[1]!.content, lang ? /260\.000 đồng/ : /260,000 VND/);
+    assert.ok(workshop.includes(taxNote("other-taxes", lang)));
+    const links = (id: string) => [...additions.get(id)!.after[lang].matchAll(/\/sessions\/([a-z-]+-practice)\)/g)].map((match) => match[1]);
+    const practiceIds = taxUnits.map(({ key }) => `taxation-in-vietnam-${key}-practice`);
+    assert.deepEqual(links("taxation-in-vietnam-midterm"), practiceIds.slice(0, 6));
+    assert.deepEqual(links("taxation-in-vietnam-final"), practiceIds);
+    for (const { key } of taxUnits) assert.deepEqual(links(`taxation-in-vietnam-${key}-review`), [`taxation-in-vietnam-${key}-practice`]);
+  }
+});
 
 test("five optional calculation workshops have two worked examples and three independent bilingual solutions", () => {
   const checks: Record<string, readonly string[]> = {
