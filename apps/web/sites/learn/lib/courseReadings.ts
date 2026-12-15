@@ -66,6 +66,7 @@ import {
 } from "@repo/db/prisma/learning-content/securities-analysis/textbook";
 import { pgDocs, sqlBook } from "@repo/db/prisma/learning-content/sql/model";
 import { sqlSectionWorkshops, sqlWorkshopPdf, type SqlSectionWorkshop } from "@repo/db/prisma/learning-content/sql/section-workshops";
+import { sqlAuditExcerpt, sqlAuditUnits } from "@repo/db/prisma/learning-content/sql/audit-readings";
 import { sectionOpenings } from "@repo/db/prisma/learning-content/section-openings";
 import { originalCourseNotes } from "./courseStudyNotes";
 import { researchExcerptPdf, researchExcerpts, researchMethodsId, researchTextbook, type ResearchExcerpt } from "@repo/db/prisma/learning-content/research-methods/textbook";
@@ -1129,6 +1130,13 @@ export function courseReadingsWithNotes(
     });
   }
   if (courseId === "sql") {
+    const excerpts = sqlAuditUnits.filter((unit) => moduleIds.includes("sql-" + unit)).map(sqlAuditExcerpt);
+    if (excerpts.length) groups.unshift({
+      id: "sql-postgresql-reference",
+      title: pair("PostgreSQL reference excerpts", "Trích đoạn tài liệu PostgreSQL"),
+      detail: "PostgreSQL 16.16",
+      items: excerpts,
+    });
     const items = (Object.keys(sqlSectionWorkshops) as SqlSectionWorkshop[])
       .filter((unit) => moduleIds.includes("sql-" + unit))
       .map((unit) => ({

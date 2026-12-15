@@ -210,6 +210,7 @@ import { provisionCorporateFinanceManualAudit } from "./provision-corporate-fina
 import { provisionVietnamMarketDepth } from "./provision-vietnam-market-depth";
 import { provisionVietnamMarketAssessmentPreparation } from "./provision-vietnam-market-assessment-preparation";
 import { provisionSqlSectionWorkshops } from "./provision-sql-section-workshops";
+import { provisionSqlManualAudit } from "./provision-sql-manual-audit";
 import { provisionMlOpeningDepth } from "./provision-ml-opening-depth";
 import { provisionDatavizGalleryIndexDepth } from "./provision-dataviz-gallery-index-depth";
 import { provisionWebOpeningDepth } from "./provision-web-opening-depth";
@@ -1038,6 +1039,8 @@ async function main() {
       if (marketAssessmentPrep) console.info("Securities Markets assessment preparation:", marketAssessmentPrep);
       const sqlWorkshops = await provisionSqlSectionWorkshops(tx);
       if (sqlWorkshops) console.info("SQL section workshop readings:", sqlWorkshops);
+      const sqlManualAudit = await provisionSqlManualAudit(tx);
+      if (sqlManualAudit) console.info("SQL manual review updates:", sqlManualAudit);
       const mlOpeningChanges = await provisionMlOpeningDepth(tx);
       if (mlOpeningChanges) console.info("Machine Learning opening depth:", mlOpeningChanges);
       const galleryIndexChanges = await provisionDatavizGalleryIndexDepth(tx);

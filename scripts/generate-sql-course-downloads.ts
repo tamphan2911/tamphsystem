@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { aggregateDownload } from "../packages/db/prisma/learning-content/sql/aggregate-lab";
+import { sqlAuditCases, sqlAuditDownload, sqlAuditFile } from "../packages/db/prisma/learning-content/sql/audit-cases";
 import { queryDownload } from "../packages/db/prisma/learning-content/sql/query-lab";
 import { joinDownload } from "../packages/db/prisma/learning-content/sql/join-lab";
 import { periodDownload } from "../packages/db/prisma/learning-content/sql/period-lab";
@@ -48,3 +49,11 @@ for (const [i, locale] of ["en", "vi"].entries())
     new URL(`settlement-plans-${locale}.sql`, target),
     planDownload(i === 0 ? 0 : 1),
   );
+
+for (const [key, item] of Object.entries(sqlAuditCases))
+  for (const lang of [0, 1] as const)
+    for (const solved of [false, true])
+      writeFileSync(
+        new URL(sqlAuditDownload(key, lang, solved).split("/").at(-1)!, target),
+        sqlAuditFile(item, lang, solved),
+      );
