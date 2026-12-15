@@ -18,7 +18,9 @@ SECTIONS = {
     "design": (5, "Research Design", 35, 42),
     "measurement": (6, "Measurement of Constructs", 43, 54),
     "sampling": (8, "Sampling", 65, 72),
+    "experimental": (10, "Experimental Research", 83, 92),
     "descriptive": (14, "Descriptive Statistics", 119, 128),
+    "ethics": (16, "Research Ethics", 137, 140),
 }
 OUT = Path(__file__).resolve().parents[1] / "apps/web/public/course-materials/further-reading"
 
@@ -26,6 +28,7 @@ OUT = Path(__file__).resolve().parents[1] / "apps/web/public/course-materials/fu
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--source-pdf", type=Path, help="Local copy of the verified USF edition")
+    parser.add_argument("--section", choices=SECTIONS, action="append")
     args = parser.parse_args()
     if args.source_pdf:
         data = args.source_pdf.read_bytes()
@@ -38,6 +41,8 @@ def main():
         assert len(source) == 159
         assert "NON-COMMERCIAL" in source[4].get_text()
         for key, (chapter, title, first, last) in SECTIONS.items():
+            if args.section and key not in args.section:
+                continue
             # Printed page 1 is the 10th page in this copy.
             start, end = first + 8, last + 8
             first_text = " ".join(source[start].get_text().split())
@@ -51,7 +56,7 @@ def main():
                     fitz.Rect(54, 184, 558, 370),
                     "Anol Bhattacherjee\nSocial Science Research: Principles, Methods, and Practices\n"
                     f"Second edition, 2012. Printed pages {first}-{last}. English.\n\n"
-                    "Original pages reproduced unchanged. Only this chapter is included.\n"
+                    "Only the assigned pages are included. The source pages are reproduced unchanged.\n"
                     "The attribution leaf is the only added page.\n\n"
                     "CC BY-NC-SA 3.0. For noncommercial use; retain attribution and license.",
                     fontsize=12,

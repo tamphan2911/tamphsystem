@@ -17,6 +17,7 @@ import {
 } from "../packages/db/prisma/learning-content/research-methods/textbook";
 import { queryTrace } from "../packages/db/prisma/learning-content/sql/query-depth";
 import { lessonQuality, localResource } from "./learn-quality-metrics";
+import { researchAuditAdditions } from "./provision-research-manual-audit";
 import {
   applyQualityAddition,
   qualityPass,
@@ -47,6 +48,10 @@ test("each research textbook excerpt is in the course sidebar and linked at a sp
     (group) => group.id === "textbook-excerpts",
   );
   assert.ok(library.book?.author.includes("Bhattacherjee"));
+  const assignments = [
+    ...Object.values(qualityPass[researchMethodsId]).map(({ before }) => before),
+    ...[...researchAuditAdditions().values()].map(({ after }) => after),
+  ];
   for (const key of Object.keys(researchExcerpts) as ResearchExcerpt[]) {
     const href = researchExcerptPdf(key);
     assert.ok(existsSync("apps/web/public" + href), href);
@@ -55,9 +60,7 @@ test("each research textbook excerpt is in the course sidebar and linked at a sp
       href,
     );
     assert.ok(
-      Object.values(qualityPass[researchMethodsId]).some(({ before }) =>
-        before.every((text) => text.includes(href)),
-      ),
+      assignments.some((passages) => passages.every((text) => text.includes(href))),
       href,
     );
   }

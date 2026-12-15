@@ -29,11 +29,13 @@ export const researchExcerpts = {
     label: p("Measurement of constructs", "Đo lường khái niệm nghiên cứu"),
   },
   sampling: { chapter: 8, pages: [65, 72], label: p("Sampling", "Chọn mẫu") },
+  experimental: { chapter: 10, pages: [83, 92], label: p("Experimental research", "Nghiên cứu thực nghiệm") },
   descriptive: {
     chapter: 14,
     pages: [119, 128],
     label: p("Descriptive statistics", "Thống kê mô tả"),
   },
+  ethics: { chapter: 16, pages: [137, 140], label: p("Research ethics and consent", "Đạo đức nghiên cứu và đồng thuận") },
 } as const;
 
 export type ResearchExcerpt = keyof typeof researchExcerpts;
