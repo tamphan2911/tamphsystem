@@ -9,6 +9,8 @@ import {
 } from "@/sites/learn/components/CaseLabs";
 import { ReadingCodeBlock } from "@/sites/learn/components/ReadingCodeBlock";
 import { reports } from "@/sites/learn/lib/researchGallery/theses/report-labs/studies";
+import { BankObservatory } from "@/sites/learn/components/BankObservatory";
+import { bankPanel } from "@/sites/learn/lib/researchGallery/theses/concentration";
 import { MarketLab } from "@/sites/learn/components/MarketLab";
 import { marketInputs } from "@/sites/learn/lib/researchGallery/theses/market-labs/inputs";
 import { observationsFor } from "@/sites/learn/lib/researchGallery/theses/report-labs/data";
@@ -157,8 +159,10 @@ export default async function UseCasesPage({ params, searchParams }: Props) {
   const inputs=route.kind==="report-lab"?marketInputs(route.topic.id,lang):null;
   if(route.kind==="report-lab")return <article lang={language} className="mx-auto min-w-0 max-w-6xl py-8" data-thesis-lab={route.topic.id}>
     <Link className="inline-flex items-center gap-2 text-[14px] text-learn-accent" href={thesisRootFor(route.field)+"/"+route.topic.slug}><ArrowLeft size={15}/>{lang?"Về đề tài":"Back to topic"}</Link>
-    <h1 className="mb-3 mt-2 text-balance text-[30px] font-semibold leading-tight sm:text-[38px]">{route.report.title[lang]}</h1>
-    <p className="mb-5 max-w-4xl text-[15px] leading-7 text-learn-muted">{route.report.procedure[lang]}</p>
+    <h1 className="mb-3 mt-2 text-balance text-[30px] font-semibold leading-tight sm:text-[38px]">{route.topic.id===225?(lang?"Theo dõi mức độ tập trung ngân hàng":"Banking competition observatory"):route.report.title[lang]}</h1>
+    <p className="mb-5 max-w-4xl text-[15px] leading-7 text-learn-muted">{route.topic.id===225?route.topic.question[lang]:route.report.procedure[lang]}</p>
+    {route.topic.id===225&&<BankObservatory rows={bankPanel(observationsFor(225))} l={lang}/>}
+    {route.topic.id===225&&<h2 className="mb-4 mt-8 text-[20px] font-semibold">{lang?"Đối chiếu bằng Python":"Cross-check in Python"}</h2>}
     {inputs?<MarketLab key={route.topic.id} {...inputs}/>:<ReportLab key={route.topic.id} id={route.topic.id} l={lang} table={observationsFor(route.topic.id)} modes={route.report.modes[lang]}/>}
   </article>;
   if(route.kind==="credit-lab")return <article lang={language} className="mx-auto min-w-0 max-w-6xl py-8" data-thesis-lab={route.topic.id}>

@@ -400,6 +400,32 @@ ax.set_title(${JSON.stringify(guide.title[l])})
 ax.set_xlabel("${tr("Result row","Dòng kết quả")}")
 plt.tight_layout()
 plt.show()`);
+  if(id===225){
+    md(tr("### Fixed cohort and merger check\nUse the same banks in every eligible year. Recalculate both denominators, then compare first negative gaps. In the last year combine the first two lenders without changing total lending. Verify the HHI identity.",
+      "### Cố định nhóm và kiểm tra sáp nhập\nChỉ giữ ngân hàng có mặt trong mọi năm đủ điều kiện. Tính lại hai mẫu số rồi tìm năm đầu có chênh lệch âm. Ở năm cuối, gộp hai ngân hàng có dư nợ lớn nhất mà không đổi tổng dư nợ và kiểm tra đẳng thức HHI."));
+    code(`p = data.copy()
+p[['year','loan','dep','assets']] = p[['year','loan','dep','assets']].apply(pd.to_numeric)
+assert not p.duplicated(['bank','year']).any()
+p = p[p.groupby('year').bank.transform('size') >= 15]
+fixed = p[p.groupby('bank').year.transform('size') == p.year.nunique()]
+def measures(v):
+    s = np.sort(100 * v / v.sum())[::-1]
+    gini = (len(s)-1-2*np.arange(len(s))) @ s / (100*len(s))
+    return [s@s, *[s[:k].sum() for k in (3,4,5)], gini]
+metrics = pd.DataFrame([[name,year,key,*measures(frame[key].values)]
+    for name,table in [('all',p),('fixed',fixed)]
+    for year,frame in table.groupby('year') for key in ['loan','dep','assets']],
+    columns=['panel','year','key','HHI','CR3','CR4','CR5','Gini'])
+wide = metrics.pivot(index=['panel','year'],columns='key',values='HHI')
+gap = (wide.loan-wide.dep).unstack('panel')
+display(gap)
+display(gap.where(gap<0).apply(lambda col: col.first_valid_index()))
+v = p[p.year==p.year.max()].loan.sort_values(ascending=False).to_numpy()
+delta = measures(np.r_[v[:2].sum(),v[2:]])[0] - measures(v)[0]
+assert np.isclose(delta, 2 * (100*v[0]/v.sum()) * (100*v[1]/v.sum()))
+print('Δ HHI:',delta)
+metrics.to_csv('bank-metrics.csv',index=False)`);
+  }
   md(tr("## 5. Report limits and plan a robustness check","## 5. Nêu giới hạn và kiểm tra độ bền")+"\n\n"+guide.extension[l]+"\n\n"+topic.design[l]);
   code('result.to_csv("'+topic.slug+'-results-"+str(mode)+".csv",index=False,encoding="utf-8-sig")');
   return {nbformat:4,nbformat_minor:5,metadata:{kernelspec:{name:"python3",language:"python",display_name:"Python 3"}},cells};

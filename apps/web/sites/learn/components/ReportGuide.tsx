@@ -1,3 +1,4 @@
+import { ConcentrationGuide } from "./ConcentrationGuide";
 import Link from "next/link";
 import type { ResearchField } from "../lib/researchGallery/fields";
 import { marketStudies } from "../lib/researchGallery/theses/market-labs/studies";
@@ -40,6 +41,7 @@ export function ReportGuide({topic,field="fintech",l}:{topic:Topic;field?:Resear
         <a className={link} href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
       </div>
       <p>{paper.analysis![l]}</p>
+      {id===225&&<ConcentrationGuide l={l}/>}
     </section>
     <section className={section}>
       <h2 className={heading}>2. {tr("Research contribution","Đóng góp dự kiến")}</h2>

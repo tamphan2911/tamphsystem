@@ -10,7 +10,8 @@ import { primaryStudies } from "./researchGallery/theses/primary-studies";
 import { marketInputs } from "./researchGallery/theses/market-labs/inputs";
 import { marketPrograms } from "./researchGallery/theses/market-labs/programs";
 import { marketStudies } from "./researchGallery/theses/market-labs/studies";
-import { reportCsv } from "./researchGallery/theses/report-labs/data";
+import { bankPanel,bankSeries } from "./researchGallery/theses/concentration";
+import { observationsFor,reportCsv } from "./researchGallery/theses/report-labs/data";
 import { reportNotebook } from "./researchGallery/theses/report-labs/notebook";
 
 const field = "finance-banking";
@@ -93,6 +94,23 @@ test("Bank returns decompose exactly and concentration uses percentage shares",(
     const ceiling=i===2?100:10000;
     assert(x>0&&y>0&&x<=ceiling&&y<=ceiling&&n>=15);
   }
+});
+
+test("Bank observatory matches Python and separates coverage from concentration",()=>{
+  const panel=bankPanel(observationsFor(225));
+  const [deposit,assets,top]=fit(225);
+  for(const [i,s] of bankSeries(panel,false).entries()){
+    assert.equal(s.year.toString(),deposit![i]![0]);
+    assert(Math.abs(s.loan.hhi-deposit![i]![1])<1e-6);
+    assert(Math.abs(s.dep.hhi-deposit![i]![2])<1e-6);
+    assert(Math.abs(s.assets.hhi-assets![i]![2])<1e-6);
+    assert(Math.abs(s.loan.cr4-top![i]![1])<1e-6);
+    assert(s.loan.cr3<=s.loan.cr4 && s.loan.cr4<=s.loan.cr5 && s.loan.gini>=0 && s.loan.gini<1);
+  }
+  const stable=bankSeries(panel,true);
+  assert(stable.every(s=>s.banks.length===13));
+  assert.equal(stable.find(s=>s.loan.hhi<s.dep.hhi)?.year,2020);
+  assert.equal(bankSeries(panel,false).find(s=>s.loan.hhi<s.dep.hhi)?.year,2021);
 });
 
 test("Finance charts summarize the selected results and distinguish sums from differences",t=>{
