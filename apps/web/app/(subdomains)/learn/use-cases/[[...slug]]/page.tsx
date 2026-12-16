@@ -9,6 +9,7 @@ import {
 } from "@/sites/learn/components/CaseLabs";
 import { ReadingCodeBlock } from "@/sites/learn/components/ReadingCodeBlock";
 import { reports } from "@/sites/learn/lib/researchGallery/theses/report-labs/studies";
+import { DataLibrary } from "@/sites/learn/components/DataLibrary";
 import { BankObservatory } from "@/sites/learn/components/BankObservatory";
 import { bankPanel } from "@/sites/learn/lib/researchGallery/theses/concentration";
 import { MarketLab } from "@/sites/learn/components/MarketLab";
@@ -48,6 +49,7 @@ type Props = {
 
 function findRoute(slug: string[] = []) {
   const [field, topic] = slug;
+  if(slug.length===1&&field==="data-library")return {kind:"data-library"} as const;
   if (!slug.length) return { kind: "index" } as const;
   if (field && isResearchField(field)) {
     if (slug.length === 1 || (slug.length === 2 && topic === "theses")) return { kind: "theses", field } as const;
@@ -124,6 +126,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const route = findRoute((await params).slug);
   const language = await getLearnLanguage();
   const lang = language === "vi" ? 1 : 0;
+  if(route.kind==="data-library")return {title:lang?"Thư viện dữ liệu nghiên cứu":"Research data library"};
   if (route.kind === "report-lab") return {title:route.report.title[lang]+" | Learning Hub",description:route.topic.question[lang]};
   if (route.kind === "credit-lab") return {title:route.credit.title[lang]+" | Learning Hub", description:route.topic.question[lang]};
   if (route.kind === "thesis-lab") return { title: `${route.study.demo.title[lang]} | Learning Hub`, description: route.study.demo.status[lang] };
@@ -156,6 +159,11 @@ export default async function UseCasesPage({ params, searchParams }: Props) {
   const language = await getLearnLanguage();
   if (route.kind === "thesis-lab") return <ThesisLab topic={route.topic} study={route.study} language={language} />;
   const lang = language === "vi" ? 1 : 0;
+  const queryParams=new URLSearchParams();
+  for(const [key,value] of Object.entries(await searchParams)){
+    if(typeof value==="string")queryParams.set(key,value);
+  }
+  if(route.kind==="data-library")return <DataLibrary l={lang} search={queryParams} signed={Boolean((await auth())?.user?.id)}/>;
   const inputs=route.kind==="report-lab"?marketInputs(route.topic.id,lang):null;
   if(route.kind==="report-lab")return <article lang={language} className="mx-auto min-w-0 max-w-6xl py-8" data-thesis-lab={route.topic.id}>
     <Link className="inline-flex items-center gap-2 text-[14px] text-learn-accent" href={thesisRootFor(route.field)+"/"+route.topic.slug}><ArrowLeft size={15}/>{lang?"Về đề tài":"Back to topic"}</Link>

@@ -1,0 +1,79 @@
+import { createHash } from "node:crypto";
+import { thesisCatalogs,topicHref } from "./index";
+import { fieldIds } from "../fields";
+import { reports } from "./report-labs/studies";
+import { observationsFor,type ReportTable } from "./report-labs/data";
+import { creditStudies } from "./credit-labs/studies";
+import { source } from "./credit-labs/data";
+import { marketStudies } from "./market-labs/studies";
+import { detailedFintech } from "./deep-fintech";
+import { samplePanel } from "./deposit-panel";
+import type { Topic } from "./model";
+
+const periods=["date","year","quarter","week","utc","month","fy","end","period","expiry","posted","exDate","session"];
+const missing=(v:unknown)=>v==null||v==="";
+export function profile(table:ReportTable){
+  const [head,...rows]=table;
+  if(!head?.length||rows.some(r=>r.length!==head.length))throw Error("Inconsistent data dictionary");
+  const fields=head.map((k,j)=>{
+    const values=rows.map(row=>row[j]).filter(v=>!missing(v));
+    const unique=new Set(values);
+    const numeric=values.length>0&&values.every(v=>Number.isFinite(Number(v)));
+    const ordered=Array.from(unique).sort(numeric?(a,b)=>Number(a)-Number(b):undefined);
+    const range=ordered.length&&(numeric||periods.includes(String(k)))?[ordered[0],ordered.at(-1)]:undefined;
+    return {name:String(k),missing:rows.length-values.length,unique:unique.size,numeric,range};
+  });
+  const time=periods.map(p=>fields.find(v=>v.name===p)).find(v=>v?.range);
+  const fingerprint=createHash("sha256").update(JSON.stringify(table)).digest("hex").slice(0,12);
+  return {fingerprint,fields,rows:rows.length,time,missing:fields.reduce((s,f)=>s+f.missing,0)};
+}
+
+export function dataTable(topic:Topic):ReportTable|undefined{
+  const {id}=topic;
+  if(reports[id])return observationsFor(id);
+  if(creditStudies[id]){
+    const sample=source(id);
+    return [sample.columns,...sample.data];
+  }
+  const demo=detailedFintech[topic.slug]?.demo;
+  const csv=demo?.kind==="deposit-forecast"?samplePanel("later"):demo?.sample;
+  // Small, repo-authored numeric examples use the same plain format as parseDemoTable.
+  return csv?.trim().split(/\r?\n/).map(row=>row.split(","));
+}
+export const hasFiles=(id:number)=>Boolean(reports[id]||creditStudies[id]);
+export const catalogEntries=fieldIds.flatMap(field=>thesisCatalogs[field].flatMap(group=>
+  group.topics.map(topic=>({field,group:group.slug,topic,path:topicHref(topic,field)}))));
+export function buildLibrary(){
+  const assets=new Map<string,{info:ReturnType<typeof profile>;uses:typeof catalogEntries}>();
+  const byTopic=new Map<number,string>();
+  for(const item of catalogEntries){
+    const table=dataTable(item.topic);
+    if(!table)continue;
+    const info=profile(table);
+    const entry=assets.get(info.fingerprint)??{info,uses:[]};
+    entry.uses.push(item);
+    assets.set(info.fingerprint,entry);
+    byTopic.set(item.topic.id,info.fingerprint);
+  }
+  return {assets,byTopic};
+}
+let library:ReturnType<typeof buildLibrary>|undefined;
+export const getLibrary=()=>library??=buildLibrary();
+export function provenance(t:Topic,l:0|1){
+  const s=marketStudies[t.id],d=detailedFintech[t.slug]?.demo;
+  return {note:reports[t.id]?.dataNote?.[l]??d?.status[l]??t.sample[l],
+    links:s?.sources??(d?[[d.source.title[l],d.source.href] as const]:t.sources.map(v=>[v.name,v.href] as const))};
+}
+export const fieldNotes:Record<string,[string,string]>={
+  bank:["Bank identifier","Mã ngân hàng"],year:["Observation year","Năm quan sát"],date:["Observation date","Ngày quan sát"],
+  type:["Source classification","Phân loại theo nguồn"],ticker:["Trading symbol","Mã chứng khoán"],issuer:["Reporting issuer","Tổ chức phát hành"],
+  country:["Economy code","Mã nền kinh tế"],quarter:["Quarter of observation","Quý quan sát"],firm:["Company code","Mã doanh nghiệp"],
+  loan:["Outstanding loans","Dư nợ cho vay"],dep:["Deposit balance","Số dư tiền gửi"],assets:["Total assets","Tổng tài sản"],
+  ebit:["Earnings before interest and taxes","Lợi nhuận trước lãi vay và thuế"],cash:["Cash balance","Số dư tiền"],volume:["Trading volume","Khối lượng giao dịch"],
+  vnd:["VND per US dollar","Số đồng trên một USD"],claims_usd_m:["Cross-border claims · USD million","Khoản phải thu xuyên biên giới · triệu USD"],
+  shortDebt:["Short-term borrowing","Vay ngắn hạn"],npl:["Non-performing loans","Nợ xấu"],equity:["Book equity","Vốn chủ sở hữu"],
+  hml:["High minus low portfolio","Danh mục giá trị cao trừ thấp"],smb:["Small minus big portfolio","Danh mục quy mô nhỏ trừ lớn"],
+  life:["Life premiums / GDP (%)","Phí nhân thọ / GDP (%)"],nonlife:["Non-life premiums / GDP (%)","Phí phi nhân thọ / GDP (%)"],
+  close:["Closing quote","Giá đóng cửa"],industry:["Industry classification","Phân ngành"],fdi:["Net inward FDI / GDP (%)","FDI ròng vào / GDP (%)"],
+  reserves_usd:["Reserves in USD","Dự trữ tính bằng USD"],months:["Months of import cover","Số tháng nhập khẩu được bảo đảm"],
+};

@@ -21,6 +21,7 @@ export function ThesisLinks({ language, field }: { language: LearnLanguage; fiel
   const l = language === "vi" ? 1 : 0;
   return (
     <nav aria-label={l ? "Đề tài khóa luận theo ngành" : "Thesis topics by field"} className="mt-5 flex flex-wrap gap-x-5 gap-y-1 border-l-2 border-learn-accent pl-4">
+      <Link className={linkStyle} href="/use-cases/data-library">{l?"Thư viện dữ liệu":"Data library"}</Link>
       {(field ? [field] : fieldIds).map((id) => <Link key={id} href={thesisRootFor(id)} className={`${linkStyle} min-h-9 text-[14px]`}>{researchFields[id].title[l]} · {countTheses(id)} {l ? "đề tài" : "topics"}<ArrowRight size={14} aria-hidden="true" /></Link>)}
     </nav>
   );
@@ -53,6 +54,7 @@ export function ThesisCatalog({ field, language, query, group, access, novelty }
     <div className={maxWidth} lang={language}>
       <nav aria-label={l ? "Điều hướng đề tài" : "Thesis navigation"} className="flex flex-wrap gap-x-5 gap-y-1 text-[14px]">
         <Link href="/use-cases" className={`${linkStyle} min-h-9`}><ArrowLeft size={16} aria-hidden="true" />{l ? "Thư viện nghiên cứu" : "Research gallery"}</Link>
+        <Link href="/use-cases/data-library" className={linkStyle}>{l?"Thư viện dữ liệu":"Data library"}</Link>
         <Link href={`/use-cases/${field}/examples`} className={`${linkStyle} min-h-9`}>{l ? "Tình huống nghiên cứu" : "Research cases"}</Link>
         <Link href={`/use-cases/${field}/papers`} className={`${linkStyle} min-h-9`}>{l ? "Thư viện bài báo" : "Paper library"}</Link>
       </nav>
@@ -124,6 +126,7 @@ export function ThesisBrief({ field, group, language, topic }: { field: Research
         <p className="text-[14px] font-medium text-learn-accent">{group.label[l]} · {regions[topic.region]?.[l]} · {l ? "Đề tài" : "Topic"} {topic.id}</p>
         <h1 className="mt-2 break-words text-[30px] font-semibold leading-tight sm:text-[40px]">{topic.title[l]}</h1>
         <p className="mt-3 text-[16px] leading-7 text-learn-muted">{topic.question[l]}</p>
+        {(reports[topic.id]||study||creditStudies[topic.id])&&<Link href={"/use-cases/data-library?topic="+topic.id} className={linkStyle+" mt-3 text-sm"}>{l?"Dữ liệu và từ điển biến":"Dataset and dictionary"}</Link>}
         {scope && <div className="mt-4 border-l-2 border-learn-accent pl-4 text-[14px] leading-6">
           <strong>{l ? "Tổng thể nghiên cứu đề xuất" : "Proposed research population"} · {scope.label[l]}</strong>
           <p className="mt-1 text-learn-muted">{scope.design[l]}</p>
