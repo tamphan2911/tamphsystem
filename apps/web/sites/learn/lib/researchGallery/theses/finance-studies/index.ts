@@ -1,3 +1,4 @@
+import { finance4Studies } from "./market-structure/studies";
 import { finance3Studies } from "./equity-portfolios/studies";
 import { finance2Studies } from "./corporate-decisions/studies";
 import { finance1Studies } from "./bank-performance/studies";
@@ -44,3 +45,5 @@ register(225, "bank-performance", ["Bank performance and risk","Hiệu quả ho�
 register(235, "corporate-decisions", ["Corporate financial decisions","Quyết định tài chính doanh nghiệp"], finance2Studies);
 
 register(245, "equity-portfolios", ["Equity portfolios and risk","Danh mục cổ phiếu và quản trị rủi ro"], finance3Studies);
+
+register(255, "market-structure", ["Trading and fixed income","Giao dịch và thị trường trái phiếu"], finance4Studies);
