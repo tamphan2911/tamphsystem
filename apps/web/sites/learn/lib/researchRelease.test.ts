@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import {pilot,readingSet} from "./researchGallery/theses/researchDesign";
+import {lenses} from "./researchGallery/theses/lenses";
 import {getLibrary,profile,catalogEntries,dataTable} from "./researchGallery/theses/library";
 
 test("A content version covers exact observations and missingness, not topic names",()=>{
@@ -17,5 +19,24 @@ test("A content version covers exact observations and missingness, not topic nam
     assert.equal(resource.info.rows,file.length-1);
     assert.equal(!resource.info.rows,[2,3,113].includes(topic.id));
     assert(resource.uses.some(u=>u.topic.slug===topic.slug));
+  }
+});
+
+test("Thesis lenses have unique scope, distinct studies and reproducible results",()=>{
+  const ids=lenses.flatMap(s=>s.ids);
+  assert.equal(ids.length,new Set(ids).size);
+  for(const {topic,field} of catalogEntries){
+    if(field!=="finance-banking"&&field!=="fintech")continue;
+    const review=readingSet(topic)!;
+    assert.equal(new Set([topic.paper[2],...review.related.map(e=>e.topic.paper[2])]).size,3);
+    for(const l of [0,1] as const){
+      assert(review.lens.mechanism[l].length>80);
+      const p=pilot(topic,l)!;
+      assert.equal(!p.rows.length,[2,3,31,113].includes(topic.id));
+      for(const row of p.rows){
+        assert.equal(row.length,p.head.length);
+        assert(row.every(x=>x!==undefined&&(typeof x!=="number"||Number.isFinite(x))));
+      }
+    }
   }
 });

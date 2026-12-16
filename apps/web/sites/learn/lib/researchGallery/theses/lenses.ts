@@ -1,0 +1,155 @@
+import type {LocalText} from "../fields";
+
+export type Lens={ids:number[];label:LocalText;mechanism:LocalText;stress:LocalText};
+export const lenses:Lens[]=[
+  {
+    ids:[201,202,203,7,102,105,111],
+    label:["Funding costs and maturity","Chi phí và kỳ hạn nguồn vốn"],
+    mechanism:["Banks can meet growth through deposits, interbank lines or securities. Pricing and refinancing exposure depend on repricing dates, not simply on balances. Test whether the pattern persists for matched maturity and currency buckets.","Ngân hàng có thể huy động tiền gửi, vay liên ngân hàng hoặc phát hành giấy tờ có giá. Chi phí và rủi ro tái cấp vốn còn phụ thuộc ngày định giá lại. So các khoản cùng kỳ hạn và đồng tiền trước khi quy khác biệt cho loại nguồn vốn."],
+    stress:["Match one institution at two successive disclosure dates. Reconcile average and closing balances and exclude intra-group items; a change in accounting scope can masquerade as a funding shock.","Đối chiếu hai kỳ công bố liên tiếp của cùng ngân hàng. Phân biệt số bình quân với cuối kỳ và loại giao dịch nội bộ. Thay đổi phạm vi hợp nhất có thể bị nhầm với cú sốc nguồn vốn."],
+  },
+  {
+    ids:[204,226,8,103,109,110],
+    label:["Recognition of credit risk","Ghi nhận rủi ro tín dụng"],
+    mechanism:["Loan quality is a stock, provision expense a flow. A bank can recognize losses early, sell impaired loans or grow the denominator. Test whether a deterioration signal persists after holding portfolio growth constant.","Chất lượng dư nợ phản ánh trạng thái tại một thời điểm, còn chi phí dự phòng phát sinh trong kỳ. Ngân hàng có thể trích lập sớm, bán nợ hoặc tăng dư nợ. Kiểm tra tín hiệu suy giảm sau khi giữ cố định tăng trưởng danh mục."],
+    stress:["Build a roll-forward from opening problem loans through new impairments, recoveries and write-offs. Without those flows, describe ratios rather than inferring borrower transitions.","Lập bảng từ nợ xấu đầu kỳ, khoản mới chuyển nhóm, thu hồi đến khoản đã xử lý. Khi thiếu các dòng này, chỉ mô tả tỷ lệ, không suy ra từng khách hàng chuyển nhóm."],
+  },
+  {
+    ids:[205,239,240,243,52,59,149,150,161,163,168],
+    label:["Operating cycle and cash conversion","Chu kỳ kinh doanh và chuyển hóa tiền"],
+    mechanism:["Inventory ties up cash; trade credit delays the payment. Days can also rise mechanically when sales contract. Compare firms at the same point of the operating cycle and test whether the apparent financing gap survives a sales-volume control.","Tồn kho giữ vốn trong hàng hóa, còn tín dụng thương mại giúp hoãn thanh toán. Số ngày có thể tăng chỉ vì doanh thu giảm. So doanh nghiệp cùng giai đoạn của chu kỳ và kiểm tra chênh lệch vốn sau khi xét quy mô tiêu thụ."],
+    stress:["Rebuild a quarter from cumulative reports. Compare with the same quarter a year earlier, then remove firms with near-zero sales or costs. Show results with and without those observations.","Tách số quý từ số lũy kế. So cùng quý năm trước, sau đó loại doanh nghiệp có doanh thu hoặc giá vốn gần 0. Trình bày cả hai kết quả."],
+  },
+  {
+    ids:[206,208,241,55,56,155,156,167],
+    label:["Financing announcements and realized payouts","Công bố tài trợ và dòng tiền thực hiện"],
+    mechanism:["A board decision, entitlement date and cash settlement reflect different information sets. A credible commitment should also appear in cash flows after settlement. Separate the signaling hypothesis from changes driven by share count.","Ngày ra quyết định, ngày chốt quyền và ngày thanh toán phản ánh các tập thông tin khác nhau. Cam kết đáng tin phải được đối chiếu với dòng tiền sau thanh toán. Tách tín hiệu chính sách khỏi thay đổi do số cổ phiếu."],
+    stress:["Link announcements by issuer and event. Preserve cancellations, adjust for splits and compare the same share basis. Treat unexpired plans as pending, not failed.","Ghép thông báo theo tổ chức phát hành và sự kiện. Giữ kế hoạch hủy, điều chỉnh chia tách và quy đổi về cùng cơ sở cổ phiếu. Kế hoạch chưa hết hạn vẫn đang chờ thực hiện."],
+  },
+  {
+    ids:[207,129,130,131,138,54,62,63,158],
+    label:["Contract terms and rollover risk","Điều khoản hợp đồng và rủi ro đảo nợ"],
+    mechanism:["Promised maturity can differ from effective duration because of calls, covenants and early redemption. Test whether protection terms distinguish otherwise similar claims after conditioning on issuer risk.","Kỳ hạn cam kết có thể khác thời gian thực tế do quyền mua lại, ràng buộc và tất toán trước hạn. Kiểm tra liệu điều khoản bảo vệ còn phân biệt các khoản nợ tương đồng khi đã xét rủi ro bên phát hành."],
+    stress:["Pair contracts by currency, seniority and origination date. Mark observations still outstanding at the end of follow-up; a missing notice is not proof of default.","Ghép hợp đồng theo đồng tiền, thứ tự ưu tiên và ngày phát hành. Đánh dấu khoản còn lưu hành cuối kỳ theo dõi. Thiếu thông báo không chứng minh vỡ nợ."],
+  },
+  {
+    ids:[225,227,228,233,234,106,193,198],
+    label:["Scale, access and productive efficiency","Quy mô, khả năng tiếp cận và hiệu quả"],
+    mechanism:["A larger network spreads fixed costs but can raise coordination costs. More balances per outlet may reflect urban demand or concentrated lending rather than efficiency. Compare the result within similar business models.","Mạng lưới lớn giúp phân bổ chi phí cố định nhưng có thể làm tăng chi phí điều phối. Số dư mỗi điểm giao dịch cao còn có thể do nhu cầu đô thị hoặc vài khoản vay lớn. So lại trong nhóm cùng mô hình kinh doanh."],
+    stress:["Record entrants, exits and consolidations. Re-estimate with a stable cohort and remove each dominant institution in turn. Report who leaves the comparison and which conclusions reverse.","Ghi nhận gia nhập, rút lui và hợp nhất. Tính lại với mẫu cố định rồi lần lượt loại từng đơn vị lớn. Nêu rõ ai bị loại và kết luận nào đảo chiều."],
+  },
+  {
+    ids:[229,230,231,232,101,107,108,112,187,188],
+    label:["Capital resilience and profitability","Sức chống chịu của vốn và khả năng sinh lời"],
+    mechanism:["Higher leverage raises return on equity at a fixed asset return but reduces the cushion against losses. Separate the mechanical denominator effect from a persistent improvement in operations. Contrast high and low opening capital groups.","Với cùng mức sinh lời tài sản, đòn bẩy cao làm tăng ROE nhưng thu hẹp phần đệm hấp thụ lỗ. Tách tác động cơ học của mẫu số khỏi cải thiện hoạt động bền vững. So nhóm vốn đầu kỳ cao và thấp."],
+    stress:["Use opening capital, distinguish book ratios from regulatory capital and report both medians and downside outcomes. Retain observations of weak banks before restructuring.","Dùng vốn đầu kỳ, phân biệt tỷ lệ sổ sách và vốn theo quy định. Báo cáo trung vị cùng kết quả ở phần đuôi bất lợi. Giữ quan sát của ngân hàng yếu trước tái cơ cấu."],
+  },
+  {
+    ids:[235,236,237,51,53,68,152,153,166],
+    label:["Financing frictions and leverage","Ma sát tài trợ và đòn bẩy"],
+    mechanism:["A target debt ratio implies partial adjustment after a shock. A financing hierarchy instead links new borrowing to the internal funding deficit. Test whether firms with equal opening leverage but different operating cash flows adjust similarly.","Nếu có tỷ lệ nợ mục tiêu, doanh nghiệp sẽ điều chỉnh dần sau cú sốc. Theo trật tự phân hạng, vay mới phụ thuộc phần thiếu hụt vốn nội bộ. So doanh nghiệp cùng đòn bẩy đầu kỳ nhưng khác dòng tiền kinh doanh."],
+    stress:["Recompute leverage with lease obligations, split net borrowing from asset growth and repeat within industries. A lower debt ratio need not mean a repayment.","Tính lại đòn bẩy khi có nợ thuê, tách vay ròng khỏi tăng tài sản rồi so trong từng ngành. Tỷ lệ nợ giảm chưa chắc do trả nợ."],
+  },
+  {
+    ids:[238,242,57,65,67,154,162,165],
+    label:["Capital allocation under constraints","Phân bổ vốn khi bị ràng buộc"],
+    mechanism:["Investment can follow both project opportunities and available cash. A positive cash-flow slope need not indicate rationing if profitable opportunities also generate cash. Compare firms with similar demand growth but different refinancing needs.","Đầu tư phụ thuộc cơ hội dự án và tiền sẵn có. Hệ số dòng tiền dương chưa chứng minh hạn chế tín dụng vì cơ hội tốt cũng tạo tiền. So các doanh nghiệp có tăng trưởng cầu tương đương nhưng nhu cầu tái tài trợ khác nhau."],
+    stress:["Scale by opening assets, exclude the focal firm from peer aggregates and disclose the treatment of acquisitions. Compare the result after omitting one industry at a time.","Chia cho tài sản đầu kỳ, loại chính doanh nghiệp khỏi chỉ tiêu nhóm và nêu cách xử lý mua bán doanh nghiệp. Kiểm tra khi lần lượt bỏ từng ngành."],
+  },
+  {
+    ids:[244,1,2,3,4,5,6,58,113],
+    label:["Loss prediction and competing events","Dự báo tổn thất và biến cố cạnh tranh"],
+    mechanism:["Risk scores order borrowers or firms; calibrated probabilities also quantify frequency. When events are rare, an apparently accurate classifier can miss every loss. Define the population still at risk, horizon and exit rules before scoring.","Điểm rủi ro giúp sắp thứ tự, còn xác suất đã hiệu chỉnh phải phản ánh tần suất thực. Khi biến cố hiếm, mô hình có thể đạt độ chính xác cao dù bỏ sót mọi khoản lỗ. Xác định nhóm còn chịu rủi ro, kỳ dự báo và quy tắc rời mẫu trước khi chấm điểm."],
+    stress:["Keep related observations in one split. Compare event rates and prediction errors by cohort. For competing exits, tabulate cumulative incidence rather than treating prepaid exposures as defaults. Avoid recommending individual decisions from aggregate cells.","Giữ quan sát liên quan trong cùng tập. So tỷ lệ biến cố và sai số theo lứa. Khi nhiều lý do rời mẫu cạnh tranh, lập bảng xác suất tích lũy, không coi trả trước là vỡ nợ. Không dùng số gộp để quyết định cho cá nhân."],
+  },
+  {
+    ids:[245,250,251,252,29,71,82,83,141],
+    label:["Portfolio risk and effective diversification","Rủi ro danh mục và đa dạng hóa thực chất"],
+    mechanism:["Capital weights need not equal contributions to loss. Concentrated covariance can make an apparently broad basket behave like a single holding. Test whether a risk rule improves downside outcomes at comparable gross exposure.","Tỷ trọng vốn không nhất thiết bằng tỷ trọng đóng góp vào tổn thất. Khi các tài sản đồng biến mạnh, rổ nhiều mã có thể vận động như một mã. Kiểm tra khả năng hạn chế tổn thất ở cùng mức đầu tư."],
+    stress:["Freeze holdings before each evaluation block. Report drawdown, turnover, cash share and recovery time beside volatility. Count unfinished recoveries separately and vary transaction costs.","Chốt danh mục trước mỗi kỳ đánh giá. Báo cáo mức giảm từ đỉnh, vòng quay, tỷ trọng tiền mặt và thời gian phục hồi bên cạnh độ biến động. Tách chuỗi chưa phục hồi và thay đổi giả định chi phí."],
+  },
+  {
+    ids:[246,269,30,74,77,180],
+    label:["Joint tails and rare losses","Phụ thuộc đuôi và tổn thất hiếm"],
+    mechanism:["Average correlation describes central co-movement poorly when dependence intensifies in the tails. Define the adverse direction in both series and compare observed exceedance with its reference rate before judging diversification.","Tương quan bình quân dễ che khuất trường hợp các chuỗi phụ thuộc mạnh hơn ở đuôi phân phối. Xác định chiều bất lợi của từng chuỗi rồi so tần suất vượt ngưỡng với mức tham chiếu trước khi kết luận về đa dạng hóa."],
+    stress:["Count eligible tail days, not only hits. Vary quantiles, use blocks long enough to preserve volatility clustering and report a range for the tail rate. No exceptions in a small sample does not imply zero risk.","Đếm cả số ngày đủ điều kiện ở đuôi, không chỉ lần vượt ngưỡng. Đổi phân vị, lấy mẫu theo khối để giữ cụm biến động và báo cáo khoảng tần suất. Mẫu nhỏ không có lần vượt chưa có nghĩa rủi ro bằng 0."],
+  },
+  {
+    ids:[247,248,249,253,254,25,28,85,175,183],
+    label:["Return persistence and common risk","Tính dai dẳng của lợi suất và rủi ro chung"],
+    mechanism:["Common exposure can produce similar returns without imitation. A continuation pattern may also compensate systematic risk. Test whether it survives market adjustment, a new formation date and a different holding interval.","Cổ phiếu có thể cùng chiều vì chung nhân tố rủi ro chứ không phải bắt chước nhau. Xu hướng tiếp diễn cũng có thể là phần bù rủi ro. Kiểm tra sau khi điều chỉnh thị trường, đổi ngày lập danh mục và kỳ nắm giữ."],
+    stress:["Fix the universe at each formation date. Compare disjoint test blocks, then restore delisted names and corporate actions. Adjacent overlapping estimates are not independent replications.","Cố định danh sách mã theo từng ngày lập danh mục. So các kỳ kiểm định không chồng lấn rồi bổ sung mã hủy niêm yết và sự kiện quyền. Ước lượng chồng lấn không phải các lần kiểm định độc lập."],
+  },
+  {
+    ids:[255,256,257,24,132,133,134,139,140,78,174,176,179,184],
+    label:["Liquidity and information arrival","Thanh khoản và thời điểm nhận tin"],
+    mechanism:["Trading volume measures activity, not execution cost. A price change on little volume can reflect thin depth or a common news shock. Test whether the association remains after removing the market component.","Khối lượng phản ánh mức độ giao dịch chứ không phải chi phí khớp lệnh. Giá đổi mạnh khi ít giao dịch có thể do sổ lệnh mỏng hoặc tin chung. Kiểm tra sau khi loại biến động thị trường."],
+    stress:["Separate zero volume, missing sessions, suspensions and limit hits. Match exchange, pre-event turnover and weekday. Plot both sides of the event and use a placebo date before the announcement.","Phân biệt khối lượng bằng 0, thiếu phiên, tạm ngừng và chạm biên. Ghép theo sàn, thanh khoản trước sự kiện và thứ trong tuần. Vẽ trước và sau sự kiện, thử ngày giả trước công bố."],
+  },
+  {
+    ids:[258,259,264,34,80,135,136],
+    label:["Futures basis and contract migration","Chênh giá kỳ hạn và chuyển vị thế"],
+    mechanism:["Open interest measures outstanding positions while volume measures trades. Near expiry, rolling alone can change both without new directional information. A price gap can also compensate carry rather than imply arbitrage.","Vị thế mở là số hợp đồng còn hiệu lực, khối lượng là số đã giao dịch. Gần đáo hạn, chuyển kỳ hạn có thể làm cả hai thay đổi dù không có thông tin mới. Chênh giá còn phản ánh chi phí nắm giữ."],
+    stress:["Compare the same days to expiry across cycles. Do not splice different contracts without a roll rule. Remove delivery weeks and show whether any difference exceeds spread and funding costs.","So cùng số ngày còn lại đến đáo hạn giữa các chu kỳ. Không nối hợp đồng khi chưa có quy tắc chuyển kỳ. Bỏ tuần đáo hạn rồi so chênh lệch với chi phí vốn và chênh giá mua bán."],
+  },
+  {
+    ids:[260,261,262,263,26,27,127,128,137,76,182,199],
+    label:["Term structure and bond liquidity","Cấu trúc kỳ hạn và thanh khoản trái phiếu"],
+    mechanism:["A long yield combines expected short rates and a term premium. Curve changes can also reflect issuance and liquidity. Distinguish a parallel move from a change in slope or curvature before treating one maturity as a signal.","Lợi suất dài hạn bao gồm kỳ vọng lãi suất ngắn hạn và phần bù kỳ hạn. Phát hành và thanh khoản cũng làm đường cong thay đổi. Phân biệt dịch chuyển song song với thay đổi độ dốc hoặc độ cong trước khi dùng một kỳ hạn làm tín hiệu."],
+    stress:["Align quote date, residual maturity and coupon basis. Compare with unchanged yields and mark missing quotations. A basis-point movement is not a holding return without duration, accrual and price information.","Thống nhất ngày yết giá, kỳ hạn còn lại và cơ sở tính lãi. So với mốc lợi suất không đổi, đánh dấu ngày thiếu giá. Biến động điểm cơ bản chưa phải lợi suất nắm giữ nếu thiếu thời lượng, lãi tích lũy và giá."],
+  },
+  {
+    ids:[265,266,267,151,159,169,170,171,172,177,178,100,186],
+    label:["Exchange rates and information timing","Tỷ giá và thời điểm thông tin"],
+    mechanism:["A stronger dollar can raise export receipts in đồng while raising imported input costs. Equity prices also respond to news shared across markets. Test exposure after controlling for broad market moves and fix the quote convention first.","USD tăng giá vừa có thể làm tăng doanh thu xuất khẩu quy đổi vừa tăng chi phí nhập khẩu. Giá cổ phiếu còn phản ánh tin chung. Cố định chiều yết giá và kiểm tra độ nhạy sau khi kiểm soát thị trường."],
+    stress:["Timestamp each series in Vietnam time, retain the last actually available observation and rerun after excluding holiday gaps. Separate a contemporaneous association from a genuinely earlier predictor.","Quy thời điểm về giờ Việt Nam, chỉ dùng quan sát đã thực sự công bố rồi chạy lại khi bỏ các kỳ nghỉ. Phân biệt tương quan cùng kỳ với biến dự báo có sẵn từ trước."],
+  },
+  {
+    ids:[268,31,73,72,75,79,81,84,181,185],
+    label:["Time-series predictability","Khả năng dự báo chuỗi thời gian"],
+    mechanism:["Persistence makes the latest observed value a credible competitor. A richer signal has value only if it improves the same target over the same test dates after accounting for its publication lag.","Tính dai dẳng khiến giá trị mới nhất là mốc đối chiếu đáng kể. Biến bổ sung chỉ hữu ích nếu cải thiện dự báo cùng mục tiêu trên cùng ngày kiểm định sau khi tính độ trễ công bố."],
+    stress:["Freeze transformations before the test period. Advance the forecast origin one step at a time. Compare paired errors, remove the largest shock and assess the remaining gain with block resampling.","Chốt cách biến đổi trước kỳ kiểm định. Dịch mốc dự báo từng bước. So sai số theo cặp, loại cú sốc lớn nhất và đánh giá phần cải thiện còn lại bằng lấy mẫu theo khối."],
+  },
+  {
+    ids:[270,271,273,87,88,91,92,93,97,98,191,192,194,195],
+    label:["External balance sheets and debt service","Bảng cân đối đối ngoại và nghĩa vụ trả nợ"],
+    mechanism:["Rollover risk depends on maturity, currency and creditor concentration. Rising debt relative to income may reflect a shrinking denominator or currency revaluation. Decompose the two sides before attributing any change to new borrowing.","Rủi ro tái cấp vốn phụ thuộc kỳ hạn, đồng tiền và mức tập trung chủ nợ. Nợ trên thu nhập tăng có thể do mẫu số giảm hoặc đánh giá lại ngoại tệ. Tách hai phần trước khi quy cho vay mới."],
+    stress:["Align stock and flow dates. Keep suppressed cells missing. Recalculate using the same reporting perimeter and a common currency. Show the effect of data revisions separately from economic news.","Thống nhất mốc số dư và dòng tiền. Không thay số liệu bị ẩn bằng 0. Tính lại với phạm vi báo cáo và đồng tiền thống nhất. Tách ảnh hưởng điều chỉnh dữ liệu khỏi thông tin kinh tế mới."],
+  },
+  {
+    ids:[272,274,86,89,90,94,95,96,99,189,190,196,197,200],
+    label:["Financial development and macroeconomic cycles","Phát triển tài chính và chu kỳ kinh tế"],
+    mechanism:["A financial ratio can rise when GDP falls. Income, institutions and credit demand can jointly influence both variables. Compare within-country change against a fixed peer benchmark before interpreting convergence or divergence.","Tỷ lệ tài chính có thể tăng khi GDP giảm. Thu nhập, thể chế và cầu tín dụng cùng ảnh hưởng hai biến. So thay đổi trong từng nước với nhóm đối chiếu cố định trước khi kết luận hội tụ hay phân kỳ."],
+    stress:["Leave Vietnam out of its own peer median. Repeat with complete histories and common year effects. Distinguish an observed turning point from one inferred only after the data were revised.","Loại Việt Nam khỏi trung vị dùng để đối chiếu. Thử lại với chuỗi đủ năm và hiệu ứng năm chung. Phân biệt điểm ngoặt quan sát được lúc đó với điểm chỉ nhận thấy sau điều chỉnh."],
+  },
+  {
+    ids:[104,114,60,66],
+    label:["Concentration and correlated shocks","Tập trung và cú sốc tương quan"],
+    mechanism:["Equal sector weights do not imply equal exposure to a common shock. A dominant borrower can hide inside a diversified industry mix. Distinguish concentration of disclosed categories from risk at the ultimate counterparty level.","Tỷ trọng ngành bằng nhau chưa chắc dẫn đến mức phơi nhiễm bằng nhau trước cú sốc chung. Một khách hàng lớn có thể ẩn trong danh mục đa ngành. Phân biệt tập trung theo nhóm công bố và theo đối tác cuối cùng."],
+    stress:["Reconcile categories with the reported total. Recompute under broad and narrow mappings and bound the result when the residual bucket is split. Do not assign undisclosed counterparties invented identities.","Đối chiếu các nhóm với tổng công bố. Tính lại theo cách phân loại rộng và hẹp, xác định giới hạn khi tách phần còn lại. Không tự gán danh tính cho đối tác chưa công bố."],
+  },
+  {
+    ids:[16,17,18,20,22,115,116,117,118,119,121,122,123,124,125,126],
+    label:["Extraction and evidence quality","Trích xuất và chất lượng bằng chứng"],
+    mechanism:["A keyword is evidence of a mention, not proof of an economic event. Negation, units, amendments or tables spanning pages can reverse the meaning. Test whether context improves agreement with an independent human reading.","Từ khóa chỉ cho thấy nội dung được nhắc đến. Phủ định, đơn vị, bản đính chính hoặc bảng qua nhiều trang có thể đổi nghĩa. Kiểm tra liệu ngữ cảnh có giúp kết quả gần hơn với cách đọc độc lập của người thẩm định."],
+    stress:["Freeze an annotation manual, double-code a stratified sample including negatives and adjudicate disagreements. Hold out issuers and report precision, recall, missed pages and a quoted evidence location for each contested label.","Chốt quy tắc gán nhãn. Hai người đọc độc lập mẫu phân tầng có cả trường hợp âm và đối chiếu bất đồng. Tách tổ chức phát hành để kiểm định, báo cáo độ chính xác dương, độ bao phủ và vị trí bằng chứng cho nhãn tranh chấp."],
+  },
+  {
+    ids:[19,21,23,120,61,64,69,157,160],
+    label:["Reported earnings and information quality","Lợi nhuận báo cáo và chất lượng thông tin"],
+    mechanism:["Reported performance combines cash activity and accounting estimates. A revision or timing shift need not reflect a change in operations. Test whether the signal survives using the first available version rather than the revised one.","Kết quả báo cáo gồm giao dịch tiền và ước tính kế toán. Điều chỉnh số liệu hoặc thời điểm ghi nhận không nhất thiết phản ánh hoạt động thay đổi. Kiểm tra bằng phiên bản công bố đầu tiên thay vì bản điều chỉnh."],
+    stress:["Keep period end, filing time and revision date separate. Compare issuers with the same fiscal year-end. Reconcile the largest residual with notes before interpreting it as risk, never as proof of misconduct.","Phân biệt ngày kết thúc kỳ, ngày nộp và ngày đính chính. So doanh nghiệp cùng ngày khóa sổ. Đối chiếu phần dư lớn nhất với thuyết minh trước khi coi là rủi ro, không dùng để kết luận sai phạm."],
+  },
+  {
+    ids:[32,33,35,36,142,143,144,145,146,147,148],
+    label:["Digital-market fragmentation","Phân mảnh thị trường tài sản số"],
+    mechanism:["Venue rules, network congestion and quote currencies can separate observed prices or activity from executable liquidity. An apparent dislocation must persist after matching clocks, units and trading availability.","Quy tắc sàn, tắc nghẽn mạng và đồng định giá có thể khiến giá hoặc hoạt động quan sát khác thanh khoản có thể thực hiện. Cần ghép đúng giờ, đơn vị và trạng thái giao dịch trước khi kết luận bất thường."],
+    stress:["Keep original UTC stamps. Separate missing candles from zero volume, check token migrations and repeat outside outage periods. Do not translate a quoted spread into attainable profit without fees and depth.","Giữ giờ UTC gốc. Tách nến thiếu khỏi khối lượng bằng 0, kiểm tra đổi mã tài sản và loại kỳ gián đoạn. Không quy chênh giá niêm yết thành lợi nhuận khi thiếu phí và độ sâu."],
+  },
+  {
+    ids:[70,164,173],
+    label:["Event timing and abnormal returns","Thời điểm sự kiện và lợi suất bất thường"],
+    mechanism:["A disclosure can change expectations before cash moves. Anticipation and overlapping announcements can shift apparent reactions outside the event day. Compare abnormal returns with a pre-event benchmark.","Công bố có thể đổi kỳ vọng trước khi phát sinh dòng tiền. Dự đoán trước và tin trùng ngày có thể làm phản ứng lệch khỏi ngày sự kiện. So lợi suất bất thường với mốc trước sự kiện."],
+    stress:["Use first public timestamps and align after-close news to the next session. Adjust splits and dividends, remove overlaps and run a placebo on matched non-event dates.","Dùng thời điểm công bố đầu tiên, chuyển tin sau giờ đóng cửa sang phiên kế tiếp. Điều chỉnh chia tách và cổ tức, loại tin trùng và thử ngày đối chứng không có sự kiện."],
+  },
+];

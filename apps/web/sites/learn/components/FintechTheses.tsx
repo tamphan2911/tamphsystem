@@ -6,6 +6,7 @@ import { countTheses, filterTheses, paperHref, regions, thesisCatalogs, thesisRo
 import { fieldIds, researchFields, type ResearchField } from "../lib/researchGallery/fields";
 import { accessLabels, topicAccess, type Access, type Group, type Topic } from "../lib/researchGallery/theses/model";
 import { noveltyLevels, type NoveltyLevel } from "../lib/researchGallery/theses/novelty";
+import { StudyDesign } from "./StudyDesign";
 import { ReportGuide } from "./ReportGuide";
 import { reports } from "../lib/researchGallery/theses/report-labs/studies";
 import { CreditGuide } from "./CreditGuide";
@@ -133,6 +134,7 @@ export function ThesisBrief({ field, group, language, topic }: { field: Research
         </div>}
       </header>
       <div className={study?.demo.kind === "deposit-forecast" ? "w-full" : "max-w-4xl"}>
+        <StudyDesign topic={topic} l={l}/>
         {reports[topic.id] ? <ReportGuide topic={topic} field={field} l={l}/> : field==="fintech" && creditStudies[topic.id] ? <CreditGuide topic={topic} l={l}/> : study ? <ThesisDeepStudy topic={topic} study={study} language={language} /> : <>
         <Section title={l ? "Mức độ mới của đề tài" : "Proposed novelty"}>
           <NoveltyTag level={topic.novelty.level} l={l} />
