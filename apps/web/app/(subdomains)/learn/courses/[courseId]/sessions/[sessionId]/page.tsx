@@ -1,3 +1,4 @@
+import { SessionResearch } from "@/sites/learn/components/StudyCourses";
 import { localized, translator } from "@/sites/learn/lib/language";
 import { sessionDuration } from "@/sites/learn/lib/sessionDuration";
 import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
@@ -561,6 +562,7 @@ export default async function SessionPage({
         />
       )}
 
+      {isReading(session.type)&&!timed&&<SessionResearch course={courseId} title={session.title} l={lang}/>}
       </SessionAdvance>
     </article>
   );

@@ -8,6 +8,7 @@ import { accessLabels, topicAccess, type Access, type Group, type Topic } from "
 import { noveltyLevels, type NoveltyLevel } from "../lib/researchGallery/theses/novelty";
 import { StudyBookmark } from "./StudyBookmark";
 import { fitsPlan,planLabels,levels,readiness } from "../lib/researchGallery/theses/planning";
+import { StudyCourses } from "./StudyCourses";
 import { StudyDesign } from "./StudyDesign";
 import { ReportGuide } from "./ReportGuide";
 import { reports } from "../lib/researchGallery/theses/report-labs/studies";
@@ -158,6 +159,7 @@ export function ThesisBrief({ field, group, language, topic }: { field: Research
         <details className="border-t border-learn-border py-4"><summary className="cursor-pointer font-medium">{l?"Đánh giá khả thi dự kiến":"Feasibility estimate"}</summary>
           <dl>{planLabels(topic,l).map(([k,v])=><div key={k} className="grid gap-1 py-1 sm:grid-cols-2"><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         </details>
+        <StudyCourses topic={topic} group={group.slug} l={l}/>
         <StudyDesign topic={topic} l={l}/>
         {reports[topic.id] ? <ReportGuide topic={topic} field={field} l={l}/> : field==="fintech" && creditStudies[topic.id] ? <CreditGuide topic={topic} l={l}/> : study ? <ThesisDeepStudy topic={topic} study={study} language={language} /> : <>
         <Section title={l ? "Mức độ mới của đề tài" : "Proposed novelty"}>
