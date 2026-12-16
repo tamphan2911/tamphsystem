@@ -1,4 +1,5 @@
 import { seriesPrograms, seriesSklearn } from "../series-labs/programs";
+import { countryPrograms, countrySklearn } from "../country-labs/programs";
 import { firmPrograms } from "../firm-labs/programs";
 import { digitalPrograms } from "../digital-labs/programs";
 import { survivalRisk, survivalTree } from "./survival";
@@ -47,6 +48,7 @@ def emit(label, estimate, reference, extra):
 export const marketPrograms: Partial<Record<number,[string,string]>> = {
   ...digitalPrograms,
   ...firmPrograms,
+  ...countryPrograms,
   ...seriesPrograms,
   29: [`funds = groups("fund")
 tickers = sorted({r["ticker"] for r in rows})
@@ -345,7 +347,7 @@ def update(mean,var,value,elapsed):
             emit(name+" "+year,mean,value,np.median(peers))`],
 };
 
-export const sklearnIds = [...seriesSklearn,53,54,55,56,57,58,59,60,62,63,65,66,67,68,70,149,150,151,152,153,154,155,156,158,159,160,161,164,165,166,167,168,32,33,34,35,127,131,133,137,142,144,146];
+export const sklearnIds = [...countrySklearn,...seriesSklearn,53,54,55,56,57,58,59,60,62,63,65,66,67,68,70,149,150,151,152,153,154,155,156,158,159,160,161,164,165,166,167,168,32,33,34,35,127,131,133,137,142,144,146];
 
 export function marketNotebook(topic:Topic,l:0|1){
   const id=topic.id, guide=marketStudies[id]!, paper=primaryStudies[id]!;
@@ -364,6 +366,7 @@ import matplotlib.pyplot as plt
 import io
 stream = io.StringIO(Path("${filename}").read_text(encoding="utf-8-sig"))
 ${prepare}
+source_rows = rows.copy()
 data = pd.DataFrame(rows)
 display(data.head())
 display(data.nunique())
@@ -372,6 +375,7 @@ assert not data.duplicated().any()`);
   code(`mode = 0
 assert mode in range(${guide.modes[l].length})
 out = []
+rows = source_rows.copy()
 ${features}`);
   md(tr("## 3. Estimate and compare","## 3. Ước lượng và đối chiếu")+"\n\n$$"+guide.equation+"$$\n\n"+guide.interpret[l]);
   code(model+"\nresult = pd.DataFrame(out, columns="+JSON.stringify(guide.columns[l])+")\nassert len(result) and np.isfinite(result.iloc[:,1:].values).all()\ndisplay(result.head(10))");

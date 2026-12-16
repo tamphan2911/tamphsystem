@@ -1,4 +1,5 @@
 import series from "../series-labs/samples.json";
+import country from "../country-labs/samples.json";
 import firm from "../firm-labs/samples.json";
 import additional from "../firm-labs/additional.json";
 import digital from "../digital-labs/samples.json";
@@ -9,6 +10,7 @@ import observations from "./observations.json";
 export type ReportTable = (string|number|null)[][];
 export function observationsFor(id:number):ReportTable {
   if(id in series)return (series as Record<number,ReportTable>)[id]!;
+  if(id in country)return (country as Record<number,ReportTable>)[id]!;
   if(id in firm)return (firm as Record<number,ReportTable>)[id]!;
   if(id in additional)return (additional as Record<number,ReportTable>)[id]!;
   if(id in digital)return (digital as Record<number,ReportTable>)[id]!;

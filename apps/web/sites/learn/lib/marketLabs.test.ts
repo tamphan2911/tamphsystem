@@ -10,9 +10,9 @@ import { reports } from "./researchGallery/theses/report-labs/studies";
 import { reportNotebook } from "./researchGallery/theses/report-labs/notebook";
 
 test("Each new market study uses the same estimator in the browser and both notebooks",()=>{
-  const topics=thesisCatalogs.fintech.filter(g=>["markets","digital-assets","listed-firms","market-series"].includes(g.slug)).flatMap(g=>g.topics).filter(t=>(t.id>=127&&t.id<=184)||(t.id>=51&&t.id<=85&&t.id!==69&&t.id!==75)||(t.id>=32&&t.id<=36)||t.id===29);
-  assert.equal(topics.length,97);
-  assert.equal(new Set(topics.map(t=>t.paper[2])).size,97);
+  const topics=thesisCatalogs.fintech.filter(g=>["markets","digital-assets","listed-firms","market-series","country-finance"].includes(g.slug)).flatMap(g=>g.topics).filter(t=>(t.id>=127&&t.id<=200&&t.id!==189)||(t.id>=51&&t.id<=100&&t.id!==69&&t.id!==75)||(t.id>=32&&t.id<=36)||t.id===29);
+  assert.equal(topics.length,127);
+  assert.equal(new Set(topics.map(t=>t.paper[2])).size,127);
   for(const t of topics){
     const source=primaryStudies[t.id]!;
     assert.equal(source.license,"by");
@@ -32,6 +32,31 @@ test("Each new market study uses the same estimator in the browser and both note
       }
     }
   }
+});
+
+test("Country finance uses historical windows, correct units and observed country coverage",()=>{
+  const topics = thesisCatalogs.fintech.find(g=>g.slug==="country-finance")!.topics.filter(t=>t.id!==189);
+  assert.equal(topics.length,30);
+  for(const t of topics){
+    const [header,...rows]=observationsFor(t.id);
+    assert(rows.every(row=>row.length===header!.length&&row.every(v=>v!==null&&v!=="")));
+    for(const l of [0,1] as const){
+      const lab=marketInputs(t.id,l)!;
+      assert(lab.sampleNote);
+      assert.equal(lab.initial.length,3);
+      assert(lab.initial.some(a=>JSON.stringify(a)!==JSON.stringify(lab.initial[0])));
+    }
+  }
+  assert(observationsFor(90).slice(1).every(row=>Number(row[1])<=2017));
+  assert.equal(marketInputs(95,0)!.initial[0]!.length,17);
+  assert(observationsFor(190).some(r=>Number(r[2])<0));
+  assert.equal(observationsFor(199).slice(1).filter(r=>r[1]!==0).length,21);
+  for(const id of [88,196])for(const group of marketInputs(id,0)!.initial)
+    assert(group.every(r=>r[1]>=0&&r[1]<=1));
+  const [, ,gdpA,debtA,gdpB,debtB]=observationsFor(194).find(r=>r[0]==="Austria"&&r[1]===2024)!;
+  const austria=marketInputs(194,0)!.initial[2]!.find(r=>r[0]==="Austria")!;
+  assert.equal(austria[2],100);
+  assert(Math.abs(austria[3]-100*(Number(debtB)/Number(gdpB)-Number(debtA)/Number(gdpA)))<.000001);
 });
 
 test("Market series preserve publication order, gross dividend identity and event clocks",()=>{

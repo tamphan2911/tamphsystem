@@ -61,8 +61,9 @@ test("Peer training respects chronology and issuer holdout", () => {
 
 test("Only screened topics appear under Q1 and all expanded research questions are explicit",()=>{
   const reviewed=filterTheses("fintech","Q1").flatMap(g=>g.topics);
-  assert.equal(reviewed.length,149);
-  assert.deepEqual(reviewed.map(t=>t.id).sort((a,b)=>a-b),[1,2,3,4,5,6,7,8,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,...Array.from({length:35},(_,i)=>51+i),...Array.from({length:84},(_,i)=>101+i),189]);
+  assert.equal(reviewed.length,179);
+  assert.equal(new Set(reviewed.map(t=>t.paper[2].toLowerCase())).size,reviewed.length);
+  assert.deepEqual(reviewed.map(t=>t.id).sort((a,b)=>a-b),[1,2,3,4,5,6,7,8,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,...Array.from({length:150},(_,i)=>51+i)]);
   for(const topic of reviewed){
     const source=primaryStudies[topic.id]!;
     assert.equal(new URL(source.journal.rank).protocol,"https:");

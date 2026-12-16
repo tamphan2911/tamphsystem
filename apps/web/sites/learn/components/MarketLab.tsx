@@ -1,5 +1,6 @@
 "use client";
 
+import { ResearchDiagnostics } from "./ResearchDiagnostics";
 import { FirmDiagnostics } from "./FirmDiagnostics";
 import { useEffect, useRef, useState } from "react";
 import { ArrowDownWideNarrow, ChevronLeft, ChevronRight, Play, RotateCcw, Search } from "lucide-react";
@@ -84,6 +85,7 @@ export function MarketLab({id,l,modes,columns,chart,initial,code,sklearn,interpr
       <span role="status" data-fit-state={running?"busy":error?"error":fits[mode]?"fitted":"saved"}>{status}</span>
     </div>
     {sampleNote&&<p className="border-l-2 border-learn-accent pl-3 leading-6 text-learn-muted">{sampleNote}</p>}
+    <ResearchDiagnostics key={mode} id={id} rows={filtered} l={l} columns={columns}/>
     <FirmDiagnostics id={id} rows={filtered} l={l} mode={mode}/>
     <figure className="space-y-4 rounded-lg border border-learn-border bg-learn-raised p-4">
       {legend}

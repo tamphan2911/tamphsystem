@@ -1,0 +1,105 @@
+"use client";
+
+import { useState } from "react";
+
+type Row = [string,number,number,number];
+type Metric = [string,string];
+type Props = { id:number; rows:Row[]; l:0|1; columns:string[] };
+
+export function ResearchDiagnostics({id,rows,l,columns}:Props) {
+  const [focus,setFocus]=useState("");
+  if(!rows.length)return null;
+  const tr=(en:string,vi:string)=>l?vi:en;
+  const fmt=(n:number)=>n.toLocaleString(l?"vi-VN":"en-US",{maximumFractionDigits:3});
+  const mean=(f:(r:Row)=>number)=>rows.reduce((n,r)=>n+f(r),0)/rows.length;
+  const share=(test:(r:Row)=>boolean)=>fmt(100*mean(r=>Number(test(r))))+"%";
+  const count=(test:(r:Row)=>boolean)=>String(rows.filter(test).length);
+  const peak=(f:(r:Row)=>number)=>rows.reduce((a,r)=>f(r)>f(a)?r:a);
+  const gap=(r:Row)=>Math.abs(r[1]-r[2]);
+  const avg=(j:1|2|3):Metric=>[tr("Mean: ","TB: ")+columns[j],fmt(mean(r=>r[j]))];
+  const groups=()=>Array.from(new Set(rows.map(r=>r[3]))).sort((a,b)=>a-b).map((v):Metric=>[columns[3]+" "+v,count(r=>r[3]===v)]);
+  const loss=():Metric[]=>[avg(1),avg(2),[tr("Lower model error","Mô hình có sai số thấp hơn"),share(r=>r[1]<r[2])]];
+  const error=(obs:2|3):Metric[]=>{
+    const other=obs===2?3:2;
+    return ([1,other] as const).map((j):Metric=>["MAE · "+columns[j],fmt(mean(r=>Math.abs(r[j]-r[obs])))]);
+  };
+  function metrics():Metric[]{
+    switch(id){
+      case 71:return [avg(3),[tr("Positive follow-through","Tăng sau đó"),share(r=>r[3]>0)]];
+      case 72:case 78:return [[tr("Positive scores","Điểm dương"),count(r=>r[1]>0)],avg(2)];
+      case 73:case 79:case 81:case 84:case 172:case 181:case 183:return error(2);
+      case 74:return [[tr("Largest tail gap","Chênh lệch đuôi lớn nhất"),peak(gap)[0]],avg(3)];
+      case 76:return [avg(1),[tr("Matching signs","Cùng dấu"),share(r=>r[1]*r[2]>0)]];
+      case 77:case 80:case 83:case 88:case 89:case 191:case 198:return groups();
+      case 82:case 86:case 87:case 90:case 92:case 93:case 94:case 98:case 100:
+      case 176:case 185:case 192:case 197:return loss();
+      case 85:return [[tr("Wider later","Phân tán tăng"),share(r=>r[1]>r[2])],[tr("Adjusted p < 0.05","p hiệu chỉnh < 0,05"),count(r=>r[3]<.05)]];
+      case 91:return [[tr("Average USD gap (pp)","Lệch USD bình quân (đ.%)"),fmt(mean(gap))],[tr("Changed groups","Đã đổi nhóm"),count(r=>r[3]>0)]];
+      case 95:return [[tr("Largest reset probability","Xác suất đổi cao nhất"),peak(r=>r[1])[0]],avg(1)];
+      case 96:return [...loss(),avg(3)];
+      case 97:return [[tr("Domestic majority","Trong nước chiếm đa số"),count(r=>r[1]>50)],[tr("Most balanced","Cân bằng nhất"),peak(r=>r[3])[0]]];
+      case 99:return [avg(1),avg(2),[tr("Identical symbols","Trùng chuỗi ký hiệu"),count(r=>r[1]===0)]];
+      case 169:return [[tr("Detected breaks","Số điểm gãy"),count(r=>r[3]>0)],avg(2)];
+      case 170:return [[tr("Largest slope gap","Hệ số lệch nhiều nhất"),peak(gap)[0]],avg(3)];
+      case 171:return [[tr("Above null P95","Vượt P95 giả thuyết không"),count(r=>r[1]>r[2])],avg(1)];
+      case 173:return [[tr("Mean dividend effect (pp)","Tác động cổ tức TB (đ.%)"),fmt(mean(r=>r[1]-r[2]))],[tr("Largest difference","Chênh lệch lớn nhất"),peak(gap)[0]]];
+      case 174:return [[tr("Mean combined variance","Phương sai gộp TB"),fmt(mean(r=>r[1]+r[2]+r[3]))],avg(3)];
+      case 175:return [[tr("Highest isolation score","Điểm cô lập cao nhất"),peak(r=>r[1])[0]],avg(3)];
+      case 177:return ([1,3] as const).map(j=>["Brier · "+columns[j],fmt(mean(r=>((r[j]-r[2])/100)**2))]);
+      case 178:return [[tr("Fit MAE (pp)","MAE ước lượng (đ.%)"),fmt(mean(r=>Math.abs(r[2]-r[3])))],avg(1),avg(2)];
+      case 179:return [[tr("Best split","Mốc chia tốt nhất"),peak(r=>r[1])[0]],avg(2),avg(3)];
+      case 180:return [avg(1),avg(2),avg(3)];
+      case 182:return [[tr("Largest absolute FPCA loss","Mức lỗ FPCA lớn nhất theo trị tuyệt đối"),peak(r=>Math.abs(r[1]))[0]],avg(3)];
+      case 184:return [[tr("Unrecovered sessions","Phiên chưa phục hồi"),count(r=>r[3]===1)],[tr("Range above band","Biên độ vượt dải"),share(r=>r[2]>r[1])]];
+      case 186:return error(3);
+      case 187:return [[tr("Forecast MAE","MAE dự báo"),fmt(mean(r=>Math.abs(r[1]-r[3])))],[tr("Below peer median","Dưới trung vị nhóm"),count(r=>r[3]<r[2])]];
+      case 188:return [[tr("Break year","Năm gãy"),String(rows[0]![3])],[tr("Mean not regained","Chưa về bình quân"),count(r=>r[1]===2020-r[3])],[tr("Peak not regained","Chưa về đỉnh"),count(r=>r[2]===2020-r[3])]];
+      case 190:return [[tr("Largest absolute contrast","Chênh lệch chuẩn hóa lớn nhất"),peak(r=>Math.abs(r[1]))[0]],[tr("Net debt withdrawals","Số quý rút vốn nợ ròng"),count(r=>r[3]<0)]];
+      case 193:return [[tr("Above frontier","Trên biên"),count(r=>r[1]>r[2])],avg(3)];
+      case 194:return [[tr("Largest absolute revision","Điều chỉnh lớn nhất"),peak(r=>Math.abs(r[3]))[0]],avg(3)];
+      case 195:return [[tr("Largest residual (pp)","Phần dư lớn nhất (đ.%)"),peak(gap)[0]],[tr("Absolute z above 3","Trị tuyệt đối z trên 3"),count(r=>Math.abs(r[3])>3)]];
+      case 196:return [[tr("Ever linked to Vietnam","Từng cùng nhóm Việt Nam"),count(r=>r[1]>0)],[tr("Most frequent peer","Cùng nhóm nhiều nhất theo tỷ lệ"),peak(r=>r[1])[0]]];
+      case 199:return ["2Y","10Y"].flatMap(tenor=>{
+        const last=rows.filter(r=>r[0].startsWith(tenor)).sort((a,b)=>b[3]-a[3])[0];
+        return last?[[tenor+" · "+columns[1],fmt(last[1])] as Metric]:[];
+      });
+      case 200:return [[tr("Break probability above 90%","Xác suất gãy trên 90%"),count(r=>r[1]>90)],[tr("Declining life share","Tỷ trọng nhân thọ giảm"),count(r=>r[2]<0)]];
+      default:return [];
+    }
+  }
+  const entries=metrics();
+  if(!entries.length)return null;
+  const scatter=[77,78,80,83,88,91,93,96,97,99,175,180,191,193,195,196,198].includes(id);
+  const selected=rows.find(r=>r[0]===focus)??rows.find(r=>/^VN(M)?( |$)/.test(r[0]))??rows[0]!;
+  const scale=(j:1|2)=>{
+    const lo=Math.min(...rows.map(r=>r[j])), hi=Math.max(...rows.map(r=>r[j]));
+    return (r:Row)=>hi===lo ? .5 : (r[j]-lo)/(hi-lo);
+  };
+  const x=scale(1),y=scale(2);
+  return <section data-diagnostics={id} className="space-y-4">
+    <dl className="flex flex-wrap gap-x-8 gap-y-2 border-y border-learn-border py-3">
+      {entries.map(([label,value])=><div key={label}>
+        <dt className="text-xs text-learn-muted">{label}</dt>
+        <dd className="font-semibold tabular-nums">{value}</dd>
+      </div>)}
+    </dl>
+    {scatter&&<div className="grid items-center gap-5 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="min-w-0 text-xs text-learn-muted">
+        <div>{columns[2]} ↑ · {fmt(Math.min(...rows.map(r=>r[2])))} … {fmt(Math.max(...rows.map(r=>r[2])))}</div>
+        <div className="relative my-2 h-44 border-b border-l border-learn-border">
+          {rows.map(r=><button type="button" key={r[0]} title={r[0]+" · "+fmt(r[1])+" / "+fmt(r[2])}
+            aria-label={r[0]} aria-pressed={r===selected} onClick={()=>setFocus(r[0])}
+            tabIndex={-1} className="absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border border-learn-border bg-[var(--learn-accent,#167bba)] opacity-50 hover:opacity-100 aria-pressed:z-10 aria-pressed:bg-amber-600 aria-pressed:opacity-100 aria-pressed:ring-2 aria-pressed:ring-amber-600/30"
+            style={{left:(4+92*x(r))+"%",top:(95-90*y(r))+"%"}}/>)}
+        </div>
+        <div className="flex justify-between"><span>{fmt(Math.min(...rows.map(r=>r[1])))}</span><span>{columns[1]} →</span><span>{fmt(Math.max(...rows.map(r=>r[1])))}</span></div>
+      </div>
+      <div className="min-w-0">
+        <select aria-label={columns[0]} value={selected[0]} className="mb-3 w-full rounded-md border border-learn-border bg-learn-raised p-2" onChange={e=>setFocus(e.target.value)}>
+          {rows.map(r=><option key={r[0]} value={r[0]}>{r[0]}</option>)}
+        </select>
+        <dl className="space-y-2 text-[13px] tabular-nums">{([1,2,3] as const).map(j=><div className="flex justify-between gap-2" key={j}><dt>{columns[j]}</dt><dd className="font-semibold">{fmt(selected[j])}</dd></div>)}</dl>
+      </div>
+    </div>}
+  </section>;
+}

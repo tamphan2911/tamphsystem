@@ -530,9 +530,9 @@ export const primaryStudies: Partial<Record<number, Primary>> = {
       "Nghiên cứu ngành sản xuất Saudi Arabia liên hệ từng cấu phần chu kỳ tiền với hiệu quả kinh doanh. Phân tích phân vị cao giúp xem tình trạng thu hồi tiền chậm có kéo dài dù chu kỳ của doanh nghiệp điển hình ít thay đổi hay không."],
   },
   151: {
-    paper: ["How Do Firms Manage Their Foreign Exchange Exposure?","Journal of Risk and Financial Management · 2023","10.3390/jrfm16080359"], journal: jrfm, license: "by",
-    analysis: ["The hedging paper matches exposures and instruments by firm, year and currency, separating risk reduction from risk increase. A loan schedule establishes one leg only. Future foreign sales cannot be netted as cash on hand.",
-      "Bài báo ghép khoản mục rủi ro với công cụ phòng ngừa theo doanh nghiệp, năm và đồng tiền để nhận diện phần tăng hoặc giảm rủi ro. Lịch vay chỉ phản ánh một phía. Không thể lấy doanh thu ngoại tệ tương lai làm tiền hiện có."],
+    paper: ["Exchange Rate Volatility and Corporate Financial Stability in Eurozone vs. Non-Eurozone Firms","Journal of Risk and Financial Management · 2026","10.3390/jrfm19050352"], journal: jrfm, license: "by",
+    analysis: ["The European panel estimates currency volatility with rolling windows and GARCH for 80 listed firms. Its association with leverage does not measure contractual exposure. Match each liability against assets in the same currency before interpreting Vietnam's balance-sheet risk.",
+      "Nghiên cứu 80 doanh nghiệp niêm yết châu Âu đo biến động tỷ giá bằng cửa sổ trượt và GARCH. Tương quan với đòn bẩy không cho biết nghĩa vụ theo hợp đồng. Cần đối chiếu tài sản và nợ cùng đồng tiền trước khi diễn giải rủi ro của doanh nghiệp Việt Nam."],
   },
   152: {
     paper: ["Financial Distress Prediction in the Nordics: Early Warnings from Machine Learning Models","Journal of Risk and Financial Management · 2024","10.3390/jrfm17100432"], journal: jrfm, license: "by",
@@ -610,9 +610,9 @@ export const primaryStudies: Partial<Record<number, Primary>> = {
       "Bài báo về Hy Lạp và Síp đối chiếu thông tin vận hành với yếu tố khác giải thích lợi nhuận. Nhân tố thưa tóm tắt chỉ tiêu tương quan, không đo trực tiếp định phí. Cần so thời kỳ giảm và phục hồi doanh thu trong cùng nhóm."],
   },
   167: {
-    paper: ["The Different Dividend Signaling Effect under Tax Deduction around Ex-Right Day: Evidence from Taiwan Stock Exchange","Journal of Risk and Financial Management · 2022","10.3390/jrfm15110509"], journal: jrfm, license: "by",
-    analysis: ["The Taiwan study connects ex-right trading and tax treatment to dividend signals. It motivates keeping the announcement separate from the price adjustment. Excluding nearby ex-dates also selects companies with longer notice periods.",
-      "Bài báo Đài Loan liên hệ giao dịch không hưởng quyền và thuế với tín hiệu cổ tức. Phải tách ngày công bố khỏi ngày điều chỉnh giá. Loại các ngày chốt quyền quá gần cũng khiến mẫu thiên về công ty báo trước lâu hơn."],
+    paper: ["CEO Entrenchment and the Information in Dividend Decreases","Journal of Risk and Financial Management · 2025","10.3390/jrfm18100533"], journal: jrfm, license: "by",
+    analysis: ["The authors link hand-collected dividend cuts to executive entrenchment and find a weaker immediate price reaction in some firms. Cuts and suspensions have different later outcomes. Keep announcement and ex-dividend dates separate before testing persistent repricing.",
+      "Nhóm tác giả ghép thông tin giảm cổ tức thu thập thủ công với mức độ củng cố quyền lực của tổng giám đốc. Phản ứng giá ban đầu có thể yếu đi, còn giảm và ngừng trả có kết quả dài hạn khác nhau. Cần tách ngày công bố khỏi ngày không hưởng quyền để đo tác động kéo dài."],
   },
   168: {
     paper: ["The Relationship Between Earnings Management and Inventory Management in Emerging Markets: The Case of Moroccan Companies Listed on the Casablanca Stock Exchange","Journal of Risk and Financial Management · 2025","10.3390/jrfm18120711"], journal: jrfm, license: "by",
@@ -755,9 +755,9 @@ export const primaryStudies: Partial<Record<number, Primary>> = {
       "Nghiên cứu Campuchia xét truyền dẫn bất đối xứng vào giá tiêu dùng. Giá sản xuất khác về nhập khẩu và biên lợi nhuận. Mẫu Việt Nam năm năm không thể xác lập tác động dài hạn hay bất đối xứng."],
   },
   182: {
-    paper: ["Forecasting the Term Structure of Interest Rates with Dynamic Constrained Smoothing B-Splines","Journal of Risk and Financial Management · 2020","10.3390/jrfm13040065"], journal: jrfm, license: "by",
-    analysis: ["The paper estimates smooth yield curves with constrained B-splines rather than fixing the Nelson–Siegel shape. Our weighted PCA addresses a different step: reconstructing changes across irregularly spaced Vietnamese tenors, without fitting an entire term structure.",
-      "Bài báo dùng spline có ràng buộc để làm trơn đường cong thay vì cố định dạng Nelson–Siegel. PCA có trọng số trong bài tập giải quyết bước khác: tái tạo biến động ở các kỳ hạn Việt Nam cách không đều, không ước lượng toàn bộ cấu trúc kỳ hạn."],
+    paper: ["South African Government Bond Yields and the Specifications of Affine Term Structure Models","Journal of Risk and Financial Management · 2025","10.3390/jrfm18040204"], journal: jrfm, license: "by",
+    analysis: ["The South African study compares three-factor affine specifications across maturities. Negative factor correlations make parallel movements a restrictive assumption. Here weighted PCA reconstructs the Vietnamese curve changes; it does not estimate the paper's risk prices or affine dynamics.",
+      "Nghiên cứu Nam Phi so sánh các mô hình affine ba nhân tố theo kỳ hạn. Tương quan âm giữa nhân tố cho thấy giả định mọi kỳ hạn cùng dịch chuyển khá chặt. Bài thực hành dùng PCA có trọng số để tái tạo thay đổi đường cong Việt Nam, không ước lượng giá rủi ro hay động thái affine."],
   },
   183: {
     paper: ["Political Regimes, Stock Liquidity, and Information Asymmetry in a Global Context","Journal of Risk and Financial Management · 2024","10.3390/jrfm17080342"], journal: jrfm, license: "by",
@@ -768,6 +768,156 @@ export const primaryStudies: Partial<Record<number, Primary>> = {
     paper: ["Dynamic and Static Volatility Interruptions: Evidence from the Korean Stock Markets","Journal of Risk and Financial Management · 2022","10.3390/jrfm15030105"], journal: jrfm, license: "by",
     analysis: ["The Korean study compares static and dynamic volatility interruptions. A long Vietnamese suspension is institutionally different. Its value as a proxy lies in the design around reopening, not the duration of interruption.",
       "Bài Hàn Quốc so ngắt giao dịch tĩnh và động. Đình chỉ dài ở Việt Nam khác về thể chế. Điểm tham khảo là thiết kế quanh lúc mở lại, không phải thời gian ngắt."],
+  },
+  86: {
+    paper: ["Global Bank Capital and Liquidity after 30 Years of Basel Accords","Journal of Risk and Financial Management · 2020","10.3390/jrfm13040073"], journal: jrfm, license: "by",
+    analysis: ["The Basel review asks whether harmonized standards made international banks safer. Its key warning is that capital and liquidity rules interact. A high capital ratio alone need not identify a resilient system.",
+      "Bài tổng kết Basel xem xét liệu chuẩn mực chung có làm ngân hàng an toàn hơn. Quy định vốn và thanh khoản tác động qua lại nên không thể xếp hạng khả năng chống chịu chỉ bằng một tỷ lệ vốn."],
+  },
+  87: {
+    paper: ["Sustaining Economic Growth in Sub-Saharan Africa: Do FDI Inflows and External Debt Count?","Journal of Risk and Financial Management · 2021","10.3390/jrfm14040146"], journal: jrfm, license: "by",
+    analysis: ["The African study fits distributed lags of growth, FDI and external borrowing over 1990–2018. Long-run growth coefficients do not identify a near-term payment squeeze. Here the outcome is debt service relative to receipts.",
+      "Nghiên cứu tại châu Phi dùng mô hình phân phối trễ để xét tăng trưởng, FDI và nợ nước ngoài giai đoạn 1990–2018. Hệ số dài hạn không cho biết khi nào thiếu ngoại tệ trả nợ. Ở đây ta dự báo gánh nặng trả nợ so với nguồn thu."],
+  },
+  88: {
+    paper: ["Modeling and Simulating Cross Country Banking Contagion Risks","Journal of Risk and Financial Management · 2021","10.3390/jrfm14080351"], journal: jrfm, license: "by",
+    analysis: ["The paper studies how banking shocks could propagate through BIS and IMF links. Its scenarios depend on behavioral assumptions. This application uses only observed bilateral stocks to ask which borrowers share lenders.",
+      "Bài báo dùng liên kết từ BIS và IMF để phân tích đường lan truyền cú sốc ngân hàng. Kịch bản phụ thuộc giả định hành vi. Bài thực hành chỉ dùng dư nợ song phương quan sát được để xác định những nơi đi vay có chung nguồn vốn."],
+  },
+  89: {
+    paper: ["Bank Credit and Housing Prices in China: Evidence from a TVP-VAR Model with Stochastic Volatility","Journal of Risk and Financial Management · 2018","10.3390/jrfm11040090"], journal: jrfm, license: "by",
+    analysis: ["A time-varying VAR for China finds that housing and credit interact differently across lending categories. That motivates tracking two paths together. Alignment can reveal delayed similarity but cannot establish direction of causation.",
+      "Mô hình VAR có tham số biến thiên của Trung Quốc cho thấy quan hệ giá nhà và tín dụng thay đổi theo loại khoản vay. Vì vậy cần xét hai đường cùng lúc. Căn chỉnh thời gian giúp thấy chu kỳ lệch pha chứ không chứng minh chiều nhân quả."],
+  },
+  90: {
+    paper: ["Credit Deepening and Bank Asset Quality: Dynamic Early-Warning Evidence from 58 Countries","Journal of Risk and Financial Management · 2026","10.3390/jrfm19080594"], journal: jrfm, license: "by",
+    analysis: ["The 58-country panel relates lagged credit depth to subsequent loan deterioration using dynamic effects. NPLs may rise without a banking crisis, so this exercise independently dates first crisis years rather than relabeling high NPLs.",
+      "Nghiên cứu 58 nước xét độ sâu tín dụng kỳ trước và chất lượng khoản vay sau đó bằng mô hình động. Nợ xấu có thể tăng mà không có khủng hoảng. Ta dùng năm đầu khủng hoảng từ nguồn riêng thay vì gán nhãn bằng ngưỡng nợ xấu."],
+  },
+  91: {
+    paper: ["Troubles with the Chf Loans in Croatia: The Story of a Case Still Waiting to Be Closed","Journal of Risk and Financial Management · 2021","10.3390/jrfm14020075"], journal: jrfm, license: "by",
+    analysis: ["The Croatian CHF loan study relates borrowing choices to interest differentials and exchange risk. One country and one currency cannot measure global dependence. Compare the full three-currency composition, not just the largest amount.",
+      "Bài về khoản vay franc Thụy Sĩ tại Croatia phân tích chênh lệch lãi suất và rủi ro tỷ giá. Một nước và một đồng tiền chưa phản ánh mức phụ thuộc toàn cầu. Ta so cơ cấu ba đồng tiền thay vì chỉ nhìn khoản lớn nhất."],
+  },
+  92: {
+    paper: ["Growth and Debt: An Endogenous Smooth Coefficient Approach","Journal of Risk and Financial Management · 2019","10.3390/jrfm12010023"], journal: jrfm, license: "by",
+    analysis: ["The smooth-coefficient study allows debt and later growth to vary with institutions. A long growth horizon is useful for structural comparisons but not a near-term financing alarm. We estimate the nominal interest–growth gap instead.",
+      "Nghiên cứu cho hệ số nợ và tăng trưởng thay đổi theo thể chế. Tầm nhìn dài hữu ích để so cấu trúc nhưng không trực tiếp cảnh báo chi phí vốn năm tới. Bài này chuyển sang chênh lệch lãi suất và tăng trưởng danh nghĩa."],
+  },
+  93: {
+    paper: ["Global Financial Market Integration: A Literature Survey","Journal of Risk and Financial Management · 2023","10.3390/jrfm16120495"], journal: jrfm, license: "by",
+    analysis: ["The review of more than 380 studies shows how market integration depends on the indicator chosen. Net positions compress offsetting assets and liabilities. Gross holdings offer another lens, not evidence of unrestricted capital mobility.",
+      "Tổng quan hơn 380 nghiên cứu cho thấy cách đo quyết định cách hiểu hội nhập. Vị thế ròng làm mất các khoản tài sản và nghĩa vụ bù trừ nhau. Số gộp cho góc nhìn khác nhưng không chứng minh vốn tự do dịch chuyển."],
+  },
+  94: {
+    paper: ["A Novel Measure of Political Risk and Foreign Direct Investment Inflows","Journal of Risk and Financial Management · 2021","10.3390/jrfm14100482"], journal: jrfm, license: "by",
+    analysis: ["The political-risk study shows that country information can add to conventional FDI regressions. Explaining levels differs from flagging an abrupt decline. The pilot studies net inward FDI only, not a sudden stop in all gross flows.",
+      "Bài về rủi ro chính trị cho thấy thông tin quốc gia có thể bổ sung cho hồi quy FDI. Giải thích mức vốn khác với cảnh báo sụt giảm. Mẫu này chỉ xét FDI ròng vào, không gán là dừng đột ngột toàn bộ dòng vốn gộp."],
+  },
+  95: {
+    paper: ["On the Dynamic Relationship between Household Debt and Income Inequality in South Africa","Journal of Risk and Financial Management · 2023","10.3390/jrfm16100427"], journal: jrfm, license: "by",
+    analysis: ["A South African error-correction study links household debt to distributional dynamics. It addresses adjustment over decades, whereas debt service can turn quickly as rates reset. This exercise dates changes in payment burden rather than debt balances.",
+      "Nghiên cứu Nam Phi dùng mô hình hiệu chỉnh sai số để liên hệ nợ hộ gia đình với bất bình đẳng qua nhiều thập kỷ. Khi lãi suất được điều chỉnh, nghĩa vụ trả nợ có thể đổi nhanh hơn. Ta tìm thời điểm đổi gánh nặng chi trả chứ không xét số dư."],
+  },
+  96: {
+    paper: ["Financial Development, Financial Openness, and Policy Effectiveness","Journal of Risk and Financial Management · 2024","10.3390/jrfm17060230"], journal: jrfm, license: "by",
+    analysis: ["The cross-country policy study finds that the influence of financial development depends on its level. Equal current credit depth need not imply equal experience with leverage. Compare trajectories before attributing results to income groups.",
+      "Nghiên cứu nhiều nước cho thấy tác động của phát triển tài chính phụ thuộc mức phát triển. Cùng tỷ lệ tín dụng hôm nay chưa chắc có cùng lịch sử tích lũy nợ. Cần so cả quỹ đạo trước khi quy khác biệt cho nhóm thu nhập."],
+  },
+  97: {
+    paper: ["Sovereign Exposures of European Banks: It Is Not All Doom","Journal of Risk and Financial Management · 2022","10.3390/jrfm15020069"], journal: jrfm, license: "by",
+    analysis: ["The authors compare sovereign portfolios of 75 European banks across the debt crisis and later years. Risk–return behavior varies by region. The national snapshot measures concentration, not evidence that banks were pressured to buy domestic bonds.",
+      "Nhóm tác giả so danh mục trái phiếu chính phủ của 75 ngân hàng châu Âu trong và sau khủng hoảng nợ. Hành vi đánh đổi rủi ro và lợi nhuận khác nhau theo vùng. Ảnh chụp cấp quốc gia chỉ đo tập trung, không chứng minh ngân hàng bị ép mua."],
+  },
+  98: {
+    paper: ["Effects of Global Oil Price on Exchange Rate, Trade Balance, and Reserves in Nigeria: A Frequency Domain Causality Approach","Journal of Risk and Financial Management · 2019","10.3390/jrfm12010043"], journal: jrfm, license: "by",
+    analysis: ["The Nigerian study tests whether oil helps predict exchange rates, trade and reserves at particular frequencies. Dependence can vary by horizon. This annual experiment asks about import coverage, which also moves when imports change.",
+      "Nghiên cứu Nigeria kiểm tra khả năng dự báo tỷ giá, thương mại và dự trữ của giá dầu theo từng tần số. Quan hệ có thể đổi theo thời hạn. Bài này xét số tháng nhập khẩu được bảo đảm, vốn còn thay đổi theo nhập khẩu."],
+  },
+  99: {
+    paper: ["What Drives Non-Performing Loans? Evidence from Large Corporate Lending in Albania","Journal of Risk and Financial Management · 2026","10.3390/jrfm19110880"], journal: jrfm, license: "by",
+    analysis: ["The Albanian study separates corporate lending conditions and information sharing as explanations for bad loans. National NPL paths cannot isolate screening quality. They can identify comparable buildup and cleanup episodes for closer review.",
+      "Bài về Albania phân tích điều kiện cho vay doanh nghiệp và chia sẻ thông tin tín dụng để giải thích nợ xấu. Chuỗi quốc gia không tách được chất lượng thẩm định nhưng giúp tìm các đợt tích tụ và xử lý nợ tương đồng để nghiên cứu sâu."],
+  },
+  100: {
+    paper: ["Forecasting Commodity Prices Using the Term Structure","Journal of Risk and Financial Management · 2021","10.3390/jrfm14120585"], journal: jrfm, license: "by",
+    analysis: ["The term-structure study tests whether bond yields forecast commodity prices. This application changes direction: known commodity moves may help forecast real exchange rates through trade exposure, not through a presumed yield effect.",
+      "Nghiên cứu cấu trúc kỳ hạn kiểm tra lợi suất trái phiếu có dự báo giá hàng hóa không. Ở đây ta đổi hướng: giá nguyên liệu đã biết có thể giúp dự báo tỷ giá thực qua cơ cấu thương mại, không mặc định tác động từ lợi suất."],
+  },
+  185: {
+    paper: ["Monetary Policy via Bank Lending Channel: Evidence from Lending Decomposition","Journal of Risk and Financial Management · 2025","10.3390/jrfm18050249"], journal: jrfm, license: "by",
+    analysis: ["The Indonesian study disaggregates lending to identify regional differences in transmission. A national interest rate hides those differences. Here the estimand is the change in the annual average lending rate conditional on observed policy moves.",
+      "Bài về Indonesia tách tín dụng theo vùng và loại khoản vay để nhận diện khác biệt truyền dẫn. Lãi suất bình quân cả nước che khuất khác biệt đó. Bài thực hành ước lượng mức thay đổi lãi cho vay bình quân năm khi đã biết động thái điều hành."],
+  },
+  186: {
+    paper: ["The Spillover Effects of the US Unconventional Monetary Policy: New Evidence from Asian Developing Countries","Journal of Risk and Financial Management · 2020","10.3390/jrfm13080165"], journal: jrfm, license: "by",
+    analysis: ["The Asian spillover paper studies equities, yields and currencies using a panel VAR with external US shocks. Here the US policy rate is a comparator, not an identified shock. Regional policy changes supply common factors.",
+      "Bài về lan tỏa ở châu Á dùng VAR bảng với cú sốc Mỹ ngoại sinh để xét cổ phiếu, lợi suất và tỷ giá. Ở đây lãi suất Mỹ là mốc so chứ không phải cú sốc đã nhận dạng. Các nước khác cung cấp nhân tố chung."],
+  },
+  187: {
+    paper: ["Bank Leverage Restrictions in General Equilibrium: Solving for Sectoral Value Functions","Journal of Risk and Financial Management · 2025","10.3390/jrfm18090519"], journal: jrfm, license: "by",
+    analysis: ["The theoretical banking model highlights a stability–efficiency trade-off from limiting leverage after crises. It does not prescribe Vietnam's capital target. Compare the observed capital cushion with peers before considering policy mechanisms.",
+      "Mô hình lý thuyết chỉ ra đánh đổi giữa ổn định và hiệu quả khi hạn chế đòn bẩy sau khủng hoảng. Nghiên cứu không ấn định mục tiêu vốn cho Việt Nam. Trước khi bàn cơ chế chính sách cần so bộ đệm vốn thực tế với nhóm tương đồng."],
+  },
+  188: {
+    paper: ["A Panel Study on the Determinants of Profitability of Bulgarian Commercial Banks","Journal of Risk and Financial Management · 2026","10.3390/jrfm19020156"], journal: jrfm, license: "by",
+    analysis: ["The Bulgarian panel uses 21 banks to separate short-run ROA and ROE dynamics from long-run profitability. Aggregate ROA cannot reveal individual bank survival. It can show how long a regional compression lasts against a fixed benchmark.",
+      "Nghiên cứu 21 ngân hàng Bulgaria tách động thái ROA và ROE ngắn hạn khỏi khả năng sinh lời dài hạn. ROA toàn hệ thống không cho thấy từng ngân hàng tồn tại ra sao nhưng đo được thời gian lợi nhuận bị nén so với mốc cố định."],
+  },
+  190: {
+    paper: ["Relative Geopolitical Positioning and Foreign Direct Investment: Evidence from Cross-Border Capital Allocation","Journal of Risk and Financial Management · 2026","10.3390/jrfm19090669"], journal: jrfm, license: "by",
+    analysis: ["The study compares 36 investing countries relative to Vietnam over 2002–2022. Bilateral risk helps explain allocation but does not identify the financing instrument. The pilot uses Australian component flows, never estimated Vietnamese shares.",
+      "Bài báo so 36 nước đầu tư với Việt Nam trong giai đoạn 2002–2022. Rủi ro song phương giúp giải thích phân bổ vốn nhưng không xác định công cụ tài trợ. Mẫu dùng dòng vốn từng cấu phần của Úc, không suy diễn tỷ trọng Việt Nam."],
+  },
+  191: {
+    paper: ["The General Equilibrium Effects of Fiscal Policy with Government Debt Maturity","Journal of Risk and Financial Management · 2025","10.3390/jrfm18070396"], journal: jrfm, license: "by",
+    analysis: ["The fiscal model shows why debt maturity affects adjustment under different policy regimes. Public maturity in that model differs from the external stock here. The exercise measures shortening across borrowers, not a fiscal multiplier.",
+      "Mô hình tài khóa giải thích vì sao kỳ hạn nợ ảnh hưởng điều chỉnh dưới các chế độ khác nhau. Kỳ hạn nợ chính phủ trong bài khác tồn nợ nước ngoài ở đây. Ta đo thay đổi kỳ hạn của các bên đi vay, không ước lượng số nhân tài khóa."],
+  },
+  192: {
+    paper: ["Exchange Rate Volatility and Disaggregated Manufacturing Exports: Evidence from an Emerging Country","Journal of Risk and Financial Management · 2019","10.3390/jrfm12010012"], journal: jrfm, license: "by",
+    analysis: ["The export study finds exchange-rate volatility matters differently across products and destinations. A single debt ratio can therefore rise without new borrowing. Keep export and debt changes separate when explaining pressure.",
+      "Bài về xuất khẩu cho thấy tác động của biến động tỷ giá khác nhau theo mặt hàng và thị trường. Tỷ lệ nợ có thể tăng dù không vay mới. Khi giải thích áp lực cần tách biến động nợ khỏi biến động nguồn thu xuất khẩu."],
+  },
+  193: {
+    paper: ["Financial Inclusion and Growth Under Banking Fragility: Dynamic Panel Evidence from Latin America","Journal of Risk and Financial Management · 2026","10.3390/jrfm19110888"], journal: jrfm, license: "by",
+    analysis: ["The Latin American study compares an inclusion index with income and bank fragility using dynamic panels. Its mixed direction of association cautions against treating account growth as a cause of prosperity. Here branches are an input, not a welfare measure.",
+      "Bài về Mỹ Latinh dùng mô hình bảng động để xét tiếp cận tài chính, thu nhập và sức khỏe ngân hàng. Chiều quan hệ chưa rõ nên không thể xem mở tài khoản là nguyên nhân thịnh vượng. Chi nhánh ở đây là đầu vào, không đo phúc lợi."],
+  },
+  194: {
+    paper: ["Breakdown of Government Debt into Components in Euro Area Countries","Journal of Risk and Financial Management · 2022","10.3390/jrfm15020064"], journal: jrfm, license: "by",
+    analysis: ["The euro-area decomposition separates growth, budget balances and real rates. Those mechanisms change actual debt dynamics. A revised denominator can change the published debt ratio even with unchanged borrowing, a separate measurement problem.",
+      "Bài về khu vực euro tách tăng trưởng, ngân sách và lãi thực để giải thích diễn biến nợ. GDP được sửa lại vẫn làm tỷ lệ công bố thay đổi dù không vay thêm. Đây là vấn đề đo lường khác với cơ chế kinh tế."],
+  },
+  195: {
+    paper: ["Are the Current Account Imbalances on a Sustainable Path?","Journal of Risk and Financial Management · 2020","10.3390/jrfm13090201"], journal: jrfm, license: "by",
+    analysis: ["The current-account study tests long-run sustainability through export–import relationships. That evidence concerns transactions, not mark-to-market wealth. Linking the flow accounts to net positions exposes otherwise unexplained movements.",
+      "Bài về tài khoản vãng lai kiểm tra tính bền vững dài hạn qua quan hệ xuất nhập khẩu. Kết quả đó nói về giao dịch chứ không phải giá trị tài sản theo giá thị trường. Ghép dòng với vị thế ròng làm rõ phần thay đổi chưa giải thích."],
+  },
+  196: {
+    paper: ["Dynamics of Funding Liquidity and Risk-Taking: Evidence from Commercial Banks","Journal of Risk and Financial Management · 2021","10.3390/jrfm14060281"], journal: jrfm, license: "by",
+    analysis: ["The bank-level GMM study relates liquidity to risk taking and tests alternative funding measures. An aggregate comparison cannot recover its causal parameters. It can test whether the choice of liquidity indicators changes Vietnam's peers.",
+      "Bài dùng GMM cấp ngân hàng để xét thanh khoản và chấp nhận rủi ro với nhiều thước đo nguồn vốn. So tổng hợp không xác định được hệ số nhân quả đó nhưng kiểm tra được nhóm so sánh của Việt Nam có phụ thuộc chỉ tiêu không."],
+  },
+  197: {
+    paper: ["Causality between Financial Development and Foreign Direct Investment in Asian Developing Countries","Journal of Risk and Financial Management · 2022","10.3390/jrfm15050195"], journal: jrfm, license: "by",
+    analysis: ["The Asian analysis uses Granger tests and system GMM to study two-way links between FDI and financial development. Predictive content may not survive out of sample. This lab asks whether adding FDI helps forecast credit, not whether FDI causes lending.",
+      "Nghiên cứu châu Á dùng kiểm định Granger và GMM hệ thống để xét quan hệ hai chiều giữa FDI và phát triển tài chính. Quan hệ trong mẫu có thể mất khi dự báo. Ta hỏi thêm FDI có giúp dự báo tín dụng, không kết luận FDI gây ra cho vay."],
+  },
+  198: {
+    paper: ["Financial Inclusion and Economic Growth in Sub-Saharan Africa—A Panel ARDL and Granger Non-Causality Approach","Journal of Risk and Financial Management · 2023","10.3390/jrfm16060299"], journal: jrfm, license: "by",
+    analysis: ["The African study combines inclusion indicators and examines their relationship with growth. An index can conceal opposing signals: credit can deepen while account access stagnates. The two dimensions remain separate here.",
+      "Bài về châu Phi tổng hợp chỉ tiêu tiếp cận tài chính để xét quan hệ với tăng trưởng. Chỉ số chung có thể che hai chiều trái ngược: tín dụng tăng trong khi độ phủ tài khoản trì trệ. Vì vậy ta giữ riêng hai chiều."],
+  },
+  199: {
+    paper: ["Monetary Policy Shocks in Open Economies and the Inflation Unemployment Trade-Off: The Case of the Euro Area","Journal of Risk and Financial Management · 2022","10.3390/jrfm15040146"], journal: jrfm, license: "by",
+    analysis: ["The euro-area VAR study shows why foreign policy interactions matter when identifying monetary shocks. An announced rate change includes anticipated news. This US pilot measures conditional yield associations, not a surprise response for Vietnam.",
+      "Bài VAR khu vực euro nêu vai trò của tương tác chính sách quốc tế khi nhận dạng cú sốc. Mức thay đổi lãi suất công bố gồm cả phần đã dự kiến. Mẫu Mỹ chỉ đo liên hệ với lợi suất, không phải phản ứng bất ngờ của Việt Nam."],
+  },
+  200: {
+    paper: ["When Inflation Returned: The Divergence of Life and Non-Life Insurance and the Role of Banks in 44 Economies, 2021–2023","Journal of Risk and Financial Management · 2026","10.3390/jrfm19110934"], journal: jrfm, license: "by",
+    analysis: ["The 44-economy study links the post-2021 inflation surge to a weaker life/non-life premium ratio. Our older panel cannot replicate that episode. It tests how often similar shifts appeared before the surge without imposing a date.",
+      "Bài nghiên cứu 44 nền kinh tế liên hệ lạm phát sau 2021 với tỷ số phí nhân thọ trên phi nhân thọ giảm. Mẫu cũ không kiểm định lại giai đoạn đó mà hỏi thay đổi tương tự từng xảy ra trước đây không, không ấn định năm."],
   },
   189: cogent("Financial development, inclusion, credit supply and economic growth: an empirical study of East Africa", 2026, "2025.2609348",
     bi("The paper uses annual observations for seven countries over 1990–2023, principal components and dynamic panels with heterogeneous responses. Credit supply matters in the short run; long-run patterns also involve development and inclusion. Compare Vietnam with eligible ASEAN and income peers, estimating index weights in training years only. Distinguish a drop in GDP from a surge in credit before labelling a divergence. The Vietnam chart is descriptive and does not establish the paper’s long-run relationships.",

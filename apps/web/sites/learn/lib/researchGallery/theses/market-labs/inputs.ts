@@ -3,10 +3,11 @@ import { marketPrograms, prepare, sklearnIds } from "./programs";
 import { marketStudies } from "./studies";
 import capital from "./fits.json";
 import series from "../series-labs/fits.json";
+import country from "../country-labs/fits.json";
 import firm from "../firm-labs/fits.json";
 import digital from "../digital-labs/fits.json";
 
-const fits={...capital,...series,...digital,...firm};
+const fits={...capital,...series,...country,...digital,...firm};
 
 export function marketInputs(id:number,l:0|1) {
   const study=marketStudies[id],program=marketPrograms[id];
@@ -20,5 +21,5 @@ export function marketInputs(id:number,l:0|1) {
   const data=JSON.stringify(reportCsv(id));
   return {id,l,initial,code:["import io","stream = io.StringIO("+data+")",prepare,...program].join("\n"),
     sklearn:sklearnIds.includes(id), count:observationsFor(id).length-1,
-    sampleNote:id in series||id in firm?study.dataNote?.[l]:undefined, columns:study.columns[l],modes:study.modes[l],chart:study.chart,interpret:study.interpret[l]};
+    sampleNote:id in series||id in country||id in firm?study.dataNote?.[l]:undefined, columns:study.columns[l],modes:study.modes[l],chart:study.chart,interpret:study.interpret[l]};
 }
