@@ -19,7 +19,7 @@ const fit = (id:number)=>marketInputs(id,0)!.initial;
 
 test("Finance research labs stay in their field and match the bilingual notebook estimators",()=>{
   const reviewed = filterTheses(field,"Q1").flatMap(g=>g.topics);
-  assert.equal(reviewed.length,58);
+  assert.equal(reviewed.length,63);
   const papers = new Set(thesisCatalogs.fintech.flatMap(g=>g.topics.map(t=>t.paper[2])));
   for(const t of reviewed){
     assert(!papers.has(t.paper[2]));

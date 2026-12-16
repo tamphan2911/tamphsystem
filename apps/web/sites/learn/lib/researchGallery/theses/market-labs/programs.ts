@@ -1,4 +1,6 @@
 import { regionalPrograms } from "../regional-studies/programs";
+import { vietnamPrograms } from "../vietnam-studies/programs";
+import { vietnamStudies } from "../vietnam-studies";
 import { finance1Programs, finance1Sklearn } from "../finance-studies/bank-performance/programs";
 import { finance2Programs, finance2Sklearn } from "../finance-studies/corporate-decisions/programs";
 import { finance3Programs, finance3Sklearn } from "../finance-studies/equity-portfolios/programs";
@@ -55,6 +57,7 @@ def emit(label, estimate, reference, extra):
 // Splitting preparation and estimation keeps the notebook cells identical to the lab.
 export const marketPrograms: Partial<Record<number,[string,string]>> = {
   ...regionalPrograms,
+  ...vietnamPrograms,
   ...digitalPrograms,
   ...bankManagementPrograms,
   ...finance1Programs,
@@ -373,9 +376,11 @@ export function marketNotebook(topic:Topic,l:0|1){
   const code=(source:string)=>cells.push({id:"code-"+cells.length,cell_type:"code",metadata:{},execution_count:null,outputs:[],source});
   const tr=(en:string,vi:string)=>l?vi:en;
   const filename=topic.slug+".csv";
+  const research=vietnamStudies[id];
   md("# "+guide.title[l]+"\n\n"+topic.question[l]+"\n\n["+paper.paper[0]+"](https://doi.org/"+paper.paper[2]+")\n\n"+paper.analysis![l]);
   md(tr("## 1. Audit the sample\nPut the downloaded CSV beside this notebook. Use a Python 3 kernel with numpy, pandas, matplotlib and scikit-learn. Run from the top when you change inputs; never fill a missing observation with zero.",
     "## 1. Kiểm tra dữ liệu\nĐặt tệp CSV đã tải cùng thư mục với sổ tay. Chọn môi trường Python 3 có numpy, pandas, matplotlib và scikit-learn. Mỗi lần thay dữ liệu, chạy lại từ đầu. Không tự thay giá trị thiếu bằng số 0.")+"\n\n"+guide.dataNote![l]);
+  if(research)md("### "+tr("Scope and data lineage","Phạm vi và nguồn dữ liệu")+"\n\n"+research.dataNote[l]+"\n\n"+research.sources.map(([name,url])=>"- ["+name+"]("+url+")").join("\n"));
   code(`from pathlib import Path
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -402,6 +407,20 @@ ax.set_title(${JSON.stringify(guide.title[l])})
 ax.set_xlabel("${tr("Result row","Dòng kết quả")}")
 plt.tight_layout()
 plt.show()`);
+  if(research){
+    md("## 5. "+tr("Sensitivity across specifications","Kiểm tra độ nhạy theo từng cách ước lượng")+"\n\n"+research.report[l]);
+    code(`def compare_modes(mode):
+    rows = [r.copy() for r in source_rows]
+    out = []
+    def emit(label, estimate, reference, extra):
+        out.append([str(label)] + [round(float(v), 6) for v in (estimate, reference, extra)])
+${(features+"\n"+model).split("\n").map(line=>"    "+line).join("\n")}
+    return pd.DataFrame(out, columns=${JSON.stringify(guide.columns[l])})
+variants = {label: compare_modes(i) for i,label in enumerate(${JSON.stringify(guide.modes[l])})}
+pd.testing.assert_frame_equal(result, list(variants.values())[mode])
+display(pd.concat(variants).round(5))`);
+    md("## 6. "+tr("Beyond this pilot","Mở rộng ngoài mẫu thực hành")+"\n\n"+research.extension[l]+"\n\n"+research.protocol[l]);
+  }
   if(id===225){
     md(tr("### Fixed cohort and merger check\nUse the same banks in every eligible year. Recalculate both denominators, then compare first negative gaps. In the last year combine the first two lenders without changing total lending. Verify the HHI identity.",
       "### Cố định nhóm và kiểm tra sáp nhập\nChỉ giữ ngân hàng có mặt trong mọi năm đủ điều kiện. Tính lại hai mẫu số rồi tìm năm đầu có chênh lệch âm. Ở năm cuối, gộp hai ngân hàng có dư nợ lớn nhất mà không đổi tổng dư nợ và kiểm tra đẳng thức HHI."));

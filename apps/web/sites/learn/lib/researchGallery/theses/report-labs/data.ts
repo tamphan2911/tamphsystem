@@ -1,5 +1,6 @@
 import { financeStudies } from "../finance-studies";
 import bankPerformance from "../finance-studies/bank-performance/samples.json";
+import { vietnamTables } from "../vietnam-studies/tables";
 import regional from "../regional-studies/samples.json";
 import series from "../series-labs/samples.json";
 import country from "../country-labs/samples.json";
@@ -17,6 +18,7 @@ export function observationsFor(id:number):ReportTable {
   const sourceId=financeStudies[id]?.sourceId;
   if(sourceId!==undefined) return observationsFor(sourceId);
   if(id in bankPerformance)return (bankPerformance as Record<number,ReportTable>)[id]!;
+  if(vietnamTables[id])return vietnamTables[id];
   if(id in regional)return (regional as Record<number,ReportTable>)[id]!;
   if(id in series)return (series as Record<number,ReportTable>)[id]!;
   if(id in country)return (country as Record<number,ReportTable>)[id]!;

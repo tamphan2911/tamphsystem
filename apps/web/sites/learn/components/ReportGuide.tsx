@@ -1,3 +1,4 @@
+import { vietnamStudies } from "../lib/researchGallery/theses/vietnam-studies";
 import { ConcentrationGuide } from "./ConcentrationGuide";
 import Link from "next/link";
 import type { ResearchField } from "../lib/researchGallery/fields";
@@ -23,6 +24,7 @@ export function ReportGuide({topic,field="fintech",l}:{topic:Topic;field?:Resear
   const tr=(a:string,b:string)=>l?b:a;
   const path="/api/learn/theses/"+topic.slug+"/";
   const study=marketStudies[id];
+  const research=vietnamStudies[id];
   const sec=[18,19,21,22,23,118,119,120].includes(id);
   const forecast=[19,23,120].includes(id);
   const market=id===24||id===25;
@@ -88,6 +90,7 @@ export function ReportGuide({topic,field="fintech",l}:{topic:Topic;field?:Resear
       <h2 className={heading}>5. {tr("Extend the study","Mở rộng nghiên cứu")}</h2>
       <p className="text-learn-text">{topic.method}</p>
       <p>{p.extension[l]}</p>
+      {research&&<><p>{research.protocol[l]}</p><h3 className="font-semibold text-learn-text">{tr("Tables, figures and conclusions","Bảng, đồ thị và kết luận")}</h3></>}
       <p>{study?topic.design[l]:p.dataNote?tr("Record the first and last test date, units and number of usable windows. Plot the benchmark and held-out values, then compare losses against an alternative using exactly those dates.","Ghi ngày đầu và cuối tập thử, đơn vị và số cửa sổ đủ dữ liệu. Vẽ kết quả đối chứng cùng số thực tế, sau đó so sai số với phương pháp khác trên đúng các ngày đó."):market?tr("Include a table of weekly coverage and a separate test for shortened weeks. Show how the conclusion changes if the least liquid securities are missing. Label return-based results as descriptive until corporate actions have been reconciled.",
         "Lập bảng độ phủ từng tuần và kiểm tra riêng tuần ít phiên. Nêu ảnh hưởng của việc thiếu mã kém thanh khoản nhất. Chỉ mô tả kết quả theo lợi suất khi chưa đối chiếu các sự kiện doanh nghiệp."):forecast?tr("Tabulate forecasts by cutoff date, showing the observation window, baseline, estimate and realised value. Plot paired errors. Report when the more complex model loses and avoid explanations that rely on future information.",
         "Lập bảng theo ngày dự báo với cửa sổ quan sát, dự báo đối chứng, dự báo mới và giá trị thực. Vẽ sai số từng cặp. Nêu trường hợp mô hình phức tạp kém hơn và không giải thích bằng thông tin chưa có lúc dự báo."):
