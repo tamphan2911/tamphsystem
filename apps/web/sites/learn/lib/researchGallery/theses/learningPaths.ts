@@ -25,6 +25,7 @@ export function skills(group:string,t:Topic):Skill[]{
     "investment-financing":"firm","corporate-decisions":"firm","equity-portfolios":"investment",
     "market-structure":"stock","international-finance":"macro","business-apps":"commerce",payments:"commerce",
     "vietnam-business":"regression","economic-development":"macro","labor-trade":"macro",ecommerce:"commerce",
+    "business-environment":"firm","economic-transformation":"macro",
   };
   const domain=/bond|yield curve|auction/i.test(t.title[0])?"bond":core[group]??"design";
   const method:Skill=/cluster|distance|extract|text|classif|segment|topic model/i.test(t.method)?"mining":

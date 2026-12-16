@@ -51,12 +51,13 @@ type Props = {
 
 function findRoute(slug: string[] = []) {
   const [field, topic] = slug;
+  if(slug.length===1&&field==="ecommerce")permanentRedirect("/use-cases/business/theses?group=ecommerce");
   if(slug.length===1&&field==="workspace")return {kind:"workspace"} as const;
   if(slug.length===1&&field==="data-library")return {kind:"data-library"} as const;
   if (!slug.length) return { kind: "index" } as const;
   if (field && isResearchField(field)) {
     if (slug.length === 1 || (slug.length === 2 && topic === "theses")) return { kind: "theses", field } as const;
-    if ((field === "fintech" || field === "finance-banking") && slug.length === 4 && topic === "theses" && slug[2] && slug[3] === "lab") {
+    if (slug.length === 4 && topic === "theses" && slug[2] && slug[3] === "lab") {
       const thesis = getThesis(slug[2], field);
       const study = detailedFintech[slug[2]];
       const report=thesis && reports[thesis.topic.id];

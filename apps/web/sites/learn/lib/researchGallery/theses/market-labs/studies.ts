@@ -1,4 +1,5 @@
 import type { LocalText } from "../../fields";
+import { regionalStudies } from "../regional-studies";
 import { financeStudies } from "../finance-studies";
 import type { Exercise } from "../report-labs/studies";
 
@@ -18,6 +19,7 @@ export type MarketStudy = Exercise & {
 
 export const marketStudies: Partial<Record<number,MarketStudy>> = {
   ...financeStudies,
+  ...regionalStudies,
   ...digitalStudies,
   ...bankManagementStudies,
   ...investmentStudies,

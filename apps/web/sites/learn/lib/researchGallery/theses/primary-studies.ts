@@ -1,6 +1,7 @@
 import { bi, type LocalText } from "../fields";
 import type { Paper } from "./model";
 import { financeStudies } from "./finance-studies";
+import { regionalStudies } from "./regional-studies";
 
 const finance = {
   subject: bi("Finance", "Tài chính"), score: "5.9",
@@ -41,7 +42,7 @@ const cogent = (title: string, year: number, doi: string, analysis?: LocalText):
 
 // Screening is per study. An author manuscript, an ABDC grade or an SJR quartile is not enough.
 export const primaryStudies: Partial<Record<number, Primary>> = {
-  ...Object.fromEntries(Object.entries(financeStudies).map(([id, study]): [string, Primary] => [
+  ...Object.fromEntries(Object.entries({...financeStudies,...regionalStudies}).map(([id, study]): [string, Primary] => [
     id, { paper: study.paper, journal: jrfm, license: "by", analysis: study.analysis },
   ])),
   205: {

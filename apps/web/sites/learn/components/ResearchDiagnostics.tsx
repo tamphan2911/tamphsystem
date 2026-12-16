@@ -114,13 +114,24 @@ export function ResearchDiagnostics({id,rows,l,columns}:Props) {
       case 270:return [[tr("Borrowers with rising concentration","Số bên vay có mức tập trung tăng"),count(r=>r[1]>r[2])],[tr("Increased in both years","Tăng trong cả hai năm"),count(r=>r[1]>r[3]&&r[3]>r[2])]];
       case 271:return [avg(3),[tr("Years above regional median","Số năm trên trung vị khu vực"),count(r=>r[1]>r[2])]];
       case 272:return [avg(1),avg(2),[tr("Less volatile than peer median","Ít biến động hơn trung vị nhóm"),share(r=>r[1]<r[2])]];
+      case 275:return [[tr("Largest increase in spending proxy","Mức tăng chi tiêu ước tính cao nhất"),peak(r=>r[3])[0]],[tr("Buyer contribution exceeds spending contribution","Tỷ lệ kỳ có đóng góp từ số người mua lớn hơn từ mức chi"),share(r=>r[1]>r[2])]];
+      case 276:return [[tr("Vietnam above median","Tỷ lệ kỳ Việt Nam cao hơn trung vị"),share(r=>r[1]>r[2])],avg(3)];
+      case 277:return [[tr("Mean absolute residual (pp)","Độ lệch tuyệt đối trung bình (đ.%)"),fmt(mean(gap))],[tr("Largest absolute residual","Năm có độ lệch tuyệt đối lớn nhất"),peak(gap)[0]]];
+      case 278:case 286:return loss();
+      case 279:return [avg(3),[tr("Stronger gains after high FDI","Tỷ lệ nước có mức tăng cao hơn sau kỳ FDI cao"),share(r=>r[1]>r[2])]];
+      case 280:return [[tr("Largest shock above prior median","Mức vượt trung vị trước cú sốc lớn nhất"),peak(r=>r[1]-r[2])[0]],avg(2)];
+      case 281:return [[tr("Recent gap above 2020 gap","Tỷ lệ nước có chênh lệch tăng so với năm 2020"),share(r=>r[2]>r[1])],avg(2)];
+      case 282:return [[tr("Sign reversals without peak","Số nước đổi dấu khi bỏ đỉnh"),count(r=>r[1]*r[2]<0)],[tr("Most sensitive economy","Nền kinh tế nhạy nhất"),peak(gap)[0]]];
+      case 283:return [[tr("Largest log dispersion","Năm có độ phân tán log lớn nhất"),peak(r=>r[3])[0]],[tr("Vietnam grows faster than median","Tỷ lệ kỳ Việt Nam tăng nhanh hơn trung vị"),share(r=>r[1]>r[2])]];
+      case 284:return [[tr("Opposite correlation signs","Số nước có hai hệ số tương quan trái dấu"),count(r=>r[1]*r[2]<0)],avg(3)];
+      case 285:return [avg(3),[tr("Most frequent divergence","Nước có tỷ lệ biến động trái chiều cao nhất"),peak(r=>r[3])[0]]];
       case 274:return [[tr("First year above median","Năm đầu vượt trung vị"),rows.find(r=>r[1]>r[2])?.[0]??tr("None","Không có")],[tr("Mean penetration gap (pp)","Chênh lệch tỷ lệ phí bình quân (đ.%)"),fmt(mean(r=>r[1]-r[2]))]];
       default:return [];
     }
   }
   const entries=metrics();
   if(!entries.length)return null;
-  const scatter=(id>=225&&id<=274)||[77,78,80,83,88,91,93,96,97,99,175,180,191,193,195,196,198,202,203,204,206,207,208].includes(id);
+  const scatter=(id>=225&&id<=286)||[77,78,80,83,88,91,93,96,97,99,175,180,191,193,195,196,198,202,203,204,206,207,208].includes(id);
   const selected=rows.find(r=>r[0]===focus)??rows.find(r=>/^VN(M)?( |$)/.test(r[0]))??rows[0]!;
   const scale=(j:1|2|3)=>{
     const lo=Math.min(...rows.map(r=>r[j])), hi=Math.max(...rows.map(r=>r[j]));

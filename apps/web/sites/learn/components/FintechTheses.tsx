@@ -25,6 +25,7 @@ export function ThesisLinks({ language, field }: { language: LearnLanguage; fiel
   const l = language === "vi" ? 1 : 0;
   return (
     <nav aria-label={l ? "Đề tài khóa luận theo ngành" : "Thesis topics by field"} className="mt-5 flex flex-wrap gap-x-5 gap-y-1 border-l-2 border-learn-accent pl-4">
+      <Link className={linkStyle} href="/use-cases/business/theses?group=ecommerce">{l?"Thương mại điện tử":"E-commerce"}</Link>
       <Link className={linkStyle} href="/use-cases/workspace">{l?"Nghiên cứu của tôi":"My research"}</Link>
       <Link className={linkStyle} href="/use-cases/data-library">{l?"Thư viện dữ liệu":"Data library"}</Link>
       {(field ? [field] : fieldIds).map((id) => <Link key={id} href={thesisRootFor(id)} className={`${linkStyle} min-h-9 text-[14px]`}>{researchFields[id].title[l]} · {countTheses(id)} {l ? "đề tài" : "topics"}<ArrowRight size={14} aria-hidden="true" /></Link>)}

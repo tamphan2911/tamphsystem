@@ -64,6 +64,24 @@ export function provenance(t:Topic,l:0|1){
   return {note:reports[t.id]?.dataNote?.[l]??d?.status[l]??t.sample[l],
     links:s?.sources??(d?[[d.source.title[l],d.source.href] as const]:t.sources.map(v=>[v.name,v.href] as const))};
 }
+const regionalNotes:Record<string,[string,string]>={
+  buyers_mn:["Online buyers (millions)","Số người mua trực tuyến (triệu người)"],
+  spend_usd:["Annual spending per buyer (USD)","Mức chi mỗi người mua trong năm (USD)"],
+  mobile:["Mobile subscriptions per 100 people","Thuê bao di động trên 100 dân"],
+  broadband:["Fixed broadband subscriptions per 100 people","Thuê bao băng rộng cố định trên 100 dân"],
+  servers:["Secure Internet servers per million people","Máy chủ Internet bảo mật trên một triệu dân"],
+  users:["Internet users (% of population)","Người dùng Internet (% dân số)"],
+  industry:["Manufacturing value added (% of GDP)","Giá trị gia tăng ngành chế biến, chế tạo (% GDP)"],
+  tourism:["International arrivals","Lượt khách quốc tế đến"],
+  export:["Goods and services exports (% of GDP)","Xuất khẩu hàng hóa và dịch vụ (% GDP)"],
+  imports:["Goods and services imports (% of GDP)","Nhập khẩu hàng hóa và dịch vụ (% GDP)"],
+  income:["GDP per capita (constant 2015 USD)","GDP bình quân đầu người (USD theo giá năm 2015)"],
+  growth:["Annual real GDP per capita growth (%)","Tăng trưởng GDP thực bình quân đầu người hằng năm (%)"],
+  employment:["Employment in industry (% of total, ILO estimate)","Việc làm trong công nghiệp (% tổng việc làm, ước tính của ILO)"],
+};
+export function describeField(id:number,name:string){
+  return (id>=275&&id<=286?regionalNotes[name]:undefined)??fieldNotes[name];
+}
 export const fieldNotes:Record<string,[string,string]>={
   bank:["Bank identifier","Mã ngân hàng"],year:["Observation year","Năm quan sát"],date:["Observation date","Ngày quan sát"],
   type:["Source classification","Phân loại theo nguồn"],ticker:["Trading symbol","Mã chứng khoán"],issuer:["Reporting issuer","Tổ chức phát hành"],

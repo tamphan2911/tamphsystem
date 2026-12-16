@@ -8,6 +8,8 @@ export function isPublicLearnPath(path: string) {
     path === "/courses" ||
     path === "/programs/ecommerce" ||
     (thesis !== null && isResearchField(thesis[1]!)) ||
+    /^\/use-cases\/business\/theses\/vn-(?:b2c-growth|mobile-storefront|checkout-infrastructure|audience-forecast|factory-share|visitor-demand|investment-rebound|network-investment)\/lab$/.test(path) ||
+    /^\/use-cases\/economics\/theses\/vn-(?:income-catchup|trade-growth|industry-jobs|digital-growth)\/lab$/.test(path) ||
     /^\/use-cases\/(?:fintech|finance-banking)\/theses\/[a-z0-9-]+\/lab$/.test(path) ||
     /^\/courses\/[^/]+$/.test(path) ||
     /^\/coming-soon\/[a-z0-9-]+$/.test(path) ||

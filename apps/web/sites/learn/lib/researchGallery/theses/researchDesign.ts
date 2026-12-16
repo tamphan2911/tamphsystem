@@ -37,7 +37,7 @@ export function pilot(t:Topic,l:0|1):Table|undefined{
   const app=marketInputs(id,l);
   if(app){
     // Use a named observation shared by modes; never align samples by array index.
-    const last=app.initial[0]!.find(r=>r[0]==="VN")??app.initial[0]!.at(-1)!;
+    const last=app.initial[0]!.find(r=>r[0]==="VN"||r[0]==="VNM")??app.initial[0]!.at(-1)!;
     const rows=app.initial.map((output,j)=>{
       const row=output.find(r=>r[0]===last[0]);
       return [app.modes[j]!,output.length,...(row?row.slice(1):[null,null,null])];

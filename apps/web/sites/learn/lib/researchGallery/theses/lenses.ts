@@ -152,4 +152,22 @@ export const lenses:Lens[]=[
     mechanism:["A disclosure can change expectations before cash moves. Anticipation and overlapping announcements can shift apparent reactions outside the event day. Compare abnormal returns with a pre-event benchmark.","Công bố có thể đổi kỳ vọng trước khi phát sinh dòng tiền. Dự đoán trước và tin trùng ngày có thể làm phản ứng lệch khỏi ngày sự kiện. So lợi suất bất thường với mốc trước sự kiện."],
     stress:["Use first public timestamps and align after-close news to the next session. Adjust splits and dividends, remove overlaps and run a placebo on matched non-event dates.","Dùng thời điểm công bố đầu tiên, chuyển tin sau giờ đóng cửa sang phiên kế tiếp. Điều chỉnh chia tách và cổ tức, loại tin trùng và thử ngày đối chứng không có sự kiện."],
   },
+  {
+    ids:[275,276,277,278],
+    label:["From access to purchases","Từ khả năng tiếp cận đến hành vi mua hàng"],
+    mechanism:["An Internet connection makes buying possible, not inevitable. Distinguish network supply, reachable users, active buyers and expenditure per buyer. Sales may grow without any change in connectivity.","Có mạng chưa chắc đã mua hàng. Cần phân biệt hạ tầng kết nối, người có thể tiếp cận, người thực sự mua và mức chi bình quân mỗi người mua. Doanh số vẫn có thể tăng khi độ phủ mạng không đổi."],
+    stress:["Compare changes on overlapping dates. Count people and subscriptions separately, mark changes in survey coverage and check whether the conclusion survives excluding the fastest growth year.","Chỉ so sánh khi cùng kỳ quan sát. Phân biệt số người với số thuê bao, đánh dấu các năm đổi phạm vi khảo sát rồi kiểm tra xem bỏ năm tăng nhanh nhất có làm đổi kết luận không."],
+  },
+  {
+    ids:[279,280,281,282],
+    label:["Investment and exposure to external shocks","Đầu tư và mức độ nhạy cảm trước cú sốc bên ngoài"],
+    mechanism:["Cross-border demand and capital can move together when borders close. Investment commitments may predate a shock; changes in sector shares can also reflect a shrinking GDP denominator rather than new activity.","Nhu cầu từ nước ngoài và vốn đầu tư có thể cùng biến động khi biên giới đóng cửa. Vốn có thể đã được cam kết trước cú sốc. Tỷ trọng một ngành tăng đôi khi chỉ vì GDP giảm chứ không phải vì ngành đó mở rộng."],
+    stress:["Recalculate the benchmark using pre-shock years only. Separate the initial break from the recovery and compare economies with similar prior trends. A shared break is not a treatment effect.","Tính lại mốc so sánh chỉ bằng các năm trước cú sốc. Tách thời điểm gián đoạn khỏi giai đoạn phục hồi rồi so các nền kinh tế có xu hướng trước đó tương tự. Cùng đổi hướng chưa chứng minh quan hệ nhân quả."],
+  },
+  {
+    ids:[283,284,285,286],
+    label:["Growth and structural transformation","Tăng trưởng và chuyển dịch cơ cấu"],
+    mechanism:["A poorer economy can grow faster without narrowing dispersion across all peers. Trade, jobs and digital access describe different channels; a predictive association does not identify which channel generated the gain.","Một nền kinh tế thu nhập thấp có thể tăng nhanh mà khoảng cách trong cả nhóm vẫn không thu hẹp. Thương mại, việc làm và tiếp cận Internet phản ánh các kênh khác nhau. Dự báo tốt hơn chưa xác định được kênh nào tạo ra tăng trưởng."],
+    stress:["Keep peers and endpoints fixed, then omit one economy at a time. Compare levels with changes and report whether the sign survives. Keep future observations out of estimation and model choice.","Cố định nhóm đối chiếu và hai mốc thời gian, sau đó lần lượt bỏ từng nước. So sánh mức với mức thay đổi, ghi nhận kết quả có đổi dấu không. Không dùng thông tin tương lai để ước lượng hay chọn mô hình."],
+  },
 ];

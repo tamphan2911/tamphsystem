@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {Download} from "lucide-react";
-import {getLibrary,catalogEntries,fieldNotes,hasFiles,provenance} from "../lib/researchGallery/theses/library";
+import {getLibrary,catalogEntries,describeField,hasFiles,provenance} from "../lib/researchGallery/theses/library";
 import {fieldIds,researchFields} from "../lib/researchGallery/fields";
 
 const root="/use-cases/data-library";
@@ -49,7 +49,7 @@ export function DataLibrary({l,search,signed}:{l:0|1;search:URLSearchParams;sign
             <div className="flex flex-wrap gap-x-4">{links.map(([name,url])=><a key={url+name} href={url} className={link}>{name}</a>)}</div>
             {info&&<div className="max-h-72 overflow-auto"><table className="w-full min-w-[440px] text-left tabular-nums">
               <thead className="sticky top-0 bg-learn-panel"><tr>{[tr("Column","Cột"),tr("Description / type","Ý nghĩa / loại"),tr("Distinct","Số giá trị"),tr("Missing","Thiếu"),tr("Range","Khoảng")].map(v=><th key={v} className="py-2">{v}</th>)}</tr></thead>
-              <tbody>{info.fields.map(f=><tr key={f.name} className="border-t border-learn-border"><th className="pr-2">{f.name}</th><td>{fieldNotes[f.name]?.[l]??(!info.rows?"—":f.numeric?tr("Numeric","Số"):tr("Text / identifier","Văn bản / mã"))}</td><td>{f.unique}</td><td>{f.missing}</td><td>{f.range?.join(" … ")}</td></tr>)}</tbody>
+              <tbody>{info.fields.map(f=><tr key={f.name} className="border-t border-learn-border"><th className="pr-2">{f.name}</th><td>{describeField(t.id,f.name)?.[l]??(!info.rows?"—":f.numeric?tr("Numeric","Số"):tr("Text / identifier","Văn bản / mã"))}</td><td>{f.unique}</td><td>{f.missing}</td><td>{f.range?.join(" … ")}</td></tr>)}</tbody>
             </table></div>}
             {asset?.uses.map(u=><div className="flex flex-wrap gap-x-4" key={u.topic.id}>
               <Link href={u.path} className={link}>{u.topic.title[l]}</Link>

@@ -16,7 +16,7 @@ test("new research briefs are unique, bilingual, and identify data, evaluation, 
   for (const unique of [({ id }) => id, ({ slug }) => slug, ({ title }) => title[0], ({ product }) => product[0]] satisfies ((topic: typeof entries[number]["topic"]) => number | string | undefined)[]) {
     assert.equal(new Set(entries.map(({ topic }) => unique(topic))).size, entries.length);
   }
-  assert.equal(entries.length, 274);
+  assert.equal(entries.length, 286);
   for (const { field, topic } of entries) {
     assert.equal(getThesis(topic.slug, field)?.topic, topic);
     assert(isPublicLearnPath(topicHref(topic, field)));
@@ -109,7 +109,7 @@ test("every topic has a bilingual novelty review, separate from data access", ()
     assert.notEqual(rationale[0], rationale[1], topic.slug);
     totals[level]++;
   }
-  assert.deepEqual(totals, { benchmark: 85, extension: 158, potential: 31 });
+  assert.deepEqual(totals, { benchmark: 85, extension: 170, potential: 31 });
   assert.throws(() => reviewedNovelty(225), /Missing thesis novelty review/);
   assert.equal(getThesis("vietnam-bank-overhead-frontier")!.topic.novelty.level, "benchmark");
   assert.equal(getThesis("vn-foreign-volume-liquidity-asymmetry")!.topic.novelty.level, "extension");

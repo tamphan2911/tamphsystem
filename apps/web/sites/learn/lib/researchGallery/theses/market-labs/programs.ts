@@ -1,3 +1,4 @@
+import { regionalPrograms } from "../regional-studies/programs";
 import { finance1Programs, finance1Sklearn } from "../finance-studies/bank-performance/programs";
 import { finance2Programs, finance2Sklearn } from "../finance-studies/corporate-decisions/programs";
 import { finance3Programs, finance3Sklearn } from "../finance-studies/equity-portfolios/programs";
@@ -53,6 +54,7 @@ def emit(label, estimate, reference, extra):
 
 // Splitting preparation and estimation keeps the notebook cells identical to the lab.
 export const marketPrograms: Partial<Record<number,[string,string]>> = {
+  ...regionalPrograms,
   ...digitalPrograms,
   ...bankManagementPrograms,
   ...finance1Programs,

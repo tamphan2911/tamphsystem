@@ -63,7 +63,7 @@ export function MarketLab({id,l,modes,columns,chart,initial,code,sklearn,interpr
   const line=chart==="line";
   const paired=chart!=="bars";
   const plot=line?filtered:rows;
-  const additive=id===229||id===273;
+  const additive=id===229||id===273||id===275;
   const series: (1|2|3)[]=additive?[1,2,3]:paired?[1,2]:[1];
   const values=plot.flatMap(r=>series.map(j=>r[j]));
   const low=Math.min(0,...values);
@@ -72,8 +72,8 @@ export function MarketLab({id,l,modes,columns,chart,initial,code,sklearn,interpr
   const color="var(--learn-accent, #167bba)";
   const seriesColors=[color,"#cf8924","#0d9488"];
   function caption(){
-    if(id<225||id>274)return interpret;
-    const row=plot.find(r=>r[0]==="VN")??plot.at(-1);
+    if(id<225||id>286)return interpret;
+    const row=plot.find(r=>r[0]==="VN"||r[0]==="VNM")??plot.at(-1);
     if(!row)return null;
     const relation=additive
       ? tr("Sum of signed contributions","Tổng hai phần có dấu")+": "+fmt(row[1]+row[2])
@@ -128,7 +128,7 @@ export function MarketLab({id,l,modes,columns,chart,initial,code,sklearn,interpr
           </div><strong className="sm:text-right">{fmt(r[1])}</strong>
         </div>)}
       </div>}
-      {(plot.length>0||id<225||id>274)&&<figcaption className="border-t border-learn-border pt-3 leading-6 text-learn-muted">{caption()}</figcaption>}
+      {(plot.length>0||id<225||id>286)&&<figcaption className="border-t border-learn-border pt-3 leading-6 text-learn-muted">{caption()}</figcaption>}
     </figure>
     <div className="flex flex-wrap items-center gap-2">
       <label className="flex min-h-10 min-w-0 items-center gap-2 rounded-md border border-learn-border px-3">
