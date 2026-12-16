@@ -1,3 +1,4 @@
+import { finance2Studies } from "./corporate-decisions/studies";
 import { finance1Studies } from "./bank-performance/studies";
 import type { Group, Paper, Topic } from "../model";
 import type { MarketStudy } from "../market-labs/studies";
@@ -38,3 +39,5 @@ function register(start: number, slug: string, label: LocalText, studies: Financ
 }
 
 register(225, "bank-performance", ["Bank performance and risk","Hiệu quả hoạt động và rủi ro ngân hàng"], finance1Studies);
+
+register(235, "corporate-decisions", ["Corporate financial decisions","Quyết định tài chính doanh nghiệp"], finance2Studies);
