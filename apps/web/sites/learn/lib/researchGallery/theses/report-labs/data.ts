@@ -1,3 +1,5 @@
+import { financeStudies } from "../finance-studies";
+import bankPerformance from "../finance-studies/bank-performance/samples.json";
 import series from "../series-labs/samples.json";
 import country from "../country-labs/samples.json";
 import bankManagement from "../bank-management-labs/samples.json";
@@ -11,6 +13,9 @@ import weekly from "./weekly.json";
 import observations from "./observations.json";
 export type ReportTable = (string|number|null)[][];
 export function observationsFor(id:number):ReportTable {
+  const sourceId=financeStudies[id]?.sourceId;
+  if(sourceId!==undefined) return observationsFor(sourceId);
+  if(id in bankPerformance)return (bankPerformance as Record<number,ReportTable>)[id]!;
   if(id in series)return (series as Record<number,ReportTable>)[id]!;
   if(id in country)return (country as Record<number,ReportTable>)[id]!;
   if(id in bankManagement)return (bankManagement as Record<number,ReportTable>)[id]!;

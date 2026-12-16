@@ -72,12 +72,14 @@ export function ResearchDiagnostics({id,rows,l,columns}:Props) {
       case 206:return [[tr("Offerings","Đợt chào bán"),String(new Set(rows.map(r=>r[0].split(" ")[0])).size)],[tr("Largest peer gap (pp)","Chênh lớn nhất (đ.%)"),fmt(gap(peak(gap)))],[tr("Metric / comparison set","Chỉ tiêu / nhóm so sánh"),peak(gap)[0]]];
       case 207:return [[tr("Coupon MAE (pp)","Sai số tuyệt đối TB (đ.%)"),fmt(mean(gap))],[tr("Largest miss","Lô lệch nhiều nhất"),peak(gap)[0]],[tr("Secured issues","Tỷ lệ có bảo đảm"),share(r=>r[0].endsWith(" S"))]];
       case 208:return [...error(3),[tr("Forecast closer to payment","Tỷ lệ dự báo sát hơn mức giữ nguyên"),share(r=>Math.abs(r[1]-r[3])<Math.abs(r[2]-r[3]))]];
-      default:return [];
+      default:
+        if(id<225 || id>274)return [];
+        return [avg(1),avg(2),[tr("Largest absolute gap","Chênh lệch tuyệt đối lớn nhất"),peak(gap)[0]],[tr("Mean absolute gap","Chênh lệch tuyệt đối bình quân"),fmt(mean(gap))]];
     }
   }
   const entries=metrics();
   if(!entries.length)return null;
-  const scatter=[77,78,80,83,88,91,93,96,97,99,175,180,191,193,195,196,198,202,203,204,206,207,208].includes(id);
+  const scatter=(id>=225&&id<=274)||[77,78,80,83,88,91,93,96,97,99,175,180,191,193,195,196,198,202,203,204,206,207,208].includes(id);
   const selected=rows.find(r=>r[0]===focus)??rows.find(r=>/^VN(M)?( |$)/.test(r[0]))??rows[0]!;
   const scale=(j:1|2|3)=>{
     const lo=Math.min(...rows.map(r=>r[j])), hi=Math.max(...rows.map(r=>r[j]));

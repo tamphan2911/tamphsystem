@@ -15,7 +15,7 @@ const fit = (id:number)=>marketInputs(id,0)!.initial;
 
 test("Finance research labs stay in their field and match the bilingual notebook estimators",()=>{
   const reviewed = filterTheses(field,"Q1").flatMap(g=>g.topics);
-  assert.equal(reviewed.length,8);
+  assert.equal(reviewed.length,18);
   const papers = new Set(thesisCatalogs.fintech.flatMap(g=>g.topics.map(t=>t.paper[2])));
   for(const t of reviewed){
     assert(!papers.has(t.paper[2]));
@@ -32,6 +32,7 @@ test("Finance research labs stay in their field and match the bilingual notebook
     for(const l of [0,1] as const){
       const study=marketStudies[t.id]!;
       const lab=marketInputs(t.id,l)!;
+      assert(!JSON.stringify([study,t]).includes("undefined"));
       assert(katex.renderToString(study.equation).includes("katex"));
       assert.equal(lab.initial.length,3);
       assert.equal(new Set(lab.initial.map(r=>JSON.stringify(r))).size,3);
@@ -81,6 +82,14 @@ test("Bond tranches and dividend forecasts reproduce worked errors on matched sa
   }
   const mae=(j:1|2)=>obs.reduce((s,r)=>s+Math.abs(r[j]-r[3]),0)/obs.length;
   assert(Math.abs(mae(1)-2.11908)<.00001 && Math.abs(mae(2)-1.92013)<.00001);
+});
+
+test("Bank returns decompose exactly and concentration uses percentage shares",()=>{
+  for(const [,roa,leverage,total] of fit(229).flat())assert(Math.abs(roa+leverage-total)<.000002);
+  for(const [i,rows] of fit(225).entries())for(const [,x,y,n] of rows){
+    const ceiling=i===2?100:10000;
+    assert(x>0&&y>0&&x<=ceiling&&y<=ceiling&&n>=15);
+  }
 });
 
 test("Funding bridge and within-bank slopes exhaust asset growth",()=>{

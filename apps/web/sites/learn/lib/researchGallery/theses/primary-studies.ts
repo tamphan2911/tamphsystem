@@ -1,5 +1,6 @@
 import { bi, type LocalText } from "../fields";
 import type { Paper } from "./model";
+import { financeStudies } from "./finance-studies";
 
 const finance = {
   subject: bi("Finance", "Tài chính"), score: "5.9",
@@ -40,6 +41,9 @@ const cogent = (title: string, year: number, doi: string, analysis?: LocalText):
 
 // Screening is per study. An author manuscript, an ABDC grade or an SJR quartile is not enough.
 export const primaryStudies: Partial<Record<number, Primary>> = {
+  ...Object.fromEntries(Object.entries(financeStudies).map(([id, study]): [string, Primary] => [
+    id, { paper: study.paper, journal: jrfm, license: "by", analysis: study.analysis },
+  ])),
   205: {
     paper: ["Optimal Cash Holding Ratio for Non-Financial Firms in Vietnam Stock Exchange Market","Journal of Risk and Financial Management · 2019","10.3390/jrfm12020104"], journal: jrfm, license: "by",
     analysis: ["A threshold regression on 306 Vietnamese nonfinancial firms in 2008–17 finds a weaker positive association between cash and performance beyond a 9.93% cash ratio. Estimating a bend rather than forcing a line is valuable. Its annual threshold is neither a universal optimum nor evidence that firms spend down reserves at Tết.","Bài báo dùng hồi quy ngưỡng trên 306 doanh nghiệp phi tài chính Việt Nam giai đoạn 2008–2017. Khi tỷ lệ tiền vượt 9,93%, quan hệ cùng chiều giữa tiền và hiệu quả hoạt động yếu đi. Mô hình cho phép độ dốc thay đổi thay vì áp một đường thẳng. Ngưỡng tính từ số liệu năm không phải định mức cho mọi công ty và không cho biết doanh nghiệp có rút tiền dự trữ dịp Tết hay không."],

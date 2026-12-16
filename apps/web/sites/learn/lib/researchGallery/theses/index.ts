@@ -1,3 +1,4 @@
+import { financeGroups } from "./finance-studies";
 import { businessApps } from "./business-apps";
 import { credit } from "./credit";
 import { digitalAssets } from "./digital-assets";
@@ -35,7 +36,7 @@ const withPrimaryStudies = (groups: readonly Group[]): Group[] => groups.map(gro
 
 export const thesisCatalogs: Record<ResearchField, Group[]> = {
   fintech: withPrimaryStudies(extend(legacyFintech, fintechExpansion)),
-  "finance-banking": withPrimaryStudies(majorExpansion["finance-banking"]),
+  "finance-banking": withPrimaryStudies([...majorExpansion["finance-banking"], ...financeGroups]),
   business: extend([businessApps, payments, businessTrade], majorExpansion.business),
   economics: extend([economicDevelopment], majorExpansion.economics),
 };

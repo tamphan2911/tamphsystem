@@ -1,3 +1,4 @@
+import { finance1Programs, finance1Sklearn } from "../finance-studies/bank-performance/programs";
 import { seriesPrograms, seriesSklearn } from "../series-labs/programs";
 import { countryPrograms, countrySklearn } from "../country-labs/programs";
 import { bankManagementPrograms, bankManagementSklearn } from "../bank-management-labs/programs";
@@ -50,6 +51,7 @@ def emit(label, estimate, reference, extra):
 export const marketPrograms: Partial<Record<number,[string,string]>> = {
   ...digitalPrograms,
   ...bankManagementPrograms,
+  ...finance1Programs,
   ...investmentPrograms,
   ...firmPrograms,
   ...countryPrograms,
@@ -351,7 +353,7 @@ def update(mean,var,value,elapsed):
             emit(name+" "+year,mean,value,np.median(peers))`],
 };
 
-export const sklearnIds = [...investmentSklearn,...bankManagementSklearn,...countrySklearn,...seriesSklearn,53,54,55,56,57,58,59,60,62,63,65,66,67,68,70,149,150,151,152,153,154,155,156,158,159,160,161,164,165,166,167,168,32,33,34,35,127,131,133,137,142,144,146];
+export const sklearnIds = [...finance1Sklearn,...investmentSklearn,...bankManagementSklearn,...countrySklearn,...seriesSklearn,53,54,55,56,57,58,59,60,62,63,65,66,67,68,70,149,150,151,152,153,154,155,156,158,159,160,161,164,165,166,167,168,32,33,34,35,127,131,133,137,142,144,146];
 
 export function marketNotebook(topic:Topic,l:0|1){
   const id=topic.id, guide=marketStudies[id]!, paper=primaryStudies[id]!;

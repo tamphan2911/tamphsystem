@@ -1,0 +1,40 @@
+import { finance1Studies } from "./bank-performance/studies";
+import type { Group, Paper, Topic } from "../model";
+import type { MarketStudy } from "../market-labs/studies";
+import type { LocalText } from "../../fields";
+import type { Novelty } from "../novelty";
+import { feeds, journals } from "../expansion-model";
+
+export type FinanceStudy = MarketStudy & {
+  slug: string;
+  question: LocalText;
+  method: string;
+  design: LocalText;
+  population: LocalText;
+  product: LocalText;
+  novelty: Novelty;
+  feed: keyof typeof feeds;
+  background: keyof typeof journals;
+  paper: Paper;
+  analysis: LocalText;
+  dataNote: LocalText;
+  sourceId?: number;
+};
+
+export const financeStudies: Record<number, FinanceStudy> = {};
+export const financeGroups: Group[] = [];
+
+function register(start: number, slug: string, label: LocalText, studies: FinanceStudy[]) {
+  const topics = studies.map((s, index): Topic => {
+    const id = start + index;
+    financeStudies[id] = s;
+    return {
+      id, slug:s.slug, region:"VN", title:s.title, question:s.question, sample:s.population,
+      method:s.method, design:s.design, product:s.product, novelty:s.novelty,
+      sources:feeds[s.feed], paper:journals[s.background], evidence:s.analysis,
+    };
+  });
+  financeGroups.push({slug, label, topics});
+}
+
+register(225, "bank-performance", ["Bank performance and risk","Hiệu quả hoạt động và rủi ro ngân hàng"], finance1Studies);
