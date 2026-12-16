@@ -1,3 +1,4 @@
+import { finance5Studies } from "./international-finance/studies";
 import { finance4Studies } from "./market-structure/studies";
 import { finance3Studies } from "./equity-portfolios/studies";
 import { finance2Studies } from "./corporate-decisions/studies";
@@ -47,3 +48,5 @@ register(235, "corporate-decisions", ["Corporate financial decisions","Quyết �
 register(245, "equity-portfolios", ["Equity portfolios and risk","Danh mục cổ phiếu và quản trị rủi ro"], finance3Studies);
 
 register(255, "market-structure", ["Trading and fixed income","Giao dịch và thị trường trái phiếu"], finance4Studies);
+
+register(265, "international-finance", ["International finance and Vietnam","Tài chính quốc tế và Việt Nam"], finance5Studies);

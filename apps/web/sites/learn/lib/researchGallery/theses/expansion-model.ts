@@ -74,7 +74,13 @@ const hnxHistory = s("HNX · Historical exchange-data service and coverage", "ht
 const gso = data.nso;
 const ppi = s("Vietnam NSDP · Producer Price Index", "https://nsdp.nso.gov.vn/index.htm");
 const climate = s("Copernicus · ERA5 monthly single-level data", "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels-monthly-means", "account");
+const mas = s("MAS via Frankfurter · VND per USD", "https://api.frankfurter.dev/v2/rates?base=USD&quotes=VND&providers=MAS&from=2014-01-01&to=2025-12-31");
 export const feeds = {
+  marketCurrency: [hose, hnxHistory, mas], currencyHistory: [mas], historicalOilFx: [mas, financeData.brent],
+  bilateralClaims: [s("BIS · Cross-border claims on Vietnam", "https://stats.bis.org/api/v1/data/WS_LBS_D_PUB/Q.S.C.A.TO1.A.5J.A..A.VN.N?format=csv&startPeriod=2022-Q4"), s("BIS · Locational banking statistics", "https://data.bis.org/topics/LBS")],
+  historicalInsurance: [s("World Bank · Global Financial Development Database", "https://thedocs.worldbank.org/en/doc/5882f2b2117b882d58a78f9c64ea3613-0050062022/original/20220909-global-financial-development-database.xlsx")],
+  externalDebt: [wdi("Debt service", "DT.TDS.DECT.EX.ZS"), wdi("Short-term external debt", "DT.DOD.DSTC.ZS")],
+  reserveCover: [wdi("Reserves in USD", "FI.RES.TOTL.CD"), wdi("Reserves in months of imports", "FI.RES.TOTL.MO")],
   banks, firms, quotes: [hnxHistory, hose, rights], ownership: [financeData.listing, rights],
   bankMacro: [...banks, nsdp], bankText: banks, document: firms, actions: [rights, financeData.listing],
   pricedFiles: [financeData.listing, hose, hnxHistory], auctions: [data.hnxAuctions, adb], bonds: [adb, bonds],

@@ -15,7 +15,7 @@ const fit = (id:number)=>marketInputs(id,0)!.initial;
 
 test("Finance research labs stay in their field and match the bilingual notebook estimators",()=>{
   const reviewed = filterTheses(field,"Q1").flatMap(g=>g.topics);
-  assert.equal(reviewed.length,48);
+  assert.equal(reviewed.length,58);
   const papers = new Set(thesisCatalogs.fintech.flatMap(g=>g.topics.map(t=>t.paper[2])));
   for(const t of reviewed){
     assert(!papers.has(t.paper[2]));
@@ -90,6 +90,42 @@ test("Bank returns decompose exactly and concentration uses percentage shares",(
     const ceiling=i===2?100:10000;
     assert(x>0&&y>0&&x<=ceiling&&y<=ceiling&&n>=15);
   }
+});
+
+test("Loss, portfolio and trading measures respect model bounds",()=>{
+  for(const [,a,b,rate] of fit(244).flat()){
+    assert(a>=0 && a<=1 && b>=0 && b<=1 && rate>=0 && rate<=100);
+  }
+  for(const [,risk,equal,weight] of fit(250).flat()){
+    assert(risk>=0 && equal>=0 && weight>0 && weight<=100);
+  }
+  for(const [,first,,second] of fit(255).flat()){
+    assert(second>=0 && first>=second && first+second<=100.000001);
+  }
+});
+
+test("BIS concentration uses borrower-specific coverage and reserve contributions add up",()=>{
+  const [hhi,largest,three]=fit(270);
+  const vn=hhi!.find(r=>r[0]==="VN")!;
+  assert(Math.abs(vn[1]-17.423637)<1e-6);
+  for(const [i,r] of hhi!.entries()){
+    assert.equal(r[0],largest![i]![0]);
+    assert.equal(r[0],three![i]![0]);
+    for(const col of [1,2,3] as const){
+      assert(r[col]<=largest![i]![col] && largest![i]![col]<=three![i]![col] && three![i]![col]<=100.000001);
+    }
+  }
+  for(const [,reserve,imports,change] of fit(273).flat()){
+    assert(Math.abs(reserve+imports-change)<.000002);
+  }
+});
+
+test("Combine insurance segments by country before taking the regional median",()=>{
+  const [life,other,total]=fit(274);
+  for(const [i,r] of total!.entries()){
+    assert(Math.abs(r[1]-life![i]![1]-other![i]![1])<.000002);
+  }
+  assert(total!.some((r,i)=>Math.abs(r[2]-life![i]![2]-other![i]![2])>.01));
 });
 
 test("Funding bridge and within-bank slopes exhaust asset growth",()=>{

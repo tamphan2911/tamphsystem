@@ -6,6 +6,7 @@ import finance1 from "../finance-studies/bank-performance/fits.json";
 import finance2 from "../finance-studies/corporate-decisions/fits.json";
 import finance3 from "../finance-studies/equity-portfolios/fits.json";
 import finance4 from "../finance-studies/market-structure/fits.json";
+import finance5 from "../finance-studies/international-finance/fits.json";
 import capital from "./fits.json";
 import series from "../series-labs/fits.json";
 import country from "../country-labs/fits.json";
@@ -14,7 +15,7 @@ import investment from "../investment-labs/fits.json";
 import firm from "../firm-labs/fits.json";
 import digital from "../digital-labs/fits.json";
 
-const fits={...capital,...finance4,...finance3,...finance2,...finance1,...investment,...bankManagement,...series,...country,...digital,...firm};
+const fits={...capital,...finance5,...finance4,...finance3,...finance2,...finance1,...investment,...bankManagement,...series,...country,...digital,...firm};
 
 export function marketInputs(id:number,l:0|1) {
   const study=marketStudies[id],program=marketPrograms[id];
