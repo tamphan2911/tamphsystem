@@ -68,18 +68,23 @@ export function ResearchDiagnostics({id,rows,l,columns}:Props) {
       case 202:return [[tr("Mean absolute gap (bp)","Chênh tuyệt đối TB (đcb)"),fmt(100*mean(gap))],[tr("Largest gap","Cặp lệch nhiều nhất"),peak(gap)[0]]];
       case 203:return [[tr("Mean coupon gap (bp)","Chênh lãi TB (đcb)"),fmt(100*mean(r=>r[1]-r[2]))],[tr("Distinct senior issues","Số lô đối chứng riêng biệt"),String(new Set(rows.map(r=>r[0].split(" / ")[1])).size)],avg(3)];
       case 204:return [[tr("Rank changes","Số lần đổi hạng"),count(r=>r[3]!==0)],[tr("Largest coverage gap","Chênh bao phủ lớn nhất"),peak(gap)[0]]];
+      case 205:return [avg(3),[tr("Years with Q1 below other quarters","Số năm quý I thấp hơn các quý còn lại"),count(r=>r[3]<0)],[tr("Largest seasonal gap","Năm lệch nhiều nhất"),peak(gap)[0]]];
+      case 206:return [[tr("Offerings","Đợt chào bán"),String(new Set(rows.map(r=>r[0].split(" ")[0])).size)],[tr("Largest peer gap (pp)","Chênh lớn nhất (đ.%)"),fmt(gap(peak(gap)))],[tr("Metric / comparison set","Chỉ tiêu / nhóm so sánh"),peak(gap)[0]]];
+      case 207:return [[tr("Coupon MAE (pp)","Sai số tuyệt đối TB (đ.%)"),fmt(mean(gap))],[tr("Largest miss","Lô lệch nhiều nhất"),peak(gap)[0]],[tr("Secured issues","Tỷ lệ có bảo đảm"),share(r=>r[0].endsWith(" S"))]];
+      case 208:return [...error(3),[tr("Forecast closer to payment","Tỷ lệ dự báo sát hơn mức giữ nguyên"),share(r=>Math.abs(r[1]-r[3])<Math.abs(r[2]-r[3]))]];
       default:return [];
     }
   }
   const entries=metrics();
   if(!entries.length)return null;
-  const scatter=[77,78,80,83,88,91,93,96,97,99,175,180,191,193,195,196,198,202,203,204].includes(id);
+  const scatter=[77,78,80,83,88,91,93,96,97,99,175,180,191,193,195,196,198,202,203,204,206,207,208].includes(id);
   const selected=rows.find(r=>r[0]===focus)??rows.find(r=>/^VN(M)?( |$)/.test(r[0]))??rows[0]!;
-  const scale=(j:1|2)=>{
+  const scale=(j:1|2|3)=>{
     const lo=Math.min(...rows.map(r=>r[j])), hi=Math.max(...rows.map(r=>r[j]));
     return (r:Row)=>hi===lo ? .5 : (r[j]-lo)/(hi-lo);
   };
-  const x=scale(1),y=scale(2);
+  const xKey=id===207?3:1, yKey=id===207?1:id===208?3:2;
+  const x=scale(xKey),y=scale(yKey);
   return <section data-diagnostics={id} className="space-y-4">
     <dl className="flex flex-wrap gap-x-8 gap-y-2 border-y border-learn-border py-3">
       {entries.map(([label,value])=><div key={label}>
@@ -89,14 +94,19 @@ export function ResearchDiagnostics({id,rows,l,columns}:Props) {
     </dl>
     {scatter&&<div className="grid items-center gap-5 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
       <div className="min-w-0 text-xs text-learn-muted">
-        <div>{columns[2]} ↑ · {fmt(Math.min(...rows.map(r=>r[2])))} … {fmt(Math.max(...rows.map(r=>r[2])))}</div>
+        {id===207&&<div className="mb-2 flex flex-wrap gap-3">
+          <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-learn-accent"/>{tr("Secured","Có bảo đảm")}</span>
+          <span className="inline-flex items-center gap-1.5"><span className="size-2.5 bg-teal-600"/>{tr("Unsecured","Không có bảo đảm")}</span>
+        </div>}
+        <div>{columns[yKey]} ↑ · {fmt(Math.min(...rows.map(r=>r[yKey])))} … {fmt(Math.max(...rows.map(r=>r[yKey])))}</div>
         <div className="relative my-2 h-44 border-b border-l border-learn-border">
-          {rows.map(r=><button type="button" key={r[0]} title={r[0]+" · "+fmt(r[1])+" / "+fmt(r[2])}
+          {rows.map(r=><button type="button" key={r[0]} title={r[0]+" · "+fmt(r[xKey])+" / "+fmt(r[yKey])}
             aria-label={r[0]} aria-pressed={r===selected} onClick={()=>setFocus(r[0])}
-            tabIndex={-1} className="absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border border-learn-border bg-[var(--learn-accent,#167bba)] opacity-50 hover:opacity-100 aria-pressed:z-10 aria-pressed:bg-amber-600 aria-pressed:opacity-100 aria-pressed:ring-2 aria-pressed:ring-amber-600/30"
+            tabIndex={-1} className={"absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 border border-learn-border opacity-60 hover:opacity-100 aria-pressed:z-10 aria-pressed:opacity-100 aria-pressed:ring-2 aria-pressed:ring-learn-text "+
+              (id===207&&r[0].endsWith(" U")?"bg-teal-600":"rounded-full bg-learn-accent")}
             style={{left:(4+92*x(r))+"%",top:(95-90*y(r))+"%"}}/>)}
         </div>
-        <div className="flex justify-between"><span>{fmt(Math.min(...rows.map(r=>r[1])))}</span><span>{columns[1]} →</span><span>{fmt(Math.max(...rows.map(r=>r[1])))}</span></div>
+        <div className="flex justify-between"><span>{fmt(Math.min(...rows.map(r=>r[xKey])))}</span><span>{columns[xKey]} →</span><span>{fmt(Math.max(...rows.map(r=>r[xKey])))}</span></div>
       </div>
       <div className="min-w-0">
         <select aria-label={columns[0]} value={selected[0]} className="mb-3 w-full rounded-md border border-learn-border bg-learn-raised p-2" onChange={e=>setFocus(e.target.value)}>

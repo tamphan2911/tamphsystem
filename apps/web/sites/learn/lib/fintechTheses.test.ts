@@ -109,7 +109,7 @@ test("every topic has a bilingual novelty review, separate from data access", ()
     assert.notEqual(rationale[0], rationale[1], topic.slug);
     totals[level]++;
   }
-  assert.deepEqual(totals, { benchmark: 77, extension: 118, potential: 29 });
+  assert.deepEqual(totals, { benchmark: 75, extension: 118, potential: 31 });
   assert.throws(() => reviewedNovelty(225), /Missing thesis novelty review/);
   assert.equal(getThesis("vietnam-bank-overhead-frontier")!.topic.novelty.level, "benchmark");
   assert.equal(getThesis("vn-foreign-volume-liquidity-asymmetry")!.topic.novelty.level, "extension");

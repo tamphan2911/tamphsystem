@@ -15,7 +15,7 @@ const fit = (id:number)=>marketInputs(id,0)!.initial;
 
 test("Finance research labs stay in their field and match the bilingual notebook estimators",()=>{
   const reviewed = filterTheses(field,"Q1").flatMap(g=>g.topics);
-  assert.equal(reviewed.length,4);
+  assert.equal(reviewed.length,8);
   const papers = new Set(thesisCatalogs.fintech.flatMap(g=>g.topics.map(t=>t.paper[2])));
   for(const t of reviewed){
     assert(!papers.has(t.paper[2]));
@@ -43,6 +43,44 @@ test("Finance research labs stay in their field and match the bilingual notebook
       }
     }
   }
+});
+
+test("Seasonal borrowing offset and offer denominators reconcile with underlying amounts",()=>{
+  const [cash,net,debt]=fit(205);
+  assert.equal(cash!.length,6);
+  for(const [i,r] of cash!.entries()){
+    assert(Math.abs(r[1]-r[2]-r[3])<.000002);
+    assert(Math.abs(r[3]-debt![i]![3]-net![i]![3])<.000002);
+  }
+  const deals=fit(206);
+  const gmd=deals[0]!.find(r=>r[0].startsWith("GMD 2024 Cash"))!;
+  assert(Math.abs(gmd[3]-100*3014.130484/13546.02517)<1e-6);
+  assert(Math.abs(gmd[1]-100*(3964.31676-1471.6763)/13546.02517)<1e-6);
+  for(const [i,rows] of deals.entries()){
+    assert.equal(rows.length,15);
+    for(const [label] of rows){
+      const peers=label.split(" / ")[1]!.split("+");
+      assert.equal(new Set(peers).size,i+1);
+      assert(!peers.some(p=>["GMD","VSC","NKG"].includes(p)));
+    }
+  }
+});
+
+test("Bond tranches and dividend forecasts reproduce worked errors on matched samples",()=>{
+  const bonds=fit(207)[0]!;
+  assert.equal(bonds.length,23);
+  assert.equal(bonds.filter(r=>r[0].endsWith(" RE S")).length,8);
+  assert(!bonds.some(r=>r[0].endsWith(" RE U")));
+  assert(Math.abs(bonds.reduce((s,r)=>s+Math.abs(r[1]-r[2]),0)/23-.69158)<.00001);
+  const payments=fit(208);
+  const obs=payments[0]!;
+  assert.equal(obs.length,107);
+  for(const rows of payments){
+    assert.deepEqual(rows.map(([k,,b,y])=>[k,b,y]),obs.map(([k,,b,y])=>[k,b,y]));
+    assert(rows.every(r=>r[1]>=0));
+  }
+  const mae=(j:1|2)=>obs.reduce((s,r)=>s+Math.abs(r[j]-r[3]),0)/obs.length;
+  assert(Math.abs(mae(1)-2.11908)<.00001 && Math.abs(mae(2)-1.92013)<.00001);
 });
 
 test("Funding bridge and within-bank slopes exhaust asset growth",()=>{
