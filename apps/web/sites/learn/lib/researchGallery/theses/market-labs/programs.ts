@@ -1,3 +1,4 @@
+import { firmPrograms } from "../firm-labs/programs";
 import { digitalPrograms } from "../digital-labs/programs";
 import { survivalRisk, survivalTree } from "./survival";
 import type { Topic } from "../model";
@@ -44,6 +45,7 @@ def emit(label, estimate, reference, extra):
 // Splitting preparation and estimation keeps the notebook cells identical to the lab.
 export const marketPrograms: Partial<Record<number,[string,string]>> = {
   ...digitalPrograms,
+  ...firmPrograms,
   29: [`funds = groups("fund")
 tickers = sorted({r["ticker"] for r in rows})
 weights = {f:{r["ticker"]:float(r["weightPct"]) for r in block} for f,block in funds.items()}
@@ -341,7 +343,7 @@ def update(mean,var,value,elapsed):
             emit(name+" "+year,mean,value,np.median(peers))`],
 };
 
-export const sklearnIds = [32,33,34,35,127,131,133,137,142,144,146];
+export const sklearnIds = [53,54,55,56,57,58,59,60,62,63,65,66,67,68,70,149,150,151,152,153,154,155,156,158,159,160,161,164,165,166,167,168,32,33,34,35,127,131,133,137,142,144,146];
 
 export function marketNotebook(topic:Topic,l:0|1){
   const id=topic.id, guide=marketStudies[id]!, paper=primaryStudies[id]!;

@@ -1,17 +1,18 @@
 "use client";
 
+import { FirmDiagnostics } from "./FirmDiagnostics";
 import { useEffect, useRef, useState } from "react";
 import { ArrowDownWideNarrow, ChevronLeft, ChevronRight, Play, RotateCcw, Search } from "lucide-react";
 
 type Row = [string, number, number, number];
 type Props = {
   id:number; l:0|1; modes:string[]; columns:string[]; chart:"line"|"bars"|"paired";
-  initial:Row[][]; code:string; sklearn:boolean; interpret:string; count:number;
+  initial:Row[][]; code:string; sklearn:boolean; interpret:string; count:number; sampleNote?:string;
 };
 const control="learn-action inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-learn-border px-3 hover:bg-learn-hover disabled:opacity-50 aria-pressed:border-learn-accent aria-pressed:text-learn-accent";
 const limit=10;
 
-export function MarketLab({id,l,modes,columns,chart,initial,code,sklearn,interpret,count}:Props) {
+export function MarketLab({id,l,modes,columns,chart,initial,code,sklearn,interpret,count,sampleNote}:Props) {
   const tr=(en:string,vi:string)=>l?vi:en;
   const [mode,setMode]=useState(0);
   const [query,setQuery]=useState("");
@@ -55,6 +56,7 @@ export function MarketLab({id,l,modes,columns,chart,initial,code,sklearn,interpr
   }
   const status=error?tr("Refit failed. Previous results retained. Check access to jsDelivr and retry.","Chưa chạy lại được. Vẫn giữ kết quả cũ. Kiểm tra kết nối tới jsDelivr và thử lại."):
     running?tr("Running Python locally…","Đang chạy Python trên trình duyệt…"):
+    fits[mode]&&id===68&&mode!==0?tr("Scored in this browser","Đã chấm điểm trên trình duyệt"):
     fits[mode]?tr("Refitted in this browser","Đã ước lượng lại tại trình duyệt"):tr("Saved model fit","Kết quả đã ước lượng");
   const reset=()=>{stop();setFits({});setMode(0);setQuery("");setPage(0);setSort(false);setError(false)};
   const line=chart==="line";
@@ -74,13 +76,15 @@ export function MarketLab({id,l,modes,columns,chart,initial,code,sklearn,interpr
   return <section data-market-lab={id} className="min-w-0 space-y-5 text-[14px]">
     <div className="flex flex-wrap items-center gap-2">
       {modes.map((m,i)=><button className={control} key={m} disabled={running} aria-pressed={mode===i} onClick={()=>{setMode(i);setError(false);setPage(0)}}>{m}</button>)}
-      <button className={control+" sm:ml-auto"} data-refit onClick={running?stop:run}><Play size={15}/>{running?tr("Cancel","Hủy"):tr("Refit model","Ước lượng lại")}</button>
+      <button className={control+" sm:ml-auto"} data-refit onClick={running?stop:run}><Play size={15}/>{running?tr("Cancel","Hủy"):id===68&&mode!==0?tr("Run model","Chạy mô hình"):tr("Refit model","Ước lượng lại")}</button>
       <button className={control} title={tr("Reset","Đặt lại")} onClick={reset}><RotateCcw size={15}/></button>
     </div>
     <div className="flex flex-wrap justify-between gap-2 text-[13px] text-learn-muted">
       <span>{fmt(count)} {tr("observations","quan sát")} · {all.length} {tr("results","kết quả")}</span>
       <span role="status" data-fit-state={running?"busy":error?"error":fits[mode]?"fitted":"saved"}>{status}</span>
     </div>
+    {sampleNote&&<p className="border-l-2 border-learn-accent pl-3 leading-6 text-learn-muted">{sampleNote}</p>}
+    <FirmDiagnostics id={id} rows={filtered} l={l} mode={mode}/>
     <figure className="space-y-4 rounded-lg border border-learn-border bg-learn-raised p-4">
       {legend}
       {!plot.length?<p>{tr("No matching rows.","Không có dòng phù hợp.")}</p>:

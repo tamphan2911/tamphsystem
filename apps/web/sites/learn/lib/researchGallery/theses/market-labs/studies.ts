@@ -1,6 +1,7 @@
 import type { LocalText } from "../../fields";
 import type { Exercise } from "../report-labs/studies";
 
+import { firmStudies } from "../firm-labs/studies";
 import { digitalStudies } from "../digital-labs/studies";
 
 export type MarketStudy = Exercise & {
@@ -12,6 +13,7 @@ export type MarketStudy = Exercise & {
 
 export const marketStudies: Partial<Record<number,MarketStudy>> = {
   ...digitalStudies,
+  ...firmStudies,
   29: {
     title: ["Fund overlap network","Mạng lưới trùng danh mục"],
     modes: [["J ≥ 0.25","J ≥ 0.40","J ≥ 0.55"],["J ≥ 0,25","J ≥ 0,40","J ≥ 0,55"]],

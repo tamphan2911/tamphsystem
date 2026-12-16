@@ -10,9 +10,9 @@ import { reports } from "./researchGallery/theses/report-labs/studies";
 import { reportNotebook } from "./researchGallery/theses/report-labs/notebook";
 
 test("Each new market study uses the same estimator in the browser and both notebooks",()=>{
-  const topics=thesisCatalogs.fintech.filter(g=>["markets","digital-assets"].includes(g.slug)).flatMap(g=>g.topics).filter(t=>(t.id>=127&&t.id<=148)||(t.id>=32&&t.id<=36)||t.id===29);
-  assert.equal(topics.length,28);
-  assert.equal(new Set(topics.map(t=>t.paper[2])).size,28);
+  const topics=thesisCatalogs.fintech.filter(g=>["markets","digital-assets","listed-firms"].includes(g.slug)).flatMap(g=>g.topics).filter(t=>(t.id>=127&&t.id<=168)||(t.id>=51&&t.id<=70&&t.id!==69)||(t.id>=32&&t.id<=36)||t.id===29);
+  assert.equal(topics.length,67);
+  assert.equal(new Set(topics.map(t=>t.paper[2])).size,67);
   for(const t of topics){
     const source=primaryStudies[t.id]!;
     assert.equal(source.license,"by");
@@ -32,6 +32,22 @@ test("Each new market study uses the same estimator in the browser and both note
       }
     }
   }
+});
+
+test("Listed-firm models retain exposure units and event boundaries",()=>{
+  for (const rows of marketInputs(51,0)!.initial)
+    assert(rows.every(r=>r[3]>=0&&r[3]<=100));
+  for (const rows of marketInputs(68,0)!.initial)
+    assert(rows.every(r=>[-1,0,1].includes(r[1])&&[-1,0,1].includes(r[2])&&r[3]<=100));
+  const hedges=marketInputs(151,0)!.initial[0]!;
+  assert.equal(hedges.find(r=>r[0]==="2023 USD")![1],0);
+  assert.equal(hedges[3]![1],hedges[3]![2]);
+  for(const r of observationsFor(155).slice(1))
+    assert(String(r[3])<String(r[2])&&Number(r[5])>0);
+  for(const rows of marketInputs(157,0)!.initial)
+    assert(rows.every((r,i)=>r[1]>=r[2]&&r[1]<=r[3]&&(!i||r[1]>=rows[i-1]![1])));
+  for(const rows of marketInputs(168,0)!.initial)
+    assert(rows.every(r=>r[1]>=0&&r[1]<=2));
 });
 
 test("Capital extracts retain units, time order and unique bond-week observations",()=>{

@@ -424,6 +424,201 @@ export const primaryStudies: Partial<Record<number, Primary>> = {
     analysis: ["The paper builds liquidity measures from hourly Bitcoin highs, lows and opening and closing prices. Robust determinant selection needs comparable observations. Here the first question is whether a bar with positive volume is present at all.",
       "Bài báo xây dựng thước đo thanh khoản từ giá cao, thấp, mở và đóng cửa theo giờ của Bitcoin. Muốn chọn yếu tố giải thích đáng tin cậy cần dữ liệu so sánh được. Bước đầu là kiểm tra có nến với khối lượng dương hay không."],
   },
+  51: {
+    paper: ["Towards a Consolidation of the Prominent Firm-Related Capital Structure Determinants","Journal of Risk and Financial Management · 2026","10.3390/jrfm19030206"], journal: jrfm, license: "by",
+    analysis: ["The review finds that the definition of leverage changes comparisons across studies. Separate short debt, long debt and book equity before asking if mixtures explain more than sector medians. Cash is a buffer, not a fourth financing source.",
+      "Bài tổng quan cho thấy cách đo đòn bẩy có thể làm thay đổi kết quả so sánh. Cần tách nợ ngắn hạn, nợ dài hạn và vốn chủ sở hữu trước khi đối chiếu với trung vị ngành. Tiền mặt là khoản dự trữ, không phải nguồn vốn thứ tư."],
+  },
+  52: {
+    paper: ["Impact of the global financial crisis and the COVID-19 pandemic on working capital management: evidence from the Baltic public companies","Cogent Economics &amp; Finance · 2026","10.1080/23322039.2026.2613765"], journal: finance, license: "by",
+    analysis: ["The Baltic comparison treats the financial crisis and COVID as different disruptions to working capital. A quarterly sequence can distinguish a late collection cycle from a permanently slow one; a crisis label alone cannot.",
+      "Nghiên cứu về doanh nghiệp vùng Baltic tách khủng hoảng tài chính khỏi dịch COVID khi phân tích vốn lưu động. Dãy số theo quý giúp phân biệt thu tiền chậm một quý với việc thường xuyên bị khách hàng chiếm dụng vốn."],
+  },
+  53: {
+    paper: ["Determinants of corporate cash holdings in tranquil and turbulent period: evidence from an emerging economy","Financial Innovation · 2019","10.1186/s40854-018-0116-y"], journal: innovation, license: "by",
+    analysis: ["The emerging-market study compares motives for cash holding across turbulent and stable periods. Its conditional comparisons motivate sector-specific neighborhoods. A low-density observation is not evidence of misuse of cash.",
+      "Bài báo so sánh động cơ giữ tiền khi thị trường ổn định và khi có biến động. Vì nhu cầu dự trữ thay đổi theo bối cảnh, cần so với doanh nghiệp cùng ngành. Một quan sát khác biệt chưa phải bằng chứng sử dụng tiền sai mục đích."],
+  },
+  54: {
+    paper: ["Financial Leverage and Debt Maturity Targeting: International Evidence","Journal of Risk and Financial Management · 2021","10.3390/jrfm14090437"], journal: jrfm, license: "by",
+    analysis: ["The international panel distinguishes debt targets from observed maturities and links crises to shorter horizons. A maturity histogram adds where the debt comes due, but cannot reveal a manager’s preferred target.",
+      "Nghiên cứu quốc tế phân biệt kỳ hạn nợ thực tế với kỳ hạn mục tiêu, đồng thời xem xét xu hướng vay ngắn hơn khi khủng hoảng. Lịch đáo hạn cho biết lúc nào cần trả nợ nhưng không cho biết doanh nghiệp muốn vay bao lâu."],
+  },
+  55: {
+    paper: ["A Study of the Abnormal Dividend Decisions of New Zealand Firms during COVID-19","Journal of Risk and Financial Management · 2023","10.3390/jrfm16100418"], journal: jrfm, license: "by",
+    analysis: ["The New Zealand event study separates a cancellation after announcement from omission. Both differ from a smaller positive payment. A cash-flow series can screen cuts, but cannot date a board reversal without notices.",
+      "Nghiên cứu tại New Zealand phân biệt hủy cổ tức đã công bố với việc không công bố cổ tức. Cả hai đều khác với giảm mức chi trả. Chỉ nhìn dòng tiền không thể xác định ngày hội đồng quản trị thay đổi quyết định."],
+  },
+  56: {
+    paper: ["Beyond the Payout Ratio: A Multidimensional Analysis of Dividend Payment Decisions, Payout Intensity, and Dividend Yield in an Emerging Market—Evidence from Morocco","Journal of Risk and Financial Management · 2026","10.3390/jrfm19090647"], journal: jrfm, license: "by",
+    analysis: ["The Moroccan study separates payment, payout intensity and yield. It shows why a single ratio masks policy changes. A transition matrix tracks movements in cash distributions, not investor returns or management intent.",
+      "Bài báo về Morocco tách quyết định trả cổ tức, mức chi và tỷ suất cổ tức. Một tỷ số không thể hiện hết thay đổi chính sách. Ma trận chuyển nhóm đo thay đổi dòng tiền chi ra, không đo lợi suất của cổ đông."],
+  },
+  57: {
+    paper: ["Monetary Policy, Cash Flow and Corporate Investment: Empirical Evidence from Vietnam","Journal of Risk and Financial Management · 2019","10.3390/jrfm12010046"], journal: jrfm, license: "by",
+    analysis: ["The authors use system GMM for 250 Vietnamese nonfinancial firms to examine cash flow, policy and investment. A forecast of large cuts tests a different question: do current ratios improve warnings beyond a linear decision rule?",
+      "Nhóm tác giả dùng GMM hệ thống cho 250 doanh nghiệp phi tài chính Việt Nam để phân tích dòng tiền, chính sách và đầu tư. Dự báo giảm mạnh chi đầu tư là bài toán khác: mô hình có cảnh báo tốt hơn hồi quy tuyến tính theo logit không?"],
+  },
+  58: {
+    paper: ["Bankruptcy Prediction Using Machine Learning Techniques","Journal of Risk and Financial Management · 2022","10.3390/jrfm15010035"], journal: jrfm, license: "by",
+    analysis: ["The Belgian SME study compares classifiers using accessible accounting ratios. Its practical advantage is low data cost; bankruptcy definitions do not transfer automatically. The Polish pilot tests ranking, not US filing dates.",
+      "Nghiên cứu doanh nghiệp nhỏ và vừa ở Bỉ so sánh các bộ phân loại dùng chỉ số kế toán dễ thu thập. Chi phí dữ liệu thấp nhưng tiêu chí phá sản khác nhau giữa các nước. Mẫu Ba Lan chỉ kiểm tra thứ tự rủi ro, không xác định ngày nộp hồ sơ ở Mỹ."],
+  },
+  59: {
+    paper: ["Financial constraints and the speed of adjustment of trade credit extension: the case in an emerging country","Cogent Economics &amp; Finance · 2025","10.1080/23322039.2025.2524573"], journal: finance, license: "by",
+    analysis: ["The paper examines how rapidly constrained firms adjust credit extended to buyers. Supplier finance is the other side of the transaction. Compare payables with inventory and sales growth before treating a long payment period as distress.",
+      "Bài báo xét tốc độ điều chỉnh tín dụng mà doanh nghiệp cấp cho khách hàng khi bị hạn chế vốn. Đề tài nhìn từ phía bên mua. Cần đối chiếu phải trả với tồn kho và tăng trưởng doanh thu trước khi coi trả chậm là dấu hiệu khó khăn."],
+  },
+  60: {
+    paper: ["The Diffusion of Artificial Intelligence in Corporate Disclosure: A Decade of S&P 500 10-K Filings, 2015–2025","Journal of Risk and Financial Management · 2026","10.3390/jrfm19070473"], journal: jrfm, license: "by",
+    analysis: ["The 10-K study tracks AI language in risk factors and shows how changes over time affect predictability. Its lesson here is to define the document section first. Mentioning a disclosure threshold is not reporting a customer share.",
+      "Bài báo theo dõi cách nhắc đến AI trong phần rủi ro của báo cáo 10-K và xem sức dự báo thay đổi theo thời gian. Với khách hàng lớn, trước hết cần xác định đúng mục thuyết minh. Ngưỡng phải công bố không phải tỷ trọng doanh thu thực tế."],
+  },
+  61: {
+    paper: ["How Much Does the Choice of Statutory Rate Change Tax Avoidance Estimates? Evidence from Korea’s Progressive Corporate Tax","Journal of Risk and Financial Management · 2026","10.3390/jrfm19110939"], journal: jrfm, license: "by",
+    analysis: ["The Korean tax study varies the statutory benchmark in book–tax gap calculations. A cash ratio avoids assigning the top rate to every company but mixes settlement timing with liability. Neither result establishes tax avoidance.",
+      "Bài báo Hàn Quốc thay đổi thuế suất dùng để tính chênh lệch giữa kế toán và thuế. Tỷ lệ thuế thực nộp tránh áp mức thuế cao nhất cho mọi đơn vị nhưng còn phụ thuộc thời điểm nộp. Không thể từ đó kết luận doanh nghiệp tránh thuế."],
+  },
+  62: {
+    paper: ["Earnings Repatriation Tax Cost Risks and Bank Loan Contracting","Journal of Risk and Financial Management · 2026","10.3390/jrfm19030172"], journal: jrfm, license: "by",
+    analysis: ["The contracting study asks whether banks price potential repatriation taxes into loan terms. Those terms have economic meaning only together with their measurement dates. Extracting a threshold does not establish a breach or a waiver.",
+      "Nghiên cứu xem ngân hàng có tính rủi ro thuế khi chuyển lợi nhuận về nước vào điều khoản vay không. Ngưỡng giới hạn chỉ có ý nghĩa khi biết kỳ đo lường. Trích được con số chưa chứng minh có vi phạm hay được miễn áp dụng."],
+  },
+  63: {
+    paper: ["The Determinants of Financial Flexibility: Evidence from JSE-Listed Non-Financial Firms","Journal of Risk and Financial Management · 2026","10.3390/jrfm19040278"], journal: jrfm, license: "by",
+    analysis: ["The Johannesburg study relates financial flexibility to firm attributes and payout policy. A disclosed undrawn amount narrows that broad concept to a verifiable buffer. Changes in the line itself can mimic improved liquidity.",
+      "Bài báo về các công ty niêm yết tại Johannesburg liên hệ khả năng linh hoạt tài chính với đặc điểm doanh nghiệp và chính sách cổ tức. Hạn mức còn rút được là một chỉ tiêu kiểm tra được, nhưng tăng hạn mức cũng làm số dư này tăng."],
+  },
+  64: {
+    paper: ["Specification, Heterogeneity and Functional Form in the Determinants of Small-Firm Profitability","Journal of Risk and Financial Management · 2026","10.3390/jrfm19110840"], journal: jrfm, license: "by",
+    analysis: ["The profitability paper examines how firm differences and functional form affect estimated relationships. Here a changing level within a firm is the object of interest. Segment boundaries do not identify the shock that caused them.",
+      "Bài báo phân tích sự khác biệt giữa doanh nghiệp và ảnh hưởng của dạng hàm đến kết quả ước lượng lợi nhuận. Đề tài xét thay đổi ngay trong từng doanh nghiệp. Điểm gãy không tự cho biết nguyên nhân khiến biên lợi nhuận thay đổi."],
+  },
+  65: {
+    paper: ["Accounting and Macroeconomic Variables Explaining Investment: An Empirical Study with Panel Data in the Portuguese Textile Sector","Journal of Risk and Financial Management · 2024","10.3390/jrfm17080345"], journal: jrfm, license: "by",
+    analysis: ["The Portuguese textile panel compares investment theories with accounting and macro variables. A flexible benchmark retains the investment question while asking which firms fall outside normal forecast errors, not whether capital is wasted.",
+      "Nghiên cứu ngành dệt Bồ Đào Nha đối chiếu lý thuyết đầu tư với dữ liệu kế toán và vĩ mô. Mô hình linh hoạt giúp tìm mức chi vượt ngoài sai số dự báo thông thường. Vượt khoảng dự báo không có nghĩa là doanh nghiệp lãng phí vốn."],
+  },
+  66: {
+    paper: ["The Impact of Corporate Diversification and Financial Structure on Firm Performance: Evidence from South Asian Countries","Journal of Risk and Financial Management · 2019","10.3390/jrfm12010049"], journal: jrfm, license: "by",
+    analysis: ["The South Asian manufacturing panel separates geographic and product diversification in explaining performance. Reportable segments are a third classification: a change in boundaries can shift their shares without any sale or acquisition.",
+      "Nghiên cứu doanh nghiệp sản xuất Nam Á phân biệt đa dạng hóa theo địa bàn và theo sản phẩm. Bộ phận báo cáo là cách phân loại khác. Thay đổi phạm vi bộ phận có thể làm tỷ trọng doanh thu biến động dù không có mua bán doanh nghiệp."],
+  },
+  67: {
+    paper: ["Could more innovation output bring better financial performance? The role of financial constraints","Financial Innovation · 2022","10.1186/s40854-021-00309-2"], journal: innovation, license: "by",
+    analysis: ["The innovation paper places financing constraints between innovation output and financial returns. Spending is an input, not a patent or payoff. Persistence after a sales decline is therefore evidence about budgeting, not innovation quality.",
+      "Bài báo phân tích vai trò của hạn chế tài chính trong quan hệ giữa kết quả đổi mới và hiệu quả kinh doanh. Chi nghiên cứu là đầu vào, không phải bằng sáng chế. Duy trì ngân sách khi doanh thu giảm không chứng minh chất lượng đổi mới."],
+  },
+  68: {
+    paper: ["Debt choice, growth opportunities and corporate investment: evidence from China","Financial Innovation · 2020","10.1186/s40854-020-00194-1"], journal: innovation, license: "by",
+    analysis: ["The Chinese panel relates debt choice and growth opportunities to investment discipline. Net borrowing translates this into a directional prediction task, but combines proceeds and repayments and cannot identify the lender or covenant.",
+      "Nghiên cứu tại Trung Quốc liên hệ lựa chọn nợ và cơ hội tăng trưởng với kỷ luật đầu tư. Vay ròng giúp dự báo chiều thay đổi nguồn vốn, nhưng đã bù trừ vay mới với trả nợ nên không xác định được bên cho vay hay điều khoản hợp đồng."],
+  },
+  70: {
+    paper: ["Insider Trading before Earnings News: The Role of Executive Pay Disparity","Journal of Risk and Financial Management · 2024","10.3390/jrfm17100453"], journal: jrfm, license: "by",
+    analysis: ["The study links executive pay differences to abnormal insider returns before earnings news. Aggregating purchases by issuer and filing week removes the executive dimension. Sparse clusters identify unusual reporting patterns, not misconduct.",
+      "Bài báo liên hệ chênh lệch thù lao với lợi suất bất thường trước tin lợi nhuận. Gộp giao dịch theo công ty và tuần nộp hồ sơ không còn phân biệt từng lãnh đạo. Cụm thưa cho biết cách báo cáo ít gặp, không phải bằng chứng sai phạm."],
+  },
+  149: {
+    paper: ["Short-term debt and trade credit: Evidence on a non-linear relationship","Cogent Economics &amp; Finance · 2021","10.1080/23322039.2021.1975412"], journal: finance, license: "by",
+    analysis: ["The paper questions whether short borrowing and trade credit have a constant linear relation. An interaction lets the inventory–borrowing slope depend on supplier funding. It does not isolate a change in credit supply.",
+      "Bài báo đặt vấn đề quan hệ giữa nợ ngắn hạn và tín dụng thương mại có tuyến tính không. Biến tương tác cho phép mối liên hệ giữa tồn kho và vay nợ thay đổi theo nguồn vốn từ nhà cung cấp, chưa tách được cú sốc cung tín dụng."],
+  },
+  150: {
+    paper: ["Firm Performance of Saudi Manufacturers: Does the Management of Cash Conversion Cycle Components Matter?","Journal of Risk and Financial Management · 2024","10.3390/jrfm17010016"], journal: jrfm, license: "by",
+    analysis: ["The Saudi manufacturing study links individual cycle components to performance using firm panels. Monitoring the upper tail instead of the mean asks whether slow cash recovery persists, even when a typical firm appears unchanged.",
+      "Nghiên cứu ngành sản xuất Saudi Arabia liên hệ từng cấu phần chu kỳ tiền với hiệu quả kinh doanh. Phân tích phân vị cao giúp xem tình trạng thu hồi tiền chậm có kéo dài dù chu kỳ của doanh nghiệp điển hình ít thay đổi hay không."],
+  },
+  151: {
+    paper: ["How Do Firms Manage Their Foreign Exchange Exposure?","Journal of Risk and Financial Management · 2023","10.3390/jrfm16080359"], journal: jrfm, license: "by",
+    analysis: ["The hedging paper matches exposures and instruments by firm, year and currency, separating risk reduction from risk increase. A loan schedule establishes one leg only. Future foreign sales cannot be netted as cash on hand.",
+      "Bài báo ghép khoản mục rủi ro với công cụ phòng ngừa theo doanh nghiệp, năm và đồng tiền để nhận diện phần tăng hoặc giảm rủi ro. Lịch vay chỉ phản ánh một phía. Không thể lấy doanh thu ngoại tệ tương lai làm tiền hiện có."],
+  },
+  152: {
+    paper: ["Financial Distress Prediction in the Nordics: Early Warnings from Machine Learning Models","Journal of Risk and Financial Management · 2024","10.3390/jrfm17100432"], journal: jrfm, license: "by",
+    analysis: ["The Nordic early-warning panel combines quarterly firm data and machine learning to anticipate distress. A coverage crossing is observable earlier but is not default. The sign restrictions encode a hypothesis about costs and earnings.",
+      "Nghiên cứu Bắc Âu kết hợp số liệu quý và học máy để cảnh báo khó khăn tài chính. Hệ số trả lãi xuống dưới ngưỡng có thể xuất hiện sớm nhưng không đồng nghĩa vỡ nợ. Ràng buộc chiều tác động thể hiện giả thuyết về chi phí và lợi nhuận."],
+  },
+  153: {
+    paper: ["Leverage and Firm Performance: New Evidence on the Moderating Role of Macroeconomic Conditions","Journal of Risk and Financial Management · 2026","10.3390/jrfm19080600"], journal: jrfm, license: "by",
+    analysis: ["The Gulf panel studies whether macro conditions moderate the leverage–performance relation. Before attributing margin differences to the cycle, align borrowing costs: capitalized interest may reach profit only when property is sold.",
+      "Nghiên cứu vùng Vịnh xét tác động của điều kiện vĩ mô lên quan hệ giữa đòn bẩy và hiệu quả. Trước khi quy chênh lệch biên lợi nhuận cho chu kỳ, cần thống nhất cách xử lý lãi vay vốn hóa vì khoản này có thể vào giá vốn khi bán nhà."],
+  },
+  154: {
+    paper: ["Maturity Matching in Unlisted Firms: The Within-Firm Evidence","Journal of Risk and Financial Management · 2026","10.3390/jrfm19100814"], journal: jrfm, license: "by",
+    analysis: ["The maturity-matching study uses within-firm changes to relate debt maturity to asset composition. Contracted construction spending is a forward schedule, not a realized asset. Comparing additions to promises gives a bound, not a completion rate.",
+      "Bài báo xét thay đổi kỳ hạn nợ và cơ cấu tài sản trong cùng doanh nghiệp. Cam kết xây dựng là lịch chi trong tương lai, không phải tài sản đã hình thành. Chi đầu tư thực tế chỉ cho giới hạn trên của phần có thể gắn với cam kết."],
+  },
+  155: {
+    paper: ["Towards an Optimal IPO Mechanism","Journal of Risk and Financial Management · 2020","10.3390/jrfm13060115"], journal: jrfm, license: "by",
+    analysis: ["The IPO paper compares allocation and pricing mechanisms. Existing shareholders instead receive a right with a defined ratio. The cum-right quote contains that right, so its discount is neither an IPO return nor a gain from exercising.",
+      "Bài về IPO so sánh cơ chế phân bổ và định giá. Cổ đông hiện hữu lại được quyền mua theo tỷ lệ xác định. Giá trước ngày giao dịch không hưởng quyền còn bao gồm quyền này, nên chiết khấu không phải lợi nhuận khi thực hiện quyền."],
+  },
+  156: {
+    paper: ["The Determinants of Implementing and Completing Share Repurchases","Journal of Risk and Financial Management · 2023","10.3390/jrfm16100441"], journal: jrfm, license: "by",
+    analysis: ["The authors distinguish starting a buyback from completing it. The distinction matters because firm size can relate differently to the two decisions. A sample of reported results cannot estimate how many announced programs never started.",
+      "Tác giả tách quyết định bắt đầu mua lại khỏi việc hoàn thành kế hoạch vì quy mô công ty có thể liên hệ khác nhau với hai quyết định. Mẫu chỉ gồm báo cáo kết quả không cho biết bao nhiêu kế hoạch chưa từng được triển khai."],
+  },
+  157: {
+    paper: ["The Information Content of the Deferred Tax Valuation Allowance: Evidence from Venture-Capital-Backed IPO Firms","Journal of Risk and Financial Management · 2025","10.3390/jrfm18070384"], journal: jrfm, license: "by",
+    analysis: ["The IPO study examines valuation allowances against losses and how limits on their future use matter. A disclosed loss vintage permits an interval for utilization. It does not say whether an associated deferred tax asset was recognized.",
+      "Bài báo nghiên cứu khoản điều chỉnh giá trị tài sản thuế trước IPO và giới hạn sử dụng lỗ. Năm phát sinh lỗ giúp xác định khoảng thời gian chuyển hết lỗ, nhưng không cho biết doanh nghiệp đã ghi nhận tài sản thuế hoãn lại hay chưa."],
+  },
+  158: {
+    paper: ["How Capital Leases Affect Firm Performance: An Analysis in the Shipping Industry","Journal of Risk and Financial Management · 2025","10.3390/jrfm18070371"], journal: jrfm, license: "by",
+    analysis: ["The shipping study compares lease financing and returns on assets, including differences by leverage. A lease payment schedule reveals timing and scale; undiscounted contractual payments must not simply be added to recognized debt.",
+      "Bài báo về vận tải biển liên hệ thuê tài chính với tỷ suất sinh lời trên tài sản theo mức đòn bẩy. Lịch thanh toán cho biết thời điểm và quy mô. Không được cộng thẳng dòng tiền thuê chưa chiết khấu vào nợ đã ghi nhận."],
+  },
+  159: {
+    paper: ["Exchange Rate Volatility and Corporate Cash-Flow Resilience: Firm-Level Evidence from MENA Emerging Markets","Journal of Risk and Financial Management · 2026","10.3390/jrfm19030222"], journal: jrfm, license: "by",
+    analysis: ["The MENA study links exchange volatility to corporate cash-flow resilience. Currency translation is an accounting remeasurement, not an operating receipt. Compare a basket and a single currency without treating coefficients as invoice shares.",
+      "Bài báo về Trung Đông và Bắc Phi xét khả năng duy trì dòng tiền khi tỷ giá biến động. Chênh lệch quy đổi là khoản mục kế toán, không phải tiền thu từ kinh doanh. Hệ số của từng đồng tiền không phải tỷ trọng hóa đơn xuất khẩu."],
+  },
+  160: {
+    paper: ["Determinants of Goodwill Impairment Recognition and Measurement: New Evidence from Moroccan Listed Firms","Journal of Risk and Financial Management · 2026","10.3390/jrfm19010057"], journal: jrfm, license: "by",
+    analysis: ["The Moroccan study separates recognition of goodwill impairment from its size. The binary event is rare and depends on reporting judgment. A large charge in one year can mechanically depress margin used to predict the next.",
+      "Nghiên cứu Morocco tách quyết định ghi giảm lợi thế thương mại khỏi số tiền ghi giảm. Sự kiện hiếm và phụ thuộc xét đoán kế toán. Khoản ghi giảm lớn còn có thể làm giảm chính biên lợi nhuận dùng dự báo năm sau."],
+  },
+  161: {
+    paper: ["The effect of foreign ownership on trade receivables","Cogent Business &amp; Management · 2025","10.1080/23311975.2025.2483376"], journal: business, license: "by",
+    analysis: ["The ownership paper treats receivables as a financing choice. An aging schedule adds when claims arose, not when they fell overdue. Differences in billing terms can explain an old balance even if customers comply with contracts.",
+      "Bài báo về sở hữu nước ngoài xem phải thu như một lựa chọn tài trợ. Bảng tuổi nợ cho biết thời gian từ lúc ghi nhận, chưa chắc là thời gian quá hạn. Điều khoản thanh toán dài có thể giải thích khoản nợ lâu ngày dù khách vẫn trả đúng hạn."],
+  },
+  162: {
+    paper: ["Financial Performance After M&A: A Multi-Horizon Analysis of Indonesian Listed Firms","Journal of Risk and Financial Management · 2026","10.3390/jrfm19110889"], journal: jrfm, license: "by",
+    analysis: ["The Indonesian study compares financial indicators at several horizons around acquisitions and acknowledges the absence of matched nonbuyers. Consideration mix can define peer deals before examining outcomes, not a causal effect of cash payment.",
+      "Bài báo Indonesia so sánh chỉ tiêu tài chính ở nhiều thời điểm quanh thương vụ và nêu hạn chế thiếu nhóm đối chứng. Cơ cấu thanh toán giúp ghép thương vụ tương đồng trước khi xét kết quả, chưa cho phép kết luận tiền mặt gây giảm thanh khoản."],
+  },
+  163: {
+    paper: ["Working capital management and firm performance: are their effects same in covid 19 compared to financial crisis 2008?","Cogent Economics &amp; Finance · 2022","10.1080/23322039.2022.2101224"], journal: finance, license: "by",
+    analysis: ["The paper compares working capital and performance in two crises. Financing costs can move with a firm’s own risk, so a lagged cost interaction tests predictive substitution rather than an exogenous monetary-policy shock.",
+      "Bài báo so sánh vốn lưu động và hiệu quả qua hai cuộc khủng hoảng. Chi phí vay có thể tăng do rủi ro riêng của doanh nghiệp. Tương tác có độ trễ giúp dự báo khả năng thay thế vốn chứ không nhận diện cú sốc chính sách tiền tệ."],
+  },
+  164: {
+    paper: ["New Evidence on the Information Content of Earnings Announcements for the Swiss Market","Journal of Risk and Financial Management · 2023","10.3390/jrfm16030156"], journal: jrfm, license: "by",
+    analysis: ["The Swiss study evaluates returns around earnings news relative to analyst expectations. Here a prior-year comparison replaces the forecast and volatility replaces price direction. Delayed releases can embed news already priced by investors.",
+      "Nghiên cứu Thụy Sĩ đối chiếu tin lợi nhuận với kỳ vọng của nhà phân tích. Đề tài dùng cùng kỳ năm trước làm mốc và đo độ biến động thay vì chiều giá. Nếu công bố muộn, nhà đầu tư có thể đã phản ánh thông tin vào giá."],
+  },
+  165: {
+    paper: ["Corporate Investment Decision: A Review of Literature","Journal of Risk and Financial Management · 2022","10.3390/jrfm15120611"], journal: jrfm, license: "by",
+    analysis: ["This literature review organizes competing explanations of investment. Cash-flow coverage is one accounting channel, not the whole investment decision. Releasing inventory can fund spending today without improving recurring generation.",
+      "Bài tổng quan hệ thống hóa các lý thuyết về quyết định đầu tư. Khả năng tự tài trợ bằng dòng tiền chỉ là một khía cạnh. Giải phóng tồn kho có thể đủ chi đầu tư hôm nay nhưng không làm tăng khả năng tạo tiền thường xuyên."],
+  },
+  166: {
+    paper: ["Accounting and Non-Financial Information on Firms’ Profitability: Evidence from Greece and Cyprus","Journal of Risk and Financial Management · 2026","10.3390/jrfm19040240"], journal: jrfm, license: "by",
+    analysis: ["The Greece–Cyprus study weighs operating information against broader profitability drivers. Sparse factors summarize correlated costs without identifying fixed expenses directly. Compare contractions with recoveries inside the same profile.",
+      "Bài báo về Hy Lạp và Síp đối chiếu thông tin vận hành với yếu tố khác giải thích lợi nhuận. Nhân tố thưa tóm tắt chỉ tiêu tương quan, không đo trực tiếp định phí. Cần so thời kỳ giảm và phục hồi doanh thu trong cùng nhóm."],
+  },
+  167: {
+    paper: ["The Different Dividend Signaling Effect under Tax Deduction around Ex-Right Day: Evidence from Taiwan Stock Exchange","Journal of Risk and Financial Management · 2022","10.3390/jrfm15110509"], journal: jrfm, license: "by",
+    analysis: ["The Taiwan study connects ex-right trading and tax treatment to dividend signals. It motivates keeping the announcement separate from the price adjustment. Excluding nearby ex-dates also selects companies with longer notice periods.",
+      "Bài báo Đài Loan liên hệ giao dịch không hưởng quyền và thuế với tín hiệu cổ tức. Phải tách ngày công bố khỏi ngày điều chỉnh giá. Loại các ngày chốt quyền quá gần cũng khiến mẫu thiên về công ty báo trước lâu hơn."],
+  },
+  168: {
+    paper: ["The Relationship Between Earnings Management and Inventory Management in Emerging Markets: The Case of Moroccan Companies Listed on the Casablanca Stock Exchange","Journal of Risk and Financial Management · 2025","10.3390/jrfm18120711"], journal: jrfm, license: "by",
+    analysis: ["The Casablanca study compares turnover, service and coverage measures with discretionary accruals. A stock allowance is a different outcome. Its balance reflects prior charges and reversals, not just this year’s loss.",
+      "Bài báo Casablanca đối chiếu vòng quay, khả năng đáp ứng và mức dự trữ với dồn tích tùy ý. Dự phòng tồn kho là biến kết quả khác. Số dư gồm phần trích từ trước và hoàn nhập, không chỉ phản ánh tổn thất trong năm."],
+  },
   189: cogent("Financial development, inclusion, credit supply and economic growth: an empirical study of East Africa", 2026, "2025.2609348",
     bi("The paper uses annual observations for seven countries over 1990–2023, principal components and dynamic panels with heterogeneous responses. Credit supply matters in the short run; long-run patterns also involve development and inclusion. Compare Vietnam with eligible ASEAN and income peers, estimating index weights in training years only. Distinguish a drop in GDP from a surge in credit before labelling a divergence. The Vietnam chart is descriptive and does not establish the paper’s long-run relationships.",
       "Bài báo dùng dữ liệu năm của bảy nước giai đoạn 1990–2023, phân tích thành phần chính và mô hình bảng động cho phép phản ứng khác nhau. Trong ngắn hạn, cung tín dụng có vai trò nổi bật; dài hạn còn liên quan đến phát triển và bao trùm tài chính. Đối chiếu Việt Nam với các nước ASEAN và nhóm thu nhập tương đồng đủ dữ liệu. Chỉ ước lượng trọng số chỉ số trên các năm huấn luyện. Tách GDP giảm khỏi tín dụng tăng trước khi gắn nhãn lệch nhịp. Đồ thị Việt Nam không xác nhận quan hệ dài hạn của bài báo.")),
