@@ -63,16 +63,27 @@ export function MarketLab({id,l,modes,columns,chart,initial,code,sklearn,interpr
   const line=chart==="line";
   const paired=chart!=="bars";
   const plot=line?filtered:rows;
-  const values=plot.flatMap(r=>paired?[r[1],r[2]]:[r[1]]);
+  const additive=id===229||id===273;
+  const series: (1|2|3)[]=additive?[1,2,3]:paired?[1,2]:[1];
+  const values=plot.flatMap(r=>series.map(j=>r[j]));
   const low=Math.min(0,...values);
   const high=Math.max(0,...values);
   const pos=(v:number)=>(v-low)/(high-low||1);
   const color="var(--learn-accent, #167bba)";
-  const second="#cf8924";
+  const seriesColors=[color,"#cf8924","#0d9488"];
+  function caption(){
+    if(id<225||id>274)return interpret;
+    const row=plot.find(r=>r[0]==="VN")??plot.at(-1);
+    if(!row)return null;
+    const relation=additive
+      ? tr("Sum of signed contributions","Tổng hai phần có dấu")+": "+fmt(row[1]+row[2])
+      : tr("Difference","Chênh lệch")+" ("+columns[1]+" − "+columns[2]+"): "+fmt(row[1]-row[2]);
+    return <><strong>{modes[mode]} · {row[0]}</strong><br/>{columns[1]}: {fmt(row[1])} · {columns[2]}: {fmt(row[2])} · {columns[3]}: {fmt(row[3])}<br/>{relation}</>;
+  }
   const x=(i:number)=>6+708*i/Math.max(plot.length-1,1);
   const y=(v:number)=>188-176*pos(v);
   const legend=(<div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-learn-muted">
-    {columns.slice(1,paired?3:2).map((title,i)=><span key={title} className="inline-flex items-center gap-2"><span className="inline-block h-2 w-4 rounded-sm" style={{backgroundColor:i?second:color}}/>{title}</span>)}
+    {columns.slice(1,series.length+1).map((title,i)=><span key={title} className="inline-flex items-center gap-2"><span className="inline-block h-2 w-4 rounded-sm" style={{backgroundColor:seriesColors[i]}}/>{title}</span>)}
   </div>);
   return <section data-market-lab={id} className="min-w-0 space-y-5 text-[14px]">
     <div className="flex flex-wrap items-center gap-2">
@@ -93,11 +104,11 @@ export function MarketLab({id,l,modes,columns,chart,initial,code,sklearn,interpr
        line?<div className="flex gap-2 text-[12px] tabular-nums text-learn-muted">
         <div className="flex flex-col justify-between"><span>{fmt(high)}</span><span>{fmt(low)}</span></div>
         <div className="min-w-0 grow">
-          <svg viewBox="0 0 720 200" preserveAspectRatio="none" role="img" aria-label={columns.slice(1,3).join(" / ")} className="h-52 w-full">
+          <svg viewBox="0 0 720 200" preserveAspectRatio="none" role="img" aria-label={columns.slice(1,series.length+1).join(" / ")} className="h-52 w-full">
             {[0,.25,.5,.75,1].map(f=><path key={f} d={"M6 "+y(low+f*(high-low))+" H714"} stroke="currentColor" opacity=".2"/>)}
-            {([2,1] as const).map(j=><g key={j}>
-              <polyline points={plot.map((r,i)=>x(i)+","+y(r[j])).join(" ")} fill="none" stroke={j===1?color:second} strokeWidth="2.4" strokeDasharray={j===2?"5 4":undefined} vectorEffect="non-scaling-stroke"/>
-              {plot.map((r,i)=><circle key={i} cx={x(i)} cy={y(r[j])} r={plot.length<15?4:2} fill={j===1?color:second}><title>{r[0]+" · "+columns[j]+": "+fmt(r[j])}</title></circle>)}
+            {[...series].reverse().map(j=><g key={j}>
+              <polyline points={plot.map((r,i)=>x(i)+","+y(r[j])).join(" ")} fill="none" stroke={seriesColors[j-1]} strokeWidth="2.4" strokeDasharray={j===2?"5 4":j===3?"2 3":undefined} vectorEffect="non-scaling-stroke"/>
+              {plot.map((r,i)=><circle key={i} cx={x(i)} cy={y(r[j])} r={plot.length<15?4:2} fill={seriesColors[j-1]}><title>{r[0]+" · "+columns[j]+": "+fmt(r[j])}</title></circle>)}
             </g>)}
           </svg>
           <div className="flex justify-between"><span>{plot[0]![0]}</span><span>{plot.at(-1)![0]}</span></div>
@@ -113,11 +124,11 @@ export function MarketLab({id,l,modes,columns,chart,initial,code,sklearn,interpr
           <span className="min-w-0 break-words">{r[0]}</span>
           <div className="relative space-y-1 border-x border-learn-border py-1">
             <span className="absolute inset-y-0 border-l border-learn-muted" style={{left:100*pos(0)+"%"}}/>
-            {(paired?[r[1],r[2]]:[r[1]]).map((v,j)=><div key={j} className="relative h-2 rounded-sm" title={columns[j+1]+": "+fmt(v)} style={{left:100*Math.min(pos(v),pos(0))+"%",width:100*Math.abs(pos(v)-pos(0))+"%",backgroundColor:j?second:color}}/>)}
+            {(paired?[r[1],r[2]]:[r[1]]).map((v,j)=><div key={j} className="relative h-2 rounded-sm" title={columns[j+1]+": "+fmt(v)} style={{left:100*Math.min(pos(v),pos(0))+"%",width:100*Math.abs(pos(v)-pos(0))+"%",backgroundColor:seriesColors[j]}}/>)}
           </div><strong className="sm:text-right">{fmt(r[1])}</strong>
         </div>)}
       </div>}
-      <figcaption className="border-t border-learn-border pt-3 leading-6 text-learn-muted">{interpret}</figcaption>
+      {(plot.length>0||id<225||id>274)&&<figcaption className="border-t border-learn-border pt-3 leading-6 text-learn-muted">{caption()}</figcaption>}
     </figure>
     <div className="flex flex-wrap items-center gap-2">
       <label className="flex min-h-10 min-w-0 items-center gap-2 rounded-md border border-learn-border px-3">

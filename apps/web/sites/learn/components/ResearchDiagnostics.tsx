@@ -72,9 +72,50 @@ export function ResearchDiagnostics({id,rows,l,columns}:Props) {
       case 206:return [[tr("Offerings","Đợt chào bán"),String(new Set(rows.map(r=>r[0].split(" ")[0])).size)],[tr("Largest peer gap (pp)","Chênh lớn nhất (đ.%)"),fmt(gap(peak(gap)))],[tr("Metric / comparison set","Chỉ tiêu / nhóm so sánh"),peak(gap)[0]]];
       case 207:return [[tr("Coupon MAE (pp)","Sai số tuyệt đối TB (đ.%)"),fmt(mean(gap))],[tr("Largest miss","Lô lệch nhiều nhất"),peak(gap)[0]],[tr("Secured issues","Tỷ lệ có bảo đảm"),share(r=>r[0].endsWith(" S"))]];
       case 208:return [...error(3),[tr("Forecast closer to payment","Tỷ lệ dự báo sát hơn mức giữ nguyên"),share(r=>Math.abs(r[1]-r[3])<Math.abs(r[2]-r[3]))]];
-      default:
-        if(id<225 || id>274)return [];
-        return [avg(1),avg(2),[tr("Largest absolute gap","Chênh lệch tuyệt đối lớn nhất"),peak(gap)[0]],[tr("Mean absolute gap","Chênh lệch tuyệt đối bình quân"),fmt(mean(gap))]];
+      case 225:return [avg(1),avg(2),[tr("Years with more concentrated lending","Số năm tín dụng tập trung hơn"),count(r=>r[1]>r[2])],avg(3)];
+      case 226:return [avg(1),avg(2),[tr("High-NPL group grew more slowly","Nhóm nợ xấu cao tăng chậm hơn"),share(r=>r[1]<r[2])]];
+      case 227:return [avg(3),[tr("Branch expanders led","Nhóm mở rộng mạng lưới dẫn đầu"),share(r=>r[1]>r[2])]];
+      case 228:return [avg(1),avg(2),[tr("Higher-pay group led","Nhóm chi phí nhân sự cao dẫn đầu"),share(r=>r[1]>r[2])]];
+      case 229:case 273:return [avg(1),avg(2),avg(3),[tr("Offsetting effects","Hai phần trái dấu"),share(r=>r[1]*r[2]<0)]];
+      case 230:return [avg(3),[tr("Years with a positive capital slope","Số năm có hệ số vốn dương"),count(r=>r[3]>0)]];
+      case 231:return [avg(1),avg(2),[tr("Largest group difference","Năm hai nhóm chênh lệch nhất"),peak(gap)[0]]];
+      case 232:return [avg(1),avg(2),[tr("Retention above base","Tỷ lệ duy trì cao hơn mức nền"),share(r=>r[1]>r[2])]];
+      case 233:case 238:case 239:case 243:case 244:case 261:case 268:
+        return [...loss(),[tr("Mean error reduction","Mức giảm sai số bình quân"),fmt(mean(r=>r[2]-r[1]))]];
+      case 234:return [avg(3),[tr("Largest rank shift","Thay đổi thứ hạng lớn nhất"),fmt(gap(peak(gap)))],[tr("Year and bank","Năm và ngân hàng"),peak(gap)[0]]];
+      case 235:return [avg(3),[tr("Both sides converged","Cả hai nhóm cùng tiến về mốc"),share(r=>r[1]>0&&r[2]>0)]];
+      case 236:return [avg(1),avg(2),[tr("Firm-quarters","Số quan sát doanh nghiệp theo quý"),fmt(rows.reduce((n,r)=>n+r[3],0))]];
+      case 237:return [avg(1),avg(2),[tr("Slope per 10 pp of tangibility","Hệ số khi tỷ trọng tài sản cố định tăng 10 đ.%"),fmt(mean(r=>r[3])/10)]];
+      case 240:return [avg(3),[tr("Mean narrowing in days","Mức thu hẹp bình quân (ngày)"),fmt(mean(r=>r[2]-r[1]))]];
+      case 241:return [avg(1),avg(2),[tr("High-debt payout increases less frequent","Nhóm nợ cao ít tăng cổ tức hơn"),share(r=>r[1]<r[2])]];
+      case 242:return [avg(1),avg(2),[tr("Opposite slope signs","Hai hệ số trái dấu"),share(r=>r[1]*r[2]<0)]];
+      case 245:return [avg(1),avg(2),[tr("Below full exposure","Tỷ lệ kỳ giảm tỷ trọng cổ phiếu"),share(r=>r[3]<1)]];
+      case 246:return [avg(1),avg(2),[tr("Total breaches","Tổng số lần vượt ngưỡng"),fmt(rows.reduce((n,r)=>n+r[3],0))]];
+      case 247:return [avg(3),[tr("Block beta improved error","Hệ số theo khối cho sai số thấp hơn"),share(r=>r[3]<0)]];
+      case 248:return [avg(1),avg(2),[tr("Relative momentum led","Động lượng tương đối vượt trội"),share(r=>r[1]>r[2])],avg(3)];
+      case 249:return [avg(3),[tr("High minus low return","Lợi suất nhóm cao trừ nhóm thấp"),fmt(mean(r=>r[1]-r[2]))]];
+      case 250:case 251:return [avg(1),avg(2),avg(3),[tr("Lower risk than equal weights","Rủi ro thấp hơn danh mục đều trọng số"),share(r=>r[1]<r[2])]];
+      case 252:return [[tr("Deepest drawdown","Mã giảm sâu nhất từ đỉnh"),peak(r=>r[1])[0]],[tr("Longest spell (sessions)","Chuỗi dưới đỉnh dài nhất (phiên)"),fmt(peak(r=>r[3])[3])],[tr("Deeper than index","Giảm sâu hơn chỉ số"),share(r=>r[1]>r[2])]];
+      case 253:return [avg(1),avg(2),[tr("Ratios straddle one","Hai tỷ số ở hai phía mốc 1"),share(r=>(r[1]-1)*(r[2]-1)<0)]];
+      case 254:return [avg(1),avg(2),[tr("Both curvatures negative","Hai hệ số bậc hai cùng âm"),share(r=>r[1]<0&&r[2]<0)]];
+      case 255:return [avg(1),avg(3),[tr("Mean PC1 + PC2 (%)","Tỷ trọng bình quân PC1 + PC2 (%)"),fmt(mean(r=>r[1]+r[3]))]];
+      case 256:return [avg(1),avg(2),[tr("Higher volume on breaks","Khối lượng cao hơn khi phá biên"),share(r=>r[1]>r[2])]];
+      case 257:return [avg(3),[tr("Net buys followed by higher returns","Lợi suất sau mua ròng cao hơn sau bán ròng"),share(r=>r[1]>r[2])]];
+      case 258:return [avg(3),[tr("Larger moves at high volume","Biến động lớn hơn khi khối lượng cao"),share(r=>r[1]>r[2])]];
+      case 259:return [avg(1),avg(2),[tr("Mean migration (pp)","Mức dịch chuyển bình quân (đ.%)"),fmt(mean(r=>r[1]-r[2]))]];
+      case 260:return [avg(1),avg(2),[tr("Steep minus flat (bp)","Dốc trừ phẳng (đcb)"),fmt(mean(r=>r[1]-r[2]))]];
+      case 262:return [avg(1),avg(2),[tr("Belly above interpolated yield","Lợi suất giữa cao hơn mức nội suy"),share(r=>r[3]>0)]];
+      case 263:return [avg(1),avg(2),[tr("Leaders retained more often","Nhóm dẫn đầu có tỷ lệ duy trì cao hơn"),share(r=>r[1]>r[2])]];
+      case 264:return [avg(1),avg(2),[tr("Wide spreads narrowed","Chênh lệch lớn thu hẹp"),share(r=>r[1]>0)]];
+      case 265:return [avg(1),avg(2),[tr("Sign reversals","Số mã đổi dấu hệ số"),count(r=>r[1]*r[2]<0)]];
+      case 266:return [avg(3),[tr("Mean return difference (pp)","Chênh lệch lợi suất bình quân (đ.%)"),fmt(mean(r=>r[1]-r[2]))]];
+      case 267:return [[tr("Raw difference (pp)","Chênh lệch gốc (đ.%)"),fmt(mean(r=>r[1]-r[2]))],avg(3),[tr("Reversals after adjustment","Số lần đổi dấu sau điều chỉnh"),count(r=>(r[1]-r[2])*r[3]<0)]];
+      case 269:return [avg(1),avg(2),[tr("Smallest tail sample","Cỡ mẫu đuôi nhỏ nhất"),fmt(peak(r=>-r[3])[3])]];
+      case 270:return [[tr("Borrowers with rising concentration","Số bên vay có mức tập trung tăng"),count(r=>r[1]>r[2])],[tr("Increased in both years","Tăng trong cả hai năm"),count(r=>r[1]>r[3]&&r[3]>r[2])]];
+      case 271:return [avg(3),[tr("Years above regional median","Số năm trên trung vị khu vực"),count(r=>r[1]>r[2])]];
+      case 272:return [avg(1),avg(2),[tr("Less volatile than peer median","Ít biến động hơn trung vị nhóm"),share(r=>r[1]<r[2])]];
+      case 274:return [[tr("First year above median","Năm đầu vượt trung vị"),rows.find(r=>r[1]>r[2])?.[0]??tr("None","Không có")],[tr("Mean penetration gap (pp)","Chênh lệch tỷ lệ phí bình quân (đ.%)"),fmt(mean(r=>r[1]-r[2]))]];
+      default:return [];
     }
   }
   const entries=metrics();

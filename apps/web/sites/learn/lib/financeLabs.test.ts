@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import katex from "katex";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { MarketLab } from "../components/MarketLab";
 import { isPublicLearnPath } from "./publicRoutes";
 import { filterTheses, getThesis, thesisCatalogs, topicHref } from "./researchGallery/theses";
 import { primaryStudies } from "./researchGallery/theses/primary-studies";
@@ -89,6 +92,29 @@ test("Bank returns decompose exactly and concentration uses percentage shares",(
   for(const [i,rows] of fit(225).entries())for(const [,x,y,n] of rows){
     const ceiling=i===2?100:10000;
     assert(x>0&&y>0&&x<=ceiling&&y<=ceiling&&n>=15);
+  }
+});
+
+test("Finance charts summarize the selected results and distinguish sums from differences",t=>{
+  // The root tsx runner uses the classic JSX transform outside Next.js.
+  const previous=Object.getOwnPropertyDescriptor(globalThis,"React");
+  Object.assign(globalThis,{React});
+  t.after(()=>{
+    if(previous) Object.defineProperty(globalThis,"React",previous);
+    else Reflect.deleteProperty(globalThis,"React");
+  });
+  for(const l of [0,1] as const){
+    for(let id=225;id<=274;id++){
+      const app=marketInputs(id,l)!;
+      const html=renderToStaticMarkup(React.createElement(MarketLab,app));
+      assert(html.includes('data-diagnostics="'+id+'"'));
+      assert(!/NaN|undefined|Infinity/.test(html));
+      const caption=html.split("<figcaption")[1]!.split("</figcaption>")[0]!;
+      const additive=id===229||id===273;
+      if(app.chart==="line")assert.equal(html.match(/<polyline/g)?.length,additive?3:2);
+      assert(caption.includes(additive?(l?"Tổng hai phần":"Sum of signed"):(l?"Chênh lệch":"Difference")));
+      assert(caption.includes(app.modes[0]!));
+    }
   }
 });
 
