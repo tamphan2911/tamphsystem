@@ -9,6 +9,8 @@ import {
 } from "@/sites/learn/components/CaseLabs";
 import { ReadingCodeBlock } from "@/sites/learn/components/ReadingCodeBlock";
 import { reports } from "@/sites/learn/lib/researchGallery/theses/report-labs/studies";
+import { prisma } from "@repo/db";
+import { ResearchWorkspace } from "@/sites/learn/components/ResearchWorkspace";
 import { DataLibrary } from "@/sites/learn/components/DataLibrary";
 import { BankObservatory } from "@/sites/learn/components/BankObservatory";
 import { bankPanel } from "@/sites/learn/lib/researchGallery/theses/concentration";
@@ -39,7 +41,7 @@ import { paymentCode } from "@/sites/learn/lib/useCaseModels";
 import { ArrowLeft, ArrowRight, BookOpen, ExternalLink } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import Markdown from "react-markdown";
 
 type Props = {
@@ -49,6 +51,7 @@ type Props = {
 
 function findRoute(slug: string[] = []) {
   const [field, topic] = slug;
+  if(slug.length===1&&field==="workspace")return {kind:"workspace"} as const;
   if(slug.length===1&&field==="data-library")return {kind:"data-library"} as const;
   if (!slug.length) return { kind: "index" } as const;
   if (field && isResearchField(field)) {
@@ -126,6 +129,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const route = findRoute((await params).slug);
   const language = await getLearnLanguage();
   const lang = language === "vi" ? 1 : 0;
+  if(route.kind==="workspace")return {title:lang?"Nghiên cứu của tôi":"My research",robots:{index:false}};
   if(route.kind==="data-library")return {title:lang?"Thư viện dữ liệu nghiên cứu":"Research data library"};
   if (route.kind === "report-lab") return {title:route.report.title[lang]+" | Learning Hub",description:route.topic.question[lang]};
   if (route.kind === "credit-lab") return {title:route.credit.title[lang]+" | Learning Hub", description:route.topic.question[lang]};
@@ -162,6 +166,12 @@ export default async function UseCasesPage({ params, searchParams }: Props) {
   const queryParams=new URLSearchParams();
   for(const [key,value] of Object.entries(await searchParams)){
     if(typeof value==="string")queryParams.set(key,value);
+    else if(Array.isArray(value))for(const item of value)queryParams.append(key,item);
+  }
+  if(route.kind==="workspace"){
+    const userId=(await auth())?.user?.id;
+    if(!userId)redirect("/login?callbackUrl="+encodeURIComponent("/use-cases/workspace"));
+    return <ResearchWorkspace userId={userId} l={lang} selected={Number(queryParams.get("topic"))} compare={queryParams.getAll("compare")}/>;
   }
   if(route.kind==="data-library")return <DataLibrary l={lang} search={queryParams} signed={Boolean((await auth())?.user?.id)}/>;
   const inputs=route.kind==="report-lab"?marketInputs(route.topic.id,lang):null;
@@ -218,7 +228,9 @@ export default async function UseCasesPage({ params, searchParams }: Props) {
       if (noveltyFilter) params.set("novelty", noveltyFilter);
       permanentRedirect(`${thesisRootFor("business")}?${params}`);
     }
-    return <ThesisCatalog field={route.field} language={language} query={query} group={thesisCatalogs[route.field].some((item) => item.slug === selectedGroup) ? selectedGroup : undefined} access={filter} novelty={noveltyFilter} />;
+    const userId=(await auth())?.user?.id;
+    const saved=userId?await prisma.learnThesisProject.findMany({where:{userId},select:{topicId:true}}):[];
+    return <ThesisCatalog filters={queryParams} saved={userId?saved.map(p=>p.topicId):undefined} field={route.field} language={language} query={query} group={thesisCatalogs[route.field].some((item) => item.slug === selectedGroup) ? selectedGroup : undefined} access={filter} novelty={noveltyFilter} />;
   }
   if (route.kind === "papers") return <ResearchPapers field={route.field} language={language} />;
   if (route.kind === "index" || route.kind === "field") {

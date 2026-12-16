@@ -6,6 +6,8 @@ import { countTheses, filterTheses, paperHref, regions, thesisCatalogs, thesisRo
 import { fieldIds, researchFields, type ResearchField } from "../lib/researchGallery/fields";
 import { accessLabels, topicAccess, type Access, type Group, type Topic } from "../lib/researchGallery/theses/model";
 import { noveltyLevels, type NoveltyLevel } from "../lib/researchGallery/theses/novelty";
+import { StudyBookmark } from "./StudyBookmark";
+import { fitsPlan,planLabels,levels,readiness } from "../lib/researchGallery/theses/planning";
 import { StudyDesign } from "./StudyDesign";
 import { ReportGuide } from "./ReportGuide";
 import { reports } from "../lib/researchGallery/theses/report-labs/studies";
@@ -22,6 +24,7 @@ export function ThesisLinks({ language, field }: { language: LearnLanguage; fiel
   const l = language === "vi" ? 1 : 0;
   return (
     <nav aria-label={l ? "Đề tài khóa luận theo ngành" : "Thesis topics by field"} className="mt-5 flex flex-wrap gap-x-5 gap-y-1 border-l-2 border-learn-accent pl-4">
+      <Link className={linkStyle} href="/use-cases/workspace">{l?"Nghiên cứu của tôi":"My research"}</Link>
       <Link className={linkStyle} href="/use-cases/data-library">{l?"Thư viện dữ liệu":"Data library"}</Link>
       {(field ? [field] : fieldIds).map((id) => <Link key={id} href={thesisRootFor(id)} className={`${linkStyle} min-h-9 text-[14px]`}>{researchFields[id].title[l]} · {countTheses(id)} {l ? "đề tài" : "topics"}<ArrowRight size={14} aria-hidden="true" /></Link>)}
     </nav>
@@ -41,9 +44,11 @@ const noveltyNotice = [
   "Mức này đánh giá hướng đề xuất, chưa khẳng định đề tài là mới. Cần đọc các nghiên cứu gần đây trước khi chốt đề tài.",
 ] as const;
 
-export function ThesisCatalog({ field, language, query, group, access, novelty }: { field: ResearchField; language: LearnLanguage; query: string; group?: string; access?: Access; novelty?: NoveltyLevel }) {
+export function ThesisCatalog({ field, language, query, group, access, novelty,filters=new URLSearchParams(),saved }: { filters?:URLSearchParams;saved?:number[];field: ResearchField; language: LearnLanguage; query: string; group?: string; access?: Access; novelty?: NoveltyLevel }) {
   const l = language === "vi" ? 1 : 0;
-  const groups = filterTheses(field, query, group, access, novelty);
+  const groups = filterTheses(field, query, group, access, novelty)
+    .map(g=>({...g,topics:g.topics.filter(t=>fitsPlan(t,filters))})).filter(g=>g.topics.length);
+  const advanced=["ready","method","code","weeks"].some(k=>filters.get(k));
   const total = groups.reduce((sum, item) => sum + item.topics.length, 0);
   const root = thesisRootFor(field);
   const title = researchFields[field].title[l];
@@ -55,6 +60,7 @@ export function ThesisCatalog({ field, language, query, group, access, novelty }
     <div className={maxWidth} lang={language}>
       <nav aria-label={l ? "Điều hướng đề tài" : "Thesis navigation"} className="flex flex-wrap gap-x-5 gap-y-1 text-[14px]">
         <Link href="/use-cases" className={`${linkStyle} min-h-9`}><ArrowLeft size={16} aria-hidden="true" />{l ? "Thư viện nghiên cứu" : "Research gallery"}</Link>
+        <Link href="/use-cases/workspace" className={linkStyle}>{l?"Nghiên cứu của tôi":"My research"}{saved?.length?" · "+saved.length:""}</Link>
         <Link href="/use-cases/data-library" className={linkStyle}>{l?"Thư viện dữ liệu":"Data library"}</Link>
         <Link href={`/use-cases/${field}/examples`} className={`${linkStyle} min-h-9`}>{l ? "Tình huống nghiên cứu" : "Research cases"}</Link>
         <Link href={`/use-cases/${field}/papers`} className={`${linkStyle} min-h-9`}>{l ? "Thư viện bài báo" : "Paper library"}</Link>
@@ -73,10 +79,23 @@ export function ThesisCatalog({ field, language, query, group, access, novelty }
         <label className="grid min-w-0 gap-1 text-[13px] font-medium">{l ? "Khả năng tiếp cận dữ liệu" : "Data availability"}<select name="access" defaultValue={access ?? ""} className="learn-input min-h-10 w-full min-w-0 rounded-md px-3 text-[14px]"><option value="">{l ? "Mọi hình thức" : "Any access type"}</option>{(Object.keys(accessLabels) as Access[]).filter((key) => availableAccess.has(key)).map((key) => <option key={key} value={key}>{accessLabels[key][l]}</option>)}</select></label>
         <label className="grid min-w-0 gap-1 text-[13px] font-medium">{l ? "Mức độ mới" : "Novelty level"}<select name="novelty" defaultValue={novelty ?? ""} className="learn-input min-h-10 w-full min-w-0 rounded-md px-3 text-[14px]"><option value="">{l ? "Mọi mức" : "Any novelty level"}</option>{(Object.keys(noveltyLevels) as NoveltyLevel[]).filter((key) => availableNovelty.has(key)).map((key) => <option key={key} value={key}>{noveltyLevels[key].label[l]}</option>)}</select></label>
         <button type="submit" className="learn-action inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-learn-border bg-learn-raised px-3 text-[14px] font-medium hover:bg-learn-hover"><Search size={16} aria-hidden="true" />{l ? "Tìm đề tài" : "Find topics"}</button>
+        <details open={advanced} className="col-span-full text-sm">
+          <summary className="cursor-pointer text-learn-accent">{l?"Điều kiện thực hiện và thời gian":"Feasibility and time"}</summary>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {["ready","method","code","weeks"].map((name,i)=><label key={name} className="grid gap-1">
+              {(l?["Dữ liệu","Phương pháp","Lập trình","Thời gian tối đa"]:["Readiness","Method difficulty","Coding difficulty","Time budget"])[i]}
+              <select name={name} className="learn-input min-h-10 min-w-0 rounded-md px-2" defaultValue={filters.get(name)??""}>
+                <option value="">{l?"Tất cả":"Any"}</option>
+                {i===0?Object.entries(readiness).map(([k,t])=><option key={k} value={k}>{t[l]}</option>):i===3?[12,16,20,24].map(n=><option key={n} value={n}>{n} {l?"tuần":"weeks"}</option>):levels.map((t,j)=><option key={j} value={j}>{t[l]}</option>)}
+              </select>
+            </label>)}
+          </div>
+          <p className="mt-3 text-learn-muted">{l?"Ước tính theo độ phức tạp của phương pháp, khối lượng lập trình và việc thu thập dữ liệu. Chưa tính thời gian chờ cấp quyền. Không đảm bảo khả năng công bố.":"Planning estimates use method complexity, coding and collection effort. Approval delays are extra. Publication is not guaranteed."}</p>
+        </details>
       </form>
       <div className="flex flex-wrap items-baseline gap-x-4 border-b border-learn-border py-3 text-[14px] text-learn-muted">
         <p>{total} {l ? "đề tài" : total === 1 ? "topic" : "topics"}</p>
-        {(query || group || access || novelty) && <Link href={root} className={linkStyle}>{l ? "Xóa bộ lọc" : "Clear filters"}</Link>}
+        {(advanced || query || group || access || novelty) && <Link href={root} className={linkStyle}>{l ? "Xóa bộ lọc" : "Clear filters"}</Link>}
         <details className="min-w-0 sm:ml-auto">
           <summary className="learn-action cursor-pointer rounded-sm font-medium text-learn-accent">{l ? "Cách đánh giá mức độ mới" : "How novelty is rated"}</summary>
           <dl className="mt-2 max-w-2xl space-y-2 leading-6">{Object.values(noveltyLevels).map(({ label, definition }) => <div key={label[0]}><dt className="font-semibold text-learn-text">{label[l]}</dt><dd>{definition[l]}</dd></div>)}</dl>
@@ -89,7 +108,7 @@ export function ThesisCatalog({ field, language, query, group, access, novelty }
           <h2 id={`thesis-${item.slug}`} className="mb-2 text-[20px] font-semibold">{item.label[l]}</h2>
           <ul className="divide-y divide-learn-border">
             {item.topics.map((topic) => (
-              <li key={topic.slug}>
+              <li key={topic.slug} className="grid grid-cols-[minmax(0,1fr)_auto] items-center">
                 <Link data-thesis-topic={topic.id} href={topicHref(topic, field)} className="learn-action grid min-w-0 grid-cols-[3ch_minmax(0,1fr)_1rem] items-start gap-x-3 rounded-md px-1 py-2.5 hover:bg-learn-hover sm:grid-cols-[3ch_minmax(0,1fr)_11rem_1rem] sm:items-center">
                   <span className="text-[13px] tabular-nums text-learn-muted">{topic.id}</span>
                   <div className="min-w-0"><h3 className="break-words text-[15px] font-semibold">{topic.title[l]}</h3>
@@ -99,10 +118,12 @@ export function ThesisCatalog({ field, language, query, group, access, novelty }
                       {primaryStudies[topic.id] && <span>CiteScore Q1 · {l ? "Truy cập mở" : "Open access"}</span>}
                       {(detailedFintech[topic.slug] || creditStudies[topic.id] || reports[topic.id]) && <span>{l ? "Hướng dẫn và ứng dụng thực hành" : "Research guide and working app"}</span>}
                     </div>}
+                    <p className="mt-1 text-xs leading-5 text-learn-muted">{planLabels(topic,l).slice(0,4).map(([name,value],i)=>i===1||i===2?name+": "+value:value).join(" · ")}</p>
                   </div>
                   <div className="col-start-2 row-start-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-[12px] leading-5 text-learn-muted sm:col-start-3 sm:row-start-1 sm:pt-0"><span>{regions[topic.region]?.[l]}</span><AccessTag access={topicAccess(topic)} l={l} /><NoveltyTag level={topic.novelty.level} l={l} /></div>
                   <ArrowRight size={16} aria-hidden="true" className="col-start-3 row-start-1 mt-0.5 text-learn-accent sm:col-start-4" />
                 </Link>
+                <StudyBookmark id={topic.id} l={l} signed={!!saved} saved={!!saved?.includes(topic.id)} path={root+"?q="+topic.id}/>
               </li>
             ))}
           </ul>
@@ -134,6 +155,9 @@ export function ThesisBrief({ field, group, language, topic }: { field: Research
         </div>}
       </header>
       <div className={study?.demo.kind === "deposit-forecast" ? "w-full" : "max-w-4xl"}>
+        <details className="border-t border-learn-border py-4"><summary className="cursor-pointer font-medium">{l?"Đánh giá khả thi dự kiến":"Feasibility estimate"}</summary>
+          <dl>{planLabels(topic,l).map(([k,v])=><div key={k} className="grid gap-1 py-1 sm:grid-cols-2"><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        </details>
         <StudyDesign topic={topic} l={l}/>
         {reports[topic.id] ? <ReportGuide topic={topic} field={field} l={l}/> : field==="fintech" && creditStudies[topic.id] ? <CreditGuide topic={topic} l={l}/> : study ? <ThesisDeepStudy topic={topic} study={study} language={language} /> : <>
         <Section title={l ? "Mức độ mới của đề tài" : "Proposed novelty"}>
