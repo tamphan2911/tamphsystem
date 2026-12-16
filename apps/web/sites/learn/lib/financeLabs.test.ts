@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import test, { type TestContext } from "node:test";
 import katex from "katex";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -19,7 +19,7 @@ const fit = (id:number)=>marketInputs(id,0)!.initial;
 
 test("Finance research labs stay in their field and match the bilingual notebook estimators",()=>{
   const reviewed = filterTheses(field,"Q1").flatMap(g=>g.topics);
-  assert.equal(reviewed.length,67);
+  assert.equal(reviewed.length,70);
   const papers = new Set(thesisCatalogs.fintech.flatMap(g=>g.topics.map(t=>t.paper[2])));
   for(const t of reviewed){
     assert(!papers.has(t.paper[2]));
@@ -47,6 +47,77 @@ test("Finance research labs stay in their field and match the bilingual notebook
         assert(lab.code.includes(step)&&cells.includes(step));
       }
     }
+  }
+});
+
+function prepareRender(t:TestContext){
+  // The root tsx runner uses the classic JSX transform outside Next.js.
+  const previous=Object.getOwnPropertyDescriptor(globalThis,"React");
+  Object.assign(globalThis,{React});
+  t.after(()=>{
+    if(previous) Object.defineProperty(globalThis,"React",previous);
+    else Reflect.deleteProperty(globalThis,"React");
+  });
+}
+
+test("Vietnam labs compare the same observation across modes and keep missing horizons explicit",t=>{
+  prepareRender(t);
+  for(let id=287;id<=298;id++){
+    const modes=fit(id);
+    for(const rows of modes)assert.equal(new Set(rows.map(r=>r[0])).size,rows.length);
+    for(const l of [0,1] as const){
+      const app=marketInputs(id,l)!;
+      const html=renderToStaticMarkup(React.createElement(MarketLab,app));
+      assert(html.includes('data-sensitivity="'+id+'"'));
+      assert(html.includes(l?"So sánh các chế độ":"Compare settings"));
+    }
+  }
+  const app=marketInputs(289,0)!;
+  const html=renderToStaticMarkup(React.createElement(MarketLab,{...app,initial:app.initial.map(rows=>rows.slice().reverse())}));
+  assert.equal(html.split("No matching observation").length-1,2);
+});
+
+test("Censored receivables never enter retention estimates",()=>{
+  const data=observationsFor(294).slice(1);
+  const eligible=data.filter(r=>Number(r[5])>0&&Number(r[6])>0);
+  assert.equal(eligible.length,6);
+  for(const [mode,rows] of fit(294).entries()){
+    assert.equal(rows.length,6);
+    for(const [label,p,base,hit] of rows){
+      const r=eligible.find(x=>[x[0],x[1],x[2]].join(" ")===label)!;
+      const peers=eligible.filter(x=>x[0]!==r[0]||x[1]!==r[1]);
+      const retained=(x:typeof r)=>Number(x[6])/Number(x[5])>=[.5,.9,1][mode]!;
+      const rate=(a:typeof peers)=>100*(1+a.filter(retained).length)/(2+a.length);
+      assert.equal(Number(retained(r)),hit);
+      assert(Math.abs(rate(peers)-base)<1e-6);
+      assert(Math.abs(rate(peers.filter(x=>x[4]===r[4]))-p)<1e-6);
+    }
+  }
+});
+
+test("Climate outcomes, portfolio contrasts and local projection horizons reconcile",()=>{
+  const disclosures=observationsFor(296).slice(1);
+  for(const [mode,rows] of fit(296).entries()){
+    for(const [year,,,rate] of rows){
+      const cohort=disclosures.filter(r=>String(r[1])===year);
+      const events=cohort.filter(r=>Number(r[6])>=[2.5,3,3.2][mode]!);
+      assert(Math.abs(rate-100*events.length/cohort.length)<1e-6);
+    }
+  }
+  const prices=observationsFor(297).slice(1);
+  assert.equal(new Set(prices.map(r=>r.slice(0,3).join("/"))).size,13*3*105);
+  for(const rows of fit(297)){
+    for(let i=0;i<9;i+=3){
+      const peer=rows.slice(i,i+3).map(r=>r[3]-r[1]);
+      assert(Math.max(...peer)-Math.min(...peer)<.000003);
+    }
+  }
+  const exposure=observationsFor(298).slice(1);
+  assert.equal(exposure.filter(r=>Number(r[2])>=34).length,103);
+  assert.equal(exposure.filter(r=>r[0]==="VNM").length,21);
+  for(const rows of fit(298)){
+    assert.deepEqual(rows.map(r=>r[0]),["t-1","t","t+1","t+2","t+3"]);
+    assert(rows.every(r=>r[3]>=0));
   }
 });
 
@@ -114,13 +185,7 @@ test("Bank observatory matches Python and separates coverage from concentration"
 });
 
 test("Finance charts summarize the selected results and distinguish sums from differences",t=>{
-  // The root tsx runner uses the classic JSX transform outside Next.js.
-  const previous=Object.getOwnPropertyDescriptor(globalThis,"React");
-  Object.assign(globalThis,{React});
-  t.after(()=>{
-    if(previous) Object.defineProperty(globalThis,"React",previous);
-    else Reflect.deleteProperty(globalThis,"React");
-  });
+  prepareRender(t);
   for(const l of [0,1] as const){
     for(let id=225;id<=274;id++){
       const app=marketInputs(id,l)!;

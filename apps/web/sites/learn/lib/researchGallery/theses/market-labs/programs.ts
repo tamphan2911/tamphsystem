@@ -380,7 +380,7 @@ export function marketNotebook(topic:Topic,l:0|1){
   md("# "+guide.title[l]+"\n\n"+topic.question[l]+"\n\n["+paper.paper[0]+"](https://doi.org/"+paper.paper[2]+")\n\n"+paper.analysis![l]);
   md(tr("## 1. Audit the sample\nPut the downloaded CSV beside this notebook. Use a Python 3 kernel with numpy, pandas, matplotlib and scikit-learn. Run from the top when you change inputs; never fill a missing observation with zero.",
     "## 1. Kiểm tra dữ liệu\nĐặt tệp CSV đã tải cùng thư mục với sổ tay. Chọn môi trường Python 3 có numpy, pandas, matplotlib và scikit-learn. Mỗi lần thay dữ liệu, chạy lại từ đầu. Không tự thay giá trị thiếu bằng số 0.")+"\n\n"+guide.dataNote![l]);
-  if(research)md("### "+tr("Scope and data lineage","Phạm vi và nguồn dữ liệu")+"\n\n"+research.dataNote[l]+"\n\n"+research.sources.map(([name,url])=>"- ["+name+"]("+url+")").join("\n"));
+  if(research)md("### "+tr("Sources","Nguồn dữ liệu")+"\n\n"+research.sources.map(([name,url])=>"- ["+name+"]("+url+")").join("\n"));
   code(`from pathlib import Path
 import pandas as pd
 import matplotlib.pyplot as plt

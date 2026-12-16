@@ -4,9 +4,11 @@ import { useState } from "react";
 
 type Row = [string,number,number,number];
 type Metric = [string,string];
-type Props = { id:number; rows:Row[]; l:0|1; columns:string[] };
+type Props = { id:number; rows:Row[]; l:0|1; columns:string[];
+  comparison?:{mode:number; labels:string[]; results:Row[][]};
+};
 
-export function ResearchDiagnostics({id,rows,l,columns}:Props) {
+export function ResearchDiagnostics({id,rows,l,columns,comparison}:Props) {
   const [focus,setFocus]=useState("");
   if(!rows.length)return null;
   const tr=(en:string,vi:string)=>l?vi:en;
@@ -132,13 +134,16 @@ export function ResearchDiagnostics({id,rows,l,columns}:Props) {
       case 293:return [[tr("Opposite signs","Hai dấu trái nhau"),share(r=>r[1]*r[2]<0)],avg(1),avg(2)];
       case 294:return [[tr("Above or at cutoff","Đạt ngưỡng"),share(r=>r[3]===1)],...([1,2] as const).map((j):Metric=>["Brier · "+columns[j],fmt(mean(r=>(r[j]/100-r[3])**2))])];
       case 295:return [...loss(),avg(3)];
+      case 296:return [...loss(),avg(3)];
+      case 297:return [[tr("Largest event gap","Chênh lệch sự kiện lớn nhất"),peak(r=>Math.abs(r[1]))[0]],[tr("Larger than placebo in magnitude","Độ lớn vượt mốc giả"),share(r=>Math.abs(r[1])>Math.abs(r[2]))]];
+      case 298:return [[tr("Largest omission range","Biên độ bỏ từng nước lớn nhất"),peak(r=>r[3])[0]],[tr("P75 above P25","P75 cao hơn P25"),count(r=>r[2]>r[1])]];
       case 274:return [[tr("First year above median","Năm đầu vượt trung vị"),rows.find(r=>r[1]>r[2])?.[0]??tr("None","Không có")],[tr("Mean penetration gap (pp)","Chênh lệch tỷ lệ phí bình quân (đ.%)"),fmt(mean(r=>r[1]-r[2]))]];
       default:return [];
     }
   }
   const entries=metrics();
   if(!entries.length)return null;
-  const scatter=(id>=225&&id<=295)||[77,78,80,83,88,91,93,96,97,99,175,180,191,193,195,196,198,202,203,204,206,207,208].includes(id);
+  const scatter=(id>=225&&id<=298)||[77,78,80,83,88,91,93,96,97,99,175,180,191,193,195,196,198,202,203,204,206,207,208].includes(id);
   const selected=rows.find(r=>r[0]===focus)??rows.find(r=>/^VN(M)?( |$)/.test(r[0]))??rows[0]!;
   const scale=(j:1|2|3)=>{
     const lo=Math.min(...rows.map(r=>r[j])), hi=Math.max(...rows.map(r=>r[j]));
@@ -175,6 +180,24 @@ export function ResearchDiagnostics({id,rows,l,columns}:Props) {
         </select>
         <dl className="space-y-2 text-[13px] tabular-nums">{([1,2,3] as const).map(j=><div className="flex justify-between gap-2" key={j}><dt>{columns[j]}</dt><dd className="font-semibold">{fmt(selected[j])}</dd></div>)}</dl>
       </div>
+    </div>}
+    {comparison&&<div className="overflow-x-auto" data-sensitivity={id}>
+      <table className="w-full text-left text-[13px] tabular-nums">
+        <caption className="pb-2 text-left font-semibold">{tr("Compare settings","So sánh các chế độ")} · {selected[0]}</caption>
+        <thead><tr className="border-b border-learn-border">
+          <th scope="col" className="p-2">{tr("Setting","Chế độ")}</th>
+          {columns.slice(1).map(c=><th key={c} scope="col" className="p-2 text-right">{c}</th>)}
+        </tr></thead>
+        <tbody>{comparison.labels.map((label,i)=>{
+          // Longer forecast horizons may not have an outcome for the selected cohort.
+          const match=comparison.results[i]?.find(r=>r[0]===selected[0]);
+          return <tr key={label} aria-current={i===comparison.mode} className="border-b border-learn-border aria-[current=true]:bg-learn-hover aria-[current=true]:text-learn-accent">
+            <th scope="row" className="p-2 font-medium">{label}</th>
+            {match?([1,2,3] as const).map(j=><td key={j} className="p-2 text-right">{fmt(match[j])}</td>):
+              <td colSpan={3} className="p-2 text-right text-learn-muted">{tr("No matching observation","Không có quan sát tương ứng")}</td>}
+          </tr>;
+        })}</tbody>
+      </table>
     </div>}
   </section>;
 }

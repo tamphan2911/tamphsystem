@@ -54,7 +54,7 @@ export function ReportGuide({topic,field="fintech",l}:{topic:Topic;field?:Resear
     <section className={section}>
       <h2 className={heading}>3. {tr("Replication data","Dữ liệu thực hành")}</h2>
       <p>{p.dataNote?.[l]??source}</p>
-      {study&&<div className="flex flex-wrap gap-x-4">{study.sources.map(([name,url])=><a className={link} key={url} href={url}>{name}</a>)}</div>}
+      {study&&!research&&<div className="flex flex-wrap gap-x-4">{study.sources.map(([name,url])=><a className={link} key={url} href={url}>{name}</a>)}</div>}
       {sec&&<a className={link} href="https://www.sec.gov/search-filings/edgar-application-programming-interfaces">SEC · Company Facts / EDGAR</a>}
       {[18,19].includes(id)&&<div className="flex flex-wrap gap-3">
         {[["2020-09-26","0000320193-20-000096"],["2021-09-25","0000320193-21-000105"],["2022-09-24","0000320193-22-000108"],["2023-09-30","0000320193-23-000106"],["2024-09-28","0000320193-24-000123"],["2025-09-27","0000320193-25-000079"]].map(([end,acc])=>

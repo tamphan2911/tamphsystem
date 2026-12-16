@@ -25,6 +25,7 @@ export function MarketLab({id,l,modes,columns,chart,initial,code,sklearn,interpr
   const worker=useRef<Worker|null>(null);
   useEffect(()=>()=>{worker.current?.terminate()},[]);
   const all=fits[mode]??initial[mode]!;
+  const comparison=id>=287&&id<=298?{mode,labels:modes,results:initial.map((saved,i)=>fits[i]??saved)}:undefined;
   const filtered=all.filter(r=>r[0].toLowerCase().includes(query.toLowerCase().trim()));
   if(sort)filtered.sort((a,b)=>b[1]-a[1]);
   const rows=filtered.slice(page*limit,(page+1)*limit);
@@ -72,6 +73,7 @@ export function MarketLab({id,l,modes,columns,chart,initial,code,sklearn,interpr
   const color="var(--learn-accent, #167bba)";
   const seriesColors=[color,"#cf8924","#0d9488"];
   function caption(){
+    if(comparison)return <><strong>{tr("Worked example","Ví dụ minh họa")} · {modes[0]}</strong><br/>{interpret}</>;
     if(id<225||id>286)return interpret;
     const row=plot.find(r=>r[0]==="VN"||r[0]==="VNM")??plot.at(-1);
     if(!row)return null;
@@ -96,7 +98,7 @@ export function MarketLab({id,l,modes,columns,chart,initial,code,sklearn,interpr
       <span role="status" data-fit-state={running?"busy":error?"error":fits[mode]?"fitted":"saved"}>{status}</span>
     </div>
     {sampleNote&&<p className="border-l-2 border-learn-accent pl-3 leading-6 text-learn-muted">{sampleNote}</p>}
-    <ResearchDiagnostics key={mode} id={id} rows={filtered} l={l} columns={columns}/>
+    <ResearchDiagnostics key={comparison?id:mode} id={id} rows={filtered} l={l} columns={columns} comparison={comparison}/>
     <FirmDiagnostics id={id} rows={filtered} l={l} mode={mode}/>
     <figure className="space-y-4 rounded-lg border border-learn-border bg-learn-raised p-4">
       {legend}
