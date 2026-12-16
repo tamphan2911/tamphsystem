@@ -10,9 +10,9 @@ import { reports } from "./researchGallery/theses/report-labs/studies";
 import { reportNotebook } from "./researchGallery/theses/report-labs/notebook";
 
 test("Each new market study uses the same estimator in the browser and both notebooks",()=>{
-  const topics=thesisCatalogs.fintech.filter(g=>["markets","digital-assets","listed-firms"].includes(g.slug)).flatMap(g=>g.topics).filter(t=>(t.id>=127&&t.id<=168)||(t.id>=51&&t.id<=70&&t.id!==69)||(t.id>=32&&t.id<=36)||t.id===29);
-  assert.equal(topics.length,67);
-  assert.equal(new Set(topics.map(t=>t.paper[2])).size,67);
+  const topics=thesisCatalogs.fintech.filter(g=>["markets","digital-assets","listed-firms","market-series"].includes(g.slug)).flatMap(g=>g.topics).filter(t=>(t.id>=127&&t.id<=184)||(t.id>=51&&t.id<=85&&t.id!==69&&t.id!==75)||(t.id>=32&&t.id<=36)||t.id===29);
+  assert.equal(topics.length,97);
+  assert.equal(new Set(topics.map(t=>t.paper[2])).size,97);
   for(const t of topics){
     const source=primaryStudies[t.id]!;
     assert.equal(source.license,"by");
@@ -32,6 +32,18 @@ test("Each new market study uses the same estimator in the browser and both note
       }
     }
   }
+});
+
+test("Market series preserve publication order, gross dividend identity and event clocks",()=>{
+  assert(observationsFor(177).slice(1).every(([vn,us])=>String(us)<String(vn)));
+  for(const [i,row] of observationsFor(173).slice(1).entries()){
+    const [,total,price]=marketInputs(173,0)!.initial[0]![i]!;
+    assert(Math.abs(total-price-100*Number(row[4])/Number(row[2]))<.000002);
+  }
+  assert.deepEqual(observationsFor(184).filter(r=>r[2]===1).map(r=>r[1]),["2025-04-10","2025-11-19"]);
+  for(const rows of marketInputs(74,0)!.initial)
+    assert(rows.every(row=>row.slice(1).every(x=>Number(x)>=0&&Number(x)<=100)));
+  assert(marketInputs(80,1)!.initial[0]!.every(r=>r[0].slice(0,7)>="2024-10"));
 });
 
 test("Listed-firm models retain exposure units and event boundaries",()=>{

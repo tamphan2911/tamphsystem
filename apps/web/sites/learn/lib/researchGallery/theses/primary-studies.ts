@@ -619,6 +619,156 @@ export const primaryStudies: Partial<Record<number, Primary>> = {
     analysis: ["The Casablanca study compares turnover, service and coverage measures with discretionary accruals. A stock allowance is a different outcome. Its balance reflects prior charges and reversals, not just this year’s loss.",
       "Bài báo Casablanca đối chiếu vòng quay, khả năng đáp ứng và mức dự trữ với dồn tích tùy ý. Dự phòng tồn kho là biến kết quả khác. Số dư gồm phần trích từ trước và hoàn nhập, không chỉ phản ánh tổn thất trong năm."],
   },
+  71: {
+    paper: ["Maximum Drawdown, Recovery, and Momentum","Journal of Risk and Financial Management · 2021","10.3390/jrfm14110542"], journal: jrfm, license: "by",
+    analysis: ["The paper uses depth and recovery to sort equity portfolios. This separates a fall from a rebound of identical size. Here distance measures similarity of paths, not the profitability of the paper’s selection rules.",
+      "Bài báo xếp danh mục theo mức sụt giảm và phục hồi để tách hai diễn biến có cùng độ lớn nhưng ngược chiều. Khoảng cách ở đây đo hình dạng đường giá, không kiểm định lợi nhuận của quy tắc chọn cổ phiếu."],
+  },
+  72: {
+    paper: ["COVID-19 Pandemic and Financial Contagion","Journal of Risk and Financial Management · 2020","10.3390/jrfm13120309"], journal: jrfm, license: "by",
+    analysis: ["The pandemic paper joins infection and market records to examine contagion. Common shocks can move both indices without a new transmission channel. This lab isolates joint anomalies, not disease effects.",
+      "Bài báo ghép dữ liệu dịch bệnh và thị trường để khảo sát lan truyền. Cú sốc chung có thể khiến hai chỉ số cùng đổi mà không có kênh truyền mới. Bài tập tìm bất thường đồng thời, không đo tác động dịch bệnh."],
+  },
+  73: {
+    paper: ["A Hybrid HAR-LSTM-GARCH Model for Forecasting Volatility in Energy Markets","Journal of Risk and Financial Management · 2026","10.3390/jrfm19010077"], journal: jrfm, license: "by",
+    analysis: ["The energy paper combines HAR, sequence learning and conditional variance. Its useful premise is that shocks persist at several horizons. Daily squared returns are a noisier proxy than intraday realized variance.",
+      "Bài báo năng lượng kết hợp HAR, học chuỗi và phương sai có điều kiện. Ý chính là cú sốc có thể kéo dài ở nhiều thang thời gian. Lợi suất ngày bình phương nhiễu hơn phương sai tính từ dữ liệu nội phiên."],
+  },
+  74: {
+    paper: ["The GARCH-EVT-Copula Approach to Investigating Dependence and Quantifying Risk in a Portfolio of Bitcoin and the South African Rand","Journal of Risk and Financial Management · 2024","10.3390/jrfm17110504"], journal: jrfm, license: "by",
+    analysis: ["The rand and Bitcoin paper combines volatility filtering, extreme values and a copula. It motivates separating marginal losses from joint risk. The FX exercise compares symmetric copulas without fitting its extreme-value margins.",
+      "Bài báo về rand và Bitcoin tách biến động, cực trị và cấu trúc phụ thuộc. Nhờ đó phân biệt lỗ riêng với rủi ro chung. Bài tập ngoại tệ so hai copula đối xứng, không khớp phân phối cực trị của bài gốc."],
+  },
+  76: {
+    paper: ["Autoencoder-Based Three-Factor Model for the Yield Curve of Japanese Government Bonds and a Trading Strategy","Journal of Risk and Financial Management · 2020","10.3390/jrfm13040082"], journal: jrfm, license: "by",
+    analysis: ["The Japanese yield study learns a nonlinear three-factor representation. Familiar level and slope labels are not guaranteed by a latent model. ICA here instead searches for independent shocks in matched US series.",
+      "Bài báo về Nhật Bản học biểu diễn phi tuyến ba nhân tố. Mô hình ẩn không tự cho tên mức và độ dốc. ICA ở đây tìm cú sốc độc lập trong các chuỗi lãi suất Mỹ cùng ngày."],
+  },
+  77: {
+    paper: ["Connectedness between Sectors: The Case of the Polish Stock Market before and during COVID-19","Journal of Risk and Financial Management · 2022","10.3390/jrfm15080322"], journal: jrfm, license: "by",
+    analysis: ["The Polish study compares links between stock sectors before and during COVID. It motivates testing instability rather than assuming a fixed network. Here an edge measures shared losses, not directional transmission.",
+      "Bài báo Ba Lan so liên kết ngành trước và trong dịch. Mạng lưới có thể thay đổi theo thời kỳ. Cạnh ở đây đo cùng rơi vào đuôi lỗ, không cho biết ngành nào truyền cú sốc sang ngành nào."],
+  },
+  78: {
+    paper: ["Stock Market Volatility and Trading Volume: A Special Case in Hong Kong With Stock Connect Turnover","Journal of Risk and Financial Management · 2018","10.3390/jrfm11040076"], journal: jrfm, license: "by",
+    analysis: ["The volume study investigates how activity and volatility move together. Range is informative but thin trading can distort it. The anomaly model evaluates their combination rather than treating every large range as news.",
+      "Bài báo phân tích quan hệ giữa giao dịch và biến động. Biên độ có ích nhưng dễ méo khi ít khớp lệnh. Mô hình đánh giá cả hai biến thay vì coi mọi biên độ lớn đều do tin mới."],
+  },
+  79: {
+    paper: ["Commodity Price Forecasting and Risk Dynamics Across Major Commodity Sectors: Evidence from Linear and Tree-Based Machine Learning Models","Journal of Risk and Financial Management · 2026","10.3390/jrfm19090663"], journal: jrfm, license: "by",
+    analysis: ["The commodity study compares linear and tree forecasts across sectors. A fixed basket makes exposure explicit and separates changes in prices from substitutions by firms. It is not an observed cost account.",
+      "Bài báo so dự báo tuyến tính và cây ở nhiều nhóm hàng hóa. Rổ cố định giúp tách biến động giá khỏi việc doanh nghiệp thay đầu vào. Đây không phải số chi phí kế toán thực tế."],
+  },
+  80: {
+    paper: ["Machine Learning in Futures Markets","Journal of Risk and Financial Management · 2021","10.3390/jrfm14030119"], journal: jrfm, license: "by",
+    analysis: ["The futures study examines transfer of equity machine learning to futures. Transfer is not automatic: contract specifications and trader categories differ. These profiles describe positioning rather than tradable returns.",
+      "Bài báo kiểm tra khả năng chuyển mô hình học máy cổ phiếu sang hợp đồng tương lai. Quy cách và nhóm giao dịch khác nhau nên không thể áp dụng máy móc. Hồ sơ ở đây mô tả vị thế, không dự báo lợi nhuận."],
+  },
+  81: {
+    paper: ["Stress Spillovers among Financial Markets: Evidence from Spain","Journal of Risk and Financial Management · 2021","10.3390/jrfm14110527"], journal: jrfm, license: "by",
+    analysis: ["The Spanish study traces stress across financial segments. It motivates a multivariate bridge but cannot establish the release delay of a US index. The exercise varies a deliberately assumed delay.",
+      "Nghiên cứu Tây Ban Nha theo dõi căng thẳng giữa các phân khúc tài chính. Cách tiếp cận gợi ý dùng nhiều biến, không xác định độ trễ công bố tại Mỹ. Bài tập chủ động thay độ trễ giả định."],
+  },
+  82: {
+    paper: ["Large Drawdowns and Long-Term Asset Management","Journal of Risk and Financial Management · 2024","10.3390/jrfm17120552"], journal: jrfm, license: "by",
+    analysis: ["The asset-management study asks how to manage large drawdowns despite weak predictability. Estimating a lower quantile addresses severity rather than exact timing. Calibration matters as much as average loss.",
+      "Bài báo quản lý tài sản xem cách xử lý sụt giảm lớn khi khó dự báo thời điểm. Phân vị thấp đo mức nghiêm trọng thay vì đoán đúng ngày. Độ hiệu chỉnh quan trọng ngang tổn thất bình quân."],
+  },
+  83: {
+    paper: ["Are Bitcoin and Gold a Safe Haven during COVID-19 and the 2022 Russia–Ukraine War?","Journal of Risk and Financial Management · 2023","10.3390/jrfm16040222"], journal: jrfm, license: "by",
+    analysis: ["The paper contrasts Bitcoin and gold against G7 shares during crises. Its relative hedging result is episode-dependent. Monthly gold averages and US month-end closes cannot establish intraday protection.",
+      "Bài báo so Bitcoin và vàng với cổ phiếu G7 trong khủng hoảng. Kết quả phòng ngừa phụ thuộc từng giai đoạn. Giá vàng bình quân tháng và giá cổ phiếu cuối tháng không chứng minh bảo vệ nội phiên."],
+  },
+  84: {
+    paper: ["Predicting Inflation—A Holistic Approach","Journal of Risk and Financial Management · 2022","10.3390/jrfm15040151"], journal: jrfm, license: "by",
+    analysis: ["The inflation forecasting paper motivates combining several signals. A market breakeven embeds risk and liquidity premia as well as expected prices, so the target here is a quoted spread rather than CPI.",
+      "Bài dự báo lạm phát gợi ý kết hợp nhiều tín hiệu. Chênh lệch hòa vốn còn gồm bù rủi ro và thanh khoản. Biến đích là chênh lệch thị trường, không phải CPI."],
+  },
+  85: {
+    paper: ["When Does Pairs Trading Outperform Cross-Sectional Momentum?","Journal of Risk and Financial Management · 2022","10.3390/jrfm15110512"], journal: jrfm, license: "by",
+    analysis: ["The pairs paper compares relative-value and momentum strategies. A low historical spread variance is a weaker result than reliable performance. Searching many pairs creates apparent winners even without cointegration.",
+      "Bài báo so chiến lược giao dịch cặp và động lượng. Phương sai chênh lệch thấp trong quá khứ yếu hơn bằng chứng hiệu quả ổn định. Tìm nhiều cặp có thể cho kết quả đẹp dù không đồng liên kết."],
+  },
+  169: {
+    paper: ["An Investigation into the Sources of Depreciations in Mongolian Tugrik Exchange Rate: A Structural VAR Approach","Journal of Risk and Financial Management · 2021","10.3390/jrfm14110529"], journal: jrfm, license: "by",
+    analysis: ["The tugrik study uses a structural VAR to distinguish depreciation sources. Break dates answer a prior question: did the local slope persist? They cannot identify interventions or a policy response.",
+      "Bài về đồng tugrik dùng VAR cấu trúc để tách nguồn mất giá. Điểm gãy trả lời câu hỏi trước đó: xu hướng có kéo dài không? Chúng không tự xác định được can thiệp hay phản ứng chính sách."],
+  },
+  170: {
+    paper: ["Volatility Spillovers among Developed and Developing Countries: The Global Foreign Exchange Markets","Journal of Risk and Financial Management · 2021","10.3390/jrfm14060270"], journal: jrfm, license: "by",
+    analysis: ["The global FX study compares spillovers across developed and developing markets against USD. Shared dollar denomination can induce correlation. A time-varying slope tests exposure, not transmission between countries.",
+      "Bài ngoại hối toàn cầu so lan truyền ở thị trường phát triển và đang phát triển cùng yết theo USD. Đồng tiền chung có thể tạo tương quan. Hệ số động đo độ nhạy, không xác nhận truyền dẫn giữa các nước."],
+  },
+  171: {
+    paper: ["Dependence Structure and Time–Frequency Impact of Exchange Rates on Crude Oil and Stock Markets of BRICS Countries: Markov-Switching-Based Wavelet Analysis","Journal of Risk and Financial Management · 2023","10.3390/jrfm16070319"], journal: jrfm, license: "by",
+    analysis: ["The BRICS paper uses wavelets and regimes to locate exchange-rate and oil dependence by frequency. Global coherence averages over episodes and cannot reproduce the original local regime map.",
+      "Nghiên cứu BRICS dùng sóng con và chế độ để xác định liên hệ dầu và ngoại tệ theo tần số. Độ liên kết toàn kỳ lấy bình quân qua nhiều giai đoạn, không tái tạo bản đồ chế độ cục bộ."],
+  },
+  172: {
+    paper: ["On the Realized Risk of Foreign Exchange Rates: A Fractal Perspective","Journal of Risk and Financial Management · 2024","10.3390/jrfm17020079"], journal: jrfm, license: "by",
+    analysis: ["The fractal FX study questions stable scaling across horizons. Calendar gaps present a related identification problem: a long closure mechanically accumulates more news, even without a holiday effect.",
+      "Bài báo ngoại hối đặt vấn đề độ ổn định theo thang thời gian. Nghỉ dài tích lũy nhiều tin ngay cả khi không có hiệu ứng lễ. Vì vậy cần so những khoảng có độ dài gần nhau trước khi quy cho ngày nghỉ."],
+  },
+  173: {
+    paper: ["Determinants of Dividend Policy: The Case of the Casablanca Stock Exchange","Journal of Risk and Financial Management · 2022","10.3390/jrfm15120548"], journal: jrfm, license: "by",
+    analysis: ["The Casablanca study examines why firms distribute dividends. Policy selection matters because payers differ from nonpayers. It does not estimate Vietnam’s ex-date return adjustment; that follows an accounting identity.",
+      "Nghiên cứu Casablanca phân tích lý do trả cổ tức. Đặc điểm doanh nghiệp chi trả khác nhóm còn lại nên mẫu có chọn lọc. Điều chỉnh ngày không hưởng quyền tại Việt Nam dựa vào đẳng thức dòng tiền, không phải kết quả bài gốc."],
+  },
+  174: {
+    paper: ["Bayesian Analysis of Intraday Stochastic Volatility Models of High-Frequency Stock Returns with Skew Heavy-Tailed Errors","Journal of Risk and Financial Management · 2021","10.3390/jrfm14040145"], journal: jrfm, license: "by",
+    analysis: ["The Bayesian intraday paper models volatility clustering and periodicity in high-frequency returns. Daily opening and closing prices identify two intervals, not the full within-day volatility curve.",
+      "Bài Bayes mô hình hóa cụm biến động và tính chu kỳ nội phiên từ dữ liệu tần suất cao. Giá mở cửa và đóng cửa ngày chỉ tách được hai khoảng, không cho biết toàn bộ biến động trong phiên."],
+  },
+  175: {
+    paper: ["Improving Many Volatility Forecasts Using Cross-Sectional Volatility Clusters","Journal of Risk and Financial Management · 2020","10.3390/jrfm13040064"], journal: jrfm, license: "by",
+    analysis: ["The cross-sectional forecasting paper uses information shared by many return series to improve conditional variance estimates. Dispersion may proxy disagreement, but can also reflect concentrated sector shocks.",
+      "Bài dự báo chéo dùng thông tin chung của nhiều chuỗi để cải thiện ước lượng phương sai. Độ phân tán có thể phản ánh bất đồng hoặc chỉ là cú sốc tập trung ở một ngành."],
+  },
+  176: {
+    paper: ["Forecasting Realized Volatility Using a Nonnegative Semiparametric Model","Journal of Risk and Financial Management · 2019","10.3390/jrfm12030139"], journal: jrfm, license: "by",
+    analysis: ["The nonnegative volatility study treats persistence and nonlinear responses as forecast inputs. Return-signed turnover adds a testable signal, but daily signs are not observed buyer-initiated volume.",
+      "Nghiên cứu biến động không âm xem độ bền và phản ứng phi tuyến là đầu vào. Giá trị giao dịch gắn dấu lợi suất là tín hiệu có thể kiểm định, không phải khối lượng mua chủ động quan sát được."],
+  },
+  177: {
+    paper: ["International Information Spillovers and Asymmetric Volatility in South Asian Stock Markets","Journal of Risk and Financial Management · 2022","10.3390/jrfm15100471"], journal: jrfm, license: "by",
+    analysis: ["The South Asian study investigates cross-market volatility spillovers. Vietnam’s open permits a stricter timing test: a US close with the same civil date would leak future information into the decision.",
+      "Bài Nam Á khảo sát lan truyền biến động giữa thị trường. Giờ mở cửa Việt Nam cho phép kiểm tra chặt hơn: dùng giá đóng cửa Mỹ cùng ngày dương lịch sẽ làm lộ thông tin tương lai."],
+  },
+  178: {
+    paper: ["Equity Market Dependence and Hedging Effectiveness Across China, Türkiye, and the United States: Evidence from Market–Clock Alignment, Currency Denomination, and Geopolitical Event Windows","Journal of Risk and Financial Management · 2026","10.3390/jrfm19100742"], journal: jrfm, license: "by",
+    analysis: ["The international hedging study varies currency denomination and market clocks. It highlights how an apparent dependence change can come from conversion. A fixed Vietnamese basket isolates the mechanical currency term.",
+      "Bài phòng ngừa quốc tế thay đồng tiền đo và giờ thị trường. Thay đổi phụ thuộc có thể đến từ quy đổi. Giữ rổ Việt Nam cố định giúp tách riêng thành phần tỷ giá cơ học."],
+  },
+  179: {
+    paper: ["Stock Split Rule Changes and Stock Liquidity: Evidence from Bursa Malaysia","Journal of Risk and Financial Management · 2021","10.3390/jrfm14090406"], journal: jrfm, license: "by",
+    analysis: ["The Malaysian study uses stock-split rule changes to examine liquidity around events. Here the break date is selected from data, not fixed by a rule. Matching a date after estimation is exploratory.",
+      "Nghiên cứu Malaysia xét thanh khoản quanh thay đổi quy tắc tách cổ phiếu. Ở đây điểm gãy do dữ liệu chọn chứ không ấn định theo quy định. Ghép ngày sau ước lượng chỉ là thăm dò."],
+  },
+  180: {
+    paper: ["Evidence of Stock Market Contagion during the COVID-19 Pandemic: A Wavelet-Copula-GARCH Approach","Journal of Risk and Financial Management · 2021","10.3390/jrfm14070329"], journal: jrfm, license: "by",
+    analysis: ["The pandemic contagion study distinguishes persistent integration from crisis dependence. A rank copula asks whether joint extremes differ by sign after matching market magnitude, not whether one sector causes losses.",
+      "Bài lan truyền trong dịch phân biệt liên kết dài hạn với phụ thuộc khi khủng hoảng. Copula hạng so cực trị chung theo chiều sau ghép độ lớn thị trường, không xác định ngành gây lỗ."],
+  },
+  181: {
+    paper: ["Asymmetric Exchange-Rate Pass-Through to Consumer Prices: Short-Run and Long-Run Evidence in Cambodia","Journal of Risk and Financial Management · 2026","10.3390/jrfm19110867"], journal: jrfm, license: "by",
+    analysis: ["The Cambodian study considers asymmetric exchange-rate pass-through to consumer prices. Producer prices differ in import exposure and margins. A five-year Vietnam panel cannot establish long-run or asymmetric effects.",
+      "Nghiên cứu Campuchia xét truyền dẫn bất đối xứng vào giá tiêu dùng. Giá sản xuất khác về nhập khẩu và biên lợi nhuận. Mẫu Việt Nam năm năm không thể xác lập tác động dài hạn hay bất đối xứng."],
+  },
+  182: {
+    paper: ["Forecasting the Term Structure of Interest Rates with Dynamic Constrained Smoothing B-Splines","Journal of Risk and Financial Management · 2020","10.3390/jrfm13040065"], journal: jrfm, license: "by",
+    analysis: ["The paper estimates smooth yield curves with constrained B-splines rather than fixing the Nelson–Siegel shape. Our weighted PCA addresses a different step: reconstructing changes across irregularly spaced Vietnamese tenors, without fitting an entire term structure.",
+      "Bài báo dùng spline có ràng buộc để làm trơn đường cong thay vì cố định dạng Nelson–Siegel. PCA có trọng số trong bài tập giải quyết bước khác: tái tạo biến động ở các kỳ hạn Việt Nam cách không đều, không ước lượng toàn bộ cấu trúc kỳ hạn."],
+  },
+  183: {
+    paper: ["Political Regimes, Stock Liquidity, and Information Asymmetry in a Global Context","Journal of Risk and Financial Management · 2024","10.3390/jrfm17080342"], journal: jrfm, license: "by",
+    analysis: ["The liquidity paper links cross-market differences to institutions and information. The composition of observed stocks can itself change the liquidity measure. This pilot isolates dated admissions, not the entire delisting bias.",
+      "Bài thanh khoản liên hệ khác biệt thị trường với thể chế và thông tin. Chính tập mã quan sát làm thay đổi chỉ tiêu. Bài thử tách ngày vào sàn, chưa đo toàn bộ thiên lệch hủy niêm yết."],
+  },
+  184: {
+    paper: ["Dynamic and Static Volatility Interruptions: Evidence from the Korean Stock Markets","Journal of Risk and Financial Management · 2022","10.3390/jrfm15030105"], journal: jrfm, license: "by",
+    analysis: ["The Korean study compares static and dynamic volatility interruptions. A long Vietnamese suspension is institutionally different. Its value as a proxy lies in the design around reopening, not the duration of interruption.",
+      "Bài Hàn Quốc so ngắt giao dịch tĩnh và động. Đình chỉ dài ở Việt Nam khác về thể chế. Điểm tham khảo là thiết kế quanh lúc mở lại, không phải thời gian ngắt."],
+  },
   189: cogent("Financial development, inclusion, credit supply and economic growth: an empirical study of East Africa", 2026, "2025.2609348",
     bi("The paper uses annual observations for seven countries over 1990–2023, principal components and dynamic panels with heterogeneous responses. Credit supply matters in the short run; long-run patterns also involve development and inclusion. Compare Vietnam with eligible ASEAN and income peers, estimating index weights in training years only. Distinguish a drop in GDP from a surge in credit before labelling a divergence. The Vietnam chart is descriptive and does not establish the paper’s long-run relationships.",
       "Bài báo dùng dữ liệu năm của bảy nước giai đoạn 1990–2023, phân tích thành phần chính và mô hình bảng động cho phép phản ứng khác nhau. Trong ngắn hạn, cung tín dụng có vai trò nổi bật; dài hạn còn liên quan đến phát triển và bao trùm tài chính. Đối chiếu Việt Nam với các nước ASEAN và nhóm thu nhập tương đồng đủ dữ liệu. Chỉ ước lượng trọng số chỉ số trên các năm huấn luyện. Tách GDP giảm khỏi tín dụng tăng trước khi gắn nhãn lệch nhịp. Đồ thị Việt Nam không xác nhận quan hệ dài hạn của bài báo.")),
