@@ -25,6 +25,7 @@ export function skills(group:string,t:Topic):Skill[]{
     "investment-financing":"firm","corporate-decisions":"firm","equity-portfolios":"investment",
     "market-structure":"stock","international-finance":"macro","business-apps":"commerce",payments:"commerce",
     "vietnam-business":"regression","economic-development":"macro","labor-trade":"macro",ecommerce:"commerce",
+    "corporate-evidence":"accounting",
     "banking-evidence":"panel",
     "business-environment":"firm","economic-transformation":"macro",
   };

@@ -128,13 +128,17 @@ export function ResearchDiagnostics({id,rows,l,columns}:Props) {
       case 287:case 288:case 291:return loss();
       case 289:return [[tr("Years with lower relative growth","Tỷ lệ năm tăng chậm hơn đối chứng"),share(r=>r[1]<r[2])],avg(3)];
       case 290:return [[tr("Largest absolute gap","Chênh lệch lớn nhất"),peak(gap)[0]],[tr("Post-merger ratios above control","Số tỷ lệ cao hơn đối chứng sau sáp nhập"),count(r=>!r[0].includes("-")&&r[3]>0)]];
+      case 292:return [...loss(),[tr("Positive slowdown slope","Hệ số thu chậm dương"),count(r=>r[3]>0)]];
+      case 293:return [[tr("Opposite signs","Hai dấu trái nhau"),share(r=>r[1]*r[2]<0)],avg(1),avg(2)];
+      case 294:return [[tr("Above or at cutoff","Đạt ngưỡng"),share(r=>r[3]===1)],...([1,2] as const).map((j):Metric=>["Brier · "+columns[j],fmt(mean(r=>(r[j]/100-r[3])**2))])];
+      case 295:return [...loss(),avg(3)];
       case 274:return [[tr("First year above median","Năm đầu vượt trung vị"),rows.find(r=>r[1]>r[2])?.[0]??tr("None","Không có")],[tr("Mean penetration gap (pp)","Chênh lệch tỷ lệ phí bình quân (đ.%)"),fmt(mean(r=>r[1]-r[2]))]];
       default:return [];
     }
   }
   const entries=metrics();
   if(!entries.length)return null;
-  const scatter=(id>=225&&id<=291)||[77,78,80,83,88,91,93,96,97,99,175,180,191,193,195,196,198,202,203,204,206,207,208].includes(id);
+  const scatter=(id>=225&&id<=295)||[77,78,80,83,88,91,93,96,97,99,175,180,191,193,195,196,198,202,203,204,206,207,208].includes(id);
   const selected=rows.find(r=>r[0]===focus)??rows.find(r=>/^VN(M)?( |$)/.test(r[0]))??rows[0]!;
   const scale=(j:1|2|3)=>{
     const lo=Math.min(...rows.map(r=>r[j])), hi=Math.max(...rows.map(r=>r[j]));
