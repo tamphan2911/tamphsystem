@@ -110,7 +110,7 @@ export function MarketLab({id,l,modes,columns,chart,initial,code,sklearn,interpr
         </div>)}
       </div>:<div className="space-y-2">
         {rows.map((r,i)=><div key={i} className="grid items-center gap-1 text-xs tabular-nums sm:grid-cols-[14rem_minmax(0,1fr)_6rem]">
-          <span className="break-words">{r[0]}</span>
+          <span className="min-w-0 break-words">{r[0]}</span>
           <div className="relative space-y-1 border-x border-learn-border py-1">
             <span className="absolute inset-y-0 border-l border-learn-muted" style={{left:100*pos(0)+"%"}}/>
             {(paired?[r[1],r[2]]:[r[1]]).map((v,j)=><div key={j} className="relative h-2 rounded-sm" title={columns[j+1]+": "+fmt(v)} style={{left:100*Math.min(pos(v),pos(0))+"%",width:100*Math.abs(pos(v)-pos(0))+"%",backgroundColor:j?second:color}}/>)}

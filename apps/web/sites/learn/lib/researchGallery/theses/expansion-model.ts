@@ -2,6 +2,7 @@ import { bi, type LocalText } from "../fields";
 import { rankedPapers } from "../rankedPapersData";
 import { financeData } from "./finance-sources";
 import { data } from "./sources";
+import type { Novelty } from "./novelty";
 import { topic, type Group, type Paper, type Source } from "./model";
 
 const ranked = Object.values(rankedPapers).flatMap((groups) => groups.flatMap(({ papers }) => papers));
@@ -100,15 +101,16 @@ export const feeds = {
 
 type Row = readonly [
   slug: string, title: LocalText, sample: LocalText, method: string, design: LocalText, product: LocalText,
-  data: keyof typeof feeds, paper: Paper, evidence: LocalText, region?: "VN" | "VN + Global" | "Global", question?: LocalText,
+  data: keyof typeof feeds, paper: Paper, evidence: LocalText, region?: "VN" | "VN + Global" | "Global", question?: LocalText, novelty?: Novelty,
 ];
 
 export function expansionGroup(start: number, slug: string, label: LocalText, rows: readonly Row[]): Group {
-  return { slug, label, topics: rows.map(([key, title, sample, method, design, product, data, paper, evidence, region = "VN", question], i) => ({
+  return { slug, label, topics: rows.map(([key, title, sample, method, design, product, data, paper, evidence, region = "VN", question, novelty], i) => ({
     ...topic(start + i, key, region, title, question ?? (title[0].endsWith("?") ? title : bi(
       `How reliably can the proposed model ${title[0][0]?.toLowerCase()}${title[0].slice(1)} relative to the stated benchmark?`,
       `So với phương án đối chứng, mô hình đề xuất thực hiện được mục tiêu “${title[1]}” đến mức nào?`,
     )), feeds[data], sample, method, design, product, paper),
+    ...(novelty && { novelty }),
     evidence,
   })) };
 }

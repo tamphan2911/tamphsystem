@@ -49,11 +49,12 @@ function findRoute(slug: string[] = []) {
   if (!slug.length) return { kind: "index" } as const;
   if (field && isResearchField(field)) {
     if (slug.length === 1 || (slug.length === 2 && topic === "theses")) return { kind: "theses", field } as const;
-    if (field === "fintech" && slug.length === 4 && topic === "theses" && slug[2] && slug[3] === "lab") {
+    if ((field === "fintech" || field === "finance-banking") && slug.length === 4 && topic === "theses" && slug[2] && slug[3] === "lab") {
       const thesis = getThesis(slug[2], field);
       const study = detailedFintech[slug[2]];
       const report=thesis && reports[thesis.topic.id];
-      if(thesis && report)return {kind:"report-lab", topic:thesis.topic, report} as const;
+      if(thesis && report)return {kind:"report-lab", field, topic:thesis.topic, report} as const;
+      if (field !== "fintech") notFound();
       const credit=thesis && creditStudies[thesis.topic.id];
       if (thesis && credit) return {kind:"credit-lab", topic:thesis.topic,credit} as const;
       if (thesis && study) return { kind: "thesis-lab", topic: thesis.topic, study } as const;
@@ -155,7 +156,7 @@ export default async function UseCasesPage({ params, searchParams }: Props) {
   const lang = language === "vi" ? 1 : 0;
   const inputs=route.kind==="report-lab"?marketInputs(route.topic.id,lang):null;
   if(route.kind==="report-lab")return <article lang={language} className="mx-auto min-w-0 max-w-6xl py-8" data-thesis-lab={route.topic.id}>
-    <Link className="inline-flex items-center gap-2 text-[14px] text-learn-accent" href={thesisRootFor("fintech")+"/"+route.topic.slug}><ArrowLeft size={15}/>{lang?"Về đề tài":"Back to topic"}</Link>
+    <Link className="inline-flex items-center gap-2 text-[14px] text-learn-accent" href={thesisRootFor(route.field)+"/"+route.topic.slug}><ArrowLeft size={15}/>{lang?"Về đề tài":"Back to topic"}</Link>
     <h1 className="mb-3 mt-2 text-balance text-[30px] font-semibold leading-tight sm:text-[38px]">{route.report.title[lang]}</h1>
     <p className="mb-5 max-w-4xl text-[15px] leading-7 text-learn-muted">{route.report.procedure[lang]}</p>
     {inputs?<MarketLab key={route.topic.id} {...inputs}/>:<ReportLab key={route.topic.id} id={route.topic.id} l={lang} table={observationsFor(route.topic.id)} modes={route.report.modes[lang]}/>}
@@ -169,7 +170,7 @@ export default async function UseCasesPage({ params, searchParams }: Props) {
     const session = await auth();
     if (!(session?.user as { id?: string } | undefined)?.id) {
       if (route.kind === "thesis") return <ThesisPreview topic={route.topic} field={route.field} l={lang}
-        hasLab={route.field === "fintech" && Boolean(detailedFintech[route.topic.slug]||creditStudies[route.topic.id]||reports[route.topic.id])}/>;
+        hasLab={Boolean(reports[route.topic.id] || (route.field === "fintech" && (detailedFintech[route.topic.slug] || creditStudies[route.topic.id])))}/>;
       if (route.kind === "research") {
         const topic = route.study;
         return <CasePreview l={lang} title={topic.title} question={topic.question} summary={topic.idea}

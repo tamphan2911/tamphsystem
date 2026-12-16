@@ -40,6 +40,22 @@ const cogent = (title: string, year: number, doi: string, analysis?: LocalText):
 
 // Screening is per study. An author manuscript, an ABDC grade or an SJR quartile is not enough.
 export const primaryStudies: Partial<Record<number, Primary>> = {
+  201: {
+    paper: ["Should Vietnamese Banks Need More Equity? Evidence on Risk-Return Trade-Off in Dynamic Models of Banking","Journal of Risk and Financial Management · 2019","10.3390/jrfm12020084"], journal: jrfm, license: "by",
+    analysis: ["A dynamic GMM study of Vietnamese banks in 2006–17 links more equity to lower risk but also lower returns. The trade-off makes the funding source economically meaningful. It does not show which liability grew when assets expanded; that requires a balance-sheet bridge.","Nghiên cứu GMM động trên ngân hàng Việt Nam giai đoạn 2006–2017 cho thấy vốn chủ cao hơn gắn với rủi ro thấp hơn nhưng khả năng sinh lời cũng thấp hơn. Đánh đổi này giải thích vì sao cần biết nguồn tài trợ. Muốn biết khoản nào tăng cùng tài sản phải đối chiếu hai bảng cân đối."],
+  },
+  202: {
+    paper: ["Deposit Competition, Interbank Market, and Bank Profit","Journal of Risk and Financial Management · 2022","10.3390/jrfm15050194"], journal: jrfm, license: "by",
+    analysis: ["The paper models competition for deposits alongside interbank borrowing, using Chinese bank data to calibrate the market. Its counterfactual relies on structural assumptions. The Vietnam exercise tests the measurable cost difference before attempting to explain pricing behavior.","Bài báo mô hình hóa cạnh tranh tiền gửi cùng vay liên ngân hàng, hiệu chỉnh bằng dữ liệu ngân hàng Trung Quốc. Kết quả phản thực phụ thuộc giả định cấu trúc. Với Việt Nam, trước hết cần đo được chênh lệch chi phí rồi mới giải thích hành vi định giá."],
+  },
+  203: {
+    paper: ["Secondary Market Liquidity and Primary Market Pricing of Corporate Bonds","Journal of Risk and Financial Management · 2019","10.3390/jrfm12020086"], journal: jrfm, license: "by",
+    analysis: ["The primary-market study uses underwriting characteristics to proxy expected trading liquidity and finds lower issue spreads when expected liquidity is higher. A coupon gap therefore mixes multiple risks. Our matching holds issuer identity fixed, not future liquidity or duration.","Bài báo dùng đặc điểm tổ hợp bảo lãnh để đại diện thanh khoản dự kiến và thấy chênh lợi suất phát hành thấp hơn khi thanh khoản tốt hơn. Chênh lãi suất vì thế phản ánh nhiều yếu tố. Ghép cùng tổ chức phát hành chưa giữ cố định thanh khoản hoặc thời lượng."],
+  },
+  204: {
+    paper: ["Investigating Factors Affecting Loan Loss Reserves in the US Financial Sector: A Dynamic Panel Regression Analysis with Fixed-Effects Models","Journal of Risk and Financial Management · 2025","10.3390/jrfm18020105"], journal: jrfm, license: "by",
+    analysis: ["The US reserve study compares pooled and panel estimates of macroeconomic and bank-level determinants. Its coefficients depend on the reserve definition. Here the first task is an accounting audit: a numerator including margin balances can cover more assets than its denominator.","Nghiên cứu Mỹ so ước lượng gộp và dữ liệu bảng về yếu tố vĩ mô và ngân hàng quyết định dự phòng. Hệ số phụ thuộc định nghĩa dự phòng. Bước đầu ở đây là kiểm tra tử số có bao gồm dự phòng cho vay ký quỹ trong khi mẫu số không có khoản tương ứng hay không."],
+  },
   1: {
     paper: ["An Investigation of Credit Card Default Prediction in the Imbalanced Datasets","IEEE Access · 2020","10.1109/ACCESS.2020.3033784"],
     journal: computing, license: "by",

@@ -91,7 +91,7 @@ export function ThesisCatalog({ field, language, query, group, access, novelty }
                   <span className="text-[13px] tabular-nums text-learn-muted">{topic.id}</span>
                   <div className="min-w-0"><h3 className="break-words text-[15px] font-semibold">{topic.title[l]}</h3>
                     <p className="mt-0.5 break-words text-[13px] leading-5 text-learn-muted">{topic.method}</p>
-                    {field === "fintech" && <div className="mt-1 flex flex-wrap gap-x-3 text-[12px] font-medium text-learn-accent">
+                    {(field === "fintech" || reports[topic.id]) && <div className="mt-1 flex flex-wrap gap-x-3 text-[12px] font-medium text-learn-accent">
                       <span>{studyFrame(topic.id)?.label[l]}</span>
                       {primaryStudies[topic.id] && <span>CiteScore Q1 · {l ? "Truy cập mở" : "Open access"}</span>}
                       {(detailedFintech[topic.slug] || creditStudies[topic.id] || reports[topic.id]) && <span>{l ? "Hướng dẫn và ứng dụng thực hành" : "Research guide and working app"}</span>}
@@ -130,7 +130,7 @@ export function ThesisBrief({ field, group, language, topic }: { field: Research
         </div>}
       </header>
       <div className={study?.demo.kind === "deposit-forecast" ? "w-full" : "max-w-4xl"}>
-        {field==="fintech" && reports[topic.id] ? <ReportGuide topic={topic} l={l}/> : field==="fintech" && creditStudies[topic.id] ? <CreditGuide topic={topic} l={l}/> : study ? <ThesisDeepStudy topic={topic} study={study} language={language} /> : <>
+        {reports[topic.id] ? <ReportGuide topic={topic} field={field} l={l}/> : field==="fintech" && creditStudies[topic.id] ? <CreditGuide topic={topic} l={l}/> : study ? <ThesisDeepStudy topic={topic} study={study} language={language} /> : <>
         <Section title={l ? "Mức độ mới của đề tài" : "Proposed novelty"}>
           <NoveltyTag level={topic.novelty.level} l={l} />
           <p>{topic.novelty.rationale[l]}</p>

@@ -64,12 +64,16 @@ export function ResearchDiagnostics({id,rows,l,columns}:Props) {
         return last?[[tenor+" · "+columns[1],fmt(last[1])] as Metric]:[];
       });
       case 200:return [[tr("Break probability above 90%","Xác suất gãy trên 90%"),count(r=>r[1]>90)],[tr("Declining life share","Tỷ trọng nhân thọ giảm"),count(r=>r[2]<0)]];
+      case 201:return [[tr("Panel slope","Hệ số toàn mẫu"),fmt(rows[0]![3])],[tr("Negative contributions","Số năm đóng góp âm"),count(r=>r[1]<0)],[tr("Largest contribution","Năm đóng góp lớn nhất"),peak(r=>r[1])[0]]];
+      case 202:return [[tr("Mean absolute gap (bp)","Chênh tuyệt đối TB (đcb)"),fmt(100*mean(gap))],[tr("Largest gap","Cặp lệch nhiều nhất"),peak(gap)[0]]];
+      case 203:return [[tr("Mean coupon gap (bp)","Chênh lãi TB (đcb)"),fmt(100*mean(r=>r[1]-r[2]))],[tr("Distinct senior issues","Số lô đối chứng riêng biệt"),String(new Set(rows.map(r=>r[0].split(" / ")[1])).size)],avg(3)];
+      case 204:return [[tr("Rank changes","Số lần đổi hạng"),count(r=>r[3]!==0)],[tr("Largest coverage gap","Chênh bao phủ lớn nhất"),peak(gap)[0]]];
       default:return [];
     }
   }
   const entries=metrics();
   if(!entries.length)return null;
-  const scatter=[77,78,80,83,88,91,93,96,97,99,175,180,191,193,195,196,198].includes(id);
+  const scatter=[77,78,80,83,88,91,93,96,97,99,175,180,191,193,195,196,198,202,203,204].includes(id);
   const selected=rows.find(r=>r[0]===focus)??rows.find(r=>/^VN(M)?( |$)/.test(r[0]))??rows[0]!;
   const scale=(j:1|2)=>{
     const lo=Math.min(...rows.map(r=>r[j])), hi=Math.max(...rows.map(r=>r[j]));

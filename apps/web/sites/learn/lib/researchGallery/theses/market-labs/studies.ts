@@ -3,6 +3,7 @@ import type { Exercise } from "../report-labs/studies";
 
 import { seriesStudies } from "../series-labs/studies";
 import { countryStudies } from "../country-labs/studies";
+import { bankManagementStudies } from "../bank-management-labs/studies";
 import { firmStudies } from "../firm-labs/studies";
 import { digitalStudies } from "../digital-labs/studies";
 
@@ -15,6 +16,7 @@ export type MarketStudy = Exercise & {
 
 export const marketStudies: Partial<Record<number,MarketStudy>> = {
   ...digitalStudies,
+  ...bankManagementStudies,
   ...firmStudies,
   ...countryStudies,
   ...seriesStudies,

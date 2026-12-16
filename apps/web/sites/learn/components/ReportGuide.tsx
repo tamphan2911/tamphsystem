@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ResearchField } from "../lib/researchGallery/fields";
 import { marketStudies } from "../lib/researchGallery/theses/market-labs/studies";
 import katex from "katex";
 import { ArrowRight, Download } from "lucide-react";
@@ -16,7 +17,7 @@ const filings: Record<number,string[]> = {
   115:["https://owa.hnx.vn/ftp/cims/2025/3_W6/000000014711865_250331__HBC__BCTC_Rieng__VN.pdf#page=7","https://drh.vn/Uploads/FinancialReport/20250331%20-%20DRH%20-%20BCTC%20HOP%20NHAT%20KIEM%20TOAN%20%20NAM%202024%20Song%20Ngu.pdf#page=5"],
   117:["https://www.vietnamairlines.com/content/dam/legacy-site-assets/FilesDownload/AboutUs/Investor-Relations/Bao-Cao-Thuong-Nien/BCTN-2023/CHUONG%201-10-2024-06-8-04.pdf#page=85","https://cdn.24hmoney.vn/medialib/Crawler/2023/2023-12/2023-12-11/20231211_20231211-HVN-BCTN-2022-P2.pdf#page=43"],
 };
-export function ReportGuide({topic,l}:{topic:Topic;l:0|1}){
+export function ReportGuide({topic,field="fintech",l}:{topic:Topic;field?:ResearchField;l:0|1}){
   const id=topic.id,p=reports[id]!,paper=primaryStudies[id]!,table=observationsFor(id);
   const tr=(a:string,b:string)=>l?b:a;
   const path="/api/learn/theses/"+topic.slug+"/";
@@ -70,7 +71,7 @@ export function ReportGuide({topic,l}:{topic:Topic;l:0|1}){
     </section>
     <section className={section}>
       <h2 className={heading}>4. {study?tr("Estimate the model","Ước lượng mô hình"):tr("Reproduce the benchmark","Tái lập phương pháp đối chứng")}</h2>
-      <p>{study?tr("Run the CSV and notebook together, then compare the first row with the app in the same mode. The model tests the local question, not every specification in the paper.","Đặt tệp CSV cùng thư mục với sổ tay. Chạy lần lượt rồi so dòng đầu với ứng dụng ở cùng chế độ. Mô hình kiểm tra câu hỏi tại Việt Nam, không tái lập mọi ước lượng trong bài báo."):tr("Keep the CSV and notebook together. Run the cells in order. Match the first output to the app before changing mode. This implements the teaching benchmark, not every model from the article.",
+      <p>{study?tr("Run the CSV and notebook together, then compare the first row with the app in the same mode. The model tests the question in the documented sample, not every specification in the paper.","Đặt tệp CSV cùng thư mục với sổ tay. Chạy lần lượt rồi so dòng đầu với ứng dụng ở cùng chế độ. Mô hình kiểm tra câu hỏi trên mẫu đã mô tả, không tái lập mọi ước lượng trong bài báo."):tr("Keep the CSV and notebook together. Run the cells in order. Match the first output to the app before changing mode. This implements the teaching benchmark, not every model from the article.",
        "Đặt CSV và sổ tay trong cùng thư mục. Chạy lần lượt các ô lệnh. Đối chiếu kết quả đầu với ứng dụng trước khi đổi chế độ. Bài thực hành triển khai phương pháp đối chứng, không phải toàn bộ mô hình của bài báo.")}</p>
       <div className="overflow-x-auto bg-learn-raised px-3 text-learn-text" dangerouslySetInnerHTML={{__html:katex.renderToString(p.equation,{displayMode:true})}}/>
       <p>{p.procedure[l]}</p>
@@ -93,7 +94,7 @@ export function ReportGuide({topic,l}:{topic:Topic;l:0|1}){
     </section>
     <section id="study-application" className={section+" scroll-mt-24"}>
       <h2 className={heading}>6. {p.title[l]}</h2>
-      <Link className={button} href={topicHref(topic)+"/lab"}>{study?tr("Run the model","Chạy mô hình"):tr("Open the benchmark","Mở ứng dụng thực hành")}<ArrowRight size={16}/></Link>
+      <Link className={button} href={topicHref(topic,field)+"/lab"}>{study?tr("Run the model","Chạy mô hình"):tr("Open the benchmark","Mở ứng dụng thực hành")}<ArrowRight size={16}/></Link>
       <p>{tr("Proposed full product","Sản phẩm đầy đủ đề xuất")}: {topic.product[l]}</p>
     </section>
   </div>;

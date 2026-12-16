@@ -23,8 +23,7 @@ const extend = (legacy: readonly Group[], extra: readonly Group[]): Group[] => [
   ...extra.filter((group) => !legacy.some(({ slug }) => slug === group.slug)),
 ];
 
-export const thesisCatalogs: Record<ResearchField, Group[]> = {
-  fintech: extend(legacyFintech, fintechExpansion).map(group => ({
+const withPrimaryStudies = (groups: readonly Group[]): Group[] => groups.map(group => ({
     ...group,
     topics: group.topics.map(topic => {
       const primary = primaryStudies[topic.id];
@@ -32,8 +31,11 @@ export const thesisCatalogs: Record<ResearchField, Group[]> = {
       const backgroundPaper = primary.paper[2] === topic.paper[2] ? undefined : topic.paper;
       return { ...topic, paper: primary.paper, backgroundPaper, evidence: primary.analysis };
     }),
-  })),
-  "finance-banking": majorExpansion["finance-banking"],
+  }));
+
+export const thesisCatalogs: Record<ResearchField, Group[]> = {
+  fintech: withPrimaryStudies(extend(legacyFintech, fintechExpansion)),
+  "finance-banking": withPrimaryStudies(majorExpansion["finance-banking"]),
   business: extend([businessApps, payments, businessTrade], majorExpansion.business),
   economics: extend([economicDevelopment], majorExpansion.economics),
 };
@@ -67,7 +69,7 @@ export function filterTheses(field: ResearchField, query: string, group?: string
     if (access && availability !== access) return false;
     if (novelty && topic.novelty.level !== novelty) return false;
     const scope = field === "fintech" ? studyFrame(topic.id)?.label : undefined;
-    const review = field === "fintech" && primaryStudies[topic.id] ? "Scopus CiteScore Q1 open access truy cập mở" : "";
+    const review = primaryStudies[topic.id] ? "Scopus CiteScore Q1 open access truy cập mở" : "";
     const content = normalize([topic.id, review, ...(scope ?? []), ...(regions[topic.region] ?? []), ...topic.title, ...topic.question, ...topic.sample, ...item.label, topic.method, ...topic.paper, ...accessLabels[availability], ...noveltyLevels[topic.novelty.level].label, ...topic.sources.map(({ name }) => name)].join(" "));
     return words.every((term) => content.includes(term));
   }).sort((a, b) => marketPriority(a.region) - marketPriority(b.region)

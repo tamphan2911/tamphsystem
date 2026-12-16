@@ -12,7 +12,7 @@ export async function GET(_request:Request,ctx:{params:Promise<{slug:string;file
   const session=await auth();
   if(!(session?.user as {id?:string}|undefined)?.id)return new Response(null,{status:401,headers});
   const {slug,file}=await ctx.params;
-  const topic=getThesis(slug)?.topic;
+  const topic=(getThesis(slug) ?? getThesis(slug,"finance-banking"))?.topic;
   if(!topic||(!creditStudies[topic.id]&&!reports[topic.id])||!["data.csv","en.ipynb","vi.ipynb"].includes(file))
     return new Response(null,{status:404,headers});
   const data=file==="data.csv";
