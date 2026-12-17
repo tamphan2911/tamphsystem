@@ -28,8 +28,8 @@ export function MarketLab({id,l,modes,columns,chart,initial,code,sklearn,interpr
   const worker=useRef<Worker|null>(null);
   useEffect(()=>()=>{worker.current?.terminate()},[]);
   const all=fits[mode]??initial[mode]!;
-  const comparison=(id>=287&&id<=310)||[94,282,285].includes(id)?{mode,labels:modes,results:initial.map((saved,i)=>fits[i]??saved)}:undefined;
-  const exchangePanel=[292,293,295].includes(id);
+  const comparison=(id>=287&&id<=314)||[94,282,285].includes(id)?{mode,labels:modes,results:initial.map((saved,i)=>fits[i]??saved)}:undefined;
+  const exchangePanel=[292,293,295,311,312,313,314].includes(id);
   const cohorts=id===306?["VN","INT"]:id===299?Array.from(new Set(all.map(r=>r[0].slice(0,4)))):id>=300&&id<=310?["VN","US"]:
     id===287||id===289?["HV","Q4"]:id===290?["SHB","HDB","MSB","BIDV"]:
     exchangePanel?["All","HOSE","HNX"]:evidence?Array.from(new Set(evidence.map(r=>(r.bank??r.issuer)!))).sort():

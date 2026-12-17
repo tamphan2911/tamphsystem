@@ -177,7 +177,7 @@ export const lenses:Lens[]=[
     stress:["Reconcile predecessor identities, repeat on institutions observed at both endpoints and move the measurement window forward. Report the count lost at each restriction. A sign reversal is evidence about timing or selection, not proof of causation.","Đối chiếu mã ngân hàng tiền thân, giữ những ngân hàng có mặt ở cả hai đầu kỳ và dịch cửa sổ đo lường. Ghi số quan sát mất đi qua từng bước. Đổi dấu có thể do thời điểm hoặc cách chọn mẫu, chưa chứng minh quan hệ nhân quả."],
   },
   {
-    ids:[292,293,294,295],
+    ids:[292,293,294,295,311,312,313,314],
     label:["Balances, flows and missing evidence","Số dư, dòng tiền và bằng chứng còn thiếu"],
     mechanism:["A change in a year-end balance combines new transactions, settlement, reclassification and write-offs. Align fiscal periods and reconstruct a bridge from opening to closing balances before interpreting a change as a decision.","Biến động số dư cuối năm có thể do giao dịch mới, thanh toán, phân loại lại hoặc xóa nợ. Cần thống nhất niên độ và đối chiếu từ số đầu kỳ đến cuối kỳ trước khi gán thay đổi cho một quyết định cụ thể."],
     stress:["Track which observations disappear under each rule. Recalculate after removing small denominators and compare both groups on the same years. An unavailable disclosure is not a recorded zero.","Theo dõi quan sát bị loại sau từng bước. Tính lại sau khi loại mẫu số quá nhỏ rồi so hai nhóm trong cùng năm. Thiếu thuyết minh không đồng nghĩa với số dư bằng không."],

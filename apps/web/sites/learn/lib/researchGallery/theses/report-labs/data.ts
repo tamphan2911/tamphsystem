@@ -2,6 +2,7 @@ import funding from "../reviewed/305.json";
 import outreach from "../reviewed/306.json";
 import networkPanel from "../reviewed/307.json";
 import staffingPanel from "../reviewed/308.json";
+import corporatePanel from "../reviewed/311.json";
 import risk from "../reviewed/302.json";
 import efficiency from "../reviewed/299.json";
 import mergers from "../reviewed/300.json";
@@ -30,6 +31,7 @@ export function observationsFor(id:number):ReportTable {
   if(id===306)return outreach;
   if(id===307||id===309)return networkPanel;
   if(id===308||id===310)return staffingPanel;
+  if(id>=311&&id<=314)return corporatePanel;
   if(id===302||id===303||id===304)return risk;
   if(id===299)return efficiency;
   if(id===300)return mergers;

@@ -113,6 +113,22 @@ export function describeField(id:number,name:string){
   };
   const selected=definitions[id+":"+name];
   if(selected)return selected;
+  if(id>=311&&id<=314){
+    const header:Record<string,[string,string]>={
+      firm:["Trading code","Mã giao dịch"],venue:["Quote archive, not listing history","Sàn theo kho giá, không phải lịch sử niêm yết"],
+      status:["Statement match status","Kết quả ghép báo cáo"],sector:["ICB group (snapshot)","Nhóm ICB tại thời điểm trích xuất"],
+      cash:["Cash and equivalents / assets (%)","Tiền và tương đương tiền / tài sản (%)"],
+      inventory:["Inventory / assets (%)","Tồn kho / tài sản (%)"],sales:["Net revenue / assets (%)","Doanh thu thuần / tài sản (%)"],
+      short:["Short borrowing and leases / assets (%)","Vay và thuê tài chính ngắn hạn / tài sản (%)"],
+      payFlow:["Payables cash adjustment / assets (%)","Điều chỉnh dòng tiền do phải trả / tài sản (%)"],
+      ocf:["Operating cash flow / assets (%)","Dòng tiền kinh doanh / tài sản (%)"],
+      capex:["Fixed asset purchases / assets (%)","Chi mua tài sản cố định / tài sản (%)"],
+      netDebtFlow:["Net borrowing flow / assets (%)","Dòng tiền vay ròng / tài sản (%)"],
+      days:["Short-term receivables / net revenue × 365","Phải thu ngắn hạn / doanh thu thuần × 365"],
+      share:["Short share of borrowing and leases (%)","Tỷ trọng ngắn hạn trong vay và thuê tài chính (%)"],
+    };
+    if(header[name])return header[name];
+  }
   if(id===308||id===310){
     if(name==="staff")return definitions["299:staff"];
     if(name==="payroll")return ["Personnel costs","Chi phí nhân viên"];

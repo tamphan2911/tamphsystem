@@ -85,7 +85,7 @@ test("Project drafts reject owner fields, unknown steps, invalid text and oversi
 
 test("Only reviewed studies are reachable from the publication catalog",()=>{
   const topics=Object.values(published).flatMap(groups=>groups.flatMap(g=>g.topics));
-  assert.deepEqual(topics.map(t=>t.id).sort((a,b)=>a-b),[94,282,285,287,299,300,301,302,303,304,305,306,307,308,309,310]);
+  assert.deepEqual(topics.map(t=>t.id).sort((a,b)=>a-b),[94,282,285,287,299,300,301,302,303,304,305,306,307,308,309,310,311,312,313,314]);
   for(const {topic,field} of catalogEntries){
     const entry=publishedStudy(topic.slug,field);
     const study=reviews[topic.id];
@@ -105,6 +105,23 @@ test("Only reviewed studies are reachable from the publication catalog",()=>{
 test("Replication panels retain source keys, observed years and Vietnamese coverage",()=>{
   for(const groups of Object.values(published))for(const {topics} of groups)for(const topic of topics){
     const [, ...rows]=dataTable(topic)!;
+    if(topic.id>=311&&topic.id<=314){
+      assert.equal(rows.length,7978);
+      assert.equal(getLibrary().byTopic.get(topic.id),getLibrary().byTopic.get(311));
+      assert.equal(new Set(rows.map(r=>r.slice(0,2).join(":"))).size,rows.length);
+      assert.equal(rows.filter(r=>r[3]==="matched").length,7248);
+      assert.equal(rows.filter(r=>r[3]==="missing").length,251);
+      assert(rows.every(r=>r[3]==="matched"||r.slice(5).every(v=>v==="NA")));
+      assert(rows.some(r=>r[0]==="ROS"&&r[1]===2022&&r[3]==="missing"));
+      for(const venue of ["HOSE","HNX"]){
+        assert.equal(new Set(rows.filter(r=>r[2]===venue).map(r=>r[1])).size,12);
+      }
+      for(const mode of marketInputs(topic.id,0)!.initial){
+        assert(mode.some(r=>r[0]==="All 2022"));
+        if(topic.id===313)assert(mode.every(r=>Math.abs(r[1]-r[2]-r[3])<0.000002));
+      }
+      continue;
+    }
     if(topic.id>=307&&topic.id<=310){
       const geo=topic.id===307||topic.id===309;
       assert.equal(rows.length,geo?6070:7758);

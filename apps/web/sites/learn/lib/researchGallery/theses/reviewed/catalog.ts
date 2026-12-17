@@ -28,8 +28,14 @@ const strategy:Group={
     study(309,"market-power","VN + Global"),study(310,"human-capital","VN + Global")],
 };
 
+const corporate:Group={
+  slug:"corporate",label:["Corporate funding and liquidity","Tài trợ doanh nghiệp và thanh khoản"],
+  topics:[study(311,"maturity","VN"),study(312,"supplier-credit","VN"),
+    study(313,"receivables","VN"),study(314,"cash","VN")],
+};
+
 // Keep the historical idea archive independent of the replication library.
 export const catalogWithStudies={
   ...thesisCatalogs,
-  "finance-banking":[...thesisCatalogs["finance-banking"],productivity,risk,strategy],
+  "finance-banking":[...thesisCatalogs["finance-banking"],productivity,risk,strategy,corporate],
 };
