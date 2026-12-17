@@ -85,7 +85,7 @@ test("Project drafts reject owner fields, unknown steps, invalid text and oversi
 
 test("Only reviewed studies are reachable from the publication catalog",()=>{
   const topics=Object.values(published).flatMap(groups=>groups.flatMap(g=>g.topics));
-  assert.deepEqual(topics.map(t=>t.id).sort((a,b)=>a-b),[94,282,285,287,299,300,301,302,303,304,305,306,307,308,309,310,311,312,313,314,315,316,317,318,319,320,321,322]);
+  assert.deepEqual(topics.map(t=>t.id).sort((a,b)=>a-b),[94,282,285,287,299,300,301,302,303,304,305,306,307,308,309,310,311,312,313,314,315,316,317,318,319,320,321,322,323,324,325,326]);
   for(const {topic,field} of catalogEntries){
     const entry=publishedStudy(topic.slug,field);
     const study=reviews[topic.id];
@@ -105,6 +105,34 @@ test("Only reviewed studies are reachable from the publication catalog",()=>{
 test("Replication panels retain source keys, observed years and Vietnamese coverage",()=>{
   for(const groups of Object.values(published))for(const {topics} of groups)for(const topic of topics){
     const [, ...rows]=dataTable(topic)!;
+    if(topic.id===323){
+      assert.equal(rows.length,102839);
+      assert.equal(new Set(rows.map(r=>r[0])).size,8342);
+      for(const mode of marketInputs(323,0)!.initial)assert(mode.every(([,a,b,n])=>a<=n&&b<=n));
+      continue;
+    }
+    if(topic.id===324){
+      assert.equal(rows.length,20685);
+      assert.equal(new Set(rows.map(r=>r[0])).size,707);
+      assert.deepEqual(new Set(rows.map(r=>r[2])),new Set(["HNX","HOSE"]));
+      assert.equal(rows.filter(r=>r[8]!=="NA").length,18236);
+      const modes=marketInputs(324,0)!.initial;
+      for(const mode of modes)assert.deepEqual(mode.map(r=>r[3]),modes[0]!.map(r=>r[3]));
+      continue;
+    }
+    if(topic.id===325){
+      assert.equal(rows.length,1320);
+      assert.equal(rows.filter(r=>r[0]==="test").length,320);
+      for(const mode of marketInputs(325,0)!.initial)assert.deepEqual(mode.map(r=>r[3]),[63,35,60,162]);
+      continue;
+    }
+    if(topic.id===326){
+      assert.equal(rows.length,16767);
+      assert.equal(rows.reduce<number>((n,r)=>n+Number(r[5]),0),469301);
+      assert.equal(rows.reduce<number>((n,r)=>n+Number(r[6]),0),8301);
+      assert(rows.every(r=>Number(r[6])<=Number(r[5])));
+      continue;
+    }
     if(topic.id===320){
       assert.equal(rows.length,322);
       assert.equal(new Set(rows.map(r=>r[0])).size,27);

@@ -113,6 +113,53 @@ export function describeField(id:number,name:string){
   };
   const selected=definitions[id+":"+name];
   if(selected)return selected;
+  if(id>=323&&id<=326){
+    const variables:Record<number,Record<string,[string,string]>>={
+      323:{
+        cert:["FDIC certificate","Mã FDIC"],
+        size:["Log assets (USD thousands)","Log tài sản (nghìn USD)"],
+        capital:["Equity/assets (%)","Vốn chủ/tài sản (%)"],
+        bad:["Noncurrent loans (%)","Tỷ lệ nợ có vấn đề (%)"],
+        earn:["Net income/assets (%)","Lãi ròng/tài sản (%)"],
+        fund:["Deposits/assets (%)","Tiền gửi/tài sản (%)"],
+        failure:["FDIC failure in window","Đổ vỡ trong kỳ"],
+      },
+      324:{
+        q:["Signal quarter","Quý tín hiệu"],
+        venue:["Reference exchange","Sàn đối chiếu"],
+        momentum:["Quarter return (%)","Lợi suất quý (%)"],
+        vol:["Daily volatility (%)","Biến động ngày (%)"],
+        volume:["Log(1 + median value)","Log(1 + trung vị giá trị giao dịch)"],
+        traded:["Live sessions","Số phiên giao dịch"],
+        entry:["Next open observed","Có giá mở quý sau"],
+        ret:["Next quarter gross return (%)","Lợi suất gộp quý sau (%)"],
+      },
+      325:{
+        split:["Sample partition","Tập dữ liệu"],
+        idx:["Passage index","Chỉ số đoạn"],
+        action:["Commitment/action","Cam kết hoặc hành động"],
+        specific:["Specific disclosure","Thông tin cụ thể"],
+        words:["Word count","Số từ"],
+        dates:["Year references","Số lần nêu năm"],
+        quantity:["Quantities","Đại lượng"],
+        intent:["Intent markers","Từ chỉ ý định"],
+        scope:["Scope markers","Từ chỉ phạm vi"],
+        change:["Change markers","Từ chỉ thay đổi"],
+        past:["Past markers","Dấu hiệu quá khứ"],
+        future:["Future markers","Dấu hiệu tương lai"],
+      },
+      326:{
+        state:["Project location","Địa bàn dự án"],
+        size:["Approval band (0–3)","Bậc khoản vay (0–3)"],
+        term:["Term band (0–2)","Bậc kỳ hạn (0–2)"],
+        jobs:["Jobs band (0–2)","Bậc việc làm (0–2)"],
+        n:["Funded loans","Số khoản giải ngân"],
+        charged:["Three-year charge-offs","Số khoản ghi giảm trong ba năm"],
+      },
+    };
+    const variable=variables[id]?.[name];
+    if(variable)return variable;
+  }
   if(id===320||id===321){
     const measures:Record<string,[string,string]>={
       scale:["Log assets (VND bn)","Log tài sản (tỷ đồng)"],loanRatio:["Gross loans/assets (%)","Dư nợ/tài sản (%)"],

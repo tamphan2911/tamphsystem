@@ -45,9 +45,14 @@ const digitalAccess:Group={
   topics:[study(319,"technology","VN"),study(320,"partnerships","VN"),study(321,"platform-credit","US"),study(322,"inclusion","Brazil")],
 };
 
+const g323:Group={
+  slug:"early-warning",label:["Financial prediction and model risk","Dự báo tài chính và rủi ro mô hình"],
+  topics:[study(323,"failure","US"),study(324,"trading","VN"),study(325,"text-risk","Global"),study(326,"msme","US")],
+};
+
 // Keep the historical idea archive independent of the replication library.
 export const catalogWithStudies={
   ...thesisCatalogs,
-  fintech:[...thesisCatalogs.fintech,digitalAccess],
+  fintech:[...thesisCatalogs.fintech,digitalAccess,g323],
   "finance-banking":[...thesisCatalogs["finance-banking"],productivity,risk,strategy,corporate,markets],
 };

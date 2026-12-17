@@ -57,7 +57,7 @@ export const lenses:Lens[]=[
     stress:["Scale by opening assets, exclude the focal firm from peer aggregates and disclose the treatment of acquisitions. Compare the result after omitting one industry at a time.","Chia cho tài sản đầu kỳ, loại chính doanh nghiệp khỏi chỉ tiêu nhóm và nêu cách xử lý mua bán doanh nghiệp. Kiểm tra khi lần lượt bỏ từng ngành."],
   },
   {
-    ids:[244,1,2,3,4,5,6,58,113],
+    ids:[323,326,244,1,2,3,4,5,6,58,113],
     label:["Loss prediction and competing events","Dự báo tổn thất và biến cố cạnh tranh"],
     mechanism:["Risk scores order borrowers or firms; calibrated probabilities also quantify frequency. When events are rare, an apparently accurate classifier can miss every loss. Define the population still at risk, horizon and exit rules before scoring.","Điểm rủi ro giúp sắp thứ tự, còn xác suất đã hiệu chỉnh phải phản ánh tần suất thực. Khi biến cố hiếm, mô hình có thể đạt độ chính xác cao dù bỏ sót mọi khoản lỗ. Xác định nhóm còn chịu rủi ro, kỳ dự báo và quy tắc rời mẫu trước khi chấm điểm."],
     stress:["Keep related observations in one split. Compare event rates and prediction errors by cohort. For competing exits, tabulate cumulative incidence rather than treating prepaid exposures as defaults. Avoid recommending individual decisions from aggregate cells.","Giữ quan sát liên quan trong cùng tập. So tỷ lệ biến cố và sai số theo lứa. Khi nhiều lý do rời mẫu cạnh tranh, lập bảng xác suất tích lũy, không coi trả trước là vỡ nợ. Không dùng số gộp để quyết định cho cá nhân."],
@@ -75,7 +75,7 @@ export const lenses:Lens[]=[
     stress:["Count eligible tail days, not only hits. Vary quantiles, use blocks long enough to preserve volatility clustering and report a range for the tail rate. No exceptions in a small sample does not imply zero risk.","Đếm cả số ngày đủ điều kiện ở đuôi, không chỉ lần vượt ngưỡng. Đổi phân vị, lấy mẫu theo khối để giữ cụm biến động và báo cáo khoảng tần suất. Mẫu nhỏ không có lần vượt chưa có nghĩa rủi ro bằng 0."],
   },
   {
-    ids:[247,248,249,253,254,25,28,85,175,183],
+    ids:[324,247,248,249,253,254,25,28,85,175,183],
     label:["Return persistence and common risk","Tính dai dẳng của lợi suất và rủi ro chung"],
     mechanism:["Common exposure can produce similar returns without imitation. A continuation pattern may also compensate systematic risk. Test whether it survives market adjustment, a new formation date and a different holding interval.","Cổ phiếu có thể cùng chiều vì chung nhân tố rủi ro chứ không phải bắt chước nhau. Xu hướng tiếp diễn cũng có thể là phần bù rủi ro. Kiểm tra sau khi điều chỉnh thị trường, đổi ngày lập danh mục và kỳ nắm giữ."],
     stress:["Fix the universe at each formation date. Compare disjoint test blocks, then restore delisted names and corporate actions. Adjacent overlapping estimates are not independent replications.","Cố định danh sách mã theo từng ngày lập danh mục. So các kỳ kiểm định không chồng lấn rồi bổ sung mã hủy niêm yết và sự kiện quyền. Ước lượng chồng lấn không phải các lần kiểm định độc lập."],
@@ -129,7 +129,7 @@ export const lenses:Lens[]=[
     stress:["Reconcile categories with the reported total. Recompute under broad and narrow mappings and bound the result when the residual bucket is split. Do not assign undisclosed counterparties invented identities.","Đối chiếu các nhóm với tổng công bố. Tính lại theo cách phân loại rộng và hẹp, xác định giới hạn khi tách phần còn lại. Không tự gán danh tính cho đối tác chưa công bố."],
   },
   {
-    ids:[16,17,18,20,22,115,116,117,118,119,121,122,123,124,125,126],
+    ids:[325,16,17,18,20,22,115,116,117,118,119,121,122,123,124,125,126],
     label:["Extraction and evidence quality","Trích xuất và chất lượng bằng chứng"],
     mechanism:["A keyword is evidence of a mention, not proof of an economic event. Negation, units, amendments or tables spanning pages can reverse the meaning. Test whether context improves agreement with an independent human reading.","Từ khóa chỉ cho thấy nội dung được nhắc đến. Phủ định, đơn vị, bản đính chính hoặc bảng qua nhiều trang có thể đổi nghĩa. Kiểm tra liệu ngữ cảnh có giúp kết quả gần hơn với cách đọc độc lập của người thẩm định."],
     stress:["Freeze an annotation manual, double-code a stratified sample including negatives and adjudicate disagreements. Hold out issuers and report precision, recall, missed pages and a quoted evidence location for each contested label.","Chốt quy tắc gán nhãn. Hai người đọc độc lập mẫu phân tầng có cả trường hợp âm và đối chiếu bất đồng. Tách tổ chức phát hành để kiểm định, báo cáo độ chính xác dương, độ bao phủ và vị trí bằng chứng cho nhãn tranh chấp."],
