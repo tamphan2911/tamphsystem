@@ -94,12 +94,35 @@ test("Bank validation keeps reporting panels apart and does not impute merger co
   assert.equal(new Set(observationsFor(291).slice(1).map(r=>r[0])).size,16);
 });
 
+test("Corporate panels separate exchange cohorts and refit the pooled sample",()=>{
+  for(const id of [292,293,295]){
+    const rows=observationsFor(id).slice(1);
+    const firms=new Map<string,string>();
+    for(const row of rows){
+      const ticker=String(row[0]),exchange=String(row.at(-1));
+      assert.equal(firms.get(ticker)??exchange,exchange);
+      firms.set(ticker,exchange);
+    }
+    assert.equal(new Set(rows.map(r=>r[0]+":"+r[id===292?2:1])).size,rows.length);
+    assert(new Set(firms.values()).size===2);
+    for(const mode of fit(id))for(const group of ["All","HOSE","HNX"]){
+      assert(mode.some(r=>r[0]===group+" 2024"));
+    }
+  }
+});
+
 test("Censored receivables never enter retention estimates",()=>{
   const data=observationsFor(294).slice(1);
   const eligible=data.filter(r=>Number(r[5])>0&&Number(r[6])>0);
-  assert.equal(eligible.length,6);
+  assert.equal(eligible.length,58);
+  assert.equal(data.length-eligible.length,6);
+  const pvt=data.filter(r=>r[0]==="PVT"&&r[2]===2025);
+  assert.equal(pvt.length,8);
+  assert(pvt.every(r=>r[3]==="Deloitte"&&r[4]===0));
+  assert.equal(pvt.reduce((s,r)=>s+Number(r[5]),0),545879688436);
+  assert.equal(pvt.reduce((s,r)=>s+(Number(r[6])||0),0),629714642089);
   for(const [mode,rows] of fit(294).entries()){
-    assert.equal(rows.length,6);
+    assert.equal(rows.length,eligible.length);
     for(const [label,p,base,hit] of rows){
       const r=eligible.find(x=>[x[0],x[1],x[2]].join(" ")===label)!;
       const peers=eligible.filter(x=>x[0]!==r[0]||x[1]!==r[1]);

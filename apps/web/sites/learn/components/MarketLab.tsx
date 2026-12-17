@@ -27,7 +27,9 @@ export function MarketLab({id,l,modes,columns,chart,initial,code,sklearn,interpr
   useEffect(()=>()=>{worker.current?.terminate()},[]);
   const all=fits[mode]??initial[mode]!;
   const comparison=id>=287&&id<=298?{mode,labels:modes,results:initial.map((saved,i)=>fits[i]??saved)}:undefined;
-  const cohorts=id===287||id===289?["HV","Q4"]:id===290?["SHB","HDB","MSB","BIDV"]:[];
+  const exchangePanel=[292,293,295].includes(id);
+  const cohorts=id===287||id===289?["HV","Q4"]:id===290?["SHB","HDB","MSB","BIDV"]:
+    exchangePanel?["All","HOSE","HNX"]:id===294?Array.from(new Set(all.map(r=>r[0].split(" ")[0]!))):[];
   const filtered=all.filter(r=>(!cohort||r[0].startsWith(cohort+" "))&&r[0].toLowerCase().includes(query.toLowerCase().trim()));
   if(sort)filtered.sort((a,b)=>b[1]-a[1]);
   const rows=filtered.slice(page*limit,(page+1)*limit);
@@ -101,11 +103,11 @@ export function MarketLab({id,l,modes,columns,chart,initial,code,sklearn,interpr
     </div>
     {sampleNote&&<p className="border-l-2 border-learn-accent pl-3 leading-6 text-learn-muted">{sampleNote}</p>}
     {cohorts.length>0&&<label className="flex flex-wrap items-center gap-3">
-      {id===290?tr("Acquirer","Ngân hàng nhận sáp nhập"):tr("Source panel","Nguồn dữ liệu")}
+      {id===290?tr("Acquirer","Ngân hàng nhận sáp nhập"):id===294?tr("Issuer","Doanh nghiệp"):tr("Source panel","Nguồn dữ liệu")}
       <select className="min-w-0 max-w-full rounded-md border border-learn-border bg-learn-raised p-2"
         data-cohort={id} value={cohort} onChange={e=>{setCohort(e.target.value);setPage(0);setQuery("")}}>
-        <option value="">{tr("All","Tất cả")}</option>
-        {cohorts.map(c=><option key={c} value={c}>{c==="HV"?"HV · Harvard Dataverse":c==="Q4"?"Q4 · Mendeley":c}</option>)}
+        <option value="">{exchangePanel?tr("Compare panels","So sánh các mẫu"):tr("All","Tất cả")}</option>
+        {cohorts.map(c=><option key={c} value={c}>{c==="HV"?"HV · Harvard Dataverse":c==="Q4"?"Q4 · Mendeley":c==="All"?tr("Pooled","Mẫu gộp"):c}</option>)}
       </select>
     </label>}
     <ResearchDiagnostics key={comparison?id:mode} id={id} rows={filtered} l={l} columns={columns} comparison={comparison}/>
