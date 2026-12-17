@@ -137,26 +137,42 @@ test("Censored receivables never enter retention estimates",()=>{
 
 test("Climate outcomes, portfolio contrasts and local projection horizons reconcile",()=>{
   const disclosures=observationsFor(296).slice(1);
+  assert.equal(disclosures.length,4246);
+  assert.equal(new Set(disclosures.map(r=>r[0]+":"+r[1])).size,4246);
   for(const [mode,rows] of fit(296).entries()){
-    for(const [year,,,rate] of rows){
-      const cohort=disclosures.filter(r=>String(r[1])===year);
+    assert.equal(rows.length,10);
+    for(const [label,,,rate] of rows){
+      const [exchange,year]=label.split(" ");
+      const cohort=disclosures.filter(r=>String(r[1])===year&&r[8]===exchange);
       const events=cohort.filter(r=>Number(r[6])>=[2.5,3,3.2][mode]!);
       assert(Math.abs(rate-100*events.length/cohort.length)<1e-6);
     }
   }
   const prices=observationsFor(297).slice(1);
-  assert.equal(new Set(prices.map(r=>r.slice(0,3).join("/"))).size,13*3*105);
+  assert.equal(prices.length,13*8*105);
+  assert.equal(new Set(prices.map(r=>r.slice(0,3).join("/"))).size,prices.length);
+  assert.equal(new Set(prices.map(r=>r[6])).size,8);
   for(const rows of fit(297)){
-    for(let i=0;i<9;i+=3){
-      const peer=rows.slice(i,i+3).map(r=>r[3]-r[1]);
-      assert(Math.max(...peer)-Math.min(...peer)<.000003);
+    for(const group of ["EPC","GEN","THERM"]){
+      const sector=rows.filter(r=>r[0].startsWith(group+" "));
+      assert.equal(sector.length,8);
+      for(const row of sector){
+        const others=sector.filter(r=>r!==row);
+        assert(Math.abs(row[3]-others.reduce((sum,r)=>sum+r[1],0)/7)<.000002);
+      }
     }
   }
   const exposure=observationsFor(298).slice(1);
-  assert.equal(exposure.filter(r=>Number(r[2])>=34).length,103);
+  assert.equal(exposure.filter(r=>Number(r[2])>=34).length,168);
   assert.equal(exposure.filter(r=>r[0]==="VNM").length,21);
+  assert.equal(exposure.filter(r=>r[13]==="NA").length,3);
+  for(const r of exposure){
+    assert.equal(r[2],Math.max(...r.slice(13).filter(v=>v!=="NA").map(Number)));
+  }
   for(const rows of fit(298)){
-    assert.deepEqual(rows.map(r=>r[0]),["t-1","t","t+1","t+2","t+3"]);
+    for(const sample of ["Full","Three","One"]){
+      assert.deepEqual(rows.filter(r=>r[0].startsWith(sample+" ")).map(r=>r[0].split(" ")[1]),["t-1","t","t+1","t+2","t+3"]);
+    }
     assert(rows.every(r=>r[3]>=0));
   }
 });
