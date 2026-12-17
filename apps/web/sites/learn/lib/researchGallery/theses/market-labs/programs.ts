@@ -402,7 +402,68 @@ ${features}`);
   code(model+"\nresult = pd.DataFrame(out, columns="+JSON.stringify(guide.columns[l])+")\nassert len(result) and np.isfinite(result.iloc[:,1:].values).all()\ndisplay(result.head(10))");
   md(tr("## 4. Inspect the output\nMatch the first rows and the units against the app. The figure follows the row order; labels are in the table. Change mode in step 2 and rerun from there before comparing.",
     "## 4. Đọc kết quả\nĐối chiếu các dòng đầu và đơn vị với ứng dụng. Trục ngang theo thứ tự dòng, nhãn nằm ở cột đầu của bảng. Đổi chế độ ở bước 2 rồi chạy lại từ đó để so sánh."));
-  code(`ax = result.iloc[:,1:${guide.chart==="bars"?2:3}].plot(kind="${guide.chart==="line"?"line":"bar"}",figsize=(11,4),rot=45)
+  if(id===291){
+    md(tr("### Verify the matched years\nCheck each source before pooling. A plan for 2024 in a 2023 report is not 2023 use. Compare the HDB and VPB passages and reconcile both cost ratios. Never treat an unselected year as evidence against adoption.",
+      "### Kiểm tra năm ghép dữ liệu\nĐối chiếu từng nguồn trước khi gộp. Kế hoạch cho năm 2024 trong báo cáo 2023 không chứng minh dịch vụ đã vận hành năm 2023. So sánh hai đoạn của HDB và VPB, tính lại cả hai tỷ lệ. Năm không có trong mẫu không phải bằng chứng ngân hàng chưa triển khai."));
+    code(`assert not data.duplicated(["bank","year"]).any()
+audit = data.assign(actual_label=label.astype(int), predicted=predicted.astype(int),
+    text_error=abs(forecast-actual), keyword_error=abs(keyword-actual),
+    change_pp=actual-cost, source=np.where(annual, "AR", "HV"))
+display(audit.loc[audit.bank.isin(["HDB","VPB","TCB"]) & (audit.year.astype(int)>=2022)])
+display(pd.crosstab([audit.source, audit.actual_label], audit.predicted))
+display(audit.groupby("source")[["text_error","keyword_error"]].mean())
+display(audit.loc[audit.predicted!=audit.actual_label, ["bank","year","page","${tr("noteEn","noteVi")}","actual_label","predicted"]])`);
+    md(tr("### Two tests, two outcomes\nRead errors in percentage points. Negative differences favour the text score. A high classification accuracy does not imply lower cost errors. Compare equally weighted banks with the passage-weighted errors above.",
+      "### Hai phép thử, hai kết quả\nĐơn vị sai số là điểm phần trăm. Chênh lệch âm có lợi cho mô hình văn bản. Phân loại đúng chưa chắc giúp giảm sai số dự báo chi phí. So kết quả khi mỗi ngân hàng có trọng số như nhau với cách tính theo từng đoạn ở trên."));
+    code(`errors = audit.groupby("bank")[["text_error","keyword_error"]].mean()
+display(errors.mean())
+gap = (errors.text_error-errors.keyword_error).sort_values()
+ax = gap.plot.barh(color=np.where(gap<0, "#087f75", "#b56c15"), figsize=(9,6))
+ax.axvline(0, color="black", lw=1)
+ax.set_xlabel("${tr("Text MAE minus keyword MAE (percentage points)", "MAE văn bản trừ MAE từ khóa (điểm phần trăm)")}")
+plt.tight_layout()
+plt.show()`);
+  } else if(id===294){
+    md(tr("### Reconcile the note before estimating\nCompare printed subtotals before removing incomplete lines. The count of unique issuer-years matters: ten balances from one audit are not ten auditor changes.",
+      "### Đối chiếu thuyết minh trước khi ước lượng\nSo số cộng trên báo cáo trước khi loại dòng thiếu. Đếm số lần đổi theo doanh nghiệp và năm: mười khoản phải thu trong một báo cáo không phải mười lần đổi kiểm toán."));
+    code(`assert not data.duplicated(["issuer","counterparty","year"]).any()
+amounts = ["openingVND","closingVND"]
+notes = data.copy()
+notes[amounts] = notes[amounts].apply(pd.to_numeric,errors="coerce")
+notes["complete"] = notes.openingVND.gt(0) & notes.closingVND.notna()
+display(notes.groupby(["issuer","year","previousAuditor","auditor"]).complete.agg(["size","sum"]))
+display(notes[~notes.complete][["issuer","counterparty","year","pdfPage"]+amounts])
+checks = notes.groupby(["issuer","year"])[amounts].sum(min_count=1)
+assert tuple(checks.loc[("SAB","2017")]) == (405682889005,60734014976)
+assert tuple(checks.loc[("PVT","2024")]) == (434827156344,545879688436)
+display(checks.loc[["SAB","PVT","PAN","DIG"]])`);
+    md(tr("### Does one issuer drive the comparison?\nDrop SAB and refit every held-out prediction, not just the summary. Lower Brier loss means the assigned probabilities are closer to observed outcomes. Compare averaging across lines versus giving each issuer one vote.",
+      "### Kết quả có phụ thuộc vào một doanh nghiệp?\nBỏ SAB rồi ước lượng lại từng xác suất ngoài mẫu, không chỉ bỏ dòng khi tính trung bình. Điểm Brier càng thấp thì xác suất ước lượng càng sát kết quả. So cách tính theo từng dòng và cách cho mỗi doanh nghiệp trọng số bằng nhau."));
+    code(`def refit_losses(subset):
+    losses = []
+    for i in np.flatnonzero(subset):
+        peer = subset & (issuers != issuers[i])
+        same = peer & (switched == switched[i])
+        def brier(mask):
+            estimate = (1 + retained[mask].sum()) / (2 + mask.sum())
+            return (estimate - float(retained[i]))**2
+        losses.append((issuers[i],brier(same),brier(peer)))
+    return pd.DataFrame(losses,columns=["issuer","switch_model","pooled"])
+full = refit_losses(np.ones(len(issuers),dtype=bool))
+np.testing.assert_allclose(full.iloc[:,1:], (result.iloc[:,1:3].values/100-retained[:,None])**2, atol=2e-8)
+reduced = refit_losses(issuers!="SAB")
+scores = pd.DataFrame({
+    "all / row": full.iloc[:,1:].mean(),
+    "all / issuer": full.groupby("issuer").mean().mean(),
+    "ex SAB / row": reduced.iloc[:,1:].mean(),
+    "ex SAB / issuer": reduced.groupby("issuer").mean().mean()
+}).T
+display(scores)
+ax = scores.plot.bar(rot=15, color=["#087f75","#b56c15"],figsize=(9,4))
+ax.set_ylabel("${tr("Brier loss","Điểm Brier")}")
+plt.tight_layout()
+plt.show()`);
+  } else code(`ax = result.iloc[:,1:${guide.chart==="bars"?2:3}].plot(kind="${guide.chart==="line"?"line":"bar"}",figsize=(11,4),rot=45)
 ax.set_title(${JSON.stringify(guide.title[l])})
 ax.set_xlabel("${tr("Result row","Dòng kết quả")}")
 plt.tight_layout()

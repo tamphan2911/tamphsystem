@@ -79,13 +79,15 @@ for exchange,part in groups("exchange").items():
   294: [`# A dash is not zero. Keep unknown cases in the audit file, outside the risk set.
 eligible = [r for r in rows if r["openingVND"].isdigit() and r["closingVND"].isdigit()
             and int(r["openingVND"])>0]
+assert all(int(r["switch"]) == (r["previousAuditor"] != r["auditor"]) for r in rows)
 ratio = np.array([int(r["closingVND"])/int(r["openingVND"]) for r in eligible])
 threshold = (.50,.90,1.00)[mode]
 retained = ratio>=threshold
 switched = np.array([int(r["switch"]) for r in eligible])`,
-`# One-period retention: exclude all years of the target pair before smoothing.
+`# A single audit engagement covers all counterparties. Never split that issuer.
+issuers = np.array([r["issuer"] for r in eligible])
 for i,r in enumerate(eligible):
-    other = np.array([(s["issuer"],s["counterparty"])!=(r["issuer"],r["counterparty"]) for s in eligible])
+    other = issuers != issuers[i]
     group = other & (switched==switched[i])
     p = (1+retained[group].sum())/(2+group.sum())
     base = (1+retained[other].sum())/(2+other.sum())

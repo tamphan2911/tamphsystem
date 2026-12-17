@@ -70,6 +70,11 @@ test("Vietnam labs compare the same observation across modes and keep missing ho
       const html=renderToStaticMarkup(React.createElement(MarketLab,app));
       assert(html.includes('data-sensitivity="'+id+'"'));
       assert(html.includes(l?"So sánh các chế độ":"Compare settings"));
+      assert.equal(html.includes('data-evidence="'+id+'"'),id===291||id===294);
+      if(app.evidence){
+        assert.equal(app.evidence.length,app.count);
+        assert(html.includes(l?"Đối chiếu báo cáo":"Report evidence"));
+      }
     }
   }
   const app=marketInputs(289,0)!;
@@ -91,7 +96,31 @@ test("Bank validation keeps reporting panels apart and does not impute merger co
     assert.equal(mode.filter(r=>r[0].startsWith("BIDV NPL")).length,4);
     assert(!mode.some(r=>r[0].startsWith("BIDV Cost")));
   }
-  assert.equal(new Set(observationsFor(291).slice(1).map(r=>r[0])).size,16);
+});
+
+test("Digital disclosures have unique bank-years and reproduce both expense ratios",()=>{
+  const data=observationsFor(291).slice(1);
+  assert.equal(data.length,140);
+  assert.equal(new Set(data.map(r=>r[0]+":"+r[1])).size,data.length);
+  assert.equal(new Set(data.map(r=>r[0])).size,17);
+  assert.equal(data.filter(r=>r[3]===1).length,100);
+  assert(data.every(r=>r[17]&&r[18]&&r[17]!==r[18]));
+  const bank=marketInputs(291,0)!.evidence!;
+  assert(bank.find(r=>r.bank==="TCB"&&r.year==="2024")?.sourceUrl?.endsWith("#page=150"));
+  assert(!bank.find(r=>r.bank==="TCB"&&r.year==="2023")?.sourceUrl);
+  assert.equal(data.filter(r=>r[10]!=="HV").length,20);
+  for(const r of data){
+    assert(Number(r[2])>0);
+    assert(r.slice(3,8).every(v=>v===0||v===1));
+    assert.equal(r[10],Number(r[1])<2022?"HV":"AR"+(Number(r[1])+1));
+    assert(Math.abs(100*Number(r[13])/Number(r[14])-Number(r[8]))<1e-6);
+    assert(Math.abs(100*Number(r[15])/Number(r[16])-Number(r[9]))<1e-6);
+  }
+  for(const rows of fit(291)){
+    assert.equal(rows.length,17);
+    assert(rows.every(r=>r[1]>=0&&r[2]>=0&&r[3]>=0&&r[3]<=100));
+  }
+  assert.equal(fit(291)[0]!.filter(r=>r[1]<r[2]).length,5);
 });
 
 test("Corporate panels separate exchange cohorts and refit the pooled sample",()=>{
@@ -114,8 +143,25 @@ test("Corporate panels separate exchange cohorts and refit the pooled sample",()
 test("Censored receivables never enter retention estimates",()=>{
   const data=observationsFor(294).slice(1);
   const eligible=data.filter(r=>Number(r[5])>0&&Number(r[6])>0);
-  assert.equal(eligible.length,58);
-  assert.equal(data.length-eligible.length,6);
+  assert.equal(eligible.length,166);
+  const notes=marketInputs(294,1)!.evidence!;
+  for(const [issuer,archive,online] of [["PAN","111","110"],["DIG","90","89"]]){
+    assert(notes.find(r=>r.issuer===issuer&&r.pdfPage===archive)?.sourceUrl?.endsWith("#page="+online));
+  }
+  assert.equal(data.length-eligible.length,38);
+  assert.equal(new Set(data.map(r=>[r[0],r[1],r[2]].join(":"))).size,data.length);
+  assert(data.every(r=>r[4]===Number(r[3]!==r[8])));
+  const switches=eligible.filter(r=>r[4]===1);
+  assert.equal(switches.length,35);
+  assert.equal(new Set(switches.map(r=>r[0]+":"+r[2])).size,8);
+  for(const [issuer,year,opening,closing] of [
+    ["SAB",2017,405682889005,60734014976],["PAN",2024,9305966034,10699529914],
+    ["DIG",2021,14371262363,9882818010],["PVT",2024,434827156344,545879688436],
+  ]){
+    const lines=data.filter(r=>r[0]===issuer&&r[2]===year);
+    assert.equal(lines.reduce((s,r)=>s+(Number(r[5])||0),0),opening);
+    assert.equal(lines.reduce((s,r)=>s+(Number(r[6])||0),0),closing);
+  }
   const pvt=data.filter(r=>r[0]==="PVT"&&r[2]===2025);
   assert.equal(pvt.length,8);
   assert(pvt.every(r=>r[3]==="Deloitte"&&r[4]===0));
@@ -125,7 +171,7 @@ test("Censored receivables never enter retention estimates",()=>{
     assert.equal(rows.length,eligible.length);
     for(const [label,p,base,hit] of rows){
       const r=eligible.find(x=>[x[0],x[1],x[2]].join(" ")===label)!;
-      const peers=eligible.filter(x=>x[0]!==r[0]||x[1]!==r[1]);
+      const peers=eligible.filter(x=>x[0]!==r[0]);
       const retained=(x:typeof r)=>Number(x[6])/Number(x[5])>=[.5,.9,1][mode]!;
       const rate=(a:typeof peers)=>100*(1+a.filter(retained).length)/(2+a.length);
       assert.equal(Number(retained(r)),hit);

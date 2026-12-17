@@ -119,22 +119,36 @@ def project(v):
         for i in keep:
             name=("Cost","NPL")[i]
             emit(bank+" "+name+" "+str(k),obs[j,i],control[j,i],obs[j,i]-control[j,i])`],
-  291: [`# Four binary indicators are coded from a fixed window around a digital term.
+  291: [`# One selected annual-report passage per bank and reporting year.
 bank=np.array([r["bank"] for r in rows])
 X=np.column_stack([np.ones(len(rows)),*[column(k) for k in ("rollout","named","intent","execution")]])
 label=column("deployed")
 cost=column("costPct")
 actual=column("futurePct")
-threshold=[.5,.35,.65][mode]`,
-`for b in sorted(set(bank)):
-    train=bank!=b
+threshold=[.5,.35,.65][mode]
+assert np.allclose(cost,100*column("expense")/column("assets"),rtol=0,atol=1e-6)
+assert np.allclose(actual,100*column("futureExpense")/column("futureAssets"),rtol=0,atol=1e-6)
+annual=np.array([r["costSource"]!="HV" for r in rows], dtype=float)
+base=np.column_stack([np.ones(len(cost)),cost,annual])`,
+`# Outer fold: test one bank. Inner folds: predict each training bank without its labels.
+predicted=np.zeros(len(rows))
+forecast=np.zeros(len(rows))
+keyword=np.zeros(len(rows))
+for b in sorted(set(bank)):
     test=bank==b
-    score=X@ridge(X[train],label[train],1)
+    train=~test
+    score=np.empty(len(rows))
+    for target in sorted(set(bank)):
+        block=bank==target
+        fit=train & ~block
+        score[block]=X[block]@ridge(X[fit],label[fit],1)
     flag=(score>=threshold).astype(float)
-    base=np.column_stack([np.ones(len(cost)),cost])
-    def error(feature):
+    predicted[test]=flag[test]
+    def predict(feature):
         z=np.column_stack([base,feature])
-        pred=z[test]@ridge(z[train],actual[train],1)
-        return np.mean(abs(pred-actual[test]))
-    emit(b,error(flag),error(X[:,1]),np.mean(flag[test]==label[test])*100)`],
+        return z[test]@ridge(z[train],actual[train],1)
+    forecast[test]=predict(flag)
+    keyword[test]=predict(X[:,1])
+    emit(b,np.mean(abs(forecast[test]-actual[test])),np.mean(abs(keyword[test]-actual[test])),
+         np.mean(predicted[test]==label[test])*100)`],
 };

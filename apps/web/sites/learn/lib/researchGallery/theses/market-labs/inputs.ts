@@ -29,7 +29,19 @@ export function marketInputs(id:number,l:0|1) {
     return [label,value,reference,extra];
   }));
   const data=JSON.stringify(reportCsv(id));
+  const table=observationsFor(id);
+  const evidence=id===291||id===294
+    ? table.slice(1).map(row=>{
+        const record=Object.fromEntries(table[0]!.map((key,j)=>[String(key),String(row[j])]));
+        // Link only verified public editions: page offsets can differ from the archive.
+        const source=study.sources.find(([name])=>name.startsWith(id===291
+          ? record.bank+" · "+record.costSource?.slice(2)+" · PDF "
+          : record.issuer+" · "+record.year+" · PDF "));
+        if(source)record.sourceUrl=source[1];
+        return record;
+      })
+    : undefined;
   return {id,l,initial,code:["import io","stream = io.StringIO("+data+")",prepare,...program].join("\n"),
-    sklearn:sklearnIds.includes(id), count:observationsFor(id).length-1,
+    sklearn:sklearnIds.includes(id), count:table.length-1, evidence,
     sampleNote:id in vietnamFits||id in regional||id in financeStudies||id in investment||id in bankManagement||id in series||id in country||id in firm?study.dataNote?.[l]:undefined, columns:study.columns[l],modes:study.modes[l],chart:study.chart,interpret:study.interpret[l]};
 }

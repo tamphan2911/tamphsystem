@@ -1,5 +1,6 @@
 "use client";
 
+import { ReportEvidence } from "./ReportEvidence";
 import { ResearchDiagnostics } from "./ResearchDiagnostics";
 import { FirmDiagnostics } from "./FirmDiagnostics";
 import { useEffect, useRef, useState } from "react";
@@ -9,11 +10,12 @@ type Row = [string, number, number, number];
 type Props = {
   id:number; l:0|1; modes:string[]; columns:string[]; chart:"line"|"bars"|"paired";
   initial:Row[][]; code:string; sklearn:boolean; interpret:string; count:number; sampleNote?:string;
+  evidence?: Record<string,string>[];
 };
 const control="learn-action inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-learn-border px-3 hover:bg-learn-hover disabled:opacity-50 aria-pressed:border-learn-accent aria-pressed:text-learn-accent";
 const limit=10;
 
-export function MarketLab({id,l,modes,columns,chart,initial,code,sklearn,interpret,count,sampleNote}:Props) {
+export function MarketLab({id,l,modes,columns,chart,initial,code,sklearn,interpret,count,sampleNote,evidence}:Props) {
   const tr=(en:string,vi:string)=>l?vi:en;
   const [mode,setMode]=useState(0);
   const [query,setQuery]=useState("");
@@ -29,7 +31,7 @@ export function MarketLab({id,l,modes,columns,chart,initial,code,sklearn,interpr
   const comparison=id>=287&&id<=298?{mode,labels:modes,results:initial.map((saved,i)=>fits[i]??saved)}:undefined;
   const exchangePanel=[292,293,295].includes(id);
   const cohorts=id===287||id===289?["HV","Q4"]:id===290?["SHB","HDB","MSB","BIDV"]:
-    exchangePanel?["All","HOSE","HNX"]:id===294?Array.from(new Set(all.map(r=>r[0].split(" ")[0]!))):
+    exchangePanel?["All","HOSE","HNX"]:evidence?Array.from(new Set(evidence.map(r=>(r.bank??r.issuer)!))).sort():
     id===296?["HOSE","HNX"]:id===297?["GEN","EPC","THERM"]:id===298?["Full","Three","One"]:[];
   const panelName=(key:string)=>{
     switch(key){
@@ -45,7 +47,7 @@ export function MarketLab({id,l,modes,columns,chart,initial,code,sklearn,interpr
       default:return key;
     }
   };
-  const filtered=all.filter(r=>(!cohort||r[0].startsWith(cohort+" "))&&r[0].toLowerCase().includes(query.toLowerCase().trim()));
+  const filtered=all.filter(r=>(!cohort||r[0]===cohort||r[0].startsWith(cohort+" "))&&r[0].toLowerCase().includes(query.toLowerCase().trim()));
   if(sort)filtered.sort((a,b)=>b[1]-a[1]);
   const rows=filtered.slice(page*limit,(page+1)*limit);
   const fmt=(n:number)=>n.toLocaleString(l?"vi-VN":"en-US",{maximumFractionDigits:5});
@@ -118,13 +120,14 @@ export function MarketLab({id,l,modes,columns,chart,initial,code,sklearn,interpr
     </div>
     {sampleNote&&<p className="border-l-2 border-learn-accent pl-3 leading-6 text-learn-muted">{sampleNote}</p>}
     {cohorts.length>0&&<label className="flex flex-wrap items-center gap-3">
-      {id===290?tr("Acquirer","Ngân hàng nhận sáp nhập"):id===294?tr("Issuer","Doanh nghiệp"):id===297?tr("Segment","Nhóm hoạt động"):id===298?tr("Exposure","Vùng ảnh hưởng"):tr("Source panel","Nguồn dữ liệu")}
+      {id===290?tr("Acquirer","Ngân hàng nhận sáp nhập"):id===291?tr("Bank","Ngân hàng"):id===294?tr("Issuer","Doanh nghiệp"):id===297?tr("Segment","Nhóm hoạt động"):id===298?tr("Exposure","Vùng ảnh hưởng"):tr("Source panel","Nguồn dữ liệu")}
       <select className="min-w-0 max-w-full rounded-md border border-learn-border bg-learn-raised p-2"
         data-cohort={id} value={cohort} onChange={e=>{setCohort(e.target.value);setPage(0);setQuery("")}}>
         <option value="">{exchangePanel?tr("Compare panels","So sánh các mẫu"):tr("All","Tất cả")}</option>
         {cohorts.map(c=><option key={c} value={c}>{panelName(c)}</option>)}
       </select>
     </label>}
+    {evidence&&<ReportEvidence key={cohort} records={evidence} cohort={cohort} l={l} mode={mode} id={id}/>}
     <ResearchDiagnostics key={comparison?id:mode} id={id} rows={filtered} l={l} columns={columns} comparison={comparison}/>
     <FirmDiagnostics id={id} rows={filtered} l={l} mode={mode}/>
     <figure className="space-y-4 rounded-lg border border-learn-border bg-learn-raised p-4">
