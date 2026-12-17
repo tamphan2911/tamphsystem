@@ -113,6 +113,17 @@ export function describeField(id:number,name:string){
   };
   const selected=definitions[id+":"+name];
   if(selected)return selected;
+  if(id===320||id===321){
+    const measures:Record<string,[string,string]>={
+      scale:["Log assets (VND bn)","Log tài sản (tỷ đồng)"],loanRatio:["Gross loans/assets (%)","Dư nợ/tài sản (%)"],
+      depositRatio:["Customer deposits/assets (%)","Tiền gửi khách hàng/tài sản (%)"],reserveRatio:["Provisions/loans (%)","Dự phòng/dư nợ (%)"],
+      platform:["Service partner","Đối tác"],evidence:["Notice category","Loại thông báo"],notice:["Source URL","Đường dẫn nguồn"],
+      state:["State abbreviation","Mã bang"],quarter:["Calendar quarter","Quý"],low:["Debt/income lower edge","Cận dưới nợ/thu nhập"],
+      high:["Debt/income upper edge (NA: open)","Cận trên nợ/thu nhập (NA: không giới hạn)"],
+      fintech:["2022Q4 FinTech share (%)","Thị phần FinTech quý IV/2022 (%)"],ceiling:["High rate ceiling flag","Chỉ báo trần lãi suất cao"],
+    };
+    if(measures[name])return measures[name];
+  }
   if(id===322){
     const pix:Record<string,[string,string]>={
       city:["IBGE municipality code","Mã địa phương IBGE"],state:["IBGE state code","Mã bang IBGE"],

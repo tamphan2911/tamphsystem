@@ -8,6 +8,8 @@ import asset316 from "../reviewed/316.json";
 import asset317 from "../reviewed/317.json";
 import asset318 from "../reviewed/318.json";
 import pix from "../reviewed/322.json";
+import panel320 from "../reviewed/320.json";
+import panel321 from "../reviewed/321.json";
 import risk from "../reviewed/302.json";
 import efficiency from "../reviewed/299.json";
 import mergers from "../reviewed/300.json";
@@ -43,6 +45,8 @@ export function observationsFor(id:number):ReportTable {
   if(id===318)return asset318;
   if(id===319)return observationsFor(291);
   if(id===322)return pix;
+  if(id===320)return panel320;
+  if(id===321)return panel321;
   if(id===302||id===303||id===304)return risk;
   if(id===299)return efficiency;
   if(id===300)return mergers;

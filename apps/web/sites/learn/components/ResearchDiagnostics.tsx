@@ -141,6 +141,8 @@ export function ResearchDiagnostics({id,rows,l,columns,comparison}:Props) {
       case 307:return [[tr("Forecast improved","Dự báo tốt hơn"),share(r=>r[1]<r[2])],[tr("Largest forecast difference","Chênh dự báo lớn nhất"),peak(gap)[0]]];
       case 308:return [[tr("Offset below half","Bù đắp dưới một nửa"),share(r=>r[1]<50)],[tr("Highest co-decline","Tỷ lệ cùng giảm cao nhất"),peak(r=>r[3])[0]]];
       case 309:return [[tr("Lower yield and higher risk","Lợi suất giảm, rủi ro tăng"),count(r=>r[1]<0&&r[2]>0)],[tr("Lead as large as response","Biến động trước lớn ít nhất bằng sau"),count(r=>Math.abs(r[3])>=Math.abs(r[2]))]];
+      case 320:return [[tr("Higher loan share vs peers","Tỷ trọng cho vay tăng tương đối"),count(r=>r[1]>0)],[tr("Largest prior imbalance","Lệch lớn nhất từ trước"),peak(r=>Math.abs(r[3]))[0]]];
+      case 321:return [[tr("Negative adjusted slopes","Hệ số điều chỉnh âm"),count(r=>r[1]<0)],[tr("Largest adjustment","Điều chỉnh lớn nhất"),peak(gap)[0]]];
       case 319:return [[tr("Lower error with deployment evidence","Sai số giảm khi thêm bằng chứng vận hành"),count(r=>r[1]<r[2])],[tr("Largest cost error gap","Lệch sai số chi phí lớn nhất"),peak(gap)[0]]];
       case 322:return [[tr("Reach up, frequency down","Số người tăng, tần suất giảm"),count(r=>r[1]>0&&r[2]<0)],[tr("Largest volume response","Phản ứng số lượt lớn nhất"),peak(r=>Math.abs(r[3]))[0]]];
       case 315:return [[tr("Lower Brier loss","Điểm Brier giảm"),share(r=>r[3]<0)],[tr("Largest loss difference","Chênh lệch điểm lớn nhất"),peak(gap)[0]]];
@@ -164,7 +166,7 @@ export function ResearchDiagnostics({id,rows,l,columns,comparison}:Props) {
   }
   const entries=metrics();
   if(!entries.length)return null;
-  const scatter=(id>=225&&id<=319)||[322,77,78,80,83,88,91,93,94,96,97,99,175,180,191,193,195,196,198,202,203,204,206,207,208].includes(id);
+  const scatter=(id>=225&&id<=322)||[77,78,80,83,88,91,93,94,96,97,99,175,180,191,193,195,196,198,202,203,204,206,207,208].includes(id);
   const common=id===285?rows.filter(row=>comparison?.results.every(mode=>mode.some(r=>r[0]===row[0])))
     .reduce<Row|undefined>((last,r)=>!last||r[0]>last[0]?r:last,undefined):undefined;
   const selected=rows.find(r=>r[0]===focus)??common??rows.find(r=>/^VN(M)?( |$)/.test(r[0]))??rows[0]!;

@@ -42,7 +42,7 @@ const markets:Group={
 
 const digitalAccess:Group={
   slug:"digital-banks",label:["Digital banking and competition","Ngân hàng số và cạnh tranh"],
-  topics:[study(319,"technology","VN"),study(322,"inclusion","Brazil")],
+  topics:[study(319,"technology","VN"),study(320,"partnerships","VN"),study(321,"platform-credit","US"),study(322,"inclusion","Brazil")],
 };
 
 // Keep the historical idea archive independent of the replication library.
