@@ -153,7 +153,7 @@ export const lenses:Lens[]=[
     stress:["Use first public timestamps and align after-close news to the next session. Adjust splits and dividends, remove overlaps and run a placebo on matched non-event dates.","Dùng thời điểm công bố đầu tiên, chuyển tin sau giờ đóng cửa sang phiên kế tiếp. Điều chỉnh chia tách và cổ tức, loại tin trùng và thử ngày đối chứng không có sự kiện."],
   },
   {
-    ids:[275,276,277,278],
+    ids:[275,276,277,278,322],
     label:["From access to purchases","Từ khả năng tiếp cận đến hành vi mua hàng"],
     mechanism:["An Internet connection makes buying possible, not inevitable. Distinguish network supply, reachable users, active buyers and expenditure per buyer. Sales may grow without any change in connectivity.","Có mạng chưa chắc đã mua hàng. Cần phân biệt hạ tầng kết nối, người có thể tiếp cận, người thực sự mua và mức chi bình quân mỗi người mua. Doanh số vẫn có thể tăng khi độ phủ mạng không đổi."],
     stress:["Compare changes on overlapping dates. Count people and subscriptions separately, mark changes in survey coverage and check whether the conclusion survives excluding the fastest growth year.","Chỉ so sánh khi cùng kỳ quan sát. Phân biệt số người với số thuê bao, đánh dấu các năm đổi phạm vi khảo sát rồi kiểm tra xem bỏ năm tăng nhanh nhất có làm đổi kết luận không."],
@@ -171,7 +171,7 @@ export const lenses:Lens[]=[
     stress:["Keep peers and endpoints fixed, then omit one economy at a time. Compare levels with changes and report whether the sign survives. Keep future observations out of estimation and model choice.","Cố định nhóm đối chiếu và hai mốc thời gian, sau đó lần lượt bỏ từng nước. So sánh mức với mức thay đổi, ghi nhận kết quả có đổi dấu không. Không dùng thông tin tương lai để ước lượng hay chọn mô hình."],
   },
   {
-    ids:[287,288,289,290,291,299,300,301,302,303,304,305,306,307,308,309,310],
+    ids:[287,288,289,290,291,299,300,301,302,303,304,305,306,307,308,309,310,319],
     label:["Funding, operating costs and delayed risk","Huy động vốn, chi phí vận hành và rủi ro có độ trễ"],
     mechanism:["Bank accounts measure stocks at year-end and flows over a year. Fast expansion, a merger or a new channel can move the denominator before late loans or implementation costs appear. Compare observed outcomes with a benchmark based on earlier information.","Bảng cân đối ghi số dư tại một thời điểm, còn báo cáo kết quả ghi dòng thu chi cả năm. Tăng trưởng nhanh, sáp nhập hoặc kênh số mới có thể làm mẫu số tăng trước khi khoản vay chuyển xấu hoặc chi phí triển khai xuất hiện. Cần đối chiếu với mốc chỉ dùng thông tin có trước."],
     stress:["Reconcile predecessor identities, repeat on institutions observed at both endpoints and move the measurement window forward. Report the count lost at each restriction. A sign reversal is evidence about timing or selection, not proof of causation.","Đối chiếu mã ngân hàng tiền thân, giữ những ngân hàng có mặt ở cả hai đầu kỳ và dịch cửa sổ đo lường. Ghi số quan sát mất đi qua từng bước. Đổi dấu có thể do thời điểm hoặc cách chọn mẫu, chưa chứng minh quan hệ nhân quả."],

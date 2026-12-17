@@ -113,6 +113,14 @@ export function describeField(id:number,name:string){
   };
   const selected=definitions[id+":"+name];
   if(selected)return selected;
+  if(id===322){
+    const pix:Record<string,[string,string]>={
+      city:["IBGE municipality code","Mã địa phương IBGE"],state:["IBGE state code","Mã bang IBGE"],
+      payers:["Distinct individual payers","Số cá nhân thanh toán"],payments:["Payments by individuals","Số lượt cá nhân thanh toán"],
+      receivers:["Distinct legal-entity recipients","Số pháp nhân nhận tiền"],
+    };
+    if(pix[name])return pix[name];
+  }
   if(id>=315&&id<=318){
     const market:Record<string,[string,string]>={
       venue:["Archive exchange","Sàn trong kho dữ liệu"],weeks:["Outcome weeks","Số tuần đo kết quả"],

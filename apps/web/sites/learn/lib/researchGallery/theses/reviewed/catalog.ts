@@ -40,8 +40,14 @@ const markets:Group={
     study(317,"esg-frontier","VN"),study(318,"climate-loans","VN")],
 };
 
+const digitalAccess:Group={
+  slug:"digital-banks",label:["Digital banking and competition","Ngân hàng số và cạnh tranh"],
+  topics:[study(319,"technology","VN"),study(322,"inclusion","Brazil")],
+};
+
 // Keep the historical idea archive independent of the replication library.
 export const catalogWithStudies={
   ...thesisCatalogs,
+  fintech:[...thesisCatalogs.fintech,digitalAccess],
   "finance-banking":[...thesisCatalogs["finance-banking"],productivity,risk,strategy,corporate,markets],
 };

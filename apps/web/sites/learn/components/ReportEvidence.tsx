@@ -15,7 +15,7 @@ function comparable(row: RecordRow) {
 
 export function ReportEvidence({ records, id, mode, l, cohort }: Props) {
   const [index, setIndex] = useState(0);
-  const bank = id === 291;
+  const bank = id === 291 || id === 319;
   const tr = (en: string, vi: string) => l ? vi : en;
   const fmt = (n: number, digits = 2) =>
     n.toLocaleString(l ? "vi-VN" : "en-US", { maximumFractionDigits: digits });

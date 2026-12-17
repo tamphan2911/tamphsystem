@@ -2,6 +2,7 @@ import { accessReviews } from "./access-reviews";
 import { strategyReviews } from "./strategy-reviews";
 import { corporateReviews } from "./corporate-reviews";
 import { assetReviews } from "./asset-reviews";
+import { accessTechReviews } from "./accessTech-reviews";
 import { riskReviews } from "./risk-reviews";
 import { bankReviews } from "./bank-reviews";
 import type { LocalText } from "../../fields";
@@ -22,6 +23,7 @@ export type StudyReview = MarketStudy & {
 export const reviews: Partial<Record<number,StudyReview>> = {
   ...bankReviews,
   ...riskReviews,
+  ...accessTechReviews,
   ...assetReviews,
   ...corporateReviews,
   ...strategyReviews,
