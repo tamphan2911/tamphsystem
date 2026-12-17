@@ -1,3 +1,5 @@
+import funding from "../reviewed/305.json";
+import outreach from "../reviewed/306.json";
 import risk from "../reviewed/302.json";
 import efficiency from "../reviewed/299.json";
 import mergers from "../reviewed/300.json";
@@ -22,6 +24,8 @@ import weekly from "./weekly.json";
 import observations from "./observations.json";
 export type ReportTable = (string|number|null)[][];
 export function observationsFor(id:number):ReportTable {
+  if(id===305)return funding;
+  if(id===306)return outreach;
   if(id===302||id===303||id===304)return risk;
   if(id===299)return efficiency;
   if(id===300)return mergers;

@@ -1,3 +1,4 @@
+import { accessReviews } from "./access-reviews";
 import { riskReviews } from "./risk-reviews";
 import { bankReviews } from "./bank-reviews";
 import type { LocalText } from "../../fields";
@@ -18,6 +19,7 @@ export type StudyReview = MarketStudy & {
 export const reviews: Partial<Record<number,StudyReview>> = {
   ...bankReviews,
   ...riskReviews,
+  ...accessReviews,
   94: {
     precedent: ["Do Some Forms of Financial Flows Help Protect From Sudden Stops?","https://www.elibrary.imf.org/view/journals/001/2006/202/article-A001-en.xml","The IMF study separates types of flows during abrupt reversals. It already gives a reason to treat FDI differently from debt. The question here is narrower: can a GDP-driven label alter the usefulness of a warning system within FDI itself?","Nghiên cứu của IMF phân biệt các dòng vốn khi tổng dòng vốn vào đảo chiều mạnh. Vì vậy, chỉ tách FDI khỏi vốn vay không còn là đóng góp mới. Cần chứng minh cách gán nhãn phụ thuộc GDP có làm thay đổi giá trị của cảnh báo dành riêng cho FDI hay không."],
     contrast: ["\\begin{aligned}e_{it}^{m}&=(p_{it}^{m}-Y_{it})^2\\\\g_t&=\\frac{1}{n_t}\\sum_i(e_{it}^{F}-e_{it}^{B})\\\\\\delta&=\\frac{1}{T}\\sum_t g_t\\end{aligned}","Here m denotes the full (F) or baseline (B) forecast, p is its probability, n is the year’s sample size and T counts test years. Subtract the baseline squared error from the full model’s error for each economy, average within year, then across years. Negative values favor the extra flow information. The lag gap is constructed from the other two changes, not a third independent predictor. Drop it and rerun. If only the redundant encoding wins, report sensitivity to tree splits rather than new information.","Ký hiệu m chỉ mô hình mở rộng (F) hoặc mô hình gốc (B), p là xác suất dự báo, n là số nền kinh tế trong năm và T là số năm kiểm tra. Với mỗi nền kinh tế, lấy sai số bình phương của mô hình mở rộng trừ sai số của mô hình gốc. Tính bình quân trong từng năm rồi bình quân các năm. Giá trị âm có lợi cho thông tin dòng vốn. Chênh lệch trễ được tính từ hai mức thay đổi, không phải nguồn thông tin độc lập thứ ba. Bỏ biến này và chạy lại. Nếu lợi thế chỉ có khi giữ cả ba biến, cần bàn về cách cây chia nhánh thay vì kết luận có thêm thông tin."],

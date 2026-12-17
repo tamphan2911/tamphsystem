@@ -18,7 +18,8 @@ const productivity:Group={
 
 const risk:Group={
   slug:"risk",label:["Capital, credit and stability","Vốn, tín dụng và ổn định ngân hàng"],
-  topics:[study(302,"liquidity","VN + Global"),study(303,"buffers","VN + Global"),study(304,"cycles","VN + Global")],
+  topics:[study(302,"liquidity","VN + Global"),study(303,"buffers","VN + Global"),study(304,"cycles","VN + Global"),
+    study(305,"discipline","VN + Global"),study(306,"microfinance","VN + Global")],
 };
 
 // Keep the historical idea archive independent of the replication library.

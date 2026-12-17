@@ -171,7 +171,7 @@ export const lenses:Lens[]=[
     stress:["Keep peers and endpoints fixed, then omit one economy at a time. Compare levels with changes and report whether the sign survives. Keep future observations out of estimation and model choice.","Cố định nhóm đối chiếu và hai mốc thời gian, sau đó lần lượt bỏ từng nước. So sánh mức với mức thay đổi, ghi nhận kết quả có đổi dấu không. Không dùng thông tin tương lai để ước lượng hay chọn mô hình."],
   },
   {
-    ids:[287,288,289,290,291,299,300,301,302,303,304],
+    ids:[287,288,289,290,291,299,300,301,302,303,304,305,306],
     label:["Funding, operating costs and delayed risk","Huy động vốn, chi phí vận hành và rủi ro có độ trễ"],
     mechanism:["Bank accounts measure stocks at year-end and flows over a year. Fast expansion, a merger or a new channel can move the denominator before late loans or implementation costs appear. Compare observed outcomes with a benchmark based on earlier information.","Bảng cân đối ghi số dư tại một thời điểm, còn báo cáo kết quả ghi dòng thu chi cả năm. Tăng trưởng nhanh, sáp nhập hoặc kênh số mới có thể làm mẫu số tăng trước khi khoản vay chuyển xấu hoặc chi phí triển khai xuất hiện. Cần đối chiếu với mốc chỉ dùng thông tin có trước."],
     stress:["Reconcile predecessor identities, repeat on institutions observed at both endpoints and move the measurement window forward. Report the count lost at each restriction. A sign reversal is evidence about timing or selection, not proof of causation.","Đối chiếu mã ngân hàng tiền thân, giữ những ngân hàng có mặt ở cả hai đầu kỳ và dịch cửa sổ đo lường. Ghi số quan sát mất đi qua từng bước. Đổi dấu có thể do thời điểm hoặc cách chọn mẫu, chưa chứng minh quan hệ nhân quả."],

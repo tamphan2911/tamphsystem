@@ -85,7 +85,7 @@ test("Project drafts reject owner fields, unknown steps, invalid text and oversi
 
 test("Only reviewed studies are reachable from the publication catalog",()=>{
   const topics=Object.values(published).flatMap(groups=>groups.flatMap(g=>g.topics));
-  assert.deepEqual(topics.map(t=>t.id).sort((a,b)=>a-b),[94,282,285,287,299,300,301,302,303,304]);
+  assert.deepEqual(topics.map(t=>t.id).sort((a,b)=>a-b),[94,282,285,287,299,300,301,302,303,304,305,306]);
   for(const {topic,field} of catalogEntries){
     const entry=publishedStudy(topic.slug,field);
     const study=reviews[topic.id];
@@ -105,6 +105,19 @@ test("Only reviewed studies are reachable from the publication catalog",()=>{
 test("Replication panels retain source keys, observed years and Vietnamese coverage",()=>{
   for(const groups of Object.values(published))for(const {topics} of groups)for(const topic of topics){
     const [, ...rows]=dataTable(topic)!;
+    if(topic.id===305||topic.id===306){
+      const deposits=topic.id===305;
+      assert.equal(rows.length,deposits?8051:14786);
+      assert.equal(new Set(rows.map(r=>r.slice(0,2).join(":"))).size,rows.length);
+      const vn=rows.filter(r=>deposits?r[9]==="VN":r[2]==="Vietnam");
+      assert.equal(vn.length,deposits?434:161);
+      if(deposits)assert(vn.every(r=>r[7]==="NA"&&r[8]==="NA"));
+      else{
+        assert(rows.every(r=>Number(r[6])>=0&&Number(r[6])<=1));
+        assert(marketInputs(306,0)!.initial.every(m=>m.every(r=>r[1]<=r[2])));
+      }
+      continue;
+    }
     if(topic.id>=302&&topic.id<=304){
       const vn=rows.filter(r=>r[13]==="VN");
       assert.equal(vn.length,419);

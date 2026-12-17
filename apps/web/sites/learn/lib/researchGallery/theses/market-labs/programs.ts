@@ -1,4 +1,5 @@
 import { regionalPrograms } from "../regional-studies/programs";
+import { accessPrograms,accessChecks } from "../reviewed/access-programs";
 import { riskPrograms,riskChecks } from "../reviewed/risk-programs";
 import { bankChecks, bankPrograms } from "../reviewed/bank-programs";
 import { reviewedPrograms } from "../reviewed/programs";
@@ -76,6 +77,7 @@ export const marketPrograms: Partial<Record<number,[string,string]>> = {
   ...reviewedPrograms,
   ...bankPrograms,
   ...riskPrograms,
+  ...accessPrograms,
   29: [`funds = groups("fund")
 tickers = sorted({r["ticker"] for r in rows})
 weights = {f:{r["ticker"]:float(r["weightPct"]) for r in block} for f,block in funds.items()}
@@ -405,7 +407,7 @@ data = pd.DataFrame(rows)
 display(data.head())
 display(data.nunique())
 assert not data.duplicated().any()`);
-  const checks=bankChecks[id]??riskChecks[id];
+  const checks=bankChecks[id]??accessChecks[id]??riskChecks[id];
   if(checks)code(checks[0]);
   else if(review)code(id===287?
     `assert not data.duplicated(["source","bank","year"]).any()
@@ -523,7 +525,20 @@ def delay(frame):
     return gaps[2]-gaps[1]
 display(pd.concat({"ratio":delay(scores),"initial loans":delay(fixed_scores)},axis=1))`);
     }
-    if(id===299)code(`ax=ranks.groupby("year").stable_direction.mean().plot.bar(figsize=(10,4))
+    if(id===305)code(`fig,axes=plt.subplots(2,1,figsize=(10,6))
+for ax,(name,block) in zip(axes,summary.query("n>=2").groupby(level=0)):
+    block.droplevel(0)[["lead","post"]].plot.bar(ax=ax,title=name,rot=0)
+    ax.axhline(0,color="black",lw=.7)
+plt.tight_layout()
+plt.show()`);
+    else if(id===306)code(`ax=plt.subplots(figsize=(10,5))[1]
+ax.hlines(result.iloc[:,0],result.iloc[:,1],result.iloc[:,2],color="#147565",linewidth=4)
+ax.scatter(result.iloc[:,3],result.iloc[:,0],color="#ad541e",label="MIX")
+ax.axvline(0,color="black",lw=.8)
+ax.legend()
+plt.tight_layout()
+plt.show()`);
+    else if(id===299)code(`ax=ranks.groupby("year").stable_direction.mean().plot.bar(figsize=(10,4))
 ax.set_ylabel("${tr("Share with robust rank movements","Tỷ lệ thay đổi hạng bền vững")}")
 plt.tight_layout()
 plt.show()`);
