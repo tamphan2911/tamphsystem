@@ -22,8 +22,14 @@ const risk:Group={
     study(305,"discipline","VN + Global"),study(306,"microfinance","VN + Global")],
 };
 
+const strategy:Group={
+  slug:"competition",label:["Bank strategy and competition","Chiến lược và cạnh tranh ngân hàng"],
+  topics:[study(307,"geography","VN + Global"),study(308,"fee-income","VN + Global"),
+    study(309,"market-power","VN + Global"),study(310,"human-capital","VN + Global")],
+};
+
 // Keep the historical idea archive independent of the replication library.
 export const catalogWithStudies={
   ...thesisCatalogs,
-  "finance-banking":[...thesisCatalogs["finance-banking"],productivity,risk],
+  "finance-banking":[...thesisCatalogs["finance-banking"],productivity,risk,strategy],
 };

@@ -113,6 +113,22 @@ export function describeField(id:number,name:string){
   };
   const selected=definitions[id+":"+name];
   if(selected)return selected;
+  if(id===308||id===310){
+    if(name==="staff")return definitions["299:staff"];
+    if(name==="payroll")return ["Personnel costs","Chi phí nhân viên"];
+    if(definitions["301:"+name])return definitions["301:"+name];
+  }
+  if(id===307||id===309){
+    const local:Record<string,[string,string]>={
+      offices:["Offices (US: positive deposits)","Điểm giao dịch (Mỹ: có tiền gửi)"],
+      states:["States with deposits","Số bang có tiền gửi"],
+      hhi:["State deposit share HHI","HHI tiền gửi theo bang"],
+      commonRisk:["Correlation-weighted concentration","Mức tập trung điều chỉnh theo tương quan"],
+      entry:["Exposure to new county competitors","Mức tiếp xúc với đối thủ mới theo hạt"],
+      yieldPct:["Net interest / assets in VN; loan income / loans in US (%)","Lãi thuần trên tài sản ở VN; thu từ cho vay trên dư nợ ở Mỹ (%)"],
+    };
+    if(local[name])return local[name];
+  }
   if(id>=302&&id<=304&&name==="netProfit")return definitions["301:netProfit"];
   return (id>=275&&id<=286?regionalNotes[name]:undefined)??fieldNotes[name];
 }

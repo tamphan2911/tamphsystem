@@ -1,5 +1,6 @@
 import { regionalPrograms } from "../regional-studies/programs";
 import { accessPrograms,accessChecks } from "../reviewed/access-programs";
+import { strategyPrograms,strategyChecks } from "../reviewed/strategy-programs";
 import { riskPrograms,riskChecks } from "../reviewed/risk-programs";
 import { bankChecks, bankPrograms } from "../reviewed/bank-programs";
 import { reviewedPrograms } from "../reviewed/programs";
@@ -77,6 +78,7 @@ export const marketPrograms: Partial<Record<number,[string,string]>> = {
   ...reviewedPrograms,
   ...bankPrograms,
   ...riskPrograms,
+  ...strategyPrograms,
   ...accessPrograms,
   29: [`funds = groups("fund")
 tickers = sorted({r["ticker"] for r in rows})
@@ -407,7 +409,7 @@ data = pd.DataFrame(rows)
 display(data.head())
 display(data.nunique())
 assert not data.duplicated().any()`);
-  const checks=bankChecks[id]??accessChecks[id]??riskChecks[id];
+  const checks=bankChecks[id]??accessChecks[id]??strategyChecks[id]??riskChecks[id];
   if(checks)code(checks[0]);
   else if(review)code(id===287?
     `assert not data.duplicated(["source","bank","year"]).any()
@@ -525,7 +527,16 @@ def delay(frame):
     return gaps[2]-gaps[1]
 display(pd.concat({"ratio":delay(scores),"initial loans":delay(fixed_scores)},axis=1))`);
     }
-    if(id===305)code(`fig,axes=plt.subplots(2,1,figsize=(10,6))
+    if(id>=307&&id<=310){
+      const [frame,pair]=id===307?["errors","full,benchmark"]:id===308?["slices","coverage,positive"]:id===309?["slopes","price,risk"]:["timing","forward,reverse"];
+      code(`fig,axes=plt.subplots(1,2,figsize=(12,4))
+for ax,(name,block) in zip(axes,${frame}.groupby("market")):
+    block.set_index("year")[${JSON.stringify(pair!.split(","))}].plot.bar(ax=ax,title=name)
+    ax.axhline(0,color="black",lw=.7)
+plt.tight_layout()
+plt.show()`);
+    }
+    else if(id===305)code(`fig,axes=plt.subplots(2,1,figsize=(10,6))
 for ax,(name,block) in zip(axes,summary.query("n>=2").groupby(level=0)):
     block.droplevel(0)[["lead","post"]].plot.bar(ax=ax,title=name,rot=0)
     ax.axhline(0,color="black",lw=.7)

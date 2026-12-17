@@ -1,4 +1,5 @@
 import { accessReviews } from "./access-reviews";
+import { strategyReviews } from "./strategy-reviews";
 import { riskReviews } from "./risk-reviews";
 import { bankReviews } from "./bank-reviews";
 import type { LocalText } from "../../fields";
@@ -19,6 +20,7 @@ export type StudyReview = MarketStudy & {
 export const reviews: Partial<Record<number,StudyReview>> = {
   ...bankReviews,
   ...riskReviews,
+  ...strategyReviews,
   ...accessReviews,
   94: {
     precedent: ["Do Some Forms of Financial Flows Help Protect From Sudden Stops?","https://www.elibrary.imf.org/view/journals/001/2006/202/article-A001-en.xml","The IMF study separates types of flows during abrupt reversals. It already gives a reason to treat FDI differently from debt. The question here is narrower: can a GDP-driven label alter the usefulness of a warning system within FDI itself?","Nghiên cứu của IMF phân biệt các dòng vốn khi tổng dòng vốn vào đảo chiều mạnh. Vì vậy, chỉ tách FDI khỏi vốn vay không còn là đóng góp mới. Cần chứng minh cách gán nhãn phụ thuộc GDP có làm thay đổi giá trị của cảnh báo dành riêng cho FDI hay không."],
