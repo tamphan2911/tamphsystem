@@ -1,4 +1,5 @@
 import { regionalPrograms } from "../regional-studies/programs";
+import { riskPrograms,riskChecks } from "../reviewed/risk-programs";
 import { bankChecks, bankPrograms } from "../reviewed/bank-programs";
 import { reviewedPrograms } from "../reviewed/programs";
 import { reviews } from "../reviewed";
@@ -74,6 +75,7 @@ export const marketPrograms: Partial<Record<number,[string,string]>> = {
   ...seriesPrograms,
   ...reviewedPrograms,
   ...bankPrograms,
+  ...riskPrograms,
   29: [`funds = groups("fund")
 tickers = sorted({r["ticker"] for r in rows})
 weights = {f:{r["ticker"]:float(r["weightPct"]) for r in block} for f,block in funds.items()}
@@ -403,7 +405,7 @@ data = pd.DataFrame(rows)
 display(data.head())
 display(data.nunique())
 assert not data.duplicated().any()`);
-  const checks=bankChecks[id];
+  const checks=bankChecks[id]??riskChecks[id];
   if(checks)code(checks[0]);
   else if(review)code(id===287?
     `assert not data.duplicated(["source","bank","year"]).any()
@@ -531,7 +533,13 @@ for ax,(name,block) in zip(axes,pairs.groupby("market")):
     ax.axhline(0,color="black",lw=.8)
 plt.tight_layout()
 plt.show()`);
-    else if(id===301)code(`result.set_index(result.columns[0]).iloc[:,:2].plot.bar(figsize=(11,4))
+    else if(id===303||id===304)code(`fig,axes=plt.subplots(1,2,figsize=(11,4))
+for ax,(market,block) in zip(axes,${id===303?"metrics":"scores"}.groupby("market")):
+    ${id===303?'block.set_index("origin")[["threshold","linear"]]':'block.pivot(index="origin",columns="h",values="gap")'}.plot(ax=ax,marker="o",title=market)
+    ax.axhline(0,color="black",lw=.8)
+plt.tight_layout()
+plt.show()`);
+    else if(id===301||id===302)code(`result.set_index(result.columns[0]).iloc[:,:2].plot.bar(figsize=(11,4))
 plt.tight_layout()
 plt.show()`);
     else code(`chart=result.set_index(result.columns[0]).iloc[:,:2]

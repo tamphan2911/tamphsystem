@@ -1,15 +1,15 @@
 import type { StudyReview } from "./index";
 
-const vietnam:[string,string][]=[
+export const vietnam:[string,string][]=[
   ["Harvard Dataverse · Vietnamese banks · Data · 7677329","https://dataverse.harvard.edu/api/access/datafile/7677329"],
   ["Variable definitions · original edition","https://doi.org/10.3390/data7090120"],
   ["HDBank · 2017 · note 11 · data quality check","https://cdn.hdbank.com.vn/hdbank-file/investor/editor/0QaFqeP3KPcMb65psxVD20190403195136%2F%40%40%40HDBankBCTN2017_1554296812403.pdf#page=118"],
 ];
-const fdic:[string,string][]=[
+export const fdic:[string,string][]=[
   ["FDIC BankFind · Financials & History API","https://api.fdic.gov/banks/docs"],
   ["FDIC financial variables","https://api.fdic.gov/banks/docs/risview_properties.yaml"],
 ];
-const audit=[
+export const audit=[
   " Exclude the policy bank VBSP, both sides of repeated asset balances for a bank and HDB, where the loan balance dated 2016 matches the 2017 filing. Amounts are VND million in Vietnam and USD thousand in US files.",
   " Loại VBSP vì đây là ngân hàng chính sách. Với cùng một ngân hàng, bỏ mọi năm có tổng tài sản trùng nhau. Tạm loại HDB do dư nợ ghi cho năm 2016 trùng số cuối năm 2017 trong báo cáo. Đơn vị là triệu đồng ở Việt Nam và nghìn USD ở Mỹ.",
 ] as const;

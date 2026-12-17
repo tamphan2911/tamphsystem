@@ -20,14 +20,15 @@ HERE = Path(__file__).resolve().parent
 YEARS = range(2008, 2025)
 FIN = "CERT,ASSET,LNLSNET,NONIX,DEP,NETINC,NONII,NIM,TRADE,NUMEMP,EEFFR,INTINC,EINTEXP,IGLSEC"
 DETAILS = "CERT,ISERCHG,IGLTRAD,NTLNLS,OFFDOM"
+RISK = "CERT,ELNATR,DRLNLS,NCLNLS,LNLSGR,NTIRTA,EQCSTKRX,EQTOT,IDT1RWAJR,EDEPDOM,DEPDOM,EQCDIV"
 VN_DEALS = [(2011,"SCB","FCB"), (2011,"SCB","TNB"), (2012,"SHB","HBB"),
             (2013,"HDB","GAB"), (2015,"BIDV","MHB"), (2015,"MSB","MDB"), (2015,"STB","PNB")]
 
 
-def federal(cache, year, details=False):
-    dest = cache / (str(year) + ("_details" if details else "") + ".json")
+def federal(cache, year, details=False, risk=False):
+    dest = cache / (str(year) + ("_risk" if risk else "_details" if details else "") + ".json")
     if not dest.exists():
-        fields = (DETAILS if details else FIN) if year else "EFFDATE,OUT_CERT,SUR_CERT,CHANGECODE"
+        fields = (RISK if risk else DETAILS if details else FIN) if year else "EFFDATE,OUT_CERT,SUR_CERT,CHANGECODE"
         params = dict(fields=fields, limit=10000, format="csv", download="true",
                       filters=f"REPDTE:{year}1231" if year else "CHANGECODE:223 AND EFFYEAR:[2008 TO 2024]")
         r = requests.get("https://api.fdic.gov/banks/" + ("financials" if year else "history"),
@@ -108,6 +109,27 @@ def matches(market, deals, panel):
                            *(merged(h) if h<0 else panel[buyer,t+h]),*panel[peer,t+h]]
 
 
+def stability(cache, vn):
+    yield ["bank","year","assets","loan","dep","equity","netProfit","npl","provision",
+           "stockSales","retained","tierOne","writeOff","market"]
+    for r in vn:
+        # Equal NPL and provision balances in long runs may indicate copied columns.
+        if (positive(r[16],r[11],r[9],r[10]) and r[48] is not None and r[12] is not None
+                and r[13] is not None and 0<=r[13]<r[11] and r[12]!=r[13]):
+            yield [r[i] for i in [0,1,16,11,9,10,48,13,12]]+["NA"]*4+["VN"]
+    # Fix the external cohort before the first change. Do not require future survival.
+    eligible = {r[0] for r in federal(cache,2008) if r[1] and float(r[1])>=1000000}
+    for y in YEARS:
+        risk = {r[0]:r for r in federal(cache,y,risk=True)}
+        for b,assets,_,_,dep,profit,*_ in federal(cache,y):
+            if b not in eligible or b not in risk:
+                continue
+            _,provision,charge,npl,loans,retained,sales,equity,tier,*_ = risk[b]
+            values = [assets,loans,dep,equity,profit,npl,provision,sales,retained,tier,charge]
+            if all(values) and all(float(v)>0 for v in values[:4]):
+                yield [b,y,*map(float,values),"US"]
+
+
 def panels(cache):
     vn = vietnam(cache)
     cost = {(r[0],r[1]):(r[16],r[11]-r[13],r[25]) for r in vn
@@ -133,6 +155,7 @@ def panels(cache):
     traders = {r[0] for r in detailed if r[1]<=2011 and r[7]!=0}
     income.extend(r for r in detailed if r[0] in traders)
     return {
+        302:list(stability(cache,vn)),
         299:frontiers(vn),
         300:[["market","year","buyer","target","peer","match","distance","offset","assets",
               "credit","expense","peerAssets","peerCredit","peerExpense"],

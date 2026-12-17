@@ -16,8 +16,13 @@ const productivity:Group={
   topics:[study(299,"frontiers","VN"),study(300,"mergers","VN + Global"),study(301,"disruptions","VN + Global")],
 };
 
+const risk:Group={
+  slug:"risk",label:["Capital, credit and stability","Vốn, tín dụng và ổn định ngân hàng"],
+  topics:[study(302,"liquidity","VN + Global"),study(303,"buffers","VN + Global"),study(304,"cycles","VN + Global")],
+};
+
 // Keep the historical idea archive independent of the replication library.
 export const catalogWithStudies={
   ...thesisCatalogs,
-  "finance-banking":[...thesisCatalogs["finance-banking"],productivity],
+  "finance-banking":[...thesisCatalogs["finance-banking"],productivity,risk],
 };

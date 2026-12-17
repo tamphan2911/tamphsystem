@@ -104,9 +104,15 @@ export function describeField(id:number,name:string){
   };
   const selected=definitions[id+":"+name];
   if(selected)return selected;
+  if(id>=302&&id<=304&&name==="netProfit")return definitions["301:netProfit"];
   return (id>=275&&id<=286?regionalNotes[name]:undefined)??fieldNotes[name];
 }
 export const fieldNotes:Record<string,[string,string]>={
+  provision:["Reported LLP (VN), credit loss expense (US)","Dự phòng công bố (VN), chi phí dự phòng tín dụng (Mỹ)"],
+  stockSales:["FDIC capital stock sales","Phát hành cổ phần theo FDIC"],
+  retained:["Annual retained earnings","Lợi nhuận giữ lại trong năm"],
+  tierOne:["Tier 1 risk-based ratio (%)","Tỷ lệ vốn cấp 1 theo rủi ro (%)"],
+  writeOff:["Gross loan and lease charge-offs","Giá trị xóa nợ cho vay và cho thuê trước thu hồi"],
   market:["Reporting market","Thị trường báo cáo"],bank:["Bank identifier","Mã ngân hàng"],year:["Observation year","Năm quan sát"],date:["Observation date","Ngày quan sát"],
   type:["Source classification","Phân loại theo nguồn"],ticker:["Trading symbol","Mã chứng khoán"],issuer:["Reporting issuer","Tổ chức phát hành"],
   country:["Economy code","Mã nền kinh tế"],quarter:["Quarter of observation","Quý quan sát"],firm:["Company code","Mã doanh nghiệp"],

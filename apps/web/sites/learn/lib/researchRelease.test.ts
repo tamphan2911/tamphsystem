@@ -85,7 +85,7 @@ test("Project drafts reject owner fields, unknown steps, invalid text and oversi
 
 test("Only reviewed studies are reachable from the publication catalog",()=>{
   const topics=Object.values(published).flatMap(groups=>groups.flatMap(g=>g.topics));
-  assert.deepEqual(topics.map(t=>t.id).sort((a,b)=>a-b),[94,282,285,287,299,300,301]);
+  assert.deepEqual(topics.map(t=>t.id).sort((a,b)=>a-b),[94,282,285,287,299,300,301,302,303,304]);
   for(const {topic,field} of catalogEntries){
     const entry=publishedStudy(topic.slug,field);
     const study=reviews[topic.id];
@@ -105,6 +105,16 @@ test("Only reviewed studies are reachable from the publication catalog",()=>{
 test("Replication panels retain source keys, observed years and Vietnamese coverage",()=>{
   for(const groups of Object.values(published))for(const {topics} of groups)for(const topic of topics){
     const [, ...rows]=dataTable(topic)!;
+    if(topic.id>=302&&topic.id<=304){
+      const vn=rows.filter(r=>r[13]==="VN");
+      assert.equal(vn.length,419);
+      assert.equal(new Set(vn.map(r=>r[0])).size,40);
+      assert.equal(rows.length,8041);
+      assert.equal(new Set(rows.map(r=>[r[0],r[1],r[13]].join(":"))).size,rows.length);
+      assert(vn.every(r=>r[7]!==r[8]&&Number(r[7])>=0&&r.slice(9,13).every(x=>x==="NA")));
+      assert.equal(getLibrary().byTopic.get(topic.id),getLibrary().byTopic.get(302));
+      continue;
+    }
     if(topic.id===299){
       assert.equal(rows.length,431);
       assert.equal(new Set(rows.map(r=>r[0])).size,41);
