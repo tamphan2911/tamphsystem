@@ -183,7 +183,7 @@ export const lenses:Lens[]=[
     stress:["Track which observations disappear under each rule. Recalculate after removing small denominators and compare both groups on the same years. An unavailable disclosure is not a recorded zero.","Theo dõi quan sát bị loại sau từng bước. Tính lại sau khi loại mẫu số quá nhỏ rồi so hai nhóm trong cùng năm. Thiếu thuyết minh không đồng nghĩa với số dư bằng không."],
   },
   {
-    ids:[296,297,298],
+    ids:[296,297,298,315,316,317,318],
     label:["What makes an event observable?","Khi nào có thể ghi nhận một sự kiện?"],
     mechanism:["A report date, a policy signature and a nearby storm each approximate a different exposure. Set the information cutoff before selecting the outcome. A reporting gap, sector membership and premiums are proxies, not audited claims, revenue weights or payouts.","Ngày báo cáo, ngày ký quyết định và thời điểm bão đi qua đại diện cho ba sự kiện khác nhau. Chốt mốc thông tin trước khi chọn biến kết quả. Thiếu chỉ tiêu, ngành nghề và tỷ lệ phí không thay thế được bằng chứng kiểm toán, tỷ trọng doanh thu hoặc tiền bồi thường."],
     stress:["Vary the threshold or the horizon with the sample held fixed. Use earlier dates and excluded observations to challenge the interpretation. A result that depends on one event needs a narrower conclusion.","Giữ nguyên mẫu rồi thay ngưỡng hoặc kỳ quan sát. Dùng mốc sớm hơn và lần lượt bỏ các quan sát để kiểm tra cách diễn giải. Nếu kết quả phụ thuộc một sự kiện, cần thu hẹp phạm vi kết luận."],

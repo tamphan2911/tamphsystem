@@ -85,7 +85,7 @@ test("Project drafts reject owner fields, unknown steps, invalid text and oversi
 
 test("Only reviewed studies are reachable from the publication catalog",()=>{
   const topics=Object.values(published).flatMap(groups=>groups.flatMap(g=>g.topics));
-  assert.deepEqual(topics.map(t=>t.id).sort((a,b)=>a-b),[94,282,285,287,299,300,301,302,303,304,305,306,307,308,309,310,311,312,313,314]);
+  assert.deepEqual(topics.map(t=>t.id).sort((a,b)=>a-b),[94,282,285,287,299,300,301,302,303,304,305,306,307,308,309,310,311,312,313,314,315,316,317,318]);
   for(const {topic,field} of catalogEntries){
     const entry=publishedStudy(topic.slug,field);
     const study=reviews[topic.id];
@@ -105,6 +105,24 @@ test("Only reviewed studies are reachable from the publication catalog",()=>{
 test("Replication panels retain source keys, observed years and Vietnamese coverage",()=>{
   for(const groups of Object.values(published))for(const {topics} of groups)for(const topic of topics){
     const [, ...rows]=dataTable(topic)!;
+    if(topic.id>=315&&topic.id<=318){
+      const id=topic.id;
+      assert.equal(rows.length,[4820,3109,5996,320][id-315]);
+      assert.equal(new Set(rows.map(r=>r.slice(0,id===316?1:2).join(":"))).size,rows.length);
+      if(id===315)assert(rows.every(r=>Number(r[3])>=26&&[0,1].includes(Number(r[6]))));
+      if(id===316)assert(rows.some(r=>r[3]==="NA"&&r[2]!=="NA"));
+      if(id===317)assert.equal(rows.filter(r=>r[3]==="NA").length,102);
+      if(id===318){
+        assert.equal(new Set(rows.map(r=>r[0])).size,23);
+        assert(rows.every(r=>Number(r[6])>=Number(r[7])));
+        assert(rows.every(r=>!["HDB","BVB","TNB"].includes(String(r[0]))));
+      }
+      for(const mode of marketInputs(id,0)!.initial){
+        if(id===315||id===316)assert(mode.every(r=>Math.abs(r[1]-r[2]-r[3])<0.000002));
+        if(id===317)assert(mode.every(r=>r[3]>=0&&r[3]<=100));
+      }
+      continue;
+    }
     if(topic.id>=311&&topic.id<=314){
       assert.equal(rows.length,7978);
       assert.equal(getLibrary().byTopic.get(topic.id),getLibrary().byTopic.get(311));

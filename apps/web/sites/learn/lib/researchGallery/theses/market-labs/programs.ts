@@ -2,6 +2,7 @@ import { regionalPrograms } from "../regional-studies/programs";
 import { accessPrograms,accessChecks } from "../reviewed/access-programs";
 import { strategyPrograms,strategyChecks } from "../reviewed/strategy-programs";
 import { corporatePrograms,corporateChecks } from "../reviewed/corporate-programs";
+import { assetPrograms,assetChecks } from "../reviewed/asset-programs";
 import { riskPrograms,riskChecks } from "../reviewed/risk-programs";
 import { bankChecks, bankPrograms } from "../reviewed/bank-programs";
 import { reviewedPrograms } from "../reviewed/programs";
@@ -79,6 +80,7 @@ export const marketPrograms: Partial<Record<number,[string,string]>> = {
   ...reviewedPrograms,
   ...bankPrograms,
   ...riskPrograms,
+  ...assetPrograms,
   ...corporatePrograms,
   ...strategyPrograms,
   ...accessPrograms,
@@ -411,7 +413,7 @@ data = pd.DataFrame(rows)
 display(data.head())
 display(data.nunique())
 assert not data.duplicated().any()`);
-  const checks=bankChecks[id]??accessChecks[id]??strategyChecks[id]??corporateChecks[id]??riskChecks[id];
+  const checks=bankChecks[id]??accessChecks[id]??strategyChecks[id]??corporateChecks[id]??assetChecks[id]??riskChecks[id];
   if(checks)code(checks[0]);
   else if(review)code(id===287?
     `assert not data.duplicated(["source","bank","year"]).any()

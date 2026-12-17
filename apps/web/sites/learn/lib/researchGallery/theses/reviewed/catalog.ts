@@ -34,8 +34,14 @@ const corporate:Group={
     study(313,"receivables","VN"),study(314,"cash","VN")],
 };
 
+const markets:Group={
+  slug:"asset-pricing",label:["Markets and sustainable investment","Thị trường và đầu tư bền vững"],
+  topics:[study(315,"crashes","VN"),study(316,"contagion","VN + Global"),
+    study(317,"esg-frontier","VN"),study(318,"climate-loans","VN")],
+};
+
 // Keep the historical idea archive independent of the replication library.
 export const catalogWithStudies={
   ...thesisCatalogs,
-  "finance-banking":[...thesisCatalogs["finance-banking"],productivity,risk,strategy,corporate],
+  "finance-banking":[...thesisCatalogs["finance-banking"],productivity,risk,strategy,corporate,markets],
 };

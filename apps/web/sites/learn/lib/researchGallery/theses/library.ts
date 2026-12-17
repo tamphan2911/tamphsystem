@@ -113,6 +113,22 @@ export function describeField(id:number,name:string){
   };
   const selected=definitions[id+":"+name];
   if(selected)return selected;
+  if(id>=315&&id<=318){
+    const market:Record<string,[string,string]>={
+      venue:["Archive exchange","Sàn trong kho dữ liệu"],weeks:["Outcome weeks","Số tuần đo kết quả"],
+      skew:["Negative conditional skew","Độ lệch âm có điều kiện"],duvol:["Down/up volatility","Biến động giảm so với tăng"],
+      crash:["Crash next year","Sụt mạnh năm sau"],priorSkew:["Earlier negative skew","Độ lệch âm trước đó"],
+      priorCrash:["Earlier crash","Sụt mạnh trước đó"],priorStale:["Earlier zero return fraction","Tỷ lệ lợi suất bằng 0 trước đó"],
+      priorVol:["Earlier residual volatility","Biến động phần dư trước đó"],items:["Distinct linked news URLs","Số đường dẫn tin khác nhau"],
+      env:["Environmental tags","Tin có nhãn môi trường"],social:["Social tags","Tin có nhãn xã hội"],gov:["Governance tags","Tin có nhãn quản trị"],
+      HNXINDEX:["HNX log return (%)","Lợi suất log HNX (%)"],VNINDEX:["VN-Index log return (%)","Lợi suất log VN-Index (%)"],
+      NASDAQCOM:["Nasdaq Composite log return (%)","Lợi suất log Nasdaq Composite (%)"],ret:["Next December return (%)","Lợi suất đến tháng 12 sau (%)"],
+      group:["Published disclosure group","Nhóm công bố theo bài báo"],bad:["NPL ratio (%)","Tỷ lệ nợ xấu (%)"],
+      capital:["Equity / assets (%)","Vốn chủ / tài sản (%)"],size:["Log assets","Log tài sản"],
+      storms:["Distinct tracks ≥34 kt","Số cơn từ 34 hải lý/giờ"],severe:["Distinct tracks ≥64 kt","Số cơn từ 64 hải lý/giờ"],
+    };
+    if(market[name])return market[name];
+  }
   if(id>=311&&id<=314){
     const header:Record<string,[string,string]>={
       firm:["Trading code","Mã giao dịch"],venue:["Quote archive, not listing history","Sàn theo kho giá, không phải lịch sử niêm yết"],

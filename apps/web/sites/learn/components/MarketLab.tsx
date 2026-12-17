@@ -28,12 +28,12 @@ export function MarketLab({id,l,modes,columns,chart,initial,code,sklearn,interpr
   const worker=useRef<Worker|null>(null);
   useEffect(()=>()=>{worker.current?.terminate()},[]);
   const all=fits[mode]??initial[mode]!;
-  const comparison=(id>=287&&id<=314)||[94,282,285].includes(id)?{mode,labels:modes,results:initial.map((saved,i)=>fits[i]??saved)}:undefined;
-  const exchangePanel=[292,293,295,311,312,313,314].includes(id);
+  const comparison=(id>=287&&id<=318)||[94,282,285].includes(id)?{mode,labels:modes,results:initial.map((saved,i)=>fits[i]??saved)}:undefined;
+  const exchangePanel=[292,293,295,311,312,313,314,315,317].includes(id);
   const cohorts=id===306?["VN","INT"]:id===299?Array.from(new Set(all.map(r=>r[0].slice(0,4)))):id>=300&&id<=310?["VN","US"]:
     id===287||id===289?["HV","Q4"]:id===290?["SHB","HDB","MSB","BIDV"]:
     exchangePanel?["All","HOSE","HNX"]:evidence?Array.from(new Set(evidence.map(r=>(r.bank??r.issuer)!))).sort():
-    id===296?["HOSE","HNX"]:id===297?["GEN","EPC","THERM"]:id===298?["Full","Three","One"]:[];
+    id===296||id===316?["HOSE","HNX"]:id===297?["GEN","EPC","THERM"]:id===298?["Full","Three","One"]:[];
   const panelName=(key:string)=>{
     switch(key){
       case "INT":return tr("Other countries","Các nước khác");
