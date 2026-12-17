@@ -9,6 +9,7 @@ import { accessLabels, topicAccess, type Access, type Group, type Topic } from "
 import { noveltyLevels, type NoveltyLevel } from "../lib/researchGallery/theses/novelty";
 import { StudyBookmark } from "./StudyBookmark";
 import { fitsPlan,planLabels,levels,readiness } from "../lib/researchGallery/theses/planning";
+import { DirectionLinks } from "./ResearchDirections";
 import { StudyCourses } from "./StudyCourses";
 import { StudyDesign } from "./StudyDesign";
 import { ReportGuide } from "./ReportGuide";
@@ -71,6 +72,7 @@ export function ThesisCatalog({ field, language, query, group, access, novelty,f
         <p className="mt-3 max-w-3xl text-[15px] leading-7 text-learn-muted">{l ? `${count} đề tài có dữ liệu Việt Nam. Mỗi đề tài đối chiếu với nghiên cứu trước, nêu đóng góp cần kiểm chứng và kèm dữ liệu, sổ tay Jupyter cùng ứng dụng thực hành.` : `${count} ${count===1?"study":"studies"} with Vietnamese data. Each guide compares prior work, defines a contribution to test, and includes data, a Jupyter notebook and a working app.`}</p>
 
       </header>
+      <DirectionLinks l={l} field={field} query={query}/>
       <form action={root} method="get" role="search" className="grid items-end gap-3 border-b border-learn-border py-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.2fr)_repeat(3,minmax(0,1fr))_auto]">
         <label className="grid min-w-0 gap-1 text-[13px] font-medium">{l ? "Từ khóa" : "Keywords"}<input name="q" type="search" maxLength={120} defaultValue={query} placeholder={l ? "Ví dụ: dự báo, NLP, tín dụng" : "e.g. forecasting, NLP, credit"} className="learn-input min-h-10 w-full min-w-0 rounded-md px-3 text-[14px]" /></label>
         <label className="grid min-w-0 gap-1 text-[13px] font-medium">{l ? "Nhóm đề tài" : "Topic group"}<select name="group" defaultValue={group ?? ""} className="learn-input min-h-10 w-full min-w-0 rounded-md px-3 text-[14px]"><option value="">{l ? "Tất cả nhóm" : "All groups"}</option>{thesisCatalogs[field].map((item) => <option key={item.slug} value={item.slug}>{item.label[l]}</option>)}</select></label>
@@ -100,7 +102,7 @@ export function ThesisCatalog({ field, language, query, group, access, novelty,f
           <p className="mt-2 max-w-2xl leading-6">{noveltyNotice[l]}</p>
         </details>
       </div>
-      {total === 0 && <p className="py-8 text-learn-muted">{l ? "Không tìm thấy đề tài phù hợp." : "No topics match these filters."}</p>}
+      {total === 0 && <p className="py-8 text-learn-muted">{l ? "Không có nghiên cứu kèm tệp thực hành phù hợp." : "No studies with replication files match these filters."}</p>}
       {groups.map((item) => (
         <section key={item.slug} aria-labelledby={`thesis-${item.slug}`} className="border-b border-learn-border py-5">
           <h2 id={`thesis-${item.slug}`} className="mb-2 text-[20px] font-semibold">{item.label[l]}</h2>

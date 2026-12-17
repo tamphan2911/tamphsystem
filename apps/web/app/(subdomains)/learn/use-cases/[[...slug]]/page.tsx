@@ -22,6 +22,8 @@ import { CreditLab } from "@/sites/learn/components/CreditLab";
 import { creditStudies } from "@/sites/learn/lib/researchGallery/theses/credit-labs/studies";
 import { auth } from "../../../../../auth";
 import { CasePreview, ThesisPreview } from "@/sites/learn/components/CasePreview";
+import { DirectionCatalog, DirectionDetail } from "@/sites/learn/components/ResearchDirections";
+import { directions } from "@/sites/learn/lib/researchGallery/directions";
 import { ResearchGallery } from "@/sites/learn/components/ResearchGallery";
 import { ResearchPapers } from "@/sites/learn/components/ResearchPapers";
 import { ThesisBrief, ThesisCatalog } from "@/sites/learn/components/FintechTheses";
@@ -53,6 +55,12 @@ type Props = {
 function findRoute(slug: string[] = []) {
   const [field, topic] = slug;
   if(slug.length===1&&field==="ecommerce")permanentRedirect("/use-cases/business/theses");
+  if(slug.length===1&&field==="directions")return {kind:"directions"} as const;
+  if(slug.length===3&&topic==="directions"){
+    const idea=directions.find(d=>d.section.field===field&&d.slug===slug[2]);
+    if(!idea)notFound();
+    return {kind:"direction",idea} as const;
+  }
   if(slug.length===1&&field==="workspace")return {kind:"workspace"} as const;
   if(slug.length===1&&field==="data-library")return {kind:"data-library"} as const;
   if (!slug.length) return { kind: "index" } as const;
@@ -129,6 +137,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const route = findRoute((await params).slug);
   const language = await getLearnLanguage();
   const lang = language === "vi" ? 1 : 0;
+  if(route.kind==="directions")return {title:lang?"Hướng nghiên cứu":"Research directions"};
+  if(route.kind==="direction")return {title:route.idea.question[lang],description:route.idea.contribution[lang]};
   if(route.kind==="workspace")return {title:lang?"Nghiên cứu của tôi":"My research",robots:{index:false}};
   if(route.kind==="data-library")return {title:lang?"Thư viện dữ liệu nghiên cứu":"Research data library"};
   if (route.kind === "report-lab") return {title:route.report.title[lang]+" | Learning Hub",description:route.topic.question[lang]};
@@ -167,6 +177,8 @@ export default async function UseCasesPage({ params, searchParams }: Props) {
     if(typeof value==="string")queryParams.set(key,value);
     else if(Array.isArray(value))for(const item of value)queryParams.append(key,item);
   }
+  if(route.kind==="directions")return <DirectionCatalog l={lang} search={queryParams}/>;
+  if(route.kind==="direction")return <DirectionDetail idea={route.idea} l={lang} signed={Boolean((await auth())?.user?.id)}/>;
   if(route.kind==="workspace"){
     const userId=(await auth())?.user?.id;
     if(!userId)redirect("/login?callbackUrl="+encodeURIComponent("/use-cases/workspace"));

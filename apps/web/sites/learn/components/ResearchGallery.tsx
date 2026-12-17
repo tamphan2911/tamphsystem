@@ -21,6 +21,7 @@ import type { Access, ResearchTopic } from "../lib/researchGallery/model";
 import { rankedPapersHref } from "../lib/researchGallery/rankedPapers";
 import { filterTheses,topicHref } from "../lib/researchGallery/theses/published";
 import { reviews } from "../lib/researchGallery/theses/reviewed";
+import { DirectionLinks } from "./ResearchDirections";
 import { ThesisLinks } from "./FintechTheses";
 import type { LearnLanguage } from "../lib/language";
 
@@ -166,6 +167,7 @@ export function ResearchGallery({
         )}
         <ThesisLinks language={language} field={field} />
       </header>
+      {!query&&<DirectionLinks l={lang} field={field}/>}
       {!field && (
         <section id="ranked-papers" aria-labelledby="ranked-papers-heading" className="scroll-mt-24 border-b border-learn-border py-5">
           <h2 id="ranked-papers-heading" className={sectionTitle}>
@@ -246,13 +248,14 @@ export function ResearchGallery({
           </form>
         </div>
       </div>
+      {query&&<DirectionLinks l={lang} field={field} query={query}/>}
       {query && (
         <div className="mt-4 flex flex-wrap items-center gap-3 text-[14px] text-learn-muted">
           <p>
             {l(
               lang,
-              `${topics.length} matching topics`,
-              `${topics.length} đề tài phù hợp`,
+              `${topics.length} matching studies with files`,
+              `${topics.length} nghiên cứu có tệp thực hành phù hợp`,
             )}
           </p>
           <Link
@@ -267,8 +270,8 @@ export function ResearchGallery({
         <p className="mt-8 text-[15px] text-learn-muted">
           {l(
             lang,
-            "No matching topics. Try a different term or choose All fields.",
-            "Không có đề tài phù hợp. Thử từ khóa khác hoặc chọn Tất cả lĩnh vực.",
+            "No working studies match this search.",
+            "Không có nghiên cứu kèm tệp thực hành phù hợp.",
           )}
         </p>
       )}

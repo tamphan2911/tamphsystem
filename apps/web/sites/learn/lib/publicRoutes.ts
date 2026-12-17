@@ -2,7 +2,7 @@ import { isResearchField } from "./researchGallery/fields";
 
 export function isPublicLearnPath(path: string) {
   const research = /^\/use-cases\/([a-z0-9-]+)\/[a-z0-9-]+$/.exec(path);
-  const thesis = /^\/use-cases\/([a-z0-9-]+)\/theses\/[a-z0-9-]+$/.exec(path);
+  const thesis = /^\/use-cases\/([a-z0-9-]+)\/(?:theses|directions)\/[a-z0-9-]+$/.exec(path);
   return (
     path === "/" ||
     path === "/courses" ||
