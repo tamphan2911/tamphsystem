@@ -23,6 +23,8 @@ import { courseAssessmentFinishes } from "@/sites/learn/lib/courseEnrollmentTime
 import { courseReadingsWithNotes } from "@/sites/learn/lib/courseReadings";
 import { auth } from "../../../../../auth";
 import { prisma } from "@repo/db";
+import { isAptisCourse } from "@repo/db/prisma/learning-content/aptis/access";
+import { learnCourseWhere } from "@/sites/learn/lib/courseAccess";
 import { sessionTypes } from "@/sites/learn/lib/sessionTypes";
 import { assessmentLabels } from "@/sites/learn/lib/assessmentStructure";
 import { SessionStatus } from "@/sites/learn/components/SessionStatus";
@@ -51,10 +53,12 @@ export default async function CourseDetailPage({
   const t = translator(language);
   const [{ courseId }, session] = await Promise.all([params, auth()]);
   const userId = (session?.user as { id?: string } | undefined)?.id;
+  const where = await learnCourseWhere(courseId, userId);
+  const practice = isAptisCourse(courseId);
 
   const [course, completions, progress] = await Promise.all([
     prisma.course.findFirst({
-      where: { id: courseId, isPublished: true },
+      where,
       select: {
         id: true,
         title: true,
@@ -68,7 +72,7 @@ export default async function CourseDetailPage({
         enrollments: userId
           ? {
               where: { userId },
-              select: { progressPercentage: true, enrolledAt: true },
+              select: { progressPercentage: true, enrolledAt: true, completedAt: true },
             }
           : false,
         modules: {
@@ -112,7 +116,7 @@ export default async function CourseDetailPage({
   if (!course) notFound();
 
   const enrollment = course.enrollments?.[0];
-  const finishedAt =
+  const finishedAt = practice ? enrollment?.completedAt ?? null :
     enrollment && userId
       ? ((await courseAssessmentFinishes(prisma, userId, [courseId])).get(
           courseId,
@@ -232,7 +236,10 @@ export default async function CourseDetailPage({
                   }}
                   language={language}
                 />
-                {!finishedAt && (
+                {practice && <p className="text-[13px] leading-5 text-learn-muted">
+                  {language === "vi" ? "Chỉ quản trị viên. Hoàn thành từng bài luyện để kết thúc khóa học." : "Admin only. Finish each timed session to complete this course."}
+                </p>}
+                {!practice && !finishedAt && (
                   <p className="text-[13px] leading-5 text-learn-muted">
                     {t(
                       "To finish the course, pass every section review, the midterm, and the final exam.",

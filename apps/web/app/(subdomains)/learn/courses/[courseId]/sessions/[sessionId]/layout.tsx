@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, ChevronDown } from "lucide-react";
 import { auth } from "../../../../../../../auth";
 import { prisma } from "@repo/db";
+import { learnCourseWhere } from "@/sites/learn/lib/courseAccess";
 import { sessionTypes } from "@/sites/learn/lib/sessionTypes";
 import { SessionStatus } from "@/sites/learn/components/SessionStatus";
 import { CurriculumSidebar } from "@/sites/learn/components/CurriculumSidebar";
@@ -29,9 +30,10 @@ export default async function LearningInterfaceLayout({
       `/login?callbackUrl=${encodeURIComponent(`/courses/${courseId}/sessions/${sessionId}`)}`,
     );
 
+  const where = await learnCourseWhere(courseId, userId);
   const [course, enrollment, completions, progress] = await Promise.all([
     prisma.course.findFirst({
-      where: { id: courseId, isPublished: true },
+      where,
       select: {
         title: true,
         titleVi: true,

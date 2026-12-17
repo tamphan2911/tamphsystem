@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight, BookOpen, FolderGit2, GraduationCap, KeyRound, Library, Users } from "lucide-react";
 import { prisma } from "@repo/db";
+import { aptisCourseIds } from "@repo/db/prisma/learning-content/aptis/access";
 
 export const dynamic = "force-dynamic";
 
@@ -24,8 +25,8 @@ export default async function AdminDashboard() {
     publications,
   ] = await Promise.all([
     prisma.user.count(),
-    prisma.course.count(),
-    prisma.course.count({ where: { isPublished: true } }),
+    prisma.course.count({ where: { id: { notIn: aptisCourseIds } } }),
+    prisma.course.count({ where: { isPublished: true, id: { notIn: aptisCourseIds } } }),
     prisma.researchProject.count(),
     prisma.researchProject.count({ where: { stage: "SUBMITTING" } }),
     prisma.journal.count(),

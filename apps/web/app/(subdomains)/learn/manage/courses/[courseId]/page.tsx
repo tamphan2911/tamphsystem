@@ -34,6 +34,7 @@ import {
   type AdminSearchParams,
 } from "@/sites/learn/lib/adminFilters";
 import { gradingTrialCourse } from "@/sites/learn/lib/gradingTrial";
+import { isAptisCourse } from "@repo/db/prisma/learning-content/aptis/access";
 import { courseIcons } from "@/sites/learn/lib/courseIcons";
 import {
   courseLevelLabels,
@@ -360,7 +361,7 @@ export default async function ManageCoursePage({
   const t = translator(language);
   await requireLearnAdmin();
   const [{ courseId }, filters] = await Promise.all([params, searchParams]);
-  if (courseId === gradingTrialCourse) notFound();
+  if (courseId === gradingTrialCourse || isAptisCourse(courseId)) notFound();
   const views = [
     { id: "curriculum", label: "Curriculum" },
     { id: "assessments", label: "Assessments" },

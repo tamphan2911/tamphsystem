@@ -5,6 +5,8 @@ import {
   type Prisma,
 } from "@prisma/client";
 import { isDeepStrictEqual } from "node:util";
+import { provisionAptis } from "./provision-aptis";
+import { aptisCourseIds } from "../packages/db/prisma/learning-content/aptis/access";
 import {
   chapters,
   pythonFinance,
@@ -1139,8 +1141,9 @@ async function main() {
       await provisionCoursePrograms(tx);
       await refineEcommerceProgramTags(tx);
       await provisionEcommerce(tx, author?.id);
+      await provisionAptis(tx);
       const courses = await tx.course.findMany({
-        where: { id: { not: gradingTrialCourse } },
+        where: { id: { notIn: [gradingTrialCourse, ...aptisCourseIds] } },
         orderBy: { createdAt: "asc" },
         select: { id: true, title: true, learnIcon: true },
       });

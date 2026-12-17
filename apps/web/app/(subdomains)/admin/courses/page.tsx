@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import Link from "next/link";
 import { ExternalLink, GraduationCap, PlusCircle } from "lucide-react";
 import { prisma } from "@repo/db";
+import { aptisCourseIds } from "@repo/db/prisma/learning-content/aptis/access";
 import {
   createModule,
   createQuizQuestion,
@@ -25,6 +26,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminCoursesPage() {
   const [courses, authors] = await Promise.all([
     prisma.course.findMany({
+      where: { id: { notIn: aptisCourseIds } },
       include: {
         author: true,
         modules: {

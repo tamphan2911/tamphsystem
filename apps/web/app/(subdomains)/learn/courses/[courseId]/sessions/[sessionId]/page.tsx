@@ -6,6 +6,10 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ChevronDown, Clock3, Download, FileText } from "lucide-react";
 import { prisma } from "@repo/db";
+import { learnCourseWhere } from "@/sites/learn/lib/courseAccess";
+import { isAptisCourse } from "@repo/db/prisma/learning-content/aptis/access";
+import { aptisSession } from "@repo/db/prisma/learning-content/aptis";
+import { AptisPractice } from "@/sites/learn/components/AptisPractice";
 import { auth } from "../../../../../../../auth";
 import { CodingExercise } from "@/sites/learn/components/CodingExercise";
 import { LessonMarkdown } from "@/sites/learn/components/LessonMarkdown";
@@ -103,11 +107,12 @@ export default async function SessionPage({
       `/login?callbackUrl=${encodeURIComponent(`${courseHref}/sessions/${sessionId}`)}`,
     );
 
+  const where = await learnCourseWhere(courseId, userId);
   const [session, course, enrollment] = await Promise.all([
     prisma.session.findFirst({
       where: {
         id: sessionId,
-        module: { courseId, course: { isPublished: true } },
+        module: { course: where },
       },
       include: {
         learnExercise: { select: { seconds: true } },
@@ -115,7 +120,7 @@ export default async function SessionPage({
       },
     }),
     prisma.course.findFirst({
-      where: { id: courseId, isPublished: true },
+      where,
       select: {
         modules: {
           orderBy: { order: "asc" },
@@ -140,6 +145,13 @@ export default async function SessionPage({
   const ordered = course.modules.flatMap((module) => module.sessions);
   const index = ordered.findIndex(({ id }) => id === sessionId);
   const next = ordered[index + 1];
+  if (isAptisCourse(courseId)) {
+    const practice = aptisSession(courseId, sessionId);
+    if (!practice) notFound();
+    return <AptisPractice key={sessionId} {...practice} language={language}
+      courseHref={courseHref} sessionId={sessionId}
+      next={next && { href: `${courseHref}/sessions/${next.id}`, title: localized(language, next.title, next.titleVi) }} />;
+  }
   const timed =
     session.type === "EXERCISE_QUIZ" || session.type === "EXERCISE_ESSAY";
   const exercise =

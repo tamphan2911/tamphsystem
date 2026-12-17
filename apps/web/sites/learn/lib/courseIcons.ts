@@ -32,6 +32,11 @@ import {
   Store,
   PackageCheck,
   FlaskConical,
+  Mic,
+  Headphones,
+  BookOpenText,
+  PenLine,
+  ClipboardCheck,
 } from "lucide-react";
 
 export const courseIcons = {
@@ -77,6 +82,13 @@ export const courseIcons = {
 };
 
 export function getCourseIcon(icon: string | null, title: string) {
+  if (title.startsWith("Aptis ESOL Advanced")) {
+    if (title.endsWith("Speaking")) return Mic;
+    if (title.endsWith("Listening")) return Headphones;
+    if (title.endsWith("Reading")) return BookOpenText;
+    if (title.endsWith("Writing")) return PenLine;
+    return ClipboardCheck;
+  }
   if (icon && Object.hasOwn(courseIcons, icon))
     return courseIcons[icon as keyof typeof courseIcons];
   if (/python|data science/i.test(title)) return courseIcons["data-science"];

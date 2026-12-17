@@ -22,6 +22,7 @@ import {
   type AdminSearchParams,
 } from "@/sites/learn/lib/adminFilters";
 import { gradingTrialCourse } from "@/sites/learn/lib/gradingTrial";
+import { aptisCourseIds } from "@repo/db/prisma/learning-content/aptis/access";
 import {
   courseLevelLabels,
   courseLevels,
@@ -46,7 +47,7 @@ export default async function ManageCoursesPage({
   const level = courseLevels.find((value) => value === params.level) ?? "";
   const creating = params.new === "1";
   const courses = await prisma.course.findMany({
-    where: { id: { not: gradingTrialCourse } },
+    where: { id: { notIn: [gradingTrialCourse, ...aptisCourseIds] } },
     orderBy: { title: "asc" },
     select: {
       id: true,

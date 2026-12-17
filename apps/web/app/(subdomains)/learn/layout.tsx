@@ -1,6 +1,7 @@
 import { LearnHeader } from "@/sites/learn/components/LearnHeader";
 import { LearnProfileMenu } from "@/sites/learn/components/LearnProfileMenu";
 import { isPublicLearnPath } from "@/sites/learn/lib/publicRoutes";
+import { isAptisCourse } from "@repo/db/prisma/learning-content/aptis/access";
 import { auth } from "../../../auth";
 import { prisma } from "@repo/db";
 import { headers } from "next/headers";
@@ -35,7 +36,8 @@ export default async function LearnLayout({
     !user?.activeSites.includes("learn") &&
     !isPublicLearnPath(sitePathname) &&
     sitePathname !== "/activate" &&
-    !(canManage && /^\/manage(?:\/|$)/.test(sitePathname))
+    !(canManage && (/^\/manage(?:\/|$)/.test(sitePathname) ||
+      isAptisCourse(/^\/courses\/([^/]+)\/sessions\//.exec(sitePathname)?.[1] ?? "")))
   )
     redirect("/activate");
 

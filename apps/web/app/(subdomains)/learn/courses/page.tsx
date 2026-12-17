@@ -15,6 +15,8 @@ import { CourseProgramTags } from "@/sites/learn/components/CourseProgramTags";
 import { HeroSearchBox } from "@/sites/learn/components/HeroSearchBox";
 import { auth } from "../../../../auth";
 import { prisma } from "@repo/db";
+import { isAptisCourse, learnCatalogWhere } from "@repo/db/prisma/learning-content/aptis/access";
+import { ensureAptisAccess } from "@/sites/learn/lib/courseAccess";
 import {
   catalogHref,
   catalogLayout,
@@ -70,9 +72,10 @@ export default async function CoursesListingPage({
     );
   }
 
+  const admin = userId ? await ensureAptisAccess(userId) : false;
   const published = await prisma.course.findMany({
     where: {
-      isPublished: true,
+      ...learnCatalogWhere(admin),
       level,
       ...(program ? { programs: { has: program } } : {}),
       ...(mine ? { enrollments: { some: { userId } } } : {}),
@@ -268,6 +271,7 @@ export default async function CoursesListingPage({
                     <span className="font-medium text-learn-accent">
                       {t(courseLevelLabels[course.level])}
                     </span>
+                    {isAptisCourse(course.id) && <span>{language === "vi" ? "Chỉ quản trị viên" : "Admin only"}</span>}
                     <span
                       className={`inline-flex items-center gap-1.5${list ? " whitespace-nowrap" : ""}`}
                     >

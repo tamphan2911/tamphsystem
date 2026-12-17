@@ -1,4 +1,5 @@
 "use server";
+import { isAptisCourse } from "@repo/db/prisma/learning-content/aptis/access";
 import { readCoursePrograms } from "@/sites/learn/lib/courseCatalog";
 
 import {
@@ -225,6 +226,7 @@ export async function manageLearn(
   const adminId = await requireLearnAdmin();
   const id = string(form, "id");
   const parent = string(form, "parent");
+  if (isAptisCourse(id) || isAptisCourse(parent)) return { error: "This private course is managed in code." };
   try {
     switch (string(form, "operation")) {
       case "verify-grading-api":

@@ -1,5 +1,6 @@
 import { randomInt } from "node:crypto";
 import type { Prisma } from "@repo/db";
+import { isAptisCourse } from "@repo/db/prisma/learning-content/aptis/access";
 
 const alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 export const invalidCode =
@@ -27,6 +28,7 @@ export async function redeemEnrollmentCode(
   courseId: string,
   value: unknown,
 ) {
+  if (isAptisCourse(courseId)) throw new Error("Course is not available.");
   const course = await tx.course.findFirst({
     where: { id: courseId, isPublished: true },
     select: { id: true },
