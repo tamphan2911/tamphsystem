@@ -80,6 +80,17 @@ const regionalNotes:Record<string,[string,string]>={
   employment:["Employment in industry (% of total, ILO estimate)","Việc làm trong công nghiệp (% tổng việc làm, ước tính của ILO)"],
 };
 export function describeField(id:number,name:string){
+  const definitions: Record<string,[string,string]>={
+    "94:usdFDImn":["Net inward FDI (current USD million)","FDI ròng vào (triệu USD hiện hành)"],
+    "94:usdGDPmn":["GDP (current USD million)","GDP (triệu USD hiện hành)"],
+    "94:credit":["Private credit / GDP (%)","Tín dụng tư nhân / GDP (%)"],
+    "282:trade":["Trade / GDP (%)","Tổng kim ngạch xuất nhập khẩu / GDP (%)"],
+    "285:industry":["Industry including construction / GDP (%)","Công nghiệp gồm xây dựng / GDP (%)"],
+    "285:manufacturing":regionalNotes.industry!,
+    "289:dep":["HV deposits or Q4 funding (VND million)","Tiền gửi HV hoặc huy động Q4 (triệu đồng)"],
+  };
+  const selected=definitions[id+":"+name];
+  if(selected)return selected;
   return (id>=275&&id<=286?regionalNotes[name]:undefined)??fieldNotes[name];
 }
 export const fieldNotes:Record<string,[string,string]>={

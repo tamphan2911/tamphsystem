@@ -1,3 +1,4 @@
+import {reviews} from "./reviewed";
 import {topicAccess,type Topic} from "./model";
 import {restricted} from "./credit-labs/data";
 import {creditStudies} from "./credit-labs/studies";
@@ -6,7 +7,7 @@ import {detailedFintech} from "./deep-fintech";
 
 export const levels=[["Basic","Cơ bản"],["Intermediate","Trung cấp"],["Advanced","Nâng cao"]] as const;
 export const readiness={
-  pilot:["Prepared pilot","Có mẫu thực hành"],external:["External data","Tải từ nguồn"],permission:["Permission required","Cần cấp quyền"],collect:["Collect data","Cần thu thập"],
+  pilot:["Replication data","Dữ liệu tái lập"],external:["External data","Tải từ nguồn"],permission:["Permission required","Cần cấp quyền"],collect:["Collect data","Cần thu thập"],
 } as const;
 
 export function planning(t:Topic){
@@ -15,7 +16,7 @@ export function planning(t:Topic){
     reports[t.id]||creditStudies[t.id]||detailedFintech[t.slug]?"pilot":access==="restricted"?"permission":"collect";
   const advanced=/boost|forest|GARCH|copula|survival|deep|autoencoder|neural|LSTM|CNN|transformer|bert|embedding|bayes|quantile|isolation|spatial|regime|state.space|causal|kernel|GMM|ensemble|difference.in.difference/i.test(t.method);
   const intro=/ratio|share|concentration|decomposition|reconciliation|rank|dispersion|comparison|difference of means|drawdown/i.test(t.method);
-  const method=advanced?2:intro?0:1;
+  const method=reviews[t.id]||advanced?2:intro?0:1;
   const code=/transformer|LSTM|graph neural|CNN|embedding|deep|OCR|scrap|vision|language model|text mining/i.test(t.method)?2:method===0?0:1;
   const weeks=6+2*method+2*code+(ready==="pilot"?0:ready==="permission"?6:4)+(access==="assemble"?2:0);
   return {ready,method,code,weeks} as const;

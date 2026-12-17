@@ -11,11 +11,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { learnCaseItems, learnResearchFieldItems } from "../lib/navigation";
 import { getStudyCase } from "../lib/useCases";
-import {
-  researchFieldHref,
-  researchTopicHref,
-  searchResearchTopics,
-} from "../lib/researchGallery";
+import { researchFieldHref } from "../lib/researchGallery";
 import {
   fieldIds,
   researchFields,
@@ -23,6 +19,8 @@ import {
 } from "../lib/researchGallery/fields";
 import type { Access, ResearchTopic } from "../lib/researchGallery/model";
 import { rankedPapersHref } from "../lib/researchGallery/rankedPapers";
+import { filterTheses,topicHref } from "../lib/researchGallery/theses/published";
+import { reviews } from "../lib/researchGallery/theses/reviewed";
 import { ThesisLinks } from "./FintechTheses";
 import type { LearnLanguage } from "../lib/language";
 
@@ -57,40 +55,39 @@ function Stage({ topic, lang }: { topic: ResearchTopic; lang: 0 | 1 }) {
   );
 }
 
-function TopicList({ topics, lang }: { topics: ResearchTopic[]; lang: 0 | 1 }) {
+function selectedTopics(field:ResearchField|undefined,query:string) {
+  return (field?[field]:fieldIds).flatMap(id=>filterTheses(id,query).flatMap(group=>
+    group.topics.map(topic=>({...topic,field:id,subfield:group.label}))));
+}
+
+function TopicList({ topics, lang }: { topics: ReturnType<typeof selectedTopics>; lang: 0 | 1 }) {
   return (
     <ul className="grid gap-3 sm:grid-cols-2">
       {topics.map((topic) => (
         <li key={topic.slug} className="min-w-0">
           <Link
-            href={researchTopicHref(topic)}
+            href={topicHref(topic,topic.field)}
             className="learn-action group flex h-full flex-col rounded-lg border border-learn-border bg-learn-panel p-4 transition-colors hover:bg-learn-hover sm:p-5"
           >
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[13px] font-medium text-learn-accent">
                 {topic.subfield[lang]}
               </span>
-              <Stage topic={topic} lang={lang} />
+              <span className={badge}>{l(lang,"Research extension","Mở rộng nghiên cứu")}</span>
             </div>
             <h3 className="mt-2.5 text-[19px] font-semibold leading-snug group-hover:text-learn-accent">
               {topic.title[lang]}
             </h3>
             <p className="mb-4 mt-2 flex-1 text-[14px] leading-6 text-learn-muted">
-              {topic.idea[lang]}
+              {topic.question[lang]}
             </p>
             <div className="flex items-start justify-between gap-2 border-t border-learn-border pt-3 text-[13px] leading-5 text-learn-muted">
               <div className="min-w-0">
                 <p lang="en">
-                  {topic.papers[0].journal} · {topic.papers[0].year}
+                  {topic.paper[1]}
                 </p>
                 <p className="mt-1">
-                  {[
-                    ...new Set(
-                      topic.sources.map(
-                        (source) => labels[source.access][lang],
-                      ),
-                    ),
-                  ].join(" · ")}
+                  {reviews[topic.id]!.method[lang]}
                 </p>
               </div>
               <ArrowRight
@@ -115,7 +112,7 @@ export function ResearchGallery({
   query: string;
 }) {
   const lang = language === "vi" ? 1 : 0;
-  const topics = searchResearchTopics(field, query);
+  const topics = selectedTopics(field, query);
   const activeField = field && researchFields[field];
   return (
     <div

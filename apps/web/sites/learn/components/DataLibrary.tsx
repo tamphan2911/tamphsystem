@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {Download} from "lucide-react";
+import {publishedTopic,reviews} from "../lib/researchGallery/theses/reviewed";
 import {getLibrary,catalogEntries,describeField,hasFiles,provenance} from "../lib/researchGallery/theses/library";
 import {fieldIds,researchFields} from "../lib/researchGallery/fields";
 
@@ -13,7 +14,7 @@ export function DataLibrary({l,search,signed}:{l:0|1;search:URLSearchParams;sign
   const field=search.get("field")||"";
   const normalize=(s:string)=>s.toLowerCase().normalize("NFD").replace(/\p{M}/gu,"").replaceAll("đ","d");
   const q=search.get("q")?.trim().slice(0,100)||"";
-  const matches=catalogEntries.filter(e=>(!field||field===e.field)&&(!id||e.topic.id===id)).filter(({topic:t})=>{
+  const matches=catalogEntries.flatMap(e=>publishedTopic(e.topic).map(topic=>({...e,topic}))).filter(e=>(!field||field===e.field)&&(!id||e.topic.id===id)).filter(({topic:t})=>{
     const info=assets.get(byTopic.get(t.id)??"")?.info;
     const text=normalize([t.id,...t.title,...t.sources.map(s=>s.name),info?.fingerprint,...(info?.fields.map(v=>v.name)??[])].join(" "));
     return normalize(q).split(/\s+/).every(w=>text.includes(w));
@@ -51,8 +52,8 @@ export function DataLibrary({l,search,signed}:{l:0|1;search:URLSearchParams;sign
               <thead className="sticky top-0 bg-learn-panel"><tr>{[tr("Column","Cột"),tr("Description / type","Ý nghĩa / loại"),tr("Distinct","Số giá trị"),tr("Missing","Thiếu"),tr("Range","Khoảng")].map(v=><th key={v} className="py-2">{v}</th>)}</tr></thead>
               <tbody>{info.fields.map(f=><tr key={f.name} className="border-t border-learn-border"><th className="pr-2">{f.name}</th><td>{describeField(t.id,f.name)?.[l]??(!info.rows?"—":f.numeric?tr("Numeric","Số"):tr("Text / identifier","Văn bản / mã"))}</td><td>{f.unique}</td><td>{f.missing}</td><td>{f.range?.join(" … ")}</td></tr>)}</tbody>
             </table></div>}
-            {asset?.uses.map(u=><div className="flex flex-wrap gap-x-4" key={u.topic.id}>
-              <Link href={u.path} className={link}>{u.topic.title[l]}</Link>
+            {asset?.uses.filter(u=>reviews[u.topic.id]).map(u=><div className="flex flex-wrap gap-x-4" key={u.topic.id}>
+              <Link href={u.path} className={link}>{reviews[u.topic.id]!.title[l]}</Link>
               {hasFiles(u.topic.id)?["data.csv",l?"vi.ipynb":"en.ipynb"].map(f=><a key={f} className={link} href={"/api/learn/theses/"+u.topic.slug+"/"+f}><Download size={15}/>{f}</a>):<Link href={u.path+"/lab"} className={link}>{tr("Open lab sample","Mở mẫu thực hành")}</Link>}
             </div>)}
           </>}

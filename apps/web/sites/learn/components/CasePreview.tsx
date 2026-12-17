@@ -7,6 +7,7 @@ import type { ResearchField } from "../lib/researchGallery/fields";
 import { creditStudies } from "../lib/researchGallery/theses/credit-labs/studies";
 import { design } from "../lib/researchGallery/theses/credit-labs/design";
 import { restricted } from "../lib/researchGallery/theses/credit-labs/data";
+import { reviews } from "../lib/researchGallery/theses/reviewed";
 import { studyFrame } from "../lib/researchGallery/theses/fintech-scope";
 
 type PreviewProps = {
@@ -40,7 +41,8 @@ export function CasePreview({l,title,summary,question,path,back,contents,lab,chi
 export function ThesisPreview({topic,field,l,hasLab}:{topic:Topic;field:ResearchField;l:0|1;hasLab:boolean}){
   const path=topicHref(topic,field);
   const lab=field==="fintech"&&creditStudies[topic.id]?design(topic.id):null;
-  const scope=field==="fintech"?studyFrame(topic.id):undefined;
+  const review=reviews[topic.id];
+  const scope=!review&&field==="fintech"?studyFrame(topic.id):undefined;
   return <CasePreview l={l} title={topic.title} summary={topic.sample} question={topic.question} path={path}
     back={"/use-cases/"+field+"/theses"} lab={hasLab?path+"/lab":undefined}
     contents={hasLab ? [
@@ -51,7 +53,7 @@ export function ThesisPreview({topic,field,l,hasLab}:{topic:Topic;field:Research
       "Đăng nhập để xem hướng đóng góp, bài báo tham khảo, nguồn dữ liệu, cách kiểm định và đề xuất xây dựng ứng dụng web.",
     ]}>
     <p className="text-learn-text">{scope && <>{scope.label[l]} · </>}{accessLabels[topicAccess(topic)][l]}</p>
-    <p><strong>{l?"Phương pháp đề xuất":"Proposed method"}:</strong> {topic.method}</p>
+    <p><strong>{l?"Phương pháp đề xuất":"Proposed method"}:</strong> {review?.method[l]??topic.method}</p>
     {lab?<p><strong>{l?"Ứng dụng thực hành":"Working lab"}:</strong> {lab.method[l]} · {lab.source}. {restricted(topic.id)?
         (l?"Cần số liệu tổng hợp được cấp quyền. Tệp được xử lý tại trình duyệt.":"Requires authorized aggregate counts. Files stay in your browser."):
         (l?"Đăng nhập để tải dữ liệu và sổ tay Jupyter.":"Sign in for the dataset and Jupyter notebook.")}</p>:<p>{topic.product[l]}</p>}

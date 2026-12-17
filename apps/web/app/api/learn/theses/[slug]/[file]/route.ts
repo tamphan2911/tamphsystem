@@ -1,5 +1,5 @@
 import { auth } from "../../../../../../auth";
-import { getThesis } from "@/sites/learn/lib/researchGallery/theses";
+import { getThesis } from "@/sites/learn/lib/researchGallery/theses/published";
 import { creditStudies } from "@/sites/learn/lib/researchGallery/theses/credit-labs/studies";
 import { notebook } from "@/sites/learn/lib/researchGallery/theses/credit-labs/notebook";
 import { reports } from "@/sites/learn/lib/researchGallery/theses/report-labs/studies";

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {prisma} from "@repo/db";
+import {publishedTopic,reviews} from "../lib/researchGallery/theses/reviewed";
 import {catalogEntries} from "../lib/researchGallery/theses/library";
 import {parseDraft,milestones} from "../lib/researchGallery/theses/draft";
 import {planLabels} from "../lib/researchGallery/theses/planning";
@@ -15,7 +16,7 @@ export async function ResearchWorkspace({l,userId,selected,compare}:Props){
   const projects=await prisma.learnThesisProject.findMany({where:{userId},orderBy:{updatedAt:"desc"}});
   const items=projects.flatMap(p=>{
     const entry=catalogEntries.find(e=>e.topic.id===p.topicId);
-    return entry?[{...entry,revision:p.revision,draft:parseDraft(p.draft)??{},date:p.updatedAt}]:[];
+    return entry?[{...entry,topic:publishedTopic(entry.topic)[0]??entry.topic,revision:p.revision,draft:parseDraft(p.draft)??{},date:p.updatedAt}]:[];
   });
   const edit=items.find(t=>t.topic.id===selected);
   const chosen=items.filter(i=>compare.includes(String(i.topic.id))).slice(0,4);
@@ -38,7 +39,7 @@ export async function ResearchWorkspace({l,userId,selected,compare}:Props){
         question:active.question[l],objective:active.sample[l],literature:[active.paper,active.backgroundPaper].flatMap(p=>p?[p[0]+" · "+p[1]+"\n"+paperHref(p)]:[]).join("\n\n"),
         data:active.sources.map(s=>s.name+"\n"+s.href).join("\n\n"),model:active.method+"\n"+active.design[l],
       }}/>
-      <aside className="space-y-4 break-words text-sm"><Link className={link} href={edit.path}>{tr("Open study guide","Mở hướng dẫn")}</Link>
+      <aside className="space-y-4 break-words text-sm">{reviews[active.id]?<Link className={link} href={edit.path}>{tr("Open study guide","Mở hướng dẫn")}</Link>:<p>{tr("Archived topic. Your notes are still editable.","Đề tài đã lưu trữ. Bạn vẫn có thể chỉnh sửa ghi chú.")}</p>}
         <p>{active.novelty.rationale[l]}</p>
         <p>{tr("Saved","Đã lưu")}: {edit.date.toLocaleDateString(l?"vi-VN":"en-US")}</p>
         <p>{tr("Private notes are excluded from the proposal. Store links to authorized files, not borrower records.","Ghi chú riêng không xuất hiện trong đề cương. Chỉ lưu liên kết đến tệp được phép, không lưu hồ sơ người vay.")}</p>

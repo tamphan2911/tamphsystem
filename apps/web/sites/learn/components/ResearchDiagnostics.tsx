@@ -12,7 +12,7 @@ export function ResearchDiagnostics({id,rows,l,columns,comparison}:Props) {
   const [focus,setFocus]=useState("");
   if(!rows.length)return null;
   const tr=(en:string,vi:string)=>l?vi:en;
-  const fmt=(n:number)=>n.toLocaleString(l?"vi-VN":"en-US",{maximumFractionDigits:3});
+  const fmt=(n:number)=>n.toLocaleString(l?"vi-VN":"en-US",{maximumFractionDigits:comparison?6:3});
   const mean=(f:(r:Row)=>number)=>rows.reduce((n,r)=>n+f(r),0)/rows.length;
   const share=(test:(r:Row)=>boolean)=>fmt(100*mean(r=>Number(test(r))))+"%";
   const count=(test:(r:Row)=>boolean)=>String(rows.filter(test).length);
@@ -123,10 +123,10 @@ export function ResearchDiagnostics({id,rows,l,columns,comparison}:Props) {
       case 279:return [avg(3),[tr("Stronger gains after high FDI","Tỷ lệ nước có mức tăng cao hơn sau kỳ FDI cao"),share(r=>r[1]>r[2])]];
       case 280:return [[tr("Largest shock above prior median","Mức vượt trung vị trước cú sốc lớn nhất"),peak(r=>r[1]-r[2])[0]],avg(2)];
       case 281:return [[tr("Recent gap above 2020 gap","Tỷ lệ nước có chênh lệch tăng so với năm 2020"),share(r=>r[2]>r[1])],avg(2)];
-      case 282:return [[tr("Sign reversals without peak","Số nước đổi dấu khi bỏ đỉnh"),count(r=>r[1]*r[2]<0)],[tr("Most sensitive economy","Nền kinh tế nhạy nhất"),peak(gap)[0]]];
+      case 282:return loss();
       case 283:return [[tr("Largest log dispersion","Năm có độ phân tán log lớn nhất"),peak(r=>r[3])[0]],[tr("Vietnam grows faster than median","Tỷ lệ kỳ Việt Nam tăng nhanh hơn trung vị"),share(r=>r[1]>r[2])]];
       case 284:return [[tr("Opposite correlation signs","Số nước có hai hệ số tương quan trái dấu"),count(r=>r[1]*r[2]<0)],avg(3)];
-      case 285:return [avg(3),[tr("Most frequent divergence","Nước có tỷ lệ biến động trái chiều cao nhất"),peak(r=>r[3])[0]]];
+      case 285:return [avg(3),[tr("Largest disagreement","Bất đồng cao nhất"),peak(r=>r[3])[0]]];
       case 287:case 288:case 291:return loss();
       case 289:return [[tr("Years with lower relative growth","Tỷ lệ năm tăng chậm hơn đối chứng"),share(r=>r[1]<r[2])],avg(3)];
       case 290:return [[tr("Largest absolute gap","Chênh lệch lớn nhất"),peak(gap)[0]],[tr("Post-merger ratios above control","Số tỷ lệ cao hơn đối chứng sau sáp nhập"),count(r=>!r[0].includes("-")&&r[3]>0)]];
@@ -143,8 +143,10 @@ export function ResearchDiagnostics({id,rows,l,columns,comparison}:Props) {
   }
   const entries=metrics();
   if(!entries.length)return null;
-  const scatter=(id>=225&&id<=298)||[77,78,80,83,88,91,93,96,97,99,175,180,191,193,195,196,198,202,203,204,206,207,208].includes(id);
-  const selected=rows.find(r=>r[0]===focus)??rows.find(r=>/^VN(M)?( |$)/.test(r[0]))??rows[0]!;
+  const scatter=(id>=225&&id<=298)||[77,78,80,83,88,91,93,94,96,97,99,175,180,191,193,195,196,198,202,203,204,206,207,208].includes(id);
+  const common=id===285?rows.filter(row=>comparison?.results.every(mode=>mode.some(r=>r[0]===row[0])))
+    .reduce<Row|undefined>((last,r)=>!last||r[0]>last[0]?r:last,undefined):undefined;
+  const selected=rows.find(r=>r[0]===focus)??common??rows.find(r=>/^VN(M)?( |$)/.test(r[0]))??rows[0]!;
   const scale=(j:1|2|3)=>{
     const lo=Math.min(...rows.map(r=>r[j])), hi=Math.max(...rows.map(r=>r[j]));
     return (r:Row)=>hi===lo ? .5 : (r[j]-lo)/(hi-lo);

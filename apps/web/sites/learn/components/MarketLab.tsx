@@ -28,7 +28,7 @@ export function MarketLab({id,l,modes,columns,chart,initial,code,sklearn,interpr
   const worker=useRef<Worker|null>(null);
   useEffect(()=>()=>{worker.current?.terminate()},[]);
   const all=fits[mode]??initial[mode]!;
-  const comparison=id>=287&&id<=298?{mode,labels:modes,results:initial.map((saved,i)=>fits[i]??saved)}:undefined;
+  const comparison=(id>=287&&id<=298)||[94,282,285].includes(id)?{mode,labels:modes,results:initial.map((saved,i)=>fits[i]??saved)}:undefined;
   const exchangePanel=[292,293,295].includes(id);
   const cohorts=id===287||id===289?["HV","Q4"]:id===290?["SHB","HDB","MSB","BIDV"]:
     exchangePanel?["All","HOSE","HNX"]:evidence?Array.from(new Set(evidence.map(r=>(r.bank??r.issuer)!))).sort():
@@ -50,7 +50,7 @@ export function MarketLab({id,l,modes,columns,chart,initial,code,sklearn,interpr
   const filtered=all.filter(r=>(!cohort||r[0]===cohort||r[0].startsWith(cohort+" "))&&r[0].toLowerCase().includes(query.toLowerCase().trim()));
   if(sort)filtered.sort((a,b)=>b[1]-a[1]);
   const rows=filtered.slice(page*limit,(page+1)*limit);
-  const fmt=(n:number)=>n.toLocaleString(l?"vi-VN":"en-US",{maximumFractionDigits:5});
+  const fmt=(n:number)=>n.toLocaleString(l?"vi-VN":"en-US",{maximumFractionDigits:comparison?6:5});
   function stop(){
     worker.current?.terminate();
     worker.current=null;

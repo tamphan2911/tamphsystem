@@ -1,7 +1,7 @@
 import {prisma} from "@repo/db";
 import Link from "next/link";
 import {courseFor,skills,matchesLesson,lessonSkills} from "../lib/researchGallery/theses/learningPaths";
-import {thesisCatalogs,topicHref} from "../lib/researchGallery/theses";
+import {thesisCatalogs,topicHref} from "../lib/researchGallery/theses/published";
 import {fieldIds} from "../lib/researchGallery/fields";
 import type {Topic} from "../lib/researchGallery/theses/model";
 

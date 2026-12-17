@@ -3,6 +3,7 @@
 import {prisma} from "@repo/db";
 import {auth} from "../../../../auth";
 import {parseDraft} from "@/sites/learn/lib/researchGallery/theses/draft";
+import {reviews} from "@/sites/learn/lib/researchGallery/theses/reviewed";
 import {catalogEntries} from "@/sites/learn/lib/researchGallery/theses/library";
 import {revalidatePath} from "next/cache";
 
@@ -12,6 +13,7 @@ export async function updateStudy(topicId:number,operation:"add"|"save"|"remove"
   if(!catalogEntries.some(e=>e.topic.id===topicId)||!Number.isSafeInteger(revision)||revision<0)return "invalid";
   const key={userId,topicId};
   if(operation==="add"){
+    if(!reviews[topicId])return "invalid";
     await prisma.learnThesisProject.upsert({where:{userId_topicId:key},create:key,update:{}});
   }else if(operation==="save"){
     const draft=parseDraft(payload);

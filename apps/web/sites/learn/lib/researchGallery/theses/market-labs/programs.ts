@@ -1,4 +1,6 @@
 import { regionalPrograms } from "../regional-studies/programs";
+import { reviewedPrograms } from "../reviewed/programs";
+import { reviews } from "../reviewed";
 import { vietnamPrograms } from "../vietnam-studies/programs";
 import { vietnamStudies } from "../vietnam-studies";
 import { finance1Programs, finance1Sklearn } from "../finance-studies/bank-performance/programs";
@@ -69,6 +71,7 @@ export const marketPrograms: Partial<Record<number,[string,string]>> = {
   ...firmPrograms,
   ...countryPrograms,
   ...seriesPrograms,
+  ...reviewedPrograms,
   29: [`funds = groups("fund")
 tickers = sorted({r["ticker"] for r in rows})
 weights = {f:{r["ticker"]:float(r["weightPct"]) for r in block} for f,block in funds.items()}
@@ -376,11 +379,17 @@ export function marketNotebook(topic:Topic,l:0|1){
   const code=(source:string)=>cells.push({id:"code-"+cells.length,cell_type:"code",metadata:{},execution_count:null,outputs:[],source});
   const tr=(en:string,vi:string)=>l?vi:en;
   const filename=topic.slug+".csv";
+  const review=reviews[id];
   const research=vietnamStudies[id];
   md("# "+guide.title[l]+"\n\n"+topic.question[l]+"\n\n["+paper.paper[0]+"](https://doi.org/"+paper.paper[2]+")\n\n"+paper.analysis![l]);
   md(tr("## 1. Audit the sample\nPut the downloaded CSV beside this notebook. Use a Python 3 kernel with numpy, pandas, matplotlib and scikit-learn. Run from the top when you change inputs; never fill a missing observation with zero.",
     "## 1. Kiểm tra dữ liệu\nĐặt tệp CSV đã tải cùng thư mục với sổ tay. Chọn môi trường Python 3 có numpy, pandas, matplotlib và scikit-learn. Mỗi lần thay dữ liệu, chạy lại từ đầu. Không tự thay giá trị thiếu bằng số 0.")+"\n\n"+guide.dataNote![l]);
-  if(research)md("### "+tr("Sources","Nguồn dữ liệu")+"\n\n"+research.sources.map(([name,url])=>"- ["+name+"]("+url+")").join("\n"));
+  if(review){
+    const [name,url,en,vi]=review.comparison;
+    md("### "+tr("Research design","Thiết kế nghiên cứu")+"\n\n"+review.mechanism[l]+"\n\n["+name+"]("+url+") · "+tr(en,vi)+"\n\n"+review.novelty[l]+"\n\n"+review.contribution[l]);
+    md("### "+tr("Closest precedent","Đối chiếu nghiên cứu trước")+"\n\n["+review.precedent[0]+"]("+review.precedent[1]+") · "+tr(review.precedent[2],review.precedent[3]));
+    md("### "+tr("Sources and definitions","Nguồn và định nghĩa")+"\n\n"+review.sources.map(([name,url])=>"- ["+name+"]("+url+")").join("\n")+"\n\n"+review.notation[l]);
+  } else if(research)md("### "+tr("Sources","Nguồn dữ liệu")+"\n\n"+research.sources.map(([name,url])=>"- ["+name+"]("+url+")").join("\n"));
   code(`from pathlib import Path
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -392,6 +401,13 @@ data = pd.DataFrame(rows)
 display(data.head())
 display(data.nunique())
 assert not data.duplicated().any()`);
+  if(review)code(id===287?
+    `assert not data.duplicated(["source","bank","year"]).any()
+display(data.groupby("source").agg(first=("year","min"),last=("year","max"),banks=("bank","nunique"),rows=("year","size")))`:
+    `assert not data.duplicated(["country","year"]).any()
+assert data.groupby("country").size().min() >= 15
+assert "VNM" in set(data.country)
+display(data.groupby("year").country.nunique())`);
   md(tr("## 2. Define the observation and construct inputs","## 2. Xác định đơn vị quan sát và lập biến")+"\n\n"+guide.procedure[l]+"\n\n"+guide.modes[l].map((name,i)=>"- mode = "+i+": "+name).join("\n"));
   code(`mode = 0
 assert mode in range(${guide.modes[l].length})
@@ -402,7 +418,109 @@ ${features}`);
   code(model+"\nresult = pd.DataFrame(out, columns="+JSON.stringify(guide.columns[l])+")\nassert len(result) and np.isfinite(result.iloc[:,1:].values).all()\ndisplay(result.head(10))");
   md(tr("## 4. Inspect the output\nMatch the first rows and the units against the app. The figure follows the row order; labels are in the table. Change mode in step 2 and rerun from there before comparing.",
     "## 4. Đọc kết quả\nĐối chiếu các dòng đầu và đơn vị với ứng dụng. Trục ngang theo thứ tự dòng, nhãn nằm ở cột đầu của bảng. Đổi chế độ ở bước 2 rồi chạy lại từ đó để so sánh."));
-  if(id===291){
+  if(review){
+    md("### "+tr("Which result would support the claim?","Kết quả nào ủng hộ giả thuyết?")+"\n\n$"+review.contrast[0]+"$\n\n"+tr(review.contrast[1],review.contrast[2]));
+    md("### "+tr("Vietnam: check the first setting","Việt Nam: đối chiếu ở cấu hình đầu tiên")+"\n\n"+review.example[l]);
+    md("### "+tr("Diagnostics for the selected specification","Kiểm tra kết quả của cấu hình đang chọn")+"\n\n"+review.report[l]);
+    if(id===94)code(`alerts = pd.DataFrame(predictions,columns=["country","year","full","base","event","ratio","flow"])
+display(pd.crosstab(alerts.ratio,alerts.flow))
+alerts["loss_gap"]=(alerts.full-alerts.event)**2-(alerts.base-alerts.event)**2
+display(alerts[alerts.country=="VNM"])
+display(alerts.groupby(pd.cut(alerts.full,[0,.1,.2,.4,.6,1],include_lowest=True),observed=True).event.agg(["size","mean"]))
+display(alerts.groupby("year").loss_gap.mean())
+assert (alerts.event==alerts.ratio*alerts.flow).all()
+compact = []
+for origin in range(2015,2025):
+    train,test = year<origin,year==origin
+    model = GradientBoostingClassifier(max_depth=2,n_estimators=50,min_samples_leaf=16,learning_rate=.05,random_state=5)
+    prob = model.fit(full[train,:-1],y[train]).predict_proba(full[test,:-1])[:,1]
+    ref = alerts[alerts.year==origin]
+    compact.append([origin,np.mean((prob-y[test])**2),np.mean((ref.full-ref.event)**2),np.mean((ref.base-ref.event)**2)])
+display(pd.DataFrame(compact,columns=["year","flow only + base","with gap","baseline"]).set_index("year"))`);
+    if(id===282)code(`errors = pd.DataFrame(predictions,columns=["country","year","joint","base","observed","users","lines"])
+errors["gap"]=abs(errors.joint-errors.observed)-abs(errors.base-errors.observed)
+display(errors.groupby([errors.users>0,errors.lines>0]).gap.agg(["size","mean","median"]))
+display(errors[errors.country=="VNM"])
+display(errors.groupby("year").gap.mean())
+from sklearn.preprocessing import SplineTransformer
+curve_check = []
+for origin in range(2014,2022):
+    train,test = year+h<origin,year==origin
+    spline = SplineTransformer(n_knots=4,degree=3,knots="quantile",include_bias=False)
+    curves = spline.fit(base[train,3:]).transform(base[:,3:])
+    flex = np.c_[base[:,:3],curves]
+    cross = (du-du[train].mean())*(db-db[train].mean())
+    # predict uses the current fold's train and test masks for standardization and ridge.
+    additive,joint = predict(flex),predict(np.c_[flex,cross])
+    gap = abs(joint-y[test])-abs(additive-y[test])
+    expansion = (du[test]>0)&(db[test]>0)
+    curve_check.append([origin,gap.mean(),gap[expansion].mean(),int(expansion.sum())])
+display(pd.DataFrame(curve_check,columns=["year","gap","both rising","count rising"]))`);
+    if(id===285)code(`paired = pd.DataFrame({"country":[r[0] for r in panel],"year":year,"broad":broad,"narrow":narrow,
+                       "change_jobs":jobs,"income":income})
+display(pd.crosstab(paired.broad,paired.narrow))
+paired["changed"]=paired.broad!=paired.narrow
+display(paired[paired.country=="VNM"])
+display(paired.groupby(pd.qcut(income,4),observed=True).changed.agg(["size","mean"]))
+display(paired[(paired.year-2000)%h==0].groupby("year").changed.mean())`);
+    if(id===287)code(`scores = pd.DataFrame(predictions,columns=["source","bank","year","horizon","growth","base","event"])
+scores["gap"]=(scores.growth-scores.event)**2-(scores.base-scores.event)**2
+display(scores.groupby(["source","horizon"]).gap.agg(["mean","size"]))
+lookup={(r["source"],r["bank"],int(r["year"])):r for r in rows}
+def fixed_label(r):
+    first=lookup[r.source,r.bank,r.year]
+    last=lookup[r.source,r.bank,r.year+r.horizon]
+    return int((float(last["npl"])-float(first["npl"]))/float(first["loan"])>=cut)
+scores["fixed"]=scores.apply(fixed_label,axis=1)
+display(pd.crosstab([scores.source,scores.event],scores.fixed))
+display(scores.pivot_table(index=["source","year"],columns="horizon",values="gap"))`);
+    if(id===94||id===282||id===285){
+      md(tr("### How much depends on which economies we observe?\nKeep each economy’s full history together. Resample economies, not independent rows, and give each year equal weight. Compare the 2.5th and 97.5th percentiles with the range after dropping each year. Predictions are held fixed. This is a conditional sensitivity check, not inference about future common shocks or model selection.",
+        "### Kết quả phụ thuộc vào thành phần mẫu đến đâu?\nGiữ nguyên chuỗi năm của từng nền kinh tế khi lấy mẫu lại, không rút từng dòng độc lập. Mỗi năm có trọng số bằng nhau. Đối chiếu khoảng từ phân vị 2,5 đến 97,5 với khoảng kết quả khi lần lượt bỏ một năm. Giữ nguyên dự báo đã có. Phép kiểm tra này không tính đến cú sốc chung trong tương lai hay sai số do chọn mô hình."));
+      const metric=id===94?"alerts, 'loss_gap'":id===282?"errors, 'gap'":"paired.assign(disagreement=100*paired.changed), 'disagreement'";
+      code(`frame, metric = ${metric}
+matrix = frame.pivot(index="country",columns="year",values=metric).astype(float)
+annual = matrix.mean()
+rng = np.random.default_rng(2026)
+v = matrix.to_numpy()
+weight = rng.multinomial(len(v), np.full(len(v),1/len(v)), size=1000)
+counts = weight @ np.isfinite(v).astype(float)
+totals = weight @ np.nan_to_num(v)
+draws = (totals[counts.min(axis=1)>0] / counts[counts.min(axis=1)>0]).mean(axis=1)
+leave_year = (annual.sum()-annual)/(len(annual)-1)
+display(pd.Series({"annual mean":annual.mean(),"p2.5":np.quantile(draws,.025),
+                   "p97.5":np.quantile(draws,.975),"omit year min":leave_year.min(),
+                   "omit year max":leave_year.max()}))`);
+    }
+    if(id===285)code(`for threshold in (0, .1, .25):
+    eligible = jobs <= -threshold
+    disagree = ((industry>0)!=(factory>0)) & eligible
+    print(threshold, pd.Series(100*disagree).groupby(year).mean().mean())`);
+    if(id===287){
+      md(tr("### Refit with the initial loan balance\nUse changes in nonperforming balances divided by initial loans for both training and testing. Hold the windows and predictors fixed. Compare two-year minus one-year loss gaps within each source and origin. A negative difference favors the delayed signal. Changes of event prevalence make raw scores across labels incomparable.",
+        "### Ước lượng lại với dư nợ đầu kỳ\nLấy phần thay đổi số dư nợ xấu chia cho dư nợ đầu kỳ, cả khi huấn luyện lẫn kiểm tra. Giữ nguyên khoảng thời gian và biến dự báo. Trong mỗi nguồn và năm gốc, lấy chênh lệch sai số ở kỳ hai năm trừ chênh lệch ở kỳ một năm. Giá trị âm ủng hộ giả thuyết tín hiệu xuất hiện muộn. Không so trực tiếp điểm Brier của hai cách gán nhãn vì tần suất biến cố có thể khác nhau."));
+      code(`sensitivity = []
+for h in (1,2):
+    label = np.array([int((float(lookup[src,b,t+h]["npl"])-float(lookup[src,b,t]["npl"]))
+                          /float(lookup[src,b,t]["loan"]) >= cut) for src,b,t in keys])
+    for src,t in scores[["source","year"]].drop_duplicates().itertuples(index=False,name=None):
+        tr = (a[:,0]<t-2)&(a[:,7]==0)
+        te = (a[:,0]==t)&(a[:,7]==int(src=="Q4"))
+        full = probability(a[tr,1:5],label[tr],a[te,1:5])
+        base = probability(a[tr,3:5],label[tr],a[te,3:5])
+        diff = np.mean((label[te]-full)**2-(label[te]-base)**2)
+        sensitivity.append([src,t,h,diff])
+fixed_scores = pd.DataFrame(sensitivity,columns=["source","year","horizon","gap"])
+def delay(frame):
+    gaps = frame.pivot_table(index=["source","year"],columns="horizon",values="gap")
+    return gaps[2]-gaps[1]
+display(pd.concat({"ratio":delay(scores),"initial loans":delay(fixed_scores)},axis=1))`);
+    }
+    code(`chart=result.set_index(result.columns[0]).iloc[:,:2]
+chart.plot(figsize=(11,4),marker=".",rot=45)
+plt.tight_layout()
+plt.show()`);
+  } else if(id===291){
     md(tr("### Verify the matched years\nCheck each source before pooling. A plan for 2024 in a 2023 report is not 2023 use. Compare the HDB and VPB passages and reconcile both cost ratios. Never treat an unselected year as evidence against adoption.",
       "### Kiểm tra năm ghép dữ liệu\nĐối chiếu từng nguồn trước khi gộp. Kế hoạch cho năm 2024 trong báo cáo 2023 không chứng minh dịch vụ đã vận hành năm 2023. So sánh hai đoạn của HDB và VPB, tính lại cả hai tỷ lệ. Năm không có trong mẫu không phải bằng chứng ngân hàng chưa triển khai."));
     code(`assert not data.duplicated(["bank","year"]).any()
@@ -468,8 +586,8 @@ ax.set_title(${JSON.stringify(guide.title[l])})
 ax.set_xlabel("${tr("Result row","Dòng kết quả")}")
 plt.tight_layout()
 plt.show()`);
-  if(research){
-    md("## 5. "+tr("Sensitivity across specifications","Kiểm tra độ nhạy theo từng cách ước lượng")+"\n\n"+research.report[l]);
+  if(research||review){
+    md("## 5. "+tr("Sensitivity across specifications","Kiểm tra độ nhạy theo từng cách ước lượng")+"\n\n"+(review??research)!.report[l]);
     code(`def compare_modes(mode):
     rows = [r.copy() for r in source_rows]
     out = []
@@ -480,7 +598,7 @@ ${(features+"\n"+model).split("\n").map(line=>"    "+line).join("\n")}
 variants = {label: compare_modes(i) for i,label in enumerate(${JSON.stringify(guide.modes[l])})}
 pd.testing.assert_frame_equal(result, list(variants.values())[mode])
 display(pd.concat(variants).round(5))`);
-    md("## 6. "+tr("Beyond this pilot","Mở rộng ngoài mẫu thực hành")+"\n\n"+research.extension[l]+"\n\n"+research.protocol[l]);
+    md("## 6. "+tr("Falsification and extension","Kiểm tra phản chứng và mở rộng")+"\n\n"+(review?review.extension[l]:research!.extension[l]+"\n\n"+research!.protocol[l]));
   }
   if(id===225){
     md(tr("### Fixed cohort and merger check\nUse the same banks in every eligible year. Recalculate both denominators, then compare first negative gaps. In the last year combine the first two lenders without changing total lending. Verify the HHI identity.",
@@ -508,7 +626,8 @@ assert np.isclose(delta, 2 * (100*v[0]/v.sum()) * (100*v[1]/v.sum()))
 print('Δ HHI:',delta)
 metrics.to_csv('bank-metrics.csv',index=False)`);
   }
-  md(tr("## 5. Report limits and plan a robustness check","## 5. Nêu giới hạn và kiểm tra độ bền")+"\n\n"+guide.extension[l]+"\n\n"+topic.design[l]);
+  if(review)md("## 7. "+tr("Report the findings","Trình bày kết quả")+"\n\n"+review.report[l]);
+  else md(tr("## 5. Report limits and plan a robustness check","## 5. Nêu giới hạn và kiểm tra độ bền")+"\n\n"+guide.extension[l]+"\n\n"+topic.design[l]);
   code('result.to_csv("'+topic.slug+'-results-"+str(mode)+".csv",index=False,encoding="utf-8-sig")');
   return {nbformat:4,nbformat_minor:5,metadata:{kernelspec:{name:"python3",language:"python",display_name:"Python 3"}},cells};
 }

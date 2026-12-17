@@ -22,7 +22,7 @@ import { CreditLab } from "@/sites/learn/components/CreditLab";
 import { creditStudies } from "@/sites/learn/lib/researchGallery/theses/credit-labs/studies";
 import { auth } from "../../../../../auth";
 import { CasePreview, ThesisPreview } from "@/sites/learn/components/CasePreview";
-import { ResearchGallery, ResearchStudy } from "@/sites/learn/components/ResearchGallery";
+import { ResearchGallery } from "@/sites/learn/components/ResearchGallery";
 import { ResearchPapers } from "@/sites/learn/components/ResearchPapers";
 import { ThesisBrief, ThesisCatalog } from "@/sites/learn/components/FintechTheses";
 import { ThesisLab } from "@/sites/learn/components/ThesisDeepStudy";
@@ -31,9 +31,10 @@ import { translator, type LearnLanguage } from "@/sites/learn/lib/language";
 import { getLearnLanguage } from "@/sites/learn/lib/languageServer";
 import { learnCaseItems } from "@/sites/learn/lib/navigation";
 import { rehypeLearnCode } from "@/sites/learn/lib/rehypeLearnCode";
-import { getResearchTopic, researchTopicHref } from "@/sites/learn/lib/researchGallery";
+import { getResearchTopic } from "@/sites/learn/lib/researchGallery";
 import { isResearchField, researchFields } from "@/sites/learn/lib/researchGallery/fields";
-import { countTheses, getThesis, relocatedThesis, relocatedThesisGroups, thesisCatalogs, thesisRootFor } from "@/sites/learn/lib/researchGallery/theses";
+import { relocatedThesisGroups } from "@/sites/learn/lib/researchGallery/theses";
+import { countTheses, getThesis, thesisCatalogs, thesisRootFor } from "@/sites/learn/lib/researchGallery/theses/published";
 import { accessLabels, type Access } from "@/sites/learn/lib/researchGallery/theses/model";
 import { noveltyLevels, type NoveltyLevel } from "@/sites/learn/lib/researchGallery/theses/novelty";
 import { getStudyCase, type CaseSlug } from "@/sites/learn/lib/useCases";
@@ -51,7 +52,7 @@ type Props = {
 
 function findRoute(slug: string[] = []) {
   const [field, topic] = slug;
-  if(slug.length===1&&field==="ecommerce")permanentRedirect("/use-cases/business/theses?group=ecommerce");
+  if(slug.length===1&&field==="ecommerce")permanentRedirect("/use-cases/business/theses");
   if(slug.length===1&&field==="workspace")return {kind:"workspace"} as const;
   if(slug.length===1&&field==="data-library")return {kind:"data-library"} as const;
   if (!slug.length) return { kind: "index" } as const;
@@ -70,14 +71,12 @@ function findRoute(slug: string[] = []) {
     if (slug.length === 3 && topic === "theses" && slug[2]) {
       const thesis = getThesis(slug[2], field);
       if (thesis) return { kind: "thesis", field, ...thesis } as const;
-      const moved = field === "fintech" ? relocatedThesis(slug[2]) : undefined;
-      if (moved) permanentRedirect(`${thesisRootFor(moved)}/${slug[2]}`);
     }
     if (slug.length === 2 && topic) {
       if (topic === "examples") return { kind: "field", field } as const;
       if (topic === "papers") return { kind: "papers", field } as const;
       const study = getResearchTopic(field, topic);
-      if (study) return { kind: "research", study } as const;
+      if (study) redirect(thesisRootFor(field));
     }
   }
   if (slug.length === 1) {
@@ -152,10 +151,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
   const study = route.kind === "practice" ? getStudyCase(route.item.slug) : undefined;
   const field = route.kind === "field" ? researchFields[route.field] : undefined;
-  const research = route.kind === "research" ? route.study : undefined;
   return {
-    title: `${research?.title[lang] ?? field?.title[lang] ?? study?.headline[lang] ?? (lang ? "Thư viện đề tài nghiên cứu" : "Research idea gallery")} | Learning Hub`,
-    description: research?.idea[lang] ?? field?.description[lang] ?? study?.brief[lang],
+    title: `${field?.title[lang] ?? study?.headline[lang] ?? (lang ? "Thư viện đề tài nghiên cứu" : "Research idea gallery")} | Learning Hub`,
+    description: field?.description[lang] ?? study?.brief[lang],
   };
 }
 
@@ -189,20 +187,11 @@ export default async function UseCasesPage({ params, searchParams }: Props) {
     <h1 className="mb-4 mt-2 text-balance text-[30px] font-semibold leading-tight sm:text-[38px]">{route.credit.title[lang]}</h1>
     <CreditLab key={route.topic.id} id={route.topic.id} l={lang}/>
   </article>;
-  if (route.kind === "thesis" || route.kind === "research" || route.kind === "practice") {
+  if (route.kind === "thesis" || route.kind === "practice") {
     const session = await auth();
     if (!(session?.user as { id?: string } | undefined)?.id) {
       if (route.kind === "thesis") return <ThesisPreview topic={route.topic} field={route.field} l={lang}
         hasLab={Boolean(reports[route.topic.id] || (route.field === "fintech" && (detailedFintech[route.topic.slug] || creditStudies[route.topic.id])))}/>;
-      if (route.kind === "research") {
-        const topic = route.study;
-        return <CasePreview l={lang} title={topic.title} question={topic.question} summary={topic.idea}
-          path={researchTopicHref(topic)} back={`/use-cases/${topic.field}/examples`}
-          contents={["Sign in for the sources, research design, analysis steps, results or proposed deliverables, limitations and references.",
-            "Đăng nhập để xem nguồn dữ liệu, thiết kế nghiên cứu, từng bước phân tích, kết quả hoặc sản phẩm dự kiến, giới hạn và tài liệu tham khảo."]}>
-          <p>{topic.scope[lang]}</p>
-        </CasePreview>;
-      }
       const slug=route.item.slug;
       const study=getStudyCase(slug);
       const Workspace=caseWorkspaces[slug];
@@ -239,7 +228,6 @@ export default async function UseCasesPage({ params, searchParams }: Props) {
     const query = typeof q === "string" ? q.slice(0, 120).trim() : "";
     return <ResearchGallery field={route.kind === "field" ? route.field : undefined} language={language} query={query} />;
   }
-  if (route.kind === "research") return <ResearchStudy topic={route.study} language={language} />;
 
   const { item } = route;
   const t = translator(language);

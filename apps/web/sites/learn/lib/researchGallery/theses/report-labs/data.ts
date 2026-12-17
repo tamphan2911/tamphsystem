@@ -1,3 +1,6 @@
+import flows from "../reviewed/94.json";
+import networks from "../reviewed/282.json";
+import employment from "../reviewed/285.json";
 import { financeStudies } from "../finance-studies";
 import bankPerformance from "../finance-studies/bank-performance/samples.json";
 import { vietnamTables } from "../vietnam-studies/tables";
@@ -15,6 +18,9 @@ import weekly from "./weekly.json";
 import observations from "./observations.json";
 export type ReportTable = (string|number|null)[][];
 export function observationsFor(id:number):ReportTable {
+  if(id===94)return flows;
+  if(id===282)return networks;
+  if(id===285)return employment;
   const sourceId=financeStudies[id]?.sourceId;
   if(sourceId!==undefined) return observationsFor(sourceId);
   if(id in bankPerformance)return (bankPerformance as Record<number,ReportTable>)[id]!;

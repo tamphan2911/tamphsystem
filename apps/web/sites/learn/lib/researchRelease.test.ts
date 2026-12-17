@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import {getThesis as publishedStudy,thesisCatalogs as published} from "./researchGallery/theses/published";
+import {reviews} from "./researchGallery/theses/reviewed";
+import {marketInputs} from "./researchGallery/theses/market-labs/inputs";
 import {parseDraft} from "./researchGallery/theses/draft";
 import {fitsPlan,planning} from "./researchGallery/theses/planning";
 import {isPublicLearnPath} from "./publicRoutes";
@@ -77,5 +80,49 @@ test("Project drafts reject owner fields, unknown steps, invalid text and oversi
   assert.deepEqual(parseDraft({question:"Câu hỏi",done:[2,2,0]}),{question:"Câu hỏi",done:[2,0]});
   for(const bad of [[],{userId:"x"},{done:[-1]},{done:[6]},{done:[1.5]},{notes:"x".repeat(12001)},{model:"x\0y"}]){
     assert.equal(parseDraft(bad),null);
+  }
+});
+
+test("Only reviewed studies are reachable from the publication catalog",()=>{
+  const topics=Object.values(published).flatMap(groups=>groups.flatMap(g=>g.topics));
+  assert.deepEqual(topics.map(t=>t.id).sort((a,b)=>a-b),[94,282,285,287]);
+  for(const {topic,field} of catalogEntries){
+    const entry=publishedStudy(topic.slug,field);
+    const study=reviews[topic.id];
+    if(!study){assert.equal(entry,undefined);continue;}
+    assert.deepEqual(entry?.topic.title,study.title);
+    assert.deepEqual(entry?.topic.novelty.rationale,study.novelty);
+    for(const l of [0,1] as const){
+      assert(study.example[l]&&study.contribution[l]&&study.extension[l]);
+      const lab=marketInputs(topic.id,l)!;
+      assert.equal(lab.initial.length,study.modes[l].length);
+      assert(lab.initial.every(rows=>rows.length>0));
+      assert(lab.initial[0]!.some(row=>lab.initial.every(mode=>mode.some(r=>r[0]===row[0]))));
+    }
+  }
+});
+
+test("Replication panels retain source keys, observed years and Vietnamese coverage",()=>{
+  for(const groups of Object.values(published))for(const {topics} of groups)for(const topic of topics){
+    const [, ...rows]=dataTable(topic)!;
+    const country=topic.id<287;
+    const units=new Map<string,Set<number>>();
+    for(const row of rows){
+      const key=country?String(row[0]):row.at(-1)+":"+row[0];
+      const years=units.get(key)??new Set<number>();
+      assert(!years.has(Number(row[1])),key);
+      years.add(Number(row[1]));
+      units.set(key,years);
+      assert(row.slice(1,country?row.length:-1).every(x=>x!==null&&x!==""&&Number.isFinite(Number(x))));
+    }
+    if(country){
+      assert(units.size>=140&&units.has("VNM"));
+      assert(Array.from(units.values()).every(years=>years.size>=15));
+    }else{
+      assert.equal(rows.filter(r=>r.at(-1)==="HV").length,585);
+      assert.equal(rows.filter(r=>r.at(-1)==="Q4").length,186);
+      assert.equal(Array.from(units.keys()).filter(k=>k.startsWith("HV:")).length,43);
+      assert.equal(Array.from(units.keys()).filter(k=>k.startsWith("Q4:")).length,27);
+    }
   }
 });

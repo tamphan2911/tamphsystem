@@ -2,7 +2,8 @@ import { ArrowLeft, ArrowRight, ExternalLink, Search } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { LearnLanguage } from "../lib/language";
-import { countTheses, filterTheses, paperHref, regions, thesisCatalogs, thesisRootFor, topicHref } from "../lib/researchGallery/theses";
+import { countTheses, filterTheses, paperHref, regions, thesisCatalogs, thesisRootFor, topicHref } from "../lib/researchGallery/theses/published";
+import { reviews } from "../lib/researchGallery/theses/reviewed";
 import { fieldIds, researchFields, type ResearchField } from "../lib/researchGallery/fields";
 import { accessLabels, topicAccess, type Access, type Group, type Topic } from "../lib/researchGallery/theses/model";
 import { noveltyLevels, type NoveltyLevel } from "../lib/researchGallery/theses/novelty";
@@ -25,10 +26,9 @@ export function ThesisLinks({ language, field }: { language: LearnLanguage; fiel
   const l = language === "vi" ? 1 : 0;
   return (
     <nav aria-label={l ? "Đề tài khóa luận theo ngành" : "Thesis topics by field"} className="mt-5 flex flex-wrap gap-x-5 gap-y-1 border-l-2 border-learn-accent pl-4">
-      <Link className={linkStyle} href="/use-cases/business/theses?group=ecommerce">{l?"Thương mại điện tử":"E-commerce"}</Link>
       <Link className={linkStyle} href="/use-cases/workspace">{l?"Nghiên cứu của tôi":"My research"}</Link>
       <Link className={linkStyle} href="/use-cases/data-library">{l?"Thư viện dữ liệu":"Data library"}</Link>
-      {(field ? [field] : fieldIds).map((id) => <Link key={id} href={thesisRootFor(id)} className={`${linkStyle} min-h-9 text-[14px]`}>{researchFields[id].title[l]} · {countTheses(id)} {l ? "đề tài" : "topics"}<ArrowRight size={14} aria-hidden="true" /></Link>)}
+      {(field ? [field] : fieldIds).map((id) => <Link key={id} href={thesisRootFor(id)} className={`${linkStyle} min-h-9 text-[14px]`}>{researchFields[id].title[l]} · {countTheses(id)} {l ? "đề tài" : countTheses(id)===1?"topic":"topics"}<ArrowRight size={14} aria-hidden="true" /></Link>)}
     </nav>
   );
 }
@@ -64,16 +64,12 @@ export function ThesisCatalog({ field, language, query, group, access, novelty,f
         <Link href="/use-cases" className={`${linkStyle} min-h-9`}><ArrowLeft size={16} aria-hidden="true" />{l ? "Thư viện nghiên cứu" : "Research gallery"}</Link>
         <Link href="/use-cases/workspace" className={linkStyle}>{l?"Nghiên cứu của tôi":"My research"}{saved?.length?" · "+saved.length:""}</Link>
         <Link href="/use-cases/data-library" className={linkStyle}>{l?"Thư viện dữ liệu":"Data library"}</Link>
-        <Link href={`/use-cases/${field}/examples`} className={`${linkStyle} min-h-9`}>{l ? "Tình huống nghiên cứu" : "Research cases"}</Link>
         <Link href={`/use-cases/${field}/papers`} className={`${linkStyle} min-h-9`}>{l ? "Thư viện bài báo" : "Paper library"}</Link>
       </nav>
       <header className="border-b border-learn-border pb-5 pt-3">
         <h1 className="text-[32px] font-semibold leading-tight sm:text-[43px]">{l ? `Đề tài khóa luận: ${title}` : `${title} thesis topics`}</h1>
-        <p className="mt-3 max-w-3xl text-[15px] leading-7 text-learn-muted">{l ? `${count} đề tài dùng dữ liệu thật, ưu tiên ứng dụng tại Việt Nam. Mỗi đề tài có bài báo tham khảo, nguồn dữ liệu, cách đánh giá và đề xuất ứng dụng web.` : `${count} real-data proposals, with Vietnam applications prioritized. Each brief includes a published reference, a data route, an evaluation design, and a web app.`}</p>
-        {field === "fintech" && <p className="mt-3 text-[14px] text-learn-muted">
-          <Link href={root + "?q=Q1"} className={linkStyle}>{l ? "Nghiên cứu có bài báo Q1 truy cập mở" : "Studies with Q1 open-access papers"} <ArrowRight size={14}/></Link>
-          {" · "}{l ? "Theo ngành trong Scopus CiteScore 2025. Các đề xuất còn lại chỉ có tài liệu nền." : "By subject in Scopus CiteScore 2025. Other proposals have background reading only."}
-        </p>}
+        <p className="mt-3 max-w-3xl text-[15px] leading-7 text-learn-muted">{l ? `${count} đề tài có dữ liệu Việt Nam. Mỗi đề tài đối chiếu với nghiên cứu trước, nêu đóng góp cần kiểm chứng và kèm dữ liệu, sổ tay Jupyter cùng ứng dụng thực hành.` : `${count} ${count===1?"study":"studies"} with Vietnamese data. Each guide compares prior work, defines a contribution to test, and includes data, a Jupyter notebook and a working app.`}</p>
+
       </header>
       <form action={root} method="get" role="search" className="grid items-end gap-3 border-b border-learn-border py-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.2fr)_repeat(3,minmax(0,1fr))_auto]">
         <label className="grid min-w-0 gap-1 text-[13px] font-medium">{l ? "Từ khóa" : "Keywords"}<input name="q" type="search" maxLength={120} defaultValue={query} placeholder={l ? "Ví dụ: dự báo, NLP, tín dụng" : "e.g. forecasting, NLP, credit"} className="learn-input min-h-10 w-full min-w-0 rounded-md px-3 text-[14px]" /></label>
@@ -114,9 +110,9 @@ export function ThesisCatalog({ field, language, query, group, access, novelty,f
                 <Link data-thesis-topic={topic.id} href={topicHref(topic, field)} className="learn-action grid min-w-0 grid-cols-[3ch_minmax(0,1fr)_1rem] items-start gap-x-3 rounded-md px-1 py-2.5 hover:bg-learn-hover sm:grid-cols-[3ch_minmax(0,1fr)_11rem_1rem] sm:items-center">
                   <span className="text-[13px] tabular-nums text-learn-muted">{topic.id}</span>
                   <div className="min-w-0"><h3 className="break-words text-[15px] font-semibold">{topic.title[l]}</h3>
-                    <p className="mt-0.5 break-words text-[13px] leading-5 text-learn-muted">{topic.method}</p>
+                    <p className="mt-0.5 break-words text-[13px] leading-5 text-learn-muted">{reviews[topic.id]?.method[l]??topic.method}</p>
                     {(field === "fintech" || reports[topic.id]) && <div className="mt-1 flex flex-wrap gap-x-3 text-[12px] font-medium text-learn-accent">
-                      <span>{studyFrame(topic.id)?.label[l]}</span>
+                      <span>{reviews[topic.id]?.dataNote[l].split(". ")[0]}</span>
                       {primaryStudies[topic.id] && <span>CiteScore Q1 · {l ? "Truy cập mở" : "Open access"}</span>}
                       {(detailedFintech[topic.slug] || creditStudies[topic.id] || reports[topic.id]) && <span>{l ? "Hướng dẫn và ứng dụng thực hành" : "Research guide and working app"}</span>}
                     </div>}
@@ -142,7 +138,8 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 export function ThesisBrief({ field, group, language, topic }: { field: ResearchField; group: Group; language: LearnLanguage; topic: Topic }) {
   const l = language === "vi" ? 1 : 0;
   const study = field === "fintech" ? detailedFintech[topic.slug] : undefined;
-  const scope = field === "fintech" ? studyFrame(topic.id) : undefined;
+  const review = reviews[topic.id];
+  const scope = !review && field === "fintech" ? studyFrame(topic.id) : undefined;
   return (
     <article className={maxWidth} lang={language} data-thesis-brief={topic.id}>
       <Link href={`${thesisRootFor(field)}?group=${group.slug}`} className={`${linkStyle} min-h-9 text-[14px]`}><ArrowLeft size={16} aria-hidden="true" />{l ? "Về nhóm đề tài" : "Back to topic group"}</Link>
@@ -161,7 +158,7 @@ export function ThesisBrief({ field, group, language, topic }: { field: Research
           <dl>{planLabels(topic,l).map(([k,v])=><div key={k} className="grid gap-1 py-1 sm:grid-cols-2"><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         </details>
         <StudyCourses topic={topic} group={group.slug} l={l}/>
-        <StudyDesign topic={topic} l={l}/>
+        {!review&&<StudyDesign topic={topic} l={l}/>}
         {reports[topic.id] ? <ReportGuide topic={topic} field={field} l={l}/> : field==="fintech" && creditStudies[topic.id] ? <CreditGuide topic={topic} l={l}/> : study ? <ThesisDeepStudy topic={topic} study={study} language={language} /> : <>
         <Section title={l ? "Mức độ mới của đề tài" : "Proposed novelty"}>
           <NoveltyTag level={topic.novelty.level} l={l} />

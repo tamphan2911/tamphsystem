@@ -1,3 +1,5 @@
+import { reviews } from "../lib/researchGallery/theses/reviewed";
+import { marketInputs } from "../lib/researchGallery/theses/market-labs/inputs";
 import { vietnamStudies } from "../lib/researchGallery/theses/vietnam-studies";
 import { ConcentrationGuide } from "./ConcentrationGuide";
 import Link from "next/link";
@@ -23,6 +25,79 @@ export function ReportGuide({topic,field="fintech",l}:{topic:Topic;field?:Resear
   const id=topic.id,p=reports[id]!,paper=primaryStudies[id]!,table=observationsFor(id);
   const tr=(a:string,b:string)=>l?b:a;
   const path="/api/learn/theses/"+topic.slug+"/";
+  const review=reviews[id];
+  if(review){
+    const app=marketInputs(id,l)!;
+    const [name,url,en,vi]=review.comparison;
+    const reference=id===287?"Q4 2022 +2":id===285?"2021":app.initial[0]!.at(-1)![0];
+    const shown=app.initial.map(rows=>rows.find(row=>row[0]===reference));
+    const number=(x:number)=>x.toLocaleString(l?"vi-VN":"en-US",{maximumFractionDigits:6});
+    return <div data-report-guide={id} className="min-w-0 break-words text-[15px] leading-7">
+      <section className={section} id="study-proxy">
+        <h2 className={heading}>1. {tr("Mechanism and rival explanation","Cơ chế và cách giải thích khác")}</h2>
+        <p>{review.mechanism[l]}</p>
+        <h3 className="font-semibold">{tr("Evidence and limits","Bằng chứng và giới hạn")}</h3>
+        <p><a className={link} href={paperHref(paper.paper)}>{paper.paper[0]}</a> · {paper.paper[1]}</p>
+        <p>{paper.analysis?.[l]}</p>
+        <p><a className={link} href={url}>{name}</a> · {tr(en,vi)}</p>
+        <a className={link+" text-sm"} href={paper.journal.rank}>Scopus CiteScore 2025 · {paper.journal.subject[l]}</a>
+        <aside className="space-y-1 border-l-2 border-learn-accent pl-4">
+          <h3 className="font-semibold">{tr("Work through one Vietnamese observation","Đọc số liệu Việt Nam từng bước")}</h3>
+          <p>{review.example[l]}</p>
+        </aside>
+      </section>
+      <section className={section}>
+        <h2 className={heading}>2. {tr("Novelty assessment","Đánh giá tính mới")}</h2>
+        <p><a className={link} href={review.precedent[1]}>{review.precedent[0]}</a> · {tr(review.precedent[2],review.precedent[3])}</p>
+        <p>{review.novelty[l]}</p>
+        <h3 className="font-semibold">{tr("Expected contribution","Đóng góp kỳ vọng")}</h3>
+        <p>{review.contribution[l]}</p>
+        <p className="text-sm text-learn-muted">{tr("Before claiming priority, check recent papers using the same outcome, sample and benchmark. Record the closest competing result.","Trước khi khẳng định tính mới, tìm các bài gần đây dùng cùng biến kết quả, mẫu và mô hình đối chứng. Ghi lại kết quả gần nhất với đề xuất.")}</p>
+      </section>
+      <section className={section}>
+        <h2 className={heading}>3. {tr("Replication data","Dữ liệu tái lập")}</h2>
+        <p>{review.dataNote[l]}</p>
+        <p>{tr("These files reproduce the Learn analysis, not the original authors’ estimates.","Các tệp này tái lập phân tích trên Learn, không phải kết quả gốc của nhóm tác giả.")}</p>
+        <div className="flex flex-wrap gap-3">
+          <a className={button} href={path+"data.csv"}><Download size={16}/>CSV · {number(table.length-1)}</a>
+          <a className={button} href={path+(l?"vi":"en")+".ipynb"}><Download size={16}/>Jupyter · {l?"VI":"EN"}</a>
+          <Link className={button} href={"/use-cases/data-library?topic="+id}>{tr("Variable dictionary","Từ điển biến")}</Link>
+        </div>
+        <ul className="text-sm">{review.sources.map(([label,href])=><li key={href}><a className={link} href={href}>{label}</a></li>)}</ul>
+      </section>
+      <section className={section}>
+        <h2 className={heading}>4. {review.method[l]}</h2>
+        <p>{review.notation[l]}</p>
+        <div className="max-w-full overflow-x-auto rounded-md bg-learn-raised px-3" dangerouslySetInnerHTML={{__html:katex.renderToString(review.equation,{displayMode:true})}}/>
+        <p>{review.procedure[l]}</p>
+        <h3 className="font-semibold">{tr("Which result would support the claim?","Kết quả nào ủng hộ giả thuyết?")}</h3>
+        <div className="max-w-full overflow-x-auto rounded-md bg-learn-raised px-3" dangerouslySetInnerHTML={{__html:katex.renderToString(review.contrast[0],{displayMode:true})}}/>
+        <p>{tr(review.contrast[1],review.contrast[2])}</p>
+      </section>
+      <section className={section}>
+        <h2 className={heading}>5. {tr("Results and sensitivity","Kết quả và độ nhạy")}</h2>
+        <p>{review.interpret[l]}</p>
+        <div className="overflow-auto"><table className="w-full text-left text-sm tabular-nums">
+          <caption className="pb-2 text-left">{app.columns[0]} · {reference}</caption>
+          <thead><tr>{[tr("Setting","Thiết lập"),...app.columns.slice(1)].map(c=><th key={c} className="p-2">{c}</th>)}</tr></thead>
+          <tbody>{shown.map((r,i)=><tr key={i} className="border-t border-learn-border"><th className="p-2">{app.modes[i]}</th>
+            {r?r.slice(1).map((v,j)=><td key={j} className="p-2">{number(Number(v))}</td>):<td colSpan={3}>{tr("Outside coverage","Ngoài phạm vi")}</td>}
+          </tr>)}</tbody>
+        </table></div>
+      </section>
+      <section className={section}>
+        <h2 className={heading}>6. {tr("Falsification and extension","Kiểm tra phản chứng và mở rộng")}</h2>
+        <p>{review.extension[l]}</p>
+        <h3 className="font-semibold">{tr("What to report","Cách trình bày kết quả")}</h3>
+        <p>{review.report[l]}</p>
+      </section>
+      <section className={section}>
+        <h2 className={heading}>7. {tr("Model laboratory","Thực hành với mô hình")}</h2>
+        <p>{review.product[l]}</p>
+        <Link className={button} href={topicHref(topic,field)+"/lab"}>{tr("Open lab","Mở ứng dụng")}<ArrowRight size={16}/></Link>
+      </section>
+    </div>;
+  }
   const study=marketStudies[id];
   const research=vietnamStudies[id];
   const sec=[18,19,21,22,23,118,119,120].includes(id);

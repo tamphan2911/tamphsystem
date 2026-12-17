@@ -65,13 +65,13 @@ export const regions: Record<string, readonly [string, string]> = {
 const normalize = (value: string) => value.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d");
 const marketPriority = (region: string) => region === "VN" ? 0 : region === "VN + Global" ? 1 : 2;
 
-export function filterTheses(field: ResearchField, query: string, group?: string, access?: Access, novelty?: NoveltyLevel) {
+export function filterTheses(field: ResearchField, query: string, group?: string, access?: Access, novelty?: NoveltyLevel, catalogs = thesisCatalogs) {
   const words = normalize(query).split(/\s+/).filter(Boolean);
-  return thesisCatalogs[field].filter((item) => !group || group === item.slug).map((item) => ({ ...item, topics: item.topics.filter((topic) => {
+  return catalogs[field].filter((item) => !group || group === item.slug).map((item) => ({ ...item, topics: item.topics.filter((topic) => {
     const availability = topicAccess(topic);
     if (access && availability !== access) return false;
     if (novelty && topic.novelty.level !== novelty) return false;
-    const scope = field === "fintech" ? studyFrame(topic.id)?.label : undefined;
+    const scope = catalogs===thesisCatalogs && field === "fintech" ? studyFrame(topic.id)?.label : undefined;
     const review = primaryStudies[topic.id] ? "Scopus CiteScore Q1 open access truy cập mở" : "";
     const content = normalize([topic.id, review, ...(scope ?? []), ...(regions[topic.region] ?? []), ...topic.title, ...topic.question, ...topic.sample, ...item.label, topic.method, ...topic.paper, ...accessLabels[availability], ...noveltyLevels[topic.novelty.level].label, ...topic.sources.map(({ name }) => name)].join(" "));
     return words.every((term) => content.includes(term));

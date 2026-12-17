@@ -1,6 +1,7 @@
 import type { LocalText } from "../../fields";
 import { vietnamStudies } from "../vietnam-studies";
 import { regionalStudies } from "../regional-studies";
+import { reviews } from "../reviewed";
 import { financeStudies } from "../finance-studies";
 import type { Exercise } from "../report-labs/studies";
 
@@ -28,6 +29,7 @@ export const marketStudies: Partial<Record<number,MarketStudy>> = {
   ...firmStudies,
   ...countryStudies,
   ...seriesStudies,
+  ...reviews,
   29: {
     title: ["Fund overlap network","Mạng lưới trùng danh mục"],
     modes: [["J ≥ 0.25","J ≥ 0.40","J ≥ 0.55"],["J ≥ 0,25","J ≥ 0,40","J ≥ 0,55"]],
