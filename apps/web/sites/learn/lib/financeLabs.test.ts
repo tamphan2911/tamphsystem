@@ -77,6 +77,23 @@ test("Vietnam labs compare the same observation across modes and keep missing ho
   assert.equal(html.split("No matching observation").length-1,2);
 });
 
+test("Bank validation keeps reporting panels apart and does not impute merger costs",()=>{
+  for(const id of [287,289]){
+    const rows=observationsFor(id).slice(1);
+    assert.equal(new Set(rows.map(r=>[r.at(-1),r[0],r[1]].join("/"))).size,771);
+    assert.equal(rows.filter(r=>r.at(-1)==="Q4").length,186);
+    for(const mode of fit(id))assert(mode.some(r=>r[0].startsWith("Q4 ")));
+  }
+  const deals=observationsFor(290).slice(1);
+  assert.equal(deals.find(r=>r[0]==="MSB"&&r[1]===2016)?.[3],81464+72948+675955);
+  assert.equal(deals.find(r=>r[0]==="MSB"&&r[1]===2017)?.[3],130880+35179+640331);
+  for(const mode of fit(290)){
+    assert.equal(mode.filter(r=>r[0].startsWith("BIDV NPL")).length,4);
+    assert(!mode.some(r=>r[0].startsWith("BIDV Cost")));
+  }
+  assert.equal(new Set(observationsFor(291).slice(1).map(r=>r[0])).size,16);
+});
+
 test("Censored receivables never enter retention estimates",()=>{
   const data=observationsFor(294).slice(1);
   const eligible=data.filter(r=>Number(r[5])>0&&Number(r[6])>0);

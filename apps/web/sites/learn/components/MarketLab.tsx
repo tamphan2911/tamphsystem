@@ -17,6 +17,7 @@ export function MarketLab({id,l,modes,columns,chart,initial,code,sklearn,interpr
   const tr=(en:string,vi:string)=>l?vi:en;
   const [mode,setMode]=useState(0);
   const [query,setQuery]=useState("");
+  const [cohort,setCohort]=useState("");
   const [page,setPage]=useState(0);
   const [sort,setSort]=useState(false);
   const [fits,setFits]=useState<Record<number,Row[]>>({});
@@ -26,7 +27,8 @@ export function MarketLab({id,l,modes,columns,chart,initial,code,sklearn,interpr
   useEffect(()=>()=>{worker.current?.terminate()},[]);
   const all=fits[mode]??initial[mode]!;
   const comparison=id>=287&&id<=298?{mode,labels:modes,results:initial.map((saved,i)=>fits[i]??saved)}:undefined;
-  const filtered=all.filter(r=>r[0].toLowerCase().includes(query.toLowerCase().trim()));
+  const cohorts=id===287||id===289?["HV","Q4"]:id===290?["SHB","HDB","MSB","BIDV"]:[];
+  const filtered=all.filter(r=>(!cohort||r[0].startsWith(cohort+" "))&&r[0].toLowerCase().includes(query.toLowerCase().trim()));
   if(sort)filtered.sort((a,b)=>b[1]-a[1]);
   const rows=filtered.slice(page*limit,(page+1)*limit);
   const fmt=(n:number)=>n.toLocaleString(l?"vi-VN":"en-US",{maximumFractionDigits:5});
@@ -60,7 +62,7 @@ export function MarketLab({id,l,modes,columns,chart,initial,code,sklearn,interpr
     running?tr("Running Python locally…","Đang chạy Python trên trình duyệt…"):
     fits[mode]&&id===68&&mode!==0?tr("Scored in this browser","Đã chấm điểm trên trình duyệt"):
     fits[mode]?tr("Refitted in this browser","Đã ước lượng lại tại trình duyệt"):tr("Saved model fit","Kết quả đã ước lượng");
-  const reset=()=>{stop();setFits({});setMode(0);setQuery("");setPage(0);setSort(false);setError(false)};
+  const reset=()=>{stop();setFits({});setMode(0);setQuery("");setCohort("");setPage(0);setSort(false);setError(false)};
   const line=chart==="line";
   const paired=chart!=="bars";
   const plot=line?filtered:rows;
@@ -98,6 +100,14 @@ export function MarketLab({id,l,modes,columns,chart,initial,code,sklearn,interpr
       <span role="status" data-fit-state={running?"busy":error?"error":fits[mode]?"fitted":"saved"}>{status}</span>
     </div>
     {sampleNote&&<p className="border-l-2 border-learn-accent pl-3 leading-6 text-learn-muted">{sampleNote}</p>}
+    {cohorts.length>0&&<label className="flex flex-wrap items-center gap-3">
+      {id===290?tr("Acquirer","Ngân hàng nhận sáp nhập"):tr("Source panel","Nguồn dữ liệu")}
+      <select className="min-w-0 max-w-full rounded-md border border-learn-border bg-learn-raised p-2"
+        data-cohort={id} value={cohort} onChange={e=>{setCohort(e.target.value);setPage(0);setQuery("")}}>
+        <option value="">{tr("All","Tất cả")}</option>
+        {cohorts.map(c=><option key={c} value={c}>{c==="HV"?"HV · Harvard Dataverse":c==="Q4"?"Q4 · Mendeley":c}</option>)}
+      </select>
+    </label>}
     <ResearchDiagnostics key={comparison?id:mode} id={id} rows={filtered} l={l} columns={columns} comparison={comparison}/>
     <FirmDiagnostics id={id} rows={filtered} l={l} mode={mode}/>
     <figure className="space-y-4 rounded-lg border border-learn-border bg-learn-raised p-4">
