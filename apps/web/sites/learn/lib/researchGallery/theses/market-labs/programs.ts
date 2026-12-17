@@ -1,4 +1,5 @@
 import { regionalPrograms } from "../regional-studies/programs";
+import { bankChecks, bankPrograms } from "../reviewed/bank-programs";
 import { reviewedPrograms } from "../reviewed/programs";
 import { reviews } from "../reviewed";
 import { vietnamPrograms } from "../vietnam-studies/programs";
@@ -72,6 +73,7 @@ export const marketPrograms: Partial<Record<number,[string,string]>> = {
   ...countryPrograms,
   ...seriesPrograms,
   ...reviewedPrograms,
+  ...bankPrograms,
   29: [`funds = groups("fund")
 tickers = sorted({r["ticker"] for r in rows})
 weights = {f:{r["ticker"]:float(r["weightPct"]) for r in block} for f,block in funds.items()}
@@ -401,7 +403,9 @@ data = pd.DataFrame(rows)
 display(data.head())
 display(data.nunique())
 assert not data.duplicated().any()`);
-  if(review)code(id===287?
+  const checks=bankChecks[id];
+  if(checks)code(checks[0]);
+  else if(review)code(id===287?
     `assert not data.duplicated(["source","bank","year"]).any()
 display(data.groupby("source").agg(first=("year","min"),last=("year","max"),banks=("bank","nunique"),rows=("year","size")))`:
     `assert not data.duplicated(["country","year"]).any()
@@ -422,6 +426,7 @@ ${features}`);
     md("### "+tr("Which result would support the claim?","Kết quả nào ủng hộ giả thuyết?")+"\n\n$"+review.contrast[0]+"$\n\n"+tr(review.contrast[1],review.contrast[2]));
     md("### "+tr("Vietnam: check the first setting","Việt Nam: đối chiếu ở cấu hình đầu tiên")+"\n\n"+review.example[l]);
     md("### "+tr("Diagnostics for the selected specification","Kiểm tra kết quả của cấu hình đang chọn")+"\n\n"+review.report[l]);
+    if(checks)code(checks[1]);
     if(id===94)code(`alerts = pd.DataFrame(predictions,columns=["country","year","full","base","event","ratio","flow"])
 display(pd.crosstab(alerts.ratio,alerts.flow))
 alerts["loss_gap"]=(alerts.full-alerts.event)**2-(alerts.base-alerts.event)**2
@@ -516,7 +521,20 @@ def delay(frame):
     return gaps[2]-gaps[1]
 display(pd.concat({"ratio":delay(scores),"initial loans":delay(fixed_scores)},axis=1))`);
     }
-    code(`chart=result.set_index(result.columns[0]).iloc[:,:2]
+    if(id===299)code(`ax=ranks.groupby("year").stable_direction.mean().plot.bar(figsize=(10,4))
+ax.set_ylabel("${tr("Share with robust rank movements","Tỷ lệ thay đổi hạng bền vững")}")
+plt.tight_layout()
+plt.show()`);
+    else if(id===300)code(`fig,axes=plt.subplots(1,2,figsize=(11,4))
+for ax,(name,block) in zip(axes,pairs.groupby("market")):
+    block.groupby("offset")[["treated","control"]].mean().plot.bar(ax=ax,title=name,rot=0)
+    ax.axhline(0,color="black",lw=.8)
+plt.tight_layout()
+plt.show()`);
+    else if(id===301)code(`result.set_index(result.columns[0]).iloc[:,:2].plot.bar(figsize=(11,4))
+plt.tight_layout()
+plt.show()`);
+    else code(`chart=result.set_index(result.columns[0]).iloc[:,:2]
 chart.plot(figsize=(11,4),marker=".",rot=45)
 plt.tight_layout()
 plt.show()`);

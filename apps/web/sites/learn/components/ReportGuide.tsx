@@ -29,7 +29,7 @@ export function ReportGuide({topic,field="fintech",l}:{topic:Topic;field?:Resear
   if(review){
     const app=marketInputs(id,l)!;
     const [name,url,en,vi]=review.comparison;
-    const reference=id===287?"Q4 2022 +2":id===285?"2021":app.initial[0]!.at(-1)![0];
+    const reference=review.reference??(id===287?"Q4 2022 +2":id===285?"2021":app.initial[0]!.at(-1)![0]);
     const shown=app.initial.map(rows=>rows.find(row=>row[0]===reference));
     const number=(x:number)=>x.toLocaleString(l?"vi-VN":"en-US",{maximumFractionDigits:6});
     return <div data-report-guide={id} className="min-w-0 break-words text-[15px] leading-7">

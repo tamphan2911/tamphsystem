@@ -28,9 +28,10 @@ export function MarketLab({id,l,modes,columns,chart,initial,code,sklearn,interpr
   const worker=useRef<Worker|null>(null);
   useEffect(()=>()=>{worker.current?.terminate()},[]);
   const all=fits[mode]??initial[mode]!;
-  const comparison=(id>=287&&id<=298)||[94,282,285].includes(id)?{mode,labels:modes,results:initial.map((saved,i)=>fits[i]??saved)}:undefined;
+  const comparison=(id>=287&&id<=301)||[94,282,285].includes(id)?{mode,labels:modes,results:initial.map((saved,i)=>fits[i]??saved)}:undefined;
   const exchangePanel=[292,293,295].includes(id);
-  const cohorts=id===287||id===289?["HV","Q4"]:id===290?["SHB","HDB","MSB","BIDV"]:
+  const cohorts=id===299?Array.from(new Set(all.map(r=>r[0].slice(0,4)))):id===300||id===301?["VN","US"]:
+    id===287||id===289?["HV","Q4"]:id===290?["SHB","HDB","MSB","BIDV"]:
     exchangePanel?["All","HOSE","HNX"]:evidence?Array.from(new Set(evidence.map(r=>(r.bank??r.issuer)!))).sort():
     id===296?["HOSE","HNX"]:id===297?["GEN","EPC","THERM"]:id===298?["Full","Three","One"]:[];
   const panelName=(key:string)=>{
@@ -120,7 +121,7 @@ export function MarketLab({id,l,modes,columns,chart,initial,code,sklearn,interpr
     </div>
     {sampleNote&&<p className="border-l-2 border-learn-accent pl-3 leading-6 text-learn-muted">{sampleNote}</p>}
     {cohorts.length>0&&<label className="flex flex-wrap items-center gap-3">
-      {id===290?tr("Acquirer","Ngân hàng nhận sáp nhập"):id===291?tr("Bank","Ngân hàng"):id===294?tr("Issuer","Doanh nghiệp"):id===297?tr("Segment","Nhóm hoạt động"):id===298?tr("Exposure","Vùng ảnh hưởng"):tr("Source panel","Nguồn dữ liệu")}
+      {id===299?tr("Frontier year","Năm ước lượng biên"):id===300||id===301?tr("Market","Thị trường"):id===290?tr("Acquirer","Ngân hàng nhận sáp nhập"):id===291?tr("Bank","Ngân hàng"):id===294?tr("Issuer","Doanh nghiệp"):id===297?tr("Segment","Nhóm hoạt động"):id===298?tr("Exposure","Vùng ảnh hưởng"):tr("Source panel","Nguồn dữ liệu")}
       <select className="min-w-0 max-w-full rounded-md border border-learn-border bg-learn-raised p-2"
         data-cohort={id} value={cohort} onChange={e=>{setCohort(e.target.value);setPage(0);setQuery("")}}>
         <option value="">{exchangePanel?tr("Compare panels","So sánh các mẫu"):tr("All","Tất cả")}</option>

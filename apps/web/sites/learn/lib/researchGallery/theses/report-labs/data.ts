@@ -1,3 +1,6 @@
+import efficiency from "../reviewed/299.json";
+import mergers from "../reviewed/300.json";
+import income from "../reviewed/301.json";
 import flows from "../reviewed/94.json";
 import networks from "../reviewed/282.json";
 import employment from "../reviewed/285.json";
@@ -18,6 +21,9 @@ import weekly from "./weekly.json";
 import observations from "./observations.json";
 export type ReportTable = (string|number|null)[][];
 export function observationsFor(id:number):ReportTable {
+  if(id===299)return efficiency;
+  if(id===300)return mergers;
+  if(id===301)return income;
   if(id===94)return flows;
   if(id===282)return networks;
   if(id===285)return employment;

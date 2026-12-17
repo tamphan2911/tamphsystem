@@ -1,5 +1,6 @@
 import { fieldIds, type ResearchField } from "../fields";
-import { filterTheses as search, thesisCatalogs as archive } from "./index";
+import { filterTheses as search } from "./index";
+import { catalogWithStudies as archive } from "./reviewed/catalog";
 import type { Access, Group } from "./model";
 import type { NoveltyLevel } from "./novelty";
 import { publishedTopic } from "./reviewed";

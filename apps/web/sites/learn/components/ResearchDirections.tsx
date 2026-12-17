@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, BookOpen, ExternalLink, LockKeyhole, Search } from "lucide-react";
 import { fieldIds, isResearchField, researchFields, type ResearchField } from "../lib/researchGallery/fields";
 import { directions, directionListHref, directionsRoot, selectDirections, type ResearchDirection } from "../lib/researchGallery/directions";
+import { getThesis,topicHref } from "../lib/researchGallery/theses/published";
 import { sections } from "../lib/researchGallery/directions/sections";
 import { accessNames } from "../lib/researchGallery/directions/frames";
 
@@ -10,6 +11,11 @@ const heading="text-[20px] font-semibold leading-snug";
 const input="learn-input w-full min-w-0 rounded-md px-3 text-[14px] min-h-10";
 const action="learn-action inline-flex min-h-10 items-center justify-center gap-2 rounded-md bg-learn-accent px-4 text-[14px] font-medium text-white";
 type Lang=0|1;
+
+function replication(idea:ResearchDirection){
+  const entry=getThesis(idea.slug,idea.section.field);
+  return entry?.group.slug===idea.section.slug?topicHref(entry.topic,idea.section.field):undefined;
+}
 
 function IdeaRow({idea,l}:{idea:ResearchDirection;l:Lang}){
   return <li className="min-w-0 border-b border-learn-border">
@@ -20,6 +26,7 @@ function IdeaRow({idea,l}:{idea:ResearchDirection;l:Lang}){
         <p className="mt-1 max-w-4xl text-[14px] leading-6 text-learn-muted">{idea.contribution[l]}</p>
         <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px]">
           <span className="inline-flex items-center gap-1.5"><BookOpen size={14} aria-hidden/>{idea.papers.length} {l?"tài liệu":idea.papers.length===1?"reference":"references"}</span>
+          {replication(idea)&&<strong className="text-learn-accent">{l?"Có dữ liệu, Jupyter và ứng dụng":"Data, notebook and lab"}</strong>}
           <span className="font-medium text-learn-accent">{accessNames[idea.population.access][l]}</span>
         </div>
       </div>
@@ -36,8 +43,8 @@ export function DirectionLinks({l,field,query=""}:{l:Lang;field?:ResearchField;q
       <Link className={link} href={directionListHref(field,query)}>{l?"Xem danh sách":"Browse directions"}<ArrowRight size={16} aria-hidden/></Link>
     </div>
     <p className="mb-3 text-[14px] leading-6 text-learn-muted">{l?
-      "Các đề xuất có câu hỏi, hướng đóng góp và phương pháp. Chưa có bộ dữ liệu tái lập hoặc ứng dụng như các nghiên cứu thực hành.":
-      "Proposed questions, contributions and methods. Unlike the working studies, these do not yet include replication files or apps."}</p>
+      "Mỗi hướng có câu hỏi, đóng góp dự kiến và phương pháp. Các hướng có dữ liệu thực hành được đánh dấu riêng.":
+      "Each direction includes a question, potential contribution and method. Look for the data and lab label to find working studies."}</p>
     {query?<ul>{items.slice(0,3).map(idea=><IdeaRow key={idea.slug} idea={idea} l={l}/>)}</ul>:
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         {(field?sections.filter(s=>s.field===field).map(s=>({key:s.slug,label:s.label,count:s.ideas.length,href:directionListHref(field,"",s.slug)})):
@@ -63,8 +70,8 @@ export function DirectionCatalog({l,search}:{l:Lang;search:URLSearchParams}){
     <Link className={link} href="/use-cases"><ArrowLeft size={16} aria-hidden/>{tr("Research gallery","Thư viện nghiên cứu")}</Link>
     <h1 className="mt-3 text-[32px] font-semibold leading-tight sm:text-[40px]">{tr("Research directions","Hướng nghiên cứu")}</h1>
     <p className="mt-3 max-w-3xl text-[15px] leading-7 text-learn-muted">
-      {tr("Questions for Vietnam inspired by the Tổng hợp công bố collection. These are proposals, not completed replications. Confirm access to the required data before choosing a topic.",
-      "Gợi ý đề tài cho Việt Nam từ bộ Tổng hợp công bố. Đây là các đề xuất, chưa phải nghiên cứu đã tái lập. Cần xác nhận khả năng lấy dữ liệu trước khi chọn đề tài.")}
+      {tr("Questions for Vietnam inspired by the Tổng hợp công bố collection. Working studies are marked. The original proposals may require additional data.",
+      "Gợi ý đề tài cho Việt Nam từ bộ Tổng hợp công bố. Các hướng có bài thực hành được đánh dấu riêng. Đề xuất ban đầu có thể cần thêm dữ liệu.")}
     </p>
     <nav className="mt-5 hidden flex-wrap gap-2 sm:flex" aria-label={tr("Research fields","Lĩnh vực nghiên cứu")}>
       {[undefined,...fieldIds].map(id=><Link key={id??"all"} href={directionListHref(id,query,"",activeAccess)}
@@ -111,6 +118,7 @@ export function DirectionCatalog({l,search}:{l:Lang;search:URLSearchParams}){
 
 export function DirectionDetail({idea,l,signed}:{idea:ResearchDirection;l:Lang;signed:boolean}){
   const {section,population,papers}=idea;
+  const study=replication(idea);
   const tr=(en:string,vi:string)=>l?vi:en;
   const back=directionListHref(section.field,"",section.slug);
   const peers=directions.filter(i=>i.section.slug===section.slug&&i.slug!==idea.slug);
@@ -120,9 +128,13 @@ export function DirectionDetail({idea,l,signed}:{idea:ResearchDirection;l:Lang;s
       <p className="text-[14px] font-medium text-learn-accent">{tr("Proposal","Đề xuất")} · {accessNames[population.access][l]}</p>
       <h1 className="mt-2 text-balance text-[29px] font-semibold leading-tight sm:text-[37px]">{idea.question[l]}</h1>
       <p className="mt-4 text-[16px] leading-7 text-learn-muted">{idea.contribution[l]}</p>
+      {study&&<div className="mt-4 flex flex-wrap items-center gap-4">
+        <Link className={action} data-study-link href={study}>{tr("Open study","Xem nghiên cứu")}<ArrowRight size={16}/></Link>
+        <Link className={link} href={study+"/lab"}>{tr("Try the public lab","Mở ứng dụng thực hành")}<ArrowRight size={16}/></Link>
+      </div>}
     </header>
     <section className="space-y-2 border-t border-learn-border pt-5">
-      <h2 className={heading}>{tr("Data needed","Dữ liệu cần có")}</h2>
+      <h2 className={heading}>{study?tr("Data for the broader proposal","Dữ liệu để mở rộng nghiên cứu"):tr("Data needed","Dữ liệu cần có")}</h2>
       <p className="font-medium">{idea.records[l]}</p>
       <p>{population.scope[l]}</p>
       <div className="flex flex-wrap gap-x-4">
@@ -136,9 +148,9 @@ export function DirectionDetail({idea,l,signed}:{idea:ResearchDirection;l:Lang;s
       </ol>
     </section>:<section className="space-y-3 border-y border-learn-border py-5">
       <h2 className={heading}>{tr("Research design","Thiết kế nghiên cứu")}</h2>
-      <p>{tr("Sign in to see the proposed comparison, how to assess the result and what would weaken the interpretation. This proposal has no packaged dataset or lab.",
+      <p>{study?tr("Sign in to read the full guide and download the data and Jupyter notebook. The lab is open to everyone.","Đăng nhập để đọc hướng dẫn đầy đủ, tải dữ liệu và sổ tay Jupyter. Bạn có thể dùng ứng dụng mà không cần đăng nhập."):tr("Sign in to see the proposed comparison, how to assess the result and what would weaken the interpretation. This proposal has no packaged dataset or lab.",
         "Đăng nhập để xem cách xây dựng nhóm so sánh, đánh giá kết quả và nhận biết khi nào cách giải thích không còn thuyết phục. Đề xuất này chưa có bộ dữ liệu và ứng dụng thực hành đi kèm.")}</p>
-      <Link className={action} href={"/login?callbackUrl="+encodeURIComponent(idea.href)}><LockKeyhole size={16} aria-hidden/>{tr("Sign in to read the design","Đăng nhập để đọc phương pháp")}</Link>
+      <Link className={action} href={"/login?callbackUrl="+encodeURIComponent(study??idea.href)}><LockKeyhole size={16} aria-hidden/>{tr("Sign in to read the design","Đăng nhập để đọc phương pháp")}</Link>
     </section>}
     <section className="space-y-2">
       <h2 className={heading}>{tr("Source reading","Tài liệu gợi ý")} · {papers.length}</h2>

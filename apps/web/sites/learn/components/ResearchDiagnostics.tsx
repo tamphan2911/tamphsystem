@@ -136,6 +136,9 @@ export function ResearchDiagnostics({id,rows,l,columns,comparison}:Props) {
       case 295:return [...loss(),avg(3)];
       case 296:return [...loss(),avg(3)];
       case 297:return [[tr("Largest event gap","Chênh lệch sự kiện lớn nhất"),peak(r=>Math.abs(r[1]))[0]],[tr("Larger than placebo in magnitude","Độ lớn vượt mốc giả"),share(r=>Math.abs(r[1])>Math.abs(r[2]))]];
+      case 299:return [[tr("Rank changed","Có đổi hạng"),share(r=>r[3]!==0)],[tr("Largest rank movement","Đổi hạng nhiều nhất"),peak(r=>Math.abs(r[3]))[0]]];
+      case 300:return [[tr("Largest post-deal gap","Chênh lệch lớn nhất sau sáp nhập"),rows.some(r=>r[0].includes("+"))?peak(r=>r[0].includes("+")?Math.abs(r[3]):-1)[0]:tr("No post-deal rows","Không có năm sau sáp nhập")],[tr("Negative post-deal gaps","Số chênh lệch âm sau sáp nhập"),count(r=>r[0].includes("+")&&r[3]<0)]];
+      case 301:return [[tr("Slope sign reversals","Số lần hệ số đổi dấu"),count(r=>r[1]*r[2]<0)],[tr("Largest slope change","Hệ số thay đổi nhiều nhất"),peak(r=>Math.abs(r[3]))[0]]];
       case 298:return [[tr("Largest omission range","Biên độ bỏ từng nước lớn nhất"),peak(r=>r[3])[0]],[tr("P75 above P25","P75 cao hơn P25"),count(r=>r[2]>r[1])]];
       case 274:return [[tr("First year above median","Năm đầu vượt trung vị"),rows.find(r=>r[1]>r[2])?.[0]??tr("None","Không có")],[tr("Mean penetration gap (pp)","Chênh lệch tỷ lệ phí bình quân (đ.%)"),fmt(mean(r=>r[1]-r[2]))]];
       default:return [];
@@ -143,7 +146,7 @@ export function ResearchDiagnostics({id,rows,l,columns,comparison}:Props) {
   }
   const entries=metrics();
   if(!entries.length)return null;
-  const scatter=(id>=225&&id<=298)||[77,78,80,83,88,91,93,94,96,97,99,175,180,191,193,195,196,198,202,203,204,206,207,208].includes(id);
+  const scatter=(id>=225&&id<=301)||[77,78,80,83,88,91,93,94,96,97,99,175,180,191,193,195,196,198,202,203,204,206,207,208].includes(id);
   const common=id===285?rows.filter(row=>comparison?.results.every(mode=>mode.some(r=>r[0]===row[0])))
     .reduce<Row|undefined>((last,r)=>!last||r[0]>last[0]?r:last,undefined):undefined;
   const selected=rows.find(r=>r[0]===focus)??common??rows.find(r=>/^VN(M)?( |$)/.test(r[0]))??rows[0]!;

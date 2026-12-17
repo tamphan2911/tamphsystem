@@ -85,7 +85,7 @@ test("Project drafts reject owner fields, unknown steps, invalid text and oversi
 
 test("Only reviewed studies are reachable from the publication catalog",()=>{
   const topics=Object.values(published).flatMap(groups=>groups.flatMap(g=>g.topics));
-  assert.deepEqual(topics.map(t=>t.id).sort((a,b)=>a-b),[94,282,285,287]);
+  assert.deepEqual(topics.map(t=>t.id).sort((a,b)=>a-b),[94,282,285,287,299,300,301]);
   for(const {topic,field} of catalogEntries){
     const entry=publishedStudy(topic.slug,field);
     const study=reviews[topic.id];
@@ -105,6 +105,37 @@ test("Only reviewed studies are reachable from the publication catalog",()=>{
 test("Replication panels retain source keys, observed years and Vietnamese coverage",()=>{
   for(const groups of Object.values(published))for(const {topics} of groups)for(const topic of topics){
     const [, ...rows]=dataTable(topic)!;
+    if(topic.id===299){
+      assert.equal(rows.length,431);
+      assert.equal(new Set(rows.map(r=>r[0])).size,41);
+      assert.equal(new Set(rows.map(r=>r[1])).size,18);
+      assert.equal(new Set(rows.map(r=>r.slice(0,2).join(":"))).size,rows.length);
+      assert(rows.every(r=>Number(r[5])>1.5*Number(r[6])&&r[0]!=="HDB"));
+      continue;
+    }
+    if(topic.id===300){
+      const events=new Map<string,Set<string>>();
+      for(const row of rows){
+        const k=row.slice(0,4).join(":");
+        const dates=events.get(k)??new Set<string>();
+        dates.add(row[5]+":"+row[7]);
+        assert(row[2]!==row[4]&&row[3]!==row[4]);
+        events.set(k,dates);
+      }
+      assert.equal(events.size,843);
+      assert.equal(rows.length,8430);
+      assert(events.has("VN:2012:SHB:HBB"));
+      assert([...events.values()].every(s=>s.size===10));
+      continue;
+    }
+    if(topic.id===301){
+      assert.equal(rows.filter(r=>r[8]==="US").length,3770);
+      const vn=rows.filter(r=>r[8]==="VN");
+      assert.equal(vn.length,610);
+      assert(vn.every(r=>r[6]==="NA"&&r[7]==="NA"));
+      assert.equal(new Set(rows.map(r=>[r[8],r[0],r[1]].join(":"))).size,rows.length);
+      continue;
+    }
     const country=topic.id<287;
     const units=new Map<string,Set<number>>();
     for(const row of rows){

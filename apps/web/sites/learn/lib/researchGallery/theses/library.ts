@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
-import { thesisCatalogs,topicHref } from "./index";
+import { topicHref } from "./index";
+import { catalogWithStudies as thesisCatalogs } from "./reviewed/catalog";
 import { fieldIds } from "../fields";
 import { reports } from "./report-labs/studies";
 import { observationsFor,type ReportTable } from "./report-labs/data";
@@ -81,6 +82,18 @@ const regionalNotes:Record<string,[string,string]>={
 };
 export function describeField(id:number,name:string){
   const definitions: Record<string,[string,string]>={
+    "299:staff":["Employees","Số nhân viên"],"299:fixed":["Fixed assets (VND million)","Tài sản cố định (triệu đồng)"],
+    "300:year":["Merger year","Năm sáp nhập"],"300:buyer":["Surviving bank","Ngân hàng nhận sáp nhập"],
+    "300:target":["Absorbed bank","Ngân hàng bị sáp nhập"],"300:peer":["Matched comparison bank","Ngân hàng đối chứng"],
+    "300:match":["Nearest-neighbor order","Thứ tự gần nhất"],"300:distance":["Standardized Euclidean distance","Khoảng cách Euclid chuẩn hóa"],
+    "300:offset":["Years relative to deal","Số năm so với năm sáp nhập"],
+    "300:credit":["VN performing loans / US net loans and leases","Dư nợ trừ nợ xấu (VN) / cho vay và cho thuê ròng (Mỹ)"],
+    "300:expense":["VN operating costs / US noninterest expense","Chi phí hoạt động (VN) / ngoài lãi (Mỹ)"],
+    "300:peerCredit":["Peer credit, same basis","Dư nợ đối chứng, cùng cách tính"],
+    "300:peerAssets":["Peer assets","Tài sản đối chứng"],"300:peerExpense":["Peer costs","Chi phí đối chứng"],
+    "301:interestNet":["Net interest income","Thu nhập lãi thuần"],"301:netProfit":["Net income after tax","Lợi nhuận sau thuế"],
+    "301:otherRevenue":["Noninterest income","Thu nhập ngoài lãi"],"301:depositFees":["US deposit account charges","Phí tài khoản tiền gửi tại Mỹ"],
+    "301:trading":["US trading revenue","Thu nhập kinh doanh giao dịch tại Mỹ"],
     "94:usdFDImn":["Net inward FDI (current USD million)","FDI ròng vào (triệu USD hiện hành)"],
     "94:usdGDPmn":["GDP (current USD million)","GDP (triệu USD hiện hành)"],
     "94:credit":["Private credit / GDP (%)","Tín dụng tư nhân / GDP (%)"],
@@ -94,7 +107,7 @@ export function describeField(id:number,name:string){
   return (id>=275&&id<=286?regionalNotes[name]:undefined)??fieldNotes[name];
 }
 export const fieldNotes:Record<string,[string,string]>={
-  bank:["Bank identifier","Mã ngân hàng"],year:["Observation year","Năm quan sát"],date:["Observation date","Ngày quan sát"],
+  market:["Reporting market","Thị trường báo cáo"],bank:["Bank identifier","Mã ngân hàng"],year:["Observation year","Năm quan sát"],date:["Observation date","Ngày quan sát"],
   type:["Source classification","Phân loại theo nguồn"],ticker:["Trading symbol","Mã chứng khoán"],issuer:["Reporting issuer","Tổ chức phát hành"],
   country:["Economy code","Mã nền kinh tế"],quarter:["Quarter of observation","Quý quan sát"],firm:["Company code","Mã doanh nghiệp"],
   loan:["Outstanding loans","Dư nợ cho vay"],dep:["Deposit balance","Số dư tiền gửi"],assets:["Total assets","Tổng tài sản"],
